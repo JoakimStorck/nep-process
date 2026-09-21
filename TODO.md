@@ -2627,6 +2627,12 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | partnern upptäcks ut till synvidden men parningsdriften är noll från 5 celler | reproduktionen | **falsifierad** — att ta bort närhetsfaktorn gav färre parningar och utdöende i 3 frön av 3, se nedan |
 | ~~0234~~ | instrument: avståndshinkar för den upptäckta partnern | reproduktionen | **klart**, se nedan — bitidentisk; bara 0,88 % av redo-tickarna har en partner inom parningsavstånd |
 | ~~—~~ | uppbromsning vid möte: farten skalas med `1 − närhet` när parningen vinner arbitreringen | reproduktionen | **falsifierad** — bromsen tar i under en tiondel av mötena; utdöende tidigare i alla tre frön, se nedan |
+| ~~—~~ | mätning: sensingen mot rörelsen, två prober och fyra facitexperiment (`docs/sensingen-mot-rorelsen.md`) | perceptionen | **klart**, se nedan — dagens sensing kostar ungefär halva reproduktionen |
+| — | räckviddstaket `_sense_m_eff`: 3 celler för artfränder så fort föda finns nära, alltså nästan jämt; en rest från strålmodellen som inte sparar någon beräkning | perceptionen | **öppen**, nästa — dynamikändring |
+| — | parningslägets "tvinga full räckvidd" i `build_inputs` är död kod: varken kadensen eller grannsökningens räckvidd påverkas | perceptionen | **öppen** — ersätts av låsning i parningsläge |
+| — | partnerkanalen i `_acquire_neighbours` prioriterar villiga oavsett roll; träffen pekar på en komplementär partner i 7 % av redo-tickarna | reproduktionen | **öppen** — samma princip som 0177 |
+| — | `_try_mating` läser aldrig rollen: 52–64 % av parningarna sker inom samma roll, och en icke-bärare kan bli dräktig | reproduktionen | **öppen** — korrekthet; två kön |
+| — | boom och krasch: alla femton körningar i mätningen boomar kring månad 20–30 och kraschar, oavsett sensing | ekologin | **öppen** — den saknade regleringen söks i verkliga ekosystem |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
 | — | flockningen är **inte** problemet: klustringen är 8,5× bättre än slump, bäst uppmätta någonsin, och flockanspråket vinner 48 % av tickarna | ekologin | **besvarad** i 0233 — hypotesen att farten brutit flockningen falsifierad |
 | — | kontroll saknas: vi vet inte om utdöendet vid månad 105 är nytt efter 0226–0232 eller fanns före | ekologin | **öppen** — kräver samma trefrökörning på 0224 |
@@ -2783,6 +2789,41 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Mätning: sensingen mot rörelsen
+
+*Utan kodändring. Protokoll, siffror och förbehåll i
+`docs/sensingen-mot-rorelsen.md`; prober i `runs/p235`, experiment i
+`runs/sens-A` till `runs/sens-D`.*
+
+Frågan var om djuren ser varandra alls. Pingschemat sattes i 0102, när djuren
+gick kortare steg; sedan 0219 går de ungefär tre cellbredder per tick.
+
+**Normaltillståndet är en ping var tredje tick med 3 cellers räckvidd.** Föda
+nära gäller nästan jämt och kapar räckvidden för artfränder till 3 celler, mot
+synvidden 7–12. Av alla episoder där ett djur är inom en annans synvidd får två
+av tre en ping, men bara en av fyra en ping som når målet.
+
+**Pingtakten har ingen biologisk kostnad.** Sinnena kostar per tick sedan 0232,
+oberoende av hur ofta djuret pingar; takten är en ren prestandaheuristik.
+
+Facitexperimenten, parningar per 1 000 redo-tick över tre frön och kostnad i
+µs per agenttick:
+
+```
+baslinje                                        7,8 – 11,9     27,8
+B   full räckvidd                              12,5 – 20,3     26,0
+C   B + låsning i parningsläge                 12,1 – 17,9     29,9
+D   C + låsning på komplementär roll           15,4 – 24,3     36,1
+A   alla pingar varje tick, full räckvidd      18,0 – 20,7     66,9   facit
+```
+
+Räckviddstaket står för en stor del av förlusten och kostar ingenting att ta
+bort. Låsning hjälper först med rätt målval, och når då facit till en femtedel
+av facits merkostnad.
+
+**Utdöendet är inte löst.** Alla femton körningar boomar kring månad 20–30 och
+kraschar. Bättre parning ger en större boom, och kraschen kvarstår.
 
 ### Falsifierat: uppvaktningsbromsen tar inte (försök, tillbakadraget)
 
