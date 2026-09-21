@@ -2625,6 +2625,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | faunan dör ut i 2 av 3 frön kring månad 105 genom **parningsmisslyckande**, inte svält: under ~500 djur är medelavståndet till närmaste granne större än parningsradien | ekologin | **öppen**, nästa |
 | ~~0233~~ | instrument: parningsanspråkets faktorer var för sig, ackumulerade per tick | reproduktionen | **klart**, se nedan — bitidentisk; närheten stryper, inte driften |
 | ~~—~~ | partnern upptäcks ut till synvidden men parningsdriften är noll från 5 celler | reproduktionen | **falsifierad** — att ta bort närhetsfaktorn gav färre parningar och utdöende i 3 frön av 3, se nedan |
+| ~~0234~~ | instrument: avståndshinkar för den upptäckta partnern | reproduktionen | **klart**, se nedan — bitidentisk; bara 0,88 % av redo-tickarna har en partner inom parningsavstånd |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
 | — | flockningen är **inte** problemet: klustringen är 8,5× bättre än slump, bäst uppmätta någonsin, och flockanspråket vinner 48 % av tickarna | ekologin | **besvarad** i 0233 — hypotesen att farten brutit flockningen falsifierad |
 | — | kontroll saknas: vi vet inte om utdöendet vid månad 105 är nytt efter 0226–0232 eller fanns före | ekologin | **öppen** — kräver samma trefrökörning på 0224 |
@@ -2782,7 +2783,7 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
 
-### Falsifierat: närhetsfaktorn var inte det bindande (försök till 0234)
+### Falsifierat: närhetsfaktorn var inte det bindande (försök, tillbakadraget)
 
 *Dynamikändring, prövad och tillbakadragen. Skrivs in så att den inte prövas
 om. Underlag `runs/p234`, tre frön, 150 månader, mot baslinjens tre.*

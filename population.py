@@ -765,7 +765,8 @@ class Population:
         # 0,1 % av tickarna i varje version sedan p219 — uppdelningen ska visa
         # om det är närheten, kapaciteten eller tiden som stryper.
         for _k in ("n", "t_beredd", "massoverskott", "reservandel",
-                   "drift", "narhet", "dist", "styrka", "ensam"):
+                   "drift", "narhet", "dist", "styrka", "ensam",
+                   "d_inom3", "d_3_5", "d_5_8", "d_over8"):
             flow_sums["parning_" + _k] = float(self._mate_acc.get(_k, 0.0))
         self._mate_acc = {}
 

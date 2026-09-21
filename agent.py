@@ -4203,6 +4203,13 @@ class Agent:
                 "dist": float(dist),
                 "styrka": float(st),
                 "ensam": 0.0,
+                # Avståndshinkar (0234). Parningen verkställs bara inom
+                # `PP.mating_radius = 3,0`, så fördelningen säger hur många av
+                # de upptäckta partnerna som geometrin överhuvudtaget tillåter.
+                "d_inom3": 1.0 if dist <= 3.0 else 0.0,
+                "d_3_5": 1.0 if 3.0 < dist <= 5.0 else 0.0,
+                "d_5_8": 1.0 if 5.0 < dist <= 8.0 else 0.0,
+                "d_over8": 1.0 if dist > 8.0 else 0.0,
             }
             A.append(("parning", styrning.NIVA_PARNING, st,
                       clamp(err / math.pi, -1.0, 1.0), 0.95, 0.0))
@@ -4213,6 +4220,7 @@ class Agent:
                 "n": 0.0, "t_beredd": 0.0, "massoverskott": 0.0,
                 "reservandel": 0.0, "drift": 0.0, "narhet": 0.0,
                 "dist": 0.0, "styrka": 0.0, "ensam": 1.0,
+                "d_inom3": 0.0, "d_3_5": 0.0, "d_5_8": 0.0, "d_over8": 0.0,
             }
             # Redo att para sig och ser ingen alls. Inget anspråk på kursen —
             # men utforskningen ska upp, annars slingrar det mättade djuret på
