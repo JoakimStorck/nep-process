@@ -3578,7 +3578,6 @@ class Agent:
     _cached_C0: float = field(init=False, default=0.0)
     _cached_x_in: np.ndarray = field(init=False)         # cachat obs-vektor
     _last_detect_j: int = field(init=False, default=-1)  # avståndssteg för senaste träff (-1=ingen)
-    _sense_m_eff: int = field(init=False, default=0)     # effektivt stråldjup nästa skanning
     _cached_agent_hit: tuple = field(init=False)         # (N, Nu, Nd, hit_slot, hit_id) från senaste see_agent_first_hit
     _cached_predator_hit: tuple = field(init=False)      # (pred_bearing, pred_dist) — närmaste hotande predator
     _mating_mode: bool = field(init=False, default=False)
@@ -3623,7 +3622,6 @@ class Agent:
         self._cached_C0 = 0.0
         self._cached_x_in = np.zeros((self.OBS_DIM + _h_dim,), dtype=np.float32)
         self._last_detect_j = -1
-        self._sense_m_eff = 0
         self._cached_agent_hit = (0.0, 0.0, 0.0, -1, 0)
         self._cached_predator_hit = (0.0, 0.0)
 
@@ -3778,7 +3776,6 @@ class Agent:
         self,
         world: World,
         rng: np.random.Generator,
-        m_eff: int,
         sectors: tuple[np.ndarray, np.ndarray] | None = None,
         neighbour: object = False,
     ) -> tuple[
@@ -3852,7 +3849,6 @@ class Agent:
         if agent_near:
             j_det = max(0, int(j_agent))
             self._last_detect_j = j_det
-            self._sense_m_eff = min(m_full, max(2, j_det + 3))
             # Linjär interpolation mellan alert och idle efter hur nära
             # grannen är i förhållande til synvidden.
             idle = max(1, int(self.AP.sense_idle_steps))
@@ -3862,11 +3858,9 @@ class Agent:
             self._sense_cd = max(0, int(round(steps)) - 1)
         elif food_near:
             self._last_detect_j = 0
-            self._sense_m_eff = min(m_full, 3)
             self._sense_cd = max(0, int(self.AP.sense_alert_steps) - 1)
         else:
             self._last_detect_j = -1
-            self._sense_m_eff = m_full
             self._sense_cd = max(0, int(self.AP.sense_idle_steps) - 1)
             
     def build_inputs(self, world: World, rng: np.random.Generator,
@@ -3877,19 +3871,12 @@ class Agent:
     
         m_full = int(self.sensors._m) if self.sensors is not None else 0
     
-        if self._sense_m_eff <= 0:
-            self._sense_m_eff = m_full
-    
         # Cacheväg
         if self._sense_cd > 0:
             return self._build_inputs_from_cache()
     
         # Full sensing
-        m_eff = self._sense_m_eff
-    
-        # Parningsläge: tvinga full räckvidd
         if self._mating_mode:
-            m_eff = m_full
             self._sense_cd = 0
     
         (
@@ -3898,7 +3885,7 @@ class Agent:
             j_agent, hit_slot, hit_id,
             food_near, agent_near,
             pred_bearing, pred_dist,
-        ) = self._run_full_sensing(world, rng, m_eff, sectors=sectors,
+        ) = self._run_full_sensing(world, rng, sectors=sectors,
                                    neighbour=neighbour)
     
         self._cached_agent_hit = (N_ag, Nu_ag, Nd_ag, hit_slot, hit_id)

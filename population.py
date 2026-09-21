@@ -4117,12 +4117,22 @@ class Population:
         # städas.
         r_lim = np.full(rel.shape, r_front, dtype=np.float64)
 
-        # m_eff kapar räckvidden precis som ray_depths gjorde.
-        m_eff = np.fromiter(
-            (max(0, int(alive[i]._sense_m_eff)) for i in idx), dtype=np.int64, count=n
+        # **Varje djur ser till sin egen synvidd (0235).**
+        #
+        # Här låg ett räckviddstak, `_sense_m_eff`, ärvt från strålmodellen där
+        # det sparade strålmarsch: `j_det + 3` celler när en artfrände var nära
+        # och **tre celler så fort föda fanns nära** — alltså nästan jämt.
+        # Uppmätt hade 71 procent av pingarna det läget, och av alla episoder
+        # där ett djur var inom ett annats synvidd fick bara 24 procent en ping
+        # som nådde det. Se `docs/sensingen-mot-rorelsen.md`.
+        #
+        # Taket sparade ingen beräkning: kandidaterna hämtas ut till `r_top`
+        # oavsett och filtreras här. Kvar är djurets egen `ray_len_front`,
+        # samma tal som taket gav i tomgångsläget (`m_full · ray_step`).
+        r_egen = np.fromiter(
+            (float(alive[i].AP.ray_len_front) for i in idx), dtype=np.float64, count=n
         )
-        cap = np.where(m_eff[cand_row] > 0, m_eff[cand_row] * step, r_front)
-        r_lim = np.minimum(r_lim, cap)
+        r_lim = np.minimum(r_lim, r_egen[cand_row])
 
         # Parningsvillig som egen sökkanal.
         #

@@ -2628,7 +2628,9 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0234~~ | instrument: avståndshinkar för den upptäckta partnern | reproduktionen | **klart**, se nedan — bitidentisk; bara 0,88 % av redo-tickarna har en partner inom parningsavstånd |
 | ~~—~~ | uppbromsning vid möte: farten skalas med `1 − närhet` när parningen vinner arbitreringen | reproduktionen | **falsifierad** — bromsen tar i under en tiondel av mötena; utdöende tidigare i alla tre frön, se nedan |
 | ~~—~~ | mätning: sensingen mot rörelsen, två prober och fyra facitexperiment (`docs/sensingen-mot-rorelsen.md`) | perceptionen | **klart**, se nedan — dagens sensing kostar ungefär halva reproduktionen |
-| — | räckviddstaket `_sense_m_eff`: 3 celler för artfränder så fort föda finns nära, alltså nästan jämt; en rest från strålmodellen som inte sparar någon beräkning | perceptionen | **öppen**, nästa — dynamikändring |
+| ~~0235~~ | räckviddstaket `_sense_m_eff` borttaget: varje djur ser till sin egen synvidd i stället för 3 celler så fort föda finns nära | perceptionen | **klart**, se nedan — "ser ingen alls" 53–57 % → 18–29 %; populationsutfallet inom bruset |
+| — | sektorpercepten och grannsökningens yttre radie läser `ray_len_front` från det första djuret i listan (`AP0`) och använder den för alla; synvidden är ärftlig och betald per nivå | perceptionen | **öppen** — funnen i 0235 |
+| — | tre frön avgör inte populationens öde: B och 0235 är samma mekanism men gav utdöende vid månad 124 respektive 85 i frö 1 | mätningen | **öppen** — fler frön eller ett mått som inte hänger på banan |
 | — | parningslägets "tvinga full räckvidd" i `build_inputs` är död kod: varken kadensen eller grannsökningens räckvidd påverkas | perceptionen | **öppen** — ersätts av låsning i parningsläge |
 | — | partnerkanalen i `_acquire_neighbours` prioriterar villiga oavsett roll; träffen pekar på en komplementär partner i 7 % av redo-tickarna | reproduktionen | **öppen** — samma princip som 0177 |
 | — | `_try_mating` läser aldrig rollen: 52–64 % av parningarna sker inom samma roll, och en icke-bärare kan bli dräktig | reproduktionen | **öppen** — korrekthet; två kön |
@@ -2789,6 +2791,59 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Räckviddstaket bort (0235)
+
+*Dynamikändring. Underlag `runs/p235b`, tre frön, 150 månader, mot baslinjen
+och mot experiment B i `runs/sens-B`.*
+
+`_update_sensing_schedule` kapade räckvidden för artfränder till `j_det + 3`
+celler när en granne var nära och till **tre celler så fort föda fanns nära**,
+vilket i en frodig värld är nästan jämt. Taket kom från strålmodellen, där det
+sparade strålmarsch. Sedan 0085 hämtar `_acquire_neighbours` kandidaterna ut
+till `r_top` oavsett tak och filtrerar efteråt, så taket sparade ingenting.
+
+Taket, fältet `_sense_m_eff` och parametern `m_eff` till `_run_full_sensing`
+är borttagna. I stället gäller djurets egen `ray_len_front`, samma tal som
+taket gav i tomgångsläget (`m_full · ray_step`).
+
+**Utfallet.** Experiment B i mätningen var samma mekanism, men satte fältet
+först i `build_inputs`, efter grannsökningen, så dess första tick gick med den
+gemensamma `r_front`. Banorna skiljer sig därför från första ticken, och de två
+körningarna är oberoende realiseringar av samma ändring:
+
+```
+                     frö 1   frö 2   frö 3
+parningar per 1 000 redo-tick
+  baslinje             7,8    11,9     9,4
+  B                   13,7    20,3    12,5
+  0235                12,7    14,9    11,8
+"ser ingen alls"
+  baslinje            55 %    53 %    57 %
+  B                   21 %    17 %    24 %
+  0235                19 %    18 %    29 %
+utdöd (månad)
+  baslinje             105   överlever (34)   106
+  B                    124      83            134
+  0235                  85      82             93
+```
+
+Perceptionen förbättras i alla sex realiseringarna. Populationsutfallet gör
+det inte säkert: samma mekanism gav utdöende vid månad 124 och 85 i frö 1.
+Antalet parningar är i 0235 ungefär som i baslinjen (801 / 1 264 / 479 mot
+748 / 1 261 / 446); effektiviteten per redo-tick stiger delvis för att
+redo-tickarna blir färre.
+
+**Förbehåll.** Tre frön räcker inte för att avgöra populationens öde; bruset
+mellan realiseringar är minst fyrtio månader i utdödstid. Ändringen motiveras
+av att en rest utan mekanism tas bort och att perceptionen blir mätbart
+riktig, inte av populationsutfallet.
+
+**Funnet på vägen.** Sektorpercepten och grannsökningens yttre radie läser
+`ray_len_front` från det första djuret i listan och använder den för alla.
+Egen rad.
+
+**Rökprov:** `liten6` 400 tick frö 1, invariantsviten godkänd.
 
 ### Mätning: sensingen mot rörelsen
 
