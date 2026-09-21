@@ -3862,6 +3862,24 @@ class Agent:
         else:
             self._last_detect_j = -1
             self._sense_cd = max(0, int(self.AP.sense_idle_steps) - 1)
+
+        # **Parningsläget låser på (0236).**
+        #
+        # Ekolokaliseringens andra halva: fladdermusen pingar glest när inget
+        # är på gång och tätt när den har ett mål. Här fanns bara den första.
+        # En gren i `build_inputs` skulle tvinga tät sensing i parningsläge men
+        # nollade nedräkningen först *efter* cachevägen, och schemat skrev
+        # sedan över den — den ändrade aldrig kadensen.
+        #
+        # Uppmätt pingade redo djur i 25 procent av tickarna, och en synepisod
+        # varar i median tre tick: en partner som dyker upp inom synhåll hinner
+        # ofta försvinna före nästa ping. Se `docs/sensingen-mot-rorelsen.md`.
+        #
+        # Beräkningskostnaden är liten eftersom parningsläget är ovanligt —
+        # ungefär 2 µs per agenttick i mätningen. Energikostnaden är oförändrad:
+        # sinnena kostar per tick sedan 0232, oberoende av pingtakten.
+        if self._mating_mode:
+            self._sense_cd = 0
             
     def build_inputs(self, world: World, rng: np.random.Generator,
                      sectors: tuple[np.ndarray, np.ndarray] | None = None,
@@ -3876,8 +3894,6 @@ class Agent:
             return self._build_inputs_from_cache()
     
         # Full sensing
-        if self._mating_mode:
-            self._sense_cd = 0
     
         (
             B0, C0, rays_B, rays_C,

@@ -2631,7 +2631,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0235~~ | räckviddstaket `_sense_m_eff` borttaget: varje djur ser till sin egen synvidd i stället för 3 celler så fort föda finns nära | perceptionen | **klart**, se nedan — "ser ingen alls" 53–57 % → 18–29 %; populationsutfallet inom bruset |
 | — | sektorpercepten och grannsökningens yttre radie läser `ray_len_front` från det första djuret i listan (`AP0`) och använder den för alla; synvidden är ärftlig och betald per nivå | perceptionen | **öppen** — funnen i 0235 |
 | — | tre frön avgör inte populationens öde: B och 0235 är samma mekanism men gav utdöende vid månad 124 respektive 85 i frö 1 | mätningen | **öppen** — fler frön eller ett mått som inte hänger på banan |
-| — | parningslägets "tvinga full räckvidd" i `build_inputs` är död kod: varken kadensen eller grannsökningens räckvidd påverkas | perceptionen | **öppen** — ersätts av låsning i parningsläge |
+| ~~0236~~ | parningsläget låser på: ping varje tick i stället för den döda grenen i `build_inputs` | perceptionen | **klart**, se nedan — parningar per redo-tick +30–60 %; populationsutfallet inom bruset |
 | — | partnerkanalen i `_acquire_neighbours` prioriterar villiga oavsett roll; träffen pekar på en komplementär partner i 7 % av redo-tickarna | reproduktionen | **öppen** — samma princip som 0177 |
 | — | `_try_mating` läser aldrig rollen: 52–64 % av parningarna sker inom samma roll, och en icke-bärare kan bli dräktig | reproduktionen | **öppen** — korrekthet; två kön |
 | — | boom och krasch: alla femton körningar i mätningen boomar kring månad 20–30 och kraschar, oavsett sensing | ekologin | **öppen** — den saknade regleringen söks i verkliga ekosystem |
@@ -2796,6 +2796,35 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Parningsläget låser på (0236)
+
+*Dynamikändring. Underlag `runs/p236`, fem frön, 150 månader, mot 0235 i
+`runs/reglering`.*
+
+Ekolokaliseringens andra halva: glesa ping när inget är på gång, täta när
+djuret har ett mål. Pingschemat hade bara den första. Grenen i `build_inputs`
+som skulle tvinga tät sensing i parningsläge nollade nedräkningen först efter
+cachevägen, och schemat skrev sedan över den. Den ändrade aldrig kadensen.
+
+Nu nollas nedräkningen sist i `_update_sensing_schedule` när djuret är i
+parningsläge, och den döda grenen är borttagen. Ett parningsberett djur pingar
+varje tick. Energikostnaden är oförändrad, eftersom sinnena kostar per tick
+sedan 0232; beräkningskostnaden mättes i experiment C till ungefär 2 µs per
+agenttick.
+
+```
+                         frö 1   frö 2   frö 3   frö 4   frö 5
+parningar per 1 000 redo-tick
+  0235                    12,7    14,9    11,8    13,2    47,9
+  0236                    20,7    18,7    16,4    52,8    26,5
+utdöd (månad)
+  0235                      85      82      93      84     103
+  0236                      82      91   lever (3)   102     128
+```
+
+Effektiviteten stiger i fyra frön av fem. Populationsutfallet ligger inom
+bruset: boomen och kraschen är desamma, och frö 4 boomade till 3 411 djur.
 
 ### Mätning: populationens reglering
 
