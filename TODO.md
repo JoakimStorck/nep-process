@@ -2626,6 +2626,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0233~~ | instrument: parningsanspråkets faktorer var för sig, ackumulerade per tick | reproduktionen | **klart**, se nedan — bitidentisk; närheten stryper, inte driften |
 | ~~—~~ | partnern upptäcks ut till synvidden men parningsdriften är noll från 5 celler | reproduktionen | **falsifierad** — att ta bort närhetsfaktorn gav färre parningar och utdöende i 3 frön av 3, se nedan |
 | ~~0234~~ | instrument: avståndshinkar för den upptäckta partnern | reproduktionen | **klart**, se nedan — bitidentisk; bara 0,88 % av redo-tickarna har en partner inom parningsavstånd |
+| ~~—~~ | uppbromsning vid möte: farten skalas med `1 − närhet` när parningen vinner arbitreringen | reproduktionen | **falsifierad** — bromsen tar i under en tiondel av mötena; utdöende tidigare i alla tre frön, se nedan |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
 | — | flockningen är **inte** problemet: klustringen är 8,5× bättre än slump, bäst uppmätta någonsin, och flockanspråket vinner 48 % av tickarna | ekologin | **besvarad** i 0233 — hypotesen att farten brutit flockningen falsifierad |
 | — | kontroll saknas: vi vet inte om utdöendet vid månad 105 är nytt efter 0226–0232 eller fanns före | ekologin | **öppen** — kräver samma trefrökörning på 0224 |
@@ -2782,6 +2783,50 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Falsifierat: uppvaktningsbromsen tar inte (försök, tillbakadraget)
+
+*Dynamikändring, prövad och tillbakadragen. Skrivs in så att den inte prövas
+om i samma form. Underlag `runs/p235`, tre frön, 150 månader, mot baslinjens
+tre; försökets diff i `runs/p235/0235-forsok.diff`.*
+
+**Hypotesen.** 0234 mätte att bara 0,88 procent av redo-tickarna har en
+behörig partner inom `PP.mating_radius = 3,0`, och att parningen läser
+`_cached_agent_hit`, den enda träffen från senaste sensingsvepet. Två klara
+djur kan därför passera varandra innan något svep hittar. Närhet räcker inte,
+de måste dröja kvar. Försöket lät farten skalas med `1 − närhet`, samma
+närhetsfaktor som graderar parningsanspråket: full fart bortom fem celler,
+halv vid tre, stillastående inom `attack_range`. Villkoret var att parningen
+vunnit arbitreringen.
+
+**Utfallet blev sämre eller oförändrat:**
+
+```
+                 baslinje                       uppvaktningsbroms
+frö 1    utdöd 105 mån, topp 520, 748 parn.     utdöd  78 mån, topp 854, 1 126 parn.
+frö 2    överlever (34), topp 662, 1 261        överlever (5), topp 573, 951
+frö 3    utdöd 106 mån, topp 401, 446           utdöd  99 mån, topp 396, 566
+```
+
+Fler parningar i två frön, men utdöendet kom tidigare i alla tre, och i frö 1
+följdes den högre toppen av en djupare krasch.
+
+**Varför: bromsen sitter bakom en grind som nästan aldrig öppnas.**
+Parningsanspråket vinner fortfarande 0,1 procent av tickarna, med
+oförändrad medianstyrka 0,033. En probmätning på ren HEAD (samma scenario,
+tre frön, 1 500 tick, `runs/p235/probe_parning.py`) visar att parningen
+vinner i bara **5–9 procent** av de tick då en redo komplementär partner
+står inom parningsavstånd. Flocken tar 35–42 procent och termoregleringen
+28–39. Orsaken är närhetsrampen: den går från `attack_range` 1,5 till 5
+celler, så vid parningsradien 3,0 är närheten 0,57. Med medeldriften 0,49
+får anspråket poängen ≈ 0,56 mot flockens median 0,78.
+
+Att dröja kvar lönar sig däremot. 74–76 procent av episoderna med en
+komplementär partner inom tre celler varar en enda tick; av de episoder som
+varar minst tre tick leder 49–79 procent till parning. Hypotesen håller alltså,
+men mekanismen måste nå mötena, inte bara de tick parningen redan vinner.
+Probmätningen fann därtill att sensingen och partnerkanalen tappar de flesta
+mötena innan arbitreringen alls ställs inför dem; se mätningen av sensingen.
 
 ### Falsifierat: närhetsfaktorn var inte det bindande (försök, tillbakadraget)
 
