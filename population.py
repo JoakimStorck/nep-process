@@ -1550,6 +1550,14 @@ class Population:
     
         if self._slot_distance(a_slot, b_slot, squared=True) > float(self.PP.mating_radius) ** 2:
             return
+
+        # **Två kön (0238).** Rollerna dras vid födseln och är komplementära,
+        # men parningen läste dem aldrig. Uppmätt skedde 52–64 procent av
+        # parningarna inom samma roll, och när två icke-bärare parade sig blev
+        # initiativtagaren dräktig. Bärarrollen var därmed en styrsignal och
+        # inget kön. Se `docs/sensingen-mot-rorelsen.md`.
+        if bool(getattr(agent, "_bearare", False)) == bool(getattr(best, "_bearare", False)):
+            return
     
         if self.PP.compat_enabled:
             compat = genetic_compatibility(
@@ -1569,7 +1577,7 @@ class Population:
         # Ett villkor som beror på **kondition** i stället för på ärftlig massa
         # skulle stänga vägen, eftersom kondition fluktuerar och inte går att
         # ärva sig fri från. Se `TODO.md`.
-        # Rollerna är dragna vid födseln och komplementära; `_find_best_mate`
+        # Rollerna är dragna vid födseln och komplementära; spärren ovan
         # släpper bara igenom par där de skiljer sig. Se `phenotype._T_BEARER`
         # för varför massregeln — den tyngre bär — var en runaway utan jämvikt.
         if bool(getattr(best, "_bearare", False)):

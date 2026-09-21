@@ -2633,7 +2633,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | tre frön avgör inte populationens öde: B och 0235 är samma mekanism men gav utdöende vid månad 124 respektive 85 i frö 1 | mätningen | **öppen** — fler frön eller ett mått som inte hänger på banan |
 | ~~0236~~ | parningsläget låser på: ping varje tick i stället för den döda grenen i `build_inputs` | perceptionen | **klart**, se nedan — parningar per redo-tick +30–60 %; populationsutfallet inom bruset |
 | ~~0237~~ | partnerkanalen kräver komplementär roll: ett parningsberett djur söker närmaste villiga av den andra rollen | reproduktionen | **klart**, se nedan — fyra frön av fem lever vid månad 150; svansen efter kraschen överlever och växer igen |
-| — | `_try_mating` läser aldrig rollen: 52–64 % av parningarna sker inom samma roll, och en icke-bärare kan bli dräktig | reproduktionen | **öppen** — korrekthet; två kön |
+| ~~0238~~ | två kön: `_try_mating` avvisar par med samma roll | reproduktionen | **klart**, se nedan — parningar per redo-tick faller till en fjärdedel; fyra frön av fem dör ut igen |
+| — | med två kön blir den sneda könskvoten en brist på partner: bärarandelen 0,21–0,67 hos de överlevande i 0237 | reproduktionen | **öppen** — samma fråga som Fishers jämvikt (0187) |
 | — | boom och krasch: alla femton körningar i mätningen boomar kring månad 20–30 och kraschar, oavsett sensing | ekologin | **öppen** — den saknade regleringen söks i verkliga ekosystem |
 | ~~—~~ | mätning: populationens reglering, fem frön (`docs/regleringen.md`) | ekologin | **klart**, se nedan — scramble utan contest; reproduktionen läser inte trängseln; livshistorien skenar under boomen |
 | — | konkurrensen är ren scramble: under kraschen ligger 30–50 % av de vuxna under underhåll samtidigt, och ingen grupp behåller tillgången | ekologin | **öppen** — contest-mekanism saknas (revir, rangordning, interferens) |
@@ -2796,6 +2797,42 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Två kön (0238)
+
+*Dynamikändring. Underlag `runs/p238`, fem frön, 150 månader, mot 0237 i
+`runs/p237`.*
+
+Rollerna dras vid födseln och är komplementära, men `_try_mating` läste dem
+aldrig. Uppmätt skedde 52–64 procent av parningarna inom samma roll, och när
+två icke-bärare parade sig blev initiativtagaren dräktig. Bärarrollen var en
+styrsignal och inget kön. Kommentaren hänvisade till en `_find_best_mate` som
+inte längre finns.
+
+Nu avvisas par med samma roll innan kompatibiliteten prövas. Parning sker
+mellan hane och hona.
+
+```
+                         frö 1        frö 2   frö 3        frö 4        frö 5
+parningar per 1 000 redo-tick
+  0237                    14,2         12,5    11,2         22,3          8,7
+  0238                     4,1          4,2     3,8          2,8          5,8
+utdöd (månad)
+  0237               lever (116)         89   lever (3)    lever (48)   lever (108)
+  0238                     100          110   lever (258)       79           87
+```
+
+Parningarna per redo-tick faller till ungefär en fjärdedel, och fyra frön av
+fem dör ut igen. Det är väntat i riktning men större än läckans storlek
+förklarar ensam: över hälften av parningarna var tidigare inom samma roll, så
+en halvering var att vänta. Trolig medverkande orsak är könskvoten. Med två
+kön blir en skev bärarandel direkt en brist på partner för det talrikare
+könet. Den mättes bara hos överlevande (0,29 i frö 3); egen rad.
+
+**Förbehåll.** Ändringen är en rättelse enligt beslutet om två kön, inte en
+förbättring av utfallet. Den gör modellen känsligare för könskvoten och för
+att hitta partner, vilket gör regleringsarbetet (`docs/design-regleringen.md`)
+och Fishers jämvikt viktigare.
 
 ### Partnerkanalen kräver komplementär roll (0237)
 
