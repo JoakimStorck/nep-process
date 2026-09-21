@@ -2639,6 +2639,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | konkurrensen är ren scramble: under kraschen ligger 30–50 % av de vuxna under underhåll samtidigt, och ingen grupp behåller tillgången | ekologin | **öppen** — contest-mekanism saknas (revir, rangordning, interferens) |
 | — | fortplantningen läser individens energi men inte trängseln: mödrarna har median `E_frac` 0,95–0,99 vid parningen även under kraschen | reproduktionen | **öppen** |
 | — | livshistorien skenar under boomen: i frö 5 krymper medianmassan 15× och föräldrar föder vid 1,8 månader | livshistorien | **öppen** — en liten kropp är inte dyr nog i en trängd värld |
+| — | designskiss för regleringen: rangordning vid betet (contest), inkomstbaserad fortplantning, interferens, revir, utvandring, refug (`docs/design-regleringen.md`) | ekologin | **förslag** — föreslagen ordning: mät agentordningens dolda prioritet, sedan rangordning, sedan inkomst |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
 | — | flockningen är **inte** problemet: klustringen är 8,5× bättre än slump, bäst uppmätta någonsin, och flockanspråket vinner 48 % av tickarna | ekologin | **besvarad** i 0233 — hypotesen att farten brutit flockningen falsifierad |
 | — | kontroll saknas: vi vet inte om utdöendet vid månad 105 är nytt efter 0226–0232 eller fanns före | ekologin | **öppen** — kräver samma trefrökörning på 0224 |
