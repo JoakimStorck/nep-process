@@ -2632,7 +2632,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | sektorpercepten och grannsökningens yttre radie läser `ray_len_front` från det första djuret i listan (`AP0`) och använder den för alla; synvidden är ärftlig och betald per nivå | perceptionen | **öppen** — funnen i 0235 |
 | — | tre frön avgör inte populationens öde: B och 0235 är samma mekanism men gav utdöende vid månad 124 respektive 85 i frö 1 | mätningen | **öppen** — fler frön eller ett mått som inte hänger på banan |
 | ~~0236~~ | parningsläget låser på: ping varje tick i stället för den döda grenen i `build_inputs` | perceptionen | **klart**, se nedan — parningar per redo-tick +30–60 %; populationsutfallet inom bruset |
-| — | partnerkanalen i `_acquire_neighbours` prioriterar villiga oavsett roll; träffen pekar på en komplementär partner i 7 % av redo-tickarna | reproduktionen | **öppen** — samma princip som 0177 |
+| ~~0237~~ | partnerkanalen kräver komplementär roll: ett parningsberett djur söker närmaste villiga av den andra rollen | reproduktionen | **klart**, se nedan — fyra frön av fem lever vid månad 150; svansen efter kraschen överlever och växer igen |
 | — | `_try_mating` läser aldrig rollen: 52–64 % av parningarna sker inom samma roll, och en icke-bärare kan bli dräktig | reproduktionen | **öppen** — korrekthet; två kön |
 | — | boom och krasch: alla femton körningar i mätningen boomar kring månad 20–30 och kraschar, oavsett sensing | ekologin | **öppen** — den saknade regleringen söks i verkliga ekosystem |
 | ~~—~~ | mätning: populationens reglering, fem frön (`docs/regleringen.md`) | ekologin | **klart**, se nedan — scramble utan contest; reproduktionen läser inte trängseln; livshistorien skenar under boomen |
@@ -2796,6 +2796,44 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Partnerkanalen kräver komplementär roll (0237)
+
+*Dynamikändring. Underlag `runs/p237`, fem frön, 150 månader, mot 0236 i
+`runs/p236`.*
+
+`_acquire_neighbours` gav ett parningsberett djur närmaste **villiga**
+artfrände som träff, oavsett roll. Uppmätt pekade träffen på en komplementär
+partner i 7 procent av redo-tickarna, fast en sådan fanns inom synhåll i 36.
+Djuret låste på någon med samma roll, som det inte kan para sig med. Samma
+princip som 0177: ett djur ska inte styra mot det omöjliga.
+
+Nu räknas en kandidat som villig bara om den är i parningsläge **och** har
+den andra rollen. Övriga kandidater läggs efter, som förut.
+
+```
+                         frö 1        frö 2   frö 3       frö 4       frö 5
+utdöd (månad)
+  0236                      82           91   lever (3)      102         128
+  0237               lever (116)         89   lever (3)   lever (48)  lever (108)
+parningar per 1 000 redo-tick
+  0236                    20,7         18,7    16,4        52,8        26,5
+  0237                    14,2         12,5    11,2        22,3         8,7
+```
+
+**Fyra frön av fem lever vid månad 150**, vilket ingen tidigare version
+klarat. Kraschen är densamma. Det som ändras är svansen: efter kraschen hänger
+populationerna kvar på 10–40 djur i flera år och växer sedan igen, i frö 1 till
+637 djur och i frö 4 till 2 563. Rätt målval betyder mest när det finns få att
+välja mellan, så utfallet är en räddning ur Allee-fällan och ingen reglering.
+Boomen och kraschen upprepas.
+
+Parningarna per redo-tick faller. Trolig orsak, inte mätt: parningen läser
+ännu inte rollen (0238), så före 0237 räknades också parningar inom samma roll,
+och de blir färre när kanalen styr mot den andra rollen.
+
+**Förbehåll.** Bärarandelen hos de överlevande är 0,21, 0,67, 0,34 och 0,55,
+långt från Fishers 0,5.
 
 ### Parningsläget låser på (0236)
 

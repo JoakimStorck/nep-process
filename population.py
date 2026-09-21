@@ -4151,20 +4151,33 @@ class Population:
         # Biologiskt är det en separat perceptuell kanal och inte en genväg:
         # läten, dofter och uppvisning är evolverade just för att vara märkbara
         # på avstånd. Lokaliteten är orörd — samma celler, samma synellips.
+        #
+        # **Villig räcker inte; rollen ska vara den andra (0237).** Kanalen
+        # prioriterade närmaste villiga oavsett roll. Uppmätt pekade träffen på
+        # en komplementär partner i 7 procent av redo-tickarna, mot 36 procent
+        # då en sådan fanns inom synhåll — djuret låste på en artfrände med
+        # samma roll, som det inte kan para sig med. Samma princip som 0177:
+        # ett djur ska inte styra mot det omöjliga. Se
+        # `docs/sensingen-mot-rorelsen.md`.
         want_mate = np.zeros(n, dtype=bool)
+        seeker_role = np.zeros(n, dtype=bool)
         for k, i in enumerate(idx):
             want_mate[k] = bool(getattr(alive[i], "_mating_mode", False))
+            seeker_role[k] = bool(getattr(alive[i], "_bearare", False))
         cand_ready = np.zeros(cand_slot.size, dtype=bool)
         if want_mate.any():
             by_slot = {}
             for a in alive:
                 sl = int(getattr(a, "store_slot", -1))
                 if sl >= 0:
-                    by_slot[sl] = bool(getattr(a, "_mating_mode", False))
-            cand_ready = np.fromiter(
-                (by_slot.get(int(sv), False) for sv in cand_slot),
-                dtype=bool, count=cand_slot.size,
-            )
+                    by_slot[sl] = (bool(getattr(a, "_mating_mode", False)),
+                                   bool(getattr(a, "_bearare", False)))
+            cand = [by_slot.get(int(sv), (False, False)) for sv in cand_slot]
+            cand_ready = np.fromiter((c[0] for c in cand), dtype=bool,
+                                     count=cand_slot.size)
+            cand_role = np.fromiter((c[1] for c in cand), dtype=bool,
+                                    count=cand_slot.size)
+            cand_ready &= cand_role != seeker_role[cand_row]
 
         ok = (
             (dist > 0.0)
@@ -4183,9 +4196,10 @@ class Population:
         rel = rel[ok]
         cand_ready = cand_ready[ok]
 
-        # Ett parningsberett djur söker närmaste **villiga**; övriga söker
-        # närmaste artfrände. Sorteringsnyckeln gör det utan en andra gather:
-        # ovilliga kandidater läggs efter de villiga för sökare i parningsläge.
+        # Ett parningsberett djur söker närmaste **villiga av den andra
+        # rollen**; övriga söker närmaste artfrände. Sorteringsnyckeln gör det
+        # utan en andra gather: övriga kandidater läggs efter de villiga
+        # komplementära för sökare i parningsläge.
         prio = np.zeros(dist.size, dtype=np.float64)
         seeker_ready = want_mate[cand_row]
         prio[seeker_ready & ~cand_ready] = 1.0
