@@ -2635,6 +2635,10 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | partnerkanalen i `_acquire_neighbours` prioriterar villiga oavsett roll; träffen pekar på en komplementär partner i 7 % av redo-tickarna | reproduktionen | **öppen** — samma princip som 0177 |
 | — | `_try_mating` läser aldrig rollen: 52–64 % av parningarna sker inom samma roll, och en icke-bärare kan bli dräktig | reproduktionen | **öppen** — korrekthet; två kön |
 | — | boom och krasch: alla femton körningar i mätningen boomar kring månad 20–30 och kraschar, oavsett sensing | ekologin | **öppen** — den saknade regleringen söks i verkliga ekosystem |
+| ~~—~~ | mätning: populationens reglering, fem frön (`docs/regleringen.md`) | ekologin | **klart**, se nedan — scramble utan contest; reproduktionen läser inte trängseln; livshistorien skenar under boomen |
+| — | konkurrensen är ren scramble: under kraschen ligger 30–50 % av de vuxna under underhåll samtidigt, och ingen grupp behåller tillgången | ekologin | **öppen** — contest-mekanism saknas (revir, rangordning, interferens) |
+| — | fortplantningen läser individens energi men inte trängseln: mödrarna har median `E_frac` 0,95–0,99 vid parningen även under kraschen | reproduktionen | **öppen** |
+| — | livshistorien skenar under boomen: i frö 5 krymper medianmassan 15× och föräldrar föder vid 1,8 månader | livshistorien | **öppen** — en liten kropp är inte dyr nog i en trängd värld |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
 | — | flockningen är **inte** problemet: klustringen är 8,5× bättre än slump, bäst uppmätta någonsin, och flockanspråket vinner 48 % av tickarna | ekologin | **besvarad** i 0233 — hypotesen att farten brutit flockningen falsifierad |
 | — | kontroll saknas: vi vet inte om utdöendet vid månad 105 är nytt efter 0226–0232 eller fanns före | ekologin | **öppen** — kräver samma trefrökörning på 0224 |
@@ -2791,6 +2795,37 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Mätning: populationens reglering
+
+*Utan kodändring. Protokoll och siffror i `docs/regleringen.md`; prob och
+rådata i `runs/reglering`, fem frön, 150 månader, HEAD 0235. Proben ändrar
+inte banan: frö 1–3 bitidentiska med `runs/p235b` utom tidtagningen.*
+
+Frågan var varför populationen boomar och kraschar, när det i naturen är
+undantaget. Fyra hypoteser prövades.
+
+**Konkurrensen är scramble.** Under kraschen förskjuts hela fördelningen av de
+vuxnas intag i förhållande till basalen. I den värsta månaden efter toppen
+ligger 30–50 procent av de vuxna under underhåll samtidigt. Ingen grupp
+behåller tillgången.
+
+**Dräktighetens fördröjning förklarar inte kraschen.** Dräktigheten är
+0,8–1,0 månader, och floran per djur sjunker bara 2–15 procent mellan parning
+och födsel.
+
+**Ungarnas överlevnad är täthetsberoende men slår till sent.** 47–68 procent
+lever tre månader i de glesa fröna, 14 procent i frö 5 med 5 400 djur.
+Regleringen verkar genom att ungar föds och dör, inte genom att färre föds.
+Mödrarna har median `E_frac` 0,95–0,99 vid parningen även under kraschen: i
+en scramble är det alltid någon som är mätt, och det är den som parar sig.
+
+**Livshistorien skenar under boomen.** I frö 5 krymper medianmassan från 0,37
+till 0,02 kg, föräldrar föder vid 1,8 månaders ålder och 95–99 procent av
+populationen är yngre än sex månader. Floran betas ner till en tiondel.
+
+Slutsatsen är att modellen saknar contest, och att fortplantningen inte
+reagerar på trängsel. Båda är öppna rader.
 
 ### Räckviddstaket bort (0235)
 
