@@ -9,7 +9,7 @@ import numpy as np
 
 from world import World, WorldParams
 from mlp import MLPGenome
-from agent import Agent, AgentParams
+from agent import Agent, AgentParams, MINUTER_PER_MANAD
 from genetics import (
     child_genome_from_parent,
     recombine,
@@ -4683,7 +4683,6 @@ class Population:
         dt = float(ctx.dt)
     
         attack_range = float(self.AP.attack_range)
-        cost_frac = float(self.AP.attack_cost_per_s)
     
         attack_score_min = float(getattr(self.AP, "attack_score_min", 0.18))
         predator_trait_min = float(getattr(self.AP, "predator_trait_min", 0.20))
@@ -4731,13 +4730,19 @@ class Population:
             if score <= attack_score_min:
                 continue
     
-            mismatch_cost = float(getattr(predator.AP, "hunt_mismatch_cost", 2.0))
-            cost_mult = 1.0 + (mismatch_cost - 1.0) * max(0.0, 1.0 - pred_diet)
+            # **Anfallet kostar en rusning (0243).** Rusningens effekt gånger
+            # dess längd, räknad på angriparens basal; se
+            # `AgentParams.anfall_effektfaktor`. Straffet för att jaga med
+            # växtätarkost, `hunt_mismatch_cost`, är borttaget: det saknade
+            # mekanism, och efter 0240–0242 finns en — ett trubbigt vapen betalar
+            # rusningen men skadar nästan inget.
+            _AP = predator.AP
+            _basal = (float(predator.pheno.metabolism_scale) * float(_AP.k_basal)
+                      * float(predator.body.M_wet()) ** 0.75)
+            _E_anfall = (float(_AP.anfall_effektfaktor) * _basal
+                         * float(_AP.anfall_minuter) / MINUTER_PER_MANAD)
             _E_pre = float(predator.body.E_total())
-            predator.body.take_energy(
-                cost_frac * hunt_eff * cost_mult * float(predator.body.E_cap()) * dt,
-                dt=dt,
-            )
+            predator.body.take_energy(_E_anfall, dt=dt)
             self._efl_add("E_attack", float(predator.body.E_total()) - _E_pre)
             self._write_body_surface_to_store(predator.store_slot, predator)
     

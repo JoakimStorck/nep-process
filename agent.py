@@ -118,6 +118,10 @@ def sigmoid(x: float) -> float:
 def _clamp01(x: float) -> float:
     return 0.0 if x < 0.0 else 1.0 if x > 1.0 else x
     
+# Modellens tidsenhet är månaden (dt = 0,02 ger 50 tick per månad). Omräkning
+# för förlopp som anges i minuter, som ett anfall (0243).
+MINUTER_PER_MANAD = 60.0 * 24.0 * 365.25 / 12.0   # 43 830
+
 # -------------------------
 # Params
 # -------------------------
@@ -855,7 +859,20 @@ class AgentParams:
     # ------------------------
     attack_range: float = 1.5        # rutnätsenheter — max avstånd för attack
     attack_energy_gain: float = 0.5  # fraktion av bytets förlorade energi som predatorn får
-    attack_cost_per_s: float = 5.0  # fraktion av predatorns Ecap per sekund som attacken kostar
+
+    # **Anfallet är en rusning (0243).** Kostnaden är rusningens effekt gånger
+    # dess längd, räknad på angriparens egen basal:
+    #
+    #     E_anfall = anfall_effektfaktor · basal · anfall_minuter
+    #
+    # Båda talen är **förankrade, inte härledda.** Däggdjurs maximala aeroba
+    # effekt ligger omkring tio gånger basalen (Weibel och Hoppeler); en rusning
+    # mot ett byte varar några minuter. Den gamla kostnaden,
+    # `attack_cost_per_s = 5,0` gånger energitaket och dt, gav ungefär tio
+    # procent av energitaket per anfall, alltså i storleksordningen en veckas
+    # basal för några minuters jakt.
+    anfall_effektfaktor: float = 10.0
+    anfall_minuter: float = 5.0
 
     # Selektiv predator-prey-logik
     predator_trait_min: float = 0.20
@@ -865,9 +882,7 @@ class AgentParams:
     # En herbivore (diet=0) får hunt_eff=0 oavsett predation-trait.
     # En generalist (diet=0.5) får hunt_eff = predation × 0.5^1.5 ≈ 0.35×predation.
     # En karnivor (diet=1.0) får hunt_eff = predation (fullt utbyte).
-    # Mismatch-kostnad: predation utan diet ger extra attackkostnad (kJ slösas).
     hunt_diet_exp: float = 1.5       # exponent för diet-skalning av jaktförmåga
-    hunt_mismatch_cost: float = 2.0  # multiplikator på attackkostnad vid låg diet
     threat_predation_min: float = 0.35
     hunt_score_min: float = 0.12
     attack_score_min: float = 0.18

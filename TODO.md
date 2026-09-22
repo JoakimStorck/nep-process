@@ -2646,6 +2646,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0240~~ | vapnet bärs: `predation` är vapnets storlek, och vapenvävnaden (`vapen_massandel = 0,03`, förankrad) läggs till den burna massan | selektionen | **klart**, se nedan — mekanismen verkar, men selektionen syns inte mot driften |
 | ~~0241~~ | skärande tänder maler inte: fiberjäsningen gånger `1 − predation` | selektionen | **klart**, se nedan — vapnet selekteras nedåt i tre frön av fem; populationen fattigare under övergången |
 | ~~0242~~ | predationens skada följer arbetet i stöten: `D_max · vapen · M_angripare / M_byte` per anfall; `attack_damage_per_s` borttagen | reproduktionen | **klart**, se nedan — mätt tillsammans med 0243; predationen dödar för första gången, 4–11 % av dödsfallen |
+| ~~0243~~ | anfallet kostar en rusning: 10 gånger basalen i 5 minuter (förankrat); `attack_cost_per_s` och `hunt_mismatch_cost` borttagna | reproduktionen | **klart**, se nedan — anfallets kostnad föll 100–500 gånger |
 | — | bytet föder inte angriparen: kroppen läggs som kadaver över radie 2, och `attack_energy_gain` saknar läsare; andelen kadaver i födan är oförändrad (0,15–0,33 %) trots att predationen dödar | reproduktionen | **öppen** — funnen i 0242–0243 |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
@@ -2805,6 +2806,58 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Anfallet kostar en rusning (0243)
+
+*Dynamikändring. Mätt tillsammans med 0242 i `runs/p242-243`, fem frön, 150
+månader, mot 0241 i `runs/p241`, på användarens beslut.*
+
+Den gamla kostnaden, `attack_cost_per_s = 5,0` gånger energitaket och dt, gav
+ungefär tio procent av energitaket per anfall: i storleksordningen en veckas
+basal för några minuters jakt. Nu är kostnaden rusningens effekt gånger dess
+längd, räknad på angriparens egen basal:
+
+    E_anfall = anfall_effektfaktor · basal · anfall_minuter / MINUTER_PER_MANAD
+
+`anfall_effektfaktor = 10` är förankrad i däggdjurs maximala aeroba effekt,
+omkring tio gånger basalen (Weibel och Hoppeler), och `anfall_minuter = 5` i en
+rusnings längd. `MINUTER_PER_MANAD` är ny, eftersom modellens tidsenhet är
+månaden. Straffet `hunt_mismatch_cost` för att jaga med växtätarkost är
+borttaget: det saknade mekanism, och efter 0240–0242 finns en, eftersom ett
+trubbigt vapen betalar rusningen men skadar nästan inget.
+
+**Utfallet av 0242 och 0243 tillsammans:**
+
+```
+                         frö 1   frö 2   frö 3   frö 4   frö 5
+döda av predation
+  0241                       0       0       0       0       0
+  0242–0243                 59     196     110      64      30
+  andel av dödsfallen      5 %    11 %    15 %     4 %     5 %
+bytets ålder, median (mån) 0,5     1,3     0,3     0,9     0,2
+anfallens kostnad, summa (J)
+  0241                 8,9e8   1,8e8   4,4e8   1,4e8   1,8e8
+  0242–0243            1,0e6   3,4e6   2,0e6   1,4e6   4,8e5
+utdöd (månad)
+  0241                    66      76   lever (8)   91     127
+  0242–0243               93      71     110     128     117
+predation hos födda, median, första → sista fönstret
+  0242–0243        0,52→0,49 0,46→0,46 0,49→0,28 0,53→0,72 0,58→0,56
+```
+
+**Predationen dödar för första gången**, 4–15 procent av dödsfallen, och nästan
+bara ungar: medianbytet är mellan en vecka och en dryg månad gammalt och väger
+25–53 gram. **Anfallens kostnad föll 100–500 gånger.** Alla fem frön dör ut,
+mot fyra av fem i 0241; utdödstiderna ligger inom bruset.
+
+Vapnet selekteras inte längre nedåt: det sjunker i ett frö av fem, mot tre i
+0241. Varför är inte mätt. Angriparen får ingen mat av sitt byte — andelen
+kadaver i födan är oförändrad, 0,15–0,33 procent — så vinsten, om det finns
+någon, är inte näring. En möjlighet är att det lönar sig att döda
+konkurrenters ungar; en annan är drift. Egen rad om bytet som inte föder
+angriparen.
+
+**Rökprov:** `liten6` 400 tick frö 1, invariantsviten godkänd.
 
 ### Predationens skada följer arbetet i stöten (0242)
 
