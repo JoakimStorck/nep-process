@@ -91,42 +91,121 @@ Förslagen ska följa projektets grundprinciper, och här är de särskilt skarp
 Sex mekanismer som reglerar verkliga populationer, ordnade efter hur väl de
 träffar mätningens fynd och hur mycket modell de kräver.
 
-### 1. Rangordning vid betet — contest
+### 1. Rangordning genom strid — contest
 
-**Biologin.** När två djur betar samma fläck vinner det dominanta, oftast det
-större eller det i bättre kondition. Den underlägsna får resterna eller flyttar.
-Det är Nicholsons contest, och den är skälet till att bristen i naturen drabbar
-några hårt i stället för alla lite.
+**Biologin.** När två djur betar samma fläck vinner det dominanta, och den
+underlägsna får resterna eller flyttar. Det är Nicholsons contest, och den är
+skälet till att bristen i naturen drabbar några hårt i stället för alla lite.
 
-**I modellen.** Eftersom djuren redan betar i tur och ordning är ordningen
-själva prioriteten. Rangordningen behöver alltså inte byggas som ett nytt
-betespass per cell: det räcker att **loopen i `_step_move_system` sorteras
-efter dominans** i stället för efter listans ordning. Dominansen läses ur tal
-som redan finns, kroppens massa, möjligen viktad med kondition. Den
-underlägsna får det som återstår, och eftersom betet är söktidsbegränsat blir
-förlusten graderad och inte binär.
+**Hur djuren vet vem som är dominant.** Rangordningen uppstår ur möten och
+bärs av minne:
+
+- **Bedömning före striden** (Parker 1974; Enquist och Leimar 1983). Djuren
+  bedömer varandras förmåga att hålla en resurs genom signaler som är dyra att
+  fejka: storlek, rop, uppvisning. Går signalerna inte att skilja trappas
+  mötet upp stegvis, och den som först inser att den är svagare drar sig
+  tillbaka.
+- **Minne av enskilda motståndare.** Höns avgör rangen i ett fåtal
+  hackstrider (Schjelderup-Ebbe 1922); därefter viker förloraren utan strid.
+- **Vinnar- och förlorareffekter.** Den som vunnit vinner oftare nästa gång.
+  Det räcker för att ge linjära rangordningar ur små skillnader.
+
+En rangordning är därför **stabilare än styrkeskillnaderna under den**, och de
+flesta konflikter löses utan strid. Det är det som gör contest till reglering
+och inte bara till omfördelning.
+
+**Vad ett vapen är.** Rovdjur skadar inte mer för att de är starkare, utan
+för att de koncentrerar kraften: skada uppstår när trycket överstiger
+vävnadens hållfasthet, och tänder och klor lägger kraften på en liten yta.
+Betarnas vapen, horn och hovar, är trubbiga och ofta formade för ritualiserad
+knuffkamp.
+
+**Vad ett vapen kostar.** Tänderna är både vapen och verktyg: skärande
+rovtänder kan inte mala växter, och utan malning når tarmens mikrober inte
+cellulosan. Därtill ska vapnet byggas (protein och mineraler), drivas (stora
+käkmuskler med ämnesomsättning även i vila) och bäras (massa som kostar vid
+förflyttning), och det skadas vid användning: rovdjur bryter tänder, och bytet
+slår tillbaka. I en beväpnad population blir dessutom varje strid mellan
+artfränder farligare.
+
+#### Förenklingen
+
+Förståelsen ovan används för att välja förenklingar som behåller rätt
+riktning. Det mesta av kostnaden faller ut av sig själv om vapnet är
+**vävnad** och inte ett abstrakt tal, eftersom modellen redan räknar
+fysiologin på massan.
+
+1. **Ett locus, vapnet `w`.** `predation` omdefinieras från "benägenhet att
+   anfalla" till vapnets storlek och skärpa, i [0, 1]. Benägenheten att
+   använda det faller ut ur hunger, kost och bedömning.
+2. **Vapnet är kroppsmassa.** Det utgör andelen `w · f_vapen` av den magra
+   kroppen. Byggkostnaden följer tillväxtens energi och kväve,
+   underhållet följer basalen ∝ M^0,75 och bärandet följer förflyttningens
+   kostnad per kilo. Ingen ny kostnadskonstant behövs utöver `f_vapen`,
+   vapnets massandel vid `w = 1`, som förankras i käkmuskulaturens och
+   tändernas andel av kroppen hos rovdjur.
+3. **Vapnet skär i stället för att mala.** Jäsningen av fiber sänks med
+   `(1 − w)`: ett djur med fullt skärande tänder jäser ingenting, ett med
+   trubbiga maler fullt. Det är den enda kopplingen till kosten, och den går
+   genom tänderna.
+4. **Alla djur kan skada.** En stöts energi följer muskelkraften ∝ M^(2/3),
+   gånger vapnets verkan; skadan hos mottagaren är den energin delad med
+   mottagarens massa, eftersom `D` är en andel av vävnaden. En skala delas med
+   predationen och förankras i befintlig `attack_damage_per_s`.
+5. **Striden är ömsesidig och avgörs inom ticken.** En tick är ungefär 14
+   timmar och en strid tar minuter. Varje djur fortsätter tills den skada det
+   tagit når dess gräns för att ge upp, och gränsen växer med vad fläcken är
+   värd för det, hungern, och krymper med vad skadan kostar, reparationen mot
+   reserven. Den som når gränsen först förlorar, och **båda** får den skada
+   som hann uppstå. Uthållighetskriget har en sluten lösning.
+6. **Vinnaren betar först.** Förloraren får det som återstår av fläcken. Djuren
+   betar redan i tur och ordning i `_step_move_system`, så utfallet ändrar bara
+   ordningen mellan dem som möts.
+7. **Minnet ger rangordningen.** Varje djur minns utfallet mot varje
+   motståndare, keyat på id som flockens `_flock` redan är. Den som minns en
+   förlust viker utan strid. En vinnar- respektive förlorareffekt höjer eller
+   sänker gränsen för att ge upp.
+8. **Den underordnade utmanar när den ser en chans.** Den bedömer motståndaren
+   på det som syns, storlek och skada, och utmanar om den skulle vinna
+   uthållighetskriget nu.
+
+**Vad som förenklas bort, och varför det är rimligt.**
+- *Tändernas form och vapnets storlek som två loci.* Hos rovdjur utvecklas de
+  tillsammans; ett locus bär båda.
+- *Jäskammarens storlek som eget locus.* Den verkliga avvägningen för att
+  kunna beta är en stor, dyr tarm. Här ligger den i tänderna (punkt 3) och i
+  den uppehållstid som redan följer kroppsstorleken. Se den kända bristen
+  nedan.
+- *Mineralkostnad och slitage på vapnet.* Skadan i striden bär den del av
+  användningens kostnad som betyder något för regleringen.
+- *Ritualiserade strider.* De ska uppstå om de lönar sig, inte kodas.
+
+**Känd brist vid sidan av.** `_digest` låter kosten styra smältningen av även
+den lättsmälta delen: `dig = 0,80 · diet_eff`. En ren betare får då noll ur
+kadavrets lättsmälta del och en ren köttätare noll ur växtens socker och
+protein. I naturen är kött lättsmält för alla; det som kräver anpassning är
+fibern. Avvägningen ligger alltså på fel komponent. Det är en egen rättelse
+och blandas inte in här.
 
 **Vad den skulle göra.**
 - Bristen koncentreras till de underlägsna. Täckningens fördelning ska bli
   skev eller tvådelad under trängsel, inte bara förskjuten.
-- **En liten kropp blir dyr i en trängd värld.** Det är den kostnad som
-  saknas för att hålla emot livshistoriens skenande (fynd 3), och den uppstår
-  bara när det är trångt, vilket är just när den behövs.
-- De unga är de underlägsna, så ungdödligheten stiger med tätheten medan de
-  vuxna behåller tillgången. Det är det mönster som regleringen i naturen
-  oftast har.
+- **En liten kropp blir dyr i en trängd värld.** Den förlorar strider. Det är
+  den kostnad som saknas för att hålla emot livshistoriens skenande (fynd 3),
+  och den uppstår bara när det är trångt.
+- De unga förlorar mot de vuxna, så ungdödligheten stiger med tätheten medan
+  de vuxna behåller tillgången.
+- Striderna bör bli färre när rangordningen väl finns.
 
-**Kostnad.** En sortering per tick, `O(n log n)`.
+**Att kontrollera före bygget.** Rörelsen läser inga andra djurs positioner
+från samma tick (kontrollerat 22 september), så att ändra ordningen i
+`_step_move_system` påverkar bara betet och i vilken ordning slumptalen dras.
+Hur ofta betesfönster överlappar är däremot inte mätt, och det avgör hur stor
+effekten kan bli.
 
-**Att kontrollera före bygget.** Samma loop flyttar också djuren, så
-sorteringen ändrar även i vilken ordning de rör sig. Det är ofarligt om
-rörelsen inte läser andra djurs positioner från samma tick, men det ska
-verifieras. Slumptalen dras dessutom i ny ordning, så banan ändras även där
-ingen betar samma fläck.
-
-**Risk.** Om dominansen är ren massa blir storleksselektionen enkelriktad
-uppåt. Den balanseras i dag av att en stor kropp kostar mer i underhåll och
-mognar senare, men det måste mätas.
+**Risk.** Storleken ger ett övertag i striden, men den kostar i underhåll,
+mognadstid och vapnets massa. Om övertaget väger tyngre blir
+storleksselektionen enkelriktad uppåt. Det måste mätas.
 
 ### 2. Inkomstbaserad fortplantning
 
@@ -211,20 +290,19 @@ men den bör prövas efter 1 och 2, som verkar på djuren.
 
 ## Förslag till ordning
 
-0. **Gör om regleringsmätningen på dagens HEAD.** Mätningen gjordes på 0235,
-   före två kön och innan partnerkanalen blev rätt. Proben finns
-   (`runs/reglering/probe_reglering.py`) och ändrar inte banan, så det är en
-   körning och ingen patch. Den ger referensen som stegen nedan mäts mot.
-1. **Mät dagens dolda prioritet.** Hur mycket betyder agentordningen för vem
-   som äter? En instrumentpatch, bitidentisk.
-2. **Rangordning vid betet** (mekanism 1). Adresserar scramble och
-   livshistoriens skenande på en gång.
-3. **Inkomstbaserad fortplantning** (mekanism 2). Adresserar att
-   fortplantningen inte läser trängsel, och moderskostnaden i kraschen.
-4. Därefter efter utfallet: interferens, utvandring, refug.
+1. **Vapnet (mekanism 1, punkt 1–3).** `predation` blir vapen med
+   massandel och tandavvägning, och predationens skada går över till den
+   gemensamma skadefysiken. Ingen strid mellan artfränder ännu.
+2. **Striden (punkt 4–6).** Alla djur kan skada, striden är ömsesidig och
+   vinnaren betar först. Inget minne: varje möte blir en strid.
+3. **Rangordningen (punkt 7–8).** Minne, vinnar- och förlorareffekt,
+   utmaning.
+4. **Inkomstbaserad fortplantning** (mekanism 2).
+5. Därefter efter utfallet: interferens, utvandring, refug. Tarmens
+   avvägning (den kända bristen ovan) tas som egen rättelse.
 
-Varje steg mäts med regleringsproben och könskvotsproben i minst fem frön och
-redovisas mot referensen från steg 0:
+Varje steg mäts med regleringsproben och könskvotsproben i minst fem frön mot
+föregående steg:
 
 - täckningens fördelning under trängsel: skev eller tvådelad i stället för
   förskjuten;
@@ -237,17 +315,18 @@ redovisas mot referensen från steg 0:
 
 ## Öppna frågor
 
-- **Dominans av vad?** Massa ensam, massa och kondition, eller en ärftlig
-  aggressivitet med en kostnad? Det sista ger en ny axel och en ny avvägning,
-  men också ett nytt locus.
+- **Hur stor är `f_vapen`?** Vapnets massandel vid fullt vapen. Den förankras
+  i hur stor del av kroppen käkmuskler och tänder utgör hos rovdjur, och
+  markeras som förankrad, inte härledd.
 - **Hur lång är inkomstens minne?** Tidskonstanten avgör hur snabbt
   fortplantningen svarar. Dräktighetens längd är en kandidat som redan är
   härledd.
-- **Ska revir vara ett mål?** Om mekanism 1 och platstrohet ger revir som
+- **Ska revir vara ett mål?** Om striden, minnet och platstrohet ger revir som
   utfall är det bättre än att bygga dem. Om inte blir revir ett eget steg.
-- **Kön och rangordning.** Räknar dominansen med fostrets massa får en
-  dräktig hona företräde; räknar den bara kroppens egen massa får hon det
-  inte, fast det är hon som bär kostnaden. Valet avgör alltså om
-  moderskostnaden i kraschen dämpas eller förstärks. Det ska vara ett utfall
-  av hur dominansen definieras och inte en särregel för honor. Mät andelen bärare bland
-  levande i kraschen före och efter mekanism 1.
+- **Kön och rangordning.** Skadan delas med mottagarens massa. Räknas fostret
+  in skyddar det en dräktig hona; räknas det inte gör det inte, fast det är
+  hon som bär kostnaden. Valet avgör om moderskostnaden i kraschen dämpas
+  eller förstärks, och det ska följa av hur skadan definieras, inte av en
+  särregel för honor. I naturen slåss dessutom oftast hanarna om honor, inte
+  om bete; striden om partner är en senare fråga. Mät andelen bärare bland
+  levande i kraschen före och efter striden.
