@@ -2634,7 +2634,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0236~~ | parningsläget låser på: ping varje tick i stället för den döda grenen i `build_inputs` | perceptionen | **klart**, se nedan — parningar per redo-tick +30–60 %; populationsutfallet inom bruset |
 | ~~0237~~ | partnerkanalen kräver komplementär roll: ett parningsberett djur söker närmaste villiga av den andra rollen | reproduktionen | **klart**, se nedan — fyra frön av fem lever vid månad 150; svansen efter kraschen överlever och växer igen |
 | ~~0238~~ | två kön: `_try_mating` avvisar par med samma roll | reproduktionen | **klart**, se nedan — parningar per redo-tick faller till en fjärdedel; fyra frön av fem dör ut igen |
-| — | med två kön blir den sneda könskvoten en brist på partner: bärarandelen 0,21–0,67 hos de överlevande i 0237 | reproduktionen | **öppen** — samma fråga som Fishers jämvikt (0187) |
+| ~~0239~~ | kön genom mendelsk nedärvning: ett myntkast 0,5 per unge; `bearer_p` utgår och index 43 reserveras | reproduktionen | **klart**, se nedan — bärarandel vid födseln 0,487 mot 0,52–0,60; kvoten bland levande faller bara i kraschen |
+| — | bärarandelen vid födseln är 0,4866 av 6 548 i 0239, −2,2 SD, alla fem frön under 0,5; dragningen är `rng.random() < 0.5` och ingen mekanism hittad | reproduktionen | **öppen** — bevaka med fler frön |
 | — | boom och krasch: alla femton körningar i mätningen boomar kring månad 20–30 och kraschar, oavsett sensing | ekologin | **öppen** — den saknade regleringen söks i verkliga ekosystem |
 | ~~—~~ | mätning: populationens reglering, fem frön (`docs/regleringen.md`) | ekologin | **klart**, se nedan — scramble utan contest; reproduktionen läser inte trängseln; livshistorien skenar under boomen |
 | — | konkurrensen är ren scramble: under kraschen ligger 30–50 % av de vuxna under underhåll samtidigt, och ingen grupp behåller tillgången | ekologin | **öppen** — contest-mekanism saknas (revir, rangordning, interferens) |
@@ -2677,7 +2678,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | `sense_cost_L1..L3` ligger fel i enhet — sensing är gratis | A2 | **klart** i 0232 — felet var sju tiopotenser, inte sex |
 | ~~0231~~ | fostret bärs: `M_carry` räknar det, och dess underhåll faller ut ur Kleiber | reproduktionen | **klart**, se nedan — jämviktsmassan nära fördubblad |
 | — | nyfödda utrustas mot `E_cap_per_M`, inte mot sin egen `reserve_cap` | livshistorien | **öppen**, se 0190 |
-| — | Fishers jämvikt nås inte; bärarandelen beror på `lactation_k` | reproduktionen | **öppen**, se 0187 |
+| ~~—~~ | Fishers jämvikt nås inte; bärarandelen beror på `lactation_k` | reproduktionen | **utgången** i 0239 — kvoten är inte längre ärftlig; locuset drev fritt och frekvensberoendet saknades fram till 0238 |
 | ~~—~~ | `f6-256-mager`: bär perceptet någon riktning i en fläckig värld? | 0169, kärnan | **scenariot finns**, kör det |
 | — | per-agent-Python är kvar; store-first och Numba är nästa | prestanda | **öppen**, manifestets Fas 4–5 |
 | — | `cell_of` anropas 65 gånger per djur och tick | prestanda | **öppen**, nästa |
@@ -2797,6 +2798,60 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kön genom mendelsk nedärvning (0239)
+
+*Dynamikändring med mätning som underlag. Mätningen i `runs/konskvot` (fem
+frön, bitidentisk med `runs/p238`), utfallet i `runs/p239`, fem frön, 150
+månader, mot 0238.*
+
+**Mätningen.** Andelen bärare var 0,52–0,60 bland födda och lika stor bland
+döda, så skevheten uppstod vid födseln och inte genom dödligheten. Kvoten
+bland levande gick från 0 till 0,80 inom samma frö. Orsaken var locuset
+`bearer_p` från 0187: grundarnas värden spred 0,13–0,90, locuset ärvdes nästan
+oförändrat inom linjer och drev genom varje flaskhals. I frö 2 bar till slut
+alla djur ≈ 0,12. Fishers frekvensberoende selektion hann inte verka på den
+tidsskalan, och fram till 0238 fanns den inte ens, eftersom samma roll kunde
+para sig. Det förklarar också varför 0187:s orakel aldrig gick igenom.
+
+**Ändringen.** Varje unge och varje grundare får sitt kön genom ett eget
+myntkast med sannolikheten ½, som mendelsk segregation av könsanlagen ger.
+Kvoten är 1:1 med binomialt brus och kan varken ärvas eller driva. Det som
+stängde 0187:s runaway står kvar: man kan inte ärva sig fri från sin roll.
+`bearer_p` utgår ur fenotypen, och index 43 är reserverat som
+`_T_RESERVERAD_43`, så att övriga loci behåller sina nummer. `--stats` visar
+kvoten bland levande mot det binomiala bruset i stället för Fisher-oraklet.
+
+Det som ges upp är 0187:s idé att två kön skulle kunna uppstå ur locuset.
+Beslutet om två givna kön gör den idén överspelad.
+
+```
+                        frö 1   frö 2   frö 3   frö 4   frö 5
+bärarandel bland födda
+  0238                  0,555   0,563   0,542   0,521   0,595
+  0239                  0,494   0,489   0,478   0,487   0,478
+bärarandel bland levande, min–max (månader med minst 20 djur)
+  0238              0,11–0,63 0,20–0,64 0,28–0,60 0,00–0,59 0,38–0,80
+  0239              0,08–0,55 0,11–0,52 0,36–0,57 0,27–0,52 0,14–0,55
+utdöd (månad)
+  0238                    100     110  lever (258)   79      87
+  0239                     81      94     136   lever (40)  127
+```
+
+Bland döda är andelen 0,48–0,49, alltså samma som vid födseln. Kvoten bland
+levande faller under 0,35 bara i kraschen, månad 45–65: bärarna svälter först
+när dräktighet och laktation ska betalas ur en krympande föda. Det är en
+verklig moderskostnad och inget fel i könsbestämningen.
+
+Populationsutfallet ligger inom bruset: ett frö av fem lever vid månad 150,
+som i 0238.
+
+**Förbehåll.** Samlat är andelen bland födda 0,4866 av 6 548, −2,2 SD från 0,5,
+och alla fem frön ligger under. Dragningen är `rng.random() < 0.5`, och ingen
+mekanism för en systematisk avvikelse är hittad. Egen rad.
+
+**Rökprov:** `liten6` 400 tick frö 1, invariantsviten godkänd, bärarandel 0,500
+av 54.
 
 ### Två kön (0238)
 

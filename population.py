@@ -1479,12 +1479,20 @@ class Population:
 
         self._ensure_store_capacity(1)
         store_slot = self.store.alloc_slot()
-        # **Rollen dras ur bärarförälderns benägenhet**, inte ur barnets egen.
-        # Se `phenotype._T_BEARER`: styr benägenheten den egna rollen finns en
-        # direkt individuell fördel i att slippa dräktigheten, och axeln blir
-        # samma flyktväg som massregeln var.
-        child._bearare = bool(float(self.rng.random())
-                              < float(getattr(parent.pheno, "bearer_p", 0.5)))
+        # **Könet dras genom mendelsk nedärvning (0239).** Den heterogametiska
+        # föräldern lämnar vardera könsanlaget med sannolikheten ½, så varje
+        # unge får sitt kön genom ett eget myntkast, oberoende av föräldrarnas
+        # gener. Kvoten är 1:1 med binomialt brus och kan varken ärvas eller
+        # driva.
+        #
+        # Två tidigare regler föll. Massregeln, att den tyngre bär, var en
+        # runaway: att vara lättare än partnern slapp alltid dräktigheten, och
+        # `M_target` kollapsade mot golvet (0187). Den ärftliga benägenheten
+        # `bearer_p` som ersatte den stängde runawayen, men locuset drev fritt
+        # genom flaskhalsarna och gav andelar bärare från 0 till 0,80 i samma
+        # frö (`runs/konskvot`). Myntkastet behåller det som stängde runawayen —
+        # man kan inte ärva sig fri från sin roll — utan något att driva.
+        child._bearare = bool(float(self.rng.random()) < 0.5)
         child.store_slot = int(store_slot)
         self.store.write_agent(store_slot, child, self.grid)
         self._write_spatial_to_store(store_slot, child.x, child.y)
@@ -1578,8 +1586,9 @@ class Population:
         # skulle stänga vägen, eftersom kondition fluktuerar och inte går att
         # ärva sig fri från. Se `TODO.md`.
         # Rollerna är dragna vid födseln och komplementära; spärren ovan
-        # släpper bara igenom par där de skiljer sig. Se `phenotype._T_BEARER`
-        # för varför massregeln — den tyngre bär — var en runaway utan jämvikt.
+        # släpper bara igenom par där de skiljer sig. Se födseln i
+        # `_spawn_child` för hur könet dras och varför massregeln — den tyngre
+        # bär — var en runaway utan jämvikt.
         if bool(getattr(best, "_bearare", False)):
             bearer, partner = best, agent
         else:
@@ -2191,8 +2200,8 @@ class Population:
             self.store.write_agent(store_slot, a, self.grid)
             self._write_spatial_to_store(store_slot, a.x, a.y)
             self.store.age[store_slot] = np.float32(age_s)
-            a._bearare = bool(float(self.rng.random())
-                              < float(getattr(a.pheno, "bearer_p", 0.5)))
+            # Grundarnas kön dras som ungarnas: ett myntkast (0239).
+            a._bearare = bool(float(self.rng.random()) < 0.5)
             self._slot_to_agent[int(store_slot)] = a
 
             self.store.repro_cd[store_slot] = np.float32(init_repro_cd)

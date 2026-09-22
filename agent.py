@@ -3538,9 +3538,8 @@ class Agent:
     # Bara visning; se `_integrate_motion`. Ett djur som inte rörde sig under
     # ticket bär förra tickets värden, vilket är rätt — det är den senaste
     # övergång som faktiskt räknades.
-    # **Rollen: bärare eller inte.** Dras en gång ur `pheno.bearer_p` och gäller
-    # livet ut. Genotypen är kontinuerlig, individen diskret; se
-    # `phenotype._T_BEARER`.
+    # **Rollen: bärare eller inte — könet.** Dras en gång vid födseln genom ett
+    # myntkast och gäller livet ut; se `Population._spawn_child` (0239).
     #
     # `None` betyder att den ännu inte dragits — vilket bara gäller innan
     # `Population` hunnit ge organismen sin `rng`.
