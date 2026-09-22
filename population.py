@@ -357,6 +357,35 @@ _EFL_POSTS = (
 )
 
 
+def _rangminne(a) -> dict:
+    """
+    Djurets minne av utfallet mot varje motståndare, keyat på id (0247).
+
+    `"vinst"` eller `"förlust"`. Avtar inte; en rangordning i naturen står sig
+    tills den utmanas. Id återanvänds aldrig, så en död motståndares post kan
+    inte förväxlas med en levande — den rensas bara för att minnet inte ska
+    växa, se `_minns`.
+    """
+    m = getattr(a, "_rang", None)
+    if m is None:
+        m = {}
+        a._rang = m
+    return m
+
+
+def _minns(a, motstandare, utfall: str, levande_id: set) -> None:
+    """
+    Skriv in utfallet i `a`s minne. Växer minnet över 64 poster rensas de om
+    motståndare som inte längre lever; det påverkar inget utfall, eftersom en
+    död motståndare aldrig möts igen.
+    """
+    m = _rangminne(a)
+    m[int(motstandare.id)] = utfall
+    if len(m) > 64:
+        for k in [k for k in m if k not in levande_id]:
+            del m[k]
+
+
 @dataclass
 class Population:
     # Skyddsnät för vandringen längs dräneringsnätet. Nätet är acykliskt, så
@@ -4579,6 +4608,10 @@ class Population:
         än den har kvar till `D_max`; och striden förkortas med hur olikvärdiga
         djuren är, så att bara jämbördiga trappar upp.
 
+        **Minne och utmaning (0247).** Har paret mötts förut viker den som
+        förlorade utan strid, om den inte bedömer att den nu skulle vinna. Då
+        utmanar den, och utfallet skrivs in på nytt.
+
         Se `docs/design-regleringen.md`, mekanism 1.
         """
         n = len(plans)
@@ -4617,6 +4650,7 @@ class Population:
 
         upptagen = np.zeros(len(kand), dtype=bool)
         nyckel = np.arange(n, dtype=np.float64)
+        levande_id = {int(p[0].id) for p in plans if p[0].body.alive}
         for q in ordn:
             ka, kb = int(par[q, 0]), int(par[q, 1])
             if upptagen[ka] or upptagen[kb]:
@@ -4643,6 +4677,36 @@ class Population:
                        max(0.0, float(b.body.AP.D_max) - float(b.body.D)))
             t_a = th_a / max(r_a, 1e-12)
             t_b = th_b / max(r_b, 1e-12)
+
+            # **Minnet ger rangordningen (0247).** Har de mötts förut viker den
+            # som förlorade utan strid, och ingen tar skada. Det är därför en
+            # rangordning är billig: de flesta konflikter avgörs innan de börjar.
+            #
+            # **Utom när den underordnade ser en chans.** Den bedömer på det som
+            # syns — storlek, vapen och skada — men inte motståndarens hunger.
+            # Den antar att motståndaren värderar betet som den själv per kilo
+            # kropp; då blir motståndarens gräns densamma som den egna, kapad vid
+            # motståndarens synliga marginal till `D_max`. Tror den sig vinna
+            # uthållighetskriget utmanar den, och striden avgörs som vid ett
+            # första möte.
+            rang_a = _rangminne(a).get(int(b.id))
+            rang_b = _rangminne(b).get(int(a.id))
+            if rang_a == "förlust" or rang_b == "vinst":
+                under, dom, t_under, r_under, r_dom, th_under = a, b, t_a, r_a, r_b, th_a
+            elif rang_b == "förlust" or rang_a == "vinst":
+                under, dom, t_under, r_under, r_dom, th_under = b, a, t_b, r_b, r_a, th_b
+            else:
+                under = None
+            if under is not None:
+                th_dom_bedomd = min(th_under,
+                                    max(0.0, float(dom.body.AP.D_max) - float(dom.body.D)))
+                if t_under <= th_dom_bedomd / max(r_dom, 1e-12):
+                    # Viker utan strid: den dominanta betar först.
+                    idom = ia if dom is a else ib
+                    iund = ib if dom is a else ia
+                    nyckel[iund] = float(idom) + 0.5
+                    continue
+
             if t_a >= t_b:
                 vinnare, forlorare, iv, il = a, b, ia, ib
             else:
@@ -4670,6 +4734,8 @@ class Population:
                     self._write_alive_to_store(djur.store_slot, False)
 
             nyckel[il] = float(iv) + 0.5
+            _minns(vinnare, forlorare, "vinst", levande_id)
+            _minns(forlorare, vinnare, "förlust", levande_id)
 
         ny = np.argsort(nyckel, kind="stable")
         return [plans[int(i)] for i in ny], np.asarray(plan_slots)[ny]

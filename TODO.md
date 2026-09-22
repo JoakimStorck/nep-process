@@ -2654,6 +2654,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0246~~ | strid om betet: uthållighetskrig mellan betande grannar, vinnaren betar först; diande ungar strider inte, gränsen kapad vid kvarvarande skada, striden förkortad med jämbördigheten | reproduktionen | **klart**, se nedan — strider sker, storleken avgör, skadorna är stora, men förturen ger nästan inget |
 | — | hungern påverkar inte striden: vinnaren är den hungrigare i 43–49 %, fast betets värde ingår i gränsen | reproduktionen | **öppen** — funnen i 0246 |
 | — | förtur vid betet ger nästan inget: vinnare och förlorare betar lika mycket per kilo kropp; fläckarna tycks sällan vara uppätna när förloraren kommer fram | ekologin | **öppen** — contest verkar bara där betet är knappt, inte mätt var det är det |
+| ~~0247~~ | minne och utmaning: den som minns en förlust viker utan strid, om den inte bedömer att den nu skulle vinna | reproduktionen | **klart**, se nedan — en fjärdedel av mötena avgörs utan strid; tre fjärdedelar är första möten |
+| — | en rangordning byggd på minne av individer kräver att samma individer möts igen, men tre fjärdedelar av mötena är första möten: populationen byts snabbt och djuren rör sig mellan flockar | ekologin | **öppen** — stabila grupper eller statussignaler (rang utan individuell bekantskap) |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2812,6 +2814,48 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Minne och utmaning (0247)
+
+*Dynamikändring. Underlag `runs/p247`, fem frön, 150 månader, mot 0246 i
+`runs/p246`. Probmätning i `runs/p247/prob`, bitidentisk. Sjunde steget i
+rangordningen genom strid; se `docs/design-regleringen.md`, mekanism 1.*
+
+Varje djur minns utfallet mot varje motståndare, `"vinst"` eller `"förlust"`,
+keyat på id (`_rangminne`, `_minns`). Minnet avtar inte; poster om döda
+motståndare rensas när det växer, vilket inte påverkar något utfall. Har paret
+mötts förut viker den som förlorade utan strid, och ingen tar skada. Den
+underordnade utmanar om den bedömer att den nu skulle vinna. Bedömningen
+bygger på det som syns, storlek, vapen och skada, men inte motståndarens
+hunger: den antar att motståndaren värderar betet som den själv per kilo kropp.
+Vinnar- och förlorareffekten är utelämnad, eftersom den skulle kräva en ny
+konstant.
+
+```
+                                  frö 1   frö 2   frö 3   frö 4   frö 5
+möten                               639   2 416     448     625     436
+viker utan strid                   27 %    29 %    25 %    28 %    23 %
+strid vid första mötet              453   1 687     327     427     332
+utmaningar                           13      36      11      20       3
+  varav vände rangen                  3       4       3       5       1
+förlorarens skada, median          0,34    0,20    0,27    0,34    0,27
+utdöd (månad)
+  0246                               80      93     101   lever (12)   95
+  0247                              117      77     136     109     115
+```
+
+**En fjärdedel av mötena avgörs utan strid, och tre fjärdedelar är första
+möten.** Djuren möter sällan samma individ två gånger: populationen byts snabbt
+ut och djuren rör sig mellan flockar. En rangordning byggd på minne av
+individer kräver att samma individer möts om och om igen, som i en stabil
+grupp. Egen rad; alternativen i naturen är stabila grupper och statussignaler,
+alltså rang utan individuell bekantskap.
+
+Utmaningarna är sällsynta, och ungefär var femte vänder rangen. De strider som
+återstår är första möten, och förlorarens skada är därför större än i 0246.
+Populationsutfallet ligger inom bruset.
+
+**Rökprov:** `liten6` 400 tick frö 1, invariantsviten godkänd.
 
 ### Strid om betet (0246)
 
