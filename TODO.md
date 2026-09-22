@@ -2647,7 +2647,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0241~~ | skärande tänder maler inte: fiberjäsningen gånger `1 − predation` | selektionen | **klart**, se nedan — vapnet selekteras nedåt i tre frön av fem; populationen fattigare under övergången |
 | ~~0242~~ | predationens skada följer arbetet i stöten: `D_max · vapen · M_angripare / M_byte` per anfall; `attack_damage_per_s` borttagen | reproduktionen | **klart**, se nedan — mätt tillsammans med 0243; predationen dödar för första gången, 4–11 % av dödsfallen |
 | ~~0243~~ | anfallet kostar en rusning: 10 gånger basalen i 5 minuter (förankrat); `attack_cost_per_s` och `hunt_mismatch_cost` borttagna | reproduktionen | **klart**, se nedan — anfallets kostnad föll 100–500 gånger |
-| — | bytet föder inte angriparen: kroppen läggs som kadaver över radie 2, och `attack_energy_gain` saknar läsare; andelen kadaver i födan är oförändrad (0,15–0,33 %) trots att predationen dödar | reproduktionen | **öppen** — funnen i 0242–0243 |
+| ~~—~~ | bytet föder inte angriparen | reproduktionen | **falsifierad**, se nedan — angriparen åt av bytet efter 72 % av dödandena, fem gånger så mycket kadaver som en kontroll; den oförändrade kadaverandelen berodde på att bytena är få och små |
+| — | angriparen äter bara 8,7 % av sitt byte under de tio tick som följer; aptiten begränsas av reservens plats, samma regel som för betare, medan köttätare i naturen frossar (ett lejon äter en fjärdedel av sin vikt i ett mål) | reproduktionen | **öppen** — inte mätt vad som begränsar |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2806,6 +2807,40 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Falsifierat: bytet föder inte angriparen
+
+*Mätning utan kodändring. Prob `runs/p244-matning/probe_bytet.py`, fem frön,
+150 månader på 0243, bitidentisk med `runs/p242-243`.*
+
+0243 påstod att bytet inte föder angriparen, därför att andelen kadaver i
+födan var oförändrad trots att predationen nu dödar. Påståendet var fel.
+Proben knyter varje dödande till den angripare som hade bytet som träff,
+klarade jaktgrinden och stod närmast, och följer dess kadaverintag i tio tick
+mot ett slumpvis valt djur med liknande kost.
+
+```
+              dödanden   bytenas massa   angriparen åt   andel   kontrollen åt
+frö 1              59         8,7 kg         0,71 kg     8,1 %      0,19 kg
+frö 2             196        29,2 kg         2,70 kg     9,2 %      0,52 kg
+frö 3             110        20,3 kg         2,04 kg    10,0 %      0,41 kg
+frö 4              64        13,4 kg         0,78 kg     5,8 %      0,07 kg
+frö 5              30         3,8 kg         0,30 kg     7,9 %      0,16 kg
+alla              459        75,4 kg         6,5 kg      8,7 %      1,3 kg
+```
+
+Angriparen åt något efter 72 procent av dödandena, mot 24 procent för
+kontrollen, och fem gånger så mycket kadaver. Den oförändrade kadaverandelen
+berodde på att bytena är få och små: 75 kilo kött på 150 månader mot tusentals
+kilo bete och tusentals svältdöda kroppar. Bytet väger i median en fjärdedel av
+angriparen.
+
+Det som återstår är att angriparen bara äter 8,7 procent av bytet. Aptiten
+begränsas av reservens plats, samma regel som för betare. Egen rad.
+
+**Två fel i proben rättades innan resultatet gällde:** `_slot_distance` ger
+oändligt avstånd till ett dött djur, så inget dödande knöts i första körningen;
+och kontrollen drogs först ur modellens slumpgenerator, vilket ändrade banan.
 
 ### Anfallet kostar en rusning (0243)
 
