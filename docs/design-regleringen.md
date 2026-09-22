@@ -1,8 +1,8 @@
 # Designskiss — populationens reglering
 
-*September 2026. Status: förslag, inte beslut. Underlag
-`docs/regleringen.md`. Uppdateras eller markeras som ersatt när något av det
-byggs.*
+*September 2026, reviderad 22 september efter 0236–0239. Status: förslag,
+inte beslut. Underlag `docs/regleringen.md`. Uppdateras eller markeras som
+ersatt när något av det byggs.*
 
 Systerdokument: `docs/regleringen.md` äger mätningen, det här dokumentet
 förslagen.
@@ -13,7 +13,7 @@ förslagen.
 
 Faunan boomar och kraschar i varje körning sedan baslinjen, och dör ut. I
 naturen är det undantaget. Sjöar fylls inte med fisk som sedan dör samtidigt,
-och luften fylls inte med fåglar. Mätningen visade att modellen har en
+och luften fylls inte med fåglar. Mätningen på 0235 visade att modellen har en
 reglering, men att den slår till för sent och fördelar bristen fel:
 
 1. **Konkurrensen är ren scramble.** I kraschen ligger 30–50 procent av de
@@ -24,6 +24,31 @@ reglering, men att den slår till för sent och fördelar bristen fel:
 3. **Livshistorien skenar under boomen.** Selektionen gynnar liten kropp och
    tidig mognad; i ett frö krymper medianmassan femton gånger.
 4. **Dräktighetens fördröjning är inte orsaken.** En månad är för kort.
+
+## Vad som har hänt sedan skissen skrevs
+
+Fyra patchar har ändrat parningen och könen. Ingen av dem rör regleringen,
+men de ändrar underlaget för den.
+
+- **0236–0237: parningen fungerar mekaniskt.** Parningsläget låser på, och
+  partnerkanalen söker den andra rollen. Med 0237 levde fyra frön av fem vid
+  månad 150, men inte för att kraschen uteblev: de få djuren efter kraschen
+  hittade varandra, hängde kvar på 10–40 djur i flera år och växte sedan igen
+  till en ny boom. **Svansen efter kraschen är det som räddar populationen.**
+- **0238–0239: två kön, 1:1 vid födseln.** Parning sker bara mellan bärare
+  och icke-bärare, och könet dras genom ett myntkast. Parningarna per redo-tick
+  föll till en fjärdedel, och fyra frön av fem dör åter ut.
+- **Honorna svälter först i kraschen.** Andelen bärare bland levande faller
+  till 0,17–0,34 under månad 45–65, medan den över hela körningen är densamma
+  som vid födseln. Dräktighet och laktation betalas ur en krympande föda. Det
+  är en verklig moderskostnad, och den gör kraschen dubbelt skadlig: den tar
+  just det kön som begränsar hur många ungar som kan födas.
+- **Tre frön räcker inte.** Samma mekanism gav utdöende vid månad 124 och 85
+  i samma frö (0235). Bruset i utdödstid är minst fyrtio månader.
+
+Slutsatsen står sig: parningen är nu rätt, men populationen saknar
+reglering. Varje förbättring av parningen har gett en större boom, och
+kraschen har kvarstått.
 
 ## Principer
 
@@ -37,20 +62,27 @@ Förslagen ska följa projektets grundprinciper, och här är de särskilt skarp
   inte acceptanskriteriet. Kriteriet är att mekanismen gör det den påstås göra,
   mätt i de storheter som `docs/regleringen.md` redan mäter. Överlevnaden
   redovisas som utfall.
-- **En mekanism per patch**, med fem frön och regleringsproben som instrument.
+- **En mekanism per patch**, med minst fem frön och regleringsproben som
+  instrument.
 - **Varje ny storhet har en läsare.** Ingen skrivyta utan konsument.
 
 ## Vad som finns i dag
 
-- **Födan delas i agentordning.** Djuren äter en efter en i `self.agents`
-  ordning, det vill säga ungefär äldst först. Det är en dold och godtycklig
-  prioritet, och den är inte mätt. Den kan vara en svag contest av fel skäl,
-  och den försvinner så fort ordningen ändras av en orelaterad patch.
-- **Betet är söktidsbegränsat** (`graze_take_frac`, `graze_handle_h`) och läser
-  tätheten ur ett fönster på en cell. Andra djur i samma fönster påverkar
-  intaget bara genom att beståndet redan är uppätet.
+- **Födan delas i agentordning.** `_step_move_system` går igenom djuren en i
+  taget, och varje djur rör sig och betar innan nästa står på tur. Där två
+  djurs betesfönster överlappar tar det som kommer först i `self.agents` av
+  beståndet, och det andra får resten. Nyfödda läggs sist i listan, så
+  ordningen är ungefär äldst först. Det är en dold och godtycklig prioritet,
+  och den är inte mätt. Den kan vara en svag contest av fel skäl, och den
+  ändras så fort en orelaterad patch ändrar listans ordning.
+- **Betet är söktidsbegränsat** (`graze_take_frac`, `graze_handle_h`). Det tar
+  från floran i ett fönster med radie `graze_reach_cells = 1` runt djuret och
+  över den yta djuret hinner svepa under ticken. Betet läser florans täthet,
+  inte artfrändernas. Andra djur påverkar intaget bara genom att beståndet
+  redan är uppätet.
 - **Fortplantningsgrinden läser kapital.** `_ready_to_reproduce_slot` kräver
-  massa och `E_frac ≥ E_repro_min`, alltså lagrad energi, inte inkomst.
+  mognadsmassa (`M_repro_min`), `E_frac ≥ E_repro_min` och säsong. Det är
+  lagrad energi och kroppens storlek, inte inkomst.
 - **Flockningen drar djuren samman** och verkar därmed mot utspridning under
   trängsel.
 
@@ -66,10 +98,12 @@ större eller det i bättre kondition. Den underlägsna får resterna eller flyt
 Det är Nicholsons contest, och den är skälet till att bristen i naturen drabbar
 några hårt i stället för alla lite.
 
-**I modellen.** Inom en cell och en tick äter djuren i dominansordning i
-stället för agentordning. Dominansen är kroppens massa, möjligen viktad med
-kondition, och läses ur tal som redan finns. Den underlägsna får det som
-återstår av beståndet, och eftersom betet redan är söktidsbegränsat blir
+**I modellen.** Eftersom djuren redan betar i tur och ordning är ordningen
+själva prioriteten. Rangordningen behöver alltså inte byggas som ett nytt
+betespass per cell: det räcker att **loopen i `_step_move_system` sorteras
+efter dominans** i stället för efter listans ordning. Dominansen läses ur tal
+som redan finns, kroppens massa, möjligen viktad med kondition. Den
+underlägsna får det som återstår, och eftersom betet är söktidsbegränsat blir
 förlusten graderad och inte binär.
 
 **Vad den skulle göra.**
@@ -82,9 +116,13 @@ förlusten graderad och inte binär.
   vuxna behåller tillgången. Det är det mönster som regleringen i naturen
   oftast har.
 
-**Kostnad.** Liten. En sortering per cell med fler än ett djur. Kräver att
-betet görs per cell i stället för per djur i listordning, vilket är den stora
-delen av arbetet.
+**Kostnad.** En sortering per tick, `O(n log n)`.
+
+**Att kontrollera före bygget.** Samma loop flyttar också djuren, så
+sorteringen ändrar även i vilken ordning de rör sig. Det är ofarligt om
+rörelsen inte läser andra djurs positioner från samma tick, men det ska
+verifieras. Slumptalen dras dessutom i ny ordning, så banan ändras även där
+ingen betar samma fläck.
 
 **Risk.** Om dominansen är ren massa blir storleksselektionen enkelriktad
 uppåt. Den balanseras i dag av att en stor kropp kostar mer i underhåll och
@@ -99,20 +137,28 @@ avstår, eftersom intaget per dag inte längre räcker till både underhåll och
 foster.
 
 **I modellen.** Grinden läser, utöver dagens villkor, djurets **nettointag den
-senaste tiden** mot vad dräktigheten kommer att kräva per månad. Båda talen
-finns: intaget i `last_flux`, dräktighetens takt i `Body.gest_rate()`. Ett
-glidande medel över intaget blir ett nytt tillstånd, och dess tidskonstant
-måste härledas, inte kalibreras. En kandidat är dräktighetens egen längd.
+senaste tiden** mot vad dräktigheten kommer att kräva per månad. Intaget finns
+per tick i `last_flux`; dräktighetens behov kan räknas ur fostrets tillväxt,
+`Body.gest_rate()`, gånger energin per kilo foster. Ett glidande medel över
+intaget blir ett nytt tillstånd, och dess tidskonstant måste härledas, inte
+kalibreras. En kandidat är dräktighetens egen längd.
 
-**Vad den skulle göra.** I en scramble faller *alla* djurs inkomst när floran
-betas ner, även hos dem som fortfarande har full reserv. Fortplantningen
-stryps då innan dödligheten stiger, vilket är ordningen i naturen.
+**Vad den skulle göra.**
+- I en scramble faller *alla* djurs inkomst när floran betas ner, även hos dem
+  som fortfarande har full reserv. Fortplantningen stryps då innan
+  dödligheten stiger, vilket är ordningen i naturen.
+- **Honorna skulle inte gå in i en dräktighet de inte kan bära.** Det angriper
+  moderskostnaden i kraschen direkt: i dag svälter bärarna först, därför att
+  de påbörjat dräktigheter som betalas ur en krympande föda.
 
 **Kostnad.** Mycket liten. Ett glidande medel per djur och en jämförelse i
 grinden.
 
-**Risk.** Grinden blir strängare överallt, också i glesa populationer där
-Allee-problemet redan finns. Svansen efter kraschen kan bli kortare.
+**Risk.** Grinden blir strängare överallt, också i glesa populationer. 0237
+visade att det är svansen efter kraschen som räddar populationen, och där är
+varje födsel avgörande. En inkomstgrind som stryper fortplantningen i svansen
+kan göra utfallet sämre, även om den dämpar boomen. Fortplantningen i den
+glesa fasen ska därför mätas för sig.
 
 ### 3. Interferens vid betet
 
@@ -128,7 +174,9 @@ fart gånger detektionsbredd gånger tid per möte.
 riklig, så boomens tillväxt bromsas tidigare. Men den är symmetrisk, alltså
 fortfarande scramble. Den kompletterar mekanism 1, men ersätter den inte.
 
-**Kostnad.** Liten; tätheten i fönstret räknas redan.
+**Kostnad.** Liten, men inte gratis. Betet räknar i dag bara florans täthet.
+Artfrändernas täthet finns i faunans cellindex, som `_acquire_neighbours`
+bygger, men den måste göras tillgänglig för betet.
 
 ### 4. Revir
 
@@ -163,21 +211,27 @@ men den bör prövas efter 1 och 2, som verkar på djuren.
 
 ## Förslag till ordning
 
+0. **Gör om regleringsmätningen på dagens HEAD.** Mätningen gjordes på 0235,
+   före två kön och innan partnerkanalen blev rätt. Proben finns
+   (`runs/reglering/probe_reglering.py`) och ändrar inte banan, så det är en
+   körning och ingen patch. Den ger referensen som stegen nedan mäts mot.
 1. **Mät dagens dolda prioritet.** Hur mycket betyder agentordningen för vem
    som äter? En instrumentpatch, bitidentisk.
 2. **Rangordning vid betet** (mekanism 1). Adresserar scramble och
    livshistoriens skenande på en gång.
 3. **Inkomstbaserad fortplantning** (mekanism 2). Adresserar att
-   fortplantningen inte läser trängsel.
+   fortplantningen inte läser trängsel, och moderskostnaden i kraschen.
 4. Därefter efter utfallet: interferens, utvandring, refug.
 
-Varje steg mäts med regleringsproben i fem frön och redovisas mot
-`docs/regleringen.md`:
+Varje steg mäts med regleringsproben och könskvotsproben i minst fem frön och
+redovisas mot referensen från steg 0:
 
 - täckningens fördelning under trängsel: skev eller tvådelad i stället för
   förskjuten;
 - födslar per djur och månad mot tätheten: ska falla före dödligheten stiger;
 - ungdödlighet mot vuxendödlighet under kraschen;
+- andelen bärare bland levande i kraschen, som mått på moderskostnaden;
+- fortplantningen i den glesa fasen efter kraschen;
 - medianmassans bana under boomen;
 - boomens amplitud och utdödstiden, som utfall.
 
@@ -191,6 +245,9 @@ Varje steg mäts med regleringsproben i fem frön och redovisas mot
   härledd.
 - **Ska revir vara ett mål?** Om mekanism 1 och platstrohet ger revir som
   utfall är det bättre än att bygga dem. Om inte blir revir ett eget steg.
-- **Kön och rangordning.** Med två kön (0238) kan rangordningen skilja sig
-  mellan bärare och icke-bärare. Det väntar tills mekanism 1 finns och är
-  mätt.
+- **Kön och rangordning.** Räknar dominansen med fostrets massa får en
+  dräktig hona företräde; räknar den bara kroppens egen massa får hon det
+  inte, fast det är hon som bär kostnaden. Valet avgör alltså om
+  moderskostnaden i kraschen dämpas eller förstärks. Det ska vara ett utfall
+  av hur dominansen definieras och inte en särregel för honor. Mät andelen bärare bland
+  levande i kraschen före och efter mekanism 1.
