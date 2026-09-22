@@ -2649,6 +2649,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0243~~ | anfallet kostar en rusning: 10 gånger basalen i 5 minuter (förankrat); `attack_cost_per_s` och `hunt_mismatch_cost` borttagna | reproduktionen | **klart**, se nedan — anfallets kostnad föll 100–500 gånger |
 | ~~—~~ | bytet föder inte angriparen | reproduktionen | **falsifierad**, se nedan — angriparen åt av bytet efter 72 % av dödandena, fem gånger så mycket kadaver som en kontroll; den oförändrade kadaverandelen berodde på att bytena är få och små |
 | — | angriparen äter bara 8,7 % av sitt byte under de tio tick som följer; aptiten begränsas av reservens plats, samma regel som för betare, medan köttätare i naturen frossar (ett lejon äter en fjärdedel av sin vikt i ett mål) | reproduktionen | **öppen** — inte mätt vad som begränsar |
+| ~~0244~~ | bytet slår tillbaka: skadan i anfallet är ömsesidig och följer samma fysik; ny dödsorsak `försvar` | reproduktionen | **klart**, se nedan — en angripare av fem körningar dog av försvar; färre dödade i fyra frön |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2807,6 +2808,43 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Bytet slår tillbaka (0244)
+
+*Dynamikändring. Underlag `runs/p244`, fem frön, 150 månader, mot 0243 i
+`runs/p242-243`. Fjärde steget i rangordningen genom strid; se
+`docs/design-regleringen.md`, mekanism 1.*
+
+Anfallet var ensidigt: bytet skadade aldrig angriparen. Nu följer bytets skada
+på angriparen samma fysik åt andra hållet,
+
+    dD_angripare = D_max · vapen_byte · M_byte / M_angripare
+
+och tas även av ett byte som dör i samma anfall, eftersom stötarna växlas
+under de minuter anfallet varar. En angripare som dör får dödsorsaken
+`försvar`. Förenkling: båda slår fullt under hela anfallet; att ett djur ger
+upp i förtid är uthållighetskriget, som kommer med striden mellan artfränder.
+
+```
+                         frö 1   frö 2   frö 3   frö 4   frö 5
+döda av predation
+  0242–0243                 59     196     110      64      30
+  0244                      57     104      77      31      45
+döda av försvar
+  0244                       0       1       0       0       0
+utdöd (månad)
+  0242–0243                 93      71     110     128     117
+  0244                      90      90      91      95      92
+```
+
+En angripare av fem körningar dog av att bytet slog tillbaka. Bytena är ungar,
+i median en fjärdedel av angriparens massa, så ett anfall kostar angriparen
+ungefär en tiondel av dödlig skada, och den hinner repareras mellan anfallen.
+Antalet dödade minskar i fyra frön av fem; en trolig förklaring är att skadan
+sänker angriparens fart, men det är inte mätt. Populationsutfallet ligger inom
+bruset.
+
+**Rökprov:** `liten6` 400 tick frö 1, invariantsviten godkänd.
 
 ### Falsifierat: bytet föder inte angriparen
 
