@@ -2684,7 +2684,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | `M_peak_tau = 12` mån är längre än den uppmätta livslängden; avklingningen är i praktiken av | dödligheten | **öppen**, mät efter 0194 |
 | — | `dD_starve` kan inte döda: 0,025/mån mot `D_max = 1` är fyrtio månader vid full svält | dödligheten | **öppen** — del av dödlighetsmätningen nedan |
 | — | tio procent av dödsfallen sker med fett kvar, för att taket binder vid hög dränering | svälten | **öppen**, bieffekt av 0193 |
-| — | reparationen är näst största posten och betalas till 80–86 %; `repair_E_per_D` saknar härledning | budgeten | **öppen** |
+| — | reparationen är näst största posten och betalas till 80–86 % | budgeten | **öppen** — härledningen av kostnaden per skadeenhet är klar sedan 0196 (`M · E_synt`); raden sade tidigare att den saknades |
 | ~~—~~ | `sense_cost_L1..L3` ligger fel i enhet — sensing är gratis | A2 | **klart** i 0232 — felet var sju tiopotenser, inte sex |
 | ~~0231~~ | fostret bärs: `M_carry` räknar det, och dess underhåll faller ut ur Kleiber | reproduktionen | **klart**, se nedan — jämviktsmassan nära fördubblad |
 | — | nyfödda utrustas mot `E_cap_per_M`, inte mot sin egen `reserve_cap` | livshistorien | **öppen**, se 0190 |
