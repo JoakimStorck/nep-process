@@ -21,6 +21,7 @@ from genetics import (
 import flora_growth
 from phenotype import (
     _T_SOC,
+    skada_per_anfall,
     LEAN_DM_FRAC,
     N_PER_KG_PROTEIN,
     MILK_DM_PROTEIN,
@@ -4754,9 +4755,10 @@ class Population:
             # tryck som får vävnaden att brista, och skadan `D` är en *andel* av
             # mottagarens vävnad. Alltså
             #
-            #     dD = D_max · vapen · M_angripare / M_mottagare
+            #     dD = D_max · (1 + k·vapen) / (1 + k) · M_angripare / M_mottagare
             #
-            # per anfall. Ett rovdjur dödar ett mindre byte lätt, ett jämstort
+            # per anfall, där knuffen är grunden och vapnet en förstärkning
+            # (0245); se `phenotype.skada_per_anfall`. Ett rovdjur dödar ett mindre byte lätt, ett jämstort
             # bara med fullt vapen, och ett större kräver flera anfall.
             #
             # **Skalan är förankrad i beteendet:** ett fullt beväpnat rovdjur
@@ -4770,10 +4772,10 @@ class Population:
             # predationen dödade ingen i någon mätning sedan p219. Poängen är
             # dessutom ett beslutsvärde, inte fysik, och bytets storlek saknades.
             # Se `docs/design-regleringen.md`, mekanism 1.
-            vapen = min(1.0, max(0.0, pred_trait))
-            dD = (float(prey.body.AP.D_max) * vapen
-                  * float(predator.body.M_lean_wet())
-                  / max(1e-9, float(prey.body.M_lean_wet())))
+            dD = skada_per_anfall(pred_trait,
+                                  float(predator.body.M_lean_wet()),
+                                  float(prey.body.M_lean_wet()),
+                                  float(prey.body.AP.D_max))
             prey.body.D = min(float(prey.body.D) + dD, float(prey.body.AP.D_max))
             self._write_body_surface_to_store(prey.store_slot, prey)
             
@@ -4791,7 +4793,7 @@ class Population:
                 self._write_alive_to_store(prey.store_slot, False)
 
             # **Bytet slår tillbaka (0244).** Samma fysik åt andra hållet: bytets
-            # arbete i sina stötar, gånger dess eget vapen, delat med
+            # arbete i sina stötar, gånger dess vapens verkan (0245), delat med
             # angriparens massa. Anfallet är ett utbyte och inte en ensidig
             # handling; ett byte med horn eller klor skadar den som anfaller
             # det, och ett jämstort byte med fullt vapen dödar angriparen lika
@@ -4801,10 +4803,10 @@ class Population:
             # Förenkling: båda slår fullt under hela anfallet. Att det ena
             # djuret ger upp eller flyr innan det andra är färdigt är
             # uthållighetskriget, som kommer med striden mellan artfränder.
-            vapen_byte = min(1.0, max(0.0, float(getattr(prey.pheno, "predation", 0.0))))
-            dD_angr = (float(predator.body.AP.D_max) * vapen_byte
-                       * float(prey.body.M_lean_wet())
-                       / max(1e-9, float(predator.body.M_lean_wet())))
+            dD_angr = skada_per_anfall(float(getattr(prey.pheno, "predation", 0.0)),
+                                       float(prey.body.M_lean_wet()),
+                                       float(predator.body.M_lean_wet()),
+                                       float(predator.body.AP.D_max))
             predator.body.D = min(float(predator.body.D) + dD_angr,
                                   float(predator.body.AP.D_max))
             self._write_body_surface_to_store(predator.store_slot, predator)

@@ -2650,6 +2650,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | bytet föder inte angriparen | reproduktionen | **falsifierad**, se nedan — angriparen åt av bytet efter 72 % av dödandena, fem gånger så mycket kadaver som en kontroll; den oförändrade kadaverandelen berodde på att bytena är få och små |
 | — | angriparen äter bara 8,7 % av sitt byte under de tio tick som följer; aptiten begränsas av reservens plats, samma regel som för betare, medan köttätare i naturen frossar (ett lejon äter en fjärdedel av sin vikt i ett mål) | reproduktionen | **öppen** — inte mätt vad som begränsar |
 | ~~0244~~ | bytet slår tillbaka: skadan i anfallet är ömsesidig och följer samma fysik; ny dödsorsak `försvar` | reproduktionen | **klart**, se nedan — en angripare av fem körningar dog av försvar; färre dödade i fyra frön |
+| ~~0245~~ | knuffen är grunden och vapnet en förstärkning: verkan `1 + k·vapen`, k = 9 (förankrat), normerad så att fullt vapen dödar ett jämstort djur i ett anfall; gemensam `skada_per_anfall` | reproduktionen | **klart**, se nedan — inom bruset; förutsättning för strid mellan obeväpnade |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2808,6 +2809,50 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Knuffen är grunden och vapnet en förstärkning (0245)
+
+*Dynamikändring. Underlag `runs/p245`, fem frön, 150 månader, mot 0244 i
+`runs/p244`. Femte steget i rangordningen genom strid; se
+`docs/design-regleringen.md`, mekanism 1.*
+
+Med skadan `D_max · vapen · M_a / M_b` skadade ett obeväpnat djur ingen. Efter
+0241 driver betarna mot vapen nära noll, så två betare skulle aldrig kunna
+avgöra en strid. I naturen knuffas och stångas de och tar blåmärken.
+
+Knuffen är nu det fysiska grundfallet, arbetet överfört över en stor yta, med
+verkan 1. Vapnet koncentrerar samma arbete och förstärker verkan till
+`1 + k · vapen`. Normeringen behåller förankringen från 0242:
+
+    dD = D_max · (1 + k · vapen) / (1 + k) · M_angripare / M_mottagare
+
+`k = VAPEN_FORSTARKNING = 9` är förankrad, inte härledd. Kraften koncentreras i
+förhållande till kontaktytorna, en faktor 100–1000 mellan panna och
+hörntandsspets, men vävnad brister först över en tröskel, så ytförhållandet
+ger bara en övre gräns. Förankringen är beteendet: knuffkamper mellan hovdjur
+leder sällan till skador, bett mellan rovdjur ofta. Vid 9 gör en knuff en
+tiondel av ett fullt vapen.
+
+Skadan är en gemensam funktion, `phenotype.skada_per_anfall`, som predationen
+och försvaret använder och striden om betet kommer att använda.
+
+```
+                         frö 1   frö 2   frö 3   frö 4   frö 5
+döda av predation
+  0244                      57     104      77      31      45
+  0245                      76      38      30      18      78
+döda av försvar
+  0244                       0       1       0       0       0
+  0245                       0       1       1       0       0
+utdöd (månad)
+  0244                      90      90      91      95      92
+  0245                      71      69     107      96     102
+```
+
+Utfallet ligger inom bruset, som väntat: ändringen höjer verkan något för
+halva vapen och ger obeväpnade byten en knuff tillbaka.
+
+**Rökprov:** `liten6` 400 tick frö 1, invariantsviten godkänd.
 
 ### Bytet slår tillbaka (0244)
 

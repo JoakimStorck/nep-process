@@ -1060,6 +1060,39 @@ def nutrient_content_array(structure):
     return NUTRIENT_PER_KG_LABILE * (1.0 - s) + NUTRIENT_PER_KG_STRUCT * s
 
 
+# **Vapnets förstärkning (0245).** Hur många gånger mer skada per joule ett
+# fullt vapen ger än en knuff med samma kraft. Förankrad, inte härledd: kraften
+# koncentreras i förhållande till kontaktytorna, en faktor 100–1000 mellan en
+# panna och en hörntands spets, men vävnad brister först över en tröskel, så
+# ytförhållandet ger bara en övre gräns. Förankringen är beteendet: knuffkamper
+# mellan hovdjur leder sällan till skador, bett mellan rovdjur ofta. Vid 9 gör
+# en knuff en tiondel av vad ett fullt vapen gör.
+VAPEN_FORSTARKNING = 9.0
+
+
+def skada_per_anfall(vapen: float, M_angripare: float, M_mottagare: float,
+                     D_max: float = 1.0) -> float:
+    """
+    Skadan ett djur tillfogar ett annat i ett anfall (0242, 0245).
+
+    Arbetet i en stöt är ∝ angriparens massa: muskelkraften ∝ M^(2/3) gånger
+    slaglängden ∝ M^(1/3). Skadan `D` är en andel av mottagarens vävnad, så
+    arbetet delas med mottagarens massa.
+
+    **Knuffen är grunden och vapnet en förstärkning.** Utan vapen överförs
+    arbetet över en stor yta och verkan är 1; vapnet koncentrerar samma arbete
+    och ger verkan `1 + k · vapen`. Normeringen `1 / (1 + k)` behåller
+    förankringen från 0242: ett fullt vapen dödar ett jämstort djur i ett
+    anfall. En knuff mellan jämstora gör då `1 / (1 + k)` av det.
+
+        dD = D_max · (1 + k · vapen) / (1 + k) · M_angripare / M_mottagare
+    """
+    k = VAPEN_FORSTARKNING
+    w = min(1.0, max(0.0, float(vapen)))
+    return (float(D_max) * (1.0 + k * w) / (1.0 + k)
+            * float(M_angripare) / max(1e-9, float(M_mottagare)))
+
+
 def diet_efficiency(diet: float) -> tuple[float, float]:
     """(herb_eff, scav_eff) för given kostpreferens; 0 = herbivor, 1 = asätare."""
     d = min(1.0, max(0.0, float(diet)))
