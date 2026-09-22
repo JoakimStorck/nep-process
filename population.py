@@ -4683,7 +4683,6 @@ class Population:
         dt = float(ctx.dt)
     
         attack_range = float(self.AP.attack_range)
-        dmg_per_s = float(self.AP.attack_damage_per_s)
         cost_frac = float(self.AP.attack_cost_per_s)
     
         attack_score_min = float(getattr(self.AP, "attack_score_min", 0.18))
@@ -4742,7 +4741,34 @@ class Population:
             self._efl_add("E_attack", float(predator.body.E_total()) - _E_pre)
             self._write_body_surface_to_store(predator.store_slot, predator)
     
-            dD = dmg_per_s * max(0.25, score) * hunt_eff * (predator.body.M_lean_wet() ** 0.5) * dt
+            # **Skadan följer arbetet i stöten (0242).**
+            #
+            # Muskelkraften är ∝ M^(2/3), muskeltvärsnittet, och slaglängden ∝
+            # M^(1/3), kroppens längd; arbetet i en stöt är deras produkt och
+            # därmed ∝ angriparens massa. Vapnet koncentrerar arbetet till ett
+            # tryck som får vävnaden att brista, och skadan `D` är en *andel* av
+            # mottagarens vävnad. Alltså
+            #
+            #     dD = D_max · vapen · M_angripare / M_mottagare
+            #
+            # per anfall. Ett rovdjur dödar ett mindre byte lätt, ett jämstort
+            # bara med fullt vapen, och ett större kräver flera anfall.
+            #
+            # **Skalan är förankrad i beteendet:** ett fullt beväpnat rovdjur
+            # dödar ett jämstort byte i ett anfall. Ett anfall tar minuter och
+            # ryms i en tick, så skadan tillämpas en gång per anfall och inte per
+            # tidsenhet.
+            #
+            # Den gamla formen var `0,3 · max(0,25; poäng) · jaktförmåga ·
+            # M^0,5 · dt`. Konstanten hette "per sekund" men gällde per månad,
+            # så ett helt tick av anfall gav bytet under en procent skada:
+            # predationen dödade ingen i någon mätning sedan p219. Poängen är
+            # dessutom ett beslutsvärde, inte fysik, och bytets storlek saknades.
+            # Se `docs/design-regleringen.md`, mekanism 1.
+            vapen = min(1.0, max(0.0, pred_trait))
+            dD = (float(prey.body.AP.D_max) * vapen
+                  * float(predator.body.M_lean_wet())
+                  / max(1e-9, float(prey.body.M_lean_wet())))
             prey.body.D = min(float(prey.body.D) + dD, float(prey.body.AP.D_max))
             self._write_body_surface_to_store(prey.store_slot, prey)
             

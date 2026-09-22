@@ -2645,6 +2645,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | kostens avvägning ligger på fel komponent: `_digest` låter `diet_eff` styra även den lättsmälta delen, så en ren betare får noll ur kadaver och en ren köttätare noll ur växtens socker och protein; i naturen är kött lättsmält för alla och det är fiberjäsningen som kräver anpassning | budgeten | **öppen** — egen rättelse, se `docs/design-regleringen.md` |
 | ~~0240~~ | vapnet bärs: `predation` är vapnets storlek, och vapenvävnaden (`vapen_massandel = 0,03`, förankrad) läggs till den burna massan | selektionen | **klart**, se nedan — mekanismen verkar, men selektionen syns inte mot driften |
 | ~~0241~~ | skärande tänder maler inte: fiberjäsningen gånger `1 − predation` | selektionen | **klart**, se nedan — vapnet selekteras nedåt i tre frön av fem; populationen fattigare under övergången |
+| ~~0242~~ | predationens skada följer arbetet i stöten: `D_max · vapen · M_angripare / M_byte` per anfall; `attack_damage_per_s` borttagen | reproduktionen | **klart**, se nedan — mätt tillsammans med 0243; predationen dödar för första gången, 4–11 % av dödsfallen |
+| — | bytet föder inte angriparen: kroppen läggs som kadaver över radie 2, och `attack_energy_gain` saknar läsare; andelen kadaver i födan är oförändrad (0,15–0,33 %) trots att predationen dödar | reproduktionen | **öppen** — funnen i 0242–0243 |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2803,6 +2805,32 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Predationens skada följer arbetet i stöten (0242)
+
+*Dynamikändring. Mätt tillsammans med 0243 i `runs/p242-243`, fem frön, 150
+månader, mot 0241 i `runs/p241`, på användarens beslut. Mätningen står under
+0243. Tredje steget i rangordningen genom strid; se
+`docs/design-regleringen.md`, mekanism 1.*
+
+Den gamla skadan var `0,3 · max(0,25; poäng) · jaktförmåga · M^0,5 · dt`, med
+tre fel. Konstanten hette "per sekund" men gällde per månad, så ett helt tick
+av anfall gav bytet under en procent skada; predationen hade inte dödat något
+djur i någon mätning. Poängen är ett beslutsvärde och ingen fysik. Och bytets
+storlek saknades.
+
+Arbetet i en stöt är ∝ angriparens massa: muskelkraften ∝ M^(2/3) gånger
+slaglängden ∝ M^(1/3). Vapnet koncentrerar arbetet, och skadan är en andel av
+mottagarens vävnad:
+
+    dD = D_max · vapen · M_angripare / M_mottagare      per anfall
+
+Skalan är förankrad i beteendet: ett fullt beväpnat rovdjur dödar ett
+jämstort byte i ett anfall. Ett anfall tar minuter och ryms i en tick.
+`attack_damage_per_s` är borttagen. Beslutet att anfalla, med grinden på
+jaktförmåga och poäng, är oförändrat.
+
+**Rökprov:** `liten6` 400 tick frö 1, invariantsviten godkänd.
 
 ### Skärande tänder maler inte (0241)
 

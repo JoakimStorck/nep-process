@@ -854,7 +854,6 @@ class AgentParams:
     # Predation
     # ------------------------
     attack_range: float = 1.5        # rutnätsenheter — max avstånd för attack
-    attack_damage_per_s: float = 0.3 # D-inflöde per sekund på bytet vid attack
     attack_energy_gain: float = 0.5  # fraktion av bytets förlorade energi som predatorn får
     attack_cost_per_s: float = 5.0  # fraktion av predatorns Ecap per sekund som attacken kostar
 
