@@ -9,7 +9,7 @@ import numpy as np
 
 from world import World, WorldParams
 from mlp import MLPGenome
-from agent import Agent, AgentParams, MINUTER_PER_MANAD
+from agent import Agent, AgentParams
 from genetics import (
     child_genome_from_parent,
     recombine,
@@ -4514,6 +4514,8 @@ class Population:
                 body_slots=np.zeros((0,), dtype=np.int32),
             )
     
+        plans, plan_slots = self._strid_om_betet(ctx, plans, plan_slots)
+
         body_inputs = []
         body_slots: list[int] = []
         
@@ -4543,6 +4545,134 @@ class Population:
             body_inputs=body_inputs,
             body_slots=np.asarray(body_slots, dtype=np.int32),
         )
+
+    def _strid_om_betet(self, ctx: "StepCtx", plans, plan_slots):
+        """
+        Strid om betet mellan artfränder (0246). Returnerar planerna i den
+        ordning djuren ska röra sig och beta.
+
+        **Vem som möts.** Två levande djur inom `attack_range` som båda betar
+        den här ticken, alltså där födosök eller svält vann arbitreringen. Varje
+        djur strider med högst en motståndare, den närmaste; paren paras ihop
+        girigt i stigande avstånd och är disjunkta. Striden avgörs på
+        positionerna före rörelsen, eftersom djuren rör sig och betar i tur och
+        ordning i loopen efter.
+
+        **Uthållighetskriget.** Djur `i` tar skada i takten
+        `r_i = skada_per_anfall(vapen_j, M_j, M_i)`, samma fysik som
+        predationen, räknat per anfall. Det är berett att ta skada upp till
+        betets värde i samma valuta: `θ_i = betets_varde_J / reparationskostnad
+        per D`. Den som först når sin gräns, `t_i = θ_i / r_i`, ger upp. **Båda**
+        får den skada som hann uppstå, `r · min(t_i, t_j)`, och båda betalar
+        rusningens energi för samma tid. Inga nya konstanter: värdet, skadan och
+        reparationens kostnad finns redan.
+
+        Tre egenskaper faller ut: den större eller bättre beväpnade vinner
+        oftast; den hungrigare står ut längre, eftersom betet är värt mer för
+        den; och striden kostar även vinnaren.
+
+        **Vinnaren betar först.** Förloraren flyttas direkt efter vinnaren i
+        ordningen och får det som återstår av fläcken. Utan minne blir varje
+        möte en strid; minnet och utmaningen kommer i nästa steg.
+
+        **Tre gränser.** Diande ungar strider inte; ingen accepterar mer skada
+        än den har kvar till `D_max`; och striden förkortas med hur olikvärdiga
+        djuren är, så att bara jämbördiga trappar upp.
+
+        Se `docs/design-regleringen.md`, mekanism 1.
+        """
+        n = len(plans)
+        if n < 2:
+            return plans, plan_slots
+        dt = float(ctx.dt)
+        t_nu = float(ctx.t)
+        betar = ("födosök", "svält")
+        # Diande ungar strider inte: de bärs av modern och står på hennes
+        # position (0218), så utan undantaget blev modern och kullsyskonen
+        # deras närmaste motståndare. Uppmätt i första versionen av 0246 var
+        # strid 40–63 procent av dödsfallen, med medianåldern tre dygn.
+        kand = [i for i, (a, _p) in enumerate(plans)
+                if a.body.alive and getattr(a, "_sittande", "") in betar
+                and not a.dias(t_nu)]
+        if len(kand) < 2:
+            return plans, plan_slots
+
+        from scipy.spatial import cKDTree
+        ex = float(self.grid.extent_x)
+        ey = float(self.grid.extent_y)
+        pos = np.empty((len(kand), 2), dtype=np.float64)
+        for k, i in enumerate(kand):
+            a = plans[i][0]
+            pos[k, 0] = float(a.x) % ex
+            pos[k, 1] = float(a.y) % ey
+        rng_ = float(self.AP.attack_range)
+        par = cKDTree(pos, boxsize=[ex, ey]).query_pairs(rng_, output_type="ndarray")
+        if par.size == 0:
+            return plans, plan_slots
+        d = pos[par[:, 0]] - pos[par[:, 1]]
+        d[:, 0] -= ex * np.round(d[:, 0] / ex)
+        d[:, 1] -= ey * np.round(d[:, 1] / ey)
+        avst = np.hypot(d[:, 0], d[:, 1])
+        ordn = np.lexsort((par[:, 1], par[:, 0], avst))
+
+        upptagen = np.zeros(len(kand), dtype=bool)
+        nyckel = np.arange(n, dtype=np.float64)
+        for q in ordn:
+            ka, kb = int(par[q, 0]), int(par[q, 1])
+            if upptagen[ka] or upptagen[kb]:
+                continue
+            upptagen[ka] = upptagen[kb] = True
+            ia, ib = kand[ka], kand[kb]
+            a, b = plans[ia][0], plans[ib][0]
+
+            Ma = float(a.body.M_lean_wet())
+            Mb = float(b.body.M_lean_wet())
+            r_a = skada_per_anfall(float(getattr(b.pheno, "predation", 0.0)), Mb, Ma,
+                                   float(a.body.AP.D_max))
+            r_b = skada_per_anfall(float(getattr(a.pheno, "predation", 0.0)), Ma, Mb,
+                                   float(b.body.AP.D_max))
+            # **Ingen slåss till döden om en måltid.** Gränsen är betets värde i
+            # reparationsenergi, men kapad vid den skada djuret har kvar till
+            # `D_max`: skadan värderades annars bara som energi att laga, och en
+            # liten kropp med billig reparation stod hellre ut till döden än
+            # avstod ett mål. Det är den enklaste formen av dödens kostnad; att
+            # även nedsatt funktion kostar är en senare fråga.
+            th_a = min(a.betets_varde_J(dt) / a.body.reparationskostnad_per_D(),
+                       max(0.0, float(a.body.AP.D_max) - float(a.body.D)))
+            th_b = min(b.betets_varde_J(dt) / b.body.reparationskostnad_per_D(),
+                       max(0.0, float(b.body.AP.D_max) - float(b.body.D)))
+            t_a = th_a / max(r_a, 1e-12)
+            t_b = th_b / max(r_b, 1e-12)
+            if t_a >= t_b:
+                vinnare, forlorare, iv, il = a, b, ia, ib
+            else:
+                vinnare, forlorare, iv, il = b, a, ib, ia
+            # **Bedömning förkortar striden.** Den svagare behöver tid för att
+            # inse att den är svagare, och tiden växer ju svårare skillnaden är
+            # att se: jämbördiga strider fullt ut, olikvärdiga avgör det nästan
+            # direkt (Enquist och Leimar, den sekventiella bedömningen). Formen
+            # `t_min · (t_min / t_max)` är ett modellantagande som ger samma
+            # kvalitativa mönster, inte en härledning.
+            t_min = min(t_a, t_b)
+            t_max = max(t_a, t_b)
+            t_str = t_min * (t_min / t_max) if t_max > 0.0 else 0.0
+
+            for djur, r in ((a, r_a), (b, r_b)):
+                _E_pre = float(djur.body.E_total())
+                djur.body.take_energy(djur.anfallets_energi_J() * t_str, dt=dt)
+                self._efl_add("E_attack", float(djur.body.E_total()) - _E_pre)
+                D_max = float(djur.body.AP.D_max)
+                djur.body.D = min(float(djur.body.D) + r * t_str, D_max)
+                self._write_body_surface_to_store(djur.store_slot, djur)
+                if float(djur.body.D) >= D_max:
+                    djur.body.death_cause = "strid"
+                    djur.body.alive = False
+                    self._write_alive_to_store(djur.store_slot, False)
+
+            nyckel[il] = float(iv) + 0.5
+
+        ny = np.argsort(nyckel, kind="stable")
+        return [plans[int(i)] for i in ny], np.asarray(plan_slots)[ny]
 
     def _flush_body_outputs(self, a: Agent) -> None:
         """
@@ -4737,11 +4867,7 @@ class Population:
             # växtätarkost, `hunt_mismatch_cost`, är borttaget: det saknade
             # mekanism, och efter 0240–0242 finns en — ett trubbigt vapen betalar
             # rusningen men skadar nästan inget.
-            _AP = predator.AP
-            _basal = (float(predator.pheno.metabolism_scale) * float(_AP.k_basal)
-                      * float(predator.body.M_wet()) ** 0.75)
-            _E_anfall = (float(_AP.anfall_effektfaktor) * _basal
-                         * float(_AP.anfall_minuter) / MINUTER_PER_MANAD)
+            _E_anfall = predator.anfallets_energi_J()
             _E_pre = float(predator.body.E_total())
             predator.body.take_energy(_E_anfall, dt=dt)
             self._efl_add("E_attack", float(predator.body.E_total()) - _E_pre)

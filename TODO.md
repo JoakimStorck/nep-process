@@ -2651,6 +2651,9 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | angriparen äter bara 8,7 % av sitt byte under de tio tick som följer; aptiten begränsas av reservens plats, samma regel som för betare, medan köttätare i naturen frossar (ett lejon äter en fjärdedel av sin vikt i ett mål) | reproduktionen | **öppen** — inte mätt vad som begränsar |
 | ~~0244~~ | bytet slår tillbaka: skadan i anfallet är ömsesidig och följer samma fysik; ny dödsorsak `försvar` | reproduktionen | **klart**, se nedan — en angripare av fem körningar dog av försvar; färre dödade i fyra frön |
 | ~~0245~~ | knuffen är grunden och vapnet en förstärkning: verkan `1 + k·vapen`, k = 9 (förankrat), normerad så att fullt vapen dödar ett jämstort djur i ett anfall; gemensam `skada_per_anfall` | reproduktionen | **klart**, se nedan — inom bruset; förutsättning för strid mellan obeväpnade |
+| ~~0246~~ | strid om betet: uthållighetskrig mellan betande grannar, vinnaren betar först; diande ungar strider inte, gränsen kapad vid kvarvarande skada, striden förkortad med jämbördigheten | reproduktionen | **klart**, se nedan — strider sker, storleken avgör, skadorna är stora, men förturen ger nästan inget |
+| — | hungern påverkar inte striden: vinnaren är den hungrigare i 43–49 %, fast betets värde ingår i gränsen | reproduktionen | **öppen** — funnen i 0246 |
+| — | förtur vid betet ger nästan inget: vinnare och förlorare betar lika mycket per kilo kropp; fläckarna tycks sällan vara uppätna när förloraren kommer fram | ekologin | **öppen** — contest verkar bara där betet är knappt, inte mätt var det är det |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2809,6 +2812,69 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Strid om betet (0246)
+
+*Dynamikändring. Underlag `runs/p246`, fem frön, 150 månader, mot 0245 i
+`runs/p245`. Probmätning i `runs/p246/prob`, bitidentisk. Den första
+versionens körningar ligger i `runs/p246/forsta`. Sjätte steget i
+rangordningen genom strid; se `docs/design-regleringen.md`, mekanism 1.*
+
+`Population._strid_om_betet` avgör före rörelsen och betet vilka djur som
+strider. Två levande djur inom `attack_range` som båda betar, alltså där
+födosök eller svält vann arbitreringen, paras med närmaste granne i disjunkta
+par. Paren söks med ett periodiskt KD-träd.
+
+**Uthållighetskriget.** Djur `i` tar skada i takten
+`skada_per_anfall(vapen_j, M_j, M_i)` och är berett att ta skada upp till
+betets värde i reparationsenergi. Den som först når sin gräns ger upp, båda tar
+skadan och betalar rusningens energi, och vinnaren flyttas före förloraren i
+ordningen och betar först. Inga nya konstanter: värdet, skadan och
+reparationens kostnad fanns. För att varje formel ska ha en ägare bröts tre ut
+till metoder, bitidentiskt: `Agent.onskat_intag_kg`, `betets_varde_J`,
+`anfallets_energi_J` och `Body.reparationskostnad_per_D`.
+
+**Den första versionen var fel.** Strid stod för 40–63 procent av dödsfallen,
+med medianåldern tre dygn. Två orsaker: diande ungar bärs och står på moderns
+position, så modern och kullsyskonen var deras närmaste motståndare; och
+förloraren tar per konstruktion exakt sin gräns, som för en liten kropp med
+billig reparation översteg den dödliga skadan. Tre rättelser, godkända av
+användaren:
+
+- diande ungar strider inte;
+- ingen accepterar mer skada än den har kvar till `D_max`;
+- striden förkortas med jämbördigheten, `t = t_min · (t_min / t_max)`, så att
+  olikvärdiga avgör det nästan direkt och bara jämbördiga trappar upp.
+  Formen är ett **modellantagande** som ger den sekventiella bedömningens
+  mönster (Enquist och Leimar), inte en härledning.
+
+```
+                              frö 1   frö 2   frö 3   frö 4   frö 5
+strider                         781   2 091     295   1 382   1 475
+deltaganden per 1 000 djurtick  4,1     6,4     2,1     4,9     4,5
+vinnaren tyngst                 87 %    93 %    87 %    91 %    94 %
+vinnaren hungrigast             45 %    46 %    47 %    43 %    49 %
+förlorarens skada, p50 / p90  0,19/0,75 0,15/0,66 0,18/0,79 0,14/0,69 0,15/0,71
+vinnarens skada, p50 / p90    0,07/0,57 0,05/0,45 0,08/0,61 0,04/0,50 0,05/0,52
+döda i strid                      0       0       0       0       0
+utdöd (månad)
+  0245                           71      69     107      96     102
+  0246                           80      93     101   lever (12)   95
+```
+
+**Striden fungerar mekaniskt, men verkar ännu inte som reglering.** Varje djur
+strider ungefär var tredje till tionde månad. Storleken avgör nästan allt;
+hungern spelar ingen roll, trots att betets värde ingår i gränsen. Skadorna är
+stora: förloraren tar i median 15–19 procent av dödlig skada och var tionde
+över 65 procent, och även vinnaren skadas. Ingen dör i striden, men skadan
+kostar reparation och sänker farten.
+
+**Förturen ger nästan inget.** Vinnare och förlorare betar lika mycket per kilo
+kropp. Fläckarna tycks sällan vara uppätna när förloraren kommer fram; contest
+verkar bara där betet är knappt, och var det är det är inte mätt. Två egna
+rader. Populationsutfallet ligger inom bruset.
+
+**Rökprov:** `liten6` 400 tick frö 1, invariantsviten godkänd.
 
 ### Knuffen är grunden och vapnet en förstärkning (0245)
 

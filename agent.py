@@ -1682,6 +1682,31 @@ class Body:
             float(getattr(self.AP, "starve_mass_crit_frac", 0.65)),
         )
 
+    def _syntesarbete_per_kg(self) -> float:
+        """
+        Syntesarbetet per kilo ombyggd vävnad — samma storhet som tillväxtens,
+        härledd ur `anabolism_eff`. Se `Body.step`, avsnitt (0C).
+        """
+        AP = self.AP
+        _ana_eff = max(1e-9, float(getattr(AP, "anabolism_eff", 1.0)))
+        return float(AP.E_labile_J_per_kg) * (1.0 / _ana_eff - 1.0)
+
+    def _reparationens_verkningsgrad(self) -> float:
+        """Hur mycket skada en enhet reparation tar bort; avtar med slitaget."""
+        AP = self.AP
+        return float(AP.repair_eta0) * math.exp(-float(AP.repair_eta_W) * float(self.W))
+
+    def reparationskostnad_per_D(self) -> float:
+        """
+        Energin det kostar att laga en enhet skada, i joule (0246).
+
+        Att laga andelen `R` av kroppen är att bygga om `R · M` kilo vävnad till
+        syntesarbetet per kilo, och en enhet reparation tar bort `η` enheter
+        skada. Samma tal som reparationen i `step_pain_and_repair` betalar.
+        """
+        return (max(1e-9, float(self.M)) * self._syntesarbete_per_kg()
+                / max(self._reparationens_verkningsgrad(), 1e-9))
+
     def step_pain_and_repair(self, ctx, pheno, *, D_before: float) -> float:    
         """
         Updates pain P and converts energy -> repair (reduces D).
@@ -1689,10 +1714,7 @@ class Body:
         """
         AP = self.AP
         dt = float(ctx.dt)
-        # Syntesarbetet per kilo ombyggd vävnad — samma storhet som tillväxtens,
-        # härledd ur `anabolism_eff`. Se `Body.step`, avsnitt (0C).
-        _ana_eff = max(1e-9, float(getattr(AP, "anabolism_eff", 1.0)))
-        _E_synt = float(AP.E_labile_J_per_kg) * (1.0 / _ana_eff - 1.0)
+        _E_synt = self._syntesarbete_per_kg()
         dD = (float(self.D) - float(D_before)) / max(1e-9, dt)
         dD_pos = dD if dD > 0.0 else 0.0
     
@@ -1718,7 +1740,7 @@ class Body:
         _R_onskad = R_des * dt          # före kapning; instrument (0225)
         R_des = min(R_des, R_max) * dt
 
-        eta = float(AP.repair_eta0) * math.exp(-float(AP.repair_eta_W) * float(self.W))
+        eta = self._reparationens_verkningsgrad()
 
         # **Man kan inte laga mer än som är trasigt.** Efterfrågan sattes av
         # kapaciteten och smärtan och tog aldrig hänsyn till hur mycket skada som
@@ -4945,6 +4967,49 @@ class Agent:
         L = self._bansträcka(dt)
         return 2.0 * r * L + math.pi * r * r
 
+    def onskat_intag_kg(self, dt: float) -> float:
+        """
+        Rå föda djuret vill ta in under ticken, i kilo (bruten ur
+        `_perform_feeding` i 0246, som också läser den för betets värde).
+
+        Behovet är reservens återstående utrymme plus vad ticken kommer att
+        förbränna, omräknat till rå föda med den senast uppmätta
+        assimilationsandelen; `eat_rate · dt` är taket, hur fort munnen hinner.
+        """
+        _Ecap = float(self.body.E_cap())
+        _Et = float(self.body.E_total())
+        _e_lab = float(self.AP.E_labile_J_per_kg)
+        _utrymme = max(0.0, (_Ecap - _Et) / _e_lab)
+        _forbrukning = max(0.0, float(getattr(self.body, "_kg_ut_forra", 0.0)))
+        _assim = min(1.0, max(0.02, float(getattr(self, "_assim_ratio", 0.25))))
+        return min(float(self.AP.eat_rate) * dt,
+                   (_utrymme + _forbrukning) / _assim)
+
+    def betets_varde_J(self, dt: float) -> float:
+        """
+        Vad betet under ticken är värt för djuret, i assimilerad energi (0246).
+
+        Det önskade intaget gånger assimilationsandelen och den labila
+        energitätheten: den energi djuret skulle få om fläcken räckte.
+        """
+        _assim = min(1.0, max(0.02, float(getattr(self, "_assim_ratio", 0.25))))
+        return (self.onskat_intag_kg(dt) * _assim
+                * float(self.AP.E_labile_J_per_kg))
+
+    def anfallets_energi_J(self) -> float:
+        """
+        Energin ett anfall kostar, i joule: en rusning (0243).
+
+        Rusningens effekt gånger dess längd, räknad på djurets basal; se
+        `AgentParams.anfall_effektfaktor`. Bruten ur predationen i 0246, där
+        striden om betet kostar samma rusning.
+        """
+        _AP = self.AP
+        _basal = (float(self.pheno.metabolism_scale) * float(_AP.k_basal)
+                  * float(self.body.M_wet()) ** 0.75)
+        return (float(_AP.anfall_effektfaktor) * _basal
+                * float(_AP.anfall_minuter) / MINUTER_PER_MANAD)
+
     def _perform_feeding(
         self,
         world: World,
@@ -4989,14 +5054,7 @@ class Agent:
         # omräknat till rå föda med den senast uppmätta assimilationsandelen.
         # `eat_rate · dt` står kvar som **tak** — hur fort munnen hinner — i
         # stället för som drivkraft.
-        _Ecap = float(self.body.E_cap())
-        _Et = float(self.body.E_total())
-        _e_lab = float(self.AP.E_labile_J_per_kg)
-        _utrymme = max(0.0, (_Ecap - _Et) / _e_lab)
-        _forbrukning = max(0.0, float(getattr(self.body, "_kg_ut_forra", 0.0)))
-        _assim = min(1.0, max(0.02, float(getattr(self, "_assim_ratio", 0.25))))
-        want_kg = min(float(self.AP.eat_rate) * dt,
-                      (_utrymme + _forbrukning) / _assim)
+        want_kg = self.onskat_intag_kg(dt)
         # Hungern styr fortfarande *om* organismen bryr sig om att äta, via
         # `allow_eat` och födoanspråkets styrka. Den behöver inte längre också
         # bestämma mängden.
