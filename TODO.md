@@ -2644,6 +2644,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | designskiss för regleringen: rangordning vid betet (contest), inkomstbaserad fortplantning, interferens, revir, utvandring, refug (`docs/design-regleringen.md`) | ekologin | **förslag**, reviderad 22 sep — rangordning genom strid: `predation` blir vapen (vävnad, skärande tänder), sedan ömsesidig strid, sedan minne och utmaning; därefter inkomst |
 | — | kostens avvägning ligger på fel komponent: `_digest` låter `diet_eff` styra även den lättsmälta delen, så en ren betare får noll ur kadaver och en ren köttätare noll ur växtens socker och protein; i naturen är kött lättsmält för alla och det är fiberjäsningen som kräver anpassning | budgeten | **öppen** — egen rättelse, se `docs/design-regleringen.md` |
 | ~~0240~~ | vapnet bärs: `predation` är vapnets storlek, och vapenvävnaden (`vapen_massandel = 0,03`, förankrad) läggs till den burna massan | selektionen | **klart**, se nedan — mekanismen verkar, men selektionen syns inte mot driften |
+| ~~0241~~ | skärande tänder maler inte: fiberjäsningen gånger `1 − predation` | selektionen | **klart**, se nedan — vapnet selekteras nedåt i tre frön av fem; populationen fattigare under övergången |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
 | — | flockningen är **inte** problemet: klustringen är 8,5× bättre än slump, bäst uppmätta någonsin, och flockanspråket vinner 48 % av tickarna | ekologin | **besvarad** i 0233 — hypotesen att farten brutit flockningen falsifierad |
@@ -2801,6 +2802,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Skärande tänder maler inte (0241)
+
+*Dynamikändring. Underlag `runs/p241`, fem frön, 150 månader, mot 0240 i
+`runs/p240`. Andra steget i rangordningen genom strid; se
+`docs/design-regleringen.md`, mekanism 1.*
+
+Tarmens mikrober når cellulosan bara i finmalda partiklar, och det är
+kindtänderna som maler. Rovtänder skär som en sax men kan inte mala. Det är den
+koppling mellan vapnet och betet som finns i naturen, och den går genom
+tänderna, inte genom tarmen.
+
+Fiberjäsningen i `_digest` får faktorn `1 − predation`. Ett djur med fullt
+vapen jäser ingenting; ett med trubbiga tänder maler fullt. Den lättsmälta
+delen och kadavret påverkas inte.
+
+**Förenkling.** Malningen är linjär i vapnet, och tändernas form är samma
+locus som vapnets storlek; hos rovdjur utvecklas de tillsammans.
+
+```
+                        frö 1   frö 2   frö 3        frö 4       frö 5
+predation hos födda, median, första och sista 24-månadersfönstret
+  0240              0,53→0,53  0,30→0,30  0,41→0,56   0,67→0,92   0,47→0,38
+  0241              0,36→0,26  0,46→0,46  0,68→0,20   0,89→0,86   0,47→0,07
+utdöd (månad)
+  0240                    84     104   lever (92)  lever (3)      95
+  0241                    66      76   lever (8)        91       127
+djurmånader
+  0240                 8 228  17 859  13 269      12 377      15 148
+  0241                 6 489  11 859   9 403       8 226       7 379
+```
+
+**Vapnet selekteras nedåt** i tre frön av fem, den första selektion på locuset
+som syns mot driften. I frö 4 dominerar en linje med fullt vapen, och den dör
+ut. **Populationen blir fattigare under övergången:** grundarnas vapen ligger
+kring 0,5, så de flesta förlorar ungefär halva fiberns energi tills
+selektionen har sänkt det.
+
+**Rökprov:** `liten6` 400 tick frö 1, invariantsviten godkänd.
 
 ### Vapnet bärs (0240)
 

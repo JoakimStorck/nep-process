@@ -5057,7 +5057,19 @@ class Agent:
         m_ferm = 0.0
         if fermentable:
             fib = m * fiber_fraction(s_in)
-            m_ferm = fib * fermented_fraction(tau_h) * float(diet_eff)
+            # **Skärande tänder maler inte (0241).** Tarmens mikrober når
+            # cellulosan bara i finmalda partiklar, och det är kindtänderna som
+            # maler. Vapnet `predation` är tändernas skärpa: rovtänder skär som en
+            # sax men kan inte mala, och ett djur med fullt vapen får därför
+            # ingenting ur fibern. Det är den koppling mellan vapnet och betet som
+            # finns i naturen, och den går genom tänderna, inte genom tarmen. Se
+            # `docs/design-regleringen.md`, mekanism 1.
+            #
+            # **Förenkling.** Malningen är linjär i vapnet, `1 − predation`, och
+            # tändernas form är samma locus som vapnets storlek; hos rovdjur
+            # utvecklas de tillsammans.
+            malning = 1.0 - min(1.0, max(0.0, float(getattr(self.pheno, "predation", 0.0))))
+            m_ferm = fib * fermented_fraction(tau_h) * float(diet_eff) * malning
             E_avail += m_ferm * E_FIBER_J_PER_KG * (1.0 - FERMENTATION_LOSS)
 
         N_food = m * (NUTRIENT_PER_KG_LABILE * (1.0 - s_in)
