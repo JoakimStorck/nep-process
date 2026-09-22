@@ -258,6 +258,23 @@ class AgentParams:
     # för stora kroppar, vilket är fel håll.
     SENSE_SHARE_L3: float = 0.05
 
+    # **Vapnets massandel vid fullt vapen (0240).** `predation` är vapnets
+    # storlek och skärpa i [0, 1]; vid 1 bär kroppen den här andelen av sin
+    # magra massa som vapenvävnad: käkmuskler, förstärkt skalle, tänder och
+    # klor. Se `docs/design-regleringen.md`, mekanism 1.
+    #
+    # **Förankrad, inte härledd.** Käkmuskulaturen hos katt- och hunddjur är i
+    # storleksordningen en till två procent av kroppsmassan; med den förstärkta
+    # skallen, tänderna och de gripande frambenens extra muskulatur uppskattas
+    # hela vapnet till tre procent. Talet är osäkert på en faktor två åt båda
+    # hållen.
+    #
+    # Vävnaden bärs som fostret och de diande ungarna i `M_carry`, så dess
+    # kostnad faller ut ur fysiologin som redan finns: underhåll via Kleiber på
+    # den burna summan och värmeförlust via samma massa. Ingen egen
+    # kostnadskonstant behövs.
+    vapen_massandel: float = 0.03
+
     # ------------------------
     # Feeding: world pool units -> internal energy units
     # ------------------------
@@ -2276,6 +2293,23 @@ class Body:
             M_carry += max(0.0, self.M_fetus_wet())
         # Diande ungar bärs och belastar som all annan massa (0218).
         M_carry += max(0.0, float(carried_kg))
+
+        # **Vapnet bärs (0240).** `predation` var en gratis egenskap: den
+        # avgjorde om djuret jagade och hur hårt det skadade, men kostade bara
+        # energi i själva anfallet. Ett verkligt vapen är vävnad som ska
+        # underhållas och bäras även när det inte används. Här bärs det som
+        # fostret: en andel av den magra massan läggs till den burna, och
+        # underhållet och värmeförlusten följer av Kleiber och värmeledningen.
+        #
+        # **Förenkling.** Vapnet är vävnad utöver den kropp djuret annars skulle
+        # behöva, men det finns inte som egen massa i bokföringen: bygget,
+        # kvävet och kadavret räknar det inte, bara dess underhåll och
+        # värmeförlust betalas. Det är några procent av kroppen. Rörelsekostnaden
+        # läser i dag bara den magra massan, även för fostret, så vapnet kostar
+        # inte heller där (öppen rad, 0215).
+        M_carry += (float(AP.vapen_massandel)
+                    * float(getattr(pheno, "predation", 0.0))
+                    * self.M_lean_wet())
 
         M_eff = max(1e-9, M_carry)
         metab = float(pheno.metabolism_scale)

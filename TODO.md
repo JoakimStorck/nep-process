@@ -2643,6 +2643,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | livshistorien skenar under boomen: i frö 5 krymper medianmassan 15× och föräldrar föder vid 1,8 månader | livshistorien | **öppen** — en liten kropp är inte dyr nog i en trängd värld |
 | — | designskiss för regleringen: rangordning vid betet (contest), inkomstbaserad fortplantning, interferens, revir, utvandring, refug (`docs/design-regleringen.md`) | ekologin | **förslag**, reviderad 22 sep — rangordning genom strid: `predation` blir vapen (vävnad, skärande tänder), sedan ömsesidig strid, sedan minne och utmaning; därefter inkomst |
 | — | kostens avvägning ligger på fel komponent: `_digest` låter `diet_eff` styra även den lättsmälta delen, så en ren betare får noll ur kadaver och en ren köttätare noll ur växtens socker och protein; i naturen är kött lättsmält för alla och det är fiberjäsningen som kräver anpassning | budgeten | **öppen** — egen rättelse, se `docs/design-regleringen.md` |
+| ~~0240~~ | vapnet bärs: `predation` är vapnets storlek, och vapenvävnaden (`vapen_massandel = 0,03`, förankrad) läggs till den burna massan | selektionen | **klart**, se nedan — mekanismen verkar, men selektionen syns inte mot driften |
+| — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
 | — | flockningen är **inte** problemet: klustringen är 8,5× bättre än slump, bäst uppmätta någonsin, och flockanspråket vinner 48 % av tickarna | ekologin | **besvarad** i 0233 — hypotesen att farten brutit flockningen falsifierad |
 | — | kontroll saknas: vi vet inte om utdöendet vid månad 105 är nytt efter 0226–0232 eller fanns före | ekologin | **öppen** — kräver samma trefrökörning på 0224 |
@@ -2799,6 +2801,51 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Vapnet bärs (0240)
+
+*Dynamikändring. Underlag `runs/p240`, fem frön, 150 månader, mot 0239 i
+`runs/p239`. Första steget i rangordningen genom strid; se
+`docs/design-regleringen.md`, mekanism 1.*
+
+`predation` var en gratis egenskap. Den avgjorde om djuret jagade och hur hårt
+det skadade, men kostade bara energi i själva anfallet. Ett verkligt vapen är
+vävnad: käkmuskler, förstärkt skalle, tänder och klor, som ska underhållas och
+bäras även när det inte används.
+
+Nu läser `predation` som vapnets storlek, och vid fullt vapen bär kroppen
+`vapen_massandel = 0,03` av sin magra massa som vapenvävnad. Talet är förankrat
+i käkmuskulaturen hos katt- och hunddjur, en till två procent av kroppsmassan,
+plus skalle, tänder och framben; det är osäkert på en faktor två. Vävnaden
+läggs till `M_carry` som fostret och de diande ungarna, så underhållet och
+värmeförlusten följer av Kleiber och värmeledningen. Ingen kostnadskonstant
+behövs utöver massandelen.
+
+**Förenkling.** Vapnet finns inte som egen massa i bokföringen; bygget,
+kvävet och kadavret räknar det inte. Rörelsekostnaden läser bara den magra
+massan, även för fostret, så vapnet kostar inte där heller (öppen rad, 0215).
+
+```
+                        frö 1   frö 2   frö 3        frö 4       frö 5
+utdöd (månad)
+  0239                    81      94     136      lever (40)     127
+  0240                    84     104   lever (92)  lever (3)      95
+predation hos födda, median, sista 24-månadersfönstret med födslar
+  0239                  0,55    0,23    0,54         0,03        0,59
+  0240                  0,53    0,30    0,56         0,92        0,38
+```
+
+**Mekanismen verkar, men selektionen syns inte.** Vid `predation = 0,92`
+kostar vapnet ungefär 2 procent av basalen, och det försvinner i driften:
+locuset beter sig som en släktmarkör, och en linje fixeras genom flaskhalsarna
+oavsett kostnaden. I frö 4 fixerades 0,92. Egen rad; samma mönster som
+`bearer_p` i 0239.
+
+Predationen är fortfarande verkningslös: noll dödsfall av predation i alla tio
+körningarna, och jakten vinner 0,0–0,3 procent av tickarna. Populationsutfallet
+ligger inom bruset.
+
+**Rökprov:** `liten6` 400 tick frö 1, invariantsviten godkänd.
 
 ### Kön genom mendelsk nedärvning (0239)
 

@@ -125,7 +125,7 @@ _T_CHILD_M         = 18
 _T_M_REPRO_MIN     = 19
 _T_M_TARGET        = 20   # genetiskt bestämd vuxenmassa
 _T_DIET            = 21   # 0=ren herbivore, 1=ren scavenger
-_T_PREDATION       = 22   # benägenhet att attackera levande byten
+_T_PREDATION       = 22   # vapnet: storlek och skärpa; bärs som vävnad sedan 0240
 _T_HIDDEN_1        = 23   # bredd på första dolda lagret
 _T_HIDDEN_2        = 24   # bredd på andra dolda lagret
 
