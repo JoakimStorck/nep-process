@@ -2661,8 +2661,13 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0249~~ | den uppenbart underlägsna underordnar sig direkt: vid ett första möte tar den inte strid som skulle förlora även med full insats | ekologin | **klart**, se nedan — 93–99 % av mötena utan strid; kvar strider jämbördiga |
 | ~~—~~ | mätning: florans insvängning, bördighet och mångfald utan fauna, 500 månader (`runs/flora-utan-fauna`) | floran | **klart**, se nedan |
 | — | världen skapas överfull: sådden fyller tills fri näring tar slut; floran faller från 313 000 till 213 000 kg på 50 månader, slår över nedåt och landar kring 240 000 efter 200–300 månader. Alla fem-frö-körningar (150 mån) har legat i transienten | floran | **öppen** — sådd mot lokal bärförmåga, eller fauna insatt efter insvängningen (`insatts_vid: jamvikt` finns) |
-| — | bördighet och vatten styr inte floran: biomassa per landcell mot vittring ρ ≈ −0,09; de blötaste cellerna har minst växtlighet (ρ upp till −0,66, en femtondel av de torraste) | floran | **öppen**, nästa — mät vilken resurs som binder per cell (ljus, näring, vatten, temperatur, utrymme) |
+| — | bördighet och vatten styr inte floran: biomassa per landcell mot vittring ρ ≈ −0,09; de blötaste cellerna har minst växtlighet (ρ upp till −0,66, en femtondel av de torraste) | floran | **öppen** — mätt, se nedan: den fria näringen binder, och vittringen når inte fram dit den sätts in |
 | — | olika växtstrategier uppstår inte: vuxenmassan står stilla i 500 månader, alla växter blir långsamt mer strukturella och rotinriktade, fröna 20× större; ingen tvåtoppighet | floran | **öppen** — kräver att bördighet och vatten binder, sedan en avvägning snabb/näringsrik mot långsam/strukturell |
+| ~~—~~ | mätning: vilken resurs binder floran per cell, utan fauna, tre årsfönster till månad 300 (`runs/flora-bindning`) | floran | **klart**, se nedan |
+| — | florans miljö varierar bara i cellskala: fri näring korrelerar 0,54 med grannen och 0,16 fyra celler bort, biomassan 0,33 och 0,13. Fröna sprids några celler, så ingen planta växer upp under samma villkor som sin moder. Det enda grovkorniga fältet är markvattnet (0,62 sexton celler bort), och det verkar bara genom näringen | floran | **öppen** — lokal anpassning kräver miljöskillnader som är grövre än spridningen |
+| — | ingen planta når sin vuxenmassa: medelplantan väger 1,0 kg mot vuxenmassan 23 kg, och åldersdöden är 10–30 gånger vanligare än svälten. Egenskapen vuxenmassa kommer aldrig till uttryck och kan inte selekteras | floran | **öppen** — oklart om tillväxten är för långsam eller livet för kort |
+| — | temperaturen är lika överallt: tillväxtgrinden ligger på 0,69–0,74 i varje kvintil, eftersom 53 meters relief ger 0,2 °C. Grinden verkar dessutom bara på upptagsförmågan, som binder i en sjättedel av näringsfallen | floran | **öppen** — höjdgradienten behöver placerad relief (`former`); grindens verkan på kolet saknas |
+| — | blöta celler är näringsfattiga: vid varje lutning faller biomassan till en tredjedel från torra till blöta celler, och den fria näringen till en tredjedel eller mindre. Trolig orsak är urlakningen, där vattnet som passerar tar med sig det lösta; orsaken är inte mätt | floran | **öppen** |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2821,6 +2826,108 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Mätning: vilken resurs binder floran per cell
+
+*Utan kodändring. `f6-256-utan-fauna`, frö 1, 15 000 tick; prob
+`runs/flora-bindning/probe_bindning.py`, rådata i `bindning_s1.jsonl` och
+cellfälten i `bindning_s1.jsonl.npz`. Proben är bitidentisk (`liten6-utan-fauna`,
+260 tick, noll skillnad i konsolen).*
+
+Tillväxtkärnan omsluts. Var femte tick i tre årsfönster (månad 38–50,
+138–150 och 288–300) klassas varje levande planta efter vad som höll tillbaka
+den: kärnans egen kod (näring, ljus, vatten), plus vuxen, kyla och tom reserv.
+Näringsfallen delas efter vad som begränsade upptaget: förmågan (rotarea ·
+upptagstakt · temperaturgrind) eller tillgången (andelen av cellens fria
+näring). Etableringen knyts till målcellen och räknas med och utan
+trängselfaktorn. Siffrorna nedan gäller fönstret 288–300, efter insvängningen.
+
+**Vad som binder, hela landet.**
+
+```
+                 näring  ljus   vatten   vuxen  kyla
+andel plantor     0,63   0,17    0,20     0      0
+andel massa       0,44   0,09    0,47     0      0
+näringsfallen:  tillgången 0,83   förmågan 0,17
+```
+
+Marken är tömd. Den fria näringen är det som binder, inte rötternas
+förmåga, och det har vuxit fram under insvängningen: vid månad 38–50 var
+förmågan begränsande i 73 procent av fallen, vid 138–150 i 45. Vattnet
+binder de stora plantorna.
+
+**Mellan cellerna skiljer det sig mycket**, men det är den fria näringen som
+avgör vad som binder, inte vittringen eller markvattnet:
+
+```
+kvintil fri näring    bio   näring  ljus  vatten   rotandel  struktur
+fattigast            3,2     0,97   0,01   0,02     0,639     0,684
+                     3,7     0,86   0,06   0,08     0,635     0,672
+                     3,9     0,71   0,12   0,18     0,634     0,667
+                     4,2     0,51   0,20   0,29     0,632     0,665
+rikast               9,4     0,15   0,45   0,41     0,632     0,647
+```
+
+Den rikaste femtedelen är begränsad av ljus och vatten, den fattigaste av
+näring. Det är utgångsläget för en avvägning mellan konkurrens om ljus och
+konkurrens om näring. Men egenskaperna följer inte med: rotandelen är
+densamma, och strukturandelen skiljer bara 0,04.
+
+**Varför egenskaperna inte följer med: miljön varierar i cellskala.**
+Autokorrelation längs raden, landceller:
+
+```
+avstånd (celler)      1     2     4     8    16    32
+fri näring (log)    0,54  0,31  0,16  0,09  0,04  0,00
+markvatten          0,85  0,82  0,79  0,74  0,62  0,35
+biomassa            0,33  0,23  0,13  0,08  0,04  0,00
+strukturandel       0,17  0,12  0,08  0,03  0,00 −0,01
+```
+
+Näringsfläckarna är en till två celler stora, alltså mindre än fröspridningen.
+Med flera plantor per cell som föds och dör är fläckarna troligen en del av
+dynamiken och inte en fast plats. En planta växer inte upp under samma villkor
+som sin moder, och då finns ingenting för en lokal anpassning att följa.
+Markvattnet är det enda fält som är grovkornigt.
+
+**Blöta celler är fattiga.** Biomassa och fri näring efter lutning och
+markvatten, i tredjedelar:
+
+```
+                  biomassa (torr → blöt)    fri näring (torr → blöt)
+flack              10,6   5,4   3,5         0,069  0,022  0,025
+mellan              8,3   3,5   2,3         0,028  0,005  0,004
+brant               5,6   2,7   1,9         0,013  0,002  0,003
+```
+
+Både lutningen och vattnet sänker näringen, oberoende av varandra. Vittringen
+följer lutningen, men näringen blir inte kvar där den sätts in. Troligen
+urlakas den: vattnet som passerar en cell bär med sig det lösta, och
+blöta celler har mest genomflöde. Transpirationen är för liten för att
+förklara det omvända sambandet: ~0,05 per månad mot en potentiell avdunstning
+på 1,15. Att urlakningen är orsaken är inte mätt.
+
+**Temperaturen varierar inte i rummet.** Tillväxtgrinden ligger på 0,69–0,74 i
+varje kvintil, eftersom 53 meters relief ger 0,2 °C. `temp_opt` kan bara
+selekteras mot årstiden. Grinden verkar dessutom bara på upptagsförmågan,
+och förmågan binder i en sjättedel av näringsfallen.
+
+**Ingen planta når sin vuxenmassa.** Medelplantan väger 1,0 kg, vuxenmassan är
+23 kg (0,7 kg i den fattigaste kvintilen, 1,8 kg i den rikaste). Plantorna dör av
+ålder, 0,03–0,11 per cell och månad, mot 0,002–0,006 av svält. Takten för
+vuxenmassan binder aldrig, så egenskapen syns inte för selektionen.
+
+**Trängseln kostar etableringen** en faktor 0,26 i den flackaste
+vittringskvintilen och 0,51 i den brantaste, alltså mest där det redan växer
+mest.
+
+**Slutsats.** Det finns olika begränsningar i olika celler, men de växlar
+inom ett par cellbredder och följer beståndet, inte platsen. De fält som
+skulle kunna bära olika villkor över längre avstånd verkar inte på plantorna:
+vittringen sköljs bort, markvattnet verkar bara genom näringen, och
+temperaturen är densamma överallt. Olika växtstrategier kräver en miljö som
+varierar grövre än fröspridningen, med en avvägning som gynnar olika
+egenskaper på olika platser.
 
 ### Mätning: florans insvängning, bördighet och mångfald
 
