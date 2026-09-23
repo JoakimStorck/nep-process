@@ -2658,6 +2658,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | en rangordning byggd på minne av individer kräver att samma individer möts igen, men tre fjärdedelar av mötena är första möten: populationen byts snabbt och djuren rör sig mellan flockar | ekologin | **öppen** — stabila grupper eller statussignaler (rang utan individuell bekantskap) |
 | ~~0248~~ | förloraren lämnar fläcken: både den som förlorar en strid och den som viker går bort från vinnaren med flyktens fart | ekologin | **klart**, se nedan — förloraren betar lika mycket eller mer per kilo; födan är inte knapp där djuren strider |
 | — | födan är inte lokalt begränsande där och när djuren strider: förloraren som lämnar fläcken betar 3–33 % mer per kilo än vinnaren. Contest kan inte fördela en brist som inte finns på platsen; kraschen kommer ur annat, t.ex. global uttömning | ekologin | **öppen** — viktigaste fyndet för regleringen; mät var och när födan är knapp |
+| ~~0249~~ | den uppenbart underlägsna underordnar sig direkt: vid ett första möte tar den inte strid som skulle förlora även med full insats | ekologin | **klart**, se nedan — 93–99 % av mötena utan strid; kvar strider jämbördiga |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2816,6 +2817,41 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Den uppenbart underlägsna underordnar sig direkt (0249)
+
+*Dynamikändring. Underlag `runs/p249`, fem frön, 150 månader, mot 0248 i
+`runs/p248`. Probmätning i `runs/p249/prob`, bitidentisk. Användarens krav:
+när skillnaderna är stora ska den underlägsna underordna sig direkt.*
+
+Vid ett första möte bedömer båda den andra på det som syns, som vid en
+utmaning i 0247: storlek, vapen och skada, med motståndarens värdering antagen
+lika med den egna per kilo. Den som skulle förlora **även om den stod ut till
+hela sin marginal** mot `D_max` tar inte strid; den går bort med 0248:s regel
+och minns mötet som en förlust. Ser båda sig underlägsna viker den med minst
+chans. Ingen ny konstant: det är fysiken, skadetakterna mot marginalerna, som
+avgör var de stora skillnaderna börjar.
+
+```
+                              frö 1   frö 2   frö 3   frö 4   frö 5
+möten                           737     886     240     218     216
+utan strid                     98 %    99 %    93 %    98 %    94 %
+  viker (minne)                 117     172      32      31      47
+  underordnar sig direkt        606     708     191     183     156
+strider                          14       6      17       4      13
+massförhållande i strider, p50 1,09    1,10    1,09    1,14    1,09
+förlorarens skada, p50         0,43    0,78    0,27    0,15    0,30
+utdöd (månad)
+  0248                          121      80      74      82     107
+  0249                          135      82      89     145     142
+```
+
+Nästan alla möten avgörs utan strid, och de strider som återstår sker mellan
+jämbördiga, med ett massförhållande kring 1,1. De är hårda: förloraren tar i
+median 15–78 procent av dödlig skada. Utdöendet kommer senare i fyra frön av
+fem, men skillnaden ligger inom bruset, och alla fem dör ut.
+
+**Rökprov:** `liten6` 400 tick frö 1, invariantsviten godkänd.
 
 ### Förloraren lämnar fläcken (0248)
 

@@ -4643,6 +4643,9 @@ class Population:
         **Förloraren lämnar fläcken (0248).** Både den som förlorar en strid och
         den som viker utan strid går bort från vinnaren; se `_lamnar_flacken`.
 
+        **Den uppenbart underlägsna underordnar sig direkt (0249).** Vid ett
+        första möte tar den inte strid som skulle förlora även med full insats.
+
         Se `docs/design-regleringen.md`, mekanism 1.
         """
         n = len(plans)
@@ -4703,10 +4706,12 @@ class Population:
             # liten kropp med billig reparation stod hellre ut till döden än
             # avstod ett mål. Det är den enklaste formen av dödens kostnad; att
             # även nedsatt funktion kostar är en senare fråga.
-            th_a = min(a.betets_varde_J(dt) / a.body.reparationskostnad_per_D(),
-                       max(0.0, float(a.body.AP.D_max) - float(a.body.D)))
-            th_b = min(b.betets_varde_J(dt) / b.body.reparationskostnad_per_D(),
-                       max(0.0, float(b.body.AP.D_max) - float(b.body.D)))
+            varde_a = a.betets_varde_J(dt) / a.body.reparationskostnad_per_D()
+            varde_b = b.betets_varde_J(dt) / b.body.reparationskostnad_per_D()
+            marg_a = max(0.0, float(a.body.AP.D_max) - float(a.body.D))
+            marg_b = max(0.0, float(b.body.AP.D_max) - float(b.body.D))
+            th_a = min(varde_a, marg_a)
+            th_b = min(varde_b, marg_b)
             t_a = th_a / max(r_a, 1e-12)
             t_b = th_b / max(r_b, 1e-12)
 
@@ -4729,6 +4734,34 @@ class Population:
                 under, dom, t_under, r_under, r_dom, th_under = b, a, t_b, r_b, r_a, th_b
             else:
                 under = None
+                # **Den uppenbart underlägsna underordnar sig direkt (0249).**
+                # Vid ett första möte bedömer båda den andra på det som syns,
+                # som vid en utmaning: storlek, vapen och skada, med
+                # motståndarens värdering antagen lika med den egna per kilo.
+                # Den som skulle förlora **även om den stod ut till hela sin
+                # marginal** mot `D_max` tar inte strid. Det är de stora
+                # skillnaderna, och det är fysiken som avgör var de börjar, inte
+                # ett tröskelvärde. Jämbördiga, där full insats kan räcka,
+                # strider som förut. Den som underordnar sig minns det som en
+                # förlust, så att rangen står sig vid nästa möte.
+                a_chanslos = (marg_a / max(r_a, 1e-12)
+                              < min(varde_a, marg_b) / max(r_b, 1e-12))
+                b_chanslos = (marg_b / max(r_b, 1e-12)
+                              < min(varde_b, marg_a) / max(r_a, 1e-12))
+                if a_chanslos or b_chanslos:
+                    if a_chanslos and b_chanslos:
+                        # Båda ser sig underlägsna: den med minst chans viker.
+                        a_viker = (marg_a / max(r_a, 1e-12)) <= (marg_b / max(r_b, 1e-12))
+                    else:
+                        a_viker = a_chanslos
+                    und, dom = (a, b) if a_viker else (b, a)
+                    idom = ib if a_viker else ia
+                    iund = ia if a_viker else ib
+                    nyckel[iund] = float(idom) + 0.5
+                    plans[iund] = (und, _lamnar_flacken(und, dom, plans[iund][1]))
+                    _minns(dom, und, "vinst", levande_id)
+                    _minns(und, dom, "förlust", levande_id)
+                    continue
             if under is not None:
                 th_dom_bedomd = min(th_under,
                                     max(0.0, float(dom.body.AP.D_max) - float(dom.body.D)))
