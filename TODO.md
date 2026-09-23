@@ -2659,6 +2659,10 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0248~~ | förloraren lämnar fläcken: både den som förlorar en strid och den som viker går bort från vinnaren med flyktens fart | ekologin | **klart**, se nedan — förloraren betar lika mycket eller mer per kilo; födan är inte knapp där djuren strider |
 | — | födan är inte lokalt begränsande där och när djuren strider: förloraren som lämnar fläcken betar 3–33 % mer per kilo än vinnaren. Contest kan inte fördela en brist som inte finns på platsen; kraschen kommer ur annat, t.ex. global uttömning | ekologin | **öppen** — viktigaste fyndet för regleringen; mät var och när födan är knapp |
 | ~~0249~~ | den uppenbart underlägsna underordnar sig direkt: vid ett första möte tar den inte strid som skulle förlora även med full insats | ekologin | **klart**, se nedan — 93–99 % av mötena utan strid; kvar strider jämbördiga |
+| ~~—~~ | mätning: florans insvängning, bördighet och mångfald utan fauna, 500 månader (`runs/flora-utan-fauna`) | floran | **klart**, se nedan |
+| — | världen skapas överfull: sådden fyller tills fri näring tar slut; floran faller från 313 000 till 213 000 kg på 50 månader, slår över nedåt och landar kring 240 000 efter 200–300 månader. Alla fem-frö-körningar (150 mån) har legat i transienten | floran | **öppen** — sådd mot lokal bärförmåga, eller fauna insatt efter insvängningen (`insatts_vid: jamvikt` finns) |
+| — | bördighet och vatten styr inte floran: biomassa per landcell mot vittring ρ ≈ −0,09; de blötaste cellerna har minst växtlighet (ρ upp till −0,66, en femtondel av de torraste) | floran | **öppen**, nästa — mät vilken resurs som binder per cell (ljus, näring, vatten, temperatur, utrymme) |
+| — | olika växtstrategier uppstår inte: vuxenmassan står stilla i 500 månader, alla växter blir långsamt mer strukturella och rotinriktade, fröna 20× större; ingen tvåtoppighet | floran | **öppen** — kräver att bördighet och vatten binder, sedan en avvägning snabb/näringsrik mot långsam/strukturell |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2817,6 +2821,60 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Mätning: florans insvängning, bördighet och mångfald
+
+*Utan kodändring. `f6-256-utan-fauna`, frö 1, 30 000 tick; prob
+`runs/flora-utan-fauna/probe_flora.py`, rådata i `flora_lang_s1.jsonl`.
+Månad 600 fotograferades inte, eftersom proben tar bilden före ticken.*
+
+Frågan kom från användaren: världen verkar skapas överfull, bördighet och vatten
+ska avgöra hur mycket som växer, och växter av olika storlek och
+näringsinnehåll ska växa fram genom anpassning.
+
+**Insvängningen.** Sådden fyller marken tills den fria näringen tar slut:
+
+```
+månad          0       12       50      100      150      200      300      500
+flora (kg) 313 000  257 000  213 000  217 000  243 000  248 000  244 000  238 000
+plantor    315 000  194 000  143 000  152 000  197 000  226 000  248 000  258 000
+```
+
+Floran faller i 50 månader, slår över nedåt och landar kring 240 000 kg efter
+200–300 månader. Starten ligger ungefär 30 procent över jämvikten. Alla
+fem-frö-körningar i serien 0235–0249, 150 månader, har legat i dalen och
+återhämtningen; scenariot säger självt att slutsatser ska vänta till efter
+tick 15 000.
+
+**Bördighet och vatten.** Biomassa per landcell, rangkorrelation och medel per
+kvintil:
+
+```
+månad  ρ vittring  ρ markvatten   per kvintil vittring      per kvintil markvatten
+                                  (låg → hög)               (torr → blöt)
+  50      0,01        −0,34       4,1 4,5 4,2 3,9 3,7       7,6 4,6 3,3 2,5 2,3
+ 300     −0,09        −0,66       5,8 5,5 4,8 3,9 3,2      11,2 6,8 2,9 1,7 0,7
+ 500     −0,09        −0,33       5,8 5,4 4,6 3,8 3,1       7,9 5,9 3,9 2,5 2,4
+```
+
+Bördigheten saknar positiv verkan; vittringen följer lutningen, så sambandet
+kan vara lutningens. De blötaste cellerna har minst växtlighet. Varför är inte
+mätt.
+
+**Mångfalden.**
+
+```
+månad  vuxenmassa p10–p90   struktur p50   rotandel p50   frömassa p50   tvåtoppighet massa / struktur
+   0        10–37 kg            0,57           0,50          0,007              0,59 / 0,56
+ 500        11–37 kg            0,68           0,66          0,157              0,56 / 0,46
+```
+
+Vuxenmassan rör sig inte på 500 månader. Alla växter blir mer strukturella och
+rotinriktade, och fröna tjugo gånger större; ingen uppdelning i strategier.
+
+**Slutsats.** Något annat än näring och vatten bestämmer hur mycket som växer i
+en cell, sannolikt ljus och utrymme, och då kan olika platser inte gynna olika
+växtstrategier. Nästa steg är att mäta vilken resurs som binder per cell.
 
 ### Den uppenbart underlägsna underordnar sig direkt (0249)
 
