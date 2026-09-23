@@ -2656,6 +2656,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | förtur vid betet ger nästan inget: vinnare och förlorare betar lika mycket per kilo kropp; fläckarna tycks sällan vara uppätna när förloraren kommer fram | ekologin | **öppen** — contest verkar bara där betet är knappt, inte mätt var det är det |
 | ~~0247~~ | minne och utmaning: den som minns en förlust viker utan strid, om den inte bedömer att den nu skulle vinna | reproduktionen | **klart**, se nedan — en fjärdedel av mötena avgörs utan strid; tre fjärdedelar är första möten |
 | — | en rangordning byggd på minne av individer kräver att samma individer möts igen, men tre fjärdedelar av mötena är första möten: populationen byts snabbt och djuren rör sig mellan flockar | ekologin | **öppen** — stabila grupper eller statussignaler (rang utan individuell bekantskap) |
+| ~~0248~~ | förloraren lämnar fläcken: både den som förlorar en strid och den som viker går bort från vinnaren med flyktens fart | ekologin | **klart**, se nedan — förloraren betar lika mycket eller mer per kilo; födan är inte knapp där djuren strider |
+| — | födan är inte lokalt begränsande där och när djuren strider: förloraren som lämnar fläcken betar 3–33 % mer per kilo än vinnaren. Contest kan inte fördela en brist som inte finns på platsen; kraschen kommer ur annat, t.ex. global uttömning | ekologin | **öppen** — viktigaste fyndet för regleringen; mät var och när födan är knapp |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2814,6 +2816,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Förloraren lämnar fläcken (0248)
+
+*Dynamikändring. Underlag `runs/p248`, fem frön, 150 månader, mot 0247 i
+`runs/p247`. Probmätning i `runs/p248/prob`, bitidentisk; proben genereras ur
+den aktuella `_strid_om_betet` av `bygg_probe.py`.*
+
+I 0246 betade vinnare och förlorare lika mycket per kilo kropp, eftersom
+fläcken sällan var uppäten när förloraren kom fram. I naturen är det inte
+förturen som gör en förlust dyr, utan att den underlägsna måste lämna och söka
+bete någon annanstans. Det är också den minsta formen av täthetsberoende
+utvandring, mekanism 5 i `docs/design-regleringen.md`.
+
+`_lamnar_flacken` ger förloraren en plan med rubriken bort från vinnaren och
+flyktens fart, `thrust` minst 0,95 som flyktanspråkets minimum. Det gäller
+både efter en förlorad strid och när ett djur viker utan strid. Förloraren
+betar sedan där den hamnar, eftersom betet sker efter förflyttningen i samma
+tick.
+
+```
+                              frö 1   frö 2   frö 3   frö 4   frö 5
+möten                           646   1 311     454     168     213
+  viker utan strid              103     285      97      36      46
+bete per kilo kropp,
+  förlorare / vinnare          1,06    1,33    1,03    1,05    1,31
+utdöd (månad)
+  0247                          117      77     136     109     115
+  0248                          121      80      74      82     107
+```
+
+**Förloraren betar lika mycket eller mer per kilo än vinnaren.** Att lämna
+fläcken kostar ingenting, eftersom det finns lika bra eller bättre bete en bit
+bort. Födan är alltså inte knapp på den plats och i den stund djuren strider,
+och då kan contest inte fördela någon brist, hur striden än är utformad. Det är
+det viktigaste fyndet för regleringen hittills; egen rad. Kraschen kommer ur
+annat, till exempel att floran uttöms globalt. Populationsutfallet ligger inom
+bruset.
+
+**Rökprov:** `liten6` 400 tick frö 1, invariantsviten godkänd.
 
 ### Minne och utmaning (0247)
 

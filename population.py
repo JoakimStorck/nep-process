@@ -357,6 +357,34 @@ _EFL_POSTS = (
 )
 
 
+def _lamnar_flacken(forlorare, vinnare, plan):
+    """
+    Förloraren lämnar fläcken (0248). Returnerar en ny plan.
+
+    Att beta efter vinnaren kostade nästan inget: uppmätt i 0246 betade
+    vinnare och förlorare lika mycket per kilo kropp, eftersom fläcken sällan
+    var uppäten när förloraren kom fram. I naturen är det inte förturen som gör
+    en förlust dyr, utan att den underlägsna **måste lämna** och söka bete
+    någon annanstans. Det är också den minsta formen av täthetsberoende
+    utvandring (mekanism 5 i `docs/design-regleringen.md`): trängda,
+    underlägsna individer sprids ut.
+
+    Planen får rubriken bort från vinnaren och flyktens fart, `thrust` minst
+    0,95 som flyktanspråkets minimum. Förloraren betar sedan där den hamnar,
+    eftersom betet sker efter förflyttningen i samma tick. Står de på samma
+    punkt behålls den egna rubriken.
+    """
+    dx, dy, d = vinnare._torus_delta_to(forlorare)
+    if d > 1e-9:
+        bort = math.atan2(dy, dx)
+        turn = forlorare._signed_angle(bort - float(forlorare.heading)) / math.pi
+        turn = max(-1.0, min(1.0, turn))
+    else:
+        turn = 0.0
+    return replace(plan, turn=float(turn), allow_move=1.0,
+                   thrust=max(float(plan.thrust), 0.95))
+
+
 def _rangminne(a) -> dict:
     """
     Djurets minne av utfallet mot varje motståndare, keyat på id (0247).
@@ -4612,6 +4640,9 @@ class Population:
         förlorade utan strid, om den inte bedömer att den nu skulle vinna. Då
         utmanar den, och utfallet skrivs in på nytt.
 
+        **Förloraren lämnar fläcken (0248).** Både den som förlorar en strid och
+        den som viker utan strid går bort från vinnaren; se `_lamnar_flacken`.
+
         Se `docs/design-regleringen.md`, mekanism 1.
         """
         n = len(plans)
@@ -4650,6 +4681,7 @@ class Population:
 
         upptagen = np.zeros(len(kand), dtype=bool)
         nyckel = np.arange(n, dtype=np.float64)
+        plans = list(plans)
         levande_id = {int(p[0].id) for p in plans if p[0].body.alive}
         for q in ordn:
             ka, kb = int(par[q, 0]), int(par[q, 1])
@@ -4705,6 +4737,7 @@ class Population:
                     idom = ia if dom is a else ib
                     iund = ib if dom is a else ia
                     nyckel[iund] = float(idom) + 0.5
+                    plans[iund] = (under, _lamnar_flacken(under, dom, plans[iund][1]))
                     continue
 
             if t_a >= t_b:
@@ -4734,6 +4767,7 @@ class Population:
                     self._write_alive_to_store(djur.store_slot, False)
 
             nyckel[il] = float(iv) + 0.5
+            plans[il] = (forlorare, _lamnar_flacken(forlorare, vinnare, plans[il][1]))
             _minns(vinnare, forlorare, "vinst", levande_id)
             _minns(forlorare, vinnare, "förlust", levande_id)
 
