@@ -231,7 +231,7 @@ Mätt: 0 träffar på `rowcol_of`, `cell_from_rowcol`, `grid.size` och `bilinear
 
 ## Steg 3 — Världens kadensmodell
 
-*Förutsättningen för en stor värld. Underlag: `docs/varldens-kadensmodell.md`.*
+*Förutsättningen för en stor värld. Underlag: `docs/arkiv/varldens-kadensmodell.md`.*
 
 Terrängburen hydrologi kräver en värld stor nog att bära höjdskillnader och vattendrag. Vid en miljon celler kostar världspasset ~26 ms per tick, och ungefär 15 av dem är representationsfel snarare än beräkning: temperaturen räknas om per cell trots att den bara beror på latitud, decomposition sveper hela världen för att multiplicera nollor, och samtliga fält lagras som arrayer trots att de är rumsligt konstanta.
 
@@ -265,14 +265,14 @@ Glesning av hydro självt är däremot sannolikt onödig. Den motiverades av att
 - ~~`uptake_pass()` med `uptake_capacity` som begränsning.~~ **Klart** — kapacitetsmodellens första verkliga läsare. Fusionerad med tillväxten, eftersom upptaget avgör exakt hur mycket tillväxt som kan betalas.
 - ~~Floran får dödlighet.~~ **Klart.** Senescens med förhöjd risk för individer långt under vuxenmassa, så att groddplantor utan näring försvinner.
 - ~~Flera floraindivider per cell.~~ **Klart.** Varje frö blir en egen individ; antalet begränsas av näringen, inte av en regel.
-- ~~Substratets strukturandel.~~ **Klart.** `structure` som gemensamt locus med fem konsumenter: energitäthet, betningsutbyte, nedbrytningstakt, näringskostnad vid uppbyggnad och exkrementets sammansättning. Se `docs/substratets-struktur.md`.
+- ~~Substratets strukturandel.~~ **Klart.** `structure` som gemensamt locus med fem konsumenter: energitäthet, betningsutbyte, nedbrytningstakt, näringskostnad vid uppbyggnad och exkrementets sammansättning. Se `docs/arkiv/substratets-struktur.md`.
 - ~~Exkretion.~~ **Klart.** Icke assimilerad massa återförs som detritus, mer strukturrik än födan.
 - ~~Sluten näringsbudget över fauna.~~ **Klart.** Reserven bär massa som är en del av kroppen, tillväxt och gestation kräver material 1:1 ur reserven utöver syntesarbetet, och förbränningens näring utsöndras till cellen. `check_nutrient_balance()` är hård invariant.
 - Kalibrering mot mätpunkterna. **Återstår** — se överlämningsanteckningarna nedan. Punkten låg först i Steg 2 men flyttades hit: `transport_pass()` returnerade noll, så det fanns ingen diffusion att kalibrera, och att finjustera floras spridningstakt i en modell utan mortalitet vore att kalibrera fel sak. Hela tillväxtdynamiken byter karaktär här ändå.
 
 ### Substratets struktur
 
-*Underlag: `docs/substratets-struktur.md`.*
+*Underlag: `docs/arkiv/substratets-struktur.md`.*
 
 När floran får mortalitet hamnar dött växtmaterial i samma `detritus` som kadaver. För att asätare och detritivorer ska kunna differentiera sig bär detritus en ärvd egenskap i stället för att delas i två fält — ett typfält vore just den artgräns manifestet säger att vi inte kodar.
 
@@ -466,7 +466,7 @@ Och `repair_capacity` slutade selekteras nedåt. Den föll 0,554 → 0,312 i den
 
 ## Statusanalys efter växtcykeln
 
-`docs/statusanalys-vaxtcykeln.md` sammanfattar 0053–0067 och de fem 40 000-tickskörningarna: vad som fungerar, vilka förutsägelser som föll, vilka avsnitt i övriga dokument som är motsagda, och vad som återstår i vilken ordning.
+`docs/arkiv/statusanalys-vaxtcykeln.md` sammanfattar 0053–0067 och de fem 40 000-tickskörningarna: vad som fungerar, vilka förutsägelser som föll, vilka avsnitt i övriga dokument som är motsagda, och vad som återstår i vilken ordning.
 
 Del D i den — de metodiska lärdomarna — är det som är värt att behålla längst. Särskilt att ingenting bedöms före mättnad, och att summor över florans sneda fördelningar är vilseledande.
 
@@ -584,7 +584,7 @@ En näringsläcka rättades under arbetet: fröregnets förna deponerades med mo
 
 *Mekanismen är byggd. Kalibreringen är inte gjord, och strukturaxeln har ännu inte fått sin dom.*
 
-- ~~Ljusinkomst per cell och asymmetrisk delning.~~ **Klart.** Bladarean följer `SLA · m · (1 − s) / B_K` — bara labil vävnad fotosyntetiserar. Höjden är `m · s` enligt `docs/substratets-struktur.md`. Skuggan är Beer–Lambert i cellens bladarealindex, dämpad av hur hög plantan står mot cellens arealviktade medelhöjd, vilket ger asymmetrin utan en sortering per cell — två `bincount` räcker.
+- ~~Ljusinkomst per cell och asymmetrisk delning.~~ **Klart.** Bladarean följer `SLA · m · (1 − s) / B_K` — bara labil vävnad fotosyntetiserar. Höjden är `m · s` enligt `docs/arkiv/substratets-struktur.md`. Skuggan är Beer–Lambert i cellens bladarealindex, dämpad av hur hög plantan står mot cellens arealviktade medelhöjd, vilket ger asymmetrin utan en sortering per cell — två `bincount` räcker.
 - ~~`min()` över resurser blir verkligt.~~ **Klart.** Näring ur reserven, kol ur ljuset, Liebigs minimumlag. Formen låg färdig sedan 0054.
 - ~~Mätpunkt för att ingen resurs är inert.~~ **Klart.** `flora_light_limited` är andelen växande plantor där ljuset är det knappare. Nära noll eller ett betyder att den ena resursen inte gör något.
 
@@ -693,7 +693,7 @@ flora        före        efter     kvot
 
 Dynamiken är statistiskt oförändrad. Vid 3 000 tick: flora 2 207 mot 2 214 före, floramassa 73,31 mot 73,48 kg, faunamassa 7,342 mot 7,362 kg. Identisk bana går inte att kräva — konsumtionsordningen har ändrats, se nedan.
 
-**Näringen i en cell delas nu proportionellt.** Tidigare betjänade `take_nutrient` individerna i slotordning, så den med lägst slotindex hade första tjing på cellens pool. Det var en artefakt av loopen, inte en biologisk regel, och `docs/substratets-struktur.md` beskrev redan konkurrensen som symmetrisk. Nu får alla i cellen samma andel av sin efterfrågan, viktat med `uptake_capacity`. Det gör dokumentet sant och selektionen på `uptake_capacity` ren: en långsam planta kan inte längre vinna på att råka ha lågt slotindex. En marginal på en ulp i delningsfaktorn håller summan strikt under det som finns, så poolen aldrig kan bli negativ av avrundning.
+**Näringen i en cell delas nu proportionellt.** Tidigare betjänade `take_nutrient` individerna i slotordning, så den med lägst slotindex hade första tjing på cellens pool. Det var en artefakt av loopen, inte en biologisk regel, och `docs/arkiv/substratets-struktur.md` beskrev redan konkurrensen som symmetrisk. Nu får alla i cellen samma andel av sin efterfrågan, viktat med `uptake_capacity`. Det gör dokumentet sant och selektionen på `uptake_capacity` ren: en långsam planta kan inte längre vinna på att råka ha lågt slotindex. En marginal på en ulp i delningsfaktorn håller summan strikt under det som finns, så poolen aldrig kan bli negativ av avrundning.
 
 Näringsdriften är oförändrat god efter omskrivningen: 7,7e-10 relativt vid 10 000 flora, 5,3e-09 vid 2 100. Den exakta avräkningen från 0040 — nedåtavrundning av lagrad massa och återföring av mellanskillnaden — är överförd till arrayform.
 
@@ -701,7 +701,7 @@ Näringsdriften är oförändrat god efter omskrivningen: 7,7e-10 relativt vid 1
 
 ## Steg 5h — Riktningen som tillstånd
 
-*Numerisk rättning plus en beteendemekanism. Oberoende av allt annat, och först: varje beteendemätning dessförinnan mäter brus. Underlag: `docs/rorelsens-arkitektur.md`, Del 1.*
+*Numerisk rättning plus en beteendemekanism. Oberoende av allt annat, och först: varje beteendemätning dessförinnan mäter brus. Underlag: `docs/arkiv/rorelsens-arkitektur.md`, Del 1.*
 
 `turn_rate · dt = 6,0` rad per tick mot ett varv på 6,28, och styrningens förstärkning var 1,54 per tick. Riktningen dekorrelerade alltså på ett tick. Djuren rörde sig fort — uppmätt 37 cellbredder per månad — men kom ingenstans: rakheten över livet låg på 0,069, alltså 1 563 cellbredders bana för 85 cellbredders förflyttning.
 
@@ -719,7 +719,7 @@ Fartintegrationen rättas **inte** här. Den är divergent för merparten av pop
 
 ## Steg 5i — Farten som kraftbalans
 
-*Kräver Steg 5h. Underlag: `docs/rorelsens-arkitektur.md`, Del 1.*
+*Kräver Steg 5h. Underlag: `docs/arkiv/rorelsens-arkitektur.md`, Del 1.*
 
 Explicit Euler mot dragkraften har förstärkningsfaktorn `|1 − dt·c₁/M|`, som passerar ett vid 2,2 kg mot en uppmätt medianmassa på 1,3–1,7. Schemat var divergent för merparten av populationen och hölls ändligt bara av klampningen, så farten svängde mellan noll och taket i stället för att följa gaspådraget.
 
@@ -793,7 +793,7 @@ r=7, K=169 celler       12 djur   0,116 ms/tick    9,7 us/djur
 Två designkonsekvenser som mätningen pekar ut:
 
 - **Sektorerna aggregeras i världsram och roteras till kroppsram efteråt.** Rotationen är en viktad blandning mellan grannsektorer, alltså samma operation som akuitetens oskärpa i `docs/synens-axlar.md`. De komponerar, och offsettabellen blir headingoberoende och delas av alla djur.
-- **Artfrändekanalen går via täta per-cell-faunafält** byggda med `bincount` över `fauna_slots` en gång per tick: antal, massa, hastighetssumma. Då blir artfränder samma kodväg som floran — en gather, inget CSR-uppslag per cell — och percepten bär observerbara storheter i stället för `pheno.predation`. Defekt 8 i `docs/rorelsens-arkitektur.md` faller ut som biprodukt. Samma glesningstrick som `flora_cell_mass` redan använder håller kostnaden nere vid en miljon celler.
+- **Artfrändekanalen går via täta per-cell-faunafält** byggda med `bincount` över `fauna_slots` en gång per tick: antal, massa, hastighetssumma. Då blir artfränder samma kodväg som floran — en gather, inget CSR-uppslag per cell — och percepten bär observerbara storheter i stället för `pheno.predation`. Defekt 8 i `docs/arkiv/rorelsens-arkitektur.md` faller ut som biprodukt. Samma glesningstrick som `flora_cell_mass` redan använder håller kostnaden nere vid en miljon celler.
 
 ### Betningen — mätningen som sa emot designen
 
@@ -1258,7 +1258,7 @@ Och koncentrationen är en biprodukt värd att mäta: samlas djuren i banden fyr
 
 *0097. Defekten stod dokumenterad från början.*
 
-Detektionen var odiskriminerande: `_acquire_neighbours` gav närmaste artfrände oavsett tillstånd, och filtret på parningsvillighet kom först efteråt i `_resolve_detected_agent`. Var den närmaste ovillig hade djuret **ingen** partner alls — även om en villig stod tio procent längre bort. Det är precis den defekt `docs/rorelsens-arkitektur.md` beskriver: fel granne närmast blockerar parningsdriften.
+Detektionen var odiskriminerande: `_acquire_neighbours` gav närmaste artfrände oavsett tillstånd, och filtret på parningsvillighet kom först efteråt i `_resolve_detected_agent`. Var den närmaste ovillig hade djuret **ingen** partner alls — även om en villig stod tio procent längre bort. Det är precis den defekt `docs/arkiv/rorelsens-arkitektur.md` beskriver: fel granne närmast blockerar parningsdriften.
 
 Med 32,7 procent grannbyten mellan på varandra följande detektioner byttes målet dessutom under approachen. En villig partner byter inte tillstånd varje tick, så en egen kanal ger något stabilt att hålla fast vid under de åtta till fyrtio tick det tar att sluta avståndet.
 
@@ -2278,7 +2278,7 @@ Tillståndet ligger i en dict med individens id som nyckel, inte på agenten, s�
 
 ## Steg 6c — Rörelsemotorn
 
-*Kräver Steg 5h för att vara mätbar och Steg 6a för sektorpercepten. Underlag: `docs/rorelsens-arkitektur.md`, Del 2–6.*
+*Kräver Steg 5h för att vara mätbar och Steg 6a för sektorpercepten. Underlag: `docs/arkiv/rorelsens-arkitektur.md`, Del 2–6.*
 
 Den exklusiva reflexkedjan ersätts av viktade drifter. Tre döda beteendetraits får sina första läsare, predationen aktiveras, och flockning blir möjlig.
 
@@ -2512,7 +2512,7 @@ sjutton minuter. Utvägen är **delad kadens** — världen och floran på 0,02
 månader, faunans rörelse och sensing i understeg inom samma tick. Faunapassen
 är en bråkdel av tickens arbete (150 djur mot 300 000 plantor), så tio
 understeg av bara dem kanske dubblar körtiden i stället för att fjortondubbla
-den. `docs/varldens-kadensmodell.md` finns redan och tänker i de termerna.
+den. `docs/arkiv/varldens-kadensmodell.md` finns redan och tänker i de termerna.
 
 Ingen av vägarna behöver väljas förrän farten ska höjas mot det realistiska.
 Med omedelbar riktning hinner djuret sex tick genom sin egen synvidd och kan
@@ -2590,7 +2590,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0202~~ | `nutrient_init` och `detritus_init` kalibreras mot p201:s jämvikt, inte mot 0086:s identitet | inkörningen | **klart**, se nedan — näringen inom 1–3 % av jämvikten från tick 0; faunan dör ut snabbare |
 | ~~—~~ | faunan bär sig inte i `f6-256`: utdöd vid månad ~84 före 0202 och ~24 efter | ekologin | **falsifierad** efter 0219–0224: beståndet överlever 150 månader, se 150-månadersmätningen |
 | ~~0210~~ | poploggens energi som flöden över loggintervallet, med poster för allt som ändrar reserven utanför `Body.step`; populationens energi stänger | mätningen | **klart**, se nedan — bitidentisk bana; resten 9e-15 |
-| ~~0211~~ | `docs/sammansattning-och-vatten.md`: torrsubstans och vatten som två tillstånd, kemisk sammansättning, fiberjäsning, djurens vätskebalans | planen | **klart**, designskiss — serien i sex steg står i dokumentet |
+| ~~0211~~ | `docs/arkiv/sammansattning-och-vatten.md`: torrsubstans och vatten som två tillstånd, kemisk sammansättning, fiberjäsning, djurens vätskebalans | planen | **klart**, designskiss — serien i sex steg står i dokumentet |
 | ~~0212~~ | termoregleringen räknar av den metaboliska värmen; bara det som fattas produceras särskilt | budgeten | **klart**, se nedan — termo 0,5 → 0,02 × basal; faunan lever längre men bär sig inte |
 | ~~0213~~ | mobiliseringstaket gäller per tick, delat av alla strypta uttag | budgeten | **klart**, se nedan — rättelse; utfallet inom frönas spridning |
 | ~~0214~~ | fostret byggs efter underhållet; katabolism för fostret med skada och strikt över avmagringströskeln | budgeten | **klart**, se nedan — rättelse; utfallet inom frönas spridning |
@@ -2608,16 +2608,16 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | hungern ser bara energi; 38 % av ungarnas tick är energirika men kvävefattiga | budgeten | **öppen** — se mätningen |
 | ~~0222~~ | kväveförrådet blir labilt kroppsprotein med ärftligt tak, buret som vävnad | budgeten | **klart**, se nedan — dräktighetsintervallet 10,7 → 1,4 mån, och `f6-256` skjuter över |
 | ~~—~~ | reproduktionen har ingen annan broms än kvävet: `f6-256` går 80 → 6 169 djur på 36 månader | ekologin | **klart** i 0223 och 0224 — bromsen var allometrin, beståndet cyklar nu 7–436 |
-| ~~—~~ | revision: faunans storleksskalning — vilka termer beror på massan och med vilken exponent | storleken | **klart**, se nedan (`docs/revision-storleksskalningen.md`) |
+| ~~—~~ | revision: faunans storleksskalning — vilka termer beror på massan och med vilken exponent | storleken | **klart**, se nedan (`docs/arkiv/revision-storleksskalningen.md`) |
 | ~~0223~~ | födosökets bansträcka skalar allometriskt, `L ∝ M^0,25` (rättelse 1 av 4 ur revisionen) | storleken | **klart**, se nedan — överskjutningen borta, storleksglidningen kvar |
 | ~~0224~~ | fosterbygget skalar med moderns ämnesomsättning, dräktighet `∝ M^0,25` (rättelse 2 av 4) | storleken | **klart**, se nedan — storleksglidningen vänder; `M_target` stiger i stället |
 | ~~—~~ | mätning: 150 månader i `f6-256`, och varför skadesystemet aldrig biter | dödligheten | **klart**, se nedan — åldrandets klocka är 53× för långsam; rättelse 3 kan inte mätas förrän den går |
 | — | dödligheten har **en** kanal: svält 3 188, skada 4 av 3 192 dödsfall på 150 månader. Ingen ålderstermin i hazarden (`death_h_age = 0`) | dödligheten | **öppen**, nästa — blockerar rättelse 3 och 4 |
-| ~~—~~ | konstruktionsskiss: åldrandet som två flöden med härledd klocka | dödligheten | **klart** — `docs/aldrandet.md`; rättelse 3 utgår som egen patch, allometrin faller ut ur mekanismen |
-| ~~0225~~ | instrumentering: `W`, `D`, ålder och skadetermer per massakvintil, plus reparationens tre kapningar (steg 1 i `docs/aldrandet.md`) | dödligheten | **klart**, se nedan — bitidentisk; taket binder i 100 %, skadan i 95,5 %, energin aldrig |
-| ~~0226~~ | de två flödena: omsättningen inom basalen, irreversibel skada `A`, `dD_age` borttagen (steg 2 i `docs/aldrandet.md`) | dödligheten | **klart**, se nedan — åldrandet biter: 18 % av dödsfallen mot 0,2 % |
+| ~~—~~ | konstruktionsskiss: åldrandet som två flöden med härledd klocka | dödligheten | **klart** — `docs/arkiv/aldrandet.md`; rättelse 3 utgår som egen patch, allometrin faller ut ur mekanismen |
+| ~~0225~~ | instrumentering: `W`, `D`, ålder och skadetermer per massakvintil, plus reparationens tre kapningar (steg 1 i `docs/arkiv/aldrandet.md`) | dödligheten | **klart**, se nedan — bitidentisk; taket binder i 100 %, skadan i 95,5 %, energin aldrig |
+| ~~0226~~ | de två flödena: omsättningen inom basalen, irreversibel skada `A`, `dD_age` borttagen (steg 2 i `docs/arkiv/aldrandet.md`) | dödligheten | **klart**, se nedan — åldrandet biter: 18 % av dödsfallen mot 0,2 % |
 | ~~0227~~ | `repair_capacity`-intervallet ankrat om till 0,95–1,60 efter locusets nya innebörd | dödligheten | **klart**, se nedan — `liten6` återställt; optimumet 1,21 bekräftat från ett annat håll |
-| ~~0229~~ | skadan sänker farten och bansträckan: åldrandet dödar genom svälten (steg 3 i `docs/aldrandet.md`) | dödligheten | **klart**, se nedan — Gompertz-formen faller ut som utfall |
+| ~~0229~~ | skadan sänker farten och bansträckan: åldrandet dödar genom svälten (steg 3 i `docs/arkiv/aldrandet.md`) | dödligheten | **klart**, se nedan — Gompertz-formen faller ut som utfall |
 | ~~0230~~ | `weakness()` mäter mot kroppens egen topp i stället för mot `M_crit`; konstanten borttagen | storleken | **klart**, se nedan — en dold storleksbroms försvann, och jämviktsmassan halverades |
 | ~~0232~~ | sinnenas kostnad härledd som andel av basalen ur provtagningsvolymen; enhetsfelet på sju tiopotenser rättat | budgeten | **klart**, se nedan — traiten går från fri drift till stabiliserande selektion på nivå 1 |
 | ~~—~~ | `M_target` landar på 1,57 utan den dolda bromsen mot 2,95 med den: vilket är rätt? | storleken | **besvarad** i baslinjen — ingendera; locus driver fritt mellan 1,38 och 2,82 mellan frön |
@@ -2627,7 +2627,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | partnern upptäcks ut till synvidden men parningsdriften är noll från 5 celler | reproduktionen | **falsifierad** — att ta bort närhetsfaktorn gav färre parningar och utdöende i 3 frön av 3, se nedan |
 | ~~0234~~ | instrument: avståndshinkar för den upptäckta partnern | reproduktionen | **klart**, se nedan — bitidentisk; bara 0,88 % av redo-tickarna har en partner inom parningsavstånd |
 | ~~—~~ | uppbromsning vid möte: farten skalas med `1 − närhet` när parningen vinner arbitreringen | reproduktionen | **falsifierad** — bromsen tar i under en tiondel av mötena; utdöende tidigare i alla tre frön, se nedan |
-| ~~—~~ | mätning: sensingen mot rörelsen, två prober och fyra facitexperiment (`docs/sensingen-mot-rorelsen.md`) | perceptionen | **klart**, se nedan — dagens sensing kostar ungefär halva reproduktionen |
+| ~~—~~ | mätning: sensingen mot rörelsen, två prober och fyra facitexperiment (`docs/arkiv/sensingen-mot-rorelsen.md`) | perceptionen | **klart**, se nedan — dagens sensing kostar ungefär halva reproduktionen |
 | ~~0235~~ | räckviddstaket `_sense_m_eff` borttaget: varje djur ser till sin egen synvidd i stället för 3 celler så fort föda finns nära | perceptionen | **klart**, se nedan — "ser ingen alls" 53–57 % → 18–29 %; populationsutfallet inom bruset |
 | — | sektorpercepten och grannsökningens yttre radie läser `ray_len_front` från det första djuret i listan (`AP0`) och använder den för alla; synvidden är ärftlig och betald per nivå | perceptionen | **öppen** — funnen i 0235 |
 | — | tre frön avgör inte populationens öde: B och 0235 är samma mekanism men gav utdöende vid månad 124 respektive 85 i frö 1 | mätningen | **öppen** — fler frön eller ett mått som inte hänger på banan |
@@ -2637,7 +2637,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0239~~ | kön genom mendelsk nedärvning: ett myntkast 0,5 per unge; `bearer_p` utgår och index 43 reserveras | reproduktionen | **klart**, se nedan — bärarandel vid födseln 0,487 mot 0,52–0,60; kvoten bland levande faller bara i kraschen |
 | — | bärarandelen vid födseln är 0,4866 av 6 548 i 0239, −2,2 SD, alla fem frön under 0,5; dragningen är `rng.random() < 0.5` och ingen mekanism hittad | reproduktionen | **öppen** — bevaka med fler frön |
 | — | boom och krasch: alla femton körningar i mätningen boomar kring månad 20–30 och kraschar, oavsett sensing | ekologin | **öppen** — den saknade regleringen söks i verkliga ekosystem |
-| ~~—~~ | mätning: populationens reglering, fem frön (`docs/regleringen.md`) | ekologin | **klart**, se nedan — scramble utan contest; reproduktionen läser inte trängseln; livshistorien skenar under boomen |
+| ~~—~~ | mätning: populationens reglering, fem frön (`docs/arkiv/regleringen.md`) | ekologin | **klart**, se nedan — scramble utan contest; reproduktionen läser inte trängseln; livshistorien skenar under boomen |
 | — | konkurrensen är ren scramble: under kraschen ligger 30–50 % av de vuxna under underhåll samtidigt, och ingen grupp behåller tillgången | ekologin | **öppen** — contest-mekanism saknas (revir, rangordning, interferens) |
 | — | fortplantningen läser individens energi men inte trängseln: mödrarna har median `E_frac` 0,95–0,99 vid parningen även under kraschen | reproduktionen | **öppen** |
 | — | livshistorien skenar under boomen: i frö 5 krymper medianmassan 15× och föräldrar föder vid 1,8 månader | livshistorien | **öppen** — en liten kropp är inte dyr nog i en trängd värld |
@@ -2670,7 +2670,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | blöta celler är näringsfattiga: vid varje lutning faller biomassan till en tredjedel från torra till blöta celler, och den fria näringen till en tredjedel eller mindre | floran | **utrett**, se mätningen av näringsbudgeten — mest omvänd orsak: växterna torkar ut sin egen mark. Mot terrängens markvatten är ρ −0,16, varav urlakningen står för en liten del |
 | ~~—~~ | mätning: den lösta näringens budget per cell, med och utan urlakning, och markvattnet utan växter (`runs/flora-urlakning`) | floran | **klart**, se nedan |
 | — | näringen är florans egen: mineraliseringen ur förnan tillför 164 kg/mån på land mot vittringens 12. Varje cell göds av sin egen förna, så bördigheten följer beståndet och inte platsen, och vittringens mönster kan inte synas | floran | **öppen** — grundorsaken till att bördigheten inte styr floran |
-| ~~—~~ | dokument: `docs/geologin-och-vattnet.md` reviderad till den gällande sanningen om terräng, jord, vatten och näringens fysiska väg; `docs/naringens-ekonomi.md` markerad som ersatt | världen | **klart** |
+| ~~—~~ | dokument: `docs/geologin-och-vattnet.md` reviderad till den gällande sanningen om terräng, jord, vatten och näringens fysiska väg; `docs/arkiv/naringens-ekonomi.md` markerad som ersatt | världen | **klart** |
 | — | markmodellen: vattnets storheter saknar enhet (`soil_capacity`, `et_max`, `rain_base`, `water_per_kg`), och platsen äger ingenting som beståndet inte ändrar. Förslag: jorddjup ur jordbildning mot krypning, vatten i mm, vittring ur jordbildningen, rotdjup, humus | världen | **förslag** — `docs/geologin-och-vattnet.md` avsnitt 7; väntar på beslut om form och konstanter |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
@@ -2733,7 +2733,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~7013~~ | klimatet som tidsprofil; latituden faller ur världsmodellen | hela världen | **klart**, se nedan |
 | ~~7014~~ | världens position på en jordlik planet; klimatet härlett ur latitud och kontinentalitet | klimatet, fotoperioden | **klart**, se nedan |
 | ~~7015~~ | lapse rate ur fysik: 6,5 °C/km, referensytan mot havsnivån | höjdklimatet | **klart**, se nedan |
-| ~~7016~~ | `docs/regionen-och-omlandet.md`: den detaljerade världen som en region i ett grovt rutnät | planen | **klart**, se nedan |
+| ~~7016~~ | `docs/arkiv/regionen-och-omlandet.md`: den detaljerade världen som en region i ett grovt rutnät | planen | **klart**, se nedan |
 | ~~7017~~ | landformerna som styrt brus; regionens form som romb i hexgitter | planen | **klart**, se nedan |
 | ~~7018~~ | havet placeras efter höjd som bred bassäng; latituden ur terrängen | dräneringen | **klart**, se nedan |
 | ~~7019~~ | bandet skalat mot världen; amplituden som Hurstexponent | höjdgradienten, sjöarna | **klart**, se nedan |
@@ -3665,7 +3665,7 @@ bruset: boomen och kraschen är desamma, och frö 4 boomade till 3 411 djur.
 
 ### Mätning: populationens reglering
 
-*Utan kodändring. Protokoll och siffror i `docs/regleringen.md`; prob och
+*Utan kodändring. Protokoll och siffror i `docs/arkiv/regleringen.md`; prob och
 rådata i `runs/reglering`, fem frön, 150 månader, HEAD 0235. Proben ändrar
 inte banan: frö 1–3 bitidentiska med `runs/p235b` utom tidtagningen.*
 
@@ -3750,7 +3750,7 @@ Egen rad.
 ### Mätning: sensingen mot rörelsen
 
 *Utan kodändring. Protokoll, siffror och förbehåll i
-`docs/sensingen-mot-rorelsen.md`; prober i `runs/p235`, experiment i
+`docs/arkiv/sensingen-mot-rorelsen.md`; prober i `runs/p235`, experiment i
 `runs/sens-A` till `runs/sens-D`.*
 
 Frågan var om djuren ser varandra alls. Pingschemat sattes i 0102, när djuren
@@ -4208,7 +4208,7 @@ faller.
 
 **Det gör inte bromsen försvarbar.** Den var en konstant som dokumenterades som
 kondition och verkade som storlek, och den hörde till samma familj som
-`docs/revision-storleksskalningen.md` katalogiserade. Men resultatet visar att
+`docs/arkiv/revision-storleksskalningen.md` katalogiserade. Men resultatet visar att
 modellens jämviktsmassa hängde på den, och frågan om vad som *ska* sätta nivån
 är därmed öppen igen — egen rad i kön.
 
@@ -4223,7 +4223,7 @@ Invariantsviten godkänd i alla fyra körningar.
 
 ### Skadan sänker farten: åldrandet dödar genom svälten (0229)
 
-Dynamikändring, steg 3 och sista i `docs/aldrandet.md`. Efter 0226 bar `A`
+Dynamikändring, steg 3 och sista i `docs/arkiv/aldrandet.md`. Efter 0226 bar `A`
 åldrandet men rörde ingenting utom dödströskeln — alltså just den väg verkliga
 djur inte tar. Vilda djur dör nästan aldrig av ålderdom; de dör av svält eller
 predation, **för att åldrandet gjorde dem sämre på att undvika det.**
@@ -4287,7 +4287,7 @@ Gompertz-formel är inmatad någonstans; kurvan är vad mekanismen producerar.
 I `liten6` ligger utfallet inom frönas spridning: 1 711/1 294/820 djurmånader
 mot 0227:s 1 538/1 332/1 147, utdöd i alla tre frön.
 
-Därmed är `docs/aldrandet.md` genomförd i sin helhet.
+Därmed är `docs/arkiv/aldrandet.md` genomförd i sin helhet.
 
 Invariantsviten godkänd i alla fyra körningar.
 
@@ -4353,7 +4353,7 @@ Invariantsviten godkänd i alla fyra körningar.
 
 ### De två flödena: omsättningen och den irreversibla skadan (0226)
 
-Dynamikändring, steg 2 i `docs/aldrandet.md`. Kroppen bär nu två flöden i
+Dynamikändring, steg 2 i `docs/arkiv/aldrandet.md`. Kroppen bär nu två flöden i
 stället för ett.
 
 **Omsättningen ligger inom basalen.** `k_basal` är Kleiber och innehåller redan
@@ -4418,7 +4418,7 @@ Invariantsviten godkänd i alla fyra körningar.
 
 ### Instrument: slitage, skada och reparation per massakvintil (0225)
 
-Instrumentpatch, bitidentisk bana. Steg 1 i `docs/aldrandet.md`. Loggen bar
+Instrumentpatch, bitidentisk bana. Steg 1 i `docs/arkiv/aldrandet.md`. Loggen bar
 `D` som aggregat och `W` inte alls, och kunde därför inte svara på *varför*
 ingenting lagas. Nu skrivs, när en pop-logg är kopplad:
 
@@ -4528,7 +4528,7 @@ i modellen** — varken via skada eller via hazard.
 
 #### Följden för storleksserien
 
-`docs/revision-storleksskalningen.md` har rättelse 3 som "åldrandet skalar med
+`docs/arkiv/revision-storleksskalningen.md` har rättelse 3 som "åldrandet skalar med
 massan, `k_age1 ∝ M^−0,25`". **Den kan inte mätas i det här läget.** Att skala
 en term som bidrar med fyra dödsfall av 3 192 ger inget utfall oavsett hur rätt
 skalningen är.
@@ -4546,7 +4546,7 @@ besvaras med härledning och inte med en faktor 53.
 
 ### Fosterbygget skalar med moderns ämnesomsättning (0224)
 
-Dynamikändring, rättelse 2 av 4 ur `docs/revision-storleksskalningen.md`.
+Dynamikändring, rättelse 2 av 4 ur `docs/arkiv/revision-storleksskalningen.md`.
 `gestation_growth_kg_per_s = 0,085` var massfri, och dräktighetens längd är
 `M_foster / takt`. Fostermassan följer `child_M`, som skalar med moderns
 storlek, så **dräktigheten gick som `M^1`**: halverad kropp gav halverad
@@ -4622,7 +4622,7 @@ Invariantsviten godkänd i alla fyra körningar.
 
 ### Födosökets bansträcka skalar med kroppen (0223)
 
-Dynamikändring, rättelse 1 av 4 ur `docs/revision-storleksskalningen.md`.
+Dynamikändring, rättelse 1 av 4 ur `docs/arkiv/revision-storleksskalningen.md`.
 `forage_path_rate = 4 340` lu/månad var massfri — en fyrtiogramsunge vandrade
 lika långt som en tvåkilos vuxen — och matade både betesytan och
 rörelsearbetet. Nu
@@ -4694,7 +4694,7 @@ Invariantsviten godkänd i alla fyra körningar.
 ### Faunans storleksskalning (revision) och betningen mot kontroll
 
 *Två mätningar utan kodändring, efter 0222. Full revision i
-`docs/revision-storleksskalningen.md`; underlag `runs/betning`, `runs/p219`,
+`docs/arkiv/revision-storleksskalningen.md`; underlag `runs/betning`, `runs/p219`,
 `runs/p222`.*
 
 **Betningen mot kontroll.** `liten6` kördes 3 000 tick med och utan fauna,
@@ -4988,7 +4988,7 @@ uppmätt exponent: fart ~ M^0,95        biologi: M^0,17–0,24
    för att gå 1,4 km om dagen och kommer 33 meter.
 
 **Motiveringen saknas, och koden säger det själv.**
-`docs/rorelsens-arkitektur.md` skriver rakt ut att `v_max = 100` "är en
+`docs/arkiv/rorelsens-arkitektur.md` skriver rakt ut att `v_max = 100` "är en
 klampningsgräns och ingen biologisk fart", och kommentaren till
 `forage_path_rate` säger att dragets konstanter behöver "prövas mot en verklig
 transportkostnad" och hänvisar till `docs/tidens-skalor.md` — ett dokument som
@@ -5010,7 +5010,7 @@ mätningens mekanism 2 och 3.
 - **B. Kraftbalansen behålls** men draget får skala med massan så att
   exponenten blir rätt, och `F0` höjs så att skalan stämmer. Mer maskineri,
   samma utfall.
-- **C. Två rörelseregimer**, som `docs/rorelsens-arkitektur.md` redan
+- **C. Två rörelseregimer**, som `docs/arkiv/rorelsens-arkitektur.md` redan
   föreslår: lokalt sök till bansträckans takt, riktad färd till marschfart,
   och valet mellan dem som beteende. Det är den fullständiga formen och
   förutsätter A eller B.
@@ -5127,7 +5127,7 @@ intaget skriver samma logik inline.
 
 ### Födans sammansättning och matsmältningen (0217)
 
-Dynamikändring, steg 2 i `docs/sammansattning-och-vatten.md`. Revisionens F1:
+Dynamikändring, steg 2 i `docs/arkiv/sammansattning-och-vatten.md`. Revisionens F1:
 floran räknas i torrsubstans men värderades med `E_labile = 9,3 MJ/kg`, som är
 våt kroppsvävnad, och strukturmaterialet gav noll. Ett kilo torrt bete gav
 3,2 MJ mot verklighetens ~10 smältbara.
@@ -5185,7 +5185,7 @@ avdunstningskylningen, samt delpatch 1e (inlagringseffektiviteten), som drar
 
 ### Kroppens kemi (0216)
 
-Dynamikändring, steg 1b–1d i `docs/sammansattning-och-vatten.md` **slagna i
+Dynamikändring, steg 1b–1d i `docs/arkiv/sammansattning-och-vatten.md` **slagna i
 en patch**. Uppdelningen höll inte: vävnad byggdes av reservmassa ett kilo per
 kilo, och med verkliga tätheter är det kemiskt omöjligt — ett kilo fett bär
 37,7 MJ och ett kilo mager torrsubstans 17,2, och fett innehåller inget kväve
@@ -5261,7 +5261,7 @@ orsak från slump, och raden står kvar.
 ### Accessorer för våt massa (0215)
 
 Refaktor, bitidentisk. Första delpatchen i steg 1 av
-`docs/sammansattning-och-vatten.md`: `Body` får `M_lean_wet`,
+`docs/arkiv/sammansattning-och-vatten.md`: `Body` får `M_lean_wet`,
 `M_reserve_wet`, `M_fetus_wet` och `M_wet`, och de ställen där fysiken läser
 massan går genom dem — `M_carry` i steget, predationens massjämförelse och
 skada, kroppsdjupet, rörelsekostnaden, betesräckvidden och kadavret.
@@ -5372,7 +5372,7 @@ basalvärmen möter förlusten, ~5 °C vid 2 kg.
 
 Två förenklingar, båda uttalade i koden: överskottsvärme avges fritt, som den
 i praktiken gjorde förut (modellen har inget övre regleringssvar; avgivningen
-blir en vattenkostnad med vätskebalansen i `docs/sammansattning-och-vatten.md`),
+blir en vattenkostnad med vätskebalansen i `docs/arkiv/sammansattning-och-vatten.md`),
 och byggarbetets värme räknas senare i steget och ingår inte.
 
 **Utfall**, tre frön per scenario, HEAD mot 0212, med 0210:s energiflöden
@@ -5400,7 +5400,7 @@ körningar.
 ### Populationens energi stänger (0210)
 
 Instrumentering, ingen dynamikändring. Revisionen av faunans balans
-(`docs/revision-faunans-balans.md`, I1) fann att poploggens energifält summerade
+(`docs/arkiv/revision-faunans-balans.md`, I1) fann att poploggens energifält summerade
 varje djurs `last_flux` — flödena i **den senaste ticken** — och såg ut som
 flöden över loggintervallet utan att vara det. En första läsning gav därför en
 basalmetabolism femtio gånger under Kleiber. Populationens energi gick inte
@@ -7891,7 +7891,7 @@ Verkan kommer med 7016. Ett kuperat landskap på tio till fyrtio kilometer har t
 
 ### Regionen och omlandet (7016)
 
-Se `docs/regionen-och-omlandet.md`. Frågan var vad världens rand ska vara när
+Se `docs/arkiv/regionen-och-omlandet.md`. Frågan var vad världens rand ska vara när
 den har en position på en planet och därmed inte gärna kan wrappa in i sig
 själv. Svaret är att frågan var fel ställd: det som saknas är inte en rand utan
 ett **omland**.
@@ -8609,7 +8609,7 @@ kalibrering (0052)             61,6            29       32
 
 Kvar på listan: den newtonska rörelseintegrationen är numeriskt brus vid femton timmars tick — relaxationen mot terminalhastighet är sekunder — och bör förenklas till kvasistatisk form.
 
-### Näringens ekonomi — granskad, se `docs/naringens-ekonomi.md`
+### Näringens ekonomi — granskad, se `docs/arkiv/naringens-ekonomi.md`
 
 `flora_init_mass_ratio = 10.0` visade sig inte vara en ekologisk kvot utan systemets bärkraft. `nutrient_init = 0`, så den sådda biomassan **är** hela näringsbudgeten — extern tillförsel över en 400-sekunderskörning är 0,13 % av stocken. Fördubblad sådd ger fördubblad stående gröda, och kausaliteten går fel väg: primärproduktionen härleds ur faunans massa.
 
@@ -8683,7 +8683,7 @@ värld      agenter   täthet/1000 celler   ser ingen   utanför radie   parning
 
 Parningsfrekvensen stiger ungefär tjugofemfaldigt med fjortonfaldig täthet, och andelen som inte ser någon faller från 91 till 58 %. Vid den högsta tätheten binder däremot födan i stället — faunan går från 60 till 37 på 2 000 tick.
 
-Det ger ordningen: **hitta först den täthet där mötesfrekvensen räcker, och kalibrera födobasen mot den tätheten.** Med `nutrient_loss_frac` korrigerad bär världen omkring trettio djur mot dagens tolv, och de hundra som mötesfrekvensen kräver ligger ungefär fyra till fem gånger dagens tillförsel bort — mot åttio gånger räknat med det gamla läckaget. Se `docs/naringens-ekonomi.md`. Att skruva på `nutrient_input` och floras produktivitet vid 0,67 agenter per 1000 celler mäter något som ändå inte reproducerar sig. Kandidatreglagen är `init_pop` mot världsstorlek, `mating_radius` och `sense_radius` — och den sista hör till Steg 6a, vilket är ett argument för att ta 6a före den ekologiska finjusteringen.
+Det ger ordningen: **hitta först den täthet där mötesfrekvensen räcker, och kalibrera födobasen mot den tätheten.** Med `nutrient_loss_frac` korrigerad bär världen omkring trettio djur mot dagens tolv, och de hundra som mötesfrekvensen kräver ligger ungefär fyra till fem gånger dagens tillförsel bort — mot åttio gånger räknat med det gamla läckaget. Se `docs/arkiv/naringens-ekonomi.md`. Att skruva på `nutrient_input` och floras produktivitet vid 0,67 agenter per 1000 celler mäter något som ändå inte reproducerar sig. Kandidatreglagen är `init_pop` mot världsstorlek, `mating_radius` och `sense_radius` — och den sista hör till Steg 6a, vilket är ett argument för att ta 6a före den ekologiska finjusteringen.
 
 Med rätt massaskala står alltså Allee-effekten kvar ensam som blockerare: agenterna är mätta, reproduktionsklara och hittar inte varandra. Det gör `sense_radius` till nästa verkliga reglage, alltså Steg 6a.
 
@@ -8697,7 +8697,7 @@ Anmärkning: mötesproblemet är inte skapat av näringsstängningen. Före den 
 
 **Strukturratchen.** Exkretion driver detritusens strukturandel uppåt, eftersom det labila tas ut och det sega passerar. Riktningen är korrekt — gammalt material *är* ligninrikt — men den dämpas bara av färsk förna från floramortaliteten. Håll ett öga på `detritus_structure` när mortaliteten kalibreras.
 
-**Ljuskonkurrens.** `structure` saknar sin främsta verkliga fördel: höjd. Designen är utredd och nedskriven i `docs/substratets-struktur.md` med referens, men medvetet inte byggd — två begränsande resurser samtidigt gör kalibreringen oattribuerbar. Bygg den först om näringskonkurrensen ensam visar sig inte differentiera `structure`.
+**Ljuskonkurrens.** `structure` saknar sin främsta verkliga fördel: höjd. Designen är utredd och nedskriven i `docs/arkiv/substratets-struktur.md` med referens, men medvetet inte byggd — två begränsande resurser samtidigt gör kalibreringen oattribuerbar. Bygg den först om näringskonkurrensen ensam visar sig inte differentiera `structure`.
 
 **Diffusionen är Steg 8:s tydligaste mål.** 0,77 ms vid 16 384 celler, 61 ms vid en miljon. `nutrient` är tätt dynamiskt och har inget glest stöd, så kostnaden är oundviklig utan acceleration.
 

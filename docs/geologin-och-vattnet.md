@@ -15,7 +15,7 @@ något annat gäller det här. Skalan (cellens storlek, längdenheten) ägs av
   konstanterna innan något byggs.
 
 *Ersätter: den ursprungliga versionen av det här dokumentet (augusti 2026,
-underlag för Steg 7) och `docs/naringens-ekonomi.md` (juli 2026). Deras
+underlag för Steg 7) och `docs/arkiv/naringens-ekonomi.md` (juli 2026). Deras
 resonemang finns i git-historiken; det som fortfarande gäller står här.*
 
 ---
@@ -230,7 +230,7 @@ textur och moderbergart. Det saknas här.
 
 ### Principer som gäller — *Beslutat*
 
-Ur `docs/naringens-ekonomi.md`, fortfarande giltiga:
+Ur `docs/arkiv/naringens-ekonomi.md`, fortfarande giltiga:
 
 1. **Den interna cirkulationen är nästan förlustfri.** En atom går många varv
    genom levande vävnad innan den begravs.
@@ -364,7 +364,7 @@ Utan en läsare är fältet write-only-yta. Minst:
   jordens vittring och humus.
 
 Två avvägningar ska stå i dokumentet innan något byggs, eftersom en axel utan
-något att svara på förblir död (`docs/statusanalys-vaxtcykeln.md`):
+något att svara på förblir död (`docs/arkiv/statusanalys-vaxtcykeln.md`):
 rot mot skott svarar mot vatten mot ljus, och rotdjup mot jorddjup.
 
 ### 7.7 Ordning
@@ -400,7 +400,7 @@ En ändring per commit, och varje dynamikändring med fem frön.
 - **Transienta översvämningar.** Följer av beslut 1.
 - **Uppströms inflöde från ett omland.** Verkligt fel — en region kan inte ha
   en flod större än sin egen nederbörd — men det hör till
-  `docs/regionen-och-omlandet.md`.
+  `docs/arkiv/regionen-och-omlandet.md`.
 - **Kalluftsdränering och sluttningsriktning.** Verkliga på den här skalan,
   men egna mekanismer som väntar tills platsen äger något annat först.
 

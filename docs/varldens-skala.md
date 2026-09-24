@@ -18,8 +18,8 @@ körning ogiltig ägs av `docs/scenariers-anatomi.md`.*
 - **Falsifierat** — prövat och förkastat; ska inte prövas om.
 
 *Ersätter: den ursprungliga versionen av det här dokumentet (augusti 2026),
-`docs/varldens-kadensmodell.md` (juli 2026, underlag för Steg 3) och
-`docs/regionen-och-omlandet.md` (augusti 2026, 7016–7017). De ligger i
+`docs/arkiv/varldens-kadensmodell.md` (juli 2026, underlag för Steg 3) och
+`docs/arkiv/regionen-och-omlandet.md` (augusti 2026, 7016–7017). De ligger i
 `docs/arkiv/`; det som fortfarande gäller står här.*
 
 ---
@@ -105,7 +105,7 @@ vinter.
 Modellen har aldrig körts med annat `dt` i en körning som utvärderats, men flera
 mekanismer är gjorda invarianta inför ett byte: betesytan följer bansträckan
 gånger `dt` (0172), betningens intag skalar som `dt¹` i stället för `dt²` (0176),
-och rotationsbruset skalar som `√dt` (`docs/rorelsens-arkitektur.md`).
+och rotationsbruset skalar som `√dt` (`docs/arkiv/rorelsens-arkitektur.md`).
 **Mätt i 0176:** med den gamla formen tog en halvering av tidssteget 27 % av
 intaget. Ett kadensbyte hade svultit populationen utan att någon mekanism
 ändrats — det är skälet att varje nytt pass ska prövas mot `dt`.

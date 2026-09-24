@@ -20,8 +20,26 @@ commitmeddelanden och dokument skrivs på svenska.
   och sektionsrubriken bär numret inom parentes: `### Kort rubrik (0201)`.
 - `patches/` är arkivet med de gamla patch- och difffilerna. Den ignoreras
   av git; historiken finns i git-loggen.
-- `docs/` bär de längre analyserna (livscykel, statusanalyser, revisioner).
-  Mätprotokoll och revisionsdokument läggs där, inte i lösa filer.
+- `docs/` har **ett grunddokument per område**, och det är den gällande
+  sanningen. Där ett annat dokument, en kommentar eller en äldre TODO-sektion
+  säger något annat gäller grunddokumentet:
+
+  | område | grunddokument |
+  |---|---|
+  | mark, geologi, vatten, näringens fysiska väg | `docs/geologin-och-vattnet.md` |
+  | världen: skala, tid, kadensklasser, rand, region | `docs/varldens-skala.md` |
+  | scenariofilen och vad som gör en körning ogiltig | `docs/scenariers-anatomi.md` |
+  | floran | `docs/vaxternas-livscykel.md` |
+  | faunans kropp: metabolism, sammansättning, åldrande | `docs/metabolismen.md` |
+  | faunans perception och rörelse | `docs/synens-axlar.md` |
+  | populationens reglering, fortplantning, strid och rang | `docs/design-regleringen.md` |
+
+  Varje avsnitt bär status: *Byggt*, *Mätt*, *Beslutat*, *Förslag* eller
+  *Falsifierat*. Ny design och nya mätningar skrivs in i områdets
+  grunddokument — revidera på plats, skriv inte ett nytt dokument bredvid.
+  Ett nytt område får ett nytt grunddokument och en rad i tabellen.
+  Ersatta dokument ligger i `docs/arkiv/` med en arkivrad överst; de är
+  historik, inte sanning.
 
 ## Grundprinciper
 

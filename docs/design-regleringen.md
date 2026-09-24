@@ -18,7 +18,7 @@ reserver, underhåll, fosterbygget, laktationens energi, skada och reparation �
 - **Falsifierat** — prövat och förkastat; prövas inte om.
 
 *Ersätter: designskissen med samma filnamn (september 2026, reviderad 22
-september) och mätprotokollet `docs/regleringen.md` (arkiverat). Skissens
+september) och mätprotokollet `docs/arkiv/regleringen.md` (arkiverat). Skissens
 kandidatmekanism 1, rangordning genom strid, är byggd i serien 0240–0249 och
 står här som den blev. Övriga kandidater står som förslag.*
 

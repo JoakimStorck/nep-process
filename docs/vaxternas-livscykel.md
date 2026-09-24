@@ -17,9 +17,9 @@ betningen sedd från djuret ägs av faunans dokument.*
 - **Falsifierat** — prövat och förkastat; ska inte prövas om.
 
 *Ersätter: den ursprungliga designskissen med samma filnamn (juli 2026,
-underlag för Steg 4b), `docs/substratets-struktur.md` (juli 2026),
-`docs/statusanalys-vaxtcykeln.md` (juli 2026, efter 0067) och växtdelen av
-`docs/sammansattning-och-vatten.md` (september 2026). Skissen finns i
+underlag för Steg 4b), `docs/arkiv/substratets-struktur.md` (juli 2026),
+`docs/arkiv/statusanalys-vaxtcykeln.md` (juli 2026, efter 0067) och växtdelen av
+`docs/arkiv/sammansattning-och-vatten.md` (september 2026). Skissen finns i
 git-historiken, de två andra i `docs/arkiv/`; det som fortfarande gäller står
 här.*
 

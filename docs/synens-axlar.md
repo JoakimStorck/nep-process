@@ -19,8 +19,8 @@ ticklängden (0,02 månader, knappt 15 timmar) av `docs/varldens-skala.md`.*
 - **Falsifierat** — prövat och förkastat; ska inte prövas om i samma form.
 
 *Ersätter: den tidigare versionen av det här dokumentet ("Designskiss — synens
-axlar", juli–augusti 2026), `docs/rorelsens-arkitektur.md` (augusti 2026) och
-`docs/sensingen-mot-rorelsen.md` (mätprotokoll, september 2026). Perception och
+axlar", juli–augusti 2026), `docs/arkiv/rorelsens-arkitektur.md` (augusti 2026) och
+`docs/arkiv/sensingen-mot-rorelsen.md` (mätprotokoll, september 2026). Perception och
 rörelse hölls tidigare isär med sektorformatet som gräns. Gränsen är nu kod,
 och de öppna frågorna — steget mot synvidden, pingtakten mot mötets längd,
 parningsradien mot steget — går rakt igenom båda, så de hålls i ett dokument.*

@@ -18,7 +18,7 @@ markfuktighet.
 
 `discharge` är nätverksdynamiskt: ett svep över den topologiska ordningen där
 varje cell rörs exakt en gång. Det är ingen av de fyra kadensklasser
-`docs/varldens-kadensmodell.md` beskrev, utan en femte — tät men riktad.
+`docs/arkiv/varldens-kadensmodell.md` beskrev, utan en femte — tät men riktad.
 
 `lake_storage` är per bassäng, inte per cell. Nivån slås upp ur hypsometrin med
 ett `searchsorted`. Det gör sjöar exakt bevarande och exakt stabila: en sjö kan
@@ -73,7 +73,7 @@ def soil_pass(soil, rain_dt, T_air, T_off, T0, T_span, oro,
     Forcingen räknas **inne i** kärnan. Att bygga nederbörds- och
     avdunstningsfälten i numpy först kostade fem täta temporärer per tick och
     stod för sju av åtta millisekunder vid 262 144 celler — samma
-    representationsfel som `docs/varldens-kadensmodell.md` hittade i
+    representationsfel som `docs/arkiv/varldens-kadensmodell.md` hittade i
     temperaturen. Nederbörd och lufttemperatur är skalärer sedan latituden
     föll; det rumsliga bärs av `oro` och `T_off`.
 

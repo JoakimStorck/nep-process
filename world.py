@@ -471,7 +471,7 @@ class WorldParams:
     root_area_per_kg: float = 6.7
 
     # Asymmetrins skärpa. Höjden är m · s — strukturmassan, alltså det som
-    # håller organismen uppe, enligt docs/substratets-struktur.md. En planta
+    # håller organismen uppe, enligt docs/arkiv/substratets-struktur.md. En planta
     # som är dubbelt så hög som cellens medelhöjd får r = 0,67 och undgår två
     # tredjedelar av skuggan.
     light_height_ref: float = 1.0
@@ -567,7 +567,7 @@ class World:
         #   härledda      beräknas vid läsning, inte varje tick
         #
         # En tom cell ska vara billig, av samma skäl som en organism utan en
-        # kapacitet inte ska kosta något för den. Se docs/varldens-kadensmodell.md.
+        # kapacitet inte ska kosta något för den. Se docs/arkiv/varldens-kadensmodell.md.
         nc = int(self.grid.n_cells)
 
         # --- statiska: skalära tills terräng eller väder gör dem rumsliga ---
@@ -1443,7 +1443,7 @@ class World:
         grannlistor och summan av laplacianen över hela världen är noll.
 
         Kadensmässigt gör det här `nutrient` tätt dynamiskt — den fjärde
-        klassen i docs/varldens-kadensmodell.md, och den enda där fullt svep
+        klassen i docs/arkiv/varldens-kadensmodell.md, och den enda där fullt svep
         är genuint motiverat. Näring som diffunderar har inget glest stöd.
 
         Returnerar summan av absolut omfördelad mängd, som diagnostik.

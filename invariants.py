@@ -397,7 +397,7 @@ WORLD_CELL_FIELDS = ("water", "nutrient", "detritus", "carcass")
 
 # Fält som är rumsligt konstanta och därför lagras som skalär. De promoveras
 # till arrayer först när något faktiskt varierar dem — se
-# docs/varldens-kadensmodell.md.
+# docs/arkiv/varldens-kadensmodell.md.
 WORLD_UNIFORM_FIELDS = (
     "elevation", "rain_input", "spring_input", "infiltration", "evaporation",
     "flow_strength",
@@ -1080,7 +1080,7 @@ def nutrient_balance(pop) -> dict[str, float]:
         # Kroppens kväve sitter i proteinet (0216): mager torrsubstans bär
         # `0,16·(1 − s)` per kilo, där `s` är askandelen. Reserven — glykogen
         # och fett — är kvävefri, och kvävepoolens aminosyror bär proteinets
-        # halt. Se docs/sammansattning-och-vatten.md.
+        # halt. Se docs/arkiv/sammansattning-och-vatten.md.
         in_fauna += float(b.M) * N_PER_KG_PROTEIN * (1.0 - min(1.0, max(0.0, s)))
         in_fauna += float(getattr(b, "N_pool", 0.0)) * N_PER_KG_PROTEIN
         if bool(b.gestating):

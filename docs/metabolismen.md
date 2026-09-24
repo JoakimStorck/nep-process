@@ -12,10 +12,10 @@ inriktning), **Förslag** (ej beslutat; användaren avgör form och förankrade
 konstanter), **Falsifierat** (prövat och förkastat — prövas inte om).*
 
 *Ersätter: den tidigare versionen av det här dokumentet (juli 2026),
-`docs/sammansattning-och-vatten.md` (djurdelen; växtdelen — växtens vatten,
+`docs/arkiv/sammansattning-och-vatten.md` (djurdelen; växtdelen — växtens vatten,
 ligninet som växtegenskap — ägs av `docs/vaxternas-livscykel.md`),
-`docs/aldrandet.md`, `docs/revision-faunans-balans.md` och
-`docs/revision-storleksskalningen.md`. De ligger i `docs/arkiv/`. Revisionernas
+`docs/arkiv/aldrandet.md`, `docs/arkiv/revision-faunans-balans.md` och
+`docs/arkiv/revision-storleksskalningen.md`. De ligger i `docs/arkiv/`. Revisionernas
 fynd står med status i avsnitt 14.*
 
 *Gränser mot andra områden: strid, rang, parning, kullstorlek, avsvalning och

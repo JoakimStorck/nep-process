@@ -142,7 +142,7 @@ class AgentParams:
     # mot ett helt varv på 6,28. Riktningen kunde alltså slumpas om helt på ett
     # tick, och gjorde det: uppmätt rakhet — nettoförflyttning genom bansträcka
     # över livet — var 0,069, alltså 1 563 cellbredders bana för 85 cellbredders
-    # förflyttning. Se docs/rorelsens-arkitektur.md, Del 1.
+    # förflyttning. Se docs/arkiv/rorelsens-arkitektur.md, Del 1.
     #
     # Taket på vridhastigheten, i rad per månad. Vid 25 vänder en organism 180°
     # på ungefär åtta tick i stället för på ett.
@@ -289,7 +289,7 @@ class AgentParams:
     E_bio_J_per_kg: float = 4.0e6
     # Energi per kilo labil vävnad, gemensam för allt organiskt material.
     # Materialets strukturandel avgör hur stor den labila fraktionen är; se
-    # docs/substratets-struktur.md.
+    # docs/arkiv/substratets-struktur.md.
     E_labile_J_per_kg: float = 9.302e6
     # `E_body_J_per_kg = 7,0e6` är borttagen. Den var kroppens energiinnehåll per
     # kilo vid en antagen strukturandel 0,25, och 0175 ersatte den med
@@ -366,7 +366,7 @@ class AgentParams:
     # rörde sig en fyrtiondel så fort som en vuxen på 2 kg i stället för
     # hälften — och skalan låg fyrtio gånger under den bansträcka
     # energimodellen redan betalade för. `v_max = 100` var, med
-    # `docs/rorelsens-arkitektur.md`s egna ord, "en klampningsgräns och ingen
+    # `docs/arkiv/rorelsens-arkitektur.md`s egna ord, "en klampningsgräns och ingen
     # biologisk fart".
     #
     # Nu sätts marschfarten av kroppsstorleken och energin ligger kvar på
@@ -759,7 +759,7 @@ class AgentParams:
     # som `M^¾`. Betesyta per enhet underhåll gick därmed som **M^−0,42**, och
     # ett fyrtiogramsdjur fick 4,9 gånger mer bete per joule underhåll än
     # medianindividen. Det var inte biologi utan en konstant kalibrerad vid en
-    # kroppsstorlek — se `docs/revision-storleksskalningen.md`.
+    # kroppsstorlek — se `docs/arkiv/revision-storleksskalningen.md`.
     #
     # Motsägelsen var dessutom intern: 0219 härledde marschfarten till
     # `M^0,2` med motiveringen att farten ska följa kroppen, men lämnade den
@@ -1067,7 +1067,7 @@ class AgentParams:
 
     # --- Omsättningen och den irreparabla skadan (0226) ---------------------
     #
-    # Se `docs/aldrandet.md`. Kroppen bär två flöden, inte ett.
+    # Se `docs/arkiv/aldrandet.md`. Kroppen bär två flöden, inte ett.
     #
     # **Omsättningen ligger inom basalen, inte ovanpå.** `k_basal` är Kleibers
     # helkroppsmetabolism och innehåller redan proteinomsättningen; att dra
@@ -1112,7 +1112,7 @@ class AgentParams:
     # dräktigheten gick som **M^1**: halverad kropp gav halverad dräktighet.
     # Hos däggdjur går dräktigheten som ungefär `M^0,25` — halverad kropp ger
     # sexton procents förkortning, inte femtio. Se
-    # `docs/revision-storleksskalningen.md`, rättelse 2 av 4.
+    # `docs/arkiv/revision-storleksskalningen.md`, rättelse 2 av 4.
     #
     # Det är den term som betyder mest för kullintervallet. Uppmätt föll
     # intervallet mellan kullar från 10,72 till 1,44 månader i 0222, när kvävet
@@ -1417,7 +1417,7 @@ class Body:
         """
         Den magra vävnadens **våta** massa (1a).
 
-        Serien i `docs/sammansattning-och-vatten.md` gör `M`, `M_fast`,
+        Serien i `docs/arkiv/sammansattning-och-vatten.md` gör `M`, `M_fast`,
         `M_slow` och `gest_M` till torrsubstans och härleder den våta massan
         med fasta vattenhalter. De tre accessorerna här markerar var fysiken
         läser massan — Kleiber, värmeledning, rörelse, räckvidd, predation,
@@ -1571,7 +1571,7 @@ class Body:
         # **Askan lämnar modellen (0216).** Den bär inget kväve, och att lägga
         # den i förnan hade gett den växtkonstanternas strukturkväve, alltså
         # kväve ur ingenting. Mineraler är ingen valuta här — massa är inte en
-        # sluten storhet, kväve är. Se docs/sammansattning-och-vatten.md.
+        # sluten storhet, kväve är. Se docs/arkiv/sammansattning-och-vatten.md.
 
         return float(E_yield)
 
@@ -1829,7 +1829,7 @@ class Body:
         Rörelsens nedsättning: avmagring gånger skada (0229).
 
         Avmagringsdelen är oförändrad. Skadedelen är steg 3 i
-        `docs/aldrandet.md`: **åldrandet dödar inte, det gör djuret sämre.**
+        `docs/arkiv/aldrandet.md`: **åldrandet dödar inte, det gör djuret sämre.**
         Vilda djur dör nästan aldrig av ålderdom — de dör av svält eller
         predation, för att åldrandet gjorde dem sämre på att undvika det. Efter
         0226 bar `A` åldrandet men rörde ingenting utom dödströskeln, alltså
@@ -2448,7 +2448,7 @@ class Body:
         # Överskottsvärme avges fritt, som den i praktiken gjorde förut:
         # modellen har ännu inget övre regleringssvar, och kroppen hålls vid
         # börvärdet. Avgivningen blir en vattenkostnad när vätskebalansen
-        # finns (docs/sammansattning-och-vatten.md). Byggarbetets värme räknas
+        # finns (docs/arkiv/sammansattning-och-vatten.md). Byggarbetets värme räknas
         # senare i steget och ingår inte här.
         P_met = ((out_basal + out_compute + out_sense + out_loco) / dt
                  if dt > 0.0 else 0.0)
@@ -3560,7 +3560,7 @@ class Agent:
 
     # Bansträcka och nettoförflyttning sedan födseln, det senare utan
     # torusvikning. Kvoten mellan dem är Del 1:s mätpunkt i
-    # docs/rorelsens-arkitektur.md — 0,034 innan riktningen fick tröghet, alltså
+    # docs/arkiv/rorelsens-arkitektur.md — 0,034 innan riktningen fick tröghet, alltså
     # 33 cellbredders bana för 1,1 cellbredders förflyttning.
     path_len: float = 0.0
     disp_x: float = 0.0
@@ -3942,7 +3942,7 @@ class Agent:
         #
         # Uppmätt pingade redo djur i 25 procent av tickarna, och en synepisod
         # varar i median tre tick: en partner som dyker upp inom synhåll hinner
-        # ofta försvinna före nästa ping. Se `docs/sensingen-mot-rorelsen.md`.
+        # ofta försvinna före nästa ping. Se `docs/arkiv/sensingen-mot-rorelsen.md`.
         #
         # Beräkningskostnaden är liten eftersom parningsläget är ovanligt —
         # ungefär 2 µs per agenttick i mätningen. Energikostnaden är oförändrad:

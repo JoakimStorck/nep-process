@@ -747,7 +747,7 @@ def uptake_from_traits(traits: np.ndarray | None, default: float = 0.0) -> float
 # ---------------------------------------------------------------------------
 
 # --- Djurkroppens sammansättning ------------------------------------------
-# Se docs/sammansattning-och-vatten.md. Kroppens tillstånd är torrsubstans per
+# Se docs/arkiv/sammansattning-och-vatten.md. Kroppens tillstånd är torrsubstans per
 # komponent; den våta massan härleds med vattenhalterna nedan tills vattnet
 # blir ett eget tillstånd (steg 4 i serien).
 LEAN_DM_FRAC = 0.27            # mager vävnads torrsubstans (hydratisering 73 %)
@@ -799,7 +799,7 @@ MILK_RADIUS_CELLS = 1.0
 
 
 # --- Födans sammansättning och matsmältning (steg 2) ----------------------
-# Se docs/sammansattning-och-vatten.md. Växtens torrsubstans delas i labilt,
+# Se docs/arkiv/sammansattning-och-vatten.md. Växtens torrsubstans delas i labilt,
 # jäsbar fiber (cellulosa och hemicellulosa) och lignin.
 #
 # Ligninandelen härleds ur strukturandelen: graden av vedartad struktur *är*
@@ -1219,7 +1219,7 @@ def flora_lifespan(structure):
 # bär brus — färdas längre bort från en god fläck innan den vänder. Den
 # verkliga motkraften är energisk och kommer när farten kopplas till regimen:
 # att färdas ska vara snabbt och därmed dyrt, att söka lokalt ska vara
-# långsamt och billigt. Se docs/rorelsens-arkitektur.md, Del 1.
+# långsamt och billigt. Se docs/arkiv/rorelsens-arkitektur.md, Del 1.
 
 
 def direction_tau(mobility, tau_min: float = 1.5, tau_max: float = 15.0):

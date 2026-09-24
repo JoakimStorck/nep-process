@@ -1479,7 +1479,7 @@ def print_summary(pop: Population, d0: dict, nb0: dict, unika: int, worst_drift:
     # Takterna avgör om världen ackumulerar eller dräneras, och på vilken
     # tidsskala. Totalerna ensamma döljer det: en stock som ser stabil ut över
     # några hundra månader kan ha en tidskonstant på decennier.
-    # Se docs/naringens-ekonomi.md.
+    # Se docs/arkiv/naringens-ekonomi.md.
     #
     # `pop.t` räknas i månader. Raden delade tidigare med 3 600 som om den
     # vore sekunder och redovisade kg/h — en kvarleva från före omskalningen.

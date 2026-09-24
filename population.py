@@ -830,7 +830,7 @@ class Population:
 
         # **Reparationens och slitagets diagnostik, per massakvintil (0225).**
         #
-        # Steg 1 i `docs/aldrandet.md`. Mätningen efter 0224 visade att `D` har
+        # Steg 1 i `docs/arkiv/aldrandet.md`. Mätningen efter 0224 visade att `D` har
         # medianen 0,0000 genom 150 månader och att skadan dödar fyra djur av
         # 3 192 — men loggen kunde inte säga varför, och den bar inte `W` alls.
         #
@@ -1621,7 +1621,7 @@ class Population:
         # men parningen läste dem aldrig. Uppmätt skedde 52–64 procent av
         # parningarna inom samma roll, och när två icke-bärare parade sig blev
         # initiativtagaren dräktig. Bärarrollen var därmed en styrsignal och
-        # inget kön. Se `docs/sensingen-mot-rorelsen.md`.
+        # inget kön. Se `docs/arkiv/sensingen-mot-rorelsen.md`.
         if bool(getattr(agent, "_bearare", False)) == bool(getattr(best, "_bearare", False)):
             return
     
@@ -2902,7 +2902,7 @@ class Population:
         # och den är mekanism och inte kostnadsparameter: en vedartad planta
         # bygger billigt i näring men bär mindre blad per kilo.
         #
-        # Höjden är m · s enligt docs/substratets-struktur.md — strukturmassan
+        # Höjden är m · s enligt docs/arkiv/substratets-struktur.md — strukturmassan
         # är det som håller organismen uppe. Skuggan är Beer–Lambert i cellens
         # bladarealindex, dämpad av hur hög plantan står i förhållande till
         # cellens arealviktade medelhöjd. Det ger asymmetrin utan att kräva en
@@ -4199,7 +4199,7 @@ class Population:
         # och **tre celler så fort föda fanns nära** — alltså nästan jämt.
         # Uppmätt hade 71 procent av pingarna det läget, och av alla episoder
         # där ett djur var inom ett annats synvidd fick bara 24 procent en ping
-        # som nådde det. Se `docs/sensingen-mot-rorelsen.md`.
+        # som nådde det. Se `docs/arkiv/sensingen-mot-rorelsen.md`.
         #
         # Taket sparade ingen beräkning: kandidaterna hämtas ut till `r_top`
         # oavsett och filtreras här. Kvar är djurets egen `ray_len_front`,
@@ -4215,7 +4215,7 @@ class Population:
         # tillstånd, och filtret på parningsvillighet kom först efteråt i
         # `_resolve_detected_agent`. Var den närmaste ovillig hade djuret ingen
         # partner alls — även om en villig stod tio procent längre bort. Det är
-        # defekten `docs/rorelsens-arkitektur.md` beskriver: fel granne närmast
+        # defekten `docs/arkiv/rorelsens-arkitektur.md` beskriver: fel granne närmast
         # blockerar parningsdriften.
         #
         # Med 32,7 procent grannbyten mellan på varandra följande detektioner
@@ -4233,7 +4233,7 @@ class Population:
         # då en sådan fanns inom synhåll — djuret låste på en artfrände med
         # samma roll, som det inte kan para sig med. Samma princip som 0177:
         # ett djur ska inte styra mot det omöjliga. Se
-        # `docs/sensingen-mot-rorelsen.md`.
+        # `docs/arkiv/sensingen-mot-rorelsen.md`.
         want_mate = np.zeros(n, dtype=bool)
         seeker_role = np.zeros(n, dtype=bool)
         for k, i in enumerate(idx):
@@ -5198,7 +5198,7 @@ class Population:
                 # **Kadavret är torrsubstans (0216).** Världens pooler räknar
                 # torrt, som floran och förnan; kroppens vatten lämnar med
                 # dess massa och bokförs först när vattnet blir en storhet
-                # (steg 4 i docs/sammansattning-och-vatten.md).
+                # (steg 4 i docs/arkiv/sammansattning-och-vatten.md).
                 M_tissue = float(body.M)
                 M_res = float(body.M_fast) + float(body.M_slow)
                 M_fetus = float(body.gest_M) if bool(body.gestating) else 0.0

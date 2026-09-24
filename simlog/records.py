@@ -159,7 +159,7 @@ def death_record(
     # Rörelsens verkningsgrad över livet. Bansträckan är summan av varje ticks
     # förflyttning; nettot är vektorsumman utan torusvikning. Kvoten säger om
     # organismen färdades eller bara rörde sig — den låg på 0,034 innan
-    # riktningen fick en persistenstid. Se docs/rorelsens-arkitektur.md, Del 1.
+    # riktningen fick en persistenstid. Se docs/arkiv/rorelsens-arkitektur.md, Del 1.
     path_len = float(getattr(agent, "path_len", 0.0))
     dx = float(getattr(agent, "disp_x", 0.0))
     dy = float(getattr(agent, "disp_y", 0.0))

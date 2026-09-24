@@ -351,7 +351,7 @@ class OrganismStore:
 
     # Andel segt bärande material i vävnaden. Gemensam för flora och fauna:
     # samma tal beskriver ved och ben. Styr energitäthet, betningsutbyte och
-    # nedbrytningstakt — se docs/substratets-struktur.md.
+    # nedbrytningstakt — se docs/arkiv/substratets-struktur.md.
     structure: np.ndarray = field(init=False)
 
     # Mediumkapaciteter
