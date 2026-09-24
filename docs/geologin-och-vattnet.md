@@ -1,405 +1,418 @@
-# Geologin och vattnet
+# Geologin, marken och vattnet
 
-*Augusti 2026. Underlag för Steg 7 i TODO.md. Status: beslutad inriktning — de
-fem punkterna under "Låsta beslut" är avgjorda och ska inte öppnas under
-implementationen.*
+*Reviderad 25 september 2026. **Det här dokumentet är den gällande sanningen
+om allt abiotiskt under och på marken:** terräng, jord, markvatten, hydrologi
+och näringens väg genom den fysiska världen. Där ett annat dokument säger
+något annat gäller det här. Skalan (cellens storlek, längdenheten) ägs av
+`docs/varldens-skala.md` och upprepas inte här utöver det som behövs.*
 
----
+*Varje avsnitt bär sin status:*
 
-## Mätningen som avgör designen
+- **Byggt** — beskriver koden som den är, med fil och parameter.
+- **Mätt** — uppmätt utfall, med körning och commit.
+- **Beslutat** — låst inriktning som inte öppnas under implementationen.
+- **Förslag** — ännu inte beslutat; användaren avgör formen och de förankrade
+  konstanterna innan något byggs.
 
-Frågan att ställa före allt annat är inte hur hydro ska implementeras utan
-**vilken tidsskala vattnet rör sig på jämfört med tidssteget.**
-
-`dt = 0,02` månader, alltså ungefär 14,6 timmar. Faunan rör sig uppmätt 37
-cellbredder per månad, vilket är 0,74 cellbredder per tick — en cell är i
-storleksordningen ett dygns förflyttning för ett djur. Vatten i en fåra rör sig
-flera storleksordningar snabbare än så. **På ett tick hinner vatten korsa hela
-världen.**
-
-Det gör ett explicit grannflöde numeriskt olämpligt, inte bara långsamt.
-Stabilitetsvillkoret håller informationshastigheten under ungefär en cell per
-tick. En avrinningssignal från högland till hav i en 512 celler bred värld tar
-då 512 tick, alltså tio simulerade månader. Årstiden är över innan vattnet
-kommit fram. Den fördröjningen är ren numerik utan biologisk motsvarighet —
-samma sorts fel som när headingen dekorrelerade på ett tick och rakheten föll
-till 0,069.
-
-Uppmätt i Numba, seriellt, på referensmaskinens sandlåda:
-
-```
-                              64x256    256x256   512x512
-explicit grannflöde, tätt      0,73 ms   2,83 ms  11,40 ms
-ren laplacian (transport)      0,07      0,30      1,22
-routing över dräneringsnät     0,02      0,18      0,68
-```
-
-Det explicita schemat är alltså sexton gånger dyrare och samtidigt fel i
-regimen.
-
-**Slutsatsen är att vattnet är kvasistatiskt på tickskalan. Hydro löser jämvikt
-i stället för att integrera en transient.**
-
-Det är en avvikelse från manifestets formulering i *numerik*, inte i *fysik*.
-Flödet är fortfarande lokalt, gradientdrivet och strikt kontinuitetsbevarande;
-det löses till stationärt tillstånd per tick i stället för ett CFL-steg. Det
-explicita schemat behålls som **valideringsorakel**: kör det till konvergens och
-jämför fältvis mot routingen, på samma sätt som `check_body_store_mirror`
-jämför `Body` mot store och som `docs/varldens-kadensmodell.md` föreskriver för
-gles mot tät.
+*Ersätter: den ursprungliga versionen av det här dokumentet (augusti 2026,
+underlag för Steg 7) och `docs/naringens-ekonomi.md` (juli 2026). Deras
+resonemang finns i git-historiken; det som fortfarande gäller står här.*
 
 ---
 
-## Tvålagersdesignen
+## 1. Tidsskalan och varför hydro löser jämvikt — *Beslutat*
 
-### Statisk geologi
+`dt = 0,02` månader, ungefär femton timmar. Vatten i en fåra hinner korsa hela
+världen på ett tick. Ett explicit grannflöde håller informationshastigheten
+under ungefär en cell per tick och skulle låta en flod behöva tio simulerade
+månader på att nå havet — en fördröjning som är numerik utan biologisk
+motsvarighet. Uppmätt i Numba vid 256x256: explicit grannflöde 2,83 ms,
+routing över dräneringsnätet 0,18 ms.
 
-Terrängen ändras inte under normala tick. Allt som *bara* beror på terrängen är
-därför statiskt och förberäknas en gång — inklusive dräneringsnätet, vilket är
-det grepp som gör hela konstruktionen billig.
+**Hydro löser därför stationärt tillstånd per tick längs en förberäknad
+topologisk ordning.** Fysiken är oförändrat lokal, gradientdriven och
+kontinuitetsbevarande; det är lösningsmetoden som skiljer.
 
-```
-elevation      f32[n]     höjd; promoveras från skalär
-flow_to        i32[n]     brantaste fallets granne under fylld höjd; -1 i hav
-flow_order     i32[n]     topologisk permutation, källa -> mynning
-slope          f32[n]     höjdfall mot flow_to
-upslope_area   f32[n]     uppströms cellantal — floderna som statiskt fält
-lake_id        i32[n]     -1 utanför sjö
-lake_hyps      per sjö    sorterade celltrösklar; ger nivå ur volym
-sea_mask       bool[n]    manifestets hydrologiska randregim
-```
-
-Engångskostnad vid 262 144 celler, uppmätt: spektralsyntes 0,60 s,
-prioritetsflod 1,26 s i Python-heapq (ska in i Numba), topologisk sortering
-3 ms. Minne inklusive grannmatrisen omkring 15 MB.
-
-### Dynamisk hydrologi
+**Tvålagersdesignen:** allt som bara beror på terrängen är statiskt och räknas
+en gång. Allt som beror på väder och biologi är dynamiskt.
 
 ```
-rain           profilberoende      rain_band[band] * oro[cell]
-soil_water     tätt dyn., punktvis infiltration in, ET ut, avrinning ut
-discharge      nätverksdynamiskt   ett svep över flow_order
-lake_storage   per bassäng         f64[n_lakes] — skalärer, inte celler
-water_depth    härlett             kanal ur discharge och slope, sjö ur nivå
-submerged      härlett             water_depth över tröskel
-flow_dir       härlett             riktning mot flow_to, styrka ur discharge
+statiskt (drainage.py, terrain.py)       dynamiskt (world.py, hydro.py)
+elevation      höjd                      soil_water     markvatten, punktvis
+flow_to        brantaste fallets granne  runoff         avrinning per tick
+flow_order     källa -> mynning          discharge      genomflöde, ett svep
+slope          fall mot flow_to          lake_storage   magasin per bassäng
+upslope_area   uppströms cellantal       water          djup, härlett
+lake_id        sjötillhörighet           nutrient       löst näring
+sea            havsmask                  detritus       förna
+_weathering    vittringsvikt             
+_oro           orografisk nederbördsvikt
+_T_offset      höjdens temperaturavdrag
 ```
 
-`soil_water` har ingen grannkoppling alls och kostar därför ett punktvis svep,
-0,3 ms vid 262 k celler. `discharge` kostar ett svep över `flow_order`, 0,68 ms.
-
-**Sjöarnas nivå är ett magasin per bassäng, inte ett djup per cell.**
-Hypsometrin — cellerna i bassängen sorterade efter höjd — ger nivån ur volymen
-med ett `searchsorted`. Det gör sjöar exakt bevarande och exakt stabila, och det
-löser i förbigående det problem kadensdokumentet oroade sig för: *"för litet och
-sjöar darrar för evigt utan att någonsin bli inaktiva."* En sjö kan inte darra
-om den inte har ett per-cell-tillstånd att darra i. Epsilonfrågan uppstår aldrig.
-
-### Nätverkskadensen
-
-`discharge` passar inte i någon av de fyra befintliga kadensklasserna. Den är
-varken statisk, profilberoende, gles eller tätt svepbar — den ackumuleras längs
-en förberäknad topologisk ordning. Det är en femte klass och den hör in i
-manifestet bredvid de andra fyra.
-
-Kännetecknet är att fältet är tätt men **riktat**: varje cell rörs exakt en
-gång, i en ordning som geometrin och terrängen tillsammans bestämmer en gång för
-alla. Kostnaden är O(n) med perfekt lokalitet om ordningen lagras som en
-permutationsarray, och den parallelliserar inte — vilket är rätt egenskap för
-CPU-Numba och fel för GPU, och därmed förenlig med att floran läggs på GPU och
-hydro inte gör det.
+`discharge` är en egen kadensklass: tät men riktad, varje cell rörd exakt en
+gång i en ordning som terrängen bestämmer. Den parallelliserar inte, vilket är
+rätt för CPU-Numba.
 
 ---
 
-## Terränggeneratorn
+## 2. Terrängen — *Byggt*
 
-Terrängen får inte läcka geometri. En FFT över ett `(h, w)`-rutnät är exakt det
-kvadratantagande Steg 1 grävde ut. Rätt form är **spektralsyntes över
-`grid.cell_center_x/y` och `grid.extent_x/y`**: en summa av periodiska plana
-vågor med heltaliga vågtal över utsträckningen och amplitud som avtar med
-vågtalet. Den är periodisk på torusen av konstruktion och geometriagnostisk.
-
-Höjden byggs av tre termer:
+`terrain.py`. Höjden är
 
 ```
-elevation = (1 - r) * kontinent  +  r * strävhet  -  polarsänkan
+elevation = relief · (grundhöjd + fraktalt brus + placerade former)
 ```
 
-**Kontinenten** är en brant spektralkomponent, `beta ~ 2,6` med få moder. Det är
-den termen som avgör om floderna samlar sig. Uppmätt vid 256x256, havsandel
-10 %, för olika spektrallutning:
+**Bruset** är spektralsyntes över `Grid`s kontinuerliga koordinater, inte en
+FFT över ett rutnät, så geometrin läcker inte. Bandet anges i cellbredder
+(`lambda_min = 3`, `lambda_max_frac = 0,75`), spektret knäcker vid
+`lambda_bryt = 24` (7021) och amplituden följer en Hurstexponent
+`hurst = 0,64`, anpassad mot relief-mot-skala hos verkliga landskap.
+
+**Placerade former** (`former`, typerna `bassang`, `kon`, `rygg`) är tektonik
+med absoluta mått: ett berg blir inte högre för att kartan blir större. **Havet
+är världens basnivå** och placeras som en bred bassäng, inte som ett
+polarbälte — latituden föll när skalan fastställdes. Havsnivån sätts ur
+`hav_andel`.
+
+Uppmätt, tre frön per storlek (7018–7021):
 
 ```
-beta = 1,8   sjöar 13,6 %   största flod    270 celler   inga vattendrag
-beta = 2,2   sjöar  9,1 %   största flod  1 167
-beta = 2,6   sjöar  4,3 %   största flod  4 152
-beta = 3,0   sjöar  1,2 %   största flod  7 907          inga sjöar
+värld      relief    hav %    sjö %
+64x128      22 m     20,0     1,6–2,0
+128x128     33 m     20,0     0,1–0,8
+256x256     53 m     20,0     0,0–2,3
 ```
 
-`beta` är den enda knapp som spelar roll för landskapets karaktär, och den byter
-floder mot sjöar. Under 2,0 blir landskapet så finkornigt att varje sänka är sin
-egen ändstation och nätverket aldrig samlar sig.
-
-**Strävheten** är en flack spektralkomponent med många moder och liten amplitud.
-Utan den finns inga sänkor att fylla, och därmed inga sjöar. Andelen `r` styr
-hur många.
-
-**Polarsänkan** ger havet. Latituden är redan `|lat| = 1` vid projektionens
-över- och underkant och `0` i mitten, så en smoothstep i `|lat|` sänker
-terrängen till under havsnivån i ett bälte som omsluter båda polerna — vilka på
-torusen är ett och samma bälte. Havet blir därmed en enda sammanhängande sänka
-som all dränering mynnar i, och den ligger där klimatet ändå är obeboeligt.
-
-Uppmätt vid 64x256 med kontinent `beta = 2,6`, strävhet `beta = 1,2`, andel
-0,20, kustlatitud 0,93 och bredd 0,06:
-
-```
-seed 1   hav 20,2 %   sjö  3,6 %   största flod 778   kust vid rad 25
-seed 2   hav 17,8 %   sjö 10,8 %   största flod 653   kust vid rad 25
-seed 3   hav 14,2 %   sjö 51,7 %   största flod 722   kust vid rad 20
-```
-
-Inget innanhav uppstår i mittzonen i något av fallen — havet stannar där
-polarsänkan lade det.
-
-**Men seed 3 är ett verkligt utfall och inte en bugg.** Kontinenten fick där en
-enda stor avloppslös bassäng, och prioritetsfloden fyller den till ett innanhav
-som täcker halva landet. Det är vad en endorheisk bassäng ska bli. Frågan är om
-vi vill ha den variansen mellan frön eller om terrängen ska villkoras — till
-exempel genom att sänka strävheten, kräva att största sjön understiger en andel,
-eller ge kontinenten en svag lutning mot polerna. Det avgörs i 7002 med
-mätningen framför sig, inte här.
+**Brister som står kvar.** Reliefen är 53 meter i `f6-256`, alltså ett
+flackt landskap; en placerad rygg på några hundra meter är det enda sättet att
+få en höjdgradient i temperaturen. Sjön kan inte beställas i hektar — planen
+att hitta en sänka och höja dess tröskel är inte byggd.
 
 ---
 
-## Efterskrift: landformerna som styrt brus
+## 3. Klimatet — *Byggt*
 
-*Augusti 2026, efter 7016. Avsnittet ovan beskriver terrängen som den byggdes.
-Det här beskriver hur den ska styras.*
+Temperaturen är en tidsprofil (årstiden) plus en statisk höjdmodifierare,
+`lapse_rate = 0,065` °C per längdenhet, alltså jordens 6,5 °C/km. Sänkor kyls
+inte; kalluftsdränering är en egen mekanism som inte finns.
 
-Terrängmodulen skiljer sedan de placerade formerna infördes mellan **tektonik
-som ger struktur** och **erosion som ger detalj**. Delningen är riktig, men den
-har en gräns: en form som placeras är kodad uppifrån, och manifestet vill att
-strukturer uppstår underifrån. En sjö man ritar in ligger ovanpå landskapet i
-stället för i det.
+Nederbörden är en skalär i tiden, `rain_base = 0,32` per månad, som
+fördubblas per tio grader (`rain_T_doubling`) mätt mot världens årsmedel, och
+multipliceras per cell med det orografiska lyftet
+`oro = 1 + 0,6 · max(z, 0)/z_max`. Ingen regnskugga.
 
-### Sjön styrs genom sin tröskel
-
-En sjös yta bestäms inte av hur djup gropen är utan av **var den spiller över**.
-Höjs tröskelcellen stiger vattenytan och sjön breder ut sig längs den
-omgivande terrängens egna nivåkurvor. Att gräva ur en grop är ett ingrepp i
-hundratals celler; att höja en tröskel är ett ingrepp i några få, och
-strandlinjen blir en nivåkurva i det brus som redan fanns.
-
-Mekanismen blir därför **hitta och förstärk**, inte placera:
-
-1. generera bruset
-2. kör dräneringen, som ändå körs
-3. läs ut sänkorna med deras yta vid brädden
-4. välj den som bäst matchar önskemålet
-5. höj dess tröskel mjukt tills ytan stämmer
-
-Vad bruset gör av sig självt, uppmätt i `f5-terrang` med havet som bassäng:
-
-```
-elva sänkor
-i celler:  415  239  111   33   9   8   5   5   4   4   1
-i hektar: 4,15 2,39 1,11 0,33
-```
-
-**Önskemålet uttrycks i hektar**, inte i celler. Hektar är fysiskt och skalfritt
-— samma tal betyder samma sak i varje världsstorlek — medan ett antal celler
-bara betyder något om man vet upplösningen.
-
-```yaml
-former:
-  - typ: sjo
-    yta: 4.0        # hektar
-    tolerans: 0.5
-```
-
-Två saker hör till specifikationen och ska inte upptäckas senare.
-
-**Generatorn ska kunna säga nej.** Ber man om femtio hektar i en värld vars
-största sänka rymmer fyra är svaret inte att gräva en krater utan att rapportera
-att önskemålet inte går att uppfylla i det bandet. En sjö som är stor i
-förhållande till landskapets våglängder är inte en sjö utan ett hav, och det är
-en annan form.
-
-**Fröval är en legitim del av mekanismen.** Att generera ett tiotal frön och
-välja det vars sänkfördelning bäst matchar önskelistan är billigare än att
-förvränga ett dåligt frö. `describe()` förutsåg det redan med "gallring av
-frön".
-
-Ett finare alternativ finns: **villkorad simulering**, där fältet genereras
-betingat på givna höjder i givna punkter så att spektrumet blir rätt överallt
-och villkoren träffas exakt. Den bör inte införas förrän något kräver exakta
-höjder i exakta punkter — en sjö gör inte det, eftersom en sjö är en egenskap
-hos dräneringen och inte en höjd.
-
-### Havet är undantaget, och det är principiellt
-
-Brus ger inte en stor sammanhängande sänka på beställning. Ett hav är inte
-heller en landform utan **världens basnivå**, och `docs/regionen-och-omlandet.md`
-säger att basnivån egentligen hör hemma utanför regionen, som randvillkor från
-omlandet. De två sakerna är samma sak sedd från två håll: *det bruset kan bära
-är landformer, och det som inte är en landform ska inte ligga i bruset.*
-
-Havet förblir därför placerat.
-
-### Kusten genereras, men måste kalibreras
-
-Formerna **adderas** till bruset i stället för att maskera det, så kustlinjen är
-där summan korsar noll och alltså en brusstörd kurva — inte en cirkel. Det är
-riktigt i princip. I praktiken syns det inte:
-
-```
-radie  djup  brus_sd   hav%   korrugering   kantlutning
-   40   4,0     0,17   28,2      1,09         0,150
-   40   1,0     0,17    1,5      1,31         0,037
-   40   4,0     0,60   31,0      1,72         0,150
-   55   1,5     0,60   23,8      2,75         0,041
-   55   1,0     0,60   15,1      2,90         0,027
-```
-
-Korrugeringen är kustlinjens längd delad med omkretsen hos en cirkel med samma
-havsarea. Vid dagens parametrar är den **1,09**, alltså praktiskt taget en
-cirkel, eftersom bassängkantens lutning är 0,150 mot brusets typiska 0,019.
-
-Det ger en styrande kvot i stället för en form att rita: **kustens karaktär är
-brusets lutning delad med bassängkantens.** Under ungefär en femtedel blir
-kusten en cirkel; över ett får man vikar, uddar och öar. Batymetrin bär samma
-brus — uppmätt spridning 8,5 meter under havsytan — så berg som fortsätter ner i
-vattnet följer utan egen mekanism.
-
-För havspatchen betyder det att en **flack och bred bassäng ger bättre kust än
-en djup och smal**, och att talet ska väljas mot korrugeringen och inte bara mot
-havsandelen.
+**Mätt (968a195):** i `f6-256` ger 53 meters relief 0,2 °C, och
+tillväxtgrinden ligger på 0,69–0,74 i varje kvintil av landet. Temperaturen
+varierar inte i rummet.
 
 ---
 
-## Hydro-passets kontrakt
+## 4. Markvattnet och hydrologin — *Byggt*
+
+`hydro.soil_pass`, `hydro.hydro_route`, per tick och i den ordningen:
 
 ```
-1. forcing        rain_band[band] * oro[cell] - ET(T, soil_water)
-2. mark           soil_water punktvis; överskott blir avrinning
-3. routing        avrinning längs flow_order; sjö fångar sitt inflöde i
-                  magasinet och spiller överskottet vidare från utloppscellen
-4. sjönivåer      ur hypsometrin
-5. härledda fält  kanaldjup, sjödjup, havsmask, submerged, flow_dir
-6. passiv drift   flytande organismer med strömmen — före sensing
+1. mark, punktvis     s += regn · oro
+                      e  = grind(T) · et_max · dt · s/kapacitet    (avdunstning)
+                      q  = s − kapacitet om s > kapacitet          (mättnadsöverskott)
+                      q += basflöde_k · dt · s                     (basflöde)
+2. sjöar              avdunstning ur magasinet
+3. routing            q längs flow_order; sjön fångar och spiller; varje cell
+                      återinfiltrerar upp till reinfiltration_max · dt
+4. härledda fält      nivåer, fåra eller sluttning
 ```
 
-Massbevarandet är exakt av strukturella skäl, inte approximativt: routing är en
-ren överföring, precis som `transport_pass` redan resonerar om laplacianen.
-Mätpunkten "drift < 1e-6 relativt" faller ut som avrundningsbrus.
+Parametrar: `soil_capacity = 0,60`, `et_max = 1,15` per månad,
+`baseflow_frac = 0,25` per månad, `reinfiltration_max = 1,0` per månad. Vid
+start står marken på kapaciteten. Havet och dränkta sjöceller har inget
+markvatten.
 
-Nederbörden är säsongsbunden och latitudberoende. `rain_band` är en profil per
-band per tick och kostar därför ingenting extra — samma klass som `T_band` och
-`g_band`. Den orografiska modifieraren `oro[cell]` är statisk och multiplikativ:
-lovart blir vått, lä torrt, utan att regnskuggan kodas som en regel.
+Vattenbalansen är exakt av strukturella skäl, uppmätt drift ~1e-14 relativt.
 
----
+### Talen saknar fysisk enhet
 
-## Konsumenterna
+Ingen av vattenstorheterna har en enhet. Tolkade som meter vatten, vilket är
+den enda tolkning längdenheten och cellarean tillåter, blir de:
 
-`TODO.md` har ett återkommande fynd som här tas som hårt villkor: **produktion
-utan konsumtion växer bara tomrummet.** `nutrient` låg allokerat och orört,
-`transport_pass` returnerade noll, `flow_strength` nollställdes varje tick. Steg
-7 får inte upprepa det. Varje fält nedan har en läsare i samma patchserie.
+```
+storhet                modellens tal       tolkat          verklighet
+nederbörd              0,32 /mån           320 mm/mån      50–100 mm/mån i ett
+                                                           kontinentalt klimat
+potentiell avdunstning 1,15 /mån           1 150 mm/mån    100–150 mm/mån sommartid
+fältkapacitet          0,60                600 mm          100–250 mm växttillgängligt
+                                                           i en djup jord
+vatten per kg växt     0,12 per kg         12 000 kg       300–500 kg vatten
+                       (per cell om 100 m²) per kg         per kg torrsubstans
+```
 
-**Klimatet blir tvådimensionellt.** `T_cell = T_band[band] - lapse * elevation`.
-Den billigaste konsument som finns — en statisk `T_offset[n]` och en addition
-vid läsning — och exakt den form kadensdokumentet förutsåg: *"profil plus
-eventuella per-cell-modifierare"*. Höglandet blir kallt, och terrängen är
-ekologiskt verksam redan innan hydro är kalibrerad.
+Talen är satta mot varandra och mot florans utfall (`water_per_kg`
+kalibrerades mot att vatten- och ljusbegränsningen blir jämförbara), inte mot
+något utanför modellen. Kvoterna kan därför vara rimliga medan nivåerna inte
+är det, men det går inte att veta, och det går inte att sätta ett nytt tal
+rätt.
 
-**Floran läser markvattnet.** Tillväxtpasset har redan formen
-`min(room, dm_nutrient, light_growth)`. Vatten blir en tredje post i samma
-`min()`, precis som ljuset lades till utan att passet skrevs om. Mät
-`flora_water_limited` bredvid `flora_light_limited`.
+### Vad markvattnet gör i dag — *Mätt*
 
-**Näringen följer terrängen.** Kommentaren vid `nutrient_input` förutsäger det
-redan: *"Konstant tills terrängen finns; då blir den vittring som funktion av
-höjd, och utsköljning under havsnivå."* Vittring efter lutning, urlakning
-nedströms längs `flow_to`.
+`runs/flora-bindning` (968a195) och `runs/flora-urlakning` (118b2e4),
+`f6-256-utan-fauna`, frö 1, månad 288–300:
 
-Men **medelbevarande**. Identiteten
-`mineralisering_jämvikt = nutrient_input * n_cells / nutrient_loss_frac` är
-kalibrerad och verifierad mot 3 391 kg näring i systemet mot förutsagda 3 395.
-Vittringsvikten normeras därför till medelvärde ett, så att bara den rumsliga
-strukturen tillkommer och den globala jämvikten står still. Bördiga dalar och
-magra ryggar utan att bördigheten som helhet ändras.
+- Markvattnet ligger på 0,40–0,51 (p10–p90) på land. **Utan växternas
+  inverkan** — vattnet avstängt som resurs — ligger det på 0,43–0,52 och följer
+  terrängen, med korrelation 0,62 sexton celler bort. Det är det enda
+  grovkorniga fält världen har.
+- Växterna torkar ut sin egen mark: skillnaden mot den växtlösa marken
+  korrelerar 0,92 med biomassan. Sambandet biomassa mot eget markvatten
+  (ρ −0,48) är därför mest omvänd orsak; mot terrängens markvatten är ρ −0,16.
+- Vattnet binder 20 % av plantorna men 47 % av massan — de stora plantorna.
 
-**Dränkning.** `submerged` grindar etablering och driver mortalitet. Strandzoner
-uppstår utan att zonerna kodas.
-
-**`flood_tolerance` och `buoyancy` får läsare.** Rörelsekostnad och skada ur
-`water_depth`, passiv drift ur `flow_dir`.
-
-### Och den egentliga vinsten
-
-I dag är latituden världens **enda** miljöaxel som varierar i rummet, och den är
-endimensionell. Korskorrelationen i födelsetakt mellan latitudband ligger på
-0,45–0,67 mot ett mål under 0,3, och den effektiva populationsstorleken är mätt
-till fem.
-
-Vätheindexet är den första miljöaxel som varierar **finkornigt i två
-dimensioner**. Uppmätt på land vid 64x256 spänner `ln(uppströmsarea / lutning)`
-från 3,9 till 9,5 mellan femte och nittiofemte percentilen.
-
-Det är en klassisk nischaxel, och den uppfyller kravet om motverkande
-konsekvenser **genom miljön i stället för genom en påhittad kostnad**. En
-torkanpassad planta på ryggen och en översvämningsanpassad i dalen straffas var
-och en på den andras plats. Det är den renaste trait-form modellen kan få, och
-det är hela skälet att bygga hydro nu snarare än senare.
+**Varför nischaxeln inte blev verklig.** Den ursprungliga planen var att
+väthetsindexet skulle bli en nischaxel, där en torkanpassad planta på ryggen och
+en översvämningsanpassad i dalen straffas på varandras platser. Det har inte
+hänt: marken rymmer lika mycket överallt, avdunstningen tömmer den efter
+samma regel överallt, och ingen växtegenskap svarar mot fukt. `flood_tolerance`
+är ett fält utan läsare och sätts alltid till noll.
 
 ---
 
-## Låsta beslut
+## 5. Näringen i den fysiska världen — *Byggt*
 
-1. **Jämviktslösning, inte transient.** Hydro löser stationärt tillstånd per
-   tick. Det explicita schemat behålls som orakel, inte som produktionsväg.
-2. **64x256 först.** Geologin och hydrologin valideras mot den befintliga
-   baslinjen där. 512x512 väntar på florans GPU-väg, som är det som faktiskt
-   begränsar världsstorleken — hydro kostar 0,68 ms vid 262 144 celler mot
-   florans dryga två sekunder vid samma celltal och nuvarande täthet.
-3. **Havet omsluter polerna.** En enda sammanhängande sänka i det bälte där
-   klimatet ändå är obeboeligt. All dränering mynnar där.
-4. **Nederbörden är säsongsbunden och latitudberoende**, med statisk orografisk
-   modifierare per cell.
-5. **Höjdgradienten på temperaturen införs direkt**, inte efter att vattnet
-   validerats.
+```
+vittring  ->  löst näring  ->  växter  ->  förna  ->  (nedbrytning)  ->  löst näring
+               |  urlakning nedströms        |  sedimenttransport nedströms
+               v                             v
+              hav (sänka)                   hav (sänka)
+```
+
+**Vittringen** (`nutrient_input_pass`) är en takt per cell:
+`nutrient_input · bördighet · w`, där vikten `w = max(lutning, 1e-3)^0,5`,
+normerad till medelvärde ett och noll i havet. Berggrunden är outtömlig och
+ligger implicit direkt under ytan. Exponenten 0,5 är satt, inte härledd.
+
+**Urlakningen** (`hydro.leach_pass`): den andel av markvattnet som lämnar
+cellen tar med samma andel av det lösta, gånger `leach_efficiency = 0,6`, ett
+steg nedströms per tick.
+
+**Sedimenttransporten** (`hydro.sediment_pass`): förnan följer vattnet med en
+takt som skalar med lutningen (`sediment_rate = 0,5`, `sediment_slope_ref =
+0,05`); sjöar är fällor.
+
+**Diffusion** (`transport_pass`) mellan grannar, `nutrient_diffusion = 0,20`.
+
+**Nedbrytningen** frigör förnans näring med `detritus_decay = 0,077` per månad
+för den labila fraktionen och 0,15 av det för den strukturella. En andel
+`nutrient_loss_frac = 0,01` lämnar systemet.
+
+Havet är sänka för allt som når det: det är begravning i sediment, inte
+export.
+
+### Budgeten — *Mätt*
+
+`runs/flora-urlakning` (118b2e4), land, kg per månad:
+
+```
+vittring   mineralisering   urlakning in / ut   diffusion   förnans transport   växterna
+   12           164           167 / −150           −5              −23             −187
+```
+
+**Mineraliseringen är fjorton gånger vittringen.** Varje cell göds av sin
+egen förna, så tillförseln följer beståndet och inte platsen. Vittringens
+mönster drunknar: biomassa mot vittring ρ ≈ −0,1, och den fria näringen
+varierar i cellskala (korrelation 0,16 fyra celler bort). Urlakningen tar
+6–17 % av en cells tillförsel; utan den växer floran 11 % men mönstret står
+kvar.
+
+Att återföringen dominerar är realistiskt — det mesta av kvävet i ett
+ekosystem kommer ur mineraliseringen. I naturen skiljer sig platser ändå åt
+genom det som platsen äger och beståndet inte kan ändra: jordens djup,
+textur och moderbergart. Det saknas här.
+
+### Principer som gäller — *Beslutat*
+
+Ur `docs/naringens-ekonomi.md`, fortfarande giltiga:
+
+1. **Den interna cirkulationen är nästan förlustfri.** En atom går många varv
+   genom levande vävnad innan den begravs.
+2. **Sänkan är rumslig.** Förlust är transport till havet, inte en
+   proportionell avgift. `nutrient_loss_frac` är en platshållare för det som
+   inte har en väg ännu (denitrifikation).
+3. **Startstocken ska vara ett tillstånd processerna själva skulle ge.** Ett
+   artificiellt startvärde har kort halveringstid och lägger en transient
+   över körningen — uppmätt ligger `f6-256` 30 % över jämvikten vid start och
+   landar först efter 200–300 månader.
+4. **Lokaliteten är motriktningen.** Vatten flyttar näring strikt utför; det
+   enda som flyttar den uppför är organismer som äter på ett ställe och dör på
+   ett annat. Upptag ur egen cell, exkretion där djuret står och kadaver där
+   det dör får inte bli globala.
 
 ---
 
-## Vad som inte görs i Steg 7
+## 6. Vad som saknas: platsen äger ingenting — *Mätt*
 
-- **Erosion och geomorfologi.** Terrängen är statisk. Att låta vattnet forma
-  höjden gör `flow_order` dynamisk och river hela kostnadsargumentet.
-- **Glesning av hydro.** Routingen kostar mindre än en millisekund vid en kvarts
-  miljon celler. Glesning är sannolikt onödig och görs bara om en mätning
-  motiverar den.
-- **Transienta översvämningar.** Följer av beslut 1. Skulle vi någon gång vilja
-  ha flodvågor som propagerar på tickskalan är det den punkt där designen måste
-  öppnas igen.
-- **Vattnet som bevarad storhet i ledgern på samma nivå som näringen.**
-  Näringsbalansen är den hårda invarianten; vattenbalansen mäts men behöver inte
-  samma tolerans, eftersom havet är en absorberande rand.
+Sammanfattningen av 968a195 och 118b2e4. I dag varierar florans villkor i
+cellskala och följer beståndet:
+
+- **Näringen** är florans egen och fläckarna är en till två celler stora,
+  mindre än fröspridningen.
+- **Vattnet** varierar grovkornigt men svagt (0,43–0,52), och växterna ändrar
+  det mer än terrängen gör.
+- **Temperaturen** är densamma överallt.
+- **Ljuset** är detsamma i varje cell.
+
+Då finns ingen plats där en egenskap lönar sig som inte lönar sig överallt,
+och selektionen kan inte ge olika växtstrategier på olika platser. Bland
+cellerna binder näringen i de fattigaste (97 %) och ljus och vatten i de
+rikaste (86 %), men egenskaperna följer inte med eftersom fläckarna byts
+snabbare än generationerna och är mindre än spridningen.
+
+**Kravet på markmodellen:** platsen ska äga egenskaper som (a) beståndet inte
+ändrar på ekologisk tid, (b) varierar grövre än fröspridningen och (c) gör
+olika växtegenskaper lönsamma på olika platser.
 
 ---
 
-## Vad som ska mätas
+## 7. Markmodellen — *Förslag*
 
-| mätpunkt | målvärde |
-|---|---|
-| `flow_order` täcker alla celler, inga cykler | hård invariant |
-| varje landcell når hav eller sjö | hård invariant |
-| vattenbalans över 10 000 tick | drift < 1e-6 relativt |
-| näringsjämvikt före och efter vittringens rumsliga fördelning | oförändrad ±2 % |
-| hydro-passets kostnad vid 16 384 celler | < 0,1 ms/tick |
-| hydro-passets kostnad vid 262 144 celler | < 2 ms/tick |
-| andel land som är sjö, över tio frön | median omkring 10 % |
-| `flora_water_limited` vid jämvikt | jämförbar med `flora_light_limited` |
-| korskorrelation i födelsetakt mellan latitudband | under dagens 0,45–0,67 |
-| kapacitetsfält utan läsare efter 7009 | `flood_tolerance` och `buoyancy` borta ur listan |
+*Inget av det här är beslutat. Talen är storleksordningar ur litteraturen,
+inte valda värden.*
+
+### 7.1 Enheter först
+
+Allt vatten i **millimeter vattenpelare** (1 mm över en cell om 100 m² är
+100 kg). Nederbörd och avdunstning i mm per månad, markvatten i mm,
+jordens djup i meter, växternas vattenbehov i kg vatten per kg torrsubstans.
+Varje konstant får enhet och källa i docstringen, eller markeras som
+kalibrerad med vad den kalibrerades mot.
+
+### 7.2 Berggrund och jordlager
+
+Varje landcell får ett **jorddjup `h`** i meter, ovanpå en berggrund.
+Jorden bildas ur berget i en takt som avtar med djupet och förs bort längs
+sluttningen:
+
+```
+jordbildning      P(h) = P₀ · exp(−h / h₀)          Heimsath m.fl. 1997
+                  P₀ ~ 0,05–0,5 mm/år, h₀ ~ 0,5 m
+bortförsel        krypning, flödet q = K · lutning,
+                  nettoförlust = K · konvexitet      K ~ 0,001–0,01 m²/år
+jämvikt           P(h*) = K · konvexitet
+                  h* = h₀ · ln(P₀ / (K · konvexitet))   på konvex mark
+```
+
+Jämviktsdjupet räknas **en gång när världen skapas**, som vittringsvikten
+räknas i dag. Terrängen är statisk, så jorden är det också; det håller
+tvålagersdesignen och `flow_order` intakta. På konvexa ryggar blir jorden
+tunn, på plana ytor medeldjup och i konkava svackor tjock.
+
+**Öppet:** i konkava celler är nettot en deposition och jämvikten saknas. Där
+behöver djupet ett tak ur något annat — ackumulerad tillförsel från
+uppströmsarean, eller en övre gräns i meter. Det avgörs med fältet framför
+sig.
+
+### 7.3 Vattnet blir jordens
+
+```
+växttillgänglig kapacitet   W_max = min(h, rotdjup) · θ     θ ~ 0,10–0,20 m³/m³
+                                                             (textur)
+nederbörd                   mm/mån ur klimatet på världens position
+potentiell avdunstning      mm/mån ur temperaturen (Thornthwaite eller
+                            Hargreaves), inte en fri konstant
+transpiration               tillväxt · vattenåtgång, 300–500 kg/kg
+```
+
+`soil_capacity` och `et_max` utgår och ersätts av storheter med enhet. En
+tunn jord på en rygg rymmer 20–40 mm och torkar ut på en vecka utan regn; en
+djup jord i en svacka rymmer 150–300 mm.
+
+### 7.4 Vittringen blir jordbildningen
+
+Vittringen är samma process som bildar jorden: berget bryts ned och frigör
+sina mineraler. Tillförseln per cell blir
+
+```
+vittring = P(h) · ρ_berg · c_näring          ρ_berg ≈ 2 650 kg/m³
+```
+
+där `c_näring` är moderbergartens halt. Det ersätter lutningsexponenten med en
+mekanism, och ger avvägningen utan att den kodas: **tunn jord är färsk och
+näringsrik men torr; djup jord håller vatten men är utlakad.**
+
+Storleksordningen talar för att det går ihop: `P₀ = 0,1 mm/år` över 100 m² är
+26 kg berg per år. Vid en promille fosfor är det 26 g per cell och år, mot
+dagens `nutrient_input · bördighet` på 2–3 g. **Öppet:** vilket ämne
+modellens "näring" föreställer. Kvävet vittrar inte — det fixeras biologiskt —
+och då blir vittringen fel källa för just det ämnet.
+
+### 7.5 Humus
+
+Den långsamma markpool `docs/vaxternas-livscykel.md` efterlyser: en andel av
+den nedbrutna förnan stabiliseras som humus, med omsättning på decennier till
+sekler. Humusen håller näring mot urlakning och vatten i marken. Den ger
+platsen ett minne som är längre än förnans arton månader, och den byggs upp där
+det växt länge. **Öppet:** om humusen ska finnas i första steget eller vänta tills
+jorddjupet är mätt.
+
+### 7.6 Vad växterna ska läsa
+
+Utan en läsare är fältet write-only-yta. Minst:
+
+- **Rotdjupet** blir en egenskap med kostnad; det avgör hur mycket av
+  jordens vatten plantan når. En djuprotad planta vinner i djup jord och
+  slösar i tunn.
+- **Upptaget** läser den lösta näringen som i dag, men tillförseln kommer ur
+  jordens vittring och humus.
+
+Två avvägningar ska stå i dokumentet innan något byggs, eftersom en axel utan
+något att svara på förblir död (`docs/statusanalys-vaxtcykeln.md`):
+rot mot skott svarar mot vatten mot ljus, och rotdjup mot jorddjup.
+
+### 7.7 Ordning
+
+1. **Mät fältet innan det byggs.** Räkna `h*` offline för `f6-256` och några
+   frön: fördelning, andel konkava celler, autokorrelation. Kravet (b) ovan
+   prövas här — varierar djupet grövre än fröspridningen?
+2. **Enheterna** för vattnet, utan ny mekanism: samma hydrologi räknad i mm,
+   med bitprov där det går och en egen körning där nivåerna flyttas.
+3. **Jorddjupet** som statiskt fält med vattenkapaciteten som läsare.
+4. **Vittringen ur jordbildningen**, ersätter `weathering_slope_exp`.
+5. **Rotdjupet** som växtegenskap.
+6. **Humus**, om mätningarna efter 3–5 visar att platsens minne behövs.
+
+En ändring per commit, och varje dynamikändring med fem frön.
+
+---
+
+## 8. Låsta beslut — *Beslutat*
+
+1. **Jämviktslösning, inte transient.** Det explicita schemat är orakel, inte
+   produktionsväg.
+2. **Terrängen och allt som bara beror på den är statiskt** och räknas en
+   gång. Det gäller också ett jorddjup: ingen erosion under körningen.
+3. **Havet är basnivån**, placerat som bassäng. Det som når det är begravt.
+4. **Höjdgradienten följer jordens lapse rate** och får verkan genom relief,
+   inte genom ett större tal.
+5. **Varje nytt fält har en läsare i samma patchserie.**
+
+## 9. Vad som inte görs
+
+- **Erosion och geomorfologi under körningen.** Gör `flow_order` dynamisk.
+- **Transienta översvämningar.** Följer av beslut 1.
+- **Uppströms inflöde från ett omland.** Verkligt fel — en region kan inte ha
+  en flod större än sin egen nederbörd — men det hör till
+  `docs/regionen-och-omlandet.md`.
+- **Kalluftsdränering och sluttningsriktning.** Verkliga på den här skalan,
+  men egna mekanismer som väntar tills platsen äger något annat först.
+
+## 10. Mätpunkter
+
+| mätpunkt | målvärde | status |
+|---|---|---|
+| `flow_order` täcker alla celler, inga cykler | hård invariant | håller |
+| vattenbalans över 10 000 tick | drift < 1e-6 relativt | håller, ~1e-14 |
+| hydro-passets kostnad vid 65 536 celler | < 2 ms/tick | 0,65 ms (0204) |
+| vattnets storheter har enhet och källa | alla | **nej** |
+| biomassa mot en platsbunden egenskap | tydligt samband, ρ > 0,3 | **nej**, ρ ≈ −0,1 till −0,16 |
+| autokorrelation hos florans begränsande villkor | längre än fröspridningen | **nej**, 1–2 celler |
+| växtegenskaper skiljer sig mellan platser | skild fördelning mellan ytterkvintiler | **nej**, rotandel 0,632–0,639 |
+| fält utan läsare | inga | `flood_tolerance` |

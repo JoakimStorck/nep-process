@@ -1,5 +1,8 @@
 # Designskiss — näringens ekonomi
 
+> **Ersatt 25 september 2026** av `docs/geologin-och-vattnet.md`, avsnitt 5
+> och 7. De principer som fortfarande gäller står där; resten är historik.
+
 *Juli 2026. Underlag för Steg 4:s kalibrering och för hydron i Steg 7. Status: förslag, inte beslut — uppdateras eller markeras som ersatt när stegen byggs.*
 
 ---
