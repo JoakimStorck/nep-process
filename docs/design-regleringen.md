@@ -1,332 +1,517 @@
-# Designskiss — populationens reglering
+# Populationens reglering — fortplantning, strid och rang
 
-*September 2026, reviderad 22 september efter 0236–0239. Status: förslag,
-inte beslut. Underlag `docs/regleringen.md`. Uppdateras eller markeras som
-ersatt när något av det byggs.*
+*Reviderad 25 september 2026. **Det här dokumentet är den gällande sanningen
+om hur faunans antal regleras:** boom och krasch, konkurrensens form
+(scramble mot contest), parningen och könen, dräktigheten sett som
+populationens fråga, vapnet, predationen, striden om betet och rangordningen.
+Där ett annat dokument säger något annat gäller det här. Kroppens fysiologi —
+reserver, underhåll, fosterbygget, laktationens energi, skada och reparation —
+ägs av `docs/metabolismen.md` och upprepas inte här.*
 
-Systerdokument: `docs/regleringen.md` äger mätningen, det här dokumentet
-förslagen.
+*Varje avsnitt bär sin status:*
+
+- **Byggt** — koden som den är på HEAD, med fil, funktion och parameter.
+- **Mätt** — uppmätt utfall, med patch och körning under `runs/`.
+- **Beslutat** — låst inriktning.
+- **Förslag** — inte beslutat; användaren avgör form och förankrade
+  konstanter innan något byggs.
+- **Falsifierat** — prövat och förkastat; prövas inte om.
+
+*Ersätter: designskissen med samma filnamn (september 2026, reviderad 22
+september) och mätprotokollet `docs/regleringen.md` (arkiverat). Skissens
+kandidatmekanism 1, rangordning genom strid, är byggd i serien 0240–0249 och
+står här som den blev. Övriga kandidater står som förslag.*
 
 ---
 
-## Varför det här dokumentet finns
+## 1. Problemet: boom och krasch — *Mätt*
 
-Faunan boomar och kraschar i varje körning sedan baslinjen, och dör ut. I
-naturen är det undantaget. Sjöar fylls inte med fisk som sedan dör samtidigt,
-och luften fylls inte med fåglar. Mätningen på 0235 visade att modellen har en
-reglering, men att den slår till för sent och fördelar bristen fel:
+Varje körning sedan baslinjen följer samma förlopp: en boom kring månad
+20–45, en krasch och en svans på låg täthet som oftast slutar i utdöende.
+Mätningen på HEAD 0235 (`runs/reglering`, `f6-256`, frö 1–5, 150 månader,
+prob `runs/reglering/probe_reglering.py`, bitidentisk med `runs/p235b`)
+prövade fyra hypoteser:
 
-1. **Konkurrensen är ren scramble.** I kraschen ligger 30–50 procent av de
-   vuxna under underhåll samtidigt. Ingen grupp behåller tillgången.
-2. **Fortplantningen reagerar inte på trängsel.** Mödrarna är välnärda vid
-   parningen även i kraschen, eftersom de som fortfarande får mat är de som
-   parar sig.
-3. **Livshistorien skenar under boomen.** Selektionen gynnar liten kropp och
-   tidig mognad; i ett frö krymper medianmassan femton gånger.
-4. **Dräktighetens fördröjning är inte orsaken.** En månad är för kort.
+```
+         topp (mån)   värsta månad efter   vuxna under     vuxnas täckning
+                                           underhåll       p10 / p50 / p90
+frö 1     707 (30)          47                50 %         0,69 / 1,05 / 1,79
+frö 2   1 005 (19)          33                30 %         0,61 / 1,32 / 2,06
+frö 3     521 (30)          51                38 %         0,51 / 1,19 / 1,89
+frö 4     548 (30)          47                34 %         0,79 / 1,45 / 2,14
+frö 5   5 400 (43)          63                42 %         0,67 / 1,05 / 1,55
+```
 
-## Vad som har hänt sedan skissen skrevs
+*Täckning* är ett djurs intag över månaden delat med dess basal; *vuxen* är
+minst sex månader gammal.
 
-Fyra patchar har ändrat parningen och könen. Ingen av dem rör regleringen,
-men de ändrar underlaget för den.
+1. **Konkurrensen är scramble.** Under kraschen förskjuts hela fördelningen
+   av vuxnas täckning nedåt (före boomen: median 1,8–2,0, p10 oftast över
+   1,3). Ingen grupp behåller tillgången.
+2. **Dräktighetens fördröjning förklarar inte kraschen.** Dräktigheten är
+   0,76–1,04 månader i median, och floran per djur sjunker bara 2–15 procent
+   mellan parning och födsel.
+3. **Ungarnas överlevnad är täthetsberoende men slår till sent.** 47–68
+   procent lever tre månader i de glesa fröna, 14 procent i frö 5. Regleringen
+   verkar genom att ungar föds och dör, inte genom att färre föds. Mödrarna har
+   median `E_frac` 0,95–0,99 vid parningen även i kraschen: i en scramble är
+   det alltid någon som är mätt, och det är den som parar sig.
+4. **Livshistorien skenar under boomen.** I frö 5 krymper medianmassan
+   femton gånger (0,37 → 0,02 kg på 60 månader), föräldrar föder vid 1,8
+   månaders ålder, 95–99 procent av populationen är yngre än sex månader och
+   floran betas ner till en tiondel. Ingenting gör en liten kropp dyr nog i en
+   trängd värld.
 
-- **0236–0237: parningen fungerar mekaniskt.** Parningsläget låser på, och
-  partnerkanalen söker den andra rollen. Med 0237 levde fyra frön av fem vid
-  månad 150, men inte för att kraschen uteblev: de få djuren efter kraschen
-  hittade varandra, hängde kvar på 10–40 djur i flera år och växte sedan igen
-  till en ny boom. **Svansen efter kraschen är det som räddar populationen.**
-- **0238–0239: två kön, 1:1 vid födseln.** Parning sker bara mellan bärare
-  och icke-bärare, och könet dras genom ett myntkast. Parningarna per redo-tick
-  föll till en fjärdedel, och fyra frön av fem dör åter ut.
-- **Honorna svälter först i kraschen.** Andelen bärare bland levande faller
-  till 0,17–0,34 under månad 45–65, medan den över hela körningen är densamma
-  som vid födseln. Dräktighet och laktation betalas ur en krympande föda. Det
-  är en verklig moderskostnad, och den gör kraschen dubbelt skadlig: den tar
-  just det kön som begränsar hur många ungar som kan födas.
-- **Tre frön räcker inte.** Samma mekanism gav utdöende vid månad 124 och 85
-  i samma frö (0235). Bruset i utdödstid är minst fyrtio månader.
+**Förbehåll i mätningen.** Täckningen räknas bara på djur som lever vid
+månadens slut, så den överskattas, mest för unga. Den jämför med basalen, inte
+med hela förbrukningen; 1 är en undre gräns för balans. Sex månader är en
+åldersgräns, inte mognad.
 
-Slutsatsen står sig: parningen är nu rätt, men populationen saknar
-reglering. Varje förbättring av parningen har gett en större boom, och
-kraschen har kvarstått.
+### Toppen över serien 0236–0249 — *Mätt*
 
-## Principer
+Högsta antal levande djur, utläst ur `runs/<patch>/f6-256_s*.pop.jsonl`
+(fem frön, 150 månader):
 
-Förslagen ska följa projektets grundprinciper, och här är de särskilt skarpa.
+```
+            frö 1   frö 2   frö 3   frö 4   frö 5
+0235          726     997     522     557   5 933
+0237        1 254     629     728   2 762     284
+0238          711     403     414     582     212
+0239          391     730     292     277     155
+0245          365     772     189     168     146
+0249          432     400     151     151     175
+```
 
-- **Ingen bärförmåga som konstant.** Ett tak på antalet djur, en logistisk
-  term eller en dödlighet som stiger med `N/K` vore exakt den motkraft som
-  CLAUDE.md förbjuder: den producerar utfallet i stället för att modellera en
-  process. Regleringen ska falla ut ur något djuren *gör*.
-- **Utfallet är inte målet.** Att populationen överlever i fem frön av fem är
-  inte acceptanskriteriet. Kriteriet är att mekanismen gör det den påstås göra,
-  mätt i de storheter som `docs/regleringen.md` redan mäter. Överlevnaden
-  redovisas som utfall.
-- **En mekanism per patch**, med minst fem frön och regleringsproben som
-  instrument.
-- **Varje ny storhet har en läsare.** Ingen skrivyta utan konsument.
+Toppen föll med två kön (0238–0239), inte med striden (0246–0249). Boomen och
+kraschen står kvar på HEAD, och alla fem frön dör ut i 0249 (månad 135, 82,
+89, 145, 142). **Bruset i utdödstid är minst fyrtio månader** mellan
+körningar med samma mekanism, så utdödstiden är ett utfall att redovisa, inte
+ett mått att styra på.
 
-## Vad som finns i dag
+**Förbehåll om världen.** Floran börjar omkring 30 procent över sin jämvikt
+och har inte svängt in förrän efter 200–300 månader
+(`runs/flora-utan-fauna`, se `docs/vaxternas-livscykel.md`). Alla
+fem-frö-körningar i serien har legat i florans transient. En krasch som följer
+en global uttömning kan därför delvis vara världens insvängning.
 
-- **Födan delas i agentordning.** `_step_move_system` går igenom djuren en i
-  taget, och varje djur rör sig och betar innan nästa står på tur. Där två
-  djurs betesfönster överlappar tar det som kommer först i `self.agents` av
-  beståndet, och det andra får resten. Nyfödda läggs sist i listan, så
-  ordningen är ungefär äldst först. Det är en dold och godtycklig prioritet,
-  och den är inte mätt. Den kan vara en svag contest av fel skäl, och den
-  ändras så fort en orelaterad patch ändrar listans ordning.
-- **Betet är söktidsbegränsat** (`graze_take_frac`, `graze_handle_h`). Det tar
-  från floran i ett fönster med radie `graze_reach_cells = 1` runt djuret och
-  över den yta djuret hinner svepa under ticken. Betet läser florans täthet,
-  inte artfrändernas. Andra djur påverkar intaget bara genom att beståndet
-  redan är uppätet.
-- **Fortplantningsgrinden läser kapital.** `_ready_to_reproduce_slot` kräver
-  mognadsmassa (`M_repro_min`), `E_frac ≥ E_repro_min` och säsong. Det är
-  lagrad energi och kroppens storlek, inte inkomst.
-- **Flockningen drar djuren samman** och verkar därmed mot utspridning under
-  trängsel.
+## 2. Principer — *Beslutat*
 
-## Kandidatmekanismer
+- **Ingen bärförmåga som konstant.** Ett tak på antalet, en logistisk term
+  eller en dödlighet som stiger med `N/K` är exakt den motkraft CLAUDE.md
+  förbjuder. Regleringen ska falla ut ur något djuren gör.
+- **Utfallet är inte målet.** Att populationen överlever är inte
+  acceptanskriteriet; det är att mekanismen gör det den påstås göra, mätt i
+  de storheter som avsnitt 1 och 10 anger. Överlevnaden redovisas som utfall.
+- **En mekanism per patch, fem frön, 150 månader**, med probmätning som är
+  bitidentisk mot körningen.
+- **Varje ny storhet har en läsare.**
 
-Sex mekanismer som reglerar verkliga populationer, ordnade efter hur väl de
-träffar mätningens fynd och hur mycket modell de kräver.
+## 3. Fortplantningen — *Byggt*
 
-### 1. Rangordning genom strid — contest
+Allt i `population.py` om inget annat anges.
 
-**Biologin.** När två djur betar samma fläck vinner det dominanta, och den
-underlägsna får resterna eller flyttar. Det är Nicholsons contest, och den är
-skälet till att bristen i naturen drabbar några hårt i stället för alla lite.
+**Grinden.** `_ready_to_reproduce_slot` är den enda hårda grinden: levande,
+inte dräktig, avsvalningen `repro_cd` slut, mager massa minst
+`max(M_min, M_repro_min)` (mognaden är massa sedan 0181, `M_repro_min =
+M_repro_frac · M_target`), reservandel `E_frac ≥ E_repro_min` och
+parningssäsong. Grinden läser **kapital** — lagrad energi och kroppens
+storlek — inte inkomst och inte trängsel.
 
-**Hur djuren vet vem som är dominant.** Rangordningen uppstår ur möten och
-bärs av minne:
+**Säsongen.** `_i_parningssasong`: von Mises-grind `exp(k·(cos Δ − 1)) ≥ 0,5`
+mot årets temperaturtopp, med skärpan `breed_sync` och förskjutningen
+`breed_phase` som ärftliga loci. Styrningen (`_mating_mode_slot`) och
+grinden läser samma villkor, så ett djur söker inte partner när det inte kan
+para sig.
 
-- **Bedömning före striden** (Parker 1974; Enquist och Leimar 1983). Djuren
-  bedömer varandras förmåga att hålla en resurs genom signaler som är dyra att
-  fejka: storlek, rop, uppvisning. Går signalerna inte att skilja trappas
-  mötet upp stegvis, och den som först inser att den är svagare drar sig
-  tillbaka.
-- **Minne av enskilda motståndare.** Höns avgör rangen i ett fåtal
-  hackstrider (Schjelderup-Ebbe 1922); därefter viker förloraren utan strid.
-- **Vinnar- och förlorareffekter.** Den som vunnit vinner oftare nästa gång.
-  Det räcker för att ge linjära rangordningar ur små skillnader.
+**Parningsläget och partnern.** Ett djur i parningsläge pingar varje tick
+(0236, `_update_sensing_schedule`). Partnerkanalen i `agent.py` räknar en
+kandidat som villig bara om den är i parningsläge **och** har den andra
+rollen (0237).
 
-En rangordning är därför **stabilare än styrkeskillnaderna under den**, och de
-flesta konflikter löses utan strid. Det är det som gör contest till reglering
-och inte bara till omfördelning.
+**Två kön, mendelskt.** Varje unge och grundare får `_bearare` genom ett
+myntkast `rng.random() < 0,5` (0239, `_spawn_child` och grundarinsättningen).
+Könet är inte ärftligt och kan inte driva. `_try_mating` avvisar par med
+samma roll (0238), prövar sedan `genetic_compatibility` (`genetics.py`,
+σ = `compat_sigma = 2,0`) som en tärning, och kräver avstånd inom
+`mating_radius = 3,0` celler. Bäraren blir dräktig med en kull vars storlek
+avrundas stokastiskt ur `pheno.litter` (`_kullstorlek`). Partnern betalar
+5 procent av sitt energitak och får ingen avsvalning.
 
-**Vad ett vapen är.** Rovdjur skadar inte mer för att de är starkare, utan
-för att de koncentrerar kraften: skada uppstår när trycket överstiger
-vävnadens hållfasthet, och tänder och klor lägger kraften på en liten yta.
-Betarnas vapen, horn och hovar, är trubbiga och ofta formade för ritualiserad
-knuffkamp.
+**Dräktighet och avsvalning.** Fostret byggs i `Body` med den massberoende
+takten `gest_rate()` och bärs i `M_carry` (0231); födseln sker när `gest_M`
+når målet (`_try_birth`). Avsvalningen är `dräktighet · (1 + lactation_k)`,
+`lactation_k = 1,0` (`_avsvalning`), så en stor unge kostar både massa och
+tid. Diande ungar bärs av modern och står på hennes position (0218,
+`_step_move_system`); avvänjningen sker vid `WEAN_MASS_FRAC` av vuxenmassan.
+Energiflödena i dräktighet och laktation: se `docs/metabolismen.md`.
 
-**Vad ett vapen kostar.** Tänderna är både vapen och verktyg: skärande
-rovtänder kan inte mala växter, och utan malning når tarmens mikrober inte
-cellulosan. Därtill ska vapnet byggas (protein och mineraler), drivas (stora
-käkmuskler med ämnesomsättning även i vila) och bäras (massa som kostar vid
-förflyttning), och det skadas vid användning: rovdjur bryter tänder, och bytet
-slår tillbaka. I en beväpnad population blir dessutom varje strid mellan
-artfränder farligare.
+### Mätt
 
-#### Förenklingen
+```
+                         frö 1   frö 2   frö 3   frö 4   frö 5
+parningar per 1 000 redo-tick
+  0235                    12,7    14,9    11,8    13,2    47,9
+  0236                    20,7    18,7    16,4    52,8    26,5
+  0237                    14,2    12,5    11,2    22,3     8,7
+  0238                     4,1     4,2     3,8     2,8     5,8
+```
 
-Förståelsen ovan används för att välja förenklingar som behåller rätt
-riktning. Det mesta av kostnaden faller ut av sig själv om vapnet är
-**vävnad** och inte ett abstrakt tal, eftersom modellen redan räknar
-fysiologin på massan.
+- **0237 räddade svansen, inte boomen.** Fyra frön av fem levde vid månad
+  150: efter kraschen hängde populationen kvar på 10–40 djur i flera år och
+  växte igen. Rätt målval betyder mest när det finns få att välja mellan — en
+  väg ur Allee-fällan, ingen reglering.
+- **Två kön kostar tre fjärdedelar av parningarna** (0238), och fyra frön av
+  fem dog åter ut.
+- **Honorna svälter först i kraschen** (0239). Bärarandelen bland levande
+  faller under 0,35 bara under månad 45–65 (lägst 0,08); bland döda är den
+  densamma som vid födseln, 0,48–0,49. Dräktighet och laktation betalas ur en
+  krympande föda. Det är en verklig moderskostnad, och den tar just det kön
+  som begränsar antalet födslar.
+- **Bärarandelen vid födseln är 0,4866 av 6 548** (0239), −2,2 SD, alla fem
+  frön under 0,5. Ingen mekanism hittad; bevakas.
 
-1. **Ett locus, vapnet `w`.** `predation` omdefinieras från "benägenhet att
-   anfalla" till vapnets storlek och skärpa, i [0, 1]. Benägenheten att
-   använda det faller ut ur hunger, kost och bedömning.
-2. **Vapnet är kroppsmassa.** Det utgör andelen `w · f_vapen` av den magra
-   kroppen. Byggkostnaden följer tillväxtens energi och kväve,
-   underhållet följer basalen ∝ M^0,75 och bärandet följer förflyttningens
-   kostnad per kilo. Ingen ny kostnadskonstant behövs utöver `f_vapen`,
-   vapnets massandel vid `w = 1`, som förankras i käkmuskulaturens och
-   tändernas andel av kroppen hos rovdjur.
-3. **Vapnet skär i stället för att mala.** Jäsningen av fiber sänks med
-   `(1 − w)`: ett djur med fullt skärande tänder jäser ingenting, ett med
-   trubbiga maler fullt. Det är den enda kopplingen till kosten, och den går
-   genom tänderna.
-4. **Alla djur kan skada.** En stöts energi följer muskelkraften ∝ M^(2/3),
-   gånger vapnets verkan; skadan hos mottagaren är den energin delad med
-   mottagarens massa, eftersom `D` är en andel av vävnaden. En skala delas med
-   predationen och förankras i befintlig `attack_damage_per_s`.
-5. **Striden är ömsesidig och avgörs inom ticken.** En tick är ungefär 14
-   timmar och en strid tar minuter. Varje djur fortsätter tills den skada det
-   tagit når dess gräns för att ge upp, och gränsen växer med vad fläcken är
-   värd för det, hungern, och krymper med vad skadan kostar, reparationen mot
-   reserven. Den som når gränsen först förlorar, och **båda** får den skada
-   som hann uppstå. Uthållighetskriget har en sluten lösning.
-6. **Vinnaren betar först.** Förloraren får det som återstår av fläcken. Djuren
-   betar redan i tur och ordning i `_step_move_system`, så utfallet ändrar bara
-   ordningen mellan dem som möts.
-7. **Minnet ger rangordningen.** Varje djur minns utfallet mot varje
-   motståndare, keyat på id som flockens `_flock` redan är. Den som minns en
-   förlust viker utan strid. En vinnar- respektive förlorareffekt höjer eller
-   sänker gränsen för att ge upp.
-8. **Den underordnade utmanar när den ser en chans.** Den bedömer motståndaren
-   på det som syns, storlek och skada, och utmanar om den skulle vinna
-   uthållighetskriget nu.
+### Falsifierat
 
-**Vad som förenklas bort, och varför det är rimligt.**
-- *Tändernas form och vapnets storlek som två loci.* Hos rovdjur utvecklas de
-  tillsammans; ett locus bär båda.
-- *Jäskammarens storlek som eget locus.* Den verkliga avvägningen för att
-  kunna beta är en stor, dyr tarm. Här ligger den i tänderna (punkt 3) och i
-  den uppehållstid som redan följer kroppsstorleken. Se den kända bristen
-  nedan.
-- *Mineralkostnad och slitage på vapnet.* Skadan i striden bär den del av
-  användningens kostnad som betyder något för regleringen.
-- *Ritualiserade strider.* De ska uppstå om de lönar sig, inte kodas.
+- **Närhetsfaktorn i parningsanspråket** var inte det bindande: att ta bort
+  den gav färre parningar (0233).
+- **Uppbromsning vid möte**: bromsen tog i under en tiondel av mötena, och
+  utdöendet kom tidigare (0234).
+- **Kön ur ett ärftligt locus** (`bearer_p`, 0187): kvoten drev som en
+  släktmarkör genom flaskhalsarna och Fishers jämvikt nåddes aldrig. Utgick
+  i 0239; index 43 är reserverat.
 
-**Känd brist vid sidan av.** `_digest` låter kosten styra smältningen av även
-den lättsmälta delen: `dig = 0,80 · diet_eff`. En ren betare får då noll ur
-kadavrets lättsmälta del och en ren köttätare noll ur växtens socker och
-protein. I naturen är kött lättsmält för alla; det som kräver anpassning är
-fibern. Avvägningen ligger alltså på fel komponent. Det är en egen rättelse
-och blandas inte in här.
+## 4. Vapnet — *Byggt*
 
-**Vad den skulle göra.**
-- Bristen koncentreras till de underlägsna. Täckningens fördelning ska bli
-  skev eller tvådelad under trängsel, inte bara förskjuten.
-- **En liten kropp blir dyr i en trängd värld.** Den förlorar strider. Det är
-  den kostnad som saknas för att hålla emot livshistoriens skenande (fynd 3),
-  och den uppstår bara när det är trångt.
-- De unga förlorar mot de vuxna, så ungdödligheten stiger med tätheten medan
-  de vuxna behåller tillgången.
-- Striderna bör bli färre när rangordningen väl finns.
+`predation` läses som **vapnets storlek och skärpa**, i [0, 1]. Benägenheten
+att anfalla faller ut ur vapnet, kosten och bedömningen.
 
-**Att kontrollera före bygget.** Rörelsen läser inga andra djurs positioner
-från samma tick (kontrollerat 22 september), så att ändra ordningen i
-`_step_move_system` påverkar bara betet och i vilken ordning slumptalen dras.
-Hur ofta betesfönster överlappar är däremot inte mätt, och det avgör hur stor
-effekten kan bli.
+- **Vapnet bärs** (0240). Vid fullt vapen bär kroppen `vapen_massandel =
+  0,03` av sin magra massa som vapenvävnad (`AgentParams`, `agent.py`),
+  lagd till `M_carry`; underhåll och värmeförlust följer av Kleiber och
+  värmeledningen. *Förankrad* i käkmuskulaturen hos katt- och hunddjur (1–2
+  procent) plus skalle, tänder och framben; osäker på en faktor två.
+- **Skärande tänder maler inte** (0241). Fiberjäsningen i `_digest` får
+  faktorn `1 − predation`; den lättsmälta delen och kadavret påverkas inte.
+  Tändernas form och vapnets storlek är samma locus.
 
-**Risk.** Storleken ger ett övertag i striden, men den kostar i underhåll,
-mognadstid och vapnets massa. Om övertaget väger tyngre blir
-storleksselektionen enkelriktad uppåt. Det måste mätas.
+**Förenklat bort:** vapnet är ingen egen massa i bokföringen — bygget,
+kvävet och kadavret räknar det inte, och rörelsekostnaden läser bara den
+magra massan (öppen rad från 0215).
 
-### 2. Inkomstbaserad fortplantning
+### Mätt
 
-**Biologin.** Många djur fortplantar sig på inkomst snarare än kapital: det
-avgörande är om den aktuella födotillgången räcker till att bära en
-dräktighet, inte hur mycket som ligger lagrat. En mätt hona i en betad värld
-avstår, eftersom intaget per dag inte längre räcker till både underhåll och
-foster.
+- 0240: vid `predation = 0,92` kostar vapnet omkring 2 procent av basalen,
+  och det försvinner i driften. Locuset beter sig som en släktmarkör.
+- 0241: **vapnet selekteras nedåt i tre frön av fem**, den första selektion
+  på locuset som syns mot driften. Populationen blir fattigare under
+  övergången (djurmånader −21 till −51 procent), eftersom grundarna ligger
+  kring 0,5 och förlorar halva fiberns energi tills selektionen sänkt det.
+- Efter 0242–0243 sjunker vapnet i bara ett frö av fem. Varför är inte mätt.
 
-**I modellen.** Grinden läser, utöver dagens villkor, djurets **nettointag den
-senaste tiden** mot vad dräktigheten kommer att kräva per månad. Intaget finns
-per tick i `last_flux`; dräktighetens behov kan räknas ur fostrets tillväxt,
-`Body.gest_rate()`, gånger energin per kilo foster. Ett glidande medel över
-intaget blir ett nytt tillstånd, och dess tidskonstant måste härledas, inte
-kalibreras. En kandidat är dräktighetens egen längd.
+## 5. Skadan i ett anfall — *Byggt*
 
-**Vad den skulle göra.**
-- I en scramble faller *alla* djurs inkomst när floran betas ner, även hos dem
-  som fortfarande har full reserv. Fortplantningen stryps då innan
-  dödligheten stiger, vilket är ordningen i naturen.
-- **Honorna skulle inte gå in i en dräktighet de inte kan bära.** Det angriper
-  moderskostnaden i kraschen direkt: i dag svälter bärarna först, därför att
-  de påbörjat dräktigheter som betalas ur en krympande föda.
+En gemensam funktion för predation, försvar och strid,
+`phenotype.skada_per_anfall`:
 
-**Kostnad.** Mycket liten. Ett glidande medel per djur och en jämförelse i
-grinden.
+    dD = D_max · (1 + k · vapen) / (1 + k) · M_angripare / M_mottagare
 
-**Risk.** Grinden blir strängare överallt, också i glesa populationer. 0237
-visade att det är svansen efter kraschen som räddar populationen, och där är
-varje födsel avgörande. En inkomstgrind som stryper fortplantningen i svansen
-kan göra utfallet sämre, även om den dämpar boomen. Fortplantningen i den
-glesa fasen ska därför mätas för sig.
+- **Arbetet i en stöt är ∝ angriparens massa** (muskelkraft ∝ M^(2/3) gånger
+  slaglängd ∝ M^(1/3)); skadan är en andel av mottagarens vävnad (0242).
+  Massorna är `M_lean_wet()`: varken foster eller reserv ingår.
+- **Knuffen är grunden, vapnet en förstärkning** (0245). `k =
+  VAPEN_FORSTARKNING = 9`, *förankrad* i beteendet: knuffkamper mellan
+  hovdjur ger sällan skador, bett mellan rovdjur ofta. Ytförhållandet mellan
+  panna och tandspets (100–1000) är bara en övre gräns.
+- **Normeringen** är förankrad i beteendet: ett fullt beväpnat djur dödar ett
+  jämstort i ett anfall; en knuff mellan jämstora gör en tiondel av det.
+- **Anfallet kostar en rusning** (0243, `Agent.anfallets_energi_J`):
+  `anfall_effektfaktor = 10` gånger basalen (maximal aerob effekt, Weibel och
+  Hoppeler) i `anfall_minuter = 5` minuter, omräknat med `MINUTER_PER_MANAD`.
 
-### 3. Interferens vid betet
+## 6. Predationen — *Byggt*
 
-**Biologin.** Djur som betar tätt stör varandra. Tid går åt till möten,
-vaksamhet och aggression, och intaget per djur faller med tätheten innan
-resursen är slut. Det är Beddington–DeAngelis funktionella svar.
+`_step_predation`: ett djur med `predation · diet^hunt_diet_exp ≥
+predator_trait_min = 0,20` anfaller sin sensingträff inom `attack_range =
+1,5` celler om `attack_score > attack_score_min`. Bytet tar skadan ovan; ett
+byte som når `D_max` dör med orsaken `predation`. **Bytet slår tillbaka**
+(0244): samma fysik åt andra hållet, även om bytet dör i anfallet; en
+angripare som dör får orsaken `försvar`. Båda slår fullt under hela anfallet.
 
-**I modellen.** En term i betets söktid som växer med antalet artfränder i
-betesfönstret. Mötestiden kan härledas ur möteshastigheten: täthet gånger
-fart gånger detektionsbredd gånger tid per möte.
+### Mätt
 
-**Vad den skulle göra.** Intaget faller med tätheten även där floran är
-riklig, så boomens tillväxt bromsas tidigare. Men den är symmetrisk, alltså
-fortfarande scramble. Den kompletterar mekanism 1, men ersätter den inte.
+- **Predationen dödar för första gången** efter 0242–0243: 4–15 procent av
+  dödsfallen, nästan bara ungar (medianbytet 0,2–1,3 månader, 25–53 gram).
+  Anfallens summerade kostnad föll 100–500 gånger.
+- 0244: en angripare av fem körningar dog av försvar; färre dödade i fyra
+  frön av fem (trolig orsak: skadan sänker angriparens fart; inte mätt).
+- Angriparen äter bara **8,7 procent** av sitt byte under de tio tick som
+  följer (`runs/p244-matning`). Aptiten begränsas av reservens plats, samma
+  regel som för betare. Öppen.
 
-**Kostnad.** Liten, men inte gratis. Betet räknar i dag bara florans täthet.
-Artfrändernas täthet finns i faunans cellindex, som `_acquire_neighbours`
-bygger, men den måste göras tillgänglig för betet.
+### Falsifierat
 
-### 4. Revir
+- **"Bytet föder inte angriparen"** (påstått i 0243). Angriparen åt efter 72
+  procent av dödandena, fem gånger så mycket kadaver som en kontroll. Den
+  oförändrade kadaverandelen berodde på att bytena är få och små: 75 kilo kött
+  på 150 månader.
 
-**Biologin.** Individer försvarar ett område. Antalet revir begränsar antalet
-som fortplantar sig, och resten blir vandrare med låg reproduktion. Det är
-den starkaste regleringen i naturen, men den kräver minne av ett hemområde,
-försvar och kostnad för försvar.
+## 7. Striden om betet — *Byggt*
 
-**I modellen.** Stort. Rörelsen har i dag ingen platstrohet. Mekanism 1 kan
-ge revir som utfall om djuren också återvänder till fläckar där de vunnit.
-Det är ett skäl att bygga 1 först.
+`Population._strid_om_betet`, anropad först i `_step_move_system`, före
+rörelsen och betet.
 
-### 5. Täthetsberoende utvandring
+**Vem som möts.** Två levande djur inom `attack_range` som båda betar den här
+ticken (arbitreringen gav `födosök` eller `svält`). Diande ungar strider inte.
+Paren söks med ett periodiskt KD-träd och paras girigt i stigande avstånd,
+disjunkt: varje djur möter högst en motståndare, den närmaste.
 
-**Biologin.** Trängda individer, oftast unga och underlägsna, lämnar och
-söker tomma områden. Det sprider betet och räddar lokala populationer ur
-utdöende.
+**Uthållighetskriget.** Djur `i` tar skada i takten `r_i =
+skada_per_anfall(vapen_j, M_j, M_i)` och står ut till gränsen
 
-**I modellen.** Trängsel skulle höja riktningspersistensen (`pheno_dir_tau`)
-och sänka flockningens kohesion. Flockningen verkar i dag åt andra hållet.
-Den blir naturligare efter mekanism 1: den underlägsna som förlorar ett bete
-har ett skäl att flytta.
+    θ_i = min( betets_varde_J / reparationskostnad_per_D ,  D_max − D_i )
 
-### 6. Växternas refugier
+Betets värde är det önskade intaget gånger assimilationsandelen och den
+labila energitätheten (`Agent.betets_varde_J`); reparationens kostnad per
+skadeenhet ägs av `Body.reparationskostnad_per_D` (se `docs/metabolismen.md`).
+Ingen slåss till döden om en måltid. Den som först når sin gräns,
+`t_i = θ_i / r_i`, förlorar. Striden varar
 
-**Biologin.** När växterna blir glesa blir betet ineffektivt innan de är slut
-(typ III-svar), och växter har delar som inte kan betas.
+    t = t_min · (t_min / t_max)
 
-**I modellen.** Rötterna är redan oätliga. Söktidsbegränsningen ger ett typ
-II-svar. Floran i frö 5 betades ner till en tiondel, så en refug kan behövas,
-men den bör prövas efter 1 och 2, som verkar på djuren.
+så att olikvärdiga avgör nästan direkt och jämbördiga trappar upp. Formen är
+ett **modellantagande** med den sekventiella bedömningens mönster (Enquist och
+Leimar), inte en härledning. **Båda** tar skadan `r · t` och betalar
+rusningens energi för samma tid. Den som når `D_max` dör med orsaken `strid`.
 
-## Förslag till ordning
+**Vinnaren betar först.** Förloraren flyttas direkt efter vinnaren i
+ordningen. Djur som inte strider rör sig och betar i listans ordning, som är
+ungefär äldst först; den dolda prioriteten är inte mätt.
 
-1. **Vapnet (mekanism 1, punkt 1–3).** `predation` blir vapen med
-   massandel och tandavvägning, och predationens skada går över till den
-   gemensamma skadefysiken. Ingen strid mellan artfränder ännu.
-2. **Striden (punkt 4–6).** Alla djur kan skada, striden är ömsesidig och
-   vinnaren betar först. Inget minne: varje möte blir en strid.
-3. **Rangordningen (punkt 7–8).** Minne, vinnar- och förlorareffekt,
-   utmaning.
-4. **Inkomstbaserad fortplantning** (mekanism 2).
-5. Därefter efter utfallet: interferens, utvandring, refug. Tarmens
-   avvägning (den kända bristen ovan) tas som egen rättelse.
+### Mätt (0246, `runs/p246`, utan minne)
 
-Varje steg mäts med regleringsproben och könskvotsproben i minst fem frön mot
-föregående steg:
+```
+                              frö 1   frö 2   frö 3   frö 4   frö 5
+deltaganden per 1 000 djurtick  4,1     6,4     2,1     4,9     4,5
+vinnaren tyngst                 87 %    93 %    87 %    91 %    94 %
+vinnaren hungrigast             45 %    46 %    47 %    43 %    49 %
+förlorarens skada, p50 / p90  0,19/0,75 0,15/0,66 0,18/0,79 0,14/0,69 0,15/0,71
+```
 
-- täckningens fördelning under trängsel: skev eller tvådelad i stället för
-  förskjuten;
-- födslar per djur och månad mot tätheten: ska falla före dödligheten stiger;
-- ungdödlighet mot vuxendödlighet under kraschen;
-- andelen bärare bland levande i kraschen, som mått på moderskostnaden;
-- fortplantningen i den glesa fasen efter kraschen;
-- medianmassans bana under boomen;
-- boomens amplitud och utdödstiden, som utfall.
+- **Storleken avgör nästan allt; hungern ingenting**, fast betets värde
+  ingår i gränsen. Öppen.
+- **Förturen ger nästan inget:** vinnare och förlorare betar lika mycket per
+  kilo kropp.
+- Den första versionen var fel: strid stod för 40–63 procent av dödsfallen,
+  medianåldern tre dygn, eftersom diande ungar stred mot modern och en liten
+  kropp med billig reparation stod ut till döden. De tre gränserna ovan
+  (inga diande, gränsen kapad vid `D_max`, förkortad strid) rättade det,
+  godkända av användaren.
 
-## Öppna frågor
+## 8. Rangen: minne, utmaning och underordning — *Byggt*
 
-- **Hur stor är `f_vapen`?** Vapnets massandel vid fullt vapen. Den förankras
-  i hur stor del av kroppen käkmuskler och tänder utgör hos rovdjur, och
-  markeras som förankrad, inte härledd.
-- **Hur lång är inkomstens minne?** Tidskonstanten avgör hur snabbt
-  fortplantningen svarar. Dräktighetens längd är en kandidat som redan är
-  härledd.
-- **Ska revir vara ett mål?** Om striden, minnet och platstrohet ger revir som
-  utfall är det bättre än att bygga dem. Om inte blir revir ett eget steg.
-- **Kön och rangordning.** Skadan delas med mottagarens massa. Räknas fostret
-  in skyddar det en dräktig hona; räknas det inte gör det inte, fast det är
-  hon som bär kostnaden. Valet avgör om moderskostnaden i kraschen dämpas
-  eller förstärks, och det ska följa av hur skadan definieras, inte av en
-  särregel för honor. I naturen slåss dessutom oftast hanarna om honor, inte
-  om bete; striden om partner är en senare fråga. Mät andelen bärare bland
-  levande i kraschen före och efter striden.
+**Minnet** (0247). Varje djur minns utfallet mot varje motståndare, `"vinst"`
+eller `"förlust"`, keyat på id (`_rangminne`, `_minns`). Minnet avtar inte;
+poster om döda rensas när det växer över 64, utan påverkan på utfallet. Har
+paret mötts förut viker den som förlorade, utan skada.
+
+**Utmaningen** (0247). Den underordnade utmanar om den bedömer att den nu
+skulle vinna. Bedömningen bygger på det som syns — storlek, vapen, skada —
+och antar att motståndaren värderar betet som den själv per kilo; motståndarens
+hunger syns inte.
+
+**Underordningen vid första mötet** (0249). Den som skulle förlora **även med
+full insats**, alltså `(D_max − D_i) / r_i` kortare än motståndarens bedömda
+gräns delad med `r_j`, tar inte strid och minns mötet som en förlust. Ser
+båda sig underlägsna viker den med minst chans. Ingen ny konstant: fysiken
+avgör var de stora skillnaderna börjar.
+
+**Inte byggt:** vinnar- och förlorareffekten, som skulle kräva en ny
+konstant.
+
+### Mätt
+
+```
+                              frö 1   frö 2   frö 3   frö 4   frö 5
+0247  möten                     639   2 416     448     625     436
+      viker utan strid         27 %    29 %    25 %    28 %    23 %
+      utmaningar (vände rangen) 13(3)  36(4)   11(3)   20(5)    3(1)
+0249  möten                     737     886     240     218     216
+      utan strid               98 %    99 %    93 %    98 %    94 %
+        viker (minne)           117     172      32      31      47
+        underordnar sig direkt  606     708     191     183     156
+      strider                    14       6      17       4      13
+      massförhållande, p50     1,09    1,10    1,09    1,14    1,09
+      förlorarens skada, p50   0,43    0,78    0,27    0,15    0,30
+```
+
+- **Tre fjärdedelar av mötena är första möten** (0247). Populationen byts
+  fort och djuren rör sig mellan flockar; en rangordning byggd på individuell
+  bekantskap får aldrig fäste.
+- **Efter 0249 avgörs 93–99 procent av mötena utan strid**, och det är
+  underordningen, inte minnet, som bär det. De strider som återstår är
+  jämbördiga och hårda: förloraren tar i median 15–78 procent av dödlig skada.
+- Populationsutfallet ligger inom bruset i alla tre patchar.
+
+## 9. Förloraren lämnar fläcken — *Byggt*
+
+`_lamnar_flacken` (0248): både den som förlorar en strid och den som viker
+eller underordnar sig får en plan med rubriken bort från vinnaren och
+flyktens fart (`thrust` minst 0,95, flyktanspråkets minimum). Förloraren betar
+där den hamnar, eftersom betet sker efter förflyttningen i samma tick. Det är
+den minsta formen av täthetsberoende utvandring.
+
+### Mätt — det viktigaste fyndet
+
+```
+                              frö 1   frö 2   frö 3   frö 4   frö 5
+bete per kilo kropp,
+  förlorare / vinnare          1,06    1,33    1,03    1,05    1,31
+```
+
+**Förloraren som lämnar fläcken betar lika mycket eller mer per kilo än
+vinnaren.** Födan är inte knapp på den plats och i den stund djuren strider.
+Då kan contest inte fördela någon brist, hur striden än är utformad.
+Kraschen kommer ur något annat — sannolikt att floran uttöms globalt, eller
+världens egen insvängning (avsnitt 1) — och var och när födan faktiskt är
+knapp är inte mätt.
+
+## 10. Vad serien 0240–0249 har visat — *Mätt*
+
+1. **Mekaniken fungerar.** Vapnet kostar och selekteras, predationen dödar,
+   striden avgörs av storlek, rangen bildas och nästan alla möten löses utan
+   strid.
+2. **Den reglerar inte.** Toppen, kraschen och utdöendet ligger inom bruset
+   genom hela serien. Contest förutsätter en lokal brist, och den finns inte
+   där djuren möts (0248).
+3. **Skissens förutsägelser som inte slog in:** hungern avgör inte striden;
+   förturen ger inget; rangen bärs av underordning vid första mötet, inte av
+   minne; täckningens fördelning under trängsel är **inte** ommätt efter
+   striden, så om bristen blivit skev är okänt.
+4. **Liten kropp är fortfarande billig.** Storleken vinner striderna, men
+   strider om en måltid som finns en bit bort kostar förloraren nästan inget.
+   Skenandet i livshistorien är inte ommätt efter 0249.
+
+## 11. Förslag — ej byggt
+
+Ordningen nedan är ett förslag; användaren avgör.
+
+### 11.1 Mät var och när födan är knapp — *Förslag, nästa*
+
+Förutsättningen för all contest. Per cell och månad: beståndet mot
+betestrycket, och var de svältande djuren står. Frågan är om kraschen är en
+global uttömning (alla fläckar tömda samtidigt) eller en lokal (fläckar
+tömda där djuren samlas, med orört bete kvar någon annanstans). Svaret avgör
+om contest, utvandring eller inkomstbaserad fortplantning är rätt nästa
+mekanism. Bör köras efter florans insvängning (`insatts_vid: jamvikt`) eller
+med den som kontroll.
+
+### 11.2 Inkomstbaserad fortplantning — *Förslag*
+
+Grinden läser utöver kapitalet djurets **nettointag den senaste tiden** mot
+vad dräktigheten kommer att kräva per månad (`gest_rate()` gånger energin per
+kilo foster). Ett glidande medel blir nytt tillstånd; tidskonstanten ska
+härledas, kandidaten är dräktighetens längd. Den angriper både att
+fortplantningen inte läser trängseln och att honorna går in i dräktigheter de
+inte kan bära. **Risk:** en strängare grind i svansen efter kraschen, där
+varje födsel räknas (0237). Fortplantningen i den glesa fasen mäts för sig.
+
+### 11.3 Interferens vid betet — *Förslag*
+
+En term i betets söktid som växer med artfränderna i betesfönstret
+(Beddington–DeAngelis), härledd ur möteshastigheten: täthet · fart ·
+detektionsbredd · tid per möte. Symmetrisk, alltså fortfarande scramble, men
+bromsar boomen innan floran är slut. Artfrändernas täthet finns i faunans
+cellindex (`_acquire_neighbours`) men är inte tillgänglig för betet. Striden
+är redan en form av interferens med tidskostnad noll; en mötestid vore den
+som saknas.
+
+### 11.4 Revir — *Förslag*
+
+Kräver platstrohet, som rörelsen saknar. Föredras som utfall av strid, minne
+och återvändande till fläckar där djuret vunnit, snarare än som byggd
+mekanism. Rangminnet är i dag keyat på individ, inte på plats.
+
+### 11.5 Täthetsberoende utvandring — *Förslag, delvis byggt*
+
+0248 är den minsta formen: förloraren går bort. Kvar är att trängsel höjer
+riktningspersistensen (`pheno_dir_tau`) och sänker flockningens kohesion;
+flockningen drar i dag åt andra hållet. Värdet beror på 11.1 — utvandring
+hjälper bara om det finns orört bete att vandra till.
+
+### 11.6 Växternas refugier — *Förslag*
+
+Rötterna är redan oätliga och betet har ett typ II-svar (söktidsbegränsat,
+`graze_take_frac`, `graze_handle_h`). Ett typ III-svar eller oätliga delar
+prövas efter 11.2, som verkar på djuren. Hör till floran
+(`docs/vaxternas-livscykel.md`) om det byggs på växtsidan.
+
+### 11.7 Rang utan individuell bekantskap — *Förslag*
+
+Eftersom tre fjärdedelar av mötena är första möten: antingen stabila grupper
+(flocken som relation, där samma individer möts igen) eller statussignaler.
+0249 är redan en statussignal i den enklaste formen — bedömning på det som
+syns — och bär 72–84 procent av mötena. Vinnar- och förlorareffekten kräver
+en ny konstant och är inte motiverad förrän en rangordning har något att
+fördela.
+
+### 11.8 Arter och partnerval — *Förslag*
+
+`genetic_compatibility` är en tärning över alla loci, även osynliga (≈ 0,9
+för två godtyckliga djur vid σ = 2); djuren väljer aldrig bort en partner.
+Förslag: partnerval på det som syns (storlek, vapen), så att vapnet blir en
+"magisk egenskap" som både skiljer nischer och styr parningen, och samma
+igenkänning styr vem som anfalls. Egen designskiss (`docs/design-arter.md`,
+inte skriven) efter att regleringen fått fäste.
+
+### 11.9 Strid om partner — *Förslag*
+
+I naturen slåss oftast hanarna om honor, inte om bete. Striden om betet är
+byggd först eftersom den var skissens hypotes om contest; strid om partner
+är en senare fråga.
+
+## 12. Låsta beslut — *Beslutat*
+
+1. **Två givna kön, 1:1 genom myntkast.** Kön ur ärftliga loci prövas inte
+   om (0187, 0239).
+2. **Vapnet är vävnad, inte ett tal.** Dess kostnad faller ut ur fysiologin
+   på massan; inga nya kostnadskonstanter.
+3. **En skadefysik** för predation, försvar och strid:
+   `phenotype.skada_per_anfall`.
+4. **Ingen slåss till döden om en måltid:** gränsen kapas vid kvarvarande
+   skada till `D_max`.
+5. **Diande ungar strider inte.**
+6. **Ingen bärförmåga som konstant** (avsnitt 2).
+
+## 13. Vad som inte görs
+
+- **En logistisk term, ett tak eller en `N/K`-dödlighet.** Förbjudet.
+- **Ritualiserade strider som kod.** De ska uppstå om de lönar sig.
+- **Särregler för honor i striden.** Skadan delas med `M_lean_wet()`, så
+  fostret skyddar inte en dräktig hona; det följer av hur massan definieras,
+  inte av en regel. Om det förstärker moderskostnaden i kraschen är inte
+  mätt (bärarandelen i kraschen före och efter striden är inte jämförd).
+- **Tändernas form och vapnets storlek som två loci; jäskammarens storlek
+  som eget locus.** Tänderna bär avvägningen.
+- **Kostens avvägning på den lättsmälta delen** rättas inte här. `_digest`
+  låter `diet_eff` styra även den labila delen (`dig = 0,80 · diet_eff`),
+  så en ren betare får noll ur kadavrets lättsmälta del; i naturen är kött
+  lättsmält för alla och det är fibern som kräver anpassning. Öppen rad,
+  hör till `docs/metabolismen.md`.
+
+## 14. Mätpunkter
+
+| mätpunkt | målvärde | status |
+|---|---|---|
+| vuxnas täckning i kraschen | skev eller tvådelad, inte förskjuten | **nej** (0235); inte ommätt efter 0249 |
+| födslar per djur och månad mot tätheten | faller innan dödligheten stiger | **nej** (0235) |
+| mödrarnas `E_frac` vid parning i kraschen | lägre än i boomen | **nej**, 0,95–0,99 (0235) |
+| bärarandel bland levande i kraschen | nära 0,5 | **nej**, under 0,35 i månad 45–65, lägst 0,08 (0239) |
+| bärarandel bland födda | 0,5 inom brus | 0,487, −2,2 SD (0239), bevakas |
+| ungdödlighet mot vuxendödlighet i kraschen | unga förlorar mot vuxna | inte mätt efter striden |
+| medianmassans bana under boomen | ingen kollaps | **nej**, 15× i frö 5 (0235); inte ommätt |
+| förlorarens bete per kilo mot vinnarens | < 1 om contest verkar | **nej**, 1,03–1,33 (0248) |
+| möten utan strid | de flesta | **ja**, 93–99 % (0249) |
+| vinnaren hungrigast | > 50 % | **nej**, 43–49 % (0246) |
+| samma par möts igen | vanligt | **nej**, en fjärdedel (0247) |
+| var och när födan är lokalt knapp | känt | **inte mätt** (11.1) |
+| topp och utdödstid | utfall, redovisas | topp 151–432, alla dör ut (0249) |

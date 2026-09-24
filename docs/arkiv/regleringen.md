@@ -1,3 +1,5 @@
+> **Arkiverat 25 september 2026.** Gällande: `docs/design-regleringen.md`. Historik, inte sanning.
+
 # Mätning — populationens reglering
 
 *September 2026. Mätprotokoll, inte designbeslut. Underlag `runs/reglering`:
