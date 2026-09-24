@@ -2612,7 +2612,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0223~~ | födosökets bansträcka skalar allometriskt, `L ∝ M^0,25` (rättelse 1 av 4 ur revisionen) | storleken | **klart**, se nedan — överskjutningen borta, storleksglidningen kvar |
 | ~~0224~~ | fosterbygget skalar med moderns ämnesomsättning, dräktighet `∝ M^0,25` (rättelse 2 av 4) | storleken | **klart**, se nedan — storleksglidningen vänder; `M_target` stiger i stället |
 | ~~—~~ | mätning: 150 månader i `f6-256`, och varför skadesystemet aldrig biter | dödligheten | **klart**, se nedan — åldrandets klocka är 53× för långsam; rättelse 3 kan inte mätas förrän den går |
-| — | dödligheten har **en** kanal: svält 3 188, skada 4 av 3 192 dödsfall på 150 månader. Ingen ålderstermin i hazarden (`death_h_age = 0`) | dödligheten | **öppen**, nästa — blockerar rättelse 3 och 4 |
+| ~~—~~ | dödligheten har **en** kanal: svält 3 188, skada 4 av 3 192 dödsfall på 150 månader. Ingen ålderstermin i hazarden (`death_h_age = 0`) | dödligheten | **besvarad** av 0226–0229 — åldrandet dödar genom svälten (se `docs/metabolismen.md`) |
 | ~~—~~ | konstruktionsskiss: åldrandet som två flöden med härledd klocka | dödligheten | **klart** — `docs/arkiv/aldrandet.md`; rättelse 3 utgår som egen patch, allometrin faller ut ur mekanismen |
 | ~~0225~~ | instrumentering: `W`, `D`, ålder och skadetermer per massakvintil, plus reparationens tre kapningar (steg 1 i `docs/arkiv/aldrandet.md`) | dödligheten | **klart**, se nedan — bitidentisk; taket binder i 100 %, skadan i 95,5 %, energin aldrig |
 | ~~0226~~ | de två flödena: omsättningen inom basalen, irreversibel skada `A`, `dD_age` borttagen (steg 2 i `docs/arkiv/aldrandet.md`) | dödligheten | **klart**, se nedan — åldrandet biter: 18 % av dödsfallen mot 0,2 % |
@@ -2715,14 +2715,14 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | per-agent-Python är kvar; store-first och Numba är nästa | prestanda | **öppen**, manifestets Fas 4–5 |
 | — | `cell_of` anropas 65 gånger per djur och tick | prestanda | **öppen**, nästa |
 | — | `M_repro_frac` 0,15–0,45 är bevarad storlek; verkligt är 0,6–0,8 | livshistorien | **öppen**, se 0181 |
-| — | `M_waste_frac = 0,075` är bevarad storlek, inte fysiologisk | mortaliteten | **öppen**, se 0179 |
-| — | `child_M` är absolut där den borde vara en andel av `M_target` | livshistorien | **öppen**, se 0179 |
+| ~~—~~ | `M_waste_frac = 0,075` är bevarad storlek, inte fysiologisk | mortaliteten | **inaktuell** — värdet är 0,65; se `docs/metabolismen.md` |
+| ~~—~~ | `child_M` är absolut där den borde vara en andel av `M_target` | livshistorien | **besvarad** — `child_M = child_frac · M_target` sedan 0181; förklaringen i 0231 bygger på det gamla läget och håller inte |
 | — | kullstorleken som ärftlig axel: antal mot storlek | reproduktionen | **öppen**, nästa |
 | — | bäraren väljs på massa, vilket blir en väg ut ur reproduktionens kostnad | selektionen | **öppen**, se 0178 |
 | — | `repro_cooldown_s` bär könsmognad och kullintervall i samma tal | reproduktionen | **öppen**, se 0177 |
 | — | anspråkens styrkor spänner 0,044–0,955 i median på en deklarerad 0–1-skala | arbitreringen | **öppen**, se 0177 |
 | — | hanteringstiden är åtta gånger för lång; aptiten blir enda taket | födobudgeten | **öppen**, se 0176 |
-| — | reserven behöver en strukturandel innan magen får komma åt segt material | Steg 6 | **öppen**, se 0175 |
+| ~~—~~ | reserven behöver en strukturandel innan magen får komma åt segt material | Steg 6 | **besvarad** av 0217 |
 | ~~0173~~ | `docs/scenariers-anatomi.md` | scenarioformen | **klart**, se nedan |
 | — | `dt` skrivs ut i varje scenario | kadensbytet | **öppen**, se dokumentet |
 | — | kalibreringsblock i scenariofilen | svep utan kodredigering | **öppen**, se dokumentet |
@@ -2748,6 +2748,16 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~1015~~ | radien bär fördelningen, opaciteten mängden; kusten som kontroll | ögat, 0169 | **klart**, protokoll 8, se nedan — marken är sluten överallt |
 | ~~1016~~ | kanalerna får var sitt läge; uppehållsfördelningen och visaren | ögat, 0169 | **klart**, protokoll 9, se nedan |
 | 1017 | vattnet som kanal i bilden | ögat | **väntar på 7010** |
+| ~~—~~ | dokument: ett grunddokument per område i `docs/`, tolv dokument arkiverade i `docs/arkiv/`, tabellen i CLAUDE.md | dokumenten | **klart** |
+| — | katabolismens behov räknas med `E_labile` (9,3 MJ/kg, `agent.py:2565`) medan `_catabolize` ger proteinets utbyte: vävnaden bryts ned ~1,85 gånger för mycket och överskottet läggs i glykogenet; svältsignalen och `E_loss_catabolism` blir fel | budgeten | **öppen** — funnen vid revisionen av `docs/metabolismen.md`; verkan på dynamiken omätt |
+| — | `flora.plantmassa` i scenariot har ingen läsare: den förs aldrig till `PopParams.flora_init_plant_mass` (osynligt eftersom alla filer anger förvalet 1,32) | scenarierna | **öppen** — se `docs/scenariers-anatomi.md` |
+| — | scenariofilen skriver tyst över `--dt`, `--width` och `--init_pop`, och överstyrande flaggor hamnar inte i den dumpade `scenario.yaml` | scenarierna | **öppen** — en regel för vem som vinner behövs |
+| — | etableringens trängsel (`flora_crowd`) räknar `Σ min(1, m/B_K)`, anspråket före 0063, medan upptaget delas efter rotarean; docstringen säger att det är samma storhet | floran | **öppen** — se `docs/vaxternas-livscykel.md` §12 |
+| — | florans mutationsklämma är hårdkodad till ±2,5 (`population.py:3435`) medan `traits_clip` är 4,0 sedan 0185; florans axlar pinnar vid 0,076–0,924 av intervallet | floran | **öppen** |
+| — | MLP:ns kursutgång (`y[0]`) har ingen läsare; augustibeslutet om viktade drifter är i praktiken ersatt av behovstrappans hårda val utan att ha återkallats | rörelsen | **öppen** — användarens beslut, se `docs/synens-axlar.md` |
+| — | riskbedömningen läser motpartens arvsmassa (`pheno.predation`, `diet` i `_evaluate_local_agent_drives` och `attack_risk`); sedan 0242–0244 dödar predationen, så felet verkar | perceptionen | **öppen** |
+| — | döda fält: `risk_aversion`, `flee_radius`, `attack_energy_gain`, `ray_eccentricity`, `n_rays` utan läsare; `store.sense_radius`, `store.sense_rate` och `flood_tolerance` skrivs men läses aldrig | städning | **öppen** — se `docs/synens-axlar.md` och `docs/geologin-och-vattnet.md` |
+| — | `check_sparse_fields` prövar bara `detritus`; `carcass` har samma glesa maskineri utan invariant | invarianterna | **öppen** |
 
 ### Vad mätningarna ändrade i planen
 
