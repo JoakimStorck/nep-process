@@ -1,3 +1,5 @@
+> **Arkiverat 25 september 2026.** Gällande: `docs/vaxternas-livscykel.md`. Historik, inte sanning.
+
 # Designskiss — substratets struktur
 
 *Juli 2026. Underlag för Steg 4 i TODO.md. Status: förslag, inte beslut — uppdateras eller markeras som ersatt när steget byggs.*

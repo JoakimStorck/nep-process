@@ -1,3 +1,5 @@
+> **Arkiverat 25 september 2026.** Gällande: `docs/vaxternas-livscykel.md`. Historik, inte sanning.
+
 # Statusanalys — efter växtcykeln
 
 *Juli 2026. Underlag: patch 0053–0067 och de fem 40 000-tickskörningarna w1, w2, p064, p065, p066.*
