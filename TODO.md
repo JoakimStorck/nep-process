@@ -2667,7 +2667,9 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | florans miljö varierar bara i cellskala: fri näring korrelerar 0,54 med grannen och 0,16 fyra celler bort, biomassan 0,33 och 0,13. Fröna sprids några celler, så ingen planta växer upp under samma villkor som sin moder. Det enda grovkorniga fältet är markvattnet (0,62 sexton celler bort), och det verkar bara genom näringen | floran | **öppen** — lokal anpassning kräver miljöskillnader som är grövre än spridningen |
 | — | ingen planta når sin vuxenmassa: medelplantan väger 1,0 kg mot vuxenmassan 23 kg, och åldersdöden är 10–30 gånger vanligare än svälten. Egenskapen vuxenmassa kommer aldrig till uttryck och kan inte selekteras | floran | **öppen** — oklart om tillväxten är för långsam eller livet för kort |
 | — | temperaturen är lika överallt: tillväxtgrinden ligger på 0,69–0,74 i varje kvintil, eftersom 53 meters relief ger 0,2 °C. Grinden verkar dessutom bara på upptagsförmågan, som binder i en sjättedel av näringsfallen | floran | **öppen** — höjdgradienten behöver placerad relief (`former`); grindens verkan på kolet saknas |
-| — | blöta celler är näringsfattiga: vid varje lutning faller biomassan till en tredjedel från torra till blöta celler, och den fria näringen till en tredjedel eller mindre. Trolig orsak är urlakningen, där vattnet som passerar tar med sig det lösta; orsaken är inte mätt | floran | **öppen** |
+| ~~—~~ | blöta celler är näringsfattiga: vid varje lutning faller biomassan till en tredjedel från torra till blöta celler, och den fria näringen till en tredjedel eller mindre | floran | **utrett**, se mätningen av näringsbudgeten — mest omvänd orsak: växterna torkar ut sin egen mark. Mot terrängens markvatten är ρ −0,16, varav urlakningen står för en liten del |
+| ~~—~~ | mätning: den lösta näringens budget per cell, med och utan urlakning, och markvattnet utan växter (`runs/flora-urlakning`) | floran | **klart**, se nedan |
+| — | näringen är florans egen: mineraliseringen ur förnan tillför 164 kg/mån på land mot vittringens 12. Varje cell göds av sin egen förna, så bördigheten följer beståndet och inte platsen, och vittringens mönster kan inte synas | floran | **öppen** — grundorsaken till att bördigheten inte styr floran |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2826,6 +2828,69 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Mätning: den lösta näringens budget per cell
+
+*Utan kodändring. `f6-256-utan-fauna`, frö 1, 15 000 tick, årsfönstret
+månad 288–300; prob `runs/flora-urlakning/probe_budget.py`, analys
+`analys.py`. Proben är bitidentisk (`liten6-utan-fauna`, 260 tick). Två
+kontrafaktiska körningar: urlakningen avstängd (`PROBE_UTAN_URLAKNING=1`,
+300 månader), och vattnet som resurs avstängt (`torr.py`, 24 månader), vilket
+ger markvattnet som terrängen ensam ger det.*
+
+Frågan var om urlakningen gör blöta celler fattiga. Världens pass omsluts, och
+ändringen i den lösta näringen bokförs per cell och pass. Urlakningen delas i
+in och ut genom att passets loop körs om på en kopia. Kontrollen mot passets
+utfall ger högst 2e-15.
+
+**Budgeten på land, kg per månad:**
+
+```
+vittring   mineralisering   urlakning in / ut   diffusion   förnans transport   växterna
+   12           164           167 / −150           −5              −23             −187
+```
+
+Mineraliseringen är fjorton gånger vittringen. Växterna lever på sin egen
+förna, och en cells tillförsel följer dess bestånd. Förnans nedbrytning ger 1–10
+g per cell och månad, vittringen 0,2–0,3 g. Det förklarar varför bördigheten
+inte syns: vittringen är för liten för att forma floran mot återföringen.
+
+**Urlakningen är liten per cell.** Utflödet är 6–17 procent av tillförseln
+(vittring, mineralisering och inflöde), och de flacka blöta cellerna tar emot
+mer än de förlorar. Utan urlakning växer floran med 11 procent (243 000 → 270 000
+kg), men mönstret står kvar.
+
+**Mönstret är mest omvänd orsak.** I en värld där vattnet inte är en resurs
+ligger markvattnet på 0,43–0,52 (p10–p90) och följer terrängen; det
+korrelerar 0,90 med markvattnet i den vanliga körningen. Skillnaden mellan
+de två är växternas uttorkning, och den korrelerar 0,92 med biomassan. Mot
+terrängens markvatten är sambandet svagt:
+
+```
+                                 ρ biomassa ~ markvatten
+                              eget (med växter)   terrängens
+med urlakning                      −0,48             −0,16
+utan urlakning                     −0,46             −0,11
+
+biomassa per kvintil av terrängens markvatten (torr → blöt)
+med urlakning      5,6  5,4  4,7  4,2  4,4
+utan urlakning     6,0  5,7  5,1  5,2  5,0
+```
+
+Blöta platser har en femtedel mindre växtlighet, varav urlakningen står för
+en liten del. Den starka korrelationen i förra mätningen var växterna som
+torkade ut marken där de växte tätt.
+
+**Sådden är inte orsaken.** Biomassan vid start är jämn (5,9–6,0 kg per cell i
+varje grupp) och okorrelerad med den vid månad 300 (ρ 0,003).
+
+**Slutsats.** Bördigheten styr inte floran för att näringen är florans egen.
+Med mineraliseringen fjorton gånger större än vittringen följer tillförseln
+beståndet, och fläckarna uppstår och försvinner i cellskala. För att platsen
+ska kunna gynna olika växter måste något som platsen äger — tillförsel,
+vatten, temperatur — väga tungt mot den återföring som beståndet äger.
+Urlakningen är inte felet; den gör som docstringen säger och flyttar
+näringen nedströms, men det är för lite för att ge en gradient.
 
 ### Mätning: vilken resurs binder floran per cell
 
