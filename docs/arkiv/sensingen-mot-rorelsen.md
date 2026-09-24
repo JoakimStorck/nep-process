@@ -1,3 +1,5 @@
+> **Arkiverat 25 september 2026.** Gällande: `docs/synens-axlar.md`. Historik, inte sanning.
+
 # Mätning — sensingen mot rörelsen
 
 *September 2026. Underlag för patchserien efter 0234. Mätprotokoll, inte

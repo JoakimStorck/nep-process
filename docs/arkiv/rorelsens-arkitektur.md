@@ -1,3 +1,5 @@
+> **Arkiverat 25 september 2026.** Gällande: `docs/synens-axlar.md`. Historik, inte sanning.
+
 # Designskiss — rörelsens arkitektur
 
 *Augusti 2026. Status: förslag, med två fastlagda beslut markerade i texten. Underlag: kodgranskning av `agent.py` och `population.py` vid `afe8a51`, samt de tre p75-körningarna (100 000 tick, seed 1–3).*

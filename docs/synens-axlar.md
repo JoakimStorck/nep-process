@@ -1,195 +1,535 @@
-# Designskiss — synens axlar
+# Perceptionen och rörelsen
 
-*Juli 2026, reviderat augusti 2026. Underlag för Steg 6a i TODO.md. Status: förslag, inte beslut — uppdateras eller markeras som ersatt när Steg 6a byggs.*
+*Reviderad 25 september 2026. **Det här dokumentet är den gällande sanningen
+om hur faunan uppfattar världen och hur uppfattningen blir rörelse:**
+sektorperceptet, artfrändekanalen, sinnesnivån, pingschemat, minnet, MLP:n,
+behovstrappan, kursen, farten och flockningen. Där ett annat dokument säger
+något annat gäller det här. Rörelsens energikostnad, bansträckan och
+betesytan ägs av `docs/metabolismen.md`; parning, strid, rang och
+predationens skada av `docs/design-regleringen.md`; vattnets djup och
+strömmen av `docs/geologin-och-vattnet.md`; cellens storlek (10 m) och
+ticklängden (0,02 månader, knappt 15 timmar) av `docs/varldens-skala.md`.*
 
-Systerdokument: `docs/rorelsens-arkitektur.md` äger handlingen — hur uppfattning blir rörelse. Det här dokumentet äger perceptionen. Sektorformatet nedan är gränssnittet mellan dem och ägs här.
+*Varje avsnitt bär sin status:*
+
+- **Byggt** — koden som den är på HEAD (96f88f6), med fil och parameter.
+- **Mätt** — uppmätt utfall, med körning och patch.
+- **Beslutat** — låst inriktning.
+- **Förslag** — ej beslutat; användaren avgör form och förankrade konstanter.
+- **Falsifierat** — prövat och förkastat; ska inte prövas om i samma form.
+
+*Ersätter: den tidigare versionen av det här dokumentet ("Designskiss — synens
+axlar", juli–augusti 2026), `docs/rorelsens-arkitektur.md` (augusti 2026) och
+`docs/sensingen-mot-rorelsen.md` (mätprotokoll, september 2026). Perception och
+rörelse hölls tidigare isär med sektorformatet som gräns. Gränsen är nu kod,
+och de öppna frågorna — steget mot synvidden, pingtakten mot mötets längd,
+parningsradien mot steget — går rakt igenom båda, så de hålls i ett dokument.*
 
 ---
 
-## Varför det här dokumentet finns
+## 1. Kedjan i ett tick — *Byggt*
 
-Manifestet anger emergent beteende som det primära evolutionära målet, och sensing är den kapacitet som mest direkt avgör vilket beteende som är möjligt. En organism kan bara agera på det den kan upptäcka.
-
-I dag är synen evolverbar men i fyra diskreta steg längs en enda sammanslagen axel. Det räcker för att visa att mekanismen fungerar, men inte för att en meningsfull strategirymd ska uppstå. Den här skissen föreslår vilka axlar synen borde ha, vad var och en ska kosta, och vilka avvägningar som då blir möjliga.
-
-## När det ska byggas
-
-**Efter näringskretsloppet, inte före.**
-
-Synens värde är en funktion av resursernas fläckvishet. I en värld där maten är jämnt utspridd och obegränsad hittar en långsynt organism ingenting som en närsynt inte också hittar — den betalar bara mer. Selektionen skulle då driva akuiteten mot minimum, vilket är ett korrekt svar på en felställd fråga.
-
-Näringskretsloppet är det som skapar fläckvishet: konkurrens om cellnäring ger mättnadsgradienter, dödlighet ger luckor, och lokal utarmning ger driv att söka längre bort. Först i den världen betalar sig sikt.
-
-Däremot kräver arbetet inte att hela faunamigreringen är gjord. Det behöver att `sense_radius` och `sense_rate` får läsare och kostnader — inte att `Body`:s samtliga fält har bytt ägare. Det motiverar en uppdelning: **Steg 6a — kapacitetsläsare och kostnader för sensing**, som kan ligga direkt efter delmängdsmaskineriet, och **Steg 6b — resten av fauna store-first**.
-
-## Vad som redan är rättat
-
-**Perceptionsfältet visar skottmassa.** `flora_cell_mass` summerade hela växtmassan, alltså även rötter, som varken kan ses eller ätas. Efter 0071 — betningshorisonten — innebar det att djuret navigerade mot en signal som överdrev måltiden två till tre gånger vid den uppmätta rotandelen 0,55–0,70. Rättat; se `docs/statusanalys-vaxtcykeln.md` för sammanhanget.
-
-## Nuläget
-
-`_T_SENSE` (locus 17) → `pheno.sense_strength` → `_sense_level()` ger fyra nivåer. Varje nivå sätter tre parametrar samtidigt på agentens egen AP-kopia:
+`Population.step()` kör faunan i fyra pass efter världen och floran:
 
 ```
-nivå 0   12 strålar   räckvidd  7.0   brus 0.060   kostnad 0
-nivå 1   16 strålar   räckvidd  8.0   brus 0.055   sense_cost_L1
-nivå 2   24 strålar   räckvidd 10.0   brus 0.050   sense_cost_L2
-nivå 3   32 strålar   räckvidd 12.0   brus 0.045   sense_cost_L3
+_step_sense_system      sektorpercept + artfrändeuppslag för dem som pingar,
+                        build_inputs (cacheväg för övriga)
+_step_decision_system   MLP-forward per policygrupp, sedan Agent.plan_actions:
+                        anspråk -> behovstrappan -> vägval
+_step_move_system       striden om betet (kan skriva om planen),
+                        _integrate_motion (kurs, fart, delsteg), betning
+_step_interaction_system  predation och parning, på slutpositionerna
 ```
 
-Det som fungerar: avvägningen finns på riktigt, kostnaden är individuell, och färre strålar kostar faktiskt mindre CPU — manifestets symmetri mellan biologisk och beräkningsmässig kostnad håller redan här.
-
-Det som saknas:
-
-- **Axlarna är sammanslagna.** Räckvidd, vinkelupplösning och brus rör sig alltid tillsammans. Det gör att de tre inte kan handlas mot varandra, vilket är just vad som skulle skapa skilda strategier.
-- **Frekvensen är inte genetisk.** `sense_idle_steps = 10` är samma för alla.
-- **Fyra punkter är en trubbig fenotyprymd.** Selektion behöver gradienter att klättra i.
-- **Kostnaden är platt per nivå.** Ingen strukturkostnad, alltså inget tryck mot enkelhet hos en organism som bär hög akuitet men sällan använder den.
-- **`sense_radius` och `sense_rate` i store skrivs men läses inte.** Samma glapp som resten av kapacitetsmodellen.
-- **Artfrändekanalen kastar allt utom den närmaste.** `see_agent_first_hit()` loopar avståndssteg utifrån och `break`ar vid första träffen. Cellerna läses redan, men bara en individ når observationsvektorn. Det gör flockning fysiskt omöjlig och blockerar parningsdriften när närmaste granne inte är parningsredo. Se `docs/rorelsens-arkitektur.md`, defekt 7.
-- **Bedömningen läser motpartens genom.** `attack_risk()` och `_evaluate_local_agent_drives()` läser `pheno.predation` och `pheno.diet` hos den upptäckta individen. Det är arvsmassa, inte något som kan ses. Det är det skarpaste lokalitetsbrottet i koden och det blir bärande när predationen aktiveras.
+Sensingen körs bara för djur vars nedräkning `_sense_cd` nått noll; övriga
+återanvänder förra pingens observationsvektor med kroppsstatus uppdaterad
+(`_build_inputs_from_cache`).
 
 ---
 
-## Vad räckvidden inte ska lösa
+## 2. Världskanalerna: sektorperceptet — *Byggt*
 
-> **Princip, augusti 2026.** Sikten ska förbli lokal. Rörelsemotorns behov är **aggregering inom befintlig radie**, inte längre räckvidd.
->
-> Vid låg täthet ligger närmaste artfrände på 22,6 cellbredder (N = 8) mot en syn på 7–12. Djuren ska inte kunna se varandra där, och Allee-tröskeln går därför inte att lösa med perception utan att bryta lokaliteten.
->
-> Den ska lösas i rörelsen. Med riktningspersistens går sökandet från diffusivt till ballistiskt — 25 månader att nå en granne på 22,6 cellbredder i stället för 15 000 — utan att en enda cell till behöver läsas.
->
-> `sense_radius` behåller alltså sitt nuvarande tak. Axeln är fortsatt värd att ha, men **nedåt**: kostnaden `~3r²` är det som skapar tryck mot enkelhet, och manifestets princip 3 mäts på att en organism med `sense_radius → 0` slutar kosta något alls.
+`Population._build_sector_percept` (sedan 0084). Varje cell inom radien
+aggregeras till en av **sex sektorer**, en per hexgranne, i världsram med en
+delad offsettabell; resultatet roteras till kroppsram med en fraktionell
+cirkulär förskjutning. Egen cell hör inte till någon sektor och läses separat
+som `B0`, `C0`. Cellvikten är `1/(1 + d)`.
 
----
+| kanal | fält | mättnad |
+|---|---|---|
+| flora | `store.flora_cell_mass` (skottmassa, inte rötter) | `v/(v+K)`, `B_sense_K = 11` kg |
+| kadaver + förna | `world.detritus + world.carcass` | `C_sense_K = 80` kg (0169) |
+| temperatur | `world.temperature_of_cells` | ingen; gradienten styr |
+| artfränder | per-cell-antal och summerad kursvektor, `bincount` över faunan | ingen |
 
-## Föreslagna axlar
+Sensorbruset `noise_sigma` (0,045–0,06 efter sinnesnivå) läggs per sektor i
+`RaySensors.sense_local`. Födoanspråkets bäring är sektorn med störst
+`accB·(1−diet)^0,7 + accC·diet^0,7` (`styrning.foda_signal`).
 
-Fyra kontinuerliga loci i stället för ett. Det är en expansion av genomet, vilket manifestet varnar för — men det är den expansion som direkt tjänar det primära evolutionära målet, och den ersätter en axel som redan finns.
+### Mätt
 
-### 1. Räckvidd — `sense_radius`
-
-Topologiskt cellavstånd, kontinuerligt. Avgör hur många celler som läses: `cells_within(r)`.
-
-Det viktiga är att kostnaden faller ut ur geometrin utan att uppfinnas. På hex ger radie 1, 2, 3 … cellantalen 7, 19, 37 — alltså ungefär `3r²`. Att dubbla sikten fyrdubblar antalet lästa celler, i energi såväl som i CPU. Det är en stark och naturlig begränsning som inte behöver kalibreras fram.
-
-### 2. Frekvens — `sense_rate`
-
-Andel tick då sensing aktiveras, kontinuerlig i (0, 1].
-
-Det här är den axel som saknas helt i dag, och den som mest direkt skapar skilda strategier. En organism som ser långt men sällan är en annan livsform än en som ser nära men ständigt. Manifestet anger också att en organism som inte sensar en viss tick inte ska beröra sensing-koden alls — frekvensen är alltså både en biologisk och en beräkningsmässig axel.
-
-### 3. Vinkelupplösning — `sense_acuity`
-
-Hur fint riktning kan urskiljas. Låg akuitet: organismen vet att det finns föda i närheten, inte varifrån. Hög akuitet: den kan skilja intilliggande riktningar åt.
-
-Här ligger den intressanta designfrågan, som får ett eget avsnitt nedan.
-
-### 4. Synfältets form — `sense_fov`
-
-Från panoramisk till framåtriktad. Parametern finns redan som `ray_eccentricity = 0.7` men är fix.
-
-Det här är den axel som mest direkt kopplar till verklig biologi: bytesdjur har laterala ögon och brett synfält för att upptäcka hot, rovdjur har framåtriktade för att fixera byte. Att låta den evolvera fritt bör ge samma differentiering utan att den kodas uppifrån — och den är billig, eftersom den omfördelar upplösning i stället för att lägga till den.
-
-### Vad som inte bör bli en egen axel ännu
-
-**Brus.** Det kan härledas ur akuitet i stället för att bära ett eget locus. Ett skarpare öga ger en renare signal; det behöver inte vara ett oberoende val.
-
-**Diskriminering** — att skilja flora från fauna från kadaver.
-
-> **Beslut, juli 2026.** Principen är fastlagd även om byggandet skjuts upp:
-> **sensorn detekterar, organismen tolkar.** I dag levererar sensingen tre
-> färdigsorterade kanaler — flora, kadaver, artfrände — vilket är en sensor som
-> redan har dömt. Ingen organism betalar för att kunna skilja dem åt, och ingen
-> kan förlora förmågan. Ett djur som ser en rörelse i gräset vet i verkligheten
-> inte om det är en partner eller ett hot förrän signalen tolkats, och den
-> tolkningen kan slå fel.
->
-> Diskriminering ska därför vara en kapacitet med kostnad och med brus som gör
-> misstag möjliga. Först då blir flykt, jakt och parning evolverade beteenden i
-> stället för kanaler. Det är en förutsättning för att risk ska kunna vägas mot
-> föda.
->
-> Arbetet är stort och prioriteras inte nu. Men premissen är beslutad, så att
-> Steg 6a inte behöver ta om frågan.
-
-> **Delning av beslutet, augusti 2026.** Rörelsemotorn tvingade fram frågan om
-> vad av ovanstående som faktiskt blockerar. Svaret är: **genomuppslaget, inte
-> förväxlingen.**
->
-> **Blockerande, byggs i Steg 6a.** Sektorpercepten bär observerbara storheter —
-> storlek och fart — och bedömningen "är detta ett hot" görs av organismen ur
-> dem, med möjlighet att slå fel. Det tar bort läsningen av motpartens
-> `pheno.predation` och `pheno.diet` och ger `attack_risk()` en ärlig grund.
-> Utan det är flykt och jakt inte beteenden utan kanaler, och predationen kan
-> inte aktiveras meningsfullt.
->
-> **Fortsatt nedprioriterat.** Att flora, kadaver och artfrände ska kunna
-> förväxlas är den dyra delen och behåller sin plats i kön. Med observerbara
-> kännetecken på plats är den önskvärd, inte blockerande.
+- **0169:** `C_sense_K` var en halv gram mot 99 kg per landcell, så
+  förnakanalen var mättad överallt och havet läste 0,60 mot landets 0,87.
+  Efter rättelsen har kustdjuren toppigare profil än inlandsdjuren (toppandel
+  0,238 mot 0,209, `liten6`).
+- **1014:** bästa sektorns andel av födoperceptet är i median **0,176 mot
+  jämnfördelningens 0,167** (64×64, 300 tick). Perceptet är nästan isotropt;
+  trolig orsak är att synvidden är större än födofältets fläckar. Uppmätt
+  före 0169 och inte omätt i `f6-256`.
 
 ---
 
-## Kostnadsmodellen
+## 3. Artfrändekanalen — *Byggt*
 
-Manifestet anger tre sorters kostnad, och sensing bör bära alla tre.
+`Population._acquire_neighbours` (sedan 0085). Kandidater hämtas ur celler
+inom `cells_within(r)` mot ett faunaeget cellindex, filtreras på avstånd, och
+**en** individ väljs per djur, sorterad på:
 
-**Strukturkostnad.** Att bära kapaciteten kostar även när den inte används. Bör skala med `sense_radius² × sense_acuity` — sensorapparatens storlek. Det är den kostnad som saknas helt i dag, och den som skapar tryck mot enkelhet hos en organism som bär hög akuitet men sällan använder den.
+1. ett parningsberett djur tar först närmaste **parningsberedda av den andra
+   rollen** (0237);
+2. den senast följda individen (`_follow_id`) går före andra med samma
+   prioritet (0099: grannbyten 32,9 → 8,6 %);
+3. därefter avstånd.
 
-**Underhållskostnad.** Per tick, proportionell mot strukturen. Kan i praktiken slås ihop med strukturkostnaden i en första implementation.
+Synfältet är en cirkel, delad med sektorkanalerna (0101). Utfallet
+`(N, bäring, avstånd/r, slot, id)` ligger i `_cached_agent_hit` och läses av
+flocken, parningen, predationspasset och riskbedömningen.
 
-**Aktiveringskostnad.** Per sensing-tillfälle, proportionell mot antalet faktiskt lästa celler gånger akuiteten. Förväntad kostnad per tick blir då `sense_rate × cells_within(sense_radius) × f(acuity)`.
-
-Poängen med den uppdelningen är att den skapar en verklig avvägning mellan räckvidd och frekvens. Att se långt är dyrt per tillfälle; att se ofta är dyrt över tid. En organism som maximerar båda ska inte kunna betala för det.
-
----
-
-## Representationsfrågan
-
-Det här är den svåraste delen och den som avgör om axlarna går att implementera alls.
-
-Om akuiteten styr hur många riktningssektorer organismen upplöser, så varierar antalet sensoringångar med akuiteten. Men MLP:ns indimension är fix, och en förändrad indimension bryter ärftligheten: avkomman kan inte ärva förälderns vikter om nätverket har en annan form.
-
-**Förslag: fix inbreddd, variabel informationsmängd.**
-
-Sensing producerar alltid samma antal riktningssektorer — förslagsvis sex, matchande hexgeometrin, eller åtta om vi vill ha finare upplösning än grannantalet. Akuiteten styr inte antalet sektorer utan hur mycket detalj som bevaras mellan dem:
-
-- **Låg akuitet:** samtliga sektorer rapporterar samma värde — neighbourhood-medelvärdet. Organismen vet att det finns föda i närheten men inte varifrån.
-- **Medel:** sektorvärdena blandas med varandra proportionellt mot `1 - acuity`. En gradvis oskärpa.
-- **Hög akuitet:** varje sektor rapporterar sitt eget värde, oblandat.
-
-Det ger en kontinuerlig akuitetsaxel med fix nätverksform, och oskärpan är en enkel viktad blandning som är billig att beräkna. Den generaliserar dessutom direkt till hex, eftersom sektorerna kan definieras topologiskt via grannmatrisen i stället för via vinklar i planet.
-
-Samma mönster löser synfältsaxeln: `sense_fov` omfördelar sektorernas vikter framåt eller jämnt, utan att ändra antalet.
-
-**Konsekvens:** strålarna kan avvecklas helt. Sensing blir en aggregering över `cells_within(sense_radius)` grupperad i sektorer via grannmatrisen — geometriagnostisk, vektoriserbar, och utan continuous-space-konstruktioner. Det är också vad manifestet beskriver.
+**Riskbedömningen läser motpartens arvsmassa.** `_evaluate_local_agent_drives`
+läser `detected.pheno.predation` och `.diet` för att avgöra hot, och
+`attack_risk` läser `target.pheno.predation`. Det är det skarpaste
+lokalitetsbrottet i perceptionen och det är orört sedan det påpekades i
+augusti. Sedan 0242–0244 dödar predationen (30–196 dödsfall per frö och
+150 månader), så felet är inte längre vilande.
 
 ---
 
-## Strategirymden som bör uppstå
+## 4. Synvidden och sinnesnivån — *Byggt*
 
-Om axlarna och kostnaderna är rätt satta ska följande differentiera sig utan att kodas:
+Locus `_T_SENSE` (17) → `sense_strength` → `_sense_level` ger fyra nivåer,
+satta på individens `AgentParams` vid födseln (`_apply_sense_to_AP`):
 
-| Strategi | radius | rate | acuity | fov |
-|---|---|---|---|---|
-| Betare i tät vegetation | låg | hög | låg | bred |
-| Spanare i gles miljö | hög | låg | medel | bred |
-| Sittande rovdjur | medel | låg | hög | smal |
-| Aktiv jägare | hög | hög | hög | smal |
-| Sessil eller nästan | ~0 | ~0 | — | — |
+```
+nivå   n_rays   ray_len_front   noise_sigma   kostnad, andel av basalen (0232)
+ 0       12         7,0            0,060           0
+ 1       16         8,0            0,055           0,73 %
+ 2       24        10,0            0,050           2,60 %
+ 3       32        12,0            0,045           5,00 %
+```
 
-Den sista raden är den viktigaste testet: en organism som inte rör sig ska kunna evolvera bort synen helt och därmed sluta kosta något — både i energi och i CPU. Det är manifestets princip 3 gjord mätbar.
+Kostnaden dras per tick ur basalen (`Body._sense_cost`), oberoende av hur ofta
+djuret pingar. Den är **förankrad**: nervvävnad ~20× kroppens massspecifika
+omsättning, nivå 3 ≈ en fjärdedels hjärna extra ≈ 0,25 % av massan → 5 %.
+Nivåerna emellan skalar med strålar × räckvidd.
 
-**Förbehåll.** Ingen av de fyra första raderna kan uttryckas av den nuvarande rörelsemotorn, oavsett hur synen evolverar: riktningen dekorrelerar på ett tick, drifterna utesluter varandra, och predationen avfyras aldrig. Tabellen är alltså en växel dragen på `docs/rorelsens-arkitektur.md` och kan inte lösas in före den. Det är ett argument för att prioritera sektorformatet framför `sense_rate` och `sense_fov` — det förra är rörelsemotorns förutsättning, de senare är fristående förbättringar som blir meningsfulla först när det finns beteenden att differentiera.
+**Vad nivån faktiskt köper i dag** är mindre än tabellen säger:
+
+- `n_rays` har ingen läsare utanför den döda strålkoden.
+- Sektorperceptets radie tas från **det första sensande djuret i listan**
+  (`AP0`) och gäller alla. Grannsökningens yttre radie likaså, och den egna
+  synvidden verkar bara som tak under den: `r = min(r_AP0, r_egen)`. Ett djur
+  på nivå 3 ser alltså ofta bara 7 celler. Funnet i 0235, öppen rad.
+- Kvar som verklig skillnad är bruset och, när `AP0` råkar ha längre syn,
+  artfrändernas räckvidd.
+
+Kostnadens härledning vilar alltså på en provtagning (strålar × räckvidd) som
+inte längre är den som görs.
+
+### Mätt
+
+**0232, `f6-256` frö 1 till månad 36:** utan kostnad driver `sense_strength`
+fritt (0,462 → 0,958 i en körning, 0,503 → 0,096 i en annan); med kostnaden
+stabiliseras den på 0,377, alltså nivå 1, genom tre fjärdedelar av körningen.
 
 ---
 
-## Öppna frågor
+## 5. Pingschemat — *Byggt*
 
-**Hur många loci har vi råd med?** Genomet är redan 32 loci mot manifestets avsedda 8–16. Fyra sensingaxlar ersätter en befintlig, alltså netto +3. Det bör vägas mot att skära någon annanstans.
+`Agent._update_sensing_schedule`, satt i 0102 och ändrat i 0235–0236:
 
-**Ska akuitet och brus verkligen kopplas?** Att härleda brus ur akuitet är enkelt, men det utesluter en organism som ser grovt men pålitligt. Oklart om den nischen är intressant.
+```
+parningsläge          ping varje tick                         (0236)
+artfrände upptäckt    intervall 3..10, linjärt i avstånd/synvidd
+föda nära (> 0,15)    intervall 3        (sense_alert_steps)
+ingenting             intervall 10       (sense_idle_steps)
+```
 
-**Vad är sektorupplösningen?** Sex matchar hexgrannarna och är billigast. Åtta eller tolv ger finare riktning men fler MLP-ingångar och därmed större nätverk för alla, även de närsynta.
+Räckvidden är i alla lägen djurets egen synvidd, under `AP0`-taket ovan.
+Räckviddstaket `_sense_m_eff` — tre celler så fort föda fanns nära — är
+borttaget i 0235.
 
-**Hur mäter vi att det fungerar?** Förslag: kör identiska seeds med och utan kostnadsmodellen och jämför spridningen i `sense_radius` över tid. Utan kostnad ska den drifta neutralt; med kostnad ska den differentiera mot nisch. Om den inte gör det är antingen kostnaderna felskalade eller miljön för homogen — och det senare är i så fall ett svar om näringskretsloppet, inte om synen.
+**Pingtakten har ingen biologisk kostnad.** Sinnena betalas per tick (0232).
+Takten är därmed en ren prestandaheuristik, och kodkommentaren "sensing kostar
+energi, så avvägningen finns redan" är inaktuell. Beräkningskostnaden:
+full ping ≈ 70 µs (sektorpercept 18, grannsökning 20, `build_inputs` 32),
+cacheväg ≈ 5 µs (proben i `runs/p235`).
+
+### Mätt — sensingen mot rörelsen
+
+Underlag: prober i `runs/p235` (`probe_sensing.py`, `probe_parning.py`;
+`sens2_s1.log` är den giltiga), facitexperiment i `runs/sens-A` till
+`runs/sens-D`, alla på 0234, `f6-256`, frö 1–3. Proberna ändrade inte banan.
+
+**Före 0235** hade 71 % av pingarna intervall 3 och räckvidd 3 celler. Av alla
+episoder där ett djur var inom ett annats synvidd fick 67 % en ping, men bara
+24 % en ping som nådde målet. En episod varar i median 3 tick, 19–25 % en enda;
+mediansteget var 2,8–3,0 celler. Sannolikheten att en episod får en ping vid
+fast kadens `k` är `min(1, L/k)`, vilket över episodfördelningen ger
+1,00 / 0,88 / 0,76 / 0,59 / 0,36 vid `k` = 1 / 2 / 3 / 5 / 10.
+
+Facit, parningar per 1 000 redo-tick och µs per agenttick (frö 1, parallella
+körningar — jämför inbördes):
+
+```
+                                        frö 1   frö 2   frö 3    µs
+baslinje (0234)                           7,8    11,9     9,4   27,8
+B  full räckvidd                         13,7    20,3    12,5   26,0
+C  B + ping varje tick i parningsläge    12,1    17,9    17,8   29,9
+D  C + partnerkanalen kräver annan roll  23,4    24,3    15,4   36,1
+A  alla pingar varje tick                20,7    18,0    20,6   66,9
+```
+
+Slutsatser: dåvarande sensing kostade ungefär halva reproduktionen; taket stod
+för en stor del och kostade ingenting att ta bort; låsning utan rätt målval
+tillför inget; låsning på rätt mål nådde facit för en femtedel av facits
+merkostnad (två frön av tre). D innehöll läckan i `_try_mating` (samma roll
+kunde para sig), rättad i 0238.
+
+Byggt ur mätningen, alla `f6-256`, 150 månader:
+
+- **0235** (`runs/p235b`): "ser ingen alls" bland redo djur 53–57 % → 18–29 %;
+  parningar per 1 000 redo-tick 7,8–11,9 → 11,8–14,9. Utdöendet oförändrat
+  inom bruset.
+- **0236** (`runs/p236`, fem frön): parningar per redo-tick stiger i fyra frön
+  av fem (12,7 → 20,7 i frö 1). Populationsutfallet inom bruset.
+- **0237:** partnerkanalen pekade på en komplementär partner i 7 % av
+  redo-tickarna mot 36 % då en sådan fanns inom synhåll.
+
+**Förbehåll.** Tre frön avgör inte populationens öde: B och 0235 är samma
+mekanism och gav utdöende vid månad 124 respektive 85 i frö 1. Synvidderna
+7/8/10/12 är tabellvärden, inte härledda. Att ett par passerar varandra
+**inom** en tick är inte mätt här (se §12).
+
+---
+
+## 6. Minnet — *Byggt*
+
+Tre minnen, med olika tidsskalor:
+
+- **Grannminnet** (`social_memory_ticks = 12`, 0092). Senast sedda artfrände
+  sparas som `[x, y, kurs, ålder]` och dödräknas framåt längs sin kurs;
+  tilltron faller linjärt med åldern. Styr bara flocken, aldrig parning eller
+  predation. Dödräkningen använder **observatörens** fart, inte grannens.
+- **Flockens affinitet** (`flock_gain = 0,25`, `flock_decay = 0,90`, 0104).
+  Per artfrände-id; stiger vid varje observation, avtar annars, tappas under
+  0,05. Avklingningen sker i `_acquire_neighbours`, alltså **per ping och inte
+  per tick** — tidsskalan beror på pingschemat. Samma affinitet viktar
+  häckningsfasens synkronisering (`breed_pull`), som hör till fortplantningen.
+- **MLP:ns rekurrenta tillstånd**, `h_dim = 8`, se §7.
+
+Rangminnet (0247) ägs av `docs/design-regleringen.md`.
+
+---
+
+## 7. Beslutet, del 1: MLP:n — *Byggt*
+
+`mlp.py`, `Population._step_decision_system`. Indata är 23 observationer plus
+8 rekurrenta; två dolda lager vars bredder är ärftliga (`_T_HIDDEN_1`,
+`_T_HIDDEN_2`); utdata 5 plus 8. Beräkningskostnaden skalar
+`compute_cost` med antalet parametrar mot referensen 1 301.
+
+Observationerna (`Agent._build_obs`): `B0`, `C0`, sektorernas medel och max för
+flora och förna, hunger, trötthet, en glidande spårning av de åtta, bäringen
+till bästa flora- och förnasektor som cos/sin, skadan `D`, samt bäring och
+avstånd till den **närmaste artfränden** (fälten heter `pred_bearing`/`pred_dist`
+men bär ingen hotinformation; bäringen går in som vinkel, inte cos/sin).
+Temperatursektorerna och artfrändeaggregatet når inte nätverket.
+
+Utdata (`_decode_action_outputs`): `turn`, `thrust`, `allow_move`,
+`allow_eat`, `explore_drive`. **`turn` har ingen läsare** sedan arbitreringen
+(parametern heter `turn_mlp  # oanvänd`). Nätverket styr alltså fart,
+rörelse- och ätgrind och persistensregimen — men aldrig kursen.
+
+---
+
+## 8. Beslutet, del 2: behovstrappan — *Byggt*
+
+`styrning.py`, `Agent._samla_anspravk`, `Agent._valj_anspravk` (patchen
+"Arbitreringen", dc8c87b). Varje intryck lämnar ett anspråk
+`(namn, nivå, styrka, bäring, thrust_min, explore_mult)`; vinnaren väljs på
+
+```
+score = λ^(6 − nivå) · styrka        λ = 2,  hysteres 1,25 på den sittande
+```
+
+| nivå | anspråk | styrka | bäring |
+|---|---|---|---|
+| 1 | flykt | `styrka_angrepp` ur motpartens `attack_score` och närhet | bort från hotet |
+| 2 | svält | `_svalt_andel` | födosektorn |
+| 3 | nedkylning | `Tb` mot `Tb_min` | temperaturgradienten |
+| 4 | jakt | `styrka_angrepp` ur egen `attack_score` | mot bytet |
+| 5 | parning | `parningsdrift · närhet(1,5 → 5 celler)` | mot partnern |
+| 6 | födosök | hungern | födosektorn |
+| 6 | termoreglering | `cold_aversion · köldstress` | temperaturgradienten |
+| 6 | flock | `styrning.blanda` av tre regler, §11 | tyngdpunkt/kurs |
+
+Nivåer skiljer nödläge från vardag, inte vardag från vardag. Svälten och
+födosöket delar bäring, nedkylningen och termoregleringen likaså: nödläget
+ändrar kraften (`thrust_min`), inte kursen. Vinner inget anspråk blir
+kursändringen noll och persistensen avgör (§9). Utforskning är inget
+anspråk.
+
+**Vägvalet.** Vinnaren bestämmer målet; vägen väljs bland dess egen bäring
+och de sex sektormitterna som `argmax styrka·cos(Δ) − 0,70·kostnad(b)`, där
+kostnaden är värsta provet av sex ut till 6 celler mot vattendjup relativt
+kroppens djup gånger `1 − buoyancy` (`_kostnad_vag`). Förra tickets val
+(`_bunden_baring`) behålls om alternativet inte är 15 % av styrkan bättre.
+
+**Efter valet** kan striden om betet skriva om planen: förloraren och den som
+viker får kurs bort från vinnaren och `thrust ≥ 0,95` (0248, ägs av
+`docs/design-regleringen.md`).
+
+### Mätt
+
+- **0233, baslinjen (dba6f9a):** flockanspråket har medianstyrka 0,781 och
+  vinner 48 % av tickarna; parningsanspråket 0,032 och vinner 0,1 %.
+- **Proben i `runs/p235`:** när en redo komplementär partner står inom
+  parningsradien vinner parningen bara 5–9 % av tickarna; flocken 35–42 %,
+  termoregleringen 28–39 %. Närheten är 0,57 vid 3 celler.
+- **0177:** anspråkens medianstyrkor spände 0,044 till 0,955 på en deklarerad
+  0–1-skala; flykt och jakt graderar knappt. De realiserade fördelningarna
+  bestämmer vad λ gör, och λ = 2 är valt ur avsikten (ett maximalt socialt
+  önskemål ska slå en svag hunger men aldrig en verklig flykt), inte
+  kalibrerat. p153-fördelningarna var en överbetad världs.
+
+---
+
+## 9. Rörelsen: kurs och persistens — *Byggt*
+
+`Agent._integrate_motion`, steg 2. **Kursen är beslutet**: vinnarens bäring
+läggs på direkt, `d_steer = allow_move · turn · π`, utan relaxation och utan
+vridtak. Till den läggs rotationsbrus som persistenstid:
+
+```
+σ = √(2·dt/τ)          τ = τ_lokal + (τ_färd − τ_lokal) · e
+τ_lokal = 0,35 mån     τ_färd = 1,5 · 10^mobility mån  (1,5–15, _T_MOB)
+```
+
+Vid `τ_lokal` är bruset 0,34 rad per tick, vid 15 månader 0,05. `e` är MLP:ns
+`explore_drive`, justerad i tre led:
+
+- gånger `1 − hunger · föda_lokalt`: den som står på föda den vill ha söker
+  lokalt;
+- höjd till `1 − hunger` när djuret är parningsberett och inte ser någon
+  (0126);
+- sänkt när sällskapligheten är över 0,5 och artfränder syns i sektorerna:
+  den som följer flocken irrar inte (0102).
+
+Bruset skalar med `√dt`, så rotationsdiffusionen är tidsstegsinvariant.
+
+### Mätt
+
+- **5h** (augusti, samma frö, 8 000 tick): rakheten över livet 0,069 →
+  0,175 med områdessökning, och vid halverat `dt` +11 % mot den gamla formens
+  −26 %. **Mätt före** att kursen blev omedelbar och före 0219, så talet gäller
+  inte dagens kod. Rakheten har inte mätts sedan.
+- **0126:** söktillståndet för ensamma redo djur höjer rakheten 0,161 → 0,318
+  och nettoförflyttningen 241 → 496 celler vid 8 djur i 96×96; vid 40 djur
+  rör sig bara svansen (p90 0,398 → 0,469).
+
+### Falsifierat
+
+- **Kursen som relaxerande tillstånd** (d9dedba). Tidskonstanten blev 8,8 tick,
+  fem och ett halvt dygn för att vända; djuret hann 4,6 celler medan det vred
+  sig bort från vatten det sett, och `f6-256` dog ut på 2 400 tick. Svängtröghet
+  är ett förlopp på sekunder och kan inte modelleras i ett tidssteg på femton
+  timmar. `turn_gain`, `turn_rate_max`, `lat_accel_max` borttagna i 0220.
+- **Utforskning som anspråk** med MLP:ns `y[0]` som bäring: vann 58 % av
+  tickarna eftersom `explore_drive` har median 0,50 mot hungerns 0,21.
+  Utforskning är persistens och fart, inte kurs.
+- **Sektorns mitt som bäring** i vägvalet: kvantiserade riktningen till sex
+  värden och blev sämre än ingen vägkostnad alls. Anspråkets egen bäring är
+  därför alltid kandidat.
+
+---
+
+## 10. Farten och delstegen — *Byggt*
+
+`Body.marschfart` (0219):
+
+```
+v = v_travel_ref · (M_mager_våt / 2 kg)^0,2      v_travel_ref = 1 200 celler/mån
+fart = allow_move · thrust · trötthet · move_factor · v / motstånd
+```
+
+Vid 2 kg och full gas är det 24 celler per tick. `move_factor` bär avmagring
+och skada (0229). Motståndet — vatten gånger `1 − buoyancy`, lutning uppför
+och nedför — sänker farten och höjer transportkostnaden; kostnaden ägs av
+`docs/metabolismen.md`. Scenariernas `fartskala` skalar `v_travel_ref` (0221).
+
+**Delstegen.** Sträckan delas i `ceil(L/3)` delsteg, högst åtta, där 3 är
+`kostnad_rackvidd/2`; djuret stannar där vattnet blir djupare än kroppen.
+Kursen omprövas inte inom ticken. Strömmens förskjutning adderas till
+tickens rörelse (5cba76b, 7024) och räknas inte in i `path_len`.
+
+### Mätt
+
+- **0219** (`runs/p219`, tre frön, 2 400 tick): faunan överlever i `f6-256`
+  för första gången; utan delsteg hamnade djuren i vatten 53 % av tickarna,
+  med 8 %.
+- **0221** (`runs/p221`): halv marschfart halverar beståndet och tar två
+  tredjedelar av rekryteringen; mediansteget 1,76 → 1,18 celler.
+- Realiserat median­steg: 1,76 (0221), 2,06 med p90 10,6 (0234),
+  2,8–3,0 (proben i `runs/p235`) celler per tick.
+
+### Falsifierat
+
+- **Kraftbalansen** `F_prop = c₁v + c₂v²` med `F_prop ∝ M^(2/3)`: gav
+  `fart ∝ M^0,95` mot biologins M^0,17–0,24 och en skala fyrtio gånger under
+  den bansträcka energimodellen betalade för. Explicit Euler mot draget var
+  dessutom divergent under 2,2 kg. Borttagen i 0219–0220.
+
+---
+
+## 11. Flockningen — *Byggt*
+
+`Agent._flock_anspravk`, ett anspråk på nivå 6 som blandar Reynolds tre regler
+till en bäring (`styrning.blanda`). Avståndet är normerat mot synvidden;
+`soc_bias = 2·sociability − 1`, tecknet vänder bäringen.
+
+```
+avstånd < REP_ZONE 0,35    separation     bort från närmaste, oavsett sociability
+annars                     kohesion       mot artfrändefältets tyngdpunkt,
+                                          vikt |soc_bias| · (d−0,35)/0,65
+                           alignment      mot medlemsviktad medelkurs,
+                                          vikt |soc_bias| · 4w(1−w)
+```
+
+Tyngdpunkten och alignmenten gäller bara för `sociability > 0,5`. Under 0,5
+blir kohesionstermen i stället undvikande av den närmaste artfränden, med
+samma avståndsvikt. Kohesionen läser det täta fältet — man dras mot
+främlingar — medan alignmenten viktas med affiniteten — man följer sina egna.
+Utan sektorfält faller alignmenten tillbaka på den närmastes kurs, sedd eller
+ihågkommen.
+
+### Mätt
+
+- **0104:** lokal kursordning 0,494 mot en blandad kontroll 0,407 vid
+  sällskaplighet 0,9 (kvot 1,21), ingen effekt vid 0,1.
+- **0233**, samma scenario i tre versioner: klustringen mot slumpfördelning
+  1,6× (p219), 2,0× (p224), 3,7× (baslinjen); andel med någon inom synhåll
+  8,5× slumpens i baslinjen.
+
+### Falsifierat
+
+- **"Den höjda farten bröt flockningen"** (0233): flockningen är bäst uppmätt
+  efter 0219, inte sämre.
+- **Synellipsen** (excentricitet 0,7, 0092–0101): blind åt sidan, där en
+  flockkamrat går. Ersatt av en cirkel; `ray_eccentricity` har ingen läsare.
+
+---
+
+## 12. Kända fel och glapp — *Mätt*
+
+1. **Steget, synvidden och ticklängden är samma fråga.** Marschfarten ger
+   11–28 celler per tick mot en synvidd på 7–12 och en vägkostnad som ser 6.
+   Delstegen löser hindren, inte beslutet. Perceptets isotropi (§2) är samma
+   motsättning på rumsaxeln. Öppen rad.
+2. **Parningsradien är 3,0 celler mot ett steg med p90 10,6.** Ett par kan hoppa
+   förbi varandra inom en tick; parningen prövas en gång per tick på
+   slutpositionerna. 74–76 % av episoderna med en komplementär partner inom
+   tre celler varar en tick. Öppen rad, "nästa", ägs gemensamt med
+   `docs/design-regleringen.md`.
+3. **`AP0`-radien** (§4). Öppen rad sedan 0235.
+4. **Genomuppslaget** i hot- och bytesbedömningen (§3).
+5. **Pingtakten är en heuristik utan kostnad**, och affinitetens avklingning
+   (§6) ärver dess kadens.
+6. **Döda fält och parametrar:** `risk_aversion` (locus 9), `flee_radius`,
+   `attack_energy_gain`, `n_rays`, `ray_eccentricity`, `ray_step` (bara
+   avståndssteget i `_acquire_neighbours`), `RaySensors.sense` och
+   `see_agent_first_hit`; `store.sense_radius` och `store.sense_rate` skrivs
+   men läses aldrig. Kommentaren i `_integrate_motion` beskriver fortfarande
+   farten som kraftbalans.
+
+---
+
+## 13. Synens axlar — *Förslag*
+
+Juli–augusti-skissen står kvar som förslag; inget av det är byggt.
+
+- **Fyra kontinuerliga axlar** i stället för fyra nivåer: räckvidd
+  (`sense_radius`, celler läses via `cells_within(r)`, kostnaden ~3r² faller ur
+  geometrin), frekvens (`sense_rate`, andel tick med ping), akuitet (hur mycket
+  de sex sektorerna blandas: låg akuitet ger alla sektorer medelvärdet) och
+  synfältets form (`sense_fov`, sektorernas vikt framåt mot jämnt). Brus
+  härleds ur akuiteten. Netto +3 loci.
+- **Kostnaden i tre delar:** struktur (bärs även oanvänd, ∝ r²·akuitet),
+  underhåll, aktivering per ping (∝ lästa celler). Då får pingtakten en
+  biologisk kostnad och upphör att vara heuristik (§12.5).
+- **Observerbara kännetecken i artfrändekanalen** — storlek och fart per
+  sektor ur per-cell-fält — så att hotbedömningen görs ur det som syns och
+  genomuppslaget (§3) kan tas bort.
+- **Sektorvärdena till MLP:n**, en patch där `OBS_DIM` ändras och inget annat.
+- **Rörelsens tre lägen** — vila, genomsöka, förflytta — skilda av fart och
+  persistens, med farten kopplad till läget.
+- **Delad kadens:** faunans sensing och rörelse i understeg inom världens tick,
+  som svar på §12.1 om farten ska upp mot det realistiska.
+
+Axlarnas ordning bör sättas av vad rörelsen kan uttrycka; en strategi som
+"sittande rovdjur" kräver persistens och jakt som fungerar först.
+
+---
+
+## 14. Låsta beslut — *Beslutat*
+
+1. **Sikten är lokal.** Allee-tröskeln löses i rörelsen, inte med längre
+   räckvidd. Aggregering inom radien, aldrig en global lista.
+2. **Sensorn detekterar, organismen tolkar.** Genomuppslaget är blockerande
+   och tas först; förväxling mellan flora, kadaver och artfrände är önskvärd
+   men inte blockerande.
+3. **Fast antal sektorer.** Nätverkets indimension får inte bero på
+   genotypen, så att vikterna förblir ärftliga.
+4. **Kursen är ett beslut per tick.** Ingen svängtröghet vid dt = 0,02;
+   rotationsbruset skalar med √dt.
+5. **Hårt val mellan anspråk, blandning bara inom ett beteende.** Nivåerna
+   skiljer nödläge från vardag. Detta ersätter augustibeslutet om viktade
+   drifter som vektorsumma, som aldrig byggdes.
+6. **Sinnena betalas som andel av basalen**, skalad som M^0,75.
+
+## 15. Vad som inte görs
+
+- **Längre synvidd för att djuren ska hitta varandra i glesa bestånd.** Bryter
+  beslut 1.
+- **Svängtröghet i nuvarande tidssteg.** Falsifierat, §9.
+- **Utforskning som riktningsanspråk.** Falsifierat, §9.
+- **Parningsanspråket utan närhetsfaktor** (försök 0234): anspråket vann oftare
+  men parningarna föll 18 % och alla tre frön dog ut tidigare; flocken, inte
+  jakten, levererar paren. **Uppvaktningsbromsen** (försök 0235): bromsen satt
+  bakom en grind som öppnas i 5–9 % av mötena. Båda tillbakadragna.
+
+## 16. Öppna beslut för användaren
+
+- **MLP:ns roll.** Augustibeslutet sade att nätverket ska vikta drifterna och
+  få en fri riktningskanal. Byggt är motsatsen: nätverket styr fart, grindar och
+  persistens, och `turn` kastas. Ska nätverket få en bäring, eller sätta
+  anspråkens styrkor, eller stå kvar som i dag?
+- **Synvidden eller farten** (§12.1): kortare synvidd, eller kortare
+  faunatick i understeg.
+- **λ och bottenordningen** mäts om när floran är lagad och predationen biter.
+
+## 17. Mätpunkter
+
+| mätpunkt | målvärde | status |
+|---|---|---|
+| rakhet över livet | > 0,069 och tillståndsberoende | 0,175 före omedelbar kurs; **ej mätt sedan** |
+| rakhet vid halverat `dt` | oförändrad | ej mätt sedan 5h |
+| redo djur som inte ser någon | minska | 18–29 % efter 0235 |
+| parningar per 1 000 redo-tick | nära facit A (18–21) | 16–53 efter 0236, brett mellan frön |
+| sensingens kostnad vid `sense_radius → 0` | noll, koden orörd | **nej**, nivå 0 ser 7 celler |
+| `sense_strength` med och utan kostnad | stabiliserande mot fri drift | **ja**, 0,377 mot drift (0232) |
+| sinnesnivåns radie används av individen | alltid | **nej**, `AP0` |
+| beteendetraits utan läsare | 0 | **1**, `risk_aversion` |
+| genomuppslag i perceptionen | 0 | **2**, `_evaluate_local_agent_drives`, `attack_risk` |
+| flockens klustring mot slump | > 1 | 3,7× (0233) |
+| steg per tick mot synvidd | < 1 | p90 10,6 mot 7 |
+| andel av styrningen ur MLP | följs | 0 — `turn` har ingen läsare |
