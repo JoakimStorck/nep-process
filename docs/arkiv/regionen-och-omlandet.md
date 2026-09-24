@@ -1,3 +1,5 @@
+> **Arkiverat 25 september 2026.** Gällande: `docs/varldens-skala.md`. Historik, inte sanning.
+
 # Regionen och omlandet
 
 *Augusti 2026. Fäster resonemanget om ett grovt lager runt den detaljerade

@@ -1,236 +1,377 @@
-# Världens skala
+# Världen: skala, tid och rand
 
-*Augusti 2026. Fastställer modellens längdskala och räknar om det som därmed
-inte längre stämmer.*
+*Reviderad 25 september 2026. **Det här dokumentet är den gällande sanningen
+om världen som ram:** cellens storlek och längdenheten, tidssteget och
+årstiden, världens position på planeten, världsfältens kadensklasser, randen
+och förslaget om ett omland. Där ett annat dokument säger något annat gäller
+det här. Terrängen, jorden, vattnet och näringens fysiska väg ägs av
+`docs/geologin-och-vattnet.md`; scenariofilens form och vad som gör en
+körning ogiltig ägs av `docs/scenariers-anatomi.md`.*
 
----
+*Varje avsnitt bär sin status:*
 
-## Beslutet
+- **Byggt** — beskriver koden som den är, med fil och parameter.
+- **Mätt** — uppmätt utfall, med körning och commit.
+- **Beslutat** — låst inriktning som inte öppnas under implementationen.
+- **Förslag** — ännu inte beslutat; användaren avgör formen och de förankrade
+  konstanterna innan något byggs.
+- **Falsifierat** — prövat och förkastat; ska inte prövas om.
 
-**En cell har arean 100 m². Längdenheten är därmed 10 meter, och avståndet
-mellan två cellcentrum 10,746 meter.**
-
-Höjd, vattendjup och vågrätt avstånd delar den enheten sedan 7011. Beslutet ger
-den ett namn och gör varje tal i modellen läsbart som en fysisk storhet.
-
-Arean är det runda talet, inte centrumavståndet. Skälet är att arean är det
-ekologin faktiskt räknar med — biomassa per cell, näring per cell, ljus per
-cell — medan centrumavståndet är en härledd konsekvens av hexgeometrin,
-`d = sqrt(2A/sqrt(3))`.
-
-## Varför tio meter
-
-Tre oberoende mått på cellstorleken, från `f4-start20` vid tick 1 200.
-
-| mått | cellsida som gör det realistiskt |
-|---|---|
-| florans biomassa per cell, 13,5 kg | 2,6 – 26 m |
-| faunans täthet, 28 djur på 16 384 celler | 4,1 – 18 m |
-| faunans fart, 24 cellbredder per månad | 1 250 – 6 250 m |
-
-De två första kommer från skilda delar av modellen — den ena ur
-näringsekonomin, den andra ur faunaekologin — och de överlappar mellan 4 och
-18 meter. **Farten är den ensamma avvikaren.**
-
-Vid 10 meter blir utfallet:
-
-```
-flora         135 g/m²        gräsmark ligger på 100–400, skog över 2 000
-faunatäthet   17 djur/km²     en 2 kg herbivor ligger på 10–100
-faunafart     0,24 km/månad   ett 2 kg däggdjur rör sig 30–150
-```
-
-Två av tre stämmer. Faunans fart är omkring **tvåhundra gånger för låg**.
-
-## Vad världen är
-
-```
-värld         celler        area        sida            hektar
-  64x128        8 192      0,82 km²    0,7 x 1,2 km         82
- 512x512      262 144      26,2 km²    5,5 x 4,8 km      2 621
-1024x1024   1 048 576     104,9 km²   11,0 x 9,5 km     10 486
-2048x2048   4 194 304     419,4 km²   22,0 x 19,1 km    41 943
-4096x4096  16 777 216   1 677,7 km²   44,0 x 38,1 km   167 772
-```
-
-Även den största körbara världen är fyrtio kilometer tvärs över. **Det är ett
-landskap, inte en kontinent**, och det gäller oavsett hur mycket hårdvara vi
-kastar på problemet: en kontinent skulle kräva tio miljoner celler per sida.
+*Ersätter: den ursprungliga versionen av det här dokumentet (augusti 2026),
+`docs/varldens-kadensmodell.md` (juli 2026, underlag för Steg 3) och
+`docs/regionen-och-omlandet.md` (augusti 2026, 7016–7017). De ligger i
+`docs/arkiv/`; det som fortfarande gäller står här.*
 
 ---
 
-## Vad som därmed inte stämmer
+## 1. Skalan — *Beslutat*
 
-### Latituden är död
+**En cell har arean 100 m². Längdenheten är 10 meter, och avståndet mellan två
+cellcentrum är 10,746 meter.**
 
-Jordens meridionella temperaturgradient är ungefär trettio grader över nittio
-breddgrader, alltså 0,003 grader per kilometer. Över modellens
-nord-sydliga utsträckning ger det:
+Höjd, vattendjup och vågrätt avstånd delar enheten sedan 7011. Arean är det
+runda talet och centrumavståndet dess följd, `d = sqrt(2A/sqrt(3))`, eftersom
+arean är vad ekologin räknar med: biomassa, näring och ljus per cell.
 
-```
- 128 rader =  1,2 km  ->  0,004 °C
- 512 rader =  4,8 km  ->  0,014 °C
-1024 rader =  9,5 km  ->  0,029 °C
-2048 rader = 19,1 km  ->  0,057 °C
-4096 rader = 38,1 km  ->  0,114 °C
-```
+*Byggt* i `grid.py`: cellarean är 1, `COL_SPACING = sqrt(2/sqrt(3)) = 1,0746`
+och `ROW_SPACING = COL_SPACING · sqrt(3)/2 = 0,9306`. En värld med lika många
+rader som kolumner är därför inte kvadratisk i meter.
 
-Vid den största världen är latitudens bidrag en tiondels grad. Modellen har i
-dag trettio grader mellan pol och ekvator — **tvåhundrafemtio gånger för
-mycket vid 4096 rader, och tiotusen gånger för mycket vid dagens 128.**
+### 1.1 Varför tio meter — *Mätt*
 
-Det slår ut tre saker på en gång:
+Skalan valdes i augusti ur tre oberoende mått i `f4-start20` vid tick 1 200:
+florans biomassa per cell gav en cellsida på 2,6–26 m, faunans täthet 4,1–18 m
+och faunans fart 1 250–6 250 m. De två första överlappar; farten var den
+ensamma avvikaren, omkring tvåhundra gånger för låg.
 
-**Klimatbanden.** `T_band` som funktion av latitud har ingen fysisk grund. Med
-en enda klimatzon blir temperaturen en profil i tiden och inte i rummet, vilket
-kollapsar `T_band` från `n_bands` till en skalär.
-
-**Polarhavet.** Det finns ingen pol. Havet är i dag placerat där latituden gör
-klimatet obeboeligt, och det argumentet finns inte kvar.
-
-**Kontinentallutningen.** Den stiger från kust mot inland för att organisera
-dräneringen mot två hav. Utan hav har den inget att dränera mot.
-
-### Årstiden överlever oförändrad
-
-**Årstidsvariationen beror inte alls på skalan.** En dal på fyrtio kilometer
-har fullständigt normala årstider — det är samma sol och samma axellutning.
-Det som försvinner är att årstidens *amplitud* varierar med latitud; den blir
-en enda siffra för hela världen.
-
-Det är en förenkling och inte en förlust. Modellens tidsmässiga klimatvariation
-är intakt; det är bara den rumsliga som var påhittad.
-
-### Två rumsliga gradienter överlever, och de är starkare än latituden var
-
-**Höjdgradienten.** Vid 6,5 grader per kilometer, som är jordens faktiska
-lapse rate:
+Läget i dag, med samma skala:
 
 ```
-relief   40 m  ->  0,26 °C     dagens fyra längdenheter
-relief  100 m  ->  0,65 °C
-relief  300 m  ->  1,95 °C
-relief  500 m  ->  3,25 °C
-relief 1000 m  ->  6,50 °C
+storhet          nu                                   källa                     jämförelse
+flora            ~240 000 kg på ~52 000 landceller    f6-256-utan-fauna,        gräsmark 100–400 g/m²
+                 = 4,6 kg/cell = 46 g/m²              mån 200–500 (TODO,
+                                                      "florans insvängning")
+fauna, grundare  80 på 6,55 km² = 12/km²              f6-256                    2 kg herbivor 10–100/km²
+fauna, bestånd   bommar till tusentals och kraschar;  runs/p236 (0236)          —
+                 3 411 djur i frö 4 = 520/km²
+fauna, fart      1 200 cellbredder/mån riktat,        agent.py, 0219            se 2.2
+                 4 340 bansträcka ≈ 1,4 km/dygn
 ```
 
-Dagens relief på fyrtio meter ger en fjärdedels grad, alltså nästan ingenting.
-Men ett kuperat landskap på tio till fyrtio kilometer kan mycket väl ha
-trehundra till femhundra meters relief — det är en genomsnittlig lutning på
-någon procent, alltså mjukare än dagens terräng. **Med realistisk relief blir
-höjdgradienten två till tre grader**, vilket är tjugo gånger mer än latituden
-någonsin kunde ge vid den här storleken.
+Farten är inte längre avvikaren (0219). Floran ligger i dag *under*
+gräsmarkens spann; i augustimätningen var den 135 g/m², i den platta
+`f4-start20`. Skalan står sig: ingen av storheterna
+kräver en annan cellstorlek, men florans nivå är värd att följa när markmodellen
+byggs (`docs/geologin-och-vattnet.md` §7).
 
-**Kalluftsdränering.** Kall luft är tyngre och rinner nedför. I ett kuperat
-landskap samlas den i sänkorna, och inversioner på fem till tio grader mellan
-dalbotten och sluttning är vanliga klara nätter. Det är den mekanism som lägger
-frostlänta partier i dalarna och som gör att en dalbotten kan vara kallare än
-kullen ovanför trots att den ligger lägre — alltså **motsatt tecken mot lapse
-rate**, och därför inte något lapse rate kan ersätta.
+### 1.2 Vad världen är — *Byggt*
 
-Den verkar på hundratals meter, alltså på precis den skala modellen har. Den är
-sannolikt den starkaste rumsliga temperatursignalen i en värld av den här
-storleken.
-
-En tredje kandidat är **sluttningsriktning** — nord- mot sydsluttning skiljer
-flera grader i strålningsbalans. Den kräver en solvinkel och en normalvektor
-per cell, alltså mer maskineri, men den är verklig på samma skala.
-
-### Faunans fart
-
-Tvåhundra gånger för låg för en tvåkilos organism. Två utvägar, och de utesluter
-varandra:
-
-**Djuren är mycket mindre än två kilo.** Vid tio meters celler är 0,24 km per
-månad rimligt för en stor skalbagge eller en snigel. Men modellens fauna är
-jämnvarm med termoreglering, och en jämnvarm organism på några gram är
-fysiologiskt omöjlig — värmeförlusten skalar med ytan och ingen kropp så liten
-kan hålla trettiosju grader.
-
-**Farten är felkalibrerad.** Den sattes mot vad som ser levande ut i viewern,
-inte mot något fysiskt, och den är den enda parameter som kopplar faunans kropp
-till världens skala. Att höja den tvåhundra gånger går inte — vid dt = 0,02
-månader skulle djuret röra sig hundra cellbredder per tick och all sensing bli
-meningslös. Taket är omkring en cellbredd per tick, alltså ungefär femtio
-gånger dagens värde, och även det är tio gånger under det realistiska.
-
-**Det är alltså inte löst av att skalan fastställs.** Motsättningen är verklig:
-ett däggdjur som rör sig realistiskt över ett landskap av den här upplösningen
-korsar flera celler per tidssteg, och då kan modellen inte längre beskriva var
-det befinner sig mellan besluten. Antingen kortas tidssteget, eller så accepteras
-att faunan rör sig långsammare än sin kropp motiverar, eller så byts faunans
-kroppsstorlek.
-
-Det är den viktigaste öppna frågan i modellen efter det här dokumentet.
-
-### Havet överlever — det definieras av basnivån, inte av polen
-
-Ett första utkast drog slutsatsen att havet måste bort med latituden, och att
-näringen därmed förlorar sin sänka. **Den slutsatsen var fel.**
-
-Det som gör ett hav till ett hav är inte att det ligger vid polen utan att det
-ligger vid **basnivån**: allt annat dräneras till det, och det dräneras
-ingenstans. Det är en hydrologisk definition och inte en geografisk, och den är
-skalfri — den fungerar lika bra i en dalgång på fyrtio kilometer som på en
-planet. Kaspiska havet är ett hav i exakt den meningen.
-
-Koden gör redan rätt. `_ocean_mask` från 7012 tar den största sammanhängande
-mängden under havsnivån, alltså efter höjd och inte efter latitud. Det är bara
-*placeringen* som var latitudberoende, genom polarsänkans form.
-
-Placeras havet i stället som en bred bassäng gör den formen två jobb samtidigt:
-den är havet, och dess mjuka kant är den regionala lutningen mot basnivån.
-Kontinentallutningen behövs då inte som egen form — den generaliseras från "mot
-polerna" till "mot basnivån", vilket är vad den alltid egentligen var.
-
-Uppmätt vid 64x128, ett hav placerat som bassäng och ingen latitud alls:
+Hexgeometrin ger utsträckningen exakt:
 
 ```
-grundhöjd  radie  djup   hav     sjö    största sjö  maxflod  relief  strandade
-   1,0       40    4,0   27,3 %  6,71 %     183       2 012   47 m       0
-   1,5       45    5,0   30,9 %  2,49 %     106       1 283   57 m       0
-   2,0       50    6,0   35,3 %  1,35 %      64         936   67 m       0
+värld         celler        area        sida (öst–väst × nord–syd)   används av
+  64x64         4 096      0,41 km²     0,69 x 0,60 km               liten6 (rökprov)
+  64x128        8 192      0,82 km²     0,69 x 1,19 km               f5-terrang, geo-d
+  64x256       16 384      1,64 km²     0,69 x 2,38 km               f4-*, geo (platta/äldre)
+ 256x256       65 536      6,55 km²     2,75 x 2,38 km               f6-256 och varianter
+ 512x512      262 144     26,2 km²      5,50 x 4,76 km               —
+1024x1024   1 048 576    104,9 km²     11,0 x 9,53 km                —
+4096x4096  16 777 216  1 677,7 km²     44,0 x 38,1 km                —
 ```
 
-Noll strandade celler i samtliga fall — all dränering terminerar, och
-näringssänkan från 7007 fungerar oförändrat. Grundhöjden måste överstiga
-bassängens bidrag på avstånd, annars sänker den mjuka kanten hela världen: vid
-grundhöjd noll och radie 40 blev 76 procent av världen hav.
-
-Kvar står ett val som inte är tvingande men värt att göra medvetet. Ett hav vid
-basnivå i en sluten värld är endorheiskt, och i verkligheten gör en avloppslös
-bassäng sig av med material genom att begrava det i sedimentet snarare än att
-skicka det någon annanstans. Att låta näringen lämna modellen vid havet är
-alltså rätt mekanism med fel namn: det är sedimentation, inte export.
+**Det är ett landskap, inte en kontinent**, och det gäller oavsett hårdvara.
+Ekologiska körningar görs i dag vid högst 256x256, ~45 ms/tick vid jämvikt
+(CLAUDE.md, p205). Större världar är mätta bara för enskilda pass: världens
+`step()` vid en miljon celler (Steg 3) och hydro vid 512x512, 0,68 ms (Steg 7).
+Hela modellen har aldrig körts över 256x256.
 
 ---
 
-## Vad detta inte är
+## 2. Tiden — *Byggt*
 
-Det är **ingen katastrof och ingen ny riktning.** Modellens ekologi, fysiologi,
-näringsekonomi och hydrologi är oförändrade — de var kalibrerade mot varandra
-och är det fortfarande. Det som ändras är vad världen *föreställer*.
+`WorldParams.dt = 0,02` månader, ungefär 14,6 timmar; 50 tick per månad.
+`year_len = 12` månader. Tidsenheten i allt — takter, loggintervall,
+`--world-every`, `--pop-every` — är **månader**, inte tick.
 
-Manifestet kräver en konsekvent fysikmotor. En sådan går inte att ha med två
-längdskalor som skiljer tvåhundra gånger, och det var bara en tidsfråga innan
-motsättningen blev tvingande. Att den blev det nu, när höjden fick en enhet, är
-en följd av att geometrin och fysiken började hänga ihop — alltså av att
-projektet gick åt rätt håll.
+`t = 0` är astronomisk vårdagjämning. Den termiska eftersläpningen gör att
+startklimatet ligger under årsmedlet och stiger (7014), så sådden sker i sen
+vinter.
 
-## Ordningen härnäst
+`dt` sätts i scenariot (`varld.dt`, förval 0,02) och är den enda parameter som
+ändrar innebörden av varje annan; se `docs/scenariers-anatomi.md`.
 
-1. **Klimatet blir en tidsprofil utan rumslig latitud.** `T_band` kollapsar till
-   en skalär plus höjdmodifieraren. Billigare än i dag.
-2. **Lapse rate sätts till 6,5 grader per kilometer**, alltså 0,065 per
-   längdenhet — och blir därmed härledd ur fysik i stället för vald.
-   Höjdgradienten blir försumbar tills reliefen växer, vilket är korrekt.
-3. **Reliefen skalas upp** mot vad ett kuperat landskap av den storleken
-   faktiskt har, tre- till femhundra meter.
-4. **Havet placeras efter höjd i stället för efter latitud** — en bred bassäng
-   som både är basnivån och den regionala lutningen mot den. Ingen ny mekanism
-   krävs; `_ocean_mask` klassar redan efter höjd. Näringens sänka döps om från
-   export till sedimentation.
-5. **Faunans fart** utreds separat. Den är inte löst.
+### 2.1 Tidsstegsinvarians — *Byggt*
 
-Ingen av de fem är stor i sig. Tillsammans är de den anpassning som gör att
-fysiken och geometrin faktiskt går ihop.
+Modellen har aldrig körts med annat `dt` i en körning som utvärderats, men flera
+mekanismer är gjorda invarianta inför ett byte: betesytan följer bansträckan
+gånger `dt` (0172), betningens intag skalar som `dt¹` i stället för `dt²` (0176),
+och rotationsbruset skalar som `√dt` (`docs/rorelsens-arkitektur.md`).
+**Mätt i 0176:** med den gamla formen tog en halvering av tidssteget 27 % av
+intaget. Ett kadensbyte hade svultit populationen utan att någon mekanism
+ändrats — det är skälet att varje nytt pass ska prövas mot `dt`.
+
+### 2.2 Faunans fart och ticken — *Byggt*
+
+Augustidokumentets viktigaste öppna fråga var att faunans fart låg tvåhundra
+gånger under det realistiska och att ett tak på omkring en cellbredd per tick
+hindrade en höjning. **Den är löst i 0219**, på ett tredje sätt än de två
+dokumentet såg:
+
+- Marschfarten härleds biomekaniskt, `v = v_travel_ref · (M/2 kg)^0,2` med
+  `v_travel_ref = 1 200` cellbredder per månad (`agent.py`), alltså 24
+  cellbredder per tick vid full gas för ett djur på 2 kg. Energimodellens
+  bansträcka är 4 340 cellbredder per månad.
+- Sträckan **gås i delsteg** inom ticken, högst `kostnad_rackvidd / 2 = 3`
+  cellbredder och högst åtta, och djuret stannar där vattnet blir djupare än
+  det självt.
+- **Mätt:** mediansteget är 2,06 cellbredder per tick och p90 10,6 (TODO,
+  öppen rad om parningsradien). Faunan överlever i `f6-256` för första gången
+  efter 0219–0224.
+
+Det som står kvar är att **beslutet fattas en gång per tick**: kursen omprövas
+inte under ticken, bara fotfästet. Ett djur i p90 går hundra meter blint. Den
+kvarvarande följden — ett par kan passera varandra inom en tick, parningsradien
+3,0 mot p90-steget 10,6 — hör till `docs/design-regleringen.md`.
+
+### 2.3 Kortare tick eller delad kadens — *Förslag*
+
+Två vägar har nämnts och ingen är vald. **Dygnstick** (`dt ≈ 0,033`) gör
+fjortontimmarsbeslutet till ett dygnsbeslut men förändrar inte problemet i
+grunden; ett timtick ger fjorton gånger körtiden. **Delad kadens** — världen och
+floran på 0,02 månader, faunans sensing och beslut i understeg — kostar bara
+faunapassen flera gånger, och de är en bråkdel av tickens arbete. Ingen av
+vägarna behöver väljas förrän en mätning visar att beslutsintervallet binder.
+
+---
+
+## 3. Världens position och årstiden — *Byggt*
+
+**Världen ligger *på* en breddgrad; den spänner inte över flera.** Scenariot
+anger `latitud` och `kontinentalitet` (förval 48,0 och 0,55), och `klimat.py`
+härleder ur dem tre tal en gång vid världens tillkomst (7014):
+
+```
+årsmedel       T_mean = 25,93 − 49,20·(φ/100)² + k·(4,83 − 50,35·(φ/100)²)   residual 1,96 °C
+amplitud       T_amp  = (4,51 + 21,73·k) · sin|φ|                            residual 2,13 °C
+eftersläpning  2,0 − 1,0·k månader
+```
+
+Koefficienterna är **anpassade**, inte härledda: sjutton stationer från
+Singapore till Jakutsk, höjdkorrigerade till havsnivå med 6,5 °C/km. Förvalet
+ger 10,9 °C ± 12,2 — ett tempererat inlandsklimat. Negativ latitud inverterar
+årstiden. Kända svagheter står i `klimat.py`: maritim amplitud på hög latitud
+underskattas (Bergen 6,8 mot formelns 3,9), och kontinentalitet nära 1 vid
+ekvatorn extrapolerar. Nederbörden härleds inte ur positionen.
+
+Luftens temperatur är en **skalär i tiden**, `World.T_air =
+T_mean + T_amp · sin(2π(t − eftersläpning)/year_len)`, och cellens temperatur
+är `T_air + _T_offset[cell]`, där den statiska modifieraren bär höjden. Hur
+temperaturen och nederbörden verkar per cell — lapse rate, orografi,
+tillväxtgrind — ägs av `docs/geologin-och-vattnet.md` §3.
+
+Fotoperiod och dygnsamplitud hör hit fysiskt men saknar läsare; 7022
+(fotoperioden med florans ljusbudget som första läsare) är öppen.
+
+### 3.1 Latituden som cellfält — *Falsifierat*
+
+Modellen hade trettio grader mellan pol och ekvator över världens rader.
+Jordens meridionella gradient är 0,003 °C/km; även 4096 rader, 38 km, ger
+0,11 grader. Latitudbanden, polarhavet och kontinentallutningen mot polerna
+föll därför i 7013 och 7018. **Latituden ska inte återinföras som cellfält.**
+Den kan bara komma tillbaka som regionfält i ett omland (§6).
+
+**Kvarleva:** `Grid` bygger fortfarande `cell_lat` och `band_lat` med
+formen `(1 + cos(2π·rad/h))/2` från 0112, och `n_bands`/`bands_of_cells`. Ingen
+del av världen eller biologin läser dem; läsarna är viewerns bandmedel och
+`calibrate.py`. 7015 sade att `cell_lat` skulle dö i 7017, som blev en
+dokumentpatch utan kod.
+
+### 3.2 Rumsliga temperatursignaler som finns på den här skalan — *Förslag*
+
+Höjdgradienten är den enda som är byggd, och vid dagens relief (53 m i
+`f6-256`) ger den 0,2 °C (968a195). **Kalluftsdränering** — inversioner på
+5–10 grader i sänkor klara nätter, med motsatt tecken mot lapse rate — och
+**sluttningsriktning** är verkliga på hundratals meter och därmed på modellens
+skala. Båda är egna mekanismer och väntar enligt
+`docs/geologin-och-vattnet.md` §9.
+
+---
+
+## 4. Kadensklasserna — *Byggt*
+
+Ett världsfält har både en ägare och en kadens. Ägaren säger vem som skriver;
+kadensen säger hur ofta fältet behöver röras. **En tom cell ska vara billig**,
+av samma skäl som en organism utan en kapacitet inte ska kosta något för den.
+Principen står i README.md; ett pass skrivs mot fältets kadensklass från
+början.
+
+| klass | form | instanser i `world.py` |
+|---|---|---|
+| **statisk** | skalär tills något varierar fältet rumsligt; promoveras en gång till array | `elevation` (skalär i platt värld, array med terräng), `_T_offset`, dräneringsnätet; `rain_input`, `spring_input`, `infiltration`, `evaporation` som skalärer, lästa bara av den platta världens hydro |
+| **profilberoende** | profil längs en koordinat plus valfri per-cell-modifierare | ingen instans. Klimatet har profillängd ett: `T_air` plus `_T_offset` |
+| **glest dynamisk** | aktiv mängd; inaktiva celler exakt noll; pass arbetar mot mängden | `detritus` och `detritus_structure`, `carcass` och `carcass_structure`. Tröskel `_DETRITUS_EPS`; aktiveringar slås ihop en gång per tick |
+| **tätt dynamisk** | fullt svep | `nutrient` (diffusion i `transport_pass`), `soil_water`, `water` |
+| **nätverksdynamisk** | tätt men riktat; varje cell rörs en gång i `flow_order` | `discharge` |
+| **härledd vid läsning** | beräknas när den läses | `surface_level`, `submerged`, `flow_strength`; `temperature_field()` bara för visning |
+
+Kontraktet för glesa fält prövas av `invariants.check_sparse_fields`, **men
+bara för förnan** — kadavret bär samma maskineri utan invariant.
+
+**Spatialindexet** följer samma princip (`organism_store.rebuild_spatial_index`):
+glest CSR över bebodda celler, ingen term i `n_cells`, numba-kärna sedan 0207.
+Andra anropet per tick är no-op när ingen flyttat.
+
+**Mätt (Steg 3, en miljon celler):** världens `step()` 14,41 → 0,047 ms per
+tick, målet var storleksordningen 10. Bilden ändrades medvetet när näringen
+blev tätt dynamisk och hydro kom; hydro vid 65 536 celler kostar 0,65 ms
+(0204).
+
+### 4.1 Glesning av hydro — *Falsifierat som behov*
+
+Kadensskissen planerade en aktiv front för hydro, validerad mot en tät
+referens. Den motiverades av att ett tätt grannflöde skulle kosta för mycket.
+Jämviktslösningen kostar 0,68 ms vid 262 144 celler, mindre än laplacianen i
+`transport_pass`, och 7011 **utgick**. Tas bara upp igen om en mätning i
+realistisk skala visar att hydro binder.
+
+---
+
+## 5. Randen: hexagonal torus — *Byggt*
+
+`grid.py`: spetsiga hexagoner med radoffset (odd-r), udda rader en halv
+cellbredd åt höger. Världen wrappar i båda led; antalet rader måste vara jämnt,
+annars matchar halvcellsförskjutningen inte vid sömmen. `distance()` prövar
+torusens nio translationer; `cells_within()` är bredden-först i grannmatrisen.
+Ingen het loop utanför `Grid` använder rad eller kolumn — geometrin syns bara
+när `neighbor_idx` byggs och i `cell_of_many`.
+
+Torusen är ett provisorium, men ett ärligt: ett periodiskt randvillkor säger
+att landskapet fortsätter och att det som lämnar liknar det som kommer in. En
+hård rand vore sämre — en vägg utan andra sida. Havet ligger som världens
+basnivå i en bred bassäng mitt i kartan (`terrain._default_shapes`), vilket
+gör att dräneringen terminerar inuti världen trots torusen.
+
+---
+
+## 6. Regionen och omlandet — *Förslag*
+
+*Inget är byggt. 7016 och 7017 var dokumentpatchar. Formen och konstanterna
+avgörs av användaren.*
+
+### 6.1 Idén
+
+Den detaljerade världen — allt som i dag är modellen — blir en **region** i ett
+grovt rutnät av regioner utan inre upplösning: *one-way nesting*, som klimat-
+och hydrologimodeller gör. Regionen behåller allt. Varje grovregion bär ett
+fåtal skalärer — höjd, latitud, nederbörd, temperatur, bördighet, möjligen en
+faunatäthet och en genpoolssammanfattning (medel och varians per locus). Tio
+tusen regioner med tio fält är 800 kB; **lagret är gratis, kopplingen kostar.**
+
+```
+rutnät à 1024²   utsträckning       latitudspann   meridionell ΔT
+ 16x16            176 x 152 km        1,4°           0,46 °C
+100x100         1 100 x 953 km        8,6°           2,86 °C
+256x256         2 817 x 2 440 km     22,0°           7,32 °C
+```
+
+### 6.2 Vad det löser
+
+- **Uppströms.** Regionen är i dag hela sitt eget avrinningsområde, och en flod
+  kan aldrig bli större än regionens nederbörd. Inflöde vid randceller från
+  högre grannregioner är ett tal per randcell. Den starkaste och billigaste
+  posten.
+- **Latituden på rätt skala.** Tre grader kräver tusen kilometer. Som
+  regionfält är latituden, regnskuggan och kontinentaliteten verkliga.
+- **Genflödet.** Grundarflaskhalsen är mätt (effektiv populationsstorlek fem;
+  i p91 tog två grundarlinjer av tjugo 73 % av avkommorna). Enligt Wrights
+  tumregel räcker en migrant per generation för att hålla
+  ihop delpopulationer — flödet får vara mycket glest.
+
+### 6.3 Farorna
+
+- **Två biologier.** En grovregion bär **produktivitet, inte population**:
+  ingen individ och ingen evolution utanför den detaljerade regionen.
+- **Tvåvägskoppling** är där riktiga modeller får artefakter. Envägs tills en
+  mätning kräver annat.
+- **Massbalansen.** Näringsbalansen är i dag hård invariant inom 1e-9. Den kan
+  bli sluten på systemnivå, men bara om grovregionerna har **konton** och inte
+  bara egenskaper; konton hör till samma steg som det första flödet över
+  randen.
+- **Skalfelen.** En region om 1024² är 1 048 576 celler; varje flöde över
+  gränsen bär kvoten, och en storhet som inte kan uttryckas i modellens enheter
+  märks som kalibrerad.
+
+### 6.4 Formen
+
+Grovregionerna ska sitta i ett **hexagonalt gitter** — sex likvärdiga grannar.
+En hexagon kaklar inte av hexagoner (rot-7-hierarkin vrider drygt 19° per
+nivå), men en **60-graders romb** i axialkoordinater kaklar exakt och bildar ett
+triangulärt gitter med sex grannar. Omlandet blir då ett `Grid` till.
+
+7017 gick längre och föreslog att **också den detaljerade regionen** blir en
+romb: med `id = q + r·m` blir grannarna sex konstanta förskjutningar
+(`±1, ±m, +1−m, −1+m`), radpariteten försvinner, och en numba-kärna slipper
+läsa `neighbor_idx` (6,3 MB vid 262 144 celler, större än L2). Regionen blir
+då en parallellogram, och viewern måste hantera det. **Påståendet om
+snabbhet är inte mätt.** Se den öppna motsägelsen i §6.6.
+
+### 6.5 Ordningen, om det byggs
+
+1. **Statiskt omland, envägs**: höjd, latitud, nederbörd, temperatur.
+   Levererar inflöde vid randceller och dräneringsriktning ut. Torusen faller
+   här — med en mottagare på andra sidan, inte en vägg.
+2. **Konton** för vatten och näring i omlandet, så att balansen sluter sig på
+   systemnivå.
+3. **Migration** med genpool från grannregionerna.
+4. **Tvåvägs**, bara om en mätning kräver det.
+
+Havet är redan byggt som *en form bland andra* (`former` i `TerrainParams`,
+standardformen är en bassäng) och inte inbakat i dräneringskoden. Med ett
+omland ligger basnivån utanför regionen, och flytten ska då kosta en parameter,
+inte en ombyggnad.
+
+### 6.6 Öppet
+
+- **Rombens förenlighet med kontinuerlig rörelse.** `grid.py`s docstring
+  förkastar romben för den detaljerade världen: *att gå rakt uppåt och wrappa
+  skulle förflytta en i sidled — en osynlig drift utan biologisk motsvarighet*.
+  Invändningen gäller wrap på torus. Utan torus (nivå 1) faller den kanske,
+  men det är inte prövat. Användaren avgör om romben gäller bara omlandet eller
+  också regionen.
+- **Regionstorleken** blir med ett omland en modelleringsfråga — var gränsen
+  mellan upplöst och aggregerad ekologi går — och inte bara vad maskinen orkar.
+
+---
+
+## 7. Låsta beslut — *Beslutat*
+
+1. **Cellen är 100 m², längdenheten 10 m.** Varje ny storhet får enhet i den.
+2. **Tidsenheten är månaden**; `dt = 0,02` tills en mätning motiverar byte, och
+   varje nytt pass prövas mot `dt`.
+3. **Världen ligger på en breddgrad.** Latitud och kontinentalitet är skalärer i
+   scenariot; klimatet härleds en gång ur dem.
+4. **Varje världsfält har en kadensklass**, och pass skrivs mot den.
+5. **Torusen behålls** tills ett omland finns att ta emot det som lämnar.
+
+## 8. Vad som inte görs
+
+- **Latitud som cellfält**, i någon form (§3.1).
+- **Glesning av hydro** utan mätning som kräver den (§4.1).
+- **Longitud.** Ger ingenting utan en karta över planeten.
+- **En hård rand** i stället för torusen. Ett sämre provisorium än det som finns.
+- **Evolverande grovregioner** i ett omland (§6.3).
+
+## 9. Mätpunkter
+
+| mätpunkt | målvärde | status |
+|---|---|---|
+| världens `step()` vid en miljon celler | storleksordningen 10 ms | 0,047 ms (Steg 3, före tät näring och hydro) |
+| glesa fält: inaktiva celler exakt noll | hård invariant, alla glesa fält | håller för `detritus`; **`carcass` saknar invariant** |
+| klimatets residual mot stationerna | redovisad | 1,96 °C medel, 2,13 °C amplitud (7014) |
+| faunans fart mot kroppen | biomekanisk, `v ∝ M^0,2` | håller (0219) |
+| beslut per sträcka | ett beslut per synvidd | **nej**: ett per tick, p90-steget 10,6 cellbredder |
+| florans biomassa per cell mot verkliga ekosystem | inom gräsmarkens 100–400 g/m² | **nej**, ~46 g/m² |
+| rumslig temperatursignal | märkbar för floran | **nej**, 0,2 °C (968a195) |
+| fält utan läsare i `Grid` | inga | `cell_lat`, `band_lat` läses bara av viewern och `calibrate.py` |
+| körning med `dt ≠ 0,02` | utvärderad | **aldrig gjord** |
+| hela modellen över 256x256 | körd | **aldrig gjord** |

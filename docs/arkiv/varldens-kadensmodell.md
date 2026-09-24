@@ -1,3 +1,5 @@
+> **Arkiverat 25 september 2026.** Gällande: `docs/varldens-skala.md`. Historik, inte sanning.
+
 # Designskiss — världens kadensmodell
 
 *Juli 2026. Underlag för Steg 3 i TODO.md. Status: förslag, inte beslut — uppdateras eller markeras som ersatt när steget byggs.*

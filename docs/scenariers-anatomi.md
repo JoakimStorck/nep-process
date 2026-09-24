@@ -1,186 +1,212 @@
 # Scenariers anatomi
 
-*Augusti 2026. Vad ett scenario är, vilka sektioner det består av, och vad som
-gör en körning ogiltig.*
+*Reviderad 25 september 2026. **Det här dokumentet är den gällande sanningen
+om scenariofilen:** vad ett scenario är, vilka sektioner det har, hur det möter
+kommandoraden, vilka scenarier som finns och vad som gör en körning ogiltig.
+Världens fysik — skala, tid, klimatets position — ägs av
+`docs/varldens-skala.md`; terrängens parametrar av
+`docs/geologin-och-vattnet.md`. Statusmärkningen är densamma som där: Byggt,
+Mätt, Beslutat, Förslag.*
+
+*Ersätter den ursprungliga versionen (augusti 2026, 0173).*
 
 ---
 
-## Vad ett scenario är
+## 1. Vad ett scenario är — *Byggt*
 
-Ett scenario är **en körnings utgångsläge som data**, och det skrivs till
-körningens katalog så att varje utfall bär sitt eget utgångsläge.
+Ett scenario är **en körnings utgångsläge som data** (`scenario.py`, 0106).
+`kor.sh` skriver det till körningens katalog som `scenario.yaml`, bredvid
+`commit.txt`, `dirty.txt` och konsolutskriften, så att varje utfall bär sitt
+eget utgångsläge.
 
-Före `scenario.py` var utgångsläget fjorton kommandoradsflaggor, varav sex bara
-beskrev scenariot. Tre av dem — `nutrient_input`, `nutrient_init`,
-`detritus_init` — skalar alltid tillsammans men räknades fram för hand vid varje
-körning, och de hann gå isär två gånger. Det är den sortens fel formen finns för
-att omöjliggöra.
+Före `scenario.py` var utgångsläget fjorton kommandoradsflaggor. Tre av dem —
+`nutrient_input`, `nutrient_init`, `detritus_init` — skalar alltid tillsammans
+men räknades fram för hand, och de hann gå isär två gånger.
 
-### Den bärande regeln
+### 1.1 Den bärande regeln — *Beslutat*
 
 > **Filen anger avsikter. Koden härleder tal.**
 
 `bordighet: 4.0` i stället för tre näringskonstanter. `sadd: bordighet` i
 stället för ett plantantal. `insatts_vid: jamvikt` i stället för ett gissat
-tick — det felet gjorde både p87 och p97 ogiltiga, eftersom faunan mötte en
-halvfärdig flora. `fartskala: 0.5` i stället för ett eget marschfartstal.
+tick — det felet gjorde p87 och p97 ogiltiga, eftersom faunan mötte en
+halvfärdig flora. `fartskala: 0.5` i stället för ett eget fartal. Varje
+härledning ligger i `scenario.py` som en `@property` med sin motivering.
 
-Varje härledning ligger i `scenario.py` som en `@property` med sin motivering.
-Ett tal i filen som inte är en avsikt är ett tal som kommer att gå isär från sitt
-syskon.
-
-### Vad som inte hör hemma här
+### 1.2 Gränsen mot parameterklasserna — *Beslutat*
 
 Scenariot beskriver **detta körningsfall**, inte modellen. Konstanter som gäller
-all fysik och all biologi hör i `WorldParams`, `AgentParams` och `PopParams` med
-sin härledning i kommentaren. Skillnaden är prövbar: *skulle två olika värden
-kunna vara samtidigt riktiga i två körningar?* Bördighet ja, cellarea nej.
+all fysik och biologi hör i `WorldParams`, `AgentParams` och `PopParams`.
+Provet: *kan två olika värden vara samtidigt riktiga i två körningar?*
+Bördighet ja, cellarea nej.
 
 ---
 
-## Sektionerna
+## 2. Sektionerna — *Byggt*
+
+Okända nycklar är **fel, inte tystnad**, på varje nivå: toppnivån, varje
+sektion och `varld.terrang`.
 
 ### `namn`
 
-Bär in i loggarna och i körningskatalogen. Ska räcka för att peka ut filen.
+Bär in i loggarna och i körningskatalogen.
 
-### `varld` — vad världen är
+### `varld` — vilken värld
 
-Storlek, kadens, bördighet, position på planeten, terräng.
+| fält | förval | betydelse |
+|---|---|---|
+| `bredd`, `hojd` | 64, 256 | i celler; `hojd` måste vara jämn. En cell är 100 m² och en värld på 256x256 är 2,75 x 2,38 km — se `docs/varldens-skala.md` §1 |
+| `dt` | 0,02 | ticklängden i månader |
+| `bordighet` | 1,0 | multiplikator på näringsflödet; skalar `nutrient_input`, `nutrient_init` och `detritus_init` tillsammans |
+| `latitud`, `kontinentalitet` | 48,0, 0,55 | världens position på planeten; klimatet härleds ur dem i `klimat.py`. Negativ latitud = södra halvklotet |
+| `terrang` | utelämnad = platt | nycklarna är fälten i `terrain.TerrainParams`; se `docs/geologin-och-vattnet.md` §2 |
 
-| fält | betydelse |
-|---|---|
-| `bredd`, `hojd` | i celler. Cellarean är 1, alltså 100 m²; se `docs/varldens-skala.md`. Hexgeometrin ger centrumavståndet 1,0746, så en värld på 256×256 är 2,8 × 2,4 km och inte kvadratisk |
-| `dt` | ticklängden i månader. **Skriv alltid ut den**, se nedan |
-| `bordighet` | multiplikator på näringsflödet. Skalar `nutrient_input`, `nutrient_init` och `detritus_init` tillsammans, eftersom jämvikten är linjär i flödet |
-| `latitud`, `kontinentalitet` | världens position *på* planeten. Klimatet härleds ur de två i `klimat.py`. Latituden är en skalär och inte ett fält: en dalgång på en kilometer ligger på **en** breddgrad, och den rumsliga gradienten föll i 7013 av det skälet. Negativ latitud lägger världen på södra halvklotet |
-| `terrang` | utelämnad ger en platt värld. Nycklarna är fälten i `terrain.TerrainParams`; **okända nycklar är fel, inte tystnad** |
-
-Terrängens fält i tur och ordning: `seed` (terrängens eget frö, skilt från
-körningens), `relief` (amplitudens multiplikator), `lambda_min` och
-`lambda_max_frac` (spektrets band, kortaste våglängd i celler och längsta som
-andel av världen), `beta` och `beta_kort` med `lambda_bryt` (den brutna
-potenslagens lutningar och brytpunkt), `hurst`, `noise_sd`, `hav_andel` (havet
-placeras på en **höjdkvantil**, inte på en nivå) och `hav_lutning`.
+Bördighetens basvärden (`_NUTRIENT_INPUT_BASE = 4,6e-5`,
+`_NUTRIENT_INIT_BASE = 0,0280`, `_DETRITUS_INIT_BASE = 2,69`) är
+**kalibrerade** mot jämvikten i p201 (`f6-256-utan-fauna`, 80 000 tick,
+bördighet 4) sedan 0202. Förbehåll i koden: de är jämvikt för `f6-256`:s
+terräng och en approximation för andra, och att de skalar linjärt med
+bördigheten är antaget, inte mätt.
 
 ### `flora` — vad marken bär vid tick 0
 
-`sadd: bordighet` sår tills markens fria näring är förbrukad, alltså exakt så
-mycket vävnad som bördigheten bär. Ett tal i stället för strängen är ett måltotal
-i kg. `plantmassa` är medelmassan per sådd planta; **antalet faller ut** ur
-måltotalen delat med den, i stället för ur cellantalet.
+`sadd: bordighet` sår tills markens fria näring är förbrukad. Ett tal är ett
+måltotal i kg. Sådden låg tidigare som en regel i koden och bytte gren beroende
+på om faunan var insatt än (0130).
 
-Sådden hade ingen plats i filen alls trots att den avgör hur världen ser ut vid
-tick 0, och regeln bytte gren beroende på om faunan var insatt än — vilket gav en
-fjärdedels värld för samma fil, se 0130.
+`plantmassa` är tänkt som medelmassan per planta, så att **antalet faller ut**
+ur måltotalen delat med den. **Fältet har ingen läsare.** Det skrivs i
+sammanfattningsraden men förs aldrig till `PopParams.flora_init_plant_mass`;
+bara flaggan `--flora-plant-mass` gör det. Att det inte märkts beror på att
+varje scenario anger 1,32, som är förvalet i `PopParams`. Samma fel som
+`flora.sadd` hade innan det fick en läsare.
 
 ### `fauna` — vilka som släpps in, var och när
 
-`antal`, `flackar`, `flackradie` sätter grundarnas rumsliga fördelning;
-`grupp_avstand` och `grupp_spridning` deras fördelning i traitrymden, och kvoten
-mellan dem avgör om det blir raser eller arter.
+`antal`, `flackar` och `flackradie` sätter grundarnas rumsliga fördelning;
+`grupp_avstand` och `grupp_spridning` deras fördelning i traitrymden — kvoten
+avgör om det blir raser eller arter. `insatts_vid`: ett tick, `start`, eller
+`jamvikt` (simuleringen upptäcker själv när floran står still). `max_antal` är
+store-kapaciteten.
 
-`insatts_vid: jamvikt` låter simuleringen själv upptäcka när floran nått
-stationärt tillstånd. `start` sätter in vid tick 0.
+Att sprida grundarna över hela världen gör grundarproblemet värre: ett djur som
+inte hittar en partner bidrar med ingenting.
 
-Att sprida grundarna över hela världen gör grundarproblemet värre, inte bättre:
-den effektiva populationsstorleken har mätts till fem, och ett djur som inte
-hittar en partner bidrar med ingenting.
+### `fysiologi` — skalningar och låsningar
 
-### `fysiologi` — vad som skalas
+`fartskala` multiplicerar `AgentParams.v_travel_ref`, talet `Body.marschfart()`
+läser. Mellan 0219 och 0221 verkade den inte alls — den satt i kraftbalansens
+`drag_lin`, som togs bort — och det märktes inte. Rättat i 0221.
 
-`fartskala` är en multiplikator på marschfarten: den skalar
-`AgentParams.v_travel_ref`, talet `Body.marschfart()` läser. Fram till 0220 gick
-den via kraftbalansens `drag_lin = 220 / s`, och när kraftbalansen togs bort
-(0219) förlorade den sin verkan tyst — rättat i 0221.
+**`sociability` och `sociability_sd` låser en ärftlig egenskap.** En låst trait
+kan inte selekteras, och just den axeln skulle avgöra om flockningen är
+adaptiv. Alla scenarier utom `geo`-filerna sätter `sociability: 0.8`.
 
-**`sociability` och `sociability_sd` gör något annat och allvarligare: de låser
-en ärftlig egenskap.** En låst trait kan inte selekteras, och just den axeln är
-den som skulle avgöra om flockningen är adaptiv. Använd bara när frågan är
-"vad gör en flock" och inte "uppstår flockar".
+### 2.1 Filen och kommandoraden — *Byggt*
 
----
+`run_headless.apply_scenario` avgör vem som vinner, och det är inte enhetligt:
 
-## Vad som gör en körning ogiltig
+- **Filen vinner alltid:** `bredd`, `hojd`, `dt`, `antal`, `max_antal`. Flaggorna
+  `--width`, `--height`, `--dt`, `--init_pop` och `--max_pop` skrivs över tyst.
+- **Flaggan vinner:** `--nutrient-input`, `--nutrient-init`, `--detritus-init`,
+  `--fauna-at`, `--fauna-spawn-radius`, `--sociability-init`,
+  `--sociability-init-sd`.
+- **Bara på kommandoraden:** `--nutrient-loss-frac`, `--uptake-rate`,
+  `--sense-idle`, `--sense-alert`, `--flora-ratio` — och i praktiken
+  `--flora-plant-mass`, eftersom `flora.plantmassa` inte läses.
 
-**Inkörningen.** I en terrängvärld är den lång: floran sås till omkring en
-miljon plantor och självgallrar under de första tusentals ticken, och
-näringsstocken faller mot sin urlakade jämvikt under samma tid. **Vänta med
-slutsatser till efter tick 15 000.** Varje körning som utvärderats hittills har
-gått 3 000, och de säger något om riktning men ingenting om jämvikt.
-
-**Ett frö.** Enskilda frön passerar eller fastnar i grundarflaskhalsen oberoende
-av varandra. Populationstrender kräver svep; tre frön skiljer en halvering från
-brus men inte tio procent från noll.
-
-**Aggregat över sneda fördelningar.** Näringspoolens medelvärde låg åtta gånger
-över medianen i ett mätfall. Percentiler, inte medelvärden.
-
-**Kadensbyte utan omkalibrering.** Se nedan.
+**Överstyrningen hamnar inte i den dumpade filen.** `scenario.yaml` i en
+körningskatalog är filen som den lästes, inte utgångsläget som kördes; den
+fullständiga sanningen är filen plus kommandoraden i `console.log`.
 
 ---
 
-## Planerade uppdateringar
+## 3. Scenarierna som finns — *Byggt*
 
-### `dt` ska stå i filen, alltid
+| fil | värld | syfte |
+|---|---|---|
+| `f6-256` | 256x256, terräng, bördighet 4 | **referensvärlden**; 80 grundare i tre fläckar |
+| `f6-256-utan-fauna` | som `f6-256` | floran ensam; p201, 968a195, 118b2e4 |
+| `f6-256-mager` | bördighet 1 | har världen rumslig struktur för perceptet? |
+| `f6-256-tat` | 320 grundare i tolv fläckar | samma lokala täthet per fläck, fyra gånger fler |
+| `f6-256-varm` | latitud 25 | enda ändringen mot `f6-256` |
+| `liten6` | 64x64, latitud 30 | **rökprovet** (CLAUDE.md); inte ekologiskt — beståndet faller 40 → ~11 på 600 tick |
+| `liten6-utan-fauna` | som `liten6` | floran ensam i liten skala |
+| `f5-terrang` | 64x128, terräng | äldre terrängvärld |
+| `geo`, `geo-d-placerad-sjo` | 64x256 / 64x128, utan fauna | terrängprov; den senare med placerade former |
+| `f4-start20`, `f4-256-start20`, `f4-flock`, `f4-flock-kall`, `f4-raser` | platta | från före terrängen (Steg 6a); deras tal är förklimatkollaps (7013) |
 
-`VarldSpec.dt` finns som fält men står inte i något scenario, eftersom förvalet
-0,02 räckt. Det kommer inte att räcka: kadensarbetet siktar på ett dygnstick,
-och då blir samma filnamn två olika världar.
+### 3.1 `f6-256-mager` — *Mätt, frågan öppen*
 
-**Ticklängden är den enda parameter som ändrar innebörden av varje annan.** Den
-ska skrivas ut även när den är förvalet, av samma skäl som en storhet utan enhet
-inte är en fysisk storhet.
-
-### Ett block för kalibreringskonstanter
-
-Fem kalibrerade tal har flyttats under en enda arbetssession — `C_sense_K`,
-`B_sense_K`, `water_drag_depth_ref`, `graze_reach_cells`, `forage_path_rate` —
-och varje gång var problemet att talet var kalibrerat mot något som ändrades.
-Inget av dem kan sättas per scenario.
-
-Det gör kalibreringssvep omöjliga att uttrycka som filer och tvingar fram
-kodredigering för varje prov, vilket är precis det kommandoradsflaggorna gjorde
-och som formen skulle avskaffa. Ett bördighetssvep behöver i dag tre filer eller
-tre flaggor; det borde behöva en fil med tre värden.
-
-Formen bör följa terrängens: ett block vars nycklar är fält i `AgentParams` eller
-`WorldParams`, med **okända nycklar som fel och inte som tystnad**. Överstyrningen
-ska dessutom hamna i den dumpade filen, så att en körning som avvek från förvalen
-bär det i sitt eget utgångsläge.
-
-### `fysiologi` delas
-
-Att skala en fysikkonstant och att låsa en ärftlig egenskap är två olika ingrepp
-och hör inte under samma rubrik. Den senare hör hemma under ett namn som säger
-vad den kostar — en låst axel är en axel som inte kan svara på selektion, och det
-ska inte gå att göra av misstag.
-
-### Ett magert scenario
-
-`bordighet: 4.0` ger sluten mark överallt: `bar = 20,1 %` mot `hav = 20,0 %`,
-alltså är varje landcell täckt. Uppmätt är perceptets toppandel då 0,185 mot en
-jämnfördelnings 0,167 — riktningen bär nästan ingen information, och en
-rörelsekärna byggd på det blir diffusion och inte födosök.
-
-Bördigheten har ingen härledning i någon fil. Den är ärvd från mindre världar,
-och `TODO.md` noterar redan att den inte är skalfri. Ett `f6-256-mager` med lägre
-bördighet är den billigaste kvarvarande prövningen av om perceptet kan bära
-någon riktning alls, och den kräver ingen kodändring.
-
-### Kommentaren blir en beskrivning
-
-Rubrikkommentaren i `f6-256.yaml` beskriver skillnaden mot `f5-terrang`, alltså
-en historia snarare än ett tillstånd. Historien hör i `TODO.md`. Filen behöver
-överst **vad scenariot är till för** och **vad som gör en körning ogiltig** — och
-den sista raden i dagens kommentar, *vänta med slutsatser till efter tick
-15 000*, är redan den viktigaste i filen och ska stå först.
+Vid `bordighet 4.0` är varje landcell sluten — `bar` 20,1 % mot `hav` 20,0 % —
+och perceptets toppandel är 0,185 mot jämnfördelningens 0,167 (1014, 1015).
+Riktningen bär nästan ingen information. `f6-256-mager` prövar om en magrare
+värld ger fläckighet utan kodändring. **Mätt efter 0197:** 800 tick, 36 → 15
+djur; den magra världen har inte flora nog när förnan inte längre är föda.
+Själva perceptfrågan är inte körd. Bördigheten 4,0 har ingen härledning; den är
+ärvd från mindre världar och inte skalfri.
 
 ---
 
-## Vad detta inte är
+## 4. Vad som gör en körning ogiltig — *Beslutat*
 
-Det här är inte en förteckning över giltiga värden. `scenario.py` äger
-härledningarna och avvisar okända fält; dokumentet förklarar **varför formen ser
-ut som den gör**, så att nästa parameter hamnar på rätt sida av gränsen mellan
-avsikt och tal.
+**Inkörningen.** Floran sås omkring 30 % över jämvikten, faller i 50 månader,
+slår över och landar efter 200–300 månader (`f6-256-utan-fauna`, TODO
+"florans insvängning"). Näringen ligger sedan 0202 inom 1–3 % av jämvikten från
+tick 0, men floran gör det inte. **Vänta med slutsatser om jämvikt till efter
+tick 15 000** (300 månader). Fem-frö-körningarna i serien 0235–0249, 150
+månader, ligger alla i dalen och återhämtningen; de säger något om riktning,
+inte om jämvikt.
+
+**Ett frö.** Frön passerar eller fastnar i grundarflaskhalsen oberoende av
+varandra: i 0236 dog populationen ut vid månad 82, 91, 102 och 128 i fyra frön
+och levde i det femte. Populationstrender kräver minst tre frön, dynamikändringar
+fem.
+
+**Aggregat över sneda fördelningar.** Näringspoolens medel låg åtta gånger över
+medianen i ett mätfall. Percentiler, inte medelvärden.
+
+**Kadensbyte utan prov.** Ett `dt`-byte ändrar innebörden av varje takt. Mätt i
+0176: en halvering av tidssteget tog 27 % av intaget med den gamla formen.
+Se `docs/varldens-skala.md` §2.1.
+
+---
+
+## 5. Planerade ändringar — *Förslag*
+
+**`dt` i varje fil.** Fem av fjorton scenarier skriver ut den (`f6-256-mager`,
+`-tat`, `-varm`, `liten6`, `liten6-utan-fauna`); `f6-256` självt gör det inte.
+Efter ett tickbyte blir samma filnamn annars två olika världar.
+
+**Ett kalibreringsblock.** Kalibrerade konstanter kan inte sättas per scenario;
+ett svep kräver kodredigering eller en flagga för varje prov. Formen bör följa
+terrängens: ett block vars nycklar är fält i `AgentParams`, `WorldParams` eller
+`PopParams`, okända nycklar som fel, och **överstyrningen i den dumpade filen**.
+Med blocket kan de spridda flaggorna i §2.1 fasas ut, och `scenario.yaml` blir
+åter hela utgångsläget.
+
+**`fysiologi` delas.** Att skala en fysikkonstant och att låsa en ärftlig
+egenskap är olika ingrepp. Låsningen hör under ett namn som säger vad den
+kostar, så att den inte görs av misstag.
+
+**Filhuvudet beskriver syftet.** `f6-256.yaml` beskriver fortfarande
+skillnaden mot `f5-terrang`, en historia. Överst ska stå vad scenariot är till
+för och vad som gör en körning ogiltig. `f6-256-mager` och `liten6` gör redan så.
+
+**De platta `f4`-scenarierna.** Användaren avgör om de ska arkiveras; de kör, men
+ingen av dem motsvarar längre en värld modellen utvärderas i.
+
+---
+
+## 6. Mätpunkter
+
+| mätpunkt | målvärde | status |
+|---|---|---|
+| okända nycklar | fel på varje nivå | håller |
+| fält utan läsare | inga | **`flora.plantmassa`** |
+| `dt` utskriven | alla scenarier | **5 av 14** |
+| dumpad fil = kört utgångsläge | alltid | **nej**, flaggor saknas i `scenario.yaml` |
+| samma regel för fil mot flagga | en regel | **nej**, tre (§2.1) |
+| bördighetens basvärden | jämvikt vid start | näring inom 1–3 % (0202); floran ~30 % över |
+| bördighet 4,0 härledd | härledning i fil eller kod | **nej** |
+| perceptet i `f6-256-mager` | toppandel tydligt över 0,167 | **ej körd** |
