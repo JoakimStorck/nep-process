@@ -1,3 +1,5 @@
+> **Arkiverat 25 september 2026.** Gällande: `docs/metabolismen.md`. Historik, inte sanning.
+
 # Revision: faunans storleksskalning
 
 *Granskning efter 0222, när kroppsmassan drevs mot golvet i `f6-256`. Ingen

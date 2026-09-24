@@ -1,3 +1,5 @@
+> **Arkiverat 25 september 2026.** Gällande: `docs/metabolismen.md`. Historik, inte sanning.
+
 # Designskiss — sammansättning och vatten
 
 *September 2026. Underlag för serien efter revisionen av faunans balans

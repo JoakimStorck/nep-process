@@ -1,3 +1,5 @@
+> **Arkiverat 25 september 2026.** Gällande: `docs/metabolismen.md`. Historik, inte sanning.
+
 # Åldrandet: två flöden, en härledd klocka
 
 *Konstruktionsskiss efter mätningen "150 månader i `f6-256`, och varför

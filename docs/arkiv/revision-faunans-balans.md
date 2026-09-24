@@ -1,3 +1,5 @@
+> **Arkiverat 25 september 2026.** Gällande: `docs/metabolismen.md`. Historik, inte sanning.
+
 # Revision: faunans närings-, energi- och massbalans
 
 *2026-09-19, HEAD `8accae8`. Frågan: är balansen för de ätande djuren rimlig,
