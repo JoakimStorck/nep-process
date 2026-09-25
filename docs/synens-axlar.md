@@ -544,10 +544,58 @@ stället för av `v_travel_ref`, och både `forage_path_rate` och
 `v_travel_ref` ersätts av farter med enhet och källa. Kostnaden per meter
 ägs av `docs/metabolismen.md` och räknas per delsträcka.
 
-**Öppet:**
-- vem som sätter andelarna: behovstrappan, nätverket (§14.7) eller båda;
-- om vilan ska vara en egen andel eller resten;
-- `v_bete` och `v_färd` som allometriska storheter, med källor.
+**Öppet:** `v_bete` och `v_färd` som allometriska storheter, med källor.
+
+**Beslutat 25 september (användaren):**
+
+1. **Behovstrappan sätter budgeten.** Nätverket tar över först vid
+   ombyggnaden (§14.7).
+2. **Vilan har två delar.** Återhämtning är en egen andel: ett djur som är
+   trött måste vila. Tid som blir över kan också vilas — många djur vilar för
+   att det är skönt, inte för att de måste.
+3. **Tidsbudgeten byggs först**, före händelserna längs banan, så att den
+   sätts när ticken överblicks och händelserna sedan identifieras på dess
+   delsträckor.
+
+**Håller budgeten, eller uppstår avvikelser? — *Förslag*.** Summan håller
+alltid, eftersom den är tickens längd. Men planen och utfallet skiljer sig, och
+skillnaden ska komma ur händelser, inte ur slump:
+
+- ett möte vid `t*` — ett rovdjur, en rival, en partner — avbryter planen där;
+- mättnad: djuret slutar beta när det ätit det `onskat_intag_kg` säger, och
+  resten av betestiden blir vila;
+- vatten stoppar förflyttningen (delstegen), och resten blir något annat;
+- tröttheten tvingar fram vila.
+
+**Andelarna är inte parametrar.** De följer av behovet i stället för att
+väljas som tal:
+
+```
+förflyttning   t_färd = avstånd till målet för det vinnande anspråket / v_färd
+               (flykt: bort från hotet; parning: till partnern; föda: till
+               bättre bete, eller noll om betet här räcker)
+återhämtning   t_vila,tvingad ur tröttheten som färden och betet byggt upp
+bete           t_bete = tiden till mättnad, högst det som återstår
+fri vila       det som blir över
+```
+
+Variationen mellan djur och tickar kommer då ur världen — hur långt bort
+betet är, hur mätt djuret blir, vad det möter — och inte ur en dragning.
+Tider som fördelningar vore brus utan mekanism, och en dragning ändrar
+dessutom slumpströmmen. **Öppet:** ordningen inom ticken avgör var på banan
+händelserna sker. Den naturliga ordningen är den behovet ger — färd till
+betet, sedan bete, sedan vila — men om ordningen snedvrider mötena mäts det
+med proben i `runs/rorelse-per-tick`, och först då prövas uppdelning i flera
+bouts.
+
+**Tröttheten har fel tidsskala — *Byggt*, läst i koden.** `Body.Fg` byggs upp
+med `fatigue_effort = 0,05` och återhämtas med `fatigue_recover = 0,02`
+**per månad**; ett helt trött djur behöver omkring femtio månader för att
+återhämta sig. Verklig trötthet byggs upp och släpper på timmar, alltså inom
+en tick. Den ska därför lösas kvasistatiskt inom ticken — tvingad vila är den
+tid som färden kräver för att återhämtas — på samma sätt som farten och den
+termiska relaxationen redan är det. Tröttheten ägs av `docs/metabolismen.md`;
+rättelsen görs i samma serie.
 
 Tidsbudgeten ändrar steg 3 i ordningen nedan: betet längs banan byggs som
 betesdelsträckor i budgeten, inte som dagens kapsel utlagd längs den
@@ -564,6 +612,10 @@ riktade sträckan.
 
 Var och en är en dynamikändring med fem frön mot föregående. Före steg 1
 mäts kostnaden för mötessökningen i `f6-256` vid boomens täthet.
+
+**Ny ordning efter beslutet 25 september:** tidsbudgeten först (med
+tröttheten på ticknivå), sedan parning, predation och strid längs banans
+delsträckor. Betet ligger redan på betesdelsträckorna när budgeten finns.
 
 ---
 
