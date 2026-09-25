@@ -2764,6 +2764,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: betar djuren vid alla farter? `f6-256` frö 1, månad 5–60 (`runs/bete-och-fart`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | — | varje tick är en betestick (100 % av djurtickarna), betet beror inte på farten, och förflyttningen kostar ingen betestid: intaget stiger med den riktade sträckan (0,03 kg stilla mot 0,17 vid 4–6 celler). Det finns inget läge för förflyttning utan bete | rörelsen | **beslutad princip** 25 sep: bete bara i strövfart; förslag om tidsbudget vila/bete/förflyttning i §10b |
 | — | tröttheten `Body.Fg` har månaders tidsskala (`fatigue_effort` 0,05, `fatigue_recover` 0,02 per månad; ~50 månader till återhämtning) mot timmar i verkligheten | kroppen | **öppen** — löses kvasistatiskt inom ticken som del av tidsbudgeten, `docs/synens-axlar.md` §10b |
+| ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
+| — | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd; tidsbudgeten behöver ett målavstånd härlett ur sektorperceptet respektive gradienten | rörelsen | **öppen** — förutsättning för tidsbudgeten |
 
 ### Vad mätningarna ändrade i planen
 

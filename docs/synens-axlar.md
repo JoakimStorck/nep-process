@@ -544,7 +544,7 @@ stället för av `v_travel_ref`, och både `forage_path_rate` och
 `v_travel_ref` ersätts av farter med enhet och källa. Kostnaden per meter
 ägs av `docs/metabolismen.md` och räknas per delsträcka.
 
-**Öppet:** `v_bete` och `v_färd` som allometriska storheter, med källor.
+**Öppet:** koefficienterna i farterna nedan.
 
 **Beslutat 25 september (användaren):**
 
@@ -596,6 +596,75 @@ en tick. Den ska därför lösas kvasistatiskt inom ticken — tvingad vila är 
 tid som färden kräver för att återhämtas — på samma sätt som farten och den
 termiska relaxationen redan är det. Tröttheten ägs av `docs/metabolismen.md`;
 rättelsen görs i samma serie.
+
+### Målavstånden — *Mätt*
+
+`runs/malavstand`, `f6-256` frö 1–3, månad 5–60, 43 000–79 000 djurtick per
+frö, bitidentisk prob. Vinnare i behovstrappan, och avståndet till målet där
+anspråket har ett:
+
+```
+anspråk          vinner      mål med avstånd        avstånd p50 (p10–p90)       hunger p50
+flock            53–59 %     närmaste granne        2,9–4,2 celler (0–9)         0,01–0,04
+termoreglering   20–21 %     — (gradient)                                         0,00–0,05
+födosök          12–18 %     — (sektor)                                           0,47–0,64
+nedkylning        7 %        — (gradient)                                         0,05–0,15
+svält             1 %        — (sektor)                                           1,00
+parning           0,1 %      partnern               3,2–3,3 celler (1,5–4,3)
+jakt, flykt     < 0,05 %     bytet, hotet           0,6–1,8 celler
+```
+
+Tre saker följer:
+
+1. **Hälften av tickarna har inget mål med avstånd.** Föda, svält och värme
+   pekar ut en riktning — sektorn med mest föda eller den lokala
+   temperaturgradienten — men inte hur långt. Ett avstånd måste härledas:
+   för födan ur sektorperceptets fördelning (var i sektorn biomassan ligger),
+   för värmen ur hur långt gradienten måste följas.
+2. **De mål som har ett avstånd ligger nära**, 10–45 m. Med en gångfart på över
+   en meter i sekunden (nedan) tar färden dit under en minut av tickens 876.
+   Förflyttningen blir alltså en liten del av budgeten; bete och vila dominerar.
+3. **Djuren är mätta för det mesta.** Medianhungern är 0,01–0,05 när flocken
+   eller värmen vinner. Med budgeten blir resten av ticken vila för dem, vilket
+   är vad verkliga djur gör.
+
+### Farterna — *Förslag*, med källor
+
+**Förflyttning.** Heglund & Taylor 1988 (*J. Exp. Biol.* 138: 301–318),
+treadmill på 16 arter från 30 g till 200 kg, ger för trav:
+
+```
+föredragen travfart          v = 1,09 · M^0,222   m/s   (2 kg: 1,27 m/s, 76 m/min)
+övergång trav–galopp         v = 1,54 · M^0,216   m/s   (2 kg: 1,79 m/s)
+```
+
+Minsta, föredragna och högsta uthålliga fart skalar alla med ungefär M^0,2,
+samma exponent som modellens `v_mass_exp = 0,2` — det är konstanten framför
+som är fel med tre tiopotenser, eftersom `v_travel_ref` är ett dygnsmedel och
+inte en fart. Förslaget är den föredragna travfarten som `v_färd`; gång är
+långsammare men saknar en allometrisk ekvation i de källor som hittats.
+
+**Bete.** Betesfarten bör inte vara en konstant. Djuret rör sig framåt i den
+takt det betar av marken framför sig, så farten följer av intagstakten och
+födans täthet:
+
+```
+v_bete = I / (ρ_B · b)
+I      intagstakt, Imax ∝ M^0,71 (Shipley m.fl. 1994, Am. Nat. 143: 1055)
+ρ_B    florans biomassa per ytenhet i cellen
+b      betets bredd ur beteräckvidden
+```
+
+Glest bete ger snabbare strövfart, tätt bete långsammare — vilket betande
+tackor visar: fler steg per minut när betet utarmas. Storleksordningen för ett
+betande idisslare är 17–24 steg per minut, några meter i minuten (uppgift från
+litteratursökningen; primärkällan inte verifierad). **Öppet:** Shipleys
+koefficient för Imax (artikeln ligger bakom betalvägg), och andelen av
+biomassan i betets bredd som faktiskt tas.
+
+Källor: [Heglund & Taylor 1988](https://journals.biologists.com/jeb/article/138/1/301/5532/Speed-Stride-Frequency-and-Energy-Cost-Per-Stride),
+[Shipley m.fl. 1994](https://www.journals.uchicago.edu/doi/abs/10.1086/285648),
+[Fortin m.fl. 2006 om växtavstånd och intagstakt](https://esajournals.onlinelibrary.wiley.com/doi/10.1890/0012-9658(2006)87%5B1861:TAOPST%5D2.0.CO;2).
 
 Tidsbudgeten ändrar steg 3 i ordningen nedan: betet längs banan byggs som
 betesdelsträckor i budgeten, inte som dagens kapsel utlagd längs den
