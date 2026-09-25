@@ -1013,6 +1013,21 @@ mäts kostnaden för mötessökningen i `f6-256` vid boomens täthet.
 tröttheten på ticknivå), sedan parning, predation och strid längs banans
 delsträckor. Betet ligger redan på betesdelsträckorna när budgeten finns.
 
+### Budgeten i skugga — *Mätt* (0252)
+
+`runs/p252`, fem frön, 150 månader, bitidentisk. Med tuggan som biomassan
+under munnen i en jämn matta (ρ · b²) kan faunan inte äta: den åtkomliga
+biomassan i egen cell är 6–8 g/m² de första 20 månaderna och sedan nära noll,
+tuggan under 0,5 mg, intagstakten 0,02–0,03 g/min, och betet ryms inte i den
+vakna tiden i 89–100 % av djurtickarna, inte heller vid bästa målet. Aptiten
+är dessutom för stor, 250–350 g per dygn för djur på omkring en kilo.
+
+**Ätplatsmodellen måste räkna mot plantorna.** Floran är individer på i snitt
+en kilo, omkring fem per cell; födan är samlad, inte utbredd. Vid en planta
+begränsar munnen tuggan (Shipleys koncentrerade föda), och tiden mellan
+tuggorna blir gången mellan plantorna (Spalinger & Hobbs 1992, process 2).
+Formen skissas om innan 0253 byggs. Se TODO, 0252.
+
 ### Byggplan — *Förslag*, att godkännas
 
 Ordningen följer besluten: tidsbudgeten först, händelserna längs banan sedan.

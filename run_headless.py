@@ -1062,6 +1062,8 @@ def parse_args() -> argparse.Namespace:
                     help="beskär till ett utsnitt i celler; låter en liten yta ritas stort")
     ap.add_argument("--life-log", type=str, default=None,
                     help="skriv life.jsonl med födslar och dödsfall, inklusive dödsorsak")
+    ap.add_argument("--budget-log", type=str, default=None,
+                    help="tidsbudgeten i skugga (0252): en JSON-rad per månad; påverkar inte banan")
     ap.add_argument("--check-every", type=int, default=500,
                     help="kör invariantsviten var N:te tick (0 = bara vid start och slut)")
     ap.add_argument("--report-every", type=int, default=2000,
@@ -1694,6 +1696,8 @@ def _run_inner(a: argparse.Namespace, seed: int, hub) -> int:
     # som utelämnar den svarar fel på frågan "hur länge körde det".
     t_run_start = time.perf_counter()
     pop = build_population(a, seed, hub=hub)
+    if getattr(a, "budget_log", None):
+        pop.budget_logg_oppna(str(a.budget_log))
 
     timer: PassTimer | None = None
     if a.pass_timing or a.pass_timing_inner:
@@ -1975,6 +1979,7 @@ def _run_inner(a: argparse.Namespace, seed: int, hub) -> int:
         # summan plus tolkstart och importer, ett par sekunder som ligger
         # utanför det den här filen kan mäta om sig själv.
         t_setup = t0 - t_run_start
+        pop.budget_logg_stang()
         print(
             f"SLUT: {tick} tick på {elapsed:.1f}s "
             f"({elapsed / max(tick, 1) * 1000.0:.2f} ms/tick), "

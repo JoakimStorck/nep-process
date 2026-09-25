@@ -19,6 +19,10 @@ from genetics import (
     mutate_trait_vector,
 )
 import flora_growth
+import json
+import time as _time
+
+import phenotype as _ph
 from phenotype import (
     _T_SOC,
     skada_per_anfall,
@@ -5399,6 +5403,157 @@ class Population:
     # -----------------------
     # main loop
     # -----------------------
+    # --- Tidsbudgeten i skugga (0252) ------------------------------------------
+
+    def budget_logg_oppna(self, path: str) -> None:
+        """Slå på budgeten i skugga och skriv en JSON-rad per månad till `path`."""
+        self._budget_fil = open(path, "w")
+        self._budget_man = None
+        self._budget_rad = None
+
+    def budget_logg_stang(self) -> None:
+        f = getattr(self, "_budget_fil", None)
+        if f is None:
+            return
+        self._budget_skriv()
+        f.close()
+        self._budget_fil = None
+
+    def _budget_skriv(self) -> None:
+        R = self._budget_rad
+        if not R or not R["n"]:
+            return
+
+        def q(v, ps=(10, 50, 90)):
+            v = np.asarray(v, dtype=np.float64)
+            v = v[np.isfinite(v)]
+            return [round(float(x), 6) for x in np.percentile(v, ps)] if v.size else None
+
+        n = R["n"]
+        ut = {
+            "manad": self._budget_man, "djurtick": n,
+            "ms_per_tick": round(1e3 * R["sek"] / max(1, R["tick"]), 3),
+            "somn_h_q": q(R["somn_h"]),
+            "behov_g_q": q(np.asarray(R["behov_kg"]) * 1e3),
+            "rho_atk_g_m2_q": q(np.asarray(R["rho"]) * 1e3),
+            "tugga_mg_q": q(np.asarray(R["tugga"]) * 1e6),
+            "intag_g_min_q": q(np.asarray(R["intag"]) * 1e3),
+            "t_bete_h_q": q(np.asarray(R["t_bete"]) / 60.0),
+            "vaken_h_q": q(np.asarray(R["vaken"]) / 60.0),
+            "andel_bete_ryms_ej": round(float(np.mean(np.asarray(R["t_bete"]) > np.asarray(R["vaken"]))), 4),
+            "strovfart_m_min_q": q(R["strov"]),
+            "vinnare": {k: int(v) for k, v in R["vinnare"].items()},
+        }
+        if R["mal_d"]:
+            d = np.asarray(R["mal_d"]); tf = np.asarray(R["mal_tfard"]); tb = np.asarray(R["mal_tbete"])
+            vk = np.asarray(R["mal_vaken"])
+            ut["foda"] = {
+                "n": int(d.size),
+                "andel_mal_egen_cell": round(float(np.mean(d == 0.0)), 4),
+                "mal_avstand_m_q": q(d),
+                "t_fard_min_q": q(tf),
+                "t_bete_vid_malet_h_q": q(tb / 60.0),
+                "andel_fard_och_bete_ryms_ej": round(float(np.mean(tf + tb > vk)), 4),
+            }
+        self._budget_fil.write(json.dumps(ut, ensure_ascii=False) + "\n")
+        self._budget_fil.flush()
+
+    def _budget_i_skugga(self, ctx: "StepCtx") -> None:
+        """
+        Räkna fram varje djurs tidsbudget utan att tillämpa den (0252).
+
+        Instrument, bitidentiskt: läser store:n, världen och djuren, skriver
+        bara till loggfilen. Körs efter besluten och före rörelsen, så att
+        vinnaren och ståplatsen är tickens. Storheterna ägs av `phenotype`;
+        formen står i `docs/synens-axlar.md` §10b.
+
+        Per djur: sömn, vaken tid, behovet (`onskat_intag_kg`), den åtkomliga
+        biomassan i egen cell — plantans massa ovanför meristemrefugen,
+        `m − rot · (1 + flora_meristem_frac)`, per 100 m² — tuggan,
+        intagstakten, betestiden till mättnad och strövfarten. För djur där
+        födosök eller svält vinner väljs målet fritt inom synvidden som den cell
+        där färd plus bete tar kortast tid.
+        """
+        if getattr(self, "_budget_fil", None) is None:
+            return
+        t0 = _time.perf_counter()
+        man = int(float(ctx.t))
+        if self._budget_man != man:
+            self._budget_skriv()
+            self._budget_man = man
+            self._budget_rad = {k: [] for k in (
+                "somn_h", "behov_kg", "rho", "tugga", "intag", "t_bete", "vaken", "strov",
+                "mal_d", "mal_tfard", "mal_tbete", "mal_vaken")}
+            self._budget_rad.update(n=0, sek=0.0, tick=0, vinnare={})
+        R = self._budget_rad
+
+        ag = [a for a in self.agents if a.body.alive]
+        if not ag:
+            R["sek"] += _time.perf_counter() - t0
+            R["tick"] += 1
+            return
+        dt = float(self.WP.dt)
+        store = self.store
+        nc = int(self.grid.n_cells)
+        n = int(store.n)
+        fl = np.flatnonzero(store.alive[:n] & (store.kind[:n] == 1))
+        keep = 1.0 + max(0.0, float(self.PP.flora_meristem_frac))
+        atk = np.maximum(0.0, store.mass[fl].astype(np.float64)
+                         - keep * store.flora_root_mass[fl].astype(np.float64))
+        cell_m2 = _ph.LENGTH_UNIT_M ** 2
+        rho_cell = np.bincount(store.cell_idx[fl].astype(np.int64), weights=atk,
+                               minlength=nc) / cell_m2
+
+        M = np.array([max(1e-6, a.body.M_lean_wet()) for a in ag])
+        xs = np.array([a.x for a in ag]); ys = np.array([a.y for a in ag])
+        c0 = self.grid.cell_of_many(xs, ys).astype(np.int64)
+        tick_min = dt * 30.436875 * 24.0 * 60.0
+        somn = _ph.somn_h_per_dygn(M)
+        vaken = tick_min * np.maximum(0.0, 1.0 - somn / 24.0)
+        behov = np.array([a.onskat_intag_kg(dt) for a in ag])
+        rho = rho_cell[c0]
+        I = _ph.intagstakt_kg_min(M, rho)
+        t_bete = np.where(I > 0.0, behov / np.maximum(I, 1e-30), np.inf)
+        t_bete = np.where(behov <= 0.0, 0.0, t_bete)
+
+        R["somn_h"].extend(somn.tolist()); R["behov_kg"].extend(behov.tolist())
+        R["rho"].extend(rho.tolist()); R["tugga"].extend(_ph.tugga_kg(M, rho).tolist())
+        R["intag"].extend(I.tolist()); R["t_bete"].extend(t_bete.tolist())
+        R["vaken"].extend(vaken.tolist()); R["strov"].extend(_ph.strovfart_m_min(M, rho).tolist())
+        R["n"] += len(ag)
+        for a in ag:
+            k = getattr(a, "_sittande", "") or "—"
+            R["vinnare"][k] = R["vinnare"].get(k, 0) + 1
+
+        # Målet för föda: fritt inom synvidden, kortast färd plus bete.
+        steg_m = float(self.grid.COL_SPACING) * _ph.LENGTH_UNIT_M
+        idx = [i for i, a in enumerate(ag) if getattr(a, "_sittande", "") in ("födosök", "svält")]
+        if idx:
+            per_r = {}
+            for i in idx:
+                r = max(1, int(round(float(ag[i].AP.ray_len_front))))
+                per_r.setdefault(r, []).append(i)
+            for r, ii in per_r.items():
+                ii = np.asarray(ii, dtype=np.int64)
+                _, _, dist, _, _ = self._sector_tables(r, 6)
+                cells = self.grid.cells_within_many(c0[ii], r).astype(np.int64)
+                d_m = dist.astype(np.float64)[None, :] * steg_m
+                Mi = M[ii][:, None]
+                Ic = _ph.intagstakt_kg_min(Mi, rho_cell[cells])
+                tf = d_m / _ph.fardfart_m_min(Mi)
+                tb = np.where(Ic > 0.0, behov[ii][:, None] / np.maximum(Ic, 1e-30), np.inf)
+                tb = np.where(behov[ii][:, None] <= 0.0, 0.0, tb)
+                tot = tf + tb
+                j = np.argmin(tot, axis=1)
+                rows = np.arange(ii.size)
+                R["mal_d"].extend(d_m[0, j].tolist() if d_m.shape[0] == 1 else d_m[rows, j].tolist())
+                R["mal_tfard"].extend(tf[rows, j].tolist())
+                R["mal_tbete"].extend(tb[rows, j].tolist())
+                R["mal_vaken"].extend(vaken[ii].tolist())
+        R["sek"] += _time.perf_counter() - t0
+        R["tick"] += 1
+
+
     def step(self) -> Tuple[int, int]:
         dt = float(self.WP.dt)
         self.t += dt
@@ -5421,6 +5576,7 @@ class Population:
         self._step_metabolism_system(ctx)
         sense_batch = self._step_sense_system(ctx)
         decision_batch = self._step_decision_system(ctx, sense_batch)
+        self._budget_i_skugga(ctx)
         body_batch = self._step_move_system(ctx, decision_batch)
         self._step_body_system(ctx, body_batch)
         self._step_interaction_system(ctx)

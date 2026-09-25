@@ -2661,6 +2661,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0249~~ | den uppenbart underlägsna underordnar sig direkt: vid ett första möte tar den inte strid som skulle förlora även med full insats | ekologin | **klart**, se nedan — 93–99 % av mötena utan strid; kvar strider jämbördiga |
 | ~~0250~~ | tidssteget blir ett dygn, `dt = 1/30,436875` månad, i stället för 0,02 — ett arv från sekunderna | tiden | **klart**, se nedan — utfallet spretar mer, födslarna per djur och månad första året −25 %, körtiden −42 % |
 | ~~0251~~ | spegeln mellan kropp och store vid födseln: ungen som krymps när moderns cell saknar kväve får sin massa skriven till store:n | invarianterna | **klart**, se nedan — brottet borta; bitidentisk på `liten6` och på `f6-256` frö 3 utöver brottet |
+| ~~0252~~ | instrument: tidsbudgeten i skugga (`--budget-log`), storheterna med källor i `phenotype.py` | tiden | **klart**, se nedan — bitidentisk; med tuggan som en jämn matta kan faunan inte äta; aptiten är för stor; tuggan ska räknas mot plantorna |
+| — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **öppen** — funnen i 0252 |
 | ~~—~~ | mätning: florans insvängning, bördighet och mångfald utan fauna, 500 månader (`runs/flora-utan-fauna`) | floran | **klart**, se nedan |
 | — | världen skapas överfull: sådden fyller tills fri näring tar slut; floran faller från 313 000 till 213 000 kg på 50 månader, slår över nedåt och landar kring 240 000 efter 200–300 månader. Alla fem-frö-körningar (150 mån) har legat i transienten | floran | **öppen** — sådd mot lokal bärförmåga, eller fauna insatt efter insvängningen (`insatts_vid: jamvikt` finns) |
 | — | bördighet och vatten styr inte floran: biomassa per landcell mot vittring ρ ≈ −0,09; de blötaste cellerna har minst växtlighet (ρ upp till −0,66, en femtondel av de torraste) | floran | **öppen** — mätt, se nedan: den fria näringen binder, och vittringen når inte fram dit den sätts in |
@@ -2851,6 +2853,60 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Tidsbudgeten i skugga (0252)
+
+*Instrument, bitidentisk bana. Underlag `runs/p252`, fem frön, 150 månader,
+med `--budget-log`; analys `runs/p252/analys.py`.*
+
+`Population._budget_i_skugga` räknar efter besluten, före rörelsen, fram
+varje djurs dygnsbudget utan att tillämpa den: sömn, vaken tid, behovet
+(`onskat_intag_kg`), den åtkomliga biomassan i egen cell ovanför
+meristemrefugen, tuggan, intagstakten, betestiden till mättnad och
+strövfarten; för djur där födosök eller svält vinner väljs målet fritt inom
+synvidden som den cell där färd och bete tar kortast tid. Storheterna med
+källor ligger i `phenotype.py` (sömn, munnens bredd, räckvidd, ätplatsens
+vinkel, tuggans tak och tuggningen, travfarten). Flaggan `--budget-log` slår
+på den och skriver en JSON-rad per månad.
+
+**Bitprov:** `liten6` 400 tick frö 1 identisk med och utan flaggan mot ren
+HEAD; `f6-256` fem frön, 150 månader, identisk med `runs/p250` i fyra frön,
+och i frö 3 utöver de två rader som rapporterade invariantbrottet som 0251
+rättade. Kostnad 1–5 ms per tick när flaggan är på.
+
+**Med ätplatsmodellen som den ritades kan faunan inte äta:**
+
+```
+                          mån 0–20        mån 20–60       mån 60–150
+åtkomlig biomassa, egen   6–8 g/m²        0,0–0,4 g/m²    0,0 g/m²
+tugga p50                 0,3–0,5 mg      ~0              ~0
+intagstakt p50            0,02–0,03 g/min ~0              ~0
+behov p50 (p90)           240–340 g       230–1 130 g     800–1 770 g
+                          (1 200–1 900)   (1 150–2 960)   (2 690–2 960)
+betet ryms ej i vaken tid 89–98 %         99–100 %        98–100 %
+målet för föda            aldrig egen cell; 63–94 m bort, 0,8–1,4 min färd;
+                          ryms ej ens vid bästa målet i 86–100 %
+```
+
+Tre fynd:
+
+1. **Aptiten är för stor.** Behovet är reservens lediga utrymme plus tickens
+   förbränning, och ligger på 250–350 g per dygn redan i början för djur på
+   omkring en kilo; hos svältande djur når det taket `eat_rate · dt` = 2,96 kg.
+   En verklig växtätare äter i storleksordningen fem procent av kroppsvikten
+   per dygn.
+2. **Djuren står på avbetad mark**, som mätningen av målavstånden redan
+   visade; det bästa betet ligger 60–95 m bort.
+3. **Tuggan som biomassan under munnen i en jämn matta, ρ · b², stämmer inte
+   med floran.** Modellens växter är individer på i snitt en kilo, ungefär fem
+   per cell om 100 m²; födan är samlad i plantor, inte utbredd. Det är
+   Shipleys regim för koncentrerad föda — vid en planta begränsar munnen
+   tuggan — och tiden går till att gå mellan plantorna (Spalinger & Hobbs
+   1992, process 2). Vid 2 kg blir intaget vid en planta omkring 0,48 g/min,
+   nära tackornas 5,61 g/min skalad till 0,49.
+
+Ätplatsmodellen i `docs/synens-axlar.md` §10b byggs alltså inte som den står;
+tuggan ska räknas mot plantorna. Ingen dynamik är ändrad.
 
 ### Spegeln mellan kropp och store vid födseln (0251)
 

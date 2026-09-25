@@ -1420,3 +1420,108 @@ def flora_repro_capacity(traits: np.ndarray | None) -> float:
     """
     sexual = sexual_mode_from_traits(traits, default=0.0)
     return float(max(0.0, 1.0 - sexual))
+
+# ---------------------------------------------------------------------------
+# Tidsbudgetens storheter (0252)
+# ---------------------------------------------------------------------------
+#
+# Dygnet delas i sömn, bete, färd och vila (`docs/synens-axlar.md` §10b). I
+# 0252 läses storheterna bara av budgeten i skugga, som räknar fram budgeten
+# utan att tillämpa den. Massan är den magra våta massan i kg, som i övrig
+# allometri. Varje konstant har källa; de svagt förankrade är markerade.
+
+# Sömn i timmar per dygn, växtätare: 9,47 · M^−0,159. Anpassad till msleep-
+# datasetet (Allison & Cicchetti 1976; Savage & West 2007), 32 växtätare,
+# r = −0,88. Värdena är mest mätta i fångenskap.
+SOMN_H_REF = 9.47
+SOMN_EXP = -0.159
+
+# Munnens bredd, framtändernas bredd hos betare: 8,6 · M^0,36 mm
+# (Illius & Gordon 1987, J. Anim. Ecol. 56: 989, 32 arter av idisslare).
+MUN_MM_REF = 8.6
+MUN_EXP = 0.36
+
+# Huvudets räckvidd från ståplatsen. Skalar som M^⅓ (långa ben nära geometrisk
+# likformighet, Alexander m.fl. 1979). **Svagt förankrad:** mjölkgetters
+# foderplatser upp till 0,5 m från mitten, getens vikt antagen till 60 kg.
+RACKVIDD_M_REF = 0.5
+RACKVIDD_M_REF_KG = 60.0
+
+# Ätplatsens halvvinkel. **Antagande** (användaren, 25 september): djuret betar
+# tio grader åt vardera sidan. Vinkeln ändrar inte intaget, bara strövfarten.
+ATPLATS_HALVVINKEL_RAD = math.radians(10.0)
+
+# Tiden att bita av en tugga, oberoende av massan: 0,015 min (Shipley m.fl.
+# 1994, Am. Nat. 143: 1055).
+T_BIT_MIN = 0.015
+
+# Tackor på rörsvingel (PMC7366922): 61,9 kg, högsta intagstakt 5,61 g/min vid
+# tuggmassan 91,5 mg. Tuggans tak skalar som M^0,72 och tuggningen som M^0,70
+# (Shipley m.fl. 1994). Tuggningstakten löses ur tiden per tugga,
+# 91,5 mg / (0,0163 − 0,015) min ≈ 70 g/min — **känslig**, eftersom den kommer
+# ur en liten skillnad.
+TACKA_KG = 61.9
+TUGG_TAK_KG_REF = 91.5e-6
+TUGG_TAK_EXP = 0.72
+TUGGNING_KG_MIN_REF = 0.070
+TUGGNING_EXP = 0.70
+
+# Föredragen travfart 1,09 · M^0,222 m/s (Heglund & Taylor 1988, J. Exp. Biol.
+# 138: 301, 16 arter 30 g–200 kg).
+FARD_M_S_REF = 1.09
+FARD_EXP = 0.222
+
+
+def somn_h_per_dygn(M_kg):
+    """Sömn i timmar per dygn. Skalär eller array."""
+    return SOMN_H_REF * np.maximum(1e-6, M_kg) ** SOMN_EXP
+
+
+def munbredd_m(M_kg):
+    """Munnens bredd i meter."""
+    return MUN_MM_REF * 1e-3 * np.maximum(1e-6, M_kg) ** MUN_EXP
+
+
+def rackvidd_m(M_kg):
+    """Huvudets räckvidd från ståplatsen i meter."""
+    return RACKVIDD_M_REF * (np.maximum(1e-6, M_kg) / RACKVIDD_M_REF_KG) ** (1.0 / 3.0)
+
+
+def atplats_yta_m2(M_kg):
+    """Sektorn framför djuret, ±halvvinkeln ut till räckvidden."""
+    r = rackvidd_m(M_kg)
+    return ATPLATS_HALVVINKEL_RAD * r * r
+
+
+def tugga_kg(M_kg, rho_kg_m2):
+    """
+    Tuggans massa: det som står under munnen i glest bete, munnens tak i tätt.
+    `rho_kg_m2` är den åtkomliga biomassan per ytenhet.
+    """
+    b = munbredd_m(M_kg)
+    tak = TUGG_TAK_KG_REF * (np.maximum(1e-6, M_kg) / TACKA_KG) ** TUGG_TAK_EXP
+    return np.minimum(np.maximum(0.0, rho_kg_m2) * b * b, tak)
+
+
+def intagstakt_kg_min(M_kg, rho_kg_m2):
+    """Shipleys form: tuggan delad med tiden att bita och tugga den."""
+    s = tugga_kg(M_kg, rho_kg_m2)
+    R = TUGGNING_KG_MIN_REF * (np.maximum(1e-6, M_kg) / TACKA_KG) ** TUGGNING_EXP
+    return s / (T_BIT_MIN + s / R)
+
+
+def strovfart_m_min(M_kg, rho_kg_m2):
+    """
+    Betets strövfart: ett kliv om räckvidden när ätplatsens tuggor är tagna.
+    Tuggorna per plats är ätplatsens yta genom munnens yta.
+    """
+    b = munbredd_m(M_kg)
+    s = tugga_kg(M_kg, rho_kg_m2)
+    R = TUGGNING_KG_MIN_REF * (np.maximum(1e-6, M_kg) / TACKA_KG) ** TUGGNING_EXP
+    t_plats = (atplats_yta_m2(M_kg) / (b * b)) * (T_BIT_MIN + s / R)
+    return rackvidd_m(M_kg) / np.maximum(1e-12, t_plats)
+
+
+def fardfart_m_min(M_kg):
+    """Föredragen travfart i meter per minut."""
+    return FARD_M_S_REF * 60.0 * np.maximum(1e-6, M_kg) ** FARD_EXP
