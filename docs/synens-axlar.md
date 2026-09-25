@@ -966,6 +966,33 @@ Källor: [Heglund & Taylor 1988](https://journals.biologists.com/jeb/article/138
 [Shipley m.fl. 1994](https://www.journals.uchicago.edu/doi/abs/10.1086/285648),
 [Fortin m.fl. 2006 om växtavstånd och intagstakt](https://esajournals.onlinelibrary.wiley.com/doi/10.1890/0012-9658(2006)87%5B1861:TAOPST%5D2.0.CO;2).
 
+### Sömnen och återhämtningen — källor
+
+**Beslutat 26 september (användaren):** djur sover; de betar inte alla
+dygnets timmar. Sömnen blir en egen del av budgeten, före allt annat.
+
+**Sömnen.** Anpassad här till msleep-datasetet (83 arter, sammanställt ur
+Allison & Cicchetti 1976 och Savage & West 2007), de 32 växtätarna:
+
+```
+sömn = 9,47 · M^−0,159 timmar per dygn        r = −0,88, n = 32
+       0,5 kg: 10,6 h    1,2 kg: 9,2 h    2 kg: 8,5 h
+```
+
+Siegel 2005 (*Nature* 437: 1264): växtätare sover minst av däggdjuren, och
+det är bland växtätarna som sömnen minskar med kroppens storlek; mer föda
+att hinna äta lämnar mindre tid att sova. Exempel ur datan: kanin 2,5 kg,
+8,4 h; marsvin 0,7 kg, 9,4 h. **Förbehåll:** värdena är mestadels mätta i
+fångenskap, och vilda djur kan sova mindre. En tick är 14,6 timmar och ligger
+inte i fas med dygnet; sömnen tas som dygnsandel av ticken, 35 % vid 2 kg.
+
+**Återhämtningen.** Den förhöjda syreförbrukningen efter hårt arbete har en
+snabb fas och en långsam: hos råtta 0–1 h respektive 1–24 h, och hos öring
+halveringstiderna 0,23 h och 2,1 h. Trötthet i tickens skala är den snabba
+fasen: halveringstid i storleksordningen en kvart till en timme. Källan är
+svagare än för sömnen — ingen allometrisk ekvation, och en av två arter är
+en fisk.
+
 Tidsbudgeten ändrar steg 3 i ordningen nedan: betet längs banan byggs som
 betesdelsträckor i budgeten, inte som dagens kapsel utlagd längs den
 riktade sträckan.
@@ -985,6 +1012,72 @@ mäts kostnaden för mötessökningen i `f6-256` vid boomens täthet.
 **Ny ordning efter beslutet 25 september:** tidsbudgeten först (med
 tröttheten på ticknivå), sedan parning, predation och strid längs banans
 delsträckor. Betet ligger redan på betesdelsträckorna när budgeten finns.
+
+### Byggplan — *Förslag*, att godkännas
+
+Ordningen följer besluten: tidsbudgeten först, händelserna längs banan sedan.
+Nästa patchnummer är 0250. Varje dynamikändring körs med fem frön i `f6-256`,
+150 månader, mot föregående patch; instrumentpatcharna är bitidentiska.
+
+**Förutsättning, före 0250:** avgör om serien ska mätas med faunan insatt vid
+florans jämvikt (`insatts_vid: jamvikt`). Alla körningar i 0235–0249 låg i
+florans insvängning, 30 % över jämvikten; betestiden gör faunan känslig för
+just floratätheten, så en transient i floran blir en transient i faunan.
+
+**0250 — instrument: budgeten i skugga.** Bitidentisk. Varje djur och tick
+räknas budgeten fram utan att tillämpas: sömn, intagstakt ur ätplatsen,
+betestid till mättnad, målet och färdtiden, och om ticken räcker. Loggas per
+månad som fördelningar. Visar hur ofta ticken inte räcker, var, och vad
+målsökningen över cellerna kostar i tid — innan något byggs på det.
+
+**0251 — sömnen och betet som ätplatser.** Dynamik.
+
+```
+T_vaken = T_tick · (1 − sömnandel(M))
+I       = s / (t_bit + s / R_tugg),   s = f · ρ · b² (glest) eller munnens tak
+t_bete  = min(T_vaken, behov / I)
+fri vila = T_vaken − t_bete
+```
+
+Intaget ersätter `consume_food`:s svepta kapsel och Hollings tak.
+Förflyttningen är oförändrad i denna patch. **Utgår:** `forage_path_rate`,
+`graze_take_frac`, `graze_handle_h` (och `_svept_yta`). **Tillkommer**, med
+källa: `t_bit`, `R_tugg`-förankringen, `b(M)`, `r_n(M)`, `θ = ±10°`
+(antagande), `sömn(M)`. Mäts: intag per kg kropp, andel tickar där ticken
+inte räcker, boom och krasch, florans biomassa, strid och förtur vid betet
+(förutsägelse: födan blir lokalt knapp, 0248 omprövas).
+
+**0252 — målet och färden.** Dynamik. Målet för föda och värme väljs fritt
+inom synvidden som den cell där behovet täcks på kortast tid; övriga anspråk
+har redan ett mål. `t_färd = d / v_färd`, `v_färd = 1,09 · M^0,222 m/s`
+(Heglund & Taylor 1988), dras från den vakna tiden före betet. Nettoförflyttningen
+blir färden plus betets strövning. **Utgår:** `v_travel_ref`, `v_ref_mass_kg`
+(ersätts av Heglund & Taylors konstanter). Mäts: steglängd, andel tick med
+färd, värmeanspråkens verkan (förutsägelse: noll färd för värme), rakhet.
+
+**0253 — målets minne.** Dynamik. En färd som inte hinns klart inom ticken
+fortsätter mot samma mål nästa tick; minnet ägs av anspråket och omprövas
+när ett annat anspråk vinner. Mäts: andel färder som sträcker sig över flera
+tick.
+
+**0254 — tröttheten i tickens skala.** Dynamik. Trötthet uppstår bara av arbete
+över den aeroba förmågan (flykt, rusning i strid och anfall, färd längre än
+uthålligheten), återhämtas med halveringstid i den snabba fasens storlek, och
+den tid det tar är budgetens tvingade vila; resten bärs som `Fg`. **Utgår:**
+`fatigue_effort`, `fatigue_recover` per månad. Mäts: `Fg`-fördelning, tvingad
+vila efter strid.
+
+**0255–0257 — händelserna längs banan.** Parning, predation och strid, var för
+sig, som möten ur närmaste avstånd mellan delsträckor med olika fart (färd,
+bete), avgjorda i tidsordning.
+
+**Instrumentpatchar emellan** där en dynamikändring behöver ett mått som inte
+finns; de numreras i ordning när de behövs.
+
+**Kvar att avgöra längs vägen, inte före 0250:** tuggans tak i tätt bete
+(Shipleys M^0,72 utan koefficient; tackornas 91,5 mg vid 62 kg är en
+kandidat), räckviddens svaga förankring, och om matsmältningen ska kräva vila.
+
 
 ---
 
