@@ -612,14 +612,38 @@ Ordningen inom ticken avgör vad som blir över. Med färd först, bete sedan oc
 vila sist är det vilan som kortas först och betet näst; färden till ett mål
 längre bort än ticken tar hela ticken och fortsätter i nästa.
 
-**Tröttheten har fel tidsskala — *Byggt*, läst i koden.** `Body.Fg` byggs upp
-med `fatigue_effort = 0,05` och återhämtas med `fatigue_recover = 0,02`
-**per månad**; ett helt trött djur behöver omkring femtio månader för att
-återhämta sig. Verklig trötthet byggs upp och släpper på timmar, alltså inom
-en tick. Den ska därför lösas kvasistatiskt inom ticken — tvingad vila är den
-tid som färden kräver för att återhämtas — på samma sätt som farten och den
-termiska relaxationen redan är det. Tröttheten ägs av `docs/metabolismen.md`;
-rättelsen görs i samma serie.
+**Tröttheten — *Byggt*, *Mätt* och *Förslag*.**
+
+*Byggt:* `Body.Fg` i [0, 1] byggs upp med `fatigue_effort · effort` och
+återhämtas med `fatigue_recover · rest`, båda **per månad** (0,05 och 0,02),
+där `effort = fart_n + 0,6 · aktivitet` och `rest = (1 − fart_n)(1 −
+aktivitet)`. Läsare: farten, som sänks med `1 − 0,9 · Fg`, och nätverkets
+insignal. Ungen föds med `Fg = 0,15`.
+
+*Mätt* (`runs/trotthet`, `f6-256` frö 1, 60 månader): `Fg` ligger på
+0,03–0,23 (p10–p90) och sänker farten med 5–13 %. Den driver sakta nedåt
+från födelsevärdet; eftersom varje tick är en betestick är `rest` aldrig
+stor. Tröttheten är i praktiken en långsam kvarleva, inte trötthet.
+
+*Förslag:* trötthet i tickens skala.
+
+- **Vad som tröttar.** Förflyttning i föredragen travfart ligger under den
+  aeroba förmågan och kan hållas i timmar; den ger ingen tvingad vila av
+  betydelse. Med målavstånden ovan tar färden under en minut per tick. Det
+  som tröttar är det som går över den aeroba förmågan: flykten, rusningen i
+  anfall och strid (0243), och färd som varar längre än uthålligheten.
+- **Hur det löses.** Kvasistatiskt inom ticken: tröttheten som ticken bygger
+  upp kräver en återhämtningstid, och den tiden är budgetens tvingade vila.
+  Hinns den inte med bärs resten som `Fg` till nästa tick. Tidsskalan för
+  återhämtning efter anaerobt arbete är minuter till en timme — konstanten
+  behöver en källa.
+- **Följd.** För ett djur som betar och strövar blir den tvingade vilan nära
+  noll, och nästan all vila blir den fria vilan. Det är troligen riktigt:
+  verkliga växtätare vilar mest för att smälta, idissla, hålla värmen och
+  undgå rovdjur, inte för att de är trötta. Om matsmältningen ska kräva
+  vila är en egen fråga.
+- **Läsarna** blir budgetens tvingade vila och farten; nätverkets insignal
+  står kvar.
 
 ### Målavstånden — *Mätt*
 
@@ -708,6 +732,36 @@ mäts före bygget.
 **Öppet:** om målet ska begränsas till den vinnande sektorn eller väljas fritt
 inom synvidden; fritt är enklast och kan ge en annan riktning än anspråkets
 bäring, vilket i så fall är budgetens korrigering av en grov sektor.
+
+**Beslutat 25 september (användaren):** målet väljs **fritt inom
+synvidden**, inte bara i den vinnande sektorn.
+
+### Tuggningen — *Beslutat* att den räknas, *Förslag* form
+
+**Beslutat 25 september (användaren):** tuggningstiden räknas med. Formen är
+Shipleys:
+
+```
+I = s / (t_bit + s / R_tugg)      t_bit = 0,015 min, R_tugg ∝ M^0,70
+```
+
+**Förankring.** Tackor på 61,9 kg på rörsvingel (PMC7366922, *Tall fescue
+sward structure affects the grazing process of sheep*): högsta intagstakt
+5,61 g torrsubstans/min vid tuggmassan 91,5 mg. Tiden per tugga blir 0,98 s,
+alltså 0,0163 min — nästan exakt Shipleys `t_bit`. Löst för `R_tugg`:
+
+```
+R_tugg(62 kg) = s / (t_tugga − t_bit) = 91,5 mg / 0,0013 min ≈ 70 g/min
+R_tugg(M)     = 70 · (M / 62)^0,70 g/min        2 kg: 6,3 g/min
+```
+
+Vid 2 kg och tuggor på 6–24 mg blir tuggningen 6–20 % av tiden per tugga.
+**Förbehållet är stort:** `R_tugg` löses ur en liten skillnad mellan två tal,
+och är tackornas bittid några procent längre än Shipleys medel blir
+`R_tugg` flera gånger större. Kontrollen åt andra hållet håller däremot:
+intagstakten 5,61 g/min skalad som M^0,71 ger 0,49 g/min vid 2 kg, och
+ätplatsmodellen gav 0,50 g/min vid 200 g/m². Två oberoende vägar till samma
+tal.
 
 ### Farterna — *Förslag*, med källor
 
