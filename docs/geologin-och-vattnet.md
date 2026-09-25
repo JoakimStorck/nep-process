@@ -277,6 +277,23 @@ olika växtegenskaper lönsamma på olika platser.
 *Inget av det här är beslutat. Talen är storleksordningar ur litteraturen,
 inte valda värden.*
 
+**Inriktning från användaren (25 september):** både jordlagrets tjocklek
+och dess sammansättning ska spela roll, och jorden är en del av kretsloppet:
+jordlagret i en cell ska påverkas av det som sker i cellen, inte bara vara
+ett startvärde. Det ändrar 7.2 nedan från ett statiskt fält till ett
+tillstånd. Formen är inte beslutad.
+
+Det krockar inte med beslut 2 i avsnitt 8 så länge **höjden** står still:
+`flow_order`, lutningen och dräneringen läser terrängens yta, och jordens
+djup och sammansättning kan ändras utan att ytan flyttas, om de räknas som
+ett lager ovanpå den och inte som höjd. Det som ändras i jorden är i så fall
+långsamt: humus som byggs upp där det växer, mineraler som vittras ur och
+lakas bort, och en tjocklek som växer med organiskt material och krymper
+med nedbrytning och krypning. Två tidsskalor måste hållas isär — den
+geologiska (jordbildning, krypning, tusentals år) som bara kan sättas vid
+start, och den biologiska (humus, näringsinnehåll, år till sekler) som kan
+vara dynamisk under en körning.
+
 ### 7.1 Enheter först
 
 Allt vatten i **millimeter vattenpelare** (1 mm över en cell om 100 m² är
@@ -301,8 +318,9 @@ jämvikt           P(h*) = K · konvexitet
 ```
 
 Jämviktsdjupet räknas **en gång när världen skapas**, som vittringsvikten
-räknas i dag. Terrängen är statisk, så jorden är det också; det håller
-tvålagersdesignen och `flow_order` intakta. På konvexa ryggar blir jorden
+räknas i dag, och är startvärdet för det mineraliska lagret. Därefter ändras
+jorden på biologisk tidsskala enligt inriktningen ovan; höjden och
+`flow_order` rörs inte. På konvexa ryggar blir jorden
 tunn, på plana ytor medeldjup och i konkava svackor tjock.
 
 **Öppet:** i konkava celler är nettot en deposition och jämvikten saknas. Där
