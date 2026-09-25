@@ -722,9 +722,57 @@ tuggans tak, som skalar som M^0,72 (Shipley) men saknar koefficient, och
 tuggningstakten `R_tugg` ∝ M^0,70, likaså. Uppmätt tuggmassa för små
 däggdjur har inte hittats i litteratursökningen.
 
+**Munnen och räckvidden — källor.**
+
+```
+munnens bredd   b   = 8,6 · M^0,36 mm     framtändernas bredd, 32 arter av
+                                           idisslare (Illius & Gordon 1987,
+                                           J. Anim. Ecol. 56: 989);
+                                           Clutton-Brock & Harvey 1983 ger
+                                           8,0 · M^0,33 för 26 hovdjur
+räckvidd        r_n ∝ M^⅓                  långa ben skalar nära geometrisk
+                                           likformighet, M^0,31–0,35
+                                           (Alexander m.fl. 1979)
+                r_n ≈ 0,5 m vid ~60 kg     förankring: foderplatser för
+                                           mjölkgetter (mankhöjd 62–80 cm)
+                                           upp till 55 cm från mitten;
+                                           ätplatsen är det djuret når utan
+                                           att flytta frambenen
+```
+
+Förankringen av räckvidden är svag: en art, en uppställning i stall, och
+getens vikt är antagen, inte uppgiven. Exponenten är däremot välgrundad.
+
+**Vad det ger vid 2 kg** (räknat, inte simulerat; florans massa är
+torrsubstans, `docs/vaxternas-livscykel.md`):
+
+```
+b = 11 mm, r_n = 16 cm, tuggan = biomassan under munnen, b × b
+
+                       ρ = 50 g/m² (modellen)   ρ = 200 g/m² (betesmark)
+tugga                        6 mg                     24 mg
+ätplats, θ = 30° totalt     68 cm², 56 tuggor, 50 s
+intagstakt                   0,4 g/min                1,6 g/min
+tid för 100 g                4 h                      1 h
+strövfart                    0,19 m/min, oberoende av tätheten
+```
+
+Tuggan stämmer med Shipley: ett får på 60 kg tar i storleksordningen 100 mg,
+och skalat som M^0,72 blir det 9 mg vid 2 kg. Två oberoende vägar ger samma
+storleksordning.
+
+**Strövfarten blir för låg**, 0,1–0,2 m/min mot några meter i minuten, därför
+att räkningen låter djuret ta *allt* på varje ätplats. Med en andel `f` av
+ätplatsens biomassa blir antalet tuggor per plats `f` gånger så många och
+strövfarten `1/f` gånger så hög: `f ≈ 0,05–0,1` ger 2–4 m/min. Andelen är
+alltså den länk som återstår, och den är inte en gratis parameter — den bör
+följa av vad som är åtkomligt ovanför betesrefugen och av vilka delar av
+plantan djuret väljer.
+
 **Öppet:**
-- vinkeln: trettio grader totalt, eller trettio åt vardera sidan;
-- huvudets räckvidd och munnens bredd, med källa;
+- vinkeln: trettio grader totalt, eller trettio åt vardera sidan
+  (sextio grader halverar strövfarten);
+- andelen `f` av ätplatsens biomassa som tas, och vad som bestämmer den;
 - om tuggningstiden (`s / R_tugg`) tas med i första steget eller om bara
   bittiden räknas;
 - hur ätplatserna läggs på tickens betesdelsträcka: modellen ser inte
