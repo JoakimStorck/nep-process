@@ -678,9 +678,58 @@ Imax(M) = dygnsbehov(M) / t_bete,typ
 där `t_bete,typ` är den betestid per dygn som ett djur behöver vid rikligt
 bete — en förankrad konstant med källa, i storleksordningen en tredjedel av
 dygnet för betande däggdjur. Exponenten blir modellens M^0,75 mot Shipleys
-M^0,71, en skillnad som vid 0,05–2 kg är under tio procent. **Öppet:** värdet
-på `t_bete,typ` och dess källa, och andelen av biomassan i betets bredd som
-faktiskt tas.
+M^0,71, en skillnad som vid 0,05–2 kg är under tio procent. *Ersatt samma dag av ätplatsmodellen nedan: betestiden räknas fram ur
+behovet i stället för att förankras.*
+
+### Betet som ätplatser — *Förslag*, användarens mekanism (25 september)
+
+**Betestiden räknas fram ur hur mycket djuret måste äta för att bli mätt**,
+inte ur en förankrad `t_bete,typ`. Förankringen ovan utgår.
+
+**Så betar djuret.** Det äter det som är närmast först, och det är lättare att
+ta ett steg framåt än att vända sig. Det tar alltså det som är direkt nåbart
+framför sig, inom ungefär trettio graders vinkel, och kliver sedan fram.
+Det är en ätplatsmodell (*feeding station*), samma idé som Spalinger & Hobbs
+1992 (*Am. Nat.* 140: 325) bygger sina funktionella svar på.
+
+```
+ätplats         sektor framåt, vinkel θ ≈ 30°, radie r_n (huvudets räckvidd)
+                A_plats = (θ/2) · r_n²
+åtkomligt       ρ_åtk = den del av florans biomassa per yta som går att beta
+                (samma avgränsning som betesrefugen i dag)
+tugga           s = min(s_max, ρ_åtk · a_tugga)
+                a_tugga = munnens bredd × tuggans räckvidd
+tugga per plats n = ρ_åtk · A_plats / s
+tid per plats   t_plats = n · (t_bit + s / R_tugg)       t_bit = 0,015 min (Shipley)
+strövfart       v_bete = r_n / t_plats
+betestid        t_bete = dygnsbehov / (s / (t_bit + s / R_tugg))
+```
+
+Två regimer faller ut utan att kodas. Vid **glest bete** begränsar födan
+tuggan (`s = ρ_åtk · a_tugga`), antalet tuggor per plats blir oberoende av
+tätheten, och strövfarten likaså; betestiden per dygn växer när betet glesnar.
+Vid **tätt bete** begränsar munnen (`s = s_max`), djuret står längre på varje
+plats och strövar långsammare. Det stämmer med tackorna som tar fler steg per
+minut när betet utarmas.
+
+**Länken som saknas.** Tuggans innehåll, betestiden och antalet tuggor är tre
+okända mot en ekvation, dygnsbehovet. Geometrin ovan fyller länken i den glesa
+regimen: tuggan är vad munnen når. Det kräver munnens bredd och huvudets
+räckvidd, som är anatomi och skalar med kroppens längd, ungefär M^⅓; det
+behöver en källa (framtändernas bredd hos betare, Illius & Gordon 1987,
+*J. Anim. Ecol.* 56: 989, är kandidaten). I den täta regimen behövs `s_max`,
+tuggans tak, som skalar som M^0,72 (Shipley) men saknar koefficient, och
+tuggningstakten `R_tugg` ∝ M^0,70, likaså. Uppmätt tuggmassa för små
+däggdjur har inte hittats i litteratursökningen.
+
+**Öppet:**
+- vinkeln: trettio grader totalt, eller trettio åt vardera sidan;
+- huvudets räckvidd och munnens bredd, med källa;
+- om tuggningstiden (`s / R_tugg`) tas med i första steget eller om bara
+  bittiden räknas;
+- hur ätplatserna läggs på tickens betesdelsträcka: modellen ser inte
+  enskilda steg, så det är antalet platser och strövfarten som räknas, inte
+  varje kliv.
 
 Källor: [Heglund & Taylor 1988](https://journals.biologists.com/jeb/article/138/1/301/5532/Speed-Stride-Frequency-and-Energy-Cost-Per-Stride),
 [Shipley m.fl. 1994](https://www.journals.uchicago.edu/doi/abs/10.1086/285648),
