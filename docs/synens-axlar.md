@@ -658,9 +658,29 @@ b      betets bredd ur beteräckvidden
 Glest bete ger snabbare strövfart, tätt bete långsammare — vilket betande
 tackor visar: fler steg per minut när betet utarmas. Storleksordningen för ett
 betande idisslare är 17–24 steg per minut, några meter i minuten (uppgift från
-litteratursökningen; primärkällan inte verifierad). **Öppet:** Shipleys
-koefficient för Imax (artikeln ligger bakom betalvägg), och andelen av
-biomassan i betets bredd som faktiskt tas.
+litteratursökningen; primärkällan inte verifierad). Abstraktet ger (hela artikeln är inte tillgänglig):
+
+- tuggstorleken skalar som M^0,72 och bearbetningen i munnen som M^0,70;
+- tiden att bita av ett tugg skalar **inte** med massan, i medel 0,015 min
+  per tugg över arterna;
+- Imax skalar som M^0,71, bekräftat mot 39 publicerade mätningar, och
+  **sammanfaller med skalningen av det dagliga energibehovet**.
+
+Koefficienten saknas. **Förslag till förankring:** eftersom intagstakten och
+behovet skalar lika blir tiden ett djur behöver beta vid full takt för att
+täcka dygnets behov nästan oberoende av storleken. Då kan Imax förankras i
+modellens eget behov i stället för i ett tal ur en artikel vi inte kan läsa:
+
+```
+Imax(M) = dygnsbehov(M) / t_bete,typ
+```
+
+där `t_bete,typ` är den betestid per dygn som ett djur behöver vid rikligt
+bete — en förankrad konstant med källa, i storleksordningen en tredjedel av
+dygnet för betande däggdjur. Exponenten blir modellens M^0,75 mot Shipleys
+M^0,71, en skillnad som vid 0,05–2 kg är under tio procent. **Öppet:** värdet
+på `t_bete,typ` och dess källa, och andelen av biomassan i betets bredd som
+faktiskt tas.
 
 Källor: [Heglund & Taylor 1988](https://journals.biologists.com/jeb/article/138/1/301/5532/Speed-Stride-Frequency-and-Energy-Cost-Per-Stride),
 [Shipley m.fl. 1994](https://www.journals.uchicago.edu/doi/abs/10.1086/285648),
