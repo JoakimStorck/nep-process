@@ -2603,7 +2603,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0219~~ | marschfarten härleds biomekaniskt (`v ∝ M^0,2`) och sträckan gås i delsteg inom ticken | rörelsen | **klart**, se nedan — faunan överlever i `f6-256` för första gången |
 | ~~0220~~ | kraftbalansens döda konstanter och `Body._add_N` borttagna; `store.mobility` speglar marschfarten | städning | **klart**, se nedan — bitidentisk |
 | ~~0221~~ | `fartskala` kopplad till marschfarten igen, och scenariernas 0,5 satt till 1,0 | scenarioformen | **klart**, se nedan — mätt vad 0,5 hade betytt; banan bitidentisk |
-| — | steget är 11–28 cellbredder per tick mot en synvidd på 7: djuret planerar inte om inom ticken, det stannar bara vid vatten. Ticklängd, synvidd och fart är samma fråga | rörelsen | **öppen** |
+| — | steget är 11–28 cellbredder per tick mot en synvidd på 7: djuret planerar inte om inom ticken, det stannar bara vid vatten. Ticklängd, synvidd och fart är samma fråga | rörelsen | **omformulerad** — mätt 25 sep: det realiserade steget är p99 6–8 celler och sällan över synvidden; felet är att allt sker i tickens ändpunkter, se raden nedan |
 | ~~—~~ | `docs/tidens-skalor.md` refererades på tre ställen men finns inte | städning | **klart** i 0220 — hänvisningarna pekar nu på kön |
 | — | hungern ser bara energi; 38 % av ungarnas tick är energirika men kvävefattiga | budgeten | **öppen** — se mätningen |
 | ~~0222~~ | kväveförrådet blir labilt kroppsprotein med ärftligt tak, buret som vävnad | budgeten | **klart**, se nedan — dräktighetsintervallet 10,7 → 1,4 mån, och `f6-256` skjuter över |
@@ -2758,6 +2758,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | riskbedömningen läser motpartens arvsmassa (`pheno.predation`, `diet` i `_evaluate_local_agent_drives` och `attack_risk`); sedan 0242–0244 dödar predationen, så felet verkar | perceptionen | **öppen** |
 | — | döda fält: `risk_aversion`, `flee_radius`, `attack_energy_gain`, `ray_eccentricity`, `n_rays` utan läsare; `store.sense_radius`, `store.sense_rate` och `flood_tolerance` skrivs men läses aldrig | städning | **öppen** — se `docs/synens-axlar.md` och `docs/geologin-och-vattnet.md` |
 | — | `check_sparse_fields` prövar bara `detritus`; `carcass` har samma glesa maskineri utan invariant | invarianterna | **öppen** |
+| ~~—~~ | mätning: vad ett djur gör under en tick, `f6-256` frö 1–3, 150 månader (`runs/rorelse-per-tick`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10 |
+| — | ticken är ett beslut, en rak linje och två ändpunkter: 33–49 % av mötena inom parningsavstånd och 39–64 % inom attackavstånd sker mitt i ticken och missas; under boomen passerar 28–31 % av banorna dubbelt så bra bete som slutpunkten; betet räknar med en bana på 868 m (kapsel) medan mötena räknar med en punkt | rörelsen | **öppen** — användarens beslut: faunatick i understeg, svept geometri för möten och bete, eller båda |
 
 ### Vad mätningarna ändrade i planen
 

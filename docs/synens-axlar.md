@@ -382,6 +382,57 @@ tickens rörelse (5cba76b, 7024) och räknas inte in i `path_len`.
 - Realiserat median­steg: 1,76 (0221), 2,06 med p90 10,6 (0234),
   2,8–3,0 (proben i `runs/p235`) celler per tick.
 
+### Vad som händer under en tick — *Mätt*
+
+`runs/rorelse-per-tick`, 25 september, HEAD `ca2faba`, `f6-256` frö 1–3,
+150 månader, bitidentisk prob. Var femte tick sparas varje djurs position
+före och efter rörelsepasset; diande ungar som bärs räknas inte.
+
+**Djuret flyger inte.** Det realiserade steget är kort och håller sig
+nästan alltid inom synvidden:
+
+```
+fas (mån)     djur    steg p50    p90    p99    stilla    steg > egen synvidd
+0–20          68–75   2,1–2,8   4,8–5,3  6,5–7,0  25–34 %      0,2–0,8 %
+20–60         67–120  2,7–3,8   4,6–6,2  6,0–8,0  15–28 %      0,4–3,4 %
+60–150         5–15   1,8–3,8   4,4–6,1  5,6–7,6   9–38 %      0,3–0,6 %
+```
+
+Medianen motsvarar 20–40 meter på femton timmar och p99 ungefär 80 meter.
+Tvåhundra meter per tick vid full gas nås praktiskt taget aldrig, eftersom
+gaspådraget är lågt. Talet p90 10,6 från 0234 gäller inte längre; det är
+redan överspelat av proben i `runs/p235` (median 2,8–3,0).
+
+**Men djuret finns bara vid tickens ändpunkter.** Betet tas kring
+slutpunkten; banan, som korsar 5–8 celler, lämnar inga spår. Möten, strid och
+parning prövas mellan slutpunkter. Antas båda djuren gå sin sträcka rakt och
+jämnt över ticken missar ändpunktsprovet:
+
+```
+                        parningsavståndet 3,0    attackavståndet 1,5
+andel möten som missas        33–49 %                 39–64 %
+```
+
+Ungefär hälften av alla möten inom parningsavstånd, och mer än hälften inom
+attackavstånd, sker mitt i ticken och syns aldrig för modellen.
+
+**Födan på vägen.** Florans biomassa i betesfönstret längs banan mot
+fönstret vid slutpunkten: under boomen passerar 28–31 % av stegen ett fönster
+med minst dubbelt så mycket föda som där djuret stannar och betar (11–12 % i
+början). Djuret går förbi bättre bete, eftersom kursen valdes vid tickens
+start och aldrig omprövas.
+
+**Den stora skillnaden är ändå den osynliga banan.** Betet räknar med
+en bansträcka på 868 m per tick (`forage_path_rate`, 1,4 km/dygn) svept med
+beteräckvidden, alltså en kapsel `2·r·L`. Mötena räknar med en punkt, `π·r²`.
+Samma djur betar alltså som om det rör sig 868 m men möter andra som om det
+står still vid slutpunkten. Med samma kapselgeometri för mötena vore den
+svepta mötesytan vid r = 3 celler omkring 2·32 m·868 m ≈ 55 000 m², alltså
+550 cellareor, mot punktens 28. *Räknat, inte mätt:* det skulle ge ungefär
+tjugo gånger fler möten än i dag, i en fri gas utan hänsyn till att
+betesbanan slingrar inom ett litet område. Förhållandet mellan de två
+geometrierna, inte det exakta talet, är fyndet.
+
 ### Falsifierat
 
 - **Kraftbalansen** `F_prop = c₁v + c₂v²` med `F_prop ∝ M^(2/3)`: gav
@@ -431,12 +482,15 @@ ihågkommen.
 
 ## 12. Kända fel och glapp — *Mätt*
 
-1. **Steget, synvidden och ticklängden är samma fråga.** Marschfarten ger
-   11–28 celler per tick mot en synvidd på 7–12 och en vägkostnad som ser 6.
-   Delstegen löser hindren, inte beslutet. Perceptets isotropi (§2) är samma
-   motsättning på rumsaxeln. Öppen rad.
-2. **Parningsradien är 3,0 celler mot ett steg med p90 10,6.** Ett par kan hoppa
-   förbi varandra inom en tick; parningen prövas en gång per tick på
+1. **Ticken är ett beslut, en rak linje och två ändpunkter.** Steget är
+   kort (p99 6–8 celler, §10) och sällan längre än synvidden, så djuret
+   flyger inte. Felet är att allt som sker under femton timmar — möten, bete,
+   omprövning — samlas i ändpunkterna: hälften av mötena missas, var fjärde
+   bana under boomen passerar dubbelt så bra bete, och betet räknar med en
+   bana på 868 m medan mötena räknar med en punkt. Marschfartens tak 11–28
+   celler per tick nås inte i praktiken. Öppen rad.
+2. **Parningsradien är 3,0 celler, och ändpunktsprovet missar 33–49 % av
+   mötena inom den** (§10). Ett par kan gå förbi varandra inom en tick; parningen prövas en gång per tick på
    slutpositionerna. 74–76 % av episoderna med en komplementär partner inom
    tre celler varar en tick. Öppen rad, "nästa", ägs gemensamt med
    `docs/design-regleringen.md`.
@@ -513,8 +567,10 @@ Axlarnas ordning bör sättas av vad rörelsen kan uttrycka; en strategi som
   få en fri riktningskanal. Byggt är motsatsen: nätverket styr fart, grindar och
   persistens, och `turn` kastas. Ska nätverket få en bäring, eller sätta
   anspråkens styrkor, eller stå kvar som i dag?
-- **Synvidden eller farten** (§12.1): kortare synvidd, eller kortare
-  faunatick i understeg.
+- **Tickens inre** (§10, §12.1): mätningen visar att frågan inte är
+  synvidden mot farten utan att allt samlas i ändpunkterna. Vägarna är en
+  kortare faunatick i understeg, möten och bete prövade längs banan (svept
+  geometri, som betet redan har), eller båda.
 - **λ och bottenordningen** mäts om när floran är lagad och predationen biter.
 
 ## 17. Mätpunkter
@@ -531,5 +587,7 @@ Axlarnas ordning bör sättas av vad rörelsen kan uttrycka; en strategi som
 | beteendetraits utan läsare | 0 | **1**, `risk_aversion` |
 | genomuppslag i perceptionen | 0 | **2**, `_evaluate_local_agent_drives`, `attack_risk` |
 | flockens klustring mot slump | > 1 | 3,7× (0233) |
-| steg per tick mot synvidd | < 1 | p90 10,6 mot 7 |
+| steg per tick mot synvidd | < 1 | **ja**, p99 6–8 mot 7–12; 0,2–3,4 % över |
+| möten som sker mitt i ticken | prövas | **nej**, 33–49 % vid r = 3 missas |
+| mötesgeometri mot betesgeometri | samma | **nej**, punkt mot kapsel på 868 m |
 | andel av styrningen ur MLP | följs | 0 — `turn` har ingen läsare |
