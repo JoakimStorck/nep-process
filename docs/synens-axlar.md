@@ -652,6 +652,63 @@ Tre saker följer:
    eller värmen vinner. Med budgeten blir resten av ticken vila för dem, vilket
    är vad verkliga djur gör.
 
+### Målavståndet för föda och värme — *Mätt*
+
+`runs/malavstand/probe_mal_foda_varme.py`, `f6-256` frö 1–3, månad 5–60,
+bitidentisk prob. När föda, svält eller värme vinner tas cellerna inom
+`ray_len_front` från djurets cell — samma grannskap som sektorperceptet, som
+självt inte bär något avstånd: det är ett medelvärde per sektor med vikten
+1/(1 + d).
+
+```
+föda (8 000–14 000 djurtick per frö)
+egen cell, biomassa p50               0,01–0,02 kg   (75–84 % under 0,1 kg)
+medel inom synvidden p50              0,11–0,26 kg
+största cell inom synvidden p50       2,6–4,3 kg
+förbättringsviktat avstånd p50        5,5–6,9 celler (p10–p90 5–10)
+
+värme (12 000–21 000 djurtick per frö)
+största höjning inom synvidden        p50 0,005–0,007 °C, p90 0,02, max 0,04 °C
+```
+
+**Födan.** Djuret som söker föda står på avbetad mark, och den bättre maten
+ligger på 50–75 meters avstånd. Glest: medelcellen inom synvidden bär
+1–3 g/m², mot landets 50. Med ätplatsmodellen vore intaget här nära noll —
+samma slutsats som för betestiden: den lokala bristen finns, men den svepta
+ytan döljer den i dag.
+
+**Värmen är brus.** Temperaturskillnaden inom synvidden är några tusendelar av
+en grad, eftersom höjdgradienten är 0,2 °C över hela världen (`docs/geologin-och-vattnet.md` §3).
+Ändå vinner termoreglering och nedkylning tillsammans 27 % av tickarna, och
+bäringen de ger är riktningen mot den varmaste cellen inom synvidden — i
+praktiken slumpmässig. Anspråkens *styrka* följer av hur mycket djuret fryser,
+men deras *riktning* bär ingen information i den här världen.
+
+### Målet väljs av budgeten — *Förslag*
+
+Tidsbudgeten ger ett mål utan en ny regel: djuret väljer den cell inom
+synvidden där behovet täcks på kortast tid, färden medräknad.
+
+```
+föda    mål = argmin över cellerna c inom synvidden av
+              d(c) / v_färd  +  behov / I(ρ_åtk(c))
+        egen cell ger d = 0; blir den bäst stannar djuret och betar
+värme   samma form med värmens värde: vinsten i termoreglering över den
+        återstående ticken mot färdens tid och kostnad; vid tusendelar av en
+        grad är vinsten noll och målet den egna cellen
+```
+
+Avståndet följer då av vad som finns inom synvidden, och värmeanspråken
+slutar styra efter brus utan att någon regel stänger av dem. Uträkningen görs
+över cellerna, inte sektorerna — omkring 170 celler per djur vid synvidd 7,
+samma grannskap som sektorperceptet redan samlar. Det är dyrare än
+sektoraggregatet men bara för djur där föda eller värme vinner, och kostnaden
+mäts före bygget.
+
+**Öppet:** om målet ska begränsas till den vinnande sektorn eller väljas fritt
+inom synvidden; fritt är enklast och kan ge en annan riktning än anspråkets
+bäring, vilket i så fall är budgetens korrigering av en grov sektor.
+
 ### Farterna — *Förslag*, med källor
 
 **Förflyttning.** Heglund & Taylor 1988 (*J. Exp. Biol.* 138: 301–318),

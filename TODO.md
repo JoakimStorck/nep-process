@@ -2765,7 +2765,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | varje tick är en betestick (100 % av djurtickarna), betet beror inte på farten, och förflyttningen kostar ingen betestid: intaget stiger med den riktade sträckan (0,03 kg stilla mot 0,17 vid 4–6 celler). Det finns inget läge för förflyttning utan bete | rörelsen | **beslutad princip** 25 sep: bete bara i strövfart; förslag om tidsbudget vila/bete/förflyttning i §10b |
 | — | tröttheten `Body.Fg` har månaders tidsskala (`fatigue_effort` 0,05, `fatigue_recover` 0,02 per månad; ~50 månader till återhämtning) mot timmar i verkligheten | kroppen | **öppen** — löses kvasistatiskt inom ticken som del av tidsbudgeten, `docs/synens-axlar.md` §10b |
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
-| — | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd; tidsbudgeten behöver ett målavstånd härlett ur sektorperceptet respektive gradienten | rörelsen | **öppen** — förutsättning för tidsbudgeten |
+| ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
+| — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
 
 ### Vad mätningarna ändrade i planen
 
