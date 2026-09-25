@@ -442,6 +442,67 @@ geometrierna, inte det exakta talet, är fyndet.
 
 ---
 
+## 10b. Händelser längs banan — *Beslutat* inriktning, *Förslag* form
+
+**Beslutat 25 september (användaren):** det som sker mellan ändpunkterna
+räknas längs banan. Det är det enda sättet att fånga det som händer under
+ticken; med kortare tick finns problemet kvar i mindre skala, oavsett
+tidssteg. Olika tidssteg kan prövas efteråt för att fånga själva rörelsen
+bättre. Ett adaptivt tidssteg är tänkbart men svårt, eftersom modellen har
+många objekt som vart och ett utlöser händelser; det prövas inte nu.
+
+**Så sker det i dag** (HEAD `ca2c598`):
+
+```
+pass                        position som läses         ordning
+strid om betet              före rörelsen              alla par, girigt efter avstånd
+rörelse och bete            egen slutpunkt             djur för djur; betar direkt efter eget steg
+predation                   slutpunkter                efter att alla rört sig
+parning                     slutpunkter                efter predationen
+diande unge                 flyttas till moderns slutpunkt
+```
+
+**Förslag till form.** Tickens bana är sträckan `p₀ → p₁` med jämn fart,
+parametriserad med `t ∈ [0, 1]`. Kursen väljs fortfarande en gång, vid
+`t = 0` (beslut 4 i §14), och delstegen stoppar fortfarande vid vatten.
+
+1. **Banan sparas.** Startpunkten skrivs till store:n före rörelsen; ägare är
+   rörelsepasset. Fältet får sin läsare i samma patch som första händelsen.
+2. **Möten ur närmaste avstånd.** För varje par är avståndet
+   `|Δp₀ + t·Δd|`, minst vid `t* = clamp(−Δp₀·Δd / |Δd|², 0, 1)`. Paret möts om
+   minimum ≤ r. Kandidaterna hittas med spatialindexet kring startpunkten med
+   radien `r + steg_i + steg_j`. Kostnaden är samma klass som proben i
+   `runs/rorelse-per-tick`.
+3. **Händelserna avgörs i tidsordning.** Ett djur som dör vid `t*` möter
+   ingen efter det. Ett djur som parar sig vid `t*` är upptaget resten av ticken.
+   Ett djur som förlorar en strid lämnar fläcken (0248) och byter bana från
+   `t*` — det enda stället där banan ändras inne i ticken. **Öppet:** om en
+   bana som ändras ska omvärderas mot redan beräknade möten, eller om
+   förloraren bara avslutar ticken där den står.
+4. **Betet längs banan.** Den svepta ytan (`_svept_yta`, kapseln 2·r·L + πr²)
+   läggs längs den riktade sträckan i stället för kring slutpunkten, och
+   intaget fördelas på cellerna efter tiden i dem. **Öppet:** betesbanans 868 m
+   slingrar inom ett område som är mycket mindre än sin längd, och den riktade
+   sträckan är 20–40 m. Kapselns geometri för mötena — om mötesytan ska följa
+   betesbanan eller den riktade sträckan — avgörs med mätning, eftersom
+   skillnaden är en faktor tjugo (§10).
+5. **Strid om betet** sker i dag före rörelsen, mellan djur som står nära
+   varandra. Med betet längs banan kan striden i stället uppstå där två banor
+   möts på samma bete. Det är en egen patch och kommer sist.
+
+**Ordning, en ändring per commit:**
+
+1. parning ur närmaste avstånd längs banan: den enklaste händelsen, med ett
+   mått som redan finns (parningar per 1 000 redo-tick);
+2. predationen längs banan;
+3. betet längs banan;
+4. striden där banorna möts.
+
+Var och en är en dynamikändring med fem frön mot föregående. Före steg 1
+mäts kostnaden för mötessökningen i `f6-256` vid boomens täthet.
+
+---
+
 ## 11. Flockningen — *Byggt*
 
 `Agent._flock_anspravk`, ett anspråk på nivå 6 som blandar Reynolds tre regler
@@ -548,6 +609,13 @@ Axlarnas ordning bör sättas av vad rörelsen kan uttrycka; en strategi som
 5. **Hårt val mellan anspråk, blandning bara inom ett beteende.** Nivåerna
    skiljer nödläge från vardag. Detta ersätter augustibeslutet om viktade
    drifter som vektorsumma, som aldrig byggdes.
+7. **Logiken förs över från behovstrappan till nätverket (25 september,
+   användaren).** Trappan är en praktisk lösning från ett tidigare skede;
+   MLP:n fanns före den. Riktningen är att beslut som i dag är heuristik i
+   `styrning.py` flyttas till det ärftliga nätverket. Det är ett kommande
+   steg och inte nästa. Formen — bäring, anspråkens styrkor eller något
+   annat — är inte avgjord och avgörs efter händelserna längs banan (§10b).
+8. **Händelser räknas längs banan** (25 september, användaren). Se §10b.
 6. **Sinnena betalas som andel av basalen**, skalad som M^0,75.
 
 ## 15. Vad som inte görs
@@ -563,14 +631,11 @@ Axlarnas ordning bör sättas av vad rörelsen kan uttrycka; en strategi som
 
 ## 16. Öppna beslut för användaren
 
-- **MLP:ns roll.** Augustibeslutet sade att nätverket ska vikta drifterna och
-  få en fri riktningskanal. Byggt är motsatsen: nätverket styr fart, grindar och
-  persistens, och `turn` kastas. Ska nätverket få en bäring, eller sätta
-  anspråkens styrkor, eller stå kvar som i dag?
-- **Tickens inre** (§10, §12.1): mätningen visar att frågan inte är
-  synvidden mot farten utan att allt samlas i ändpunkterna. Vägarna är en
-  kortare faunatick i understeg, möten och bete prövade längs banan (svept
-  geometri, som betet redan har), eller båda.
+- **MLP:ns form.** Inriktningen är beslutad (§14.7): logiken förs över från
+  trappan till nätverket. Kvar är hur — bäring, anspråkens styrkor eller
+  annat — och när.
+- **Formen för händelser längs banan** (§10b): tidsordningen, förloraren som
+  byter bana, och vilken geometri mötena ska ha.
 - **λ och bottenordningen** mäts om när floran är lagad och predationen biter.
 
 ## 17. Mätpunkter
