@@ -761,18 +761,52 @@ Tuggan stämmer med Shipley: ett får på 60 kg tar i storleksordningen 100 mg,
 och skalat som M^0,72 blir det 9 mg vid 2 kg. Två oberoende vägar ger samma
 storleksordning.
 
-**Strövfarten blir för låg**, 0,1–0,2 m/min mot några meter i minuten, därför
-att räkningen låter djuret ta *allt* på varje ätplats. Med en andel `f` av
-ätplatsens biomassa blir antalet tuggor per plats `f` gånger så många och
-strövfarten `1/f` gånger så hög: `f ≈ 0,05–0,1` ger 2–4 m/min. Andelen är
-alltså den länk som återstår, och den är inte en gratis parameter — den bör
-följa av vad som är åtkomligt ovanför betesrefugen och av vilka delar av
-plantan djuret väljer.
+**Beslutat 25 september (användaren):** vinkeln är trettio grader åt vardera
+sidan, alltså sextio totalt, och andelen `f` av ätplatsens biomassa som går att
+ta följer av betesrefugen.
+
+**Refugen finns redan** (`population.py`, `consume_food`): det ätbara i en
+planta är `m − rot · (1 + flora_meristem_frac)`, med `flora_meristem_frac =
+0,10`. Vid modellens rotandel omkring 0,63 blir `f ≈ 0,31`.
+
+**Rättelse av ett räknefel samma dag.** Ett tidigare utkast påstod att
+strövfarten blir `1/f` gånger högre med en andel `f`. Det gäller inte i den glesa
+regimen: där är tuggan det som finns under munnen, `f · ρ · b²`, så `f` gör
+tuggan mindre men ändrar inte antalet tuggor per ätplats, `A/b²`. `f` sänker
+intagstakten, inte farten.
+
+**Vad det ger** (räknat, inte simulerat; θ = 60° totalt, f = 0,31, tuggan
+`b × b`):
+
+```
+kropp    b        r_n      tuggor/plats   strövfart     intag vid 50 / 200 g/m²
+0,5 kg   6,7 mm   10 cm       120         0,06 m/min      0,05 / 0,18 g/min
+1,2 kg   9,2 mm   14 cm       114         0,08 m/min      0,09 / 0,35 g/min
+2,0 kg   11 mm    16 cm       111         0,10 m/min      0,12 / 0,50 g/min
+```
+
+Tre saker följer:
+
+1. **Tuggans yta `b²` skalar som M^0,72** — exakt Shipleys exponent för
+   tuggans storlek. Munnens geometri och den uppmätta tuggan stämmer överens av
+   sig själva.
+2. **Strövfarten blir en tiondels meter i minuten**, oberoende av tätheten och
+   av `f`, alltså under de några meter i minuten som betande djur håller.
+   Skälet är att djuret tar *varje* tugga inom räckhåll innan det kliver.
+   Verkliga betare tar ett fåtal tuggor per ätplats och går vidare. Vad som
+   får djuret att kliva innan platsen är tom är den länk som återstår; med
+   användarens princip — det närmaste först, och ett kliv är billigare än att
+   vända sig — bör den följa av att tuggorna längst bort kostar mer än ett
+   kliv framåt.
+3. **Betestiden blir en verklig begränsning.** Vid modellens täthet (50 g/m²)
+   behöver ett djur på 2 kg omkring sju timmar för 50 g, alltså halva
+   ticken; på avbetad mark räcker ticken inte. I dag döljs det av den svepta
+   ytan på omkring 700 m² per tick. **Hypotes, inte mätt:** här finns den
+   lokala bristen som 0248 inte hittade — födan var aldrig knapp där djuren
+   stred, eftersom varje djur nådde sju cellers bete per tick.
 
 **Öppet:**
-- vinkeln: trettio grader totalt, eller trettio åt vardera sidan
-  (sextio grader halverar strövfarten);
-- andelen `f` av ätplatsens biomassa som tas, och vad som bestämmer den;
+- vad som får djuret att kliva innan ätplatsen är tom;
 - om tuggningstiden (`s / R_tugg`) tas med i första steget eller om bara
   bittiden räknas;
 - hur ätplatserna läggs på tickens betesdelsträcka: modellen ser inte
