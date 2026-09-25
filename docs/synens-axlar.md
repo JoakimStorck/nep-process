@@ -588,6 +588,30 @@ betet, sedan bete, sedan vila — men om ordningen snedvrider mötena mäts det
 med proben i `runs/rorelse-per-tick`, och först då prövas uppdelning i flera
 bouts.
 
+**När ticken inte räcker — *Förslag*** (användarens fråga 25 september: om
+det blir tidsbrist inom en tick kanske aktiviteten måste föras över till nästa).
+
+Det mesta förs över genom kroppens tillstånd, utan någon kö av oavslutade
+aktiviteter:
+
+- **Betet.** Hinner djuret inte beta klart slutar ticken med mindre intag;
+  hungern, reserven och magens fyllnad bär underskottet, och nästa ticks
+  budget ger betet mer tid. Ett djur på avbetad mark hinner aldrig ikapp,
+  underskottet växer tills svälten vinner trappan och djuret flyttar. Det är
+  den täthetsberoende regleringen, och den kräver ingen ny mekanism.
+- **Vilan.** Återhämtning som inte hanns med blir kvarvarande trötthet. Det
+  ger tröttheten dess form: den löses inom ticken, och bara resten bärs som
+  tillstånd till nästa (nedan).
+- **Förflyttningen till ett mål** som ligger längre bort än ticken hinner är
+  det enda som behöver ett eget minne. Hysteresen håller i dag kvar det
+  vinnande *anspråket* (`_sittande`), men inte målet; djuret måste minnas vart
+  det var på väg, annars omprövas målet från början varje tick. Minnet får
+  samma ägare som anspråket och en läsare i samma patch.
+
+Ordningen inom ticken avgör vad som blir över. Med färd först, bete sedan och
+vila sist är det vilan som kortas först och betet näst; färden till ett mål
+längre bort än ticken tar hela ticken och fortsätter i nästa.
+
 **Tröttheten har fel tidsskala — *Byggt*, läst i koden.** `Body.Fg` byggs upp
 med `fatigue_effort = 0,05` och återhämtas med `fatigue_recover = 0,02`
 **per månad**; ett helt trött djur behöver omkring femtio månader för att
