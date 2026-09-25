@@ -1841,6 +1841,9 @@ class Population:
                              * (1.0 - min(1.0, max(0.0, s_child))))
                     krymp = min(float(child.body.M), brist_n / nc)
                     child.body.M = float(child.body.M) - krymp
+                    # Spegeln: store:n fick massan när ungen skapades, och
+                    # `_flush_body_outputs` skriver bara utflödena (0251).
+                    self._write_body_surface_to_store(int(child.store_slot), child)
             self._flush_body_outputs(child)
 
         self._flush_body_outputs(parent)

@@ -2660,6 +2660,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | födan är inte lokalt begränsande där och när djuren strider: förloraren som lämnar fläcken betar 3–33 % mer per kilo än vinnaren. Contest kan inte fördela en brist som inte finns på platsen; kraschen kommer ur annat, t.ex. global uttömning | ekologin | **öppen** — viktigaste fyndet för regleringen; mät var och när födan är knapp |
 | ~~0249~~ | den uppenbart underlägsna underordnar sig direkt: vid ett första möte tar den inte strid som skulle förlora även med full insats | ekologin | **klart**, se nedan — 93–99 % av mötena utan strid; kvar strider jämbördiga |
 | ~~0250~~ | tidssteget blir ett dygn, `dt = 1/30,436875` månad, i stället för 0,02 — ett arv från sekunderna | tiden | **klart**, se nedan — utfallet spretar mer, födslarna per djur och månad första året −25 %, körtiden −42 % |
+| ~~0251~~ | spegeln mellan kropp och store vid födseln: ungen som krymps när moderns cell saknar kväve får sin massa skriven till store:n | invarianterna | **klart**, se nedan — brottet borta; bitidentisk på `liten6` och på `f6-256` frö 3 utöver brottet |
 | ~~—~~ | mätning: florans insvängning, bördighet och mångfald utan fauna, 500 månader (`runs/flora-utan-fauna`) | floran | **klart**, se nedan |
 | — | världen skapas överfull: sådden fyller tills fri näring tar slut; floran faller från 313 000 till 213 000 kg på 50 månader, slår över nedåt och landar kring 240 000 efter 200–300 månader. Alla fem-frö-körningar (150 mån) har legat i transienten | floran | **öppen** — sådd mot lokal bärförmåga, eller fauna insatt efter insvängningen (`insatts_vid: jamvikt` finns) |
 | — | bördighet och vatten styr inte floran: biomassa per landcell mot vittring ρ ≈ −0,09; de blötaste cellerna har minst växtlighet (ρ upp till −0,66, en femtondel av de torraste) | floran | **öppen** — mätt, se nedan: den fria näringen binder, och vittringen når inte fram dit den sätts in |
@@ -2759,7 +2760,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | riskbedömningen läser motpartens arvsmassa (`pheno.predation`, `diet` i `_evaluate_local_agent_drives` och `attack_risk`); sedan 0242–0244 dödar predationen, så felet verkar | perceptionen | **öppen** |
 | — | döda fält: `risk_aversion`, `flee_radius`, `attack_energy_gain`, `ray_eccentricity`, `n_rays` utan läsare; `store.sense_radius`, `store.sense_rate` och `flood_tolerance` skrivs men läses aldrig | städning | **öppen** — se `docs/synens-axlar.md` och `docs/geologin-och-vattnet.md` |
 | — | `check_sparse_fields` prövar bara `detritus`; `carcass` har samma glesa maskineri utan invariant | invarianterna | **öppen** |
-| — | spegeln mellan kropp och store bryts vid födseln: när moderns cell inte har kväve nog krymps ungens `body.M` (`population.py`, efter `take_nutrient`), men `_flush_body_outputs` skriver inte massan; store:n ligger fel till nästa tick. Sedan 0216, fångat i 0250 frö 3 | invarianterna | **öppen**, nästa (0251) |
 | ~~—~~ | mätning: vad ett djur gör under en tick, `f6-256` frö 1–3, 150 månader (`runs/rorelse-per-tick`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10 |
 | — | ticken är ett beslut, en rak linje och två ändpunkter: 33–49 % av mötena inom parningsavstånd och 39–64 % inom attackavstånd sker mitt i ticken och missas; under boomen passerar 28–31 % av banorna dubbelt så bra bete som slutpunkten; betet räknar med en bana på 868 m (kapsel) medan mötena räknar med en punkt | rörelsen | **beslutad inriktning** 25 sep: händelser längs banan, se `docs/synens-axlar.md` §10b; ordning parning, predation, bete, strid |
 | — | logiken förs över från behovstrappan (`styrning.py`) till MLP:n, som fanns först; MLP:ns kursutgång har i dag ingen läsare | rörelsen | **beslutad inriktning**, kommande steg, inte nästa — `docs/synens-axlar.md` §14.7 |
@@ -2851,6 +2851,26 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Spegeln mellan kropp och store vid födseln (0251)
+
+*Rättelse. Bitidentisk bana.*
+
+När ungens askandel är lägre än moderns bär den mer kväve per kilo än fostret
+gjorde, och skillnaden tas ur moderns cell (0216). Räcker cellen inte krymps
+ungen: `child.body.M` sänks. Store:n hade fått massan när ungen skapades, och
+`_flush_body_outputs`, som anropas direkt efter, skriver bara exkrement och
+kväve till världen, inte massan. Store:n låg därför fel till nästa ticks
+kroppspass, och invarianten `body_store_mirror` fångade det bara när en sådan
+födsel föll på en kontrolltick — i 0250 frö 3, tick 500, två syskon med
+store-massan 0,0245 mot kropparnas 0,0148 och 0,0117.
+
+Rättelsen skriver kroppens yta till store:n efter krympningen, med
+`_write_body_surface_to_store`.
+
+**Bitprov:** `f6-256` frö 3, 600 tick, kontroll varje tick: före två
+brottsrader, efter noll, och konsolen i övrigt identisk. `liten6` 400 tick frö
+1: identisk utöver radnummer i diagnostiken.
 
 ### Tidssteget blir ett dygn (0250)
 
