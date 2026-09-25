@@ -90,6 +90,12 @@ Hela modellen har aldrig körts över 256x256.
 ## 2. Tiden — *Byggt*
 
 `WorldParams.dt = 0,02` månader, ungefär 14,6 timmar; 50 tick per månad.
+
+**Talet har ingen motivering.** `dt = 0,02` står redan i den första versionen
+(`3be84bc`), då i sekunder. När tidsenheten byttes till månader (`38a0cb2`,
+29 juli, serien 0049–0052) behölls talet, och en tick blev därmed 14,4 timmar
+av en slump — sedan 14,6 med månadens längd 30,44 dygn. Ingen mätning eller
+avvägning har valt det.
 `year_len = 12` månader. Tidsenheten i allt — takter, loggintervall,
 `--world-every`, `--pop-every` — är **månader**, inte tick.
 
@@ -135,9 +141,20 @@ kvarvarande följden — ett par kan passera varandra inom en tick, parningsradi
 
 ### 2.3 Kortare tick eller delad kadens — *Förslag*
 
-Två vägar har nämnts och ingen är vald. **Dygnstick** (`dt ≈ 0,033`) gör
-fjortontimmarsbeslutet till ett dygnsbeslut men förändrar inte problemet i
-grunden; ett timtick ger fjorton gånger körtiden. **Delad kadens** — världen och
+Två vägar har nämnts och ingen är vald. **Dygnstick** (`dt = 1/30,44 ≈
+0,0329` månader) gör fjortontimmarsbeslutet till ett dygnsbeslut men
+förändrar inte problemet med ändpunkterna; ett timtick ger fjorton gånger
+körtiden.
+
+**Tidsbudgeten ger dygnsticket ett skäl** (`docs/synens-axlar.md` §10b, 26
+september). Med en tick på ett dygn är budgeten djurets dygn — sömn, bete,
+färd och vila summerar till 24 timmar — och sömnen behöver inte tas som
+dygnsandel av en tick som inte ligger i fas med dygnet. Körtiden per
+simulerad månad sjunker med 39 %, eftersom det går 30,4 tick på en månad i
+stället för 50. Risken är mekanismer som inte är tidsstegsinvarianta (§2.1);
+ett byte är därför en egen patch, mätt som dynamikändring mot samma kod vid
+`dt = 0,02`, och varje skillnad i utfallet pekar ut ett pass som beror på
+tidssteget. **Delad kadens** — världen och
 floran på 0,02 månader, faunans sensing och beslut i understeg — kostar bara
 faunapassen flera gånger, och de är en bråkdel av tickens arbete. Ingen av
 vägarna behöver väljas förrän en mätning visar att beslutsintervallet binder.
