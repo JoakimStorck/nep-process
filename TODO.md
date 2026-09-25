@@ -2761,6 +2761,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vad ett djur gör under en tick, `f6-256` frö 1–3, 150 månader (`runs/rorelse-per-tick`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10 |
 | — | ticken är ett beslut, en rak linje och två ändpunkter: 33–49 % av mötena inom parningsavstånd och 39–64 % inom attackavstånd sker mitt i ticken och missas; under boomen passerar 28–31 % av banorna dubbelt så bra bete som slutpunkten; betet räknar med en bana på 868 m (kapsel) medan mötena räknar med en punkt | rörelsen | **beslutad inriktning** 25 sep: händelser längs banan, se `docs/synens-axlar.md` §10b; ordning parning, predation, bete, strid |
 | — | logiken förs över från behovstrappan (`styrning.py`) till MLP:n, som fanns först; MLP:ns kursutgång har i dag ingen läsare | rörelsen | **beslutad inriktning**, kommande steg, inte nästa — `docs/synens-axlar.md` §14.7 |
+| ~~—~~ | mätning: betar djuren vid alla farter? `f6-256` frö 1, månad 5–60 (`runs/bete-och-fart`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
+| — | varje tick är en betestick (100 % av djurtickarna), betet beror inte på farten, och förflyttningen kostar ingen betestid: intaget stiger med den riktade sträckan (0,03 kg stilla mot 0,17 vid 4–6 celler). Det finns inget läge för förflyttning utan bete | rörelsen | **beslutad princip** 25 sep: bete bara i strövfart; förslag om tidsbudget vila/bete/förflyttning i §10b |
 
 ### Vad mätningarna ändrade i planen
 

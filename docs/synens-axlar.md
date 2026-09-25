@@ -490,12 +490,76 @@ parametriserad med `t ∈ [0, 1]`. Kursen väljs fortfarande en gång, vid
    varandra. Med betet längs banan kan striden i stället uppstå där två banor
    möts på samma bete. Det är en egen patch och kommer sist.
 
+### Bete och förflyttning i samma tick — *Mätt*
+
+`runs/bete-och-fart`, `f6-256` frö 1, månad 5–60, 394 827 djurtick,
+bitidentisk prob.
+
+**Varje tick är en betestick.** `allow_eat > 0,2` i 100 % av djurtickarna.
+Betet beror bara på den grinden (`_perform_feeding`), inte på farten, och den
+svepta ytan räknas ur en fast bansträcka (`forage_path_rate`, 868 m per tick)
+oavsett hur långt djuret förflyttar sig. Intaget *stiger* med förflyttningen:
+
+```
+riktad sträcka     m/min      andel tick   kg/tick   yta (cellareor)
+0–0,5 celler       0–0,01       20 %        0,034       7,9
+2–3                0,02–0,04    16 %        0,095       5,7
+4–6                0,05–0,07    30 %        0,170       8,0
+8–50               0,10–0,61     1 %        0,155      10,0
+```
+
+**Vad farterna betyder.** `v_travel_ref = 1 200` celler per månad är inte en
+gångfart utan nettoförflyttningen över ett dygn av slingrande födosök,
+0,4 km/dygn (kommentaren vid `AgentParams.v_travel_ref`). Betesbanan
+motsvarar ungefär 1 m/min i snitt över ticken. Modellen föreställer sig alltså
+redan ett djur som strövar och betar sakta hela ticken. Det som saknas:
+
+1. **Förflyttning utan bete.** Ett verkligt djur som färdas går i
+   storleksordningen en halv till en meter i sekunden och betar inte under
+   tiden; det betar i några meter i minuten. I modellen finns bara betesläget.
+2. **En tidsbudget.** Den tid ett djur lägger på att färdas kan inte läggas på
+   att beta. I modellen kostar förflyttningen ingen betestid, och den som går
+   längre får mer bete, eftersom den kommer till orörd mark utan att betala med
+   tid.
+
+### Tidsbudgeten — *Beslutat* princip, *Förslag* form
+
+**Beslutat 25 september (användaren):** bete sker bara i strövfart. Djuret
+rör sig makligt framåt medan det betar, i storleksordningen några meter i
+minuten, och modellen ska ha samma beteende.
+
+**Förslag.** Ticken delas i tid: vila, bete och förflyttning, där andelarna
+är beslutet.
+
+```
+bete           fart v_bete (några m/min), bete längs banan, svept yta 2·r·v_bete·t_bete
+förflyttning   fart v_färd (gångfart, ~0,5–1 m/s, allometrisk), inget bete
+vila           ingen rörelse, basal ämnesomsättning
+t_bete + t_färd + t_vila = tickens längd
+```
+
+Tickens bana blir en följd av delsträckor med olika fart, och händelserna
+längs banan (ovan) räknas på dem. Nettoförflyttningen följer av budgeten i
+stället för av `v_travel_ref`, och både `forage_path_rate` och
+`v_travel_ref` ersätts av farter med enhet och källa. Kostnaden per meter
+ägs av `docs/metabolismen.md` och räknas per delsträcka.
+
+**Öppet:**
+- vem som sätter andelarna: behovstrappan, nätverket (§14.7) eller båda;
+- om vilan ska vara en egen andel eller resten;
+- `v_bete` och `v_färd` som allometriska storheter, med källor.
+
+Tidsbudgeten ändrar steg 3 i ordningen nedan: betet längs banan byggs som
+betesdelsträckor i budgeten, inte som dagens kapsel utlagd längs den
+riktade sträckan.
+
 **Ordning, en ändring per commit:**
 
 1. parning ur närmaste avstånd längs banan: den enklaste händelsen, med ett
    mått som redan finns (parningar per 1 000 redo-tick);
 2. predationen längs banan;
-3. betet längs banan;
+3. tidsbudgeten: bete i strövfart och förflyttning utan bete, med betet
+   längs betesdelsträckorna;
 4. striden där banorna möts.
 
 Var och en är en dynamikändring med fem frön mot föregående. Före steg 1
