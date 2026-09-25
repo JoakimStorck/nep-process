@@ -34,7 +34,7 @@ import os
 import sys
 import time
 
-from world import WorldParams
+from world import WorldParams, DYGN
 from agent import AgentParams
 from population import Population, PopParams
 
@@ -1026,7 +1026,7 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--size", type=int, default=0, help="kvadratisk värld; sätter både bredd och höjd")
     ap.add_argument("--width", type=int, default=64)
     ap.add_argument("--height", type=int, default=256, help="måste vara jämn")
-    ap.add_argument("--dt", type=float, default=0.02)
+    ap.add_argument("--dt", type=float, default=float(DYGN))
     ap.add_argument("--init_pop", type=int, default=12)
     ap.add_argument("--max_pop", type=int, default=256)
 

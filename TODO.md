@@ -2659,6 +2659,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0248~~ | förloraren lämnar fläcken: både den som förlorar en strid och den som viker går bort från vinnaren med flyktens fart | ekologin | **klart**, se nedan — förloraren betar lika mycket eller mer per kilo; födan är inte knapp där djuren strider |
 | — | födan är inte lokalt begränsande där och när djuren strider: förloraren som lämnar fläcken betar 3–33 % mer per kilo än vinnaren. Contest kan inte fördela en brist som inte finns på platsen; kraschen kommer ur annat, t.ex. global uttömning | ekologin | **öppen** — viktigaste fyndet för regleringen; mät var och när födan är knapp |
 | ~~0249~~ | den uppenbart underlägsna underordnar sig direkt: vid ett första möte tar den inte strid som skulle förlora även med full insats | ekologin | **klart**, se nedan — 93–99 % av mötena utan strid; kvar strider jämbördiga |
+| ~~0250~~ | tidssteget blir ett dygn, `dt = 1/30,436875` månad, i stället för 0,02 — ett arv från sekunderna | tiden | **klart**, se nedan — utfallet spretar mer, födslarna per djur och månad första året −25 %, körtiden −42 % |
 | ~~—~~ | mätning: florans insvängning, bördighet och mångfald utan fauna, 500 månader (`runs/flora-utan-fauna`) | floran | **klart**, se nedan |
 | — | världen skapas överfull: sådden fyller tills fri näring tar slut; floran faller från 313 000 till 213 000 kg på 50 månader, slår över nedåt och landar kring 240 000 efter 200–300 månader. Alla fem-frö-körningar (150 mån) har legat i transienten | floran | **öppen** — sådd mot lokal bärförmåga, eller fauna insatt efter insvängningen (`insatts_vid: jamvikt` finns) |
 | — | bördighet och vatten styr inte floran: biomassa per landcell mot vittring ρ ≈ −0,09; de blötaste cellerna har minst växtlighet (ρ upp till −0,66, en femtondel av de torraste) | floran | **öppen** — mätt, se nedan: den fria näringen binder, och vittringen når inte fram dit den sätts in |
@@ -2758,6 +2759,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | riskbedömningen läser motpartens arvsmassa (`pheno.predation`, `diet` i `_evaluate_local_agent_drives` och `attack_risk`); sedan 0242–0244 dödar predationen, så felet verkar | perceptionen | **öppen** |
 | — | döda fält: `risk_aversion`, `flee_radius`, `attack_energy_gain`, `ray_eccentricity`, `n_rays` utan läsare; `store.sense_radius`, `store.sense_rate` och `flood_tolerance` skrivs men läses aldrig | städning | **öppen** — se `docs/synens-axlar.md` och `docs/geologin-och-vattnet.md` |
 | — | `check_sparse_fields` prövar bara `detritus`; `carcass` har samma glesa maskineri utan invariant | invarianterna | **öppen** |
+| — | spegeln mellan kropp och store bryts vid födseln: när moderns cell inte har kväve nog krymps ungens `body.M` (`population.py`, efter `take_nutrient`), men `_flush_body_outputs` skriver inte massan; store:n ligger fel till nästa tick. Sedan 0216, fångat i 0250 frö 3 | invarianterna | **öppen**, nästa (0251) |
 | ~~—~~ | mätning: vad ett djur gör under en tick, `f6-256` frö 1–3, 150 månader (`runs/rorelse-per-tick`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10 |
 | — | ticken är ett beslut, en rak linje och två ändpunkter: 33–49 % av mötena inom parningsavstånd och 39–64 % inom attackavstånd sker mitt i ticken och missas; under boomen passerar 28–31 % av banorna dubbelt så bra bete som slutpunkten; betet räknar med en bana på 868 m (kapsel) medan mötena räknar med en punkt | rörelsen | **beslutad inriktning** 25 sep: händelser längs banan, se `docs/synens-axlar.md` §10b; ordning parning, predation, bete, strid |
 | — | logiken förs över från behovstrappan (`styrning.py`) till MLP:n, som fanns först; MLP:ns kursutgång har i dag ingen läsare | rörelsen | **beslutad inriktning**, kommande steg, inte nästa — `docs/synens-axlar.md` §14.7 |
@@ -2849,6 +2851,55 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Tidssteget blir ett dygn (0250)
+
+*Dynamikändring. Underlag `runs/p250`, fem frön, 150 månader (4 566 tick),
+mot `runs/p249` — samma kod vid `dt = 0,02`, eftersom inget i dynamiken ändrats
+sedan 0249.*
+
+`dt = 0,02` månader fanns i den första versionen, då i sekunder, och följde
+med när enheten blev månader (`38a0cb2`); fjorton och en halv timme per tick
+var aldrig ett val. Nu är ticken ett dygn, `world.DYGN = 1/30,436875`
+(gregoriansk medelmånad), i `WorldParams`, `AgentParams`, scenariots förval,
+kommandoraden och de fem scenariofiler som angav 0,02. Skälet är
+tidsbudgeten: med en dygnstick är budgeten djurets dygn
+(`docs/synens-axlar.md` §10b).
+
+```
+                           frö 1   frö 2   frö 3   frö 4   frö 5
+topp          0249           432     400     151     151     175
+              0250           225     384     235    1397      80
+toppens månad 0249          30,5    31,6    28,5    41,6    52,6
+              0250          43,8    31,6    42,8    32,6     0
+utdöd (månad) 0249         134,8    81,9    89,1   144,8   141,8
+              0250          98,8   lever   115,1   100,9    46,9
+födslar per djur och månad, månad 0–12
+              0249         0,092   0,109   0,069   0,074   0,053
+              0250         0,060   0,071   0,084   0,059   0,026
+```
+
+**Utfallet är inte tidsstegsinvariant.** Spridningen blev större åt båda
+håll: ett frö lever för första gången vid månad 150, ett får en topp på 1 397,
+ett dör ut vid månad 47 med 59 födslar. Födslarna per djur och månad första
+året föll i medel från 0,079 till 0,060, en fjärdedel, vilket passar med att
+parningen prövas i ändpunkterna 30,4 gånger per månad i stället för 50
+(`docs/synens-axlar.md` §10: hälften av mötena sker mitt i ticken). Det är en
+tolkning, inte en mätning; banorna är för olika för att isolera en orsak.
+
+**Parametrar räknade i tick** byter innebörd och är inte rättade här:
+`flora_max_seeds_per_tick` (64), `social_memory_ticks` (12),
+`sense_idle_steps` (10), `sense_alert_steps` (3) och `flora_eq_window`
+(1 000). Ändpunktsmötena är den stora tidsstegsberoende mekanismen, och
+händelserna längs banan är den planerade rättelsen.
+
+**Körtiden** för 150 månader föll från i medel 524 s till 303 s, −42 %.
+
+**Invariantbrott** i frö 3, tick 500: spegeln mellan kropp och store för två
+nyfödda syskon. Felet är äldre än 0250 (se raden om födseln och kvävet) och
+rättas som 0251.
+
+**Rökprov:** `liten6` 400 tick frö 1, nu 13 månader, invariantsviten godkänd.
 
 ### Mätning: den lösta näringens budget per cell
 

@@ -55,6 +55,12 @@ def clamp(x: float, lo: float, hi: float) -> float:
 # -------------------------
 # Parameters
 # -------------------------
+# Ett dygn i modellens tidsenhet. Månaden är den gregorianska medelmånaden,
+# 365,2425 / 12 = 30,436875 dygn. Tidssteget var 0,02 månader, ett arv från
+# den första versionen då enheten var sekunder; se docs/varldens-skala.md §2.
+DYGN = 1.0 / 30.436875
+
+
 @dataclass
 class WorldParams:
     # Världens form i celler. Höjden måste vara jämn: hexgeometrins radoffset
@@ -63,7 +69,7 @@ class WorldParams:
     width: int = 64
     height: int = 256
     size: int = 0      # bekvämlighet för kvadratiska världar; sätter båda
-    dt: float = 0.02
+    dt: float = DYGN   # ett dygn (0250)
 
     # Florans massaskala. En vuxen planta väger B_K gånger sin genetiska
     # adult_mass_k, alltså 0,25–4 gånger detta tal.

@@ -57,7 +57,7 @@ _EQUILIBRIUM_TICKS = -1
 class VarldSpec:
     bredd: int = 64
     hojd: int = 256
-    dt: float = 0.02
+    dt: float = 1.0 / 30.436875   # ett dygn i månader (0250); samma som world.DYGN
     # En multiplikator på näringsflödet. Skalar nutrient_input, nutrient_init
     # och detritus_init tillsammans, eftersom jämvikten är linjär i flödet.
     bordighet: float = 1.0

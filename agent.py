@@ -8,7 +8,7 @@ from typing import ClassVar, Iterable, Optional, Tuple
 
 import numpy as np
 
-from world import World, clamp
+from world import World, clamp, DYGN
 from mlp import MLPGenome
 from phenotype import (
     Phenotype,
@@ -130,7 +130,7 @@ class AgentParams:
     # ------------------------
     # Time discretization
     # ------------------------
-    dt: float = 0.02
+    dt: float = DYGN   # ett dygn (0250)
 
     # ------------------------
     # Steering / policy kinematics

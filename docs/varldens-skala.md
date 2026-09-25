@@ -89,7 +89,8 @@ Hela modellen har aldrig körts över 256x256.
 
 ## 2. Tiden — *Byggt*
 
-`WorldParams.dt = 0,02` månader, ungefär 14,6 timmar; 50 tick per månad.
+`WorldParams.dt = DYGN = 1/30,436875` månad, ett dygn (0250); 30,4 tick per
+månad. Före 0250 var det 0,02 månader, ungefär 14,6 timmar.
 
 **Talet har ingen motivering.** `dt = 0,02` står redan i den första versionen
 (`3be84bc`), då i sekunder. När tidsenheten byttes till månader (`38a0cb2`,
@@ -139,7 +140,7 @@ inte under ticken, bara fotfästet. Ett djur i p90 går hundra meter blint. Den
 kvarvarande följden — ett par kan passera varandra inom en tick, parningsradien
 3,0 mot p90-steget 10,6 — hör till `docs/design-regleringen.md`.
 
-### 2.3 Kortare tick eller delad kadens — *Förslag*
+### 2.3 Kortare tick eller delad kadens — *Förslag*, dygnsticket byggt i 0250
 
 Två vägar har nämnts och ingen är vald. **Dygnstick** (`dt = 1/30,44 ≈
 0,0329` månader) gör fjortontimmarsbeslutet till ett dygnsbeslut men

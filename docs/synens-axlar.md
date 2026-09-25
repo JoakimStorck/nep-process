@@ -1016,7 +1016,9 @@ delsträckor. Betet ligger redan på betesdelsträckorna när budgeten finns.
 ### Byggplan — *Förslag*, att godkännas
 
 Ordningen följer besluten: tidsbudgeten först, händelserna längs banan sedan.
-Nästa patchnummer är 0250. Varje dynamikändring körs med fem frön i `f6-256`,
+Dygnsticket kom först som 0250 och spegelrättelsen vid födseln som 0251;
+numren nedan flyttas därför två steg (budgeten i skugga blir 0252, och så
+vidare). Varje dynamikändring körs med fem frön i `f6-256`,
 150 månader, mot föregående patch; instrumentpatcharna är bitidentiska.
 
 **Förutsättning, före 0250:** avgör om serien ska mätas med faunan insatt vid
