@@ -2664,6 +2664,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0252~~ | instrument: tidsbudgeten i skugga (`--budget-log`), storheterna med källor i `phenotype.py` | tiden | **klart**, se nedan — bitidentisk; med tuggan som en jämn matta kan faunan inte äta; aptiten är för stor; tuggan ska räknas mot plantorna |
 | ~~0253~~ | `render_frame.py --scenario` tar tidssteget från scenariot; det låg kvar på CLI-standarden 0,02 sedan 0250 | verktygen | **klart**, se nedan — rökprovet orört, bildrutan räknas med dygnsticket |
 | ~~0254~~ | budgetloggen stängs i `finally` runt körningen; med `--quiet` eller vid avbrott föll sista månaden bort | verktygen | **klart**, se nedan — bitidentisk; `--quiet` ger nu 14 rader i stället för 13 |
+| ~~0255~~ | `VarldSpec.dt` importerar `world.DYGN` i stället för att upprepa talet 1/30,436875 | tiden | **klart**, se nedan — samma flyttal, bitidentisk |
 | — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **öppen** — funnen i 0252 |
 | ~~—~~ | mätning: florans insvängning, bördighet och mångfald utan fauna, 500 månader (`runs/flora-utan-fauna`) | floran | **klart**, se nedan |
 | — | världen skapas överfull: sådden fyller tills fri näring tar slut; floran faller från 313 000 till 213 000 kg på 50 månader, slår över nedåt och landar kring 240 000 efter 200–300 månader. Alla fem-frö-körningar (150 mån) har legat i transienten | floran | **öppen** — sådd mot lokal bärförmåga, eller fauna insatt efter insvängningen (`insatts_vid: jamvikt` finns) |
@@ -2855,6 +2856,21 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Dygnet har en ägare (0255)
+
+*Städning, bitidentisk bana. Funnen av Ultrareview 10 oktober.*
+
+`scenario.py` skrev ut `1.0 / 30.436875` som standard för `VarldSpec.dt`
+med en kommentar om att det var samma som `world.DYGN`. Nu importeras
+`DYGN`, så att en ändring av dygnets längd bara görs på ett ställe.
+`run_headless.py` och `render_frame.py`, de enda som importerar `scenario`,
+importerar redan `world`, så ingen ny import tillkommer i praktiken.
+Scenariofilerna bär fortfarande talet som decimal; de är data och skrivs
+till körningens katalog som den körningens utgångsläge.
+
+**Bitprov:** `VarldSpec().dt == world.DYGN` gäller exakt; `liten6` 400 tick
+frö 1 identisk med ren HEAD, invariantsviten godkänd.
 
 ### Budgetloggens sista månad (0254)
 

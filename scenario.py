@@ -25,6 +25,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field, asdict
 from typing import Any
 
+from world import DYGN
+
 # Bördighetens basvärden vid faktor 1.
 #
 # `_NUTRIENT_INIT_BASE` och `_DETRITUS_INIT_BASE` är **kalibrerade** mot den
@@ -57,7 +59,7 @@ _EQUILIBRIUM_TICKS = -1
 class VarldSpec:
     bredd: int = 64
     hojd: int = 256
-    dt: float = 1.0 / 30.436875   # ett dygn i månader (0250); samma som world.DYGN
+    dt: float = DYGN   # ett dygn i månader (0250)
     # En multiplikator på näringsflödet. Skalar nutrient_input, nutrient_init
     # och detritus_init tillsammans, eftersom jämvikten är linjär i flödet.
     bordighet: float = 1.0
