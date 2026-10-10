@@ -4798,13 +4798,7 @@ class Population:
                 _E_pre = float(djur.body.E_total())
                 djur.body.take_energy(djur.anfallets_energi_J() * t_str, dt=dt)
                 self._efl_add("E_attack", float(djur.body.E_total()) - _E_pre)
-                D_max = float(djur.body.AP.D_max)
-                djur.body.D = min(float(djur.body.D) + r * t_str, D_max)
-                self._write_body_surface_to_store(djur.store_slot, djur)
-                if float(djur.body.D) >= D_max:
-                    djur.body.death_cause = "strid"
-                    djur.body.alive = False
-                    self._write_alive_to_store(djur.store_slot, False)
+                self._tillfor_skada(djur, r * t_str, "strid")
 
             nyckel[il] = float(iv) + 0.5
             plans[il] = (forlorare, _lamnar_flacken(forlorare, vinnare, plans[il][1]))
@@ -5042,21 +5036,15 @@ class Population:
                                   float(predator.body.M_lean_wet()),
                                   float(prey.body.M_lean_wet()),
                                   float(prey.body.AP.D_max))
-            prey.body.D = min(float(prey.body.D) + dD, float(prey.body.AP.D_max))
-            self._write_body_surface_to_store(prey.store_slot, prey)
-            
-            if float(prey.body.D) >= float(prey.body.AP.D_max):
-                # Dödsorsaken måste sättas här. Det här är den enda av sex
-                # dödsvägar som dödar utanför `Body.step()`, och den satte
-                # tidigare ingenting — `records.death_record` föll då tillbaka
-                # på "unknown". Följden var att predationen var osynlig i
-                # life-loggen och felaktigt beskrevs som död kod i tre
-                # statusanalyser. Signaturen är entydig: samtliga 38 `unknown`
-                # över p75, p77 och p78 har D = 1,000000 exakt, vilket bara
-                # `min(D + dD, D_max)` ovan producerar.
-                prey.body.death_cause = "predation"
-                prey.body.alive = False
-                self._write_alive_to_store(prey.store_slot, False)
+            # Dödsorsaken måste sättas här. Det här är den enda av sex
+            # dödsvägar som dödar utanför `Body.step()`, och den satte
+            # tidigare ingenting — `records.death_record` föll då tillbaka
+            # på "unknown". Följden var att predationen var osynlig i
+            # life-loggen och felaktigt beskrevs som död kod i tre
+            # statusanalyser. Signaturen är entydig: samtliga 38 `unknown`
+            # över p75, p77 och p78 har D = 1,000000 exakt, vilket bara
+            # `min(D + dD, D_max)` producerar.
+            self._tillfor_skada(prey, dD, "predation")
 
             # **Bytet slår tillbaka (0244).** Samma fysik åt andra hållet: bytets
             # arbete i sina stötar, gånger dess vapens verkan (0245), delat med
@@ -5073,15 +5061,25 @@ class Population:
                                        float(prey.body.M_lean_wet()),
                                        float(predator.body.M_lean_wet()),
                                        float(predator.body.AP.D_max))
-            predator.body.D = min(float(predator.body.D) + dD_angr,
-                                  float(predator.body.AP.D_max))
-            self._write_body_surface_to_store(predator.store_slot, predator)
-            if float(predator.body.D) >= float(predator.body.AP.D_max):
-                # Egen orsak, så att det syns i life-loggen vem som dog av att
-                # anfalla och vem som dog av att bli anfallen.
-                predator.body.death_cause = "försvar"
-                predator.body.alive = False
-                self._write_alive_to_store(predator.store_slot, False)
+            # Egen orsak, så att det syns i life-loggen vem som dog av att
+            # anfalla och vem som dog av att bli anfallen.
+            self._tillfor_skada(predator, dD_angr, "försvar")
+
+    def _tillfor_skada(self, djur, dD: float, orsak: str) -> None:
+        """
+        Skada från ett annat djur: `D` ökar med `dD` till högst `D_max`, ytan
+        skrivs till store:n, och når skadan taket dör djuret med `orsak` som
+        dödsorsak. Gemensam för striden om betet och anfallets båda sidor
+        (0257); de dödar utanför `Body.step()` och måste därför själva sätta
+        orsaken och spegla `alive` till store:n.
+        """
+        D_max = float(djur.body.AP.D_max)
+        djur.body.D = min(float(djur.body.D) + dD, D_max)
+        self._write_body_surface_to_store(djur.store_slot, djur)
+        if float(djur.body.D) >= D_max:
+            djur.body.death_cause = orsak
+            djur.body.alive = False
+            self._write_alive_to_store(djur.store_slot, False)
     
     
     def _step_lactation(self, ctx: "StepCtx") -> None:

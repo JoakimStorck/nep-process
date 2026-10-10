@@ -2666,6 +2666,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0254~~ | budgetloggen stängs i `finally` runt körningen; med `--quiet` eller vid avbrott föll sista månaden bort | verktygen | **klart**, se nedan — bitidentisk; `--quiet` ger nu 14 rader i stället för 13 |
 | ~~0255~~ | `VarldSpec.dt` importerar `world.DYGN` i stället för att upprepa talet 1/30,436875 | tiden | **klart**, se nedan — samma flyttal, bitidentisk |
 | ~~0256~~ | den onåbara grenen `d_m[rows, j]` i budgetinstrumentet tas bort; `d_m` har alltid en rad | tiden | **klart**, se nedan — bitidentisk, även budgetloggens `foda` |
+| ~~0257~~ | skada från ett annat djur, med tak, spegling och dödsorsak, samlas i `_tillfor_skada`; den stod tre gånger i striden och anfallet | striden | **klart**, se nedan — bitidentisk; dödsgrenarna för strid och försvar nås inte i någon körning efter 0250 och är provade direkt |
 | — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **öppen** — funnen i 0252 |
 | ~~—~~ | mätning: florans insvängning, bördighet och mångfald utan fauna, 500 månader (`runs/flora-utan-fauna`) | floran | **klart**, se nedan |
 | — | världen skapas överfull: sådden fyller tills fri näring tar slut; floran faller från 313 000 till 213 000 kg på 50 månader, slår över nedåt och landar kring 240 000 efter 200–300 månader. Alla fem-frö-körningar (150 mån) har legat i transienten | floran | **öppen** — sådd mot lokal bärförmåga, eller fauna insatt efter insvängningen (`insatts_vid: jamvikt` finns) |
@@ -2857,6 +2858,33 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Skadan från ett annat djur har en väg (0257)
+
+*Omstrukturering, bitidentisk bana. Funnen av Ultrareview 10 oktober.*
+
+Samma följd stod tre gånger: i `_strid_om_betet` och på båda sidor av
+anfallet i `_step_predation`. Skadan läggs på med tak vid `D_max`, ytan
+skrivs till store:n, och når skadan taket sätts dödsorsaken, `alive` blir
+falsk och speglas till store:n. Skillnaden var bara skadetermen och
+dödsorsaken (`strid`, `predation`, `försvar`). Nu gör `_tillfor_skada(djur,
+dD, orsak)` det, och kommentarerna om varför orsaken måste sättas där står
+kvar vid anropen.
+
+**Bitprov:** ren HEAD mot arbetsträdet, `liten6` frö 1. Med 400 tick är
+konsollen identisk. Med 3000 tick och life- och pop-logg är båda loggarna
+identiska byte för byte, och konsollen skiljer sig bara i radnumren i
+källhänvisningarna, eftersom koden flyttat. Körningen har 16 dödsfall av
+predation, men inga av strid eller försvar.
+
+**Det som inte gick att mäta i en körning:** dödsgrenarna för strid och
+försvar nås inte i någon körning sedan dygnsticket. I `runs/p250`
+(`f6-256`, fem frön, 150 månader) finns inget sådant dödsfall; de finns
+bara i p247–p249, före 0250. De är därför provade direkt
+(`runs/bitprov-0257/prov.py`): efter 50 tick får ett djur icke-dödlig
+skada och lever, med `store.damage` lika med `D`; ett annat får tio gånger
+`D_max` och har sedan `D = D_max`, dödsorsaken `försvar` och
+`store.alive` falsk.
 
 ### Målets avstånd utan död gren (0256)
 
