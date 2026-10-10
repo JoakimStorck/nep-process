@@ -2662,6 +2662,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0250~~ | tidssteget blir ett dygn, `dt = 1/30,436875` månad, i stället för 0,02 — ett arv från sekunderna | tiden | **klart**, se nedan — utfallet spretar mer, födslarna per djur och månad första året −25 %, körtiden −42 % |
 | ~~0251~~ | spegeln mellan kropp och store vid födseln: ungen som krymps när moderns cell saknar kväve får sin massa skriven till store:n | invarianterna | **klart**, se nedan — brottet borta; bitidentisk på `liten6` och på `f6-256` frö 3 utöver brottet |
 | ~~0252~~ | instrument: tidsbudgeten i skugga (`--budget-log`), storheterna med källor i `phenotype.py` | tiden | **klart**, se nedan — bitidentisk; med tuggan som en jämn matta kan faunan inte äta; aptiten är för stor; tuggan ska räknas mot plantorna |
+| ~~0253~~ | `render_frame.py --scenario` tar tidssteget från scenariot; det låg kvar på CLI-standarden 0,02 sedan 0250 | verktygen | **klart**, se nedan — rökprovet orört, bildrutan räknas med dygnsticket |
 | — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **öppen** — funnen i 0252 |
 | ~~—~~ | mätning: florans insvängning, bördighet och mångfald utan fauna, 500 månader (`runs/flora-utan-fauna`) | floran | **klart**, se nedan |
 | — | världen skapas överfull: sådden fyller tills fri näring tar slut; floran faller från 313 000 till 213 000 kg på 50 månader, slår över nedåt och landar kring 240 000 efter 200–300 månader. Alla fem-frö-körningar (150 mån) har legat i transienten | floran | **öppen** — sådd mot lokal bärförmåga, eller fauna insatt efter insvängningen (`insatts_vid: jamvikt` finns) |
@@ -2853,6 +2854,20 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Bildrutan tar tidssteget från scenariot (0253)
+
+*Rättelse i ett verktyg, funnen av Ultrareview 10 oktober.*
+
+`render_frame.py` läste bredd, höjd, näring och terräng ur scenariot men
+inte `varld.dt`, så bildrutan räknades med CLI-standarden `--dt 0.02`. Så
+länge alla scenarier hade 0,02 syntes det inte; sedan 0250 har de dygnet,
+1/30,436875 ≈ 0,0329 månad, och bildrutan gick med 61 % av rätt tidssteg.
+Nu sätts `a.dt` ur scenariot på samma sätt som `run_headless.py` gör.
+Utan scenario gäller `--dt` som förut.
+
+**Prov:** `render_frame.py --scenario scenarios/liten6.yaml --ticks 100`
+går igenom; rökprovet rör inte filen och är godkänt.
 
 ### Tidsbudgeten i skugga (0252)
 

@@ -52,6 +52,7 @@ def main() -> int:
         from scenario import Scenario
         sc = Scenario.load(a.scenario)
         a.width, a.height = int(sc.varld.bredd), int(sc.varld.hojd)
+        a.dt = float(sc.varld.dt)
 
     if int(a.size) > 0:
         WP = WorldParams(size=int(a.size), width=0, height=0, dt=float(a.dt))
