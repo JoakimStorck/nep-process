@@ -2665,6 +2665,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0253~~ | `render_frame.py --scenario` tar tidssteget från scenariot; det låg kvar på CLI-standarden 0,02 sedan 0250 | verktygen | **klart**, se nedan — rökprovet orört, bildrutan räknas med dygnsticket |
 | ~~0254~~ | budgetloggen stängs i `finally` runt körningen; med `--quiet` eller vid avbrott föll sista månaden bort | verktygen | **klart**, se nedan — bitidentisk; `--quiet` ger nu 14 rader i stället för 13 |
 | ~~0255~~ | `VarldSpec.dt` importerar `world.DYGN` i stället för att upprepa talet 1/30,436875 | tiden | **klart**, se nedan — samma flyttal, bitidentisk |
+| ~~0256~~ | den onåbara grenen `d_m[rows, j]` i budgetinstrumentet tas bort; `d_m` har alltid en rad | tiden | **klart**, se nedan — bitidentisk, även budgetloggens `foda` |
 | — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **öppen** — funnen i 0252 |
 | ~~—~~ | mätning: florans insvängning, bördighet och mångfald utan fauna, 500 månader (`runs/flora-utan-fauna`) | floran | **klart**, se nedan |
 | — | världen skapas överfull: sådden fyller tills fri näring tar slut; floran faller från 313 000 till 213 000 kg på 50 månader, slår över nedåt och landar kring 240 000 efter 200–300 månader. Alla fem-frö-körningar (150 mån) har legat i transienten | floran | **öppen** — sådd mot lokal bärförmåga, eller fauna insatt efter insvängningen (`insatts_vid: jamvikt` finns) |
@@ -2856,6 +2857,22 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Målets avstånd utan död gren (0256)
+
+*Städning i instrumentet, bitidentisk bana. Funnen av Ultrareview 10 oktober.*
+
+I `_budget_i_skugga` (0252) byggs `d_m` ur sektortabellen för en strållängd
+gånger cellsteget, en skalär, och har därför alltid formen `(1, N)` oavsett
+hur många djur gruppen har. Villkoret `d_m.shape[0] == 1` var alltid sant;
+den andra grenen, `d_m[rows, j]`, kunde inte nås och hade gett `IndexError`
+med fler än ett djur i gruppen om formen någon gång ändrats. Kvar står
+`d_m[0, j]`.
+
+**Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1 med
+`--budget-log`: konsollen identisk; budgetloggen identisk utom tidtagningen
+`ms_per_tick`, och blocket `foda`, som bär avstånden, identiskt över alla
+483 målval.
 
 ### Dygnet har en ägare (0255)
 

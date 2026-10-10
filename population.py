@@ -5546,7 +5546,7 @@ class Population:
                 tot = tf + tb
                 j = np.argmin(tot, axis=1)
                 rows = np.arange(ii.size)
-                R["mal_d"].extend(d_m[0, j].tolist() if d_m.shape[0] == 1 else d_m[rows, j].tolist())
+                R["mal_d"].extend(d_m[0, j].tolist())
                 R["mal_tfard"].extend(tf[rows, j].tolist())
                 R["mal_tbete"].extend(tb[rows, j].tolist())
                 R["mal_vaken"].extend(vaken[ii].tolist())
