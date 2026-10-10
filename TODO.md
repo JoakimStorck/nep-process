@@ -2663,6 +2663,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0251~~ | spegeln mellan kropp och store vid födseln: ungen som krymps när moderns cell saknar kväve får sin massa skriven till store:n | invarianterna | **klart**, se nedan — brottet borta; bitidentisk på `liten6` och på `f6-256` frö 3 utöver brottet |
 | ~~0252~~ | instrument: tidsbudgeten i skugga (`--budget-log`), storheterna med källor i `phenotype.py` | tiden | **klart**, se nedan — bitidentisk; med tuggan som en jämn matta kan faunan inte äta; aptiten är för stor; tuggan ska räknas mot plantorna |
 | ~~0253~~ | `render_frame.py --scenario` tar tidssteget från scenariot; det låg kvar på CLI-standarden 0,02 sedan 0250 | verktygen | **klart**, se nedan — rökprovet orört, bildrutan räknas med dygnsticket |
+| ~~0254~~ | budgetloggen stängs i `finally` runt körningen; med `--quiet` eller vid avbrott föll sista månaden bort | verktygen | **klart**, se nedan — bitidentisk; `--quiet` ger nu 14 rader i stället för 13 |
 | — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **öppen** — funnen i 0252 |
 | ~~—~~ | mätning: florans insvängning, bördighet och mångfald utan fauna, 500 månader (`runs/flora-utan-fauna`) | floran | **klart**, se nedan |
 | — | världen skapas överfull: sådden fyller tills fri näring tar slut; floran faller från 313 000 till 213 000 kg på 50 månader, slår över nedåt och landar kring 240 000 efter 200–300 månader. Alla fem-frö-körningar (150 mån) har legat i transienten | floran | **öppen** — sådd mot lokal bärförmåga, eller fauna insatt efter insvängningen (`insatts_vid: jamvikt` finns) |
@@ -2854,6 +2855,21 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Budgetloggens sista månad (0254)
+
+*Instrumenträttelse, bitidentisk bana. Funnen av Ultrareview 10 oktober.*
+
+`--budget-log` (0252) skriver en rad per månad, och den sista först när
+`budget_logg_stang` anropas. Anropet låg inne i `if not a.quiet:`, så med
+`--quiet` föll den sista månaden tyst bort, och vid ett avbrott i
+tickloopen gick den förlorad oavsett flagga. Nu delas `_run_inner` i
+uppstarten och `_run_loop`, och loggen stängs i ett `finally` runt loopen.
+
+**Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1: konsollen
+identisk utan och med `--budget-log`; budgetloggen identisk fält för fält
+utom tidtagningen `ms_per_tick`. Med `--quiet` gav HEAD 13 rader, arbetsträdet
+14, och de 14 är desamma som utan `--quiet`.
 
 ### Bildrutan tar tidssteget från scenariot (0253)
 

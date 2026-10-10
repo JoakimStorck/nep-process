@@ -1698,7 +1698,16 @@ def _run_inner(a: argparse.Namespace, seed: int, hub) -> int:
     pop = build_population(a, seed, hub=hub)
     if getattr(a, "budget_log", None):
         pop.budget_logg_oppna(str(a.budget_log))
+    # Budgetloggen skriver en månad i taget och den sista först vid
+    # stängningen, så den stängs här oavsett --quiet eller avbrott (0254).
+    try:
+        return _run_loop(a, seed, pop, t_run_start)
+    finally:
+        pop.budget_logg_stang()
 
+
+def _run_loop(a: argparse.Namespace, seed: int, pop: Population,
+              t_run_start: float) -> int:
     timer: PassTimer | None = None
     if a.pass_timing or a.pass_timing_inner:
         timer = PassTimer(warmup=int(a.pass_timing_warmup))
@@ -1979,7 +1988,6 @@ def _run_inner(a: argparse.Namespace, seed: int, hub) -> int:
         # summan plus tolkstart och importer, ett par sekunder som ligger
         # utanför det den här filen kan mäta om sig själv.
         t_setup = t0 - t_run_start
-        pop.budget_logg_stang()
         print(
             f"SLUT: {tick} tick på {elapsed:.1f}s "
             f"({elapsed / max(tick, 1) * 1000.0:.2f} ms/tick), "
