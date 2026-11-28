@@ -525,7 +525,8 @@ förankras om, mot verklig primärproduktion. Det är en egen patch i floran.
    bladunderskottet `D`, se TODO.
 3a. ~~**Betet tar bladen**~~ (0261): alla fem frön lever vid månad 150, och
     kropparna krymper. Se TODO.
-3b. **Återväxten går till bladen** (0262).
+3b. ~~**Återväxten går till bladen**~~ (0262): fyra frön av fem lever, och
+    kropparna krymper mindre. Se TODO.
 4. **Höjden i meter, kronan och djurets räckvidd.** Dynamik. Kräver källor
    för `a`, `b` och `c`.
 5. **Försök 0260 igen:** aptiten ur tarmen.

@@ -2672,6 +2672,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | försök 0260: aptiten ur tarmen som dynamik (`onskat_intag_kg` = min(tarmens tak, energibehovet); `eat_rate` utgår) | budgeten | **tillbakadraget**, se nedan — alla djur i fem frön av fem svälter ihjäl inom 1,1 månad; diff i `runs/p260/0260-forsok.diff` |
 | ~~0260~~ | bladen blir ett tillstånd: bladunderskottet `flora_leaf_deficit` per planta, ljuspasset läser `skott·(1−s) − D` i båda vägarna, invariant `0 ≤ D ≤ skott·(1−s)` | floran | **klart**, se nedan — bitidentisk; ingen skrivare än, betet sätter D i 0261 |
 | ~~0261~~ | betet tar bladen: det ätbara är `skott·(1−s) − D` ovanför refugen, `D` växer med `uttag·s`, födan är labil; förnafall och död deponeras med den faktiska sammansättningen `s + D/m`; cellens födofält blir bladen och `flora_cell_structure` utgår | floran, betet | **klart**, se nedan — alla fem frön lever vid månad 150 (före: alla döda vid 93–132); smältbarheten 0,48 i median; kropparna krymper till 0,03–0,12 kg |
+| ~~0262~~ | återväxten går till bladen: skottets tillskott byggs som blad så länge bladunderskottet finns, till kostnaden `(1 − ρ)·s·ΔN` mer näring per kilo; kärnan lämnar ut det underskott förnafallet tog | floran | **klart**, se nedan — fyra frön av fem lever vid månad 150; kropparna 0,15–0,38 kg mot 0,03–0,12; färre djur |
 | — | födan är för dålig för en tarm av verklig storlek: skenbar smältbarhet `aD` 0,24–0,38 (hela plantans medel, strukturandel 0,57–0,68) mot 0,6–0,7 i det små växtätare äter; genom tarmen ger det 0,57 BMR mot förbränningens 1,30. Faunan har levt på en obegränsad tarm (3–17 % av kroppen per dygn) | budgeten | **öppen**, blockerar 0260–0262 — inriktningen beslutad 28 nov (användaren): bladen blir ett tillstånd hos plantan, betet tar dem, och höjden avgör vad djuren når; skiss och ordning i `docs/vaxternas-livscykel.md` 10.1 |
 | ~~—~~ | mätning: bladen som föda, `f6-256` frö 1, tick 0 (`runs/atplats-geometri`) | floran | **klart** — blad 12,9 g/m², åtkomliga 9,8; tugga 0,7–0,9 mg och 3 g/h vid 1 kg; se `docs/vaxternas-livscykel.md` 10.1 |
 | — | `leaf_area_per_kg` = 182 m² per kg blad, kalibrerat, mot verklig specifik bladarea 5–50 m²/kg (Wright m.fl. 2004): bladen är 4–36 gånger för tunna och väger ~13 g/m² vid Λ 2,35 | floran | **öppen** — förankras ihop med `light_input` mot primärproduktion; se 10.1 punkt 5 |
@@ -2872,6 +2873,52 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Återväxten går till bladen (0262)
+
+*Dynamikändring. Steg 3b i `docs/vaxternas-livscykel.md` 10.1. Underlag
+`runs/p262`, fem frön, `f6-256`, 150 månader, mot `runs/p261`.*
+
+**Ändringen.** Så länge plantan har ett bladunderskott byggs skottets del av
+tillväxten som blad: `D` minskar med `(1 − ρ) · dm · s`. Det är den
+funktionella jämvikten mellan blad och stam, samma form som rotens återgång
+(Brouwer 1963, Bloom m.fl. 1985). Bladen är labila och kostar därför
+`(1 − ρ) · s · ΔN` mer näring per kilo, både i reservens gräns för hur mycket
+som kan byggas och i det som dras. Det lagrade `D` avrundas uppåt, så att de
+bokförda bladen aldrig överstiger det reserven betalat. Numpy-vägen och
+kärnan har samma uttryck.
+
+**Ett läckage som rättades före körningen.** Kärnan minskar nu `D` i
+tillväxten, efter förnafallet. Skalet läste `D` efter kärnan för att räkna
+förnans sammansättning och fick därför med tillväxtens minskning. Förnan blev
+för strukturrik, och näringen läckte 1,6 % på 400 tick i `liten6`. Kärnan
+lämnar nu ut det underskott förnafallet tog (`dshed_out`). Därefter är driften
+6e-10, och `--verify-flora-growth 300` visar ingen strukturell avvikelse.
+
+```
+            antal (medianmassa kg) vid månad
+            30            60            90            120           149
+p261 frö 1   86 (0,42)    322 (0,21)    856 (0,09)    396 (0,12)  1 003 (0,08)
+p262 frö 1   53 (0,53)    556 (0,36)    174 (0,36)     63 (0,50)    157 (0,38)
+p262 frö 2 1 312 (0,05)   509 (0,04)     50 (0,05)      1             0
+p262 frö 3  189 (0,24)    280 (0,44)    163 (0,22)    109 (0,33)    637 (0,17)
+p262 frö 4  471 (0,32)    109 (0,30)     19 (0,45)     32 (0,29)    164 (0,34)
+p262 frö 5   39 (0,40)     26 (0,53)    104 (0,21)    164 (0,45)    470 (0,15)
+florans massa vid slutet: p261 195 000–213 000 kg, p262 152 000–203 000 kg
+```
+
+**Utfall:**
+- Fyra frön av fem lever vid månad 150.
+- Frö 2 boomar tidigt, med 1 312 djur på 0,05 kg vid månad 30, och dör ut
+  kring månad 120. Det är samma förlopp som före bladen, och det kommer ur
+  dvärgningen.
+- I de levande fröna är kropparna 0,15–0,38 kg vid slutet, mot 0,03–0,12 i
+  0261, och djuren färre, 157–637 mot 579–1 779.
+- Floran står lägre i tre frön. En betad planta växer nu tillbaka som blad,
+  alltså som föda, i stället för som stam.
+
+Skillnaden mot 0261 är tydlig i kroppsstorleken och ligger inom bruset i
+antalet. Svält dominerar fortfarande som dödsorsak. Aptiten är den gamla.
 
 ### Betet tar bladen (0261)
 

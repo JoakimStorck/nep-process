@@ -144,7 +144,7 @@ def _growth_kernel_impl(
     w_per_kg, w_extract,
     m_floor_abs, seedling_floor, seed_cap_mult, e_labile, root_dieback,
     # --- utdata per planta, i `fl`-ordning -------------------------------
-    shed_out, dying_out, dm_out, grow_out,
+    shed_out, dying_out, dm_out, grow_out, dshed_out,
     # --- skrivbuffertar med längd n_cells --------------------------------
     claimed, lam, hsum, cellacc,
 ):
@@ -222,7 +222,11 @@ def _growth_kernel_impl(
         root_t = np.float64(root_mass[sl]) * keep
         # Bladunderskottet följer förnafallet i proportion (0261). Samma
         # uttryck som numpy-vägen; förnans sammansättning räknas i skalet.
-        leaf_deficit[sl] = np.float32(np.float64(leaf_deficit[sl]) * keep)
+        _d0 = np.float64(leaf_deficit[sl])
+        leaf_deficit[sl] = np.float32(_d0 * keep)
+        # Det förnafallet tog av underskottet; skalet ger förnan dess
+        # sammansättning (0262: tillväxten minskar D senare i kärnan).
+        dshed_out[i] = _d0 - np.float64(leaf_deficit[sl])
 
         # Rotens återgång mot plantans egen `flora_root_alloc`. Utan den
         # behåller en nedbetad planta hela sitt anspråk, eftersom anspråket
@@ -525,6 +529,18 @@ def _growth_kernel_impl(
         if not (m[i] < adult and res > 0.0 and light_growth > 0.0):
             continue
         cst = cost[i]
+        # Återväxten går till bladen först (0262): så länge bladunderskottet
+        # finns byggs skottets del som blad, labil vävnad, som kostar
+        # `(1 − ρ) · s · ΔN` mer näring per kilo än plantans medel.
+        Di = np.float64(leaf_deficit[sl])
+        rho_g = np.float64(root_alloc[sl])
+        if rho_g < 0.0:
+            rho_g = 0.0
+        elif rho_g > 1.0:
+            rho_g = 1.0
+        s_g = np.float64(structure[sl])
+        if Di > 0.0:
+            cst = cst + (1.0 - rho_g) * s_g * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT)
         if cst < 1e-12:
             cst = 1e-12
         dm_nutrient = res / cst
@@ -555,7 +571,20 @@ def _growth_kernel_impl(
         # vattenbalansen sluten utan ett andra flöde att bokföra.
         if w_per_kg > 0.0:
             soil_water[cells[i]] -= dm * w_per_kg
-        reserve[sl] = res - dm * cost[i]
+        # Bladunderskottet minskar med skottets tillskott gånger s, och det
+        # lagrade värdet avrundas uppåt så att det bokförda tillskottet av
+        # blad aldrig överstiger det reserven betalade för.
+        dD = (1.0 - rho_g) * dm * s_g
+        if dD > Di:
+            dD = Di
+        Dn = Di - dD
+        Dn32 = np.float32(Dn)
+        if np.float64(Dn32) < Dn:
+            Dn32 = np.nextafter(Dn32, np.float32(np.inf))
+        leaf_deficit[sl] = Dn32
+        reserve[sl] = (res - dm * cost[i]
+                       - (Di - np.float64(Dn32))
+                       * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT))
         rm = np.float64(root_mass[sl])
         if rm > m[i]:
             rm = m[i]

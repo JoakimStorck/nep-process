@@ -3032,7 +3032,14 @@ class Population:
         can_grow = (holds & (m < m_adult) & (reserve > 0.0)
                     & (light_growth > 0.0) & water_binds)
         room = np.where(can_grow, m_adult - m, 0.0)
-        dm_nutrient = np.where(can_grow, reserve / np.maximum(cost, 1e-12), 0.0)
+        # Återväxten går till bladen först (0262): så länge bladunderskottet
+        # finns byggs skottets del som blad, som kostar `(1 − ρ) · s · ΔN` mer
+        # näring per kilo. Samma uttryck som kärnan.
+        _dN = NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT
+        _Dg = store.flora_leaf_deficit[fl].astype(np.float64)
+        _rho_all = np.clip(store.flora_root_alloc[fl].astype(np.float64), 0.0, 1.0)
+        cost_eff = np.where(_Dg > 0.0, cost + (1.0 - _rho_all) * struct * _dN, cost)
+        dm_nutrient = np.where(can_grow, reserve / np.maximum(cost_eff, 1e-12), 0.0)
         dm_want = np.minimum(
             room,
             np.minimum(np.minimum(dm_nutrient, np.where(can_grow, light_growth, 0.0)),
@@ -3047,7 +3054,20 @@ class Population:
 
         dm = np.where(can_grow, stored.astype(np.float64) - m, 0.0)
         grew = dm > 0.0
-        spent = np.where(grew, dm * cost, 0.0)
+        # Bladunderskottet minskar med skottets tillskott gånger s; det lagrade
+        # värdet avrundas uppåt, så att bokförda blad aldrig överstiger det
+        # reserven betalade för.
+        _dD = np.minimum(_Dg, (1.0 - _rho_all) * np.where(grew, dm, 0.0) * struct)
+        _Dn = _Dg - _dD
+        _Dn32 = _Dn.astype(np.float32)
+        _lo = _Dn32.astype(np.float64) < _Dn
+        if np.any(_lo):
+            _Dn32[_lo] = np.nextafter(_Dn32[_lo], np.float32(np.inf))
+        _chg = grew & (_Dg > 0.0)
+        if np.any(_chg):
+            store.flora_leaf_deficit[fl[_chg]] = _Dn32[_chg]
+        spent = np.where(grew, dm * cost, 0.0) + np.where(
+            _chg, (_Dg - _Dn32.astype(np.float64)) * _dN, 0.0)
         reserve = reserve - spent
 
         store.flora_reserve[fl] = reserve
@@ -3173,8 +3193,8 @@ class Population:
         dying_out = np.zeros(n, dtype=np.uint8)
         dm_out = np.empty(n, dtype=np.float64)
         grow_out = np.zeros(n, dtype=np.uint8)
-        # Bladunderskottet före kärnan; kärnan skalar det med förnafallet (0261).
-        D_old_k = store.flora_leaf_deficit[fl].astype(np.float64)
+        # Det bladunderskott förnafallet tar, per planta (0261, 0262).
+        dshed_out = np.zeros(n, dtype=np.float64)
         claimed, lam, hsum, cellacc = self._flora_cell_buffers(n_cells)
 
         (shed_total, n_age, n_starve, produced, taken, died, light_lim,
@@ -3205,7 +3225,7 @@ class Population:
             float(self.PP.flora_max_seeds_per_tick),
             float(self.WP.E_labile_J_per_kg),
             float(self.PP.flora_root_dieback),
-            shed_out, dying_out, dm_out, grow_out,
+            shed_out, dying_out, dm_out, grow_out, dshed_out,
             claimed, lam, hsum, cellacc,
         )
 
@@ -3219,7 +3239,7 @@ class Population:
         # vektorn kan skickas in — urvalet blir detsamma.
         D_new_k = store.flora_leaf_deficit[fl].astype(np.float64)
         s_shed = struct32.astype(np.float64) + np.where(
-            shed_out > 0.0, (D_old_k - D_new_k) / np.maximum(shed_out, 1e-300), 0.0)
+            shed_out > 0.0, dshed_out / np.maximum(shed_out, 1e-300), 0.0)
         world.excrete_cells(cells, shed_out, s_shed)
         self._last_flora_shed = float(shed_total)
         self._last_flora_died_age = int(n_age)
