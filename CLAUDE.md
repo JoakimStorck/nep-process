@@ -38,6 +38,7 @@ commitmeddelanden och dokument skrivs på svenska.
   | faunans kropp: metabolism, sammansättning, åldrande | `docs/metabolismen.md` |
   | faunans perception och rörelse | `docs/synens-axlar.md` |
   | populationens reglering, fortplantning, strid och rang | `docs/design-regleringen.md` |
+  | bilden: landskapet från en vald kamera, som mätinstrument | `docs/bilden.md` |
 
   Varje avsnitt bär status: *Byggt*, *Mätt*, *Beslutat*, *Förslag* eller
   *Falsifierat*. Ny design och nya mätningar skrivs in i områdets

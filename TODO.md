@@ -2674,6 +2674,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0261~~ | betet tar bladen: det ätbara är `skott·(1−s) − D` ovanför refugen, `D` växer med `uttag·s`, födan är labil; förnafall och död deponeras med den faktiska sammansättningen `s + D/m`; cellens födofält blir bladen och `flora_cell_structure` utgår | floran, betet | **klart**, se nedan — alla fem frön lever vid månad 150 (före: alla döda vid 93–132); smältbarheten 0,48 i median; kropparna krymper till 0,03–0,12 kg |
 | ~~0262~~ | återväxten går till bladen: skottets tillskott byggs som blad så länge bladunderskottet finns, till kostnaden `(1 − ρ)·s·ΔN` mer näring per kilo; kärnan lämnar ut det underskott förnafallet tog | floran | **klart**, se nedan — fyra frön av fem lever vid månad 150; kropparna 0,15–0,38 kg mot 0,03–0,12; färre djur |
 | ~~0263~~ | aptiten ur tarmen: `onskat_intag_kg` = min(tarmens genomflöde, energibehovet), `eat_rate` utgår (försök 0260 igen, nu med bladen som föda) | budgeten | **klart**, se nedan — aptiten 3,2–6 % av kroppen per dygn; grundarna dör ut tidigt i två frön, tre boomar och kraschar till 1–85 djur vid månad 150 |
+| ~~0264~~ | `platsbild.py`: stillbilder av landskapet och floran från en vald kamera, från marken eller uppifrån — ett mätinstrument, `docs/bilden.md` | bilden | **klart**, se nedan — rent instrument, banan orörd; `f6-256` frö 1 vid månad 150 ser ut som ett glest buskland, inte en gräsmark |
 | — | födan är för dålig för en tarm av verklig storlek: skenbar smältbarhet `aD` 0,24–0,38 (hela plantans medel, strukturandel 0,57–0,68) mot 0,6–0,7 i det små växtätare äter; genom tarmen ger det 0,57 BMR mot förbränningens 1,30. Faunan har levt på en obegränsad tarm (3–17 % av kroppen per dygn) | budgeten | **löst i 0261–0263**: med bladen som föda är smältbarheten 0,5–0,7 och aptiten ur tarmen bär faunan |
 | ~~—~~ | mätning: bladen som föda, `f6-256` frö 1, tick 0 (`runs/atplats-geometri`) | floran | **klart** — blad 12,9 g/m², åtkomliga 9,8; tugga 0,7–0,9 mg och 3 g/h vid 1 kg; se `docs/vaxternas-livscykel.md` 10.1 |
 | ~~—~~ | mätning: höjden ur Niklas & Enquist 2001 mot djurens räckvidd, `f6-256` frö 1, tick 0 | floran | **klart** — plantorna 2–3 m, 3–7 % av bladen åtkomliga för 0,3–2 kg (0,3–0,7 g/m²); steg 4 kräver steg 6 först, se `docs/vaxternas-livscykel.md` 10.1 |
@@ -2875,6 +2876,49 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Stillbilder från en vald plats (0264)
+
+*Ett mätinstrument: ser floran ut som en flora?*
+
+`platsbild.py` kör ett scenario, sparar underlaget — terräng, vatten,
+markfukt, förna, plantorna en och en, djuren — och ritar stillbilder ur det
+från valfri kamera: cell, ögonhöjd, riktning, lutning. Underlaget sparas för
+sig så att samma tillstånd kan fotograferas från flera håll utan omkörning.
+Modellens storheter ritas som de är; det modellen saknar (höjd i meter,
+kronans bas, plats inom cellen) ritas efter uttalade konventioner som står i
+bildtexten och i `docs/bilden.md` avsnitt 2–3. Täckningen är ljuspassets egen,
+`1 − exp(−k Λ)`, och `--sla-m2` ritar samma tillstånd med en annan specifik
+bladarea.
+
+Det här är en fristående stillbild och inte viewern. Ett perspektiv i viewern
+kräver nytt protokoll och ritning i realtid, och det väntar tills bilden visat
+vad den mäter (användarens beslut 28 november).
+
+**Mätt, `f6-256` frö 1, 4 566 tick (månad 150, mitt på året), utan djur — de
+dog ut kring tick 3 000 i det här fröet:**
+
+- 196 000 plantor, median 3 per landcell (p90 7), median stående massa 23
+  g/m² (p90 135). Plantan väger median 0,26 kg, p90 2,6; strukturandelen
+  p10–p90 0,51–0,78, så nio av tio ritas som buskar.
+- **Uppifrån (80 m)** ser landet ut som ett glest buskland eller en torr
+  savann: spridda kronor över bar jord. Ingen sluten grässvål någonstans.
+- **Från marken** står kronor på 2–6 m och upp till tio meter breda: en
+  planta på 37 kg tar ensam 95 % av sin cell. Med modellens 182 m²/kg blir
+  kronorna platta och breda.
+- **Med Wrights 20 m²/kg** på samma tillstånd sjunker täckningen kring
+  kameran från 0,26–0,33 till 0,03–0,04, och plantorna blir smala pelare i
+  bar jord. Det är inte steg 6:s jämvikt, eftersom massan står kvar på dagens
+  låga nivå. Det visar bara att bladytan i dag är det som får landet att se
+  bevuxet ut.
+
+**Förbehåll:** inget djupbuffert, så målarordningen kan fela vid branta
+kanter; plantor vars krona omsluter ögat utelämnas och räknas i bildtexten.
+Höjden ur Niklas gör varje planta högre än ett djur når, i enlighet med
+mätningen 4476988.
+
+**Verifiering:** rökprovet godkänt. Inget i simuleringen är ändrat, så
+banan är densamma; instrumentet läser bara `Population` efter sista ticken.
 
 ### Aptiten ur tarmen (0263)
 
