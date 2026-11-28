@@ -697,9 +697,9 @@ söker en.
      andel saknar källa. Flödet är mest nettoutbytet över ekosystemet dagtid
      och alltså inte nettoprimärproduktion.
 
-  ε för en naturlig gräsmark ligger alltså under grödornas 3 g/MJ,
-  troligen kring 1–2,4. Talet ska sättas när 6.3 byggs. **Öppet för
-  användaren:** vilket värde.
+  ε för en naturlig gräsmark ligger alltså under grödornas 3 g/MJ.
+  **Beslutat (användaren, 28 november): ε = 2,4 g torrsubstans per MJ
+  absorberad PAR**, ur flödena i punkt 3, med deras förbehåll.
 - **PAR-andelen av globalstrålningen** har nu källa i mätningar:
   - 0,433 ± 0,044 vid Lindenberg, 52°N, över åtta år
     (`refs/morenocuenca-2025.pdf`, sammanfattningen);
@@ -709,6 +709,20 @@ söker en.
 
   Alla tre är i energienheter. Skuggan i 0265 använder 0,48, alltså tio
   procent för högt, men det påverkar bara instrumentet.
+- **Solskenskvoten** `n/N` i Ångströms formel är klimat. **Beslutat
+  (användaren, 28 november):** den ska härledas ur världens läge i
+  `klimat.py` innan 6.3 byggs, och inte vara en fri parameter. Det finns två
+  vägar, och båda kräver underlag:
+  1. **Anpassning mot klimatnormaler**, på samma sätt som temperaturen:
+     solskenstimmar vid de sjutton stationerna i `klimat.py`. Anpassningen är
+     samtidigt en prövning. Faller residualen lika stort som för nederbörden,
+     som `klimat.py` avstår från att härleda eftersom spridningen inom en
+     breddgrad är större än signalen, då bär läget inte solskenet.
+  2. **Hargreaves strålningsformel** (FAO-56 ekv. 50, `refs/allen-1998.txt`):
+     `Rs = kRs · √(Tmax − Tmin) · Ra`, med `kRs` ≈ 0,16 i inlandet och
+     ≈ 0,19 vid kusten. `kRs` följer kontinentaliteten och har källa, men
+     dygnets temperaturspann saknas i modellen och behöver en egen regel med
+     källa.
 
 ### 10.2a Mätning 6.1: inkomsten i dag och instrålningen — *Mätt* (28 november)
 
