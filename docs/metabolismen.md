@@ -177,7 +177,7 @@ på 24 h kan genomflödet räknas kvasistatiskt. Magens fyllnad behöver bli ett
 tillstånd först om ticken blir kortare än uppehållstiden.
 
 **Konstanten `g`, avläst — *Förslag*.** Källa: Clauss m.fl. 2013,
-*PLoS ONE* 8: e68714, figur 6 (`refs/pone.0068714.pdf`). Översikten skriver
+*PLoS ONE* 8: e68714, figur 6 (`refs/clauss-2013.pdf`). Översikten skriver
 inte ut ekvationerna, så talen är avlästa i log-skala för däggdjur vid
 omkring 1 kg:
 

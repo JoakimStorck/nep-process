@@ -1,0 +1,61 @@
+# Källor i fulltext
+
+Källorna som grunddokumenten och koden hänvisar till. Pdf-filerna ignoreras
+av git (`*.pdf` i `.gitignore`), men den här listan spåras, så att det syns
+vilka källor som behövs och vilka som finns lokalt.
+
+## Namngivning
+
+`förstaförfattare-år.pdf`, i gemener och ASCII: å och ä blir a, ö och ü blir
+o, mellanslag och bindestreck i namnet tas bort (`clutton-brock` →
+`cluttonbrock`). Har en författare flera källor samma år läggs a, b … till:
+`weiner-1990a.pdf`. Saknas en uppgift tas den ur pdf:en när den hämtas.
+
+Grunddokumenten hänvisar med sökvägen, till exempel `refs/muller-2013.pdf`,
+bredvid den bibliografiska uppgiften. Ett tal som läses ur en källa märks med
+var det står: ekvation, tabell eller avläst ur figur.
+
+## Listan
+
+Status: **finns** — filen ligger här; **saknas** — ska hämtas; **valfri** —
+täcks av en annan källa. *Fri* betyder troligen fritt tillgänglig, inte
+kontrollerat.
+
+### 1. Byggplanen 0258–0265: aptiten, ätandet, sömnen, farten
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `muller-2013.pdf` | Müller DWH, Codron D, Meloro C, Munn A, Schwarm A, Hummel J, Clauss M (2013). Assessing the Jarman–Bell Principle: scaling of intake, digestibility, retention time and gut fill with body mass in mammalian herbivores. *Comp. Biochem. Physiol. A* 164: 129–140 | tarmens fyllnad `g` och uppehållstiden `τ` (`docs/metabolismen.md` §3) | saknas |
+| `shipley-1994.pdf` | Shipley LA, Gross JE, Spalinger DE, Hobbs NT, Wunder BA (1994). The scaling of intake rate in mammalian herbivores. *Am. Nat.* 143: 1055–1082 | `t_bit`, tuggan ∝ M^0,72, `R_tugg`, Imax | saknas |
+| `spalinger-1992.pdf` | Spalinger DE, Hobbs NT (1992). Mechanisms of foraging in mammalian herbivores: new models of functional response. *Am. Nat.* 140: 325–348 | ätandets form (`docs/synens-axlar.md` §10b) | saknas |
+| `illius-1987.pdf` | Illius AW, Gordon IJ (1987). The allometry of food intake in grazing ruminants. *J. Anim. Ecol.* 56: 989–999 | munnens bredd `b = 8,6 · M^0,36` mm | saknas |
+| *förstaförfattare-år* | *Tall fescue sward structure affects the grazing process of sheep*, PMC7366922 | tackornas tugga 91,5 mg och 5,61 g/min, som `R_tugg` löses ur | saknas, fri |
+| `fortin-2006.pdf` | Fortin m.fl. (2006). The allometry of plant spacing that regulates food intake rate in mammalian herbivores. *Ecology* 87: 1861 | växtavstånd och intagstakt | saknas |
+| `heglund-1988.pdf` | Heglund NC, Taylor CR (1988). Speed, stride frequency and energy cost per stride: how do they change with body size and gait? *J. Exp. Biol.* 138: 301–318 | travfarten `1,09 · M^0,222` m/s | saknas, fri |
+| `alexander-1979.pdf` | Alexander RMcN, Jayes AS, Maloiy GMO, Wathuta EM (1979). Allometry of the limb bones of mammals from shrews to elephant. *J. Zool.* 189: 305–314 | räckvidden ∝ M^⅓ | saknas |
+| `savage-2007.pdf` | Savage VM, West GB (2007). A quantitative, theoretical framework for understanding mammalian sleep. *PNAS* 104: 1051–1056 (PMC1783362) | sömnen `9,47 · M^−0,159` h | saknas, fri |
+| `allison-1976.pdf` | Allison T, Cicchetti DV (1976). Sleep in mammals: ecological and constitutional correlates. *Science* 194: 732–734 | sömnens dataset | saknas |
+| `siegel-2005.pdf` | Siegel JM (2005). Clues to the functions of mammalian sleep. *Nature* 437: 1264–1271 | växtätare sover minst | saknas |
+| `cluttonbrock-1983.pdf` | Clutton-Brock TH, Harvey PH (1983). The functional significance of variation in body size among mammals. I Eisenberg & Kleiman (red.) *Advances in the Study of Mammalian Behavior* | kontrollvärde för munnens bredd, 8,0 · M^0,33 | valfri (bok) |
+| — | **källa saknas i dokumentet:** återhämtningen efter hårt arbete (råtta 0–1 h och 1–24 h, öring 0,23 och 2,1 h), `docs/synens-axlar.md` §10b | tröttheten, 0264 | ska letas fram |
+
+### 2. Det byggda: kroppen och floran
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `clauss-2013.pdf` | Clauss M, Steuer P, Müller DWH, Codron D, Hummel J (2013). Herbivory and body size: allometries of diet quality and gastrointestinal physiology, and implications for herbivore ecology and dinosaur gigantism. *PLoS ONE* 8: e68714 | tarmens fyllnad, avläst ur figur 6 | **finns** |
+| `parra-1978.pdf` | Parra R (1978). Comparison of foregut and hindgut fermentation in herbivores. I Montgomery (red.) *The Ecology of Arboreal Folivores*, s. 205–229 | tarmen ∝ M¹ | valfri (bok; täcks av `muller-2013`) |
+| `taylor-1982.pdf` | Taylor CR, Heglund NC, Maloiy GMO (1982). Energetics and mechanics of terrestrial locomotion I. *J. Exp. Biol.* 97: 1–21 | transportkostnaden M^−0,316 | saknas, fri |
+| `garland-1983.pdf` | Garland T (1983). Scaling the ecological cost of transport to body mass in terrestrial mammals. *Am. Nat.* 121: 571–587 | dagsvandringen ∝ M^0,25 | saknas |
+| `smith-1974.pdf` | Smith CC, Fretwell SD (1974). The optimal balance between size and number of offspring. *Am. Nat.* 108: 499–506 | fröets inre optimum | saknas |
+| `schwinning-1998.pdf` | Schwinning S, Weiner J (1998). Mechanisms determining the degree of size asymmetry in competition among plants. *Oecologia* 113: 447–455 | asymmetrisk ljuskonkurrens | saknas |
+| `weiner-1990.pdf` | Weiner J (1990). Asymmetric competition in plant populations. *TREE* 5: 360–364 | samma | saknas |
+| `bloom-1985.pdf` | Bloom AJ, Chapin FS, Mooney HA (1985). Resource limitation in plants — an economic analogy. *Annu. Rev. Ecol. Syst.* 16: 363–392 | rot mot skott | saknas |
+| `brouwer-1963.pdf` | Brouwer R (1963). Some aspects of the equilibrium between overground and underground plant parts. *Jaarboek IBS Wageningen* 1963: 31–39 | rot mot skott | valfri (täcks av `bloom-1985`) |
+
+### 3. Marken och regleringen
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `heimsath-1997.pdf` | Heimsath AM, Dietrich WE, Nishiizumi K, Finkel RC (1997). The soil production function and landscape equilibrium. *Nature* 388: 358–361 | jordbildningen (`docs/geologin-och-vattnet.md` 7.2, 7.8) | saknas |
+| `ballerini-2008.pdf` | Ballerini M m.fl. (2008). Interaction ruling animal collective behavior depends on topological rather than metric distance. *PNAS* 105: 1232–1237 (PMC2234121) | flockningen | saknas, fri |
