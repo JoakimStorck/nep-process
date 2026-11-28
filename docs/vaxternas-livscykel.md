@@ -151,7 +151,7 @@ frön); kol som inte ryms går till kropp.
 ### 3.6 Ljus
 
 ```
-bladarea   = SLA · skott · (1 − s) / B_K         SLA = leaf_area_per_kg = 20
+bladarea   = SLA · skott · (1 − s) / B_K         SLA = leaf_area_per_kg = 2,2 (20 m²/kg, 0268)
 höjd       = skott · s                           strukturmassan i stammen
 Λ          = Σ bladarea i cellen;  h̄ = bladareaviktad medelhöjd
 r          = höjd / (höjd + h_ref · h̄)           light_height_ref = 1,0
@@ -659,7 +659,7 @@ bladen en egen struktur. Det är ett eget steg efter 6.
    `f6-256-utan-fauna` till jämvikt. *Byggt i 0265*: absorberad PAR med
    modellens och Wrights bladyta, och tillväxten som integral, i världsloggen.
 3. **Dynamik:** ljuset ur PAR och ε, `light_input` utgår. *Byggt i 0267.*
-4. **Dynamik:** SLA ur Wright.
+4. **Dynamik:** SLA ur Wright. *Byggt i 0268*: 2,2 cellareor per B_K, alltså 20 m²/kg.
 5. **Ommätning** av florans mätpunkter, 300 månader utan fauna, och sedan
    faunan.
 

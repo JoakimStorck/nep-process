@@ -460,18 +460,19 @@ class WorldParams:
     # omkring elva procent av full instrålning.
     light_extinction: float = 0.5
 
-    # Bladarea per kilo labil vävnad, i cellareor per B_K. Utan den blir
-    # bladarean lika med rotarean, och då täcker ett kilo blad en elftedels
-    # cell — en groddplanta hinner då inte växa snabbare än sitt eget
-    # förnafall och varje bestånd dör ut. Specifik bladarea är i verkligheten
-    # den variabel som skiljer växtstrategier mest, och den är stor: ett kilo
-    # blad täcker långt mer mark än ett kilo rot försörjer.
-    # Specifik bladarea, per kilo **skott**. Fördubblad från 10 när kroppen
-    # delades i rot och skott: vid rotandel 0,5 är bara halva massan skott, och
-    # talet är satt så att bladinkomsten vid ρ = 0,5 och strukturandel 0,70
-    # blir densamma som före uppdelningen. Den nya axeln startar därmed
-    # neutralt i stället för att smyga in en omkalibrering.
-    leaf_area_per_kg: float = 20.0
+    # Specifik bladarea, i cellareor per B_K kilo blad: m² blad per kg är
+    # `leaf_area_per_kg · 100 / B_K`. Sedan 0268 ur Wright m.fl. 2004
+    # (`refs/wright-2004.pdf`): LMA kring 50 g/m² för örter, alltså 20 m² per
+    # kg blad, inom spektrets 0,7–70 m²/kg (LMA 14–1 500 g/m²). Medianen per
+    # växtform står i tilläggsmaterialet, som inte finns i refs/. 2,2 cellareor
+    # per B_K = 20 m²/kg.
+    #
+    # Värdet var 20,0, alltså 182 m²/kg, kalibrerat så att en groddplanta hann
+    # växa snabbare än sitt förnafall mot det gamla ljustaket (0061). Med
+    # ljuset ur instrålningen (0267) behövs inte den uppblåsningen; fröets
+    # storlek (Smith–Fretwell) är verklighetens svar på groddplantans lilla
+    # bladyta, och utfallet mäts i stället för att kalibreras bort.
+    leaf_area_per_kg: float = 2.2
 
     # Specifik rotarea, per kilo rot. Härledd på samma sätt: vid ρ = 0,5 och
     # s = 0,70 ger 6,7 samma upptagsarea som den gamla regeln A = m / B_K.

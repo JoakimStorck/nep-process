@@ -2678,6 +2678,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0265~~ | Monteiths inkomst i skugga: absorberad PAR ur instrålningen (FAO-56, scenariots latitud) med modellens och Wrights bladyta, och florans tillväxt, som integraler i världsloggen | ljuset, steg 6.2 | **klart**, se nedan — bitidentisk; numpy- och numba-vägen ger samma skugga |
 | ~~0266~~ | solskenskvoten och PAR ur läget i `klimat.py` (anpassning mot CRU CL 2.0, med årstid); skuggan läser dem | klimatet, steg 6.3 | **klart**, se nedan — bitidentisk utom skuggfälten; PAR vid 48°/k 0,55 = 2 043 MJ/m² och år |
 | ~~0267~~ | ljuset ur instrålningen: cellen fångar `1 − exp(−kΛ)` av ε · PAR (ε = 2,4 g/MJ, Ruimy 1995), `light_input` utgår | ljuset, steg 6.3 | **klart**, se nedan — ljusbundna plantor 17 % → 0, produktionen +2–3 %, stående massa +3–5 %; näringen och vattnet binder |
+| ~~0268~~ | specifik bladarea ur Wright 2004: 20 m²/kg i stället för 182 (`leaf_area_per_kg` 20 → 2,2) | floran, steg 6.4 | **klart**, se nedan — ljusfångsten 0,30 → 0,05, ljusbundna 0 → 6 %, produktionen orörd; groddplantorna klarar sig |
 | ~~—~~ | mätning: skuggan i jämvikt, `f6-256-utan-fauna` 300 månader med dygnstick (`runs/p265-skugga`) | ljuset | **klart** — produktion 23–26 g/m² och år, ljusfångst 30 % (modellens SLA) och 5 % (Wrights), implicit ε 0,04 och 0,24 g/MJ; produktionen saknar årstid, `docs/vaxternas-livscykel.md` 10.2b |
 | — | florans produktion har ingen årstid: 1,85–2,49 g/m² per månad året runt, lägst vid midsommar, eftersom ljustaket är konstant och ingen resurs följer solen | floran | **öppen** — steg 6.3 ger ljuset årstid; 10.2b |
 | ~~—~~ | mätning: solskenskvoten ur läget, CRU CL 2.0 (New 2002), 427 698 landrutor (`runs/solsken`) | klimatet | **klart** — latitud och k förklarar 69 % (nederbörden 26 %); restfel 0,09; formen som temperaturens; årstid ×2,8 vid 48°; `docs/vaxternas-livscykel.md` 10.2c |
@@ -2884,6 +2885,43 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Bladytan ur Wright (0268)
+
+*Dynamik, steg 6.4 i `docs/vaxternas-livscykel.md` 10.2.*
+
+`leaf_area_per_kg` sänks från 20 till 2,2 cellareor per B_K, alltså från 182
+till 20 m² per kg blad. Det nya värdet är LMA kring 50 g/m² för örter, inom
+Wrights spektrum på 0,7–70 m²/kg (Wright m.fl. 2004). Det gamla värdet var
+kalibrerat så att en groddplanta skulle hinna växa snabbare än sitt förnafall
+mot det gamla ljustaket (0061). Det taket föll i 0267. Skuggans "Wright-fält"
+är nu detsamma som modellens.
+
+**Mätt, `f6-256-utan-fauna`, fem frön, 300 månader (`runs/p268` mot
+`runs/p267/ny`), månad 240–300:**
+
+```
+                         0267            0268
+ljusfångst             0,295–0,296  →  0,050–0,051
+ljusbundna plantor     0,00         →  0,05–0,06
+vattenbundna           0,28–0,29    →  0,26–0,27
+produktion g/m²·år     24,9–25,3    →  24,9–25,1
+stående g/m²           47,1–48,8    →  46,8–47,5
+plantor (tusen)          258–264    →    253–257
+strukturandel          0,663–0,675  →  0,660–0,667
+```
+
+Under de första 36 månaderna är utfallet detsamma inom 0,5 %. Groddplantans
+problem, som det gamla talet löste, kommer alltså inte tillbaka: med ljuset
+ur instrålningen räcker en verklig bladyta. Produktionen är orörd, eftersom
+näringen fortfarande binder. Produktionen har ingen årstid.
+
+**Med fauna (`runs/p268-fauna` mot `p267-fauna`, fem frön, 150 månader):**
+frö 1 överlever nu, med en topp på 196 djur vid månad 138 och 162 kvar vid
+månad 150; förut dog det ut vid månad 73. Frö 5 dör ut som förut (månad
+41). Frö 2–4 boomar till 489, 854 och 3 008 djur (mot 1 963, 489 och 1 694),
+och vid månad 150 finns 208, 46 och 42 kvar. Variationen mellan fröna är
+större än signalen.
 
 ### Ljuset ur instrålningen (0267)
 
