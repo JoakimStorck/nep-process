@@ -28,6 +28,7 @@ from phenotype import (
     fiber_fraction,
     retention_time_h,
     fermented_fraction,
+    tarmens_genomflode_kg,
     LEAN_DM_FRAC,
     WEAN_MASS_FRAC,
     GLYCOGEN_WATER_PER_KG,
@@ -282,7 +283,8 @@ class AgentParams:
     # ------------------------
     # Feeding: world pool units -> internal energy units
     # ------------------------
-    eat_rate: float = 90.0  # kg/s
+    # `eat_rate` (90 kg/mån, massfri) utgick i 0260: taket på intaget är
+    # tarmens genomflöde, `phenotype.tarmens_genomflode_kg`.
 
     # Energy densities (J/kg)
     # E_bio_J_per_kg behålls som bakåtkompatibelt alias för växtbiomassa.
@@ -673,7 +675,8 @@ class AgentParams:
     # kadensbyte.
     graze_take_frac: float = 0.09    # andel av beståndet som betas per passage
 
-    # Hanteringstid per kilo. **`h` och `eat_rate` är samma tal.** Kommentaren
+    # Hanteringstid per kilo. **`h` och `eat_rate` var samma tal** (`eat_rate`
+    # utgick i 0260; `h` står kvar till betet räknas ur tuggan). Kommentaren
     # sade det själv: *h är satt så att taket blir 1,8 kg per tick, vilket är
     # den uppmätta maximala aptiten*. Och `1 / eat_rate = 1 / 90 = 0,0111`
     # exakt. Mättnadsasymptoten är alltså inte en hanteringstid utan aptiten
@@ -4967,14 +4970,14 @@ class Agent:
         L = self._bansträcka(dt)
         return 2.0 * r * L + math.pi * r * r
 
-    def onskat_intag_kg(self, dt: float) -> float:
+    def energibehov_kg(self) -> float:
         """
-        Rå föda djuret vill ta in under ticken, i kilo (bruten ur
-        `_perform_feeding` i 0246, som också läser den för betets värde).
+        Rå föda som energin kräver, i kilo, utan tak.
 
-        Behovet är reservens återstående utrymme plus vad ticken kommer att
-        förbränna, omräknat till rå föda med den senast uppmätta
-        assimilationsandelen; `eat_rate · dt` är taket, hur fort munnen hinner.
+        Reservens återstående utrymme plus vad ticken kommer att förbränna,
+        omräknat till rå föda med den senast uppmätta assimilationsandelen.
+        Utrymmet är en stock: ett djur med tom reserv vill fylla den, och det
+        är tarmen som håller tillbaka (`tarmtak_kg`).
         """
         _Ecap = float(self.body.E_cap())
         _Et = float(self.body.E_total())
@@ -4982,8 +4985,27 @@ class Agent:
         _utrymme = max(0.0, (_Ecap - _Et) / _e_lab)
         _forbrukning = max(0.0, float(getattr(self.body, "_kg_ut_forra", 0.0)))
         _assim = min(1.0, max(0.02, float(getattr(self, "_assim_ratio", 0.25))))
-        return min(float(self.AP.eat_rate) * dt,
-                   (_utrymme + _forbrukning) / _assim)
+        return (_utrymme + _forbrukning) / _assim
+
+    def tarmtak_kg(self, dt: float) -> float:
+        """
+        Taket på intaget under ticken, kg torrsubstans: tarmens genomflöde
+        (0260; Müller m.fl. 2013, se `phenotype.tarmens_genomflode_kg`).
+        Smältbarheten är den senast uppmätta assimilationsandelen.
+        """
+        _assim = min(1.0, max(0.02, float(getattr(self, "_assim_ratio", 0.25))))
+        return float(tarmens_genomflode_kg(self.body.M_wet(), dt / DYGN * 24.0, _assim))
+
+    def onskat_intag_kg(self, dt: float) -> float:
+        """
+        Rå föda djuret vill ta in under ticken, i kilo (bruten ur
+        `_perform_feeding` i 0246, som också läser den för betets värde).
+
+        Det minsta av energibehovet och tarmens genomflöde (0260). Före 0260
+        var taket `eat_rate · dt` = 2,96 kg per dygn, massfritt, och aptiten
+        25–35 % av kroppen per dygn (0252).
+        """
+        return min(self.tarmtak_kg(dt), self.energibehov_kg())
 
     def betets_varde_J(self, dt: float) -> float:
         """
@@ -5052,8 +5074,7 @@ class Agent:
         #
         # Behovet är återstående utrymme plus vad ticken kommer att förbränna,
         # omräknat till rå föda med den senast uppmätta assimilationsandelen.
-        # `eat_rate · dt` står kvar som **tak** — hur fort munnen hinner — i
-        # stället för som drivkraft.
+        # Taket är tarmens genomflöde (0260), inte längre `eat_rate · dt`.
         want_kg = self.onskat_intag_kg(dt)
         # Hungern styr fortfarande *om* organismen bryr sig om att äta, via
         # `allow_eat` och födoanspråkets styrka. Den behöver inte längre också

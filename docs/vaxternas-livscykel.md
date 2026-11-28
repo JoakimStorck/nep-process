@@ -529,7 +529,9 @@ förankras om, mot verklig primärproduktion. Det är en egen patch i floran.
     kropparna krymper mindre. Se TODO.
 4. **Höjden i meter, kronan och djurets räckvidd.** Dynamik. Kräver källor
    för `a`, `b` och `c`.
-5. **Försök 0260 igen:** aptiten ur tarmen.
+5. ~~**Försök 0260 igen:** aptiten ur tarmen.~~ Klart som 0263: aptiten är
+   3–6 % av kroppen per dygn, grundarna är sårbara, och boomen och kraschen står
+   kvar. Se TODO.
 6. **I floran, parallellt eller före 4:** SLA ur Wright m.fl. 2004 och
    `light_input` mot primärproduktion. Ljuspasset läser höjden i meter.
 

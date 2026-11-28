@@ -2673,10 +2673,11 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0260~~ | bladen blir ett tillstånd: bladunderskottet `flora_leaf_deficit` per planta, ljuspasset läser `skott·(1−s) − D` i båda vägarna, invariant `0 ≤ D ≤ skott·(1−s)` | floran | **klart**, se nedan — bitidentisk; ingen skrivare än, betet sätter D i 0261 |
 | ~~0261~~ | betet tar bladen: det ätbara är `skott·(1−s) − D` ovanför refugen, `D` växer med `uttag·s`, födan är labil; förnafall och död deponeras med den faktiska sammansättningen `s + D/m`; cellens födofält blir bladen och `flora_cell_structure` utgår | floran, betet | **klart**, se nedan — alla fem frön lever vid månad 150 (före: alla döda vid 93–132); smältbarheten 0,48 i median; kropparna krymper till 0,03–0,12 kg |
 | ~~0262~~ | återväxten går till bladen: skottets tillskott byggs som blad så länge bladunderskottet finns, till kostnaden `(1 − ρ)·s·ΔN` mer näring per kilo; kärnan lämnar ut det underskott förnafallet tog | floran | **klart**, se nedan — fyra frön av fem lever vid månad 150; kropparna 0,15–0,38 kg mot 0,03–0,12; färre djur |
-| — | födan är för dålig för en tarm av verklig storlek: skenbar smältbarhet `aD` 0,24–0,38 (hela plantans medel, strukturandel 0,57–0,68) mot 0,6–0,7 i det små växtätare äter; genom tarmen ger det 0,57 BMR mot förbränningens 1,30. Faunan har levt på en obegränsad tarm (3–17 % av kroppen per dygn) | budgeten | **öppen**, blockerar 0260–0262 — inriktningen beslutad 28 nov (användaren): bladen blir ett tillstånd hos plantan, betet tar dem, och höjden avgör vad djuren når; skiss och ordning i `docs/vaxternas-livscykel.md` 10.1 |
+| ~~0263~~ | aptiten ur tarmen: `onskat_intag_kg` = min(tarmens genomflöde, energibehovet), `eat_rate` utgår (försök 0260 igen, nu med bladen som föda) | budgeten | **klart**, se nedan — aptiten 3,2–6 % av kroppen per dygn; grundarna dör ut tidigt i två frön, tre boomar och kraschar till 1–85 djur vid månad 150 |
+| — | födan är för dålig för en tarm av verklig storlek: skenbar smältbarhet `aD` 0,24–0,38 (hela plantans medel, strukturandel 0,57–0,68) mot 0,6–0,7 i det små växtätare äter; genom tarmen ger det 0,57 BMR mot förbränningens 1,30. Faunan har levt på en obegränsad tarm (3–17 % av kroppen per dygn) | budgeten | **löst i 0261–0263**: med bladen som föda är smältbarheten 0,5–0,7 och aptiten ur tarmen bär faunan |
 | ~~—~~ | mätning: bladen som föda, `f6-256` frö 1, tick 0 (`runs/atplats-geometri`) | floran | **klart** — blad 12,9 g/m², åtkomliga 9,8; tugga 0,7–0,9 mg och 3 g/h vid 1 kg; se `docs/vaxternas-livscykel.md` 10.1 |
 | — | `leaf_area_per_kg` = 182 m² per kg blad, kalibrerat, mot verklig specifik bladarea 5–50 m²/kg (Wright m.fl. 2004): bladen är 4–36 gånger för tunna och väger ~13 g/m² vid Λ 2,35 | floran | **öppen** — förankras ihop med `light_input` mot primärproduktion; se 10.1 punkt 5 |
-| — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **form beslutad** 28 nov: tarmens volym genom uppehållstiden (`docs/metabolismen.md` §3); konstanterna ur Müller m.fl. 2013 (`refs/muller-2013.pdf`): tarmens fyllnad 0,028 · M^0,91 kg, smältbarheten i genomflödet (ekv. 7); byggs som 0259–0261 |
+| ~~—~~ | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **form beslutad** 28 nov: tarmens volym genom uppehållstiden (`docs/metabolismen.md` §3); konstanterna ur Müller m.fl. 2013 (`refs/muller-2013.pdf`): tarmens fyllnad 0,028 · M^0,91 kg, smältbarheten i genomflödet (ekv. 7); byggs som 0259–0261 |
 | ~~—~~ | `retention_time_h` var 25–30 % kortare än Müller m.fl. 2013 för arter under 10 kg | kroppen | **rättat i 0258** |
 | ~~—~~ | mätning: plantgeometrin vid munnen, `f6-256` frö 1, tick 0 (`runs/atplats-geometri`) | rörelsen | **klart**, se nedan — kronorna täcker cellen (Λ p50 2,35, > 1 i 90 % av cellerna); mattan är rätt modell, och 0252:s slutsats att tuggan ska räknas mot plantorna är återkallad |
 | ~~—~~ | mätning: florans första 36 månader med dygnstick, utan fauna (`runs/flora-start`) | floran | **klart**, se nedan — ingen inkörningsfas; floran faller jämnt från start, och en kort väntan med faunan ger inget |
@@ -2873,6 +2874,52 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Aptiten ur tarmen (0263)
+
+*Dynamikändring, steg 5 i `docs/vaxternas-livscykel.md` 10.1. Underlag
+`runs/p263`, fem frön, `f6-256`, 150 månader, mot `runs/p262`. Samma diff
+som försök 0260 (`runs/p260/0260-forsok.diff`), nu med bladen som föda.*
+
+`onskat_intag_kg` är det minsta av tarmens genomflöde,
+`G · dygnet / (τ · (1 − aD/2))` (Müller m.fl. 2013), och energibehovet.
+`eat_rate` (90 kg/mån, massfri) utgår.
+
+**Proben** (`f6-256`, de första 90 tickarna): smältbarheten är 0,66 i median
+(0,51–0,74), och underhållet i rå föda är 1,3 gånger tarmens tak med
+`E_labile`, omkring 0,8 med rätt energitäthet. Före bladen var kvoten 3–5.
+
+```
+            antal (medianmassa kg) vid månad                       topp
+            12          30          60           90          120         149
+p263 frö 1  16 (0,38)   14 (0,18)    0                                    80
+p263 frö 2  26 (0,21)   28 (0,10)  153 (0,34) 2 440 (0,09) 210 (0,01)   1  2 527
+p263 frö 3  25 (0,41)   52 (0,34)   84 (0,47)   394 (0,22) 180 (0,39)  85    508
+p263 frö 4  20 (0,57)   87 (0,45) 1 165 (0,22)  268 (0,24)  44 (0,18)  14  2 324
+p263 frö 5  11 (0,35)   11 (0,51)    0                                    80
+```
+
+**Utfall:**
+- Aptiten är 3,2–6,0 % av kroppen per dygn (p50 27–76 g). Tarmen binder i
+  57–99 % av djurtickarna, mest under boomen.
+- I frö 1 och 5 dör grundarna ut före månad 60 utan att populationen kommit
+  igång. Det är grundarflaskhalsen: startdjuren har 6 % reserv (öppen rad,
+  L6), och med ett tak på intaget kan de inte äta ikapp.
+- Frö 2–4 boomar till 508–2 527 djur och kraschar. Vid månad 150 lever 1,
+  85 och 14 djur.
+- Dvärgningen står kvar under boomen: medianen 0,01 kg i frö 2 vid månad
+  120.
+
+Mot 0262 (fyra frön av fem levande, 157–637 djur) är faunan sämre på att
+bestå. Taket på intaget reglerar alltså inte boomen. Det gör djuren sårbara i
+början och lämnar kraschen som den var. Kraschen är scramble
+(`docs/design-regleringen.md` §1): när floran är nedbetad svälter alla
+samtidigt, och en realistisk aptit ändrar inte det.
+
+**Behålls ändå**, eftersom aptiten nu har mekanism och källa. Före 0263 åt
+djuren 25–35 % av kroppen per dygn, vilket ingen tarm medger. Tidssteget
+(0262 i byggplanen, nu flyttad) och målet och färden ska byggas på den här
+aptiten.
 
 ### Återväxten går till bladen (0262)
 

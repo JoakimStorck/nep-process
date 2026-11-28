@@ -5605,9 +5605,8 @@ class Population:
         # senast uppmätta skenbara smältbarheten (`_assim_ratio`, assimilerad
         # massa per intagen), mot energibehovet utan munnens tak `eat_rate`.
         Mw = np.array([max(1e-6, a.body.M_wet()) for a in ag])
-        aD = np.array([float(getattr(a, "_assim_ratio", 0.25)) for a in ag])
-        tarm = _ph.tarmens_genomflode_kg(Mw, dt * 30.436875 * 24.0, aD)
-        energi = np.array([a.onskat_intag_kg(1e9) for a in ag])
+        tarm = np.array([a.tarmtak_kg(dt) for a in ag])
+        energi = np.array([a.energibehov_kg() for a in ag])
         behov_t = np.minimum(tarm, energi)
         t_bete_t = np.where(I > 0.0, behov_t / np.maximum(I, 1e-30), np.inf)
         t_bete_t = np.where(behov_t <= 0.0, 0.0, t_bete_t)

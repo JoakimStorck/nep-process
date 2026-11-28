@@ -1138,7 +1138,8 @@ var `runs/p250`.
    räknar behovet som tarmens genomflöde i stället för `onskat_intag_kg`.
    Mäts mot p252: andelen djurtick där betet ryms i den vakna tiden, i egen
    cell och vid bästa målet.
-2. **0260 — aptiten ur tarmen.** *Prövad och tillbakadragen 28 november: faunan
+2. ~~**Aptiten ur tarmen**~~, byggd som 0263 efter bladen (0260–0262 i floran).
+   Resten av planen numreras om från 0264. *Prövad och tillbakadragen 28 november: faunan
    svälter på en månad, eftersom födan (aD 0,24–0,38) är för dålig för en tarm av
    verklig storlek. Blockerad, liksom 0261–0262, tills urvalet har en mekanism;
    se TODO.* Dynamik. Tarmens genomflöde blir taket på

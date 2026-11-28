@@ -220,6 +220,9 @@ ur Müller, tabell 5. Jäsningstakten är omkalibrerad mot samma mål som förut
 26 % jäst fiber vid 2 kg, alltså `FERM_RATE_PER_H` = 0,0107/h, och är
 fortfarande en kalibrerad konstant.
 
+**Byggt i 0263**, efter bladen (0261–0262): aptiten är 3,2–6 % av kroppen per
+dygn, och tarmen binder i 57–99 % av djurtickarna. Se TODO 0263.
+
 **Mätt (försök 0260, tillbakadraget):** med tarmens tak som enda tak svälter
 alla djur ihjäl inom en månad. Vid 0,92 kg och modellens smältbarhet
 `aD` ≈ 0,30 ger tarmen 158 kJ per dygn, 0,57 BMR, mot förbränningens 358 kJ,
