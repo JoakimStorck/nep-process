@@ -176,17 +176,30 @@ följer kroppen och `eat_rate` utgår som massfri konstant (F2, avsnitt 13).
 på 24 h kan genomflödet räknas kvasistatiskt. Magens fyllnad behöver bli ett
 tillstånd först om ticken blir kortare än uppehållstiden.
 
-**Konstanten `g` saknar verifierad källa.** Storleksordningen: herbivorers
-tarminnehåll är i storleksordningen 10–15 % av kroppsvikten vått, och
-innehållet är till 10–20 % torrsubstans. Torrsubstansens andel sjunker med
-kroppsstorleken (Müller m.fl. 2013, *PLoS ONE* 8: e68714, enligt abstraktet;
-artikeln gick inte att läsa härifrån). Det ger `g` ≈ 0,015–0,025, och vid
-1 kg `Q_tarm` ≈ 21–36 g per dygn, 2–4 % av kroppsvikten. Verkliga små
-växtätare äter i storleksordningen 4–6 % per dygn. **Förbehåll:** `τ` är
-kalibrerad mot den jästa fiberandelen (15–25 % hos kanin), inte uppmätt, och
-`Q_tarm` ärver kalibreringen. Både `g` och `τ` bör förankras i samma källa:
-Müller m.fl. 2013 har allometrier för tarmens fyllnad, intaget och
-uppehållstiden över 77 arter.
+**Konstanten `g`, avläst — *Förslag*.** Källa: Clauss m.fl. 2013,
+*PLoS ONE* 8: e68714, figur 6 (`refs/pone.0068714.pdf`). Översikten skriver
+inte ut ekvationerna, så talen är avlästa i log-skala för däggdjur vid
+omkring 1 kg:
+
+```
+vått tarminnehåll         ~0,1 kg            ~10 % av kroppen, skalar ~M^1,0 (6a)
+torrsubstans i tarmen     ~0,02–0,04 kg      g ≈ 0,02–0,04 (6b)
+torrsubstansintag         ~0,03–0,05 kg/dygn 3–5 % av kroppen (6c, fångenskap)
+```
+
+**Kontrollen håller:** uppehållstiden som de två avläsningarna ger,
+`G / intag · 24 h`, blir omkring 18 h vid 1 kg. Modellens `retention_time_h`
+ger 16,8 h, fast den kalibrerades mot något helt annat, nämligen den jästa
+fiberandelen. Med `g = 0,03` blir `Q_tarm(1 kg)` = 43 g per dygn, 4,3 %, mitt
+i det avlästa intaget. Översikten noterar att intaget hos däggdjur kröker:
+det skalar lägre hos små arter och brantare hos stora (6c). Det är inte med
+här.
+
+**Förbehåll:** talen är avlästa ur en figur och inte ur en ekvation, och
+spridningen är en faktor två till tre mellan arter. Allometrierna med
+koefficienter finns i Müller m.fl. 2013 (*Comp. Biochem. Physiol. A* 164:
+129–140, översiktens referens [16]), som inte finns i `refs/`. `g` och `τ`
+bör sättas ur den när den finns, i samma patch.
 
 ---
 

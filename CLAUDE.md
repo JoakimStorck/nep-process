@@ -18,6 +18,10 @@ commitmeddelanden och dokument skrivs på svenska.
   ingen rad.
 - Raden bär patchnumret i första kolumnen (överstruket när den är klar),
   och sektionsrubriken bär numret inom parentes: `### Kort rubrik (0201)`.
+- `refs/` har källorna i fulltext (pdf, ignoreras av git via `*.pdf`).
+  Grunddokumenten hänvisar till filen vid sidan av den bibliografiska
+  uppgiften, och tal som läses ur en källa märks med var de står (ekvation,
+  tabell eller avläst ur figur).
 - `patches/` är arkivet med de gamla patch- och difffilerna. Den ignoreras
   av git; historiken finns i git-loggen.
 - `docs/` har **ett grunddokument per område**, och det är den gällande
