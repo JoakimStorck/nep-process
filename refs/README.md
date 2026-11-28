@@ -68,4 +68,3 @@ kontrollerat.
 | `niklas-2001.pdf` | Niklas KJ, Enquist BJ (2001). Invariant scaling relationships for interspecific plant biomass production rates and body size. *PNAS* 98: 2922–2927 | höjden mot massan | saknas, fri |
 | `moles-2009.pdf` | Moles AT m.fl. (2009). Global patterns in plant height. *J. Ecol.* 97: 923–932 | höjdens fördelning | saknas |
 | `poorter-2012.pdf` | Poorter H m.fl. (2012). Biomass allocation to leaves, stems and roots: meta-analyses of interspecific variation and environmental control. *New Phytol.* 193: 30–50 | blad, stam och rot mot plantans storlek | saknas, fri |
-| — | källa för kronkvoten (kronans andel av höjden) | `c` | ska letas fram |

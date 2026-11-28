@@ -506,8 +506,8 @@ ger olika strategier något att svara på: att bli hög och oåtkomlig mot att
 bli liten, snabb och tålig mot bete.
 
 **5. Bladens tyngd — ett fynd som måste hanteras samtidigt.**
-`leaf_area_per_kg = 20` cellareor per `B_K` är `20 / 11 · 100 m²` = 182 m²
-per kg skott. Talet är kalibrerat så att en groddplanta hinner växa snabbare
+`leaf_area_per_kg = 20` cellareor per `B_K`, gånger `skott · (1 − s)`, är
+`20 / 11 · 100 m²` = 182 m² per kg blad. Talet är kalibrerat så att en groddplanta hinner växa snabbare
 än sitt förnafall, och är inte uppmätt. Verklig specifik bladarea är
 5–50 m²/kg, median kring 15 (Wright m.fl. 2004). Modellens blad är alltså
 4–36 gånger för tunna. Vid Λ = 2,35 (`docs/synens-axlar.md` §10b) väger bladen
@@ -519,8 +519,8 @@ förankras om, mot verklig primärproduktion. Det är en egen patch i floran.
 
 **Ordning, en ändring per commit:**
 
-1. **Mätning:** bladmassa per yta, höjd och den åtkomliga andelen under
-   dagens formler, ur proben `runs/atplats-geometri`. Ingen kod.
+1. ~~**Mätning:** bladmassa per yta under dagens formler.~~ Klart 28 november,
+   se nedan. Den åtkomliga andelen efter höjd kan mätas först med steg 4.
 2. **Bladen som tillstånd**, bitidentisk utan bete. Numpy-vägen och
    numba-kärnan ändras båda.
 3. **Betet tar bladen, och återväxten går till bladen.** Dynamik, fem frön.
@@ -530,9 +530,29 @@ förankras om, mot verklig primärproduktion. Det är en egen patch i floran.
 6. **I floran, parallellt eller före 4:** SLA ur Wright m.fl. 2004 och
    `light_input` mot primärproduktion. Ljuspasset läser höjden i meter.
 
+**Mätt (steg 1)**, `runs/atplats-geometri/probe.py`, `f6-256` frö 1, tick 0,
+blad = `skott · (1 − s)`, refugen `meristem · rot` tagen ur bladen:
+
+```
+per planta        blad p50 0,25 kg (p10–p90 0,12–0,47), stam 0,34 kg
+                  bladandel av skottet 0,43 (0,23–0,62)
+                  åtkomliga blad 0,19 kg, mot dagens åtkomliga 0,56 kg
+per bebodd cell   blad 12,9 g/m² (5,5–19,3), åtkomliga blad 9,8 g/m²
+tugga och intag   1 kg: 0,7–0,9 mg, 2,9–3,5 g/h;  2 kg: 1,2–1,4 mg, 4,7–5,7 g/h
+```
+
+Med bladen som föda (smältbarhet ~0,7) behöver ett djur på 0,92 kg omkring
+32 g per dygn för förbränningens 358 kJ. Vid 3 g/h tar det ~11 h av 14,5
+vakna, på orörd mark vid start. Det ryms men knappt, och mängden blir det som
+binder (punkt 5).
+
+**Kronan härleds ur ljuset (användarens beslut 28 november).** Ingen
+kronkvot som konstant. De nedre bladen fälls där de står i för djup skugga,
+vilket kräver bladens fördelning i höjd också i ljuspasset (steg 4).
+
 **Källor som behövs** (`refs/README.md`): Wright m.fl. 2004, Niklas & Enquist
 2001, Moles m.fl. 2009, Poorter m.fl. 2012 (fördelningen mellan blad, stam och
-rot mot plantans storlek), samt en källa för kronkvoten.
+rot mot plantans storlek).
 
 ---
 
