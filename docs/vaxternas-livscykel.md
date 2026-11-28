@@ -768,6 +768,38 @@ en gräsmark. Den saknade mekanismen är troligen markens organiska förråd,
 och den hör till markmodellen (`docs/geologin-och-vattnet.md` 7), inte till
 bladen.
 
+### 10.2b Skuggan i jämvikt (0265) — *Mätt* (28 november)
+
+`f6-256-utan-fauna`, frö 1, 9 131 tick (300 månader) med dygnstick,
+världspost varje månad (`runs/p265-skugga`, analys `analys.py`).
+Invariantsviten är godkänd. Värdena är integraler, inte stickprov.
+
+```
+år    produktion   PAR        fångst          fångst        stående   ljusbundna
+      g/m²·år      MJ/m²·år   modellens SLA   Wrights SLA   g/m²      plantor
+ 0       27,5       1 875        0,61            0,11          54        0,10
+ 4       21,5       1 876        0,34            0,06          40        0,10
+10       25,1       2 014        0,30            0,05          44        0,17
+16       26,1       2 018        0,32            0,05          47        0,18
+23       25,0       2 012        0,30            0,05          46        0,17
+```
+
+- **Produktionen är 23–26 g/m² och år.** Integralen bekräftar
+  stickprovets 28 i 10.2a.
+- **Ljusfångsten är 30 % med modellens bladyta och 5 % med Wrights.**
+- **Det implicita ljusutnyttjandet** (produktionen delad med den absorberade
+  PAR) är 0,04 g per MJ med modellens bladyta och 0,24 med Wrights. Verkliga
+  bestånd ligger kring 0,5–1,5 g per MJ absorberad PAR. Det talet saknar
+  källa i `refs/` och väntar på ersättaren för Monteith. Även med Wrights
+  bladyta omsätter floran alltså en bråkdel av det ljus den fångar. Ljuset
+  binder inte, och 10.2a står sig.
+- **Produktionen har ingen årstid.** De sista fem åren ligger den på
+  1,85–2,49 g/m² per månad året runt, högst kring vårdagjämningen och vintern
+  och lägst vid midsommar, medan PAR varierar från 60 till 278 MJ/m² per
+  månad. Ljustaket `light_input` är konstant över året, och ingen annan
+  resurs följer solen. En verklig gräsmark vid 48° växer mest i april–juli.
+  Steg 6.3 ger produktionen en årstid via PAR, men bara där ljuset binder.
+
 ### 10.3 Höjden efter steg 6 (steg 4, omskissad) — *Förslag* (29 november)
 
 **Höjden ur Niklas & Enquist 2001**, `L = 2,58 · M^0,264` m (alla växter) och
