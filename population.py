@@ -5442,6 +5442,17 @@ class Population:
             "strovfart_m_min_q": q(R["strov"]),
             "vinnare": {k: int(v) for k, v in R["vinnare"].items()},
         }
+        if R["tarm_kg"]:
+            # Aptiten ur tarmen (0259), i skugga.
+            tb_t = np.asarray(R["t_bete_t"]); vk_all = np.asarray(R["vaken"])
+            ut["tarm"] = {
+                "tak_g_q": q(np.asarray(R["tarm_kg"]) * 1e3),
+                "behov_g_q": q(np.asarray(R["behov_t_kg"]) * 1e3),
+                "andel_kropp_per_dygn_q": q(R["per_kg_dygn"]),
+                "andel_tarmen_binder": round(float(np.mean(R["tarm_binder"])), 4),
+                "t_bete_h_q": q(tb_t / 60.0),
+                "andel_bete_ryms_ej": round(float(np.mean(tb_t > vk_all)), 4),
+            }
         if R["mal_d"]:
             d = np.asarray(R["mal_d"]); tf = np.asarray(R["mal_tfard"]); tb = np.asarray(R["mal_tbete"])
             vk = np.asarray(R["mal_vaken"])
@@ -5453,6 +5464,9 @@ class Population:
                 "t_bete_vid_malet_h_q": q(tb / 60.0),
                 "andel_fard_och_bete_ryms_ej": round(float(np.mean(tf + tb > vk)), 4),
             }
+            if R["mal_tbete_t"]:
+                ut["foda"]["andel_fard_och_bete_ryms_ej_tarm"] = round(
+                    float(np.mean(np.asarray(R["mal_tbete_t"]) > vk)), 4)
         self._budget_fil.write(json.dumps(ut, ensure_ascii=False) + "\n")
         self._budget_fil.flush()
 
@@ -5481,7 +5495,9 @@ class Population:
             self._budget_man = man
             self._budget_rad = {k: [] for k in (
                 "somn_h", "behov_kg", "rho", "tugga", "intag", "t_bete", "vaken", "strov",
-                "mal_d", "mal_tfard", "mal_tbete", "mal_vaken")}
+                "mal_d", "mal_tfard", "mal_tbete", "mal_vaken",
+                "tarm_kg", "behov_t_kg", "t_bete_t", "per_kg_dygn", "tarm_binder",
+                "mal_tbete_t")}
             self._budget_rad.update(n=0, sek=0.0, tick=0, vinnare={})
         R = self._budget_rad
 
@@ -5513,6 +5529,20 @@ class Population:
         I = _ph.intagstakt_kg_min(M, rho)
         t_bete = np.where(I > 0.0, behov / np.maximum(I, 1e-30), np.inf)
         t_bete = np.where(behov <= 0.0, 0.0, t_bete)
+        # Aptiten ur tarmen (0259): tarmens genomflöde under ticken, med den
+        # senast uppmätta skenbara smältbarheten (`_assim_ratio`, assimilerad
+        # massa per intagen), mot energibehovet utan munnens tak `eat_rate`.
+        Mw = np.array([max(1e-6, a.body.M_wet()) for a in ag])
+        aD = np.array([float(getattr(a, "_assim_ratio", 0.25)) for a in ag])
+        tarm = _ph.tarmens_genomflode_kg(Mw, dt * 30.436875 * 24.0, aD)
+        energi = np.array([a.onskat_intag_kg(1e9) for a in ag])
+        behov_t = np.minimum(tarm, energi)
+        t_bete_t = np.where(I > 0.0, behov_t / np.maximum(I, 1e-30), np.inf)
+        t_bete_t = np.where(behov_t <= 0.0, 0.0, t_bete_t)
+        R["tarm_kg"].extend(tarm.tolist()); R["behov_t_kg"].extend(behov_t.tolist())
+        R["t_bete_t"].extend(t_bete_t.tolist())
+        R["per_kg_dygn"].extend((behov_t / Mw / (dt * 30.436875)).tolist())
+        R["tarm_binder"].extend((tarm < energi).tolist())
 
         R["somn_h"].extend(somn.tolist()); R["behov_kg"].extend(behov.tolist())
         R["rho"].extend(rho.tolist()); R["tugga"].extend(_ph.tugga_kg(M, rho).tolist())
@@ -5544,6 +5574,12 @@ class Population:
                 tot = tf + tb
                 j = np.argmin(tot, axis=1)
                 rows = np.arange(ii.size)
+                # Samma mål med behovet ur tarmen (0259): målet väljs om.
+                bt = behov_t[ii][:, None]
+                tbt = np.where(Ic > 0.0, bt / np.maximum(Ic, 1e-30), np.inf)
+                tbt = np.where(bt <= 0.0, 0.0, tbt)
+                jt = np.argmin(tf + tbt, axis=1)
+                R["mal_tbete_t"].extend((tf[rows, jt] + tbt[rows, jt]).tolist())
                 R["mal_d"].extend(d_m[0, j].tolist())
                 R["mal_tfard"].extend(tf[rows, j].tolist())
                 R["mal_tbete"].extend(tb[rows, j].tolist())

@@ -2668,6 +2668,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0256~~ | den onåbara grenen `d_m[rows, j]` i budgetinstrumentet tas bort; `d_m` har alltid en rad | tiden | **klart**, se nedan — bitidentisk, även budgetloggens `foda` |
 | ~~0257~~ | skada från ett annat djur, med tak, spegling och dödsorsak, samlas i `_tillfor_skada`; den stod tre gånger i striden och anfallet | striden | **klart**, se nedan — bitidentisk; dödsgrenarna för strid och försvar nås inte i någon körning efter 0250 och är provade direkt |
 | ~~0258~~ | uppehållstiden i tarmen förankras i Müller m.fl. 2013, `22,8 · M^0,297` h (arter under 10 kg), i stället för `20 h · (M/2)^0,25`; jäsningstakten kalibreras om mot samma mål, 26 % jäst fiber vid 2 kg | kroppen | **klart**, se nedan — inom bruset; jäst andel vid 0,25 kg 16,3 → 15,1 %, oförändrad vid 2 kg |
+| ~~0259~~ | instrument: aptiten ur tarmen i budgeten i skugga (`phenotype.tarmens_genomflode_kg`, Müllers ekv. 7) | budgeten | **klart**, se nedan — bitidentisk; tarmen binder alltid, aptiten 2,6–3,6 % av kroppen per dygn; vid bästa målet ryms färd och bete i ticken i 100 % månad 0–20 och i 48–100 % därefter |
 | — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **form beslutad** 28 nov: tarmens volym genom uppehållstiden (`docs/metabolismen.md` §3); konstanterna ur Müller m.fl. 2013 (`refs/muller-2013.pdf`): tarmens fyllnad 0,028 · M^0,91 kg, smältbarheten i genomflödet (ekv. 7); byggs som 0259–0261 |
 | ~~—~~ | `retention_time_h` var 25–30 % kortare än Müller m.fl. 2013 för arter under 10 kg | kroppen | **rättat i 0258** |
 | ~~—~~ | mätning: plantgeometrin vid munnen, `f6-256` frö 1, tick 0 (`runs/atplats-geometri`) | rörelsen | **klart**, se nedan — kronorna täcker cellen (Λ p50 2,35, > 1 i 90 % av cellerna); mattan är rätt modell, och 0252:s slutsats att tuggan ska räknas mot plantorna är återkallad |
@@ -2865,6 +2866,50 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Aptiten ur tarmen i skugga (0259)
+
+*Instrument, bitidentisk bana. Underlag `runs/p259`, fem frön, `f6-256`,
+150 månader, med `--budget-log`; analys `runs/p259/analys.py`.*
+
+Budgeten i skugga (0252) räknar nu också behovet som tarmens genomflöde under
+ticken, `G · dygnet / (τ · (1 − aD/2))` med `G = 0,028 · M^0,909` kg och
+`τ = 22,8 · M^0,297` h (Müller m.fl. 2013; `docs/metabolismen.md` §3). `aD`
+är djurets senast uppmätta assimilerade massa per intagen. Behovet ur tarmen
+är det minsta av taket och energibehovet utan munnens tak. Betestiden räknas
+med det behovet, i egen cell och vid det mål som väljs om med det.
+
+**Bitprov:** `liten6` 400 tick frö 1, konsollen och budgetloggens tidigare
+fält identiska med ren HEAD (9087f93). `f6-256`, fem frön: pop- och
+life-loggarna är byte för byte lika med `runs/p258`.
+
+```
+                                 mån 0–20       mån 20–60      mån 60–150
+behov p50, dagens aptit          246–326 g      376–879 g      643–2 205 g
+behov p50, tarmens               37–48 g        27–47 g        35–54 g
+  i % av kroppen per dygn p50    2,7–3,2 %      2,8–3,6 %      2,6–3,3 %
+tarmen binder (mot energin)      100 %          100 %          100 %
+åtkomligt i egen cell p50        5,4–8,6 g/m²   0,0–0,2 g/m²   0,0 g/m²
+bete ryms ej i egen cell
+  dagens aptit                   97–98 %        99–100 %       98–100 %
+  tarmens                        53–63 %        82–92 %        89–96 %
+färd och bete ryms ej vid bästa målet (födosök och svält)
+  dagens aptit                   93–100 %       94–100 %       95–100 %
+  tarmens                        0 %            0–52 %         3–22 %
+```
+
+**Tarmen binder alltid.** Energibehovet räknar in reservens lediga utrymme som
+en stock, och tarmen är det som håller tillbaka. Det är hyperfagin efter
+svält, som förslaget förutsåg. Aptiten hamnar på 2,6–3,6 % av kroppen per
+dygn, mot Müllers 4,5 % vid 1 kg i fångenskap på bättre föda.
+
+**Med tarmens aptit ryms betet** vid målet inom synvidden i nästan alla
+djurtick under boomen och i 48–100 % därefter. I egen cell ryms det sällan:
+djuren står på avbetad mark och måste flytta. Det är den täthetsberoende
+regleringen som 0262–0263 ska ge verkan. Med dagens aptit ryms det nästan
+aldrig, någonstans.
+
+**Kostnad:** oförändrad i stort, 1–5 ms per tick med flaggan på.
 
 ### Uppehållstiden ur Müller m.fl. 2013 (0258)
 

@@ -1133,7 +1133,8 @@ var `runs/p250`.
 
 0. ~~**0258 — uppehållstiden ur Müller m.fl. 2013.**~~ Klart: inom bruset,
    se TODO.
-1. **0259 — instrument: aptiten ur tarmen i skuggan.** Budgeten i skugga
+1. ~~**0259 — instrument: aptiten ur tarmen i skuggan.**~~ Klart: tarmen binder
+   alltid, aptiten 2,6–3,6 % av kroppen per dygn, och betet ryms vid målet. Se TODO. Budgeten i skugga
    räknar behovet som tarmens genomflöde i stället för `onskat_intag_kg`.
    Mäts mot p252: andelen djurtick där betet ryms i den vakna tiden, i egen
    cell och vid bästa målet.

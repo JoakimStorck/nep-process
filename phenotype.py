@@ -828,6 +828,9 @@ RETENTION_EXP = 0.297
 # som före 0258 (då 0,015/h vid 20 h); bara uppehållstiden bytte värde.
 # 1 − exp(−k · 28,05 h) = 0,259  ->  k = 0,3 / 28,05 h.
 FERM_RATE_PER_H = 0.3 / (RETENTION_H_COEF * 2.0 ** RETENTION_EXP)
+# Tarmens torrsubstans, DMC = 0,028 · M^0,909 kg; se `tarm_torrsubstans_kg`.
+TARM_DMC_COEF = 0.028
+TARM_DMC_EXP = 0.909
 
 
 def milk_energy_per_kg_dm() -> float:
@@ -859,6 +862,34 @@ def retention_time_h(M_wet: float) -> float:
     """Uppehållstid i tarmen för partiklar, timmar (Müller m.fl. 2013)."""
     m = max(1e-9, float(M_wet))
     return RETENTION_H_COEF * m ** RETENTION_EXP
+
+
+def tarm_torrsubstans_kg(M_wet):
+    """
+    Tarmens innehåll av torrsubstans, kg. Skalär eller array.
+
+    DMC = 0,028 · M^0,909 (M i kg). Källa: Müller m.fl. 2013, tabell 5, OLS
+    för arter under 10 kg (n = 36, exponentens 95 %-intervall 0,83–0,98),
+    `refs/muller-2013.pdf`. Avläsningen ur Clauss m.fl. 2013 figur 6 ger
+    samma nivå, 0,02–0,04 kg vid 1 kg.
+    """
+    return TARM_DMC_COEF * np.maximum(1e-9, M_wet) ** TARM_DMC_EXP
+
+
+def tarmens_genomflode_kg(M_wet, dt_h, aD):
+    """
+    Taket på intaget av torrsubstans under `dt_h` timmar, kg.
+
+    Müllers ekvation 7, `DMC = DMI · MRT · (aID + aD/2)`, löst för intaget:
+    den smälta delen `aD` försvinner längs tarmen och ligger där i halva
+    uppehållstiden, den osmälta `aID = 1 − aD` hela. Lättsmält föda ger
+    därför ett högre tak. Kvasistatiskt: gäller när ticken inte är kortare än
+    uppehållstiden (ett dygn mot 12–30 h för modellens djur).
+    """
+    M = np.maximum(1e-9, M_wet)
+    tau = RETENTION_H_COEF * M ** RETENTION_EXP
+    a = np.clip(aD, 0.0, 1.0)
+    return tarm_torrsubstans_kg(M) * dt_h / (tau * (1.0 - 0.5 * a))
 
 
 def fermented_fraction(tau_h: float) -> float:
