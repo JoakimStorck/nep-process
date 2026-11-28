@@ -25,7 +25,7 @@ kontrollerat.
 
 | fil | referens | förankrar | status |
 |---|---|---|---|
-| `muller-2013.pdf` | Müller DWH, Codron D, Meloro C, Munn A, Schwarm A, Hummel J, Clauss M (2013). Assessing the Jarman–Bell Principle: scaling of intake, digestibility, retention time and gut fill with body mass in mammalian herbivores. *Comp. Biochem. Physiol. A* 164: 129–140 | tarmens fyllnad `g` och uppehållstiden `τ` (`docs/metabolismen.md` §3) | **finns** |
+| `muller-2013.pdf` | Müller DWH, Codron D, Meloro C, Munn A, Schwarm A, Hummel J, Clauss M (2013). Assessing the Jarman–Bell Principle: scaling of intake, digestibility, retention time and gut fill with body mass in mammalian herbivores. *Comp. Biochem. Physiol. A* 164: 129–140 | tarmens fyllnad, uppehållstiden och intaget, tabell 3–5; ekv. 7 för smältbarheten (`docs/metabolismen.md` §3) | **finns** |
 | `shipley-1994.pdf` | Shipley LA, Gross JE, Spalinger DE, Hobbs NT, Wunder BA (1994). The scaling of intake rate in mammalian herbivores. *Am. Nat.* 143: 1055–1082 | `t_bit`, tuggan ∝ M^0,72, `R_tugg`, Imax | **finns** |
 | `spalinger-1992.pdf` | Spalinger DE, Hobbs NT (1992). Mechanisms of foraging in mammalian herbivores: new models of functional response. *Am. Nat.* 140: 325–348 | ätandets form (`docs/synens-axlar.md` §10b) | **finns** |
 | `illius-1987.pdf` | Illius AW, Gordon IJ (1987). The allometry of food intake in grazing ruminants. *J. Anim. Ecol.* 56: 989–999 | munnens bredd `b = 8,6 · M^0,36` mm | **finns** |

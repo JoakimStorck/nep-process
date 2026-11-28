@@ -160,9 +160,11 @@ innehåll växer som M¹ (Parra 1978; samma antagande som Jarman–Bell och som
 växer uppehållstiden som M^0,25.
 
 ```
-genomflöde   Q_tarm = G(M) · dygnet / τ(M)          kg torrsubstans per tick
-             G = g · M          tarmens fyllnad i torrsubstans
-             τ = retention_time_h(M) = 20 h · (M / 2 kg)^0,25       (finns)
+genomflöde   Q_tarm = G(M) · dygnet / (τ(M) · (1 − aD/2))   kg torrsubstans per tick
+             G = 0,028 · M^0,91 kg        tarmens torrsubstans (Müller m.fl. 2013)
+             τ = uppehållstiden, se nedan
+             aD = födans skenbara smältbarhet; den smälta delen ligger i
+                  tarmen i halva uppehållstiden (Müller m.fl. 2013, ekv. 7)
 energibehov  Q_E    = (förbrukning + reservens utrymme) / (assimilation · e)
 aptit        Q = min(Q_tarm, Q_E)
 ```
@@ -172,34 +174,57 @@ fort tarmen medger och fyller den över flera dygn. Det är hyperfagin efter
 svält, och den behöver ingen påfyllnadskonstant. `Q_tarm ∝ M^0,75`, så taket
 följer kroppen och `eat_rate` utgår som massfri konstant (F2, avsnitt 13).
 
-**Inget nytt tillstånd i första steget.** Med `τ` ≈ 17 h vid 1 kg mot en tick
+**Inget nytt tillstånd i första steget.** Med `τ` ≈ 17–23 h vid 1 kg mot en tick
 på 24 h kan genomflödet räknas kvasistatiskt. Magens fyllnad behöver bli ett
 tillstånd först om ticken blir kortare än uppehållstiden.
 
-**Konstanten `g`, avläst — *Förslag*.** Källa: Clauss m.fl. 2013,
-*PLoS ONE* 8: e68714, figur 6 (`refs/clauss-2013.pdf`). Översikten skriver
-inte ut ekvationerna, så talen är avlästa i log-skala för däggdjur vid
-omkring 1 kg:
+**Konstanterna ur Müller m.fl. 2013 — *Förslag*.** Källa: *Comp. Biochem.
+Physiol. A* 164: 129–140 (`refs/muller-2013.pdf`), 77 arter av
+växtätande däggdjur i utfodringsförsök. Där mättes intag, smältbarhet och
+uppehållstid för partiklar, och tarmens torrsubstans räknades ur dem. OLS,
+`y = a · BM^b`, BM i kg:
 
 ```
-vått tarminnehåll         ~0,1 kg            ~10 % av kroppen, skalar ~M^1,0 (6a)
-torrsubstans i tarmen     ~0,02–0,04 kg      g ≈ 0,02–0,04 (6b)
-torrsubstansintag         ~0,03–0,05 kg/dygn 3–5 % av kroppen (6c, fångenskap)
+                       alla (n = 77, tabell 3)      under 10 kg (n = 36, tabell 5)
+intag DMI, kg/dygn     0,046 · M^0,763              0,045 · M^0,622
+tarmens torrs. DMC, kg 0,029 · M^0,931              0,028 · M^0,909
+uppehållstid MRT, h    22,3  · M^0,158              22,8  · M^0,297
+smältbarhet aDDM, %    65,5  · M^−0,025             67,5  · M^0,020
 ```
 
-**Kontrollen håller:** uppehållstiden som de två avläsningarna ger,
-`G / intag · 24 h`, blir omkring 18 h vid 1 kg. Modellens `retention_time_h`
-ger 16,8 h, fast den kalibrerades mot något helt annat, nämligen den jästa
-fiberandelen. Med `g = 0,03` blir `Q_tarm(1 kg)` = 43 g per dygn, 4,3 %, mitt
-i det avlästa intaget. Översikten noterar att intaget hos däggdjur kröker:
-det skalar lägre hos små arter och brantare hos stora (6c). Det är inte med
-här.
+Kurvaturen är tydlig (tabell 4): intaget skalar lägre hos små arter och
+brantare hos stora, uppehållstiden tvärtom. Modellens djur väger 0,05–5 kg,
+så kolumnen under 10 kg gäller.
 
-**Förbehåll:** talen är avlästa ur en figur och inte ur en ekvation, och
-spridningen är en faktor två till tre mellan arter. Allometrierna med
-koefficienter finns i Müller m.fl. 2013 (*Comp. Biochem. Physiol. A* 164:
-129–140, översiktens referens [16]), som inte finns i `refs/`. `g` och `τ`
-bör sättas ur den när den finns, i samma patch.
+**Tre följder:**
+
+1. **Tarmens fyllnad bekräftas.** `G(1 kg) = 0,028` kg, samma som
+   avläsningen ur Clauss m.fl. 2013 figur 6 (0,02–0,04,
+   `refs/clauss-2013.pdf`). Exponenten är 0,91, inte 1,0.
+2. **Formen saknade smältbarheten.** Müllers ekvation 7 är
+   `DMC = DMI · MRT · (aID + 0,5 · aD)`: den smälta delen försvinner längs
+   tarmen och tar i medel halva uppehållstiden i anspråk. Taket blir därför
+   högre för lättsmält föda. Det ger strukturandelen en ny konsekvens på
+   faunans sida, eftersom seg föda fyller tarmen längre. Kontroll vid 1 kg
+   och `aD` = 0,675: 0,028 · 24 / (22,8 · 0,66) = 45 g per dygn, mot
+   tabellens 45. Ekvationen och tabellen stämmer överens.
+3. **Modellens uppehållstid är för kort och har fel ursprung.**
+   `retention_time_h` = 20 h · (M/2)^0,25 ger 16,8 h vid 1 kg och 20 h vid
+   2 kg. Müller under 10 kg ger 22,8 respektive 28,0 h. Exponenten 0,25
+   ligger inom konfidensintervallet för små arter (0,22–0,37), men inte för
+   hela materialet (0,12–0,19). Med modellens `τ` och Müllers `G` blir taket
+   en tredjedel för högt.
+
+**Öppet för användaren:** `τ` kan förankras i Müller (22,8 · M^0,297 h). Det
+är en egen dynamikändring, eftersom `τ` också styr den jästa fiberandelen
+(`fermented_fraction`). Vid 2 kg går andelen från 26 % till ~34 % med
+oförändrad `FERM_RATE_PER_H`, över kaninens uppmätta 15–25 %. Jäsningstakten
+måste då förankras om, eller sättas ur källa. Alternativet är att behålla
+`τ` och acceptera ett tak som är en tredjedel för högt.
+
+**Förbehåll:** intaget är mätt i fångenskap, ofta på pelleterad föda och vid
+fri tillgång. Det är alltså intaget vid fri tillgång, vilket är vad taket
+ska vara, men på bättre föda än i modellen.
 
 ---
 
