@@ -6,7 +6,7 @@ vilka källor som behövs och vilka som finns lokalt.
 
 ## Namngivning
 
-`förstaförfattare-år.pdf`, i gemener och ASCII: å och ä blir a, ö och ü blir
+`förstaförfattare-år.pdf` (eller `.txt` för en källa som bara finns som text; `refs/*.txt` ignoreras också av git), i gemener och ASCII: å och ä blir a, ö och ü blir
 o, mellanslag och bindestreck i namnet tas bort (`clutton-brock` →
 `cluttonbrock`). Har en författare flera källor samma år läggs a, b … till:
 `weiner-1990a.pdf`. Saknas en uppgift tas den ur pdf:en när den hämtas.
@@ -68,8 +68,10 @@ kontrollerat.
 | `niklas-2001.pdf` | Niklas KJ, Enquist BJ (2001). Invariant scaling relationships for interspecific plant biomass production rates and body size. *PNAS* 98: 2922–2927 | höjden mot massan | **finns** |
 | `moles-2009.pdf` | Moles AT m.fl. (2009). Global patterns in plant height. *J. Ecol.* 97: 923–932 | höjdens fördelning | **finns** |
 | `poorter-2012.pdf` | Poorter H m.fl. (2012). Biomass allocation to leaves, stems and roots: meta-analyses of interspecific variation and environmental control. *New Phytol.* 193: 30–50 (publicerad online 2011) | blad, stam och rot mot plantans storlek | **finns** |
-| `monteith-1977.pdf` | Monteith JL (1977). Climate and the efficiency of crop production in Britain. *Phil. Trans. R. Soc. B* 281: 277–294 | ljusutnyttjandet ε, g torrsubstans per MJ PAR (10.2) | saknas |
-| `monsi-1953.pdf` | Monsi M, Saeki T (1953). Über den Lichtfaktor in den Pflanzengesellschaften und seine Bedeutung für die Stoffproduktion. *Jap. J. Bot.* 14: 22–52 (engelsk översättning: *Ann. Bot.* 95: 549–567, 2005) | ljusets utsläckning k (10.2) | saknas |
-| `scurlock-2002.pdf` | Scurlock JMO, Johnson K, Olson RJ (2002). Estimating net primary productivity from grassland biomass dynamics measurements. *Global Change Biol.* 8: 736–753 | gräsmarkens nettoprimärproduktion att mäta mot (10.2) | saknas |
-| `niklas-1992.pdf` | Niklas KJ (1992). *Plant Biomechanics: An Engineering Approach to Plant Form and Function*. University of Chicago Press | stjälkens böjstyvhet (10.3) | valfri (bok) |
-| — | källa för bladens kompensationspunkt för ljus | kronan ur ljuset (10.3) | ska letas fram |
+| `monteith-1977.pdf` | Monteith JL (1977). Climate and the efficiency of crop production in Britain. *Phil. Trans. R. Soc. B* 281: 277–294 | ljusutnyttjandet ε, g torrsubstans per MJ PAR (10.2) | ingen åtkomst |
+| `monsi-1953.pdf` | Monsi M, Saeki T (1953). Über den Lichtfaktor in den Pflanzengesellschaften und seine Bedeutung für die Stoffproduktion. *Jap. J. Bot.* 14: 22–52 (engelsk översättning: *Ann. Bot.* 95: 549–567, 2005) | ljusets utsläckning k (10.2) | **finns** — filen är översättningen från 2005 |
+| `scurlock-2002.pdf` | Scurlock JMO, Johnson K, Olson RJ (2002). Estimating net primary productivity from grassland biomass dynamics measurements. *Global Change Biol.* 8: 736–753 | gräsmarkens nettoprimärproduktion att mäta mot (10.2) | **finns** |
+| `niklas-1992.txt` | Niklas KJ (1992). *Plant Biomechanics: An Engineering Approach to Plant Form and Function*. University of Chicago Press | stjälkens böjstyvhet (10.3) | **finns** — som text, utan sidnummer; hänvisa med kapitel och ekvation |
+| — | källa för bladens kompensationspunkt för ljus | kronan ur ljuset (10.3) | **täcks av `monsi-1953`** (s. 559 och 564 i översättningen) |
+| — | ljusutnyttjandet ε, ersättning för `monteith-1977` (till exempel Monteith 1972, *J. Appl. Ecol.* 9: 747–766) | 10.2 | ska letas fram |
+| — | djurets dragkraft mot kroppsmassan, för att böja en stjälk | styvheten (10.3) | ska letas fram |

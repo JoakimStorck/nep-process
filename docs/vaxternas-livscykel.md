@@ -614,7 +614,9 @@ PAR       fotosyntetiskt aktiv strålning ur världens position och årstid
           (latitud, solens höjd, dagslängd; ~45 % av globalstrålningen)
 ε         ljusutnyttjandet, i storleksordningen 1–3 g torrsubstans per MJ PAR
           (Monteith 1977) — källa behövs
-k         0,5, som i dag: sfäriskt fördelade blad (Monsi & Saeki 1953)
+k         0,3–0,5 i gräsbestånd, över 0,7 i ört- och buskbestånd (Monsi & Saeki
+          1953, tabell 5 och s. 553 i översättningen, `refs/monsi-1953.pdf`); dagens
+          0,5 ligger i gräsgruppens övre ände
 ```
 
 `light_input` utgår. Taket per cell blir instrålningen, som finns i världen
@@ -659,9 +661,32 @@ Steg 3 och 4 ändrar båda ljusets nivå och bör prövas var för sig, men vart
 ett för sig kan ge en flora som inte bär sig. **Öppet för användaren:** att
 ta dem i en commit, med motiveringen att talen bara har mening tillsammans.
 
-**Källor som behövs** (`refs/README.md`): Monteith 1977 (ljusutnyttjandet),
-Monsi & Saeki 1953 (k), och en källa för gräsmarkens nettoprimärproduktion att
-mäta mot (till exempel Scurlock & Olson 2002).
+**Källorna, lästa 28 november.**
+
+- **Monsi & Saeki 1953** (`refs/monsi-1953.pdf`, engelsk översättning i
+  *Ann. Bot.* 2005; sidorna nedan är översättningens). Ljuset avtar som
+  `I = I0 · exp(−K F)` (ekv. 1). Tabell 5 har 40 bestånd: `K` 0,2–0,5 i
+  gräsbestånden (*Miscanthus*, *Phragmites*), 0,5–0,9 i ört- och
+  buskbestånden och över 1 i tätbladiga (*Petasites* 1,4). Bladarealindex 4–7
+  i ört- och gräsbestånden, och 2–3 % av ljuset når marken (s. 553). Både
+  `k` och skillnaden mellan gräs och örter har nu källa. Skillnaden följer av
+  bladens lutning (Fig. 7), som modellen inte har.
+- **Scurlock m.fl. 2002** (`refs/scurlock-2002.pdf`, tabell 6) ger målet för
+  ovanjordisk nettoprimärproduktion i g/m² och år. Kall stäpp: 69–330,
+  medel 188. Torr tempererad stäpp: 18–986, medel 388. Fuktig tempererad
+  gräsmark: 197–1 072, medel 508, med Tullgarnsnäset vid Södertälje på 361.
+  Med rötterna blir den totala produktionen 700–2 000. Andelen under jord
+  ligger på 0,46–0,95 (tabell 5 och texten intill). Dagens tak på 180 ligger i den kalla stäppens
+  nivå, och Monteith-räkningens 670 ligger inom den fuktiga gräsmarkens
+  intervall.
+- **Monteith 1977 gick inte att hämta.** Det betyder att ljusutnyttjandet ε
+  saknar källa. Det finns tre vägar:
+  1. en annan källa för ε, till exempel Monteith 1972 i *J. Appl. Ecol.*
+     eller en sammanställning av ljusutnyttjandet;
+  2. att kalibrera ε mot Scurlocks medel för fuktig gräsmark och märka det
+     som kalibrerat;
+  3. att räkna ε ur bladets fotosyntes, som Monsi och Saeki gör (ekv. 12–13).
+     Det kräver ljusresponsens konstanter, och de är en annan källa.
 
 ### 10.3 Höjden efter steg 6 (steg 4, omskissad) — *Förslag* (29 november)
 
@@ -701,11 +726,33 @@ med kronan från 3 m ger noll.
 
 Ingen av storheterna är ett nytt locus:
 
-- **Styvheten** är strukturandelen, som redan ärvs. Formen för när en stjälk
-  ger efter för djurets kraft är öppen. En gräns i `s` vore en heuristik;
-  mekanismen är stjälkens böjstyvhet mot djurets kraft, som skalar med
-  tvärsnittet och vävnadens styvhet (Niklas 1992, *Plant Biomechanics*, är
-  kandidaten), och den behöver en källa innan något byggs.
+- **Styvheten** är strukturandelen, som redan ärvs. En gräns i `s` vore en
+  heuristik. Mekanismen ur Niklas 1992 (`refs/niklas-1992.txt`, som är text
+  utan sidnummer och vars tabeller och ekvationer delvis har fallit bort) har
+  tre led:
+  1. **Vävnadens styvhet som blandning.** Stjälkens elasticitetsmodul är en
+     volymviktad blandning av hård och mjuk vävnad, med Voigt som övre gräns
+     och Reuss som undre (kap. 7, ekv. 7.18–7.19). Strukturandelen `s` är
+     den hårda vävnadens andel:
+     `E(s) ≈ s · E_hård + (1 − s) · E_mjuk`.
+  2. **Talen.** För mjuk vävnad mäter Niklas parenkym till 8 MN/m² vid
+     turgortrycket 0,31 MPa och 19 MN/m² vid 0,67 MPa (kap. 6). Växande
+     meristem ligger på 19–40 MN/m². För hård vävnad ger han
+     ormbunksbladskaft på 5,1 · 10¹⁰ N/m², nära torr cellulosa. Trä längs
+     fibrerna står i tabell 6.4, som saknas i textlagret. Skillnaden är tre
+     tiopotenser, och det är den som gör `s` till en verklig strömbrytare
+     mellan böjlig och styv.
+  3. **Böjningen mot djuret.** En inspänd stjälk med längden `L` som dras
+     i toppen med kraften `F` böjs `δ = F L³ / (3 E I)`, där
+     `I = π R⁴ / 4` (kap. 3). Djuret når bladen om stjälken går att dra ned
+     till räckhöjden, alltså om `δ ≥ L − z_r` vid den kraft djuret kan ta i
+     med. Stammens radie `R` följer av att stammen ska bära sin egen vikt.
+     Den kritiska längden växer som `(E/ρ)^(1/3) · R^(2/3)` (Greenhill
+     1881, Niklas ekv. 8.10), och den formen mäts upp i 576 nordamerikanska
+     träd, med en säkerhetsfaktor omkring 4 (kap. 8).
+
+  Det som saknas för att bygga är djurets dragkraft mot kroppsmassan. Det
+  kräver en källa i faunans mekanik och är ett tal att leta fram.
 - **Kronans bas** följer av ljuset (nästa stycke). Blad i för djup skugga
   fälls, så en ensam buske behåller bladen ned till marken medan ett bestånd
   skuggar ut sina nedre grenar och får stam. Samma planta kan vara buske i
@@ -716,10 +763,22 @@ logg eller en bild, kan de avläsas i efterhand ur `s` och `z_b`. Det följer
 11 (inga artgränser).
 
 **Kronan ur ljuset** (användarens beslut): ljuspasset delas i skikt efter
-höjd. Bladen i ett skikt där ljuset understiger kompensationspunkten fälls
-(kompensationspunkten, omkring 1–3 % av fullt ljus, behöver en källa). Låga
-plantor under höga står i skugga: det är skiktningen och habitaten i 10.1
-punkt 4.
+höjd. Bladen i ett skikt där ljuset understiger kompensationspunkten fälls.
+Låga plantor under höga står i skugga, och det ger skiktningen och habitaten
+i 10.1 punkt 4.
+
+Källan är Monsi & Saeki 1953 (`refs/monsi-1953.pdf`). Den ger både talet och
+mekanismen:
+
+- **Talet.** Kompensationspunkten över ett dygn är 3,7 % av fullt ljus för
+  solblad och 1,1 % för skuggblad. Per timme är den 1,3 % och 0,5 % (s. 559,
+  Fig. 8; decimaltecknen har fallit bort i textlagret).
+- **Mekanismen.** Under den höjd där bladens fotosyntes bara täcker deras
+  andning bidrar bladen inte till produktionen, *"or they will be shed in
+  time"* (s. 564). Bladarean ovanför den höjden är beståndets optimala
+  bladarealindex `F_opt`, som bestäms ur ljuset, `K` och bladets ljusrespons
+  (ekvationen före ekv. 13). Kronans bas är därför inte en konvention som
+  läggs ovanpå modellen, utan det djup där ljuset når kompensationspunkten.
 
 **Ordning efter steg 6:** mätning av höjd och åtkomlig andel med de nya
 proportionerna, sedan kronan, sedan styvheten. Kronan går först eftersom

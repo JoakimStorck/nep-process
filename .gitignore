@@ -18,6 +18,9 @@ __pycache__/
 Figure_*.png
 *.pdf
 *.svg
+
+# --- Källor i fulltext som inte är pdf (böcker som text) ---
+refs/*.txt
 *.png
 
 # --- Results-directory ---
