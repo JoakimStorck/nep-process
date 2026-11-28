@@ -551,6 +551,30 @@ Med bladen som föda (smältbarhet ~0,7) behöver ett djur på 0,92 kg omkring
 vakna, på orörd mark vid start. Det ryms men knappt, och mängden blir det som
 binder (punkt 5).
 
+**Mätt inför steg 4 (29 november)**, samma prob, tick 0. Höjden ur Niklas &
+Enquist 2001, `L = 2,58 · M^0,264` m med M i kg torrsubstans (figur 1B,
+`refs/niklas-2001.pdf`; träd för sig `3,71 · M^0,345`). Bladen läggs jämnt från
+marken till toppen, det mest generösa antagandet för djuren:
+
+```
+plantans höjd ur hela massan     p50 2,77 m (2,57–2,94)
+              ur skottets massa  p50 2,28 m (1,98–2,56)
+fröets höjd (7 g / 157 g)        0,70 / 1,58 m
+kropp   räckvidd   åtkomlig andel av bladen   åtkomliga blad per bebodd cell
+0,3 kg  0,09 m     3,1–3,7 %                  0,30–0,36 g/m²
+1 kg    0,13 m     4,6–5,6 %                  0,45–0,53 g/m²
+2 kg    0,16 m     5,8–7,1 %                  0,57–0,67 g/m²
+```
+
+**Med en uppmätt allometri når djuren nästan inga blad**, en tjugondel av det
+0261–0263 bygger på. Orsaken är att modellens planta inte är en verklig planta:
+en planta på 1,3 kg med 46 m² bladarea (specifik bladarea 182 m²/kg, punkt 5)
+har en verklig växts massa men tio gånger dess bladyta. Höjd, massa och bladarea
+är inte kalibrerade mot varandra. Steg 4 kan därför inte byggas med källor
+förrän steg 6 (bladarean och ljusinkomsten ur källor) har gett plantan
+verkliga proportioner. Annars blir höjden antingen fiktiv eller dödlig för
+faunan. **Ordningen bör vändas: steg 6 före steg 4.** Användarens beslut.
+
 **Kronan härleds ur ljuset (användarens beslut 28 november).** Ingen
 kronkvot som konstant. De nedre bladen fälls där de står i för djup skugga,
 vilket kräver bladens fördelning i höjd också i ljuspasset (steg 4).
