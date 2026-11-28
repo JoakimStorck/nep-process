@@ -718,7 +718,7 @@ söker en.
      samtidigt en prövning. Faller residualen lika stort som för nederbörden,
      som `klimat.py` avstår från att härleda eftersom spridningen inom en
      breddgrad är större än signalen, då bär läget inte solskenet.
-  2. **Hargreaves strålningsformel** (FAO-56 ekv. 50, `refs/allen-1998.txt`):
+  2. **Hargreaves strålningsformel** (FAO-56 ekv. 50, s. 60, `refs/allen-1998.pdf`):
      `Rs = kRs · √(Tmax − Tmin) · Ra`, med `kRs` ≈ 0,16 i inlandet och
      ≈ 0,19 vid kusten. `kRs` följer kontinentaliteten och har källa, men
      dygnets temperaturspann saknas i modellen och behöver en egen regel med

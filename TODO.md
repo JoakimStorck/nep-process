@@ -2887,7 +2887,7 @@ världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
 *Instrument, steg 6.2 i `docs/vaxternas-livscykel.md` 10.2.*
 
 `klimat.py` får instrålningen: `extraterrestrisk_stralning` (FAO-56 ekv. 21–25,
-`refs/allen-1998.txt`) ur latitud och modelltid, med t = 0 som
+`refs/allen-1998.pdf`, s. 46) ur latitud och modelltid, med t = 0 som
 vårdagjämning, och `globalstralning` med Ångström (ekv. 35, 0,25 och 0,50).
 Solkonstanten och Ångströms tal har källa; axellutningen fanns redan.
 Kontroll vid 48°: 9 187 MJ/m² och år, 41,9 MJ/m² per dygn vid

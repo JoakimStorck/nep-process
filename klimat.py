@@ -62,7 +62,7 @@ import math
 # FAO-56 ekv. 24 skriver samma amplitud som 0,409 rad.
 OBLIQUITY_DEG: float = 23.44
 
-# Solkonstanten, MJ per m² och minut (FAO-56 ekv. 21, `refs/allen-1998.txt`).
+# Solkonstanten, MJ per m² och minut (FAO-56 ekv. 21, s. 46, `refs/allen-1998.pdf`).
 SOLKONSTANT_MJ_M2_MIN: float = 0.0820
 
 # Ångström–Prescott (FAO-56 ekv. 35): `Rs = (a_s + b_s · n/N) · Ra`. FAO
@@ -153,7 +153,7 @@ def beskriv(latitud: float, kontinentalitet: float) -> str:
 def extraterrestrisk_stralning(latitud: float, t_manad: float, year_len: float = 12.0) -> float:
     """
     Strålningen vid atmosfärens topp, MJ per m² och dygn, FAO-56 ekv. 21–25
-    (`refs/allen-1998.txt`, kapitel 3). Ren astronomi: latitud och dag.
+    (`refs/allen-1998.pdf`, s. 46). Ren astronomi: latitud och dag.
 
     `t_manad` är modellens tid; t = 0 är vårdagjämningen. Deklinationen har
     axellutningen som amplitud. Söder om ekvatorn vänds årstiden av latitudens
