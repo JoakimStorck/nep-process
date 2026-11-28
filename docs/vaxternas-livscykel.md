@@ -583,6 +583,119 @@ vilket kräver bladens fördelning i höjd också i ljuspasset (steg 4).
 2001, Moles m.fl. 2009, Poorter m.fl. 2012 (fördelningen mellan blad, stam och
 rot mot plantans storlek).
 
+### 10.2 Bladens yta och ljusets inkomst (steg 6) — *Förslag* (29 november)
+
+**Varför först.** Steg 4 (höjden) kan inte byggas med källor förrän plantan
+har verkliga proportioner (10.1, mätt 29 november). Två kalibrerade tal bär
+florans geometri:
+
+```
+leaf_area_per_kg   182 m² per kg blad    verklighet 1/LMA: LMA 14–1 500 g/m² (Wright m.fl. 2004),
+                                         alltså 0,7–70 m²/kg, för örter och gräs kring 15–25
+light_input        1,5 kg vävnad per cell och månad, ett tak som delas efter bladarea;
+                   180 g/m² och år, gräsmarkens låga ände
+```
+
+De två är satta mot varandra så att en groddplanta hinner växa snabbare än sitt
+förnafall (kommentaren vid `leaf_area_per_kg`). Bladytan är alltså uppblåst
+för att ljustaket per cell ska fyllas av lite massa.
+
+**1. Bladens massa per yta ur Wright.** `SLA = 1 / LMA`, med LMA i
+storleksordningen 50 g/m² för örter (Wright m.fl. 2004 ger intervallet
+14–1 500 g/m². Medianen per växtform står i tilläggsmaterialet, som inte
+finns i `refs/`). Det ger 20 m² per kg blad, nio gånger mindre än i dag.
+
+**2. Ljuset ur instrålningen, inte ur ett tak per cell.** Florans inkomst i
+kol följer Monteiths samband:
+
+```
+inkomst = ε · PAR · (1 − exp(−k · Λ))        delad på plantorna efter blad · skugga
+PAR       fotosyntetiskt aktiv strålning ur världens position och årstid
+          (latitud, solens höjd, dagslängd; ~45 % av globalstrålningen)
+ε         ljusutnyttjandet, i storleksordningen 1–3 g torrsubstans per MJ PAR
+          (Monteith 1977) — källa behövs
+k         0,5, som i dag: sfäriskt fördelade blad (Monsi & Saeki 1953)
+```
+
+`light_input` utgår. Taket per cell blir instrålningen, som finns i världen
+redan genom klimatet, och fotoperioden (förslag 7022) faller ut ur samma
+astronomi. Vid 48° är PAR omkring 900 MJ/m² och år. Med ε = 1,5 och halva
+ljuset absorberat blir produktionen ~670 g/m² och år, mot dagens tak på 180.
+
+**3. Vad det gör med floran.** Med nio gånger mindre bladyta per kilo måste en
+planta bära nio gånger mer bladmassa för samma ljus. Med en inkomst som är
+3–4 gånger högre bör den stående massan stiga från 46 g/m² mot gräsmarkens
+100–400. Det är förutsägelsen att mäta. Groddplantans problem, som SLA-talet
+löste, kommer tillbaka: med verklig SLA och samma fröstorlek är bladytan liten.
+Det är verklighetens problem också, och fröets storlek (Smith–Fretwell, redan
+byggt) är svaret. Utfallet ska mätas, inte kalibreras bort.
+
+**4. Kalibreringar som faller.** Allt som satts mot `light_input` och
+`leaf_area_per_kg`: `water_per_kg` (kalibrerad så att vatten och ljus binder
+jämförbart), `ESTABLISH_CROWD`, förnafallets takt (satt vid s = 0,78),
+insvängningen och sådden. Varje mätpunkt i avsnitt 13 måste mätas om. Steget
+är därför florans största sedan 4b.
+
+**5. Bladekonomin, senare.** Wright visar att bladets livslängd växer som
+LMA^1,71 och att halten kväve och fotosyntesen per massa sjunker med LMA. Det
+är en naturlig läsare för strukturandelen: sega blad har hög LMA, lever länge,
+är fattiga på kväve och dålig föda. Modellen har i dag `s` som hela plantans
+sammansättning och bladen som rent labila (10.1). Bladekonomin skulle ge
+bladen en egen struktur. Det är ett eget steg efter 6.
+
+**Ordning, en ändring per commit:**
+
+1. **Mätning:** instrålningen ur världens position (finns klimatet redan?),
+   och vad dagens ljuspass ger i kg per m² och år i jämvikt (`runs/flora-utan-fauna`).
+   Ingen kod.
+2. **Instrument:** inkomsten enligt Monteith i skugga, bredvid dagens, i
+   `f6-256-utan-fauna` till jämvikt.
+3. **Dynamik:** ljuset ur PAR och ε, `light_input` utgår.
+4. **Dynamik:** SLA ur Wright.
+5. **Ommätning** av florans mätpunkter, 300 månader utan fauna, och sedan
+   faunan.
+
+Steg 3 och 4 ändrar båda ljusets nivå och bör prövas var för sig, men vart och
+ett för sig kan ge en flora som inte bär sig. **Öppet för användaren:** att
+ta dem i en commit, med motiveringen att talen bara har mening tillsammans.
+
+**Källor som behövs** (`refs/README.md`): Monteith 1977 (ljusutnyttjandet),
+Monsi & Saeki 1953 (k), och en källa för gräsmarkens nettoprimärproduktion att
+mäta mot (till exempel Scurlock & Olson 2002).
+
+### 10.3 Höjden efter steg 6 (steg 4, omskissad) — *Förslag* (29 november)
+
+**Höjden ur Niklas & Enquist 2001**, `L = 2,58 · M^0,264` m (alla växter) och
+`3,71 · M^0,345` för träd. Med verkliga proportioner ändras plantans
+storlek, men inte nödvändigtvis åt rätt håll för djuren. En gräsmark på
+300 g/m² består av många små plantor på gram, alltså 0,3–0,8 m enligt
+sambandet. Det är fortfarande över räckvidden för ett djur på 0,3–2 kg
+(0,09–0,16 m).
+
+**Det som saknas är stjälkens styvhet.** Små växtätare betar högt gräs: de
+drar ned stråna eller biter dem i basen. Höjden skyddar inte en ört, men den
+skyddar ett träd. Höjden är alltså ett försvar bara för styva stammar, och
+styvheten är strukturandelen:
+
+```
+åtkomlig andel = 1                                   om stammen böjs (låg s)
+               = kronans del under z_r               om stammen är styv (hög s)
+```
+
+Formen för övergången är öppen. En gräns i `s` vore en heuristik. Mekanismen
+är stjälkens böjstyvhet mot djurets kraft, som skalar med stammens tvärsnitt
+och vävnadens styvhet (Niklas 1992, *Plant Biomechanics*, är kandidaten), och
+den behöver en källa innan något byggs.
+
+**Kronan ur ljuset** (användarens beslut): ljuspasset delas i skikt efter
+höjd. Bladen i ett skikt där ljuset understiger kompensationspunkten fälls
+(kompensationspunkten, omkring 1–3 % av fullt ljus, behöver en källa). Låga
+plantor under höga står i skugga: det är skiktningen och habitaten i 10.1
+punkt 4.
+
+**Ordning efter steg 6:** mätning av höjd och åtkomlig andel med de nya
+proportionerna, sedan styvheten, sedan kronan.
+
 ---
 
 ## 11. Vad som inte görs
