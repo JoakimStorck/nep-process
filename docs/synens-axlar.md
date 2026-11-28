@@ -967,7 +967,7 @@ Tre saker följer:
 
 Källor: [Heglund & Taylor 1988](https://journals.biologists.com/jeb/article/138/1/301/5532/Speed-Stride-Frequency-and-Energy-Cost-Per-Stride),
 [Shipley m.fl. 1994](https://www.journals.uchicago.edu/doi/abs/10.1086/285648),
-[Fortin m.fl. 2006 om växtavstånd och intagstakt](https://esajournals.onlinelibrary.wiley.com/doi/10.1890/0012-9658(2006)87%5B1861:TAOPST%5D2.0.CO;2).
+[Fortin 2006 om växtavstånd och intagstakt](https://esajournals.onlinelibrary.wiley.com/doi/10.1890/0012-9658(2006)87%5B1861:TAOPST%5D2.0.CO;2).
 
 ### Sömnen och återhämtningen — källor
 
