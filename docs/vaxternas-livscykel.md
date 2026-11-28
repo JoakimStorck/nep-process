@@ -736,6 +736,26 @@ Ra` (FAO-56 ekv. 35) och solskenskvoten 0,35–0,45 blir globalstrålningen
 1 300–1 500 under april–september. Solskenskvoten och PAR-andelen behöver
 källor (FAO-56 och till exempel McCree 1972).
 
+**Latituden är en parameter i scenariot** (`varld.latitud`; scenarierna
+använder 25, 30, 48 och 60), och PAR ska räknas ur den, aldrig sättas fast.
+Talen ovan gäller f6-256. Med samma solskenskvot 0,4 blir det:
+
+```
+latitud     Ra          PAR, år      PAR per dygn, min–max
+           MJ/m²·år     MJ/m²·år     MJ/m²
+   0       13 150        2 840        7,2–8,2
+  15       12 710        2 750        6,1–8,3
+  30       11 490        2 480        4,3–8,9
+  48        9 190        1 980        1,9–9,0
+  60        7 370        1 590        0,5–8,9
+  70        6 120        1 320        0–9,2  (polarnatt)
+```
+
+Sommarens toppvärde per dygn är nästan detsamma på alla latituder. Det som
+skiljer är vinterns djup och årets summa. Solskenskvoten är också klimat och
+borde följa kontinentaliteten och latituden, inte vara en konstant. Det är
+en fråga för klimat.py, som redan äger regeln för temperaturen.
+
 **Vad det betyder för steg 6.** Förutsägelsen i punkt 3 ovan, att den
 stående massan stiger när ljuset höjs, förutsätter att ljuset binder. Det gör
 det för en sjättedel av plantorna. Med Wrights bladyta blir bladarealindex
