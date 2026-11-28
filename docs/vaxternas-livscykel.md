@@ -675,17 +675,45 @@ sambandet. Det är fortfarande över räckvidden för ett djur på 0,3–2 kg
 **Det som saknas är stjälkens styvhet.** Små växtätare betar högt gräs: de
 drar ned stråna eller biter dem i basen. Höjden skyddar inte en ört, men den
 skyddar ett träd. Höjden är alltså ett försvar bara för styva stammar, och
-styvheten är strukturandelen:
+styvheten är strukturandelen.
+
+**Två storheter, ingen växtklass** (användarens synpunkt 28 november).
+Djuret måste nå upp till bladen på en planta med vedartad stam och krona,
+men på gräs, örter och buskar vars bladverk börjar vid marken kan det börja
+där det står. Busken är fallet som saknades i den första skissen: styv, men
+med blad ända ned. Alla tre fallen ryms i stjälkens styvhet och kronans bas:
+
+| | stjälken | kronans bas | djuret når |
+|---|---|---|---|
+| gräs, ört | böjs (låg `s`) | vid marken | allt; stjälken dras ned |
+| buske | styv (hög `s`) | vid marken | bladen under `z_r` |
+| träd | styv (hög `s`) | över `z_r` | ingenting |
 
 ```
-åtkomlig andel = 1                                   om stammen böjs (låg s)
-               = kronans del under z_r               om stammen är styv (hög s)
+åtkomlig andel = 1                                         om stjälken böjs
+               = bladens andel mellan kronans bas och z_r  om den är styv
 ```
 
-Formen för övergången är öppen. En gräns i `s` vore en heuristik. Mekanismen
-är stjälkens böjstyvhet mot djurets kraft, som skalar med stammens tvärsnitt
-och vävnadens styvhet (Niklas 1992, *Plant Biomechanics*, är kandidaten), och
-den behöver en källa innan något byggs.
+med bladen jämnt fördelade mellan kronans bas `z_b` och toppen `L`, alltså
+`max(0, min(z_r, L) − z_b) / (L − z_b)` för en styv stam. En buske på 1 m med
+blad från marken ger ett djur som når 0,15 m ungefär 15 % av bladen; ett träd
+med kronan från 3 m ger noll.
+
+Ingen av storheterna är ett nytt locus:
+
+- **Styvheten** är strukturandelen, som redan ärvs. Formen för när en stjälk
+  ger efter för djurets kraft är öppen. En gräns i `s` vore en heuristik;
+  mekanismen är stjälkens böjstyvhet mot djurets kraft, som skalar med
+  tvärsnittet och vävnadens styvhet (Niklas 1992, *Plant Biomechanics*, är
+  kandidaten), och den behöver en källa innan något byggs.
+- **Kronans bas** följer av ljuset (nästa stycke). Blad i för djup skugga
+  fälls, så en ensam buske behåller bladen ned till marken medan ett bestånd
+  skuggar ut sina nedre grenar och får stam. Samma planta kan vara buske i
+  det öppna och träd i skogen.
+
+Klasserna behövs inte i dynamiken och sätts aldrig; vill man se dem, i en
+logg eller en bild, kan de avläsas i efterhand ur `s` och `z_b`. Det följer
+11 (inga artgränser).
 
 **Kronan ur ljuset** (användarens beslut): ljuspasset delas i skikt efter
 höjd. Bladen i ett skikt där ljuset understiger kompensationspunkten fälls
@@ -694,7 +722,10 @@ plantor under höga står i skugga: det är skiktningen och habitaten i 10.1
 punkt 4.
 
 **Ordning efter steg 6:** mätning av höjd och åtkomlig andel med de nya
-proportionerna, sedan styvheten, sedan kronan.
+proportionerna, sedan kronan, sedan styvheten. Kronan går först eftersom
+busken och trädet skiljs åt först när kronans bas finns. Utan den är varje
+styv planta en buske med blad från marken, och det felet är det försiktiga:
+djuren når hellre för mycket än för lite.
 
 ---
 
