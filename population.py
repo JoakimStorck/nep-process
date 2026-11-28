@@ -65,6 +65,7 @@ from phenotype import (
     diet_efficiency,
     assimilated_fraction,
     NUTRIENT_PER_KG_LABILE,
+    NUTRIENT_PER_KG_STRUCT,
 )
 
 from organism_store import OrganismStore, next_organism_id
@@ -648,7 +649,8 @@ class Population:
             m = float(store.mass[slot])
             st = float(store.structure[slot])
             if int(store.kind[slot]) == 1:
-                total += m * nutrient_content(st)
+                total += m * nutrient_content(st) - float(store.flora_leaf_deficit[slot]) * (
+                    NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT)
             else:
                 total += m * N_PER_KG_PROTEIN * (1.0 - min(1.0, max(0.0, st)))
 
@@ -1074,7 +1076,9 @@ class Population:
                 "nutrient_free": float(np.sum(self.world.nutrient, dtype=np.float64)),
                 "nutrient_in_flora": float(np.sum(
                     self.store.mass[fl].astype(np.float64)
-                    * nutrient_content_array(self.store.structure[fl]),
+                    * nutrient_content_array(self.store.structure[fl])
+                    - self.store.flora_leaf_deficit[fl].astype(np.float64)
+                    * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT),
                     dtype=np.float64,
                 )) if fl.size else 0.0,
                 # `nutrient_in_detritus` är fortfarande båda poolerna, så att
@@ -2533,8 +2537,14 @@ class Population:
 
         m = self.store.mass[sl].astype(np.float64, copy=False)
         ok = (self.store.alive[sl]) & (self.store.kind[sl] == 1) & (m > 1e-12)
-        ed = m - self.store.flora_root_mass[sl].astype(np.float64,
-                                                       copy=False) * meristem_keep
+        # **Betet tar bladen** (0261, docs/vaxternas-livscykel.md 10.1). Det
+        # ätbara är bladen, `skott · (1 − s) − D`, minus refugen `meristem ·
+        # rot`, som ligger kvar i skottets bas. Stammen äts inte.
+        _rot = self.store.flora_root_mass[sl].astype(np.float64, copy=False)
+        _st = self.store.structure[sl].astype(np.float64, copy=False)
+        _D0 = self.store.flora_leaf_deficit[sl].astype(np.float64, copy=False)
+        _blad = np.maximum(0.0, np.maximum(0.0, m - np.minimum(m, _rot)) * (1.0 - _st) - _D0)
+        ed = _blad - _rot * (meristem_keep - 1.0)
         ed = np.where(ok, ed, 0.0)
         np.maximum(ed, 0.0, out=ed)
         if not ed.any():
@@ -2559,12 +2569,18 @@ class Population:
 
         new_m = m - take
         self.store.mass[sl] = new_m.astype(np.float32, copy=False)
-        e_kg = E_lab * (1.0 - self.store.structure[sl].astype(np.float64,
-                                                              copy=False))
+        # Bladen var labil vävnad, så plantans strukturandel stiger: D växer med
+        # `uttag · s`. Födans sammansättning räknas ur det lagrade D, så att
+        # näringen som lämnar plantan är exakt den som djuret får:
+        # labilt i födan = uttag · (1 − s) + ΔD.
+        _D1 = (_D0 + take * _st).astype(np.float32)
+        self.store.flora_leaf_deficit[sl] = _D1
+        _labilt = take * (1.0 - _st) + (_D1.astype(np.float64) - _D0)
+        e_kg = E_lab * (1.0 - _st)
         self.store.energy[sl] = np.maximum(0.0, new_m * e_kg
                                            ).astype(np.float32, copy=False)
         got = tot_take
-        energy = float((take * e_kg).sum())
+        energy = float((np.maximum(0.0, _labilt) * E_lab).sum())
 
         # Cellernas skottförråd skrivs av direkt, annars ser nästa betare inom
         # samma tick massa som redan är uppäten. `add.at` eftersom flera slotar
@@ -2745,6 +2761,14 @@ class Population:
         # som blad, så förenklingen håller hyggligt.
         keep_frac = np.where(m > 0.0, m_after / np.maximum(m, 1e-30), 1.0)
         root_t = store.flora_root_mass[fl].astype(np.float64, copy=False) * keep_frac
+        # Bladunderskottet följer förnafallet i proportion (0261): det fällda
+        # har plantans faktiska sammansättning, `s + D / m`. Det lagrade D avgör
+        # förnans strukturandel, så att näringen stämmer exakt.
+        D_old = store.flora_leaf_deficit[fl].astype(np.float64)
+        D_new32 = (D_old * keep_frac).astype(np.float32)
+        store.flora_leaf_deficit[fl] = D_new32
+        D_new = D_new32.astype(np.float64)
+        D_rem = D_old - D_new
 
         # Rotens återgång mot plantans egen `flora_root_alloc`. Den exakta
         # återställningen är (rot - rho*m)/(1 - rho), vilket för en hårt betad
@@ -2778,7 +2802,10 @@ class Population:
         self._last_flora_shed = float(shed[shedding].sum()) if np.any(shedding) else 0.0
         if np.any(shedding):
             store.mass[fl[shedding]] = stored_left[shedding]
-            world.excrete_cells(cells[shedding], shed[shedding], struct[shedding])
+            world.excrete_cells(
+                cells[shedding], shed[shedding],
+                struct[shedding] + D_rem[shedding] / shed[shedding],
+            )
         m = stored_left64
 
         # --- 2. åldrande och svält -------------------------------------------
@@ -2804,7 +2831,11 @@ class Population:
             dm = store.mass[fl[dying]].astype(np.float64, copy=False)
             keep = dm > 0.0
             if np.any(keep):
-                world.excrete_cells(cells[dying][keep], dm[keep], struct[dying][keep])
+                # Den döda plantans faktiska sammansättning, `s + D / m` (0261).
+                world.excrete_cells(
+                    cells[dying][keep], dm[keep],
+                    struct[dying][keep] + D_new[dying][keep] / dm[keep],
+                )
                 died += float(dm[keep].sum())
             for slot in fl[dying]:
                 self._release_flora_slot(int(slot))
@@ -3142,6 +3173,8 @@ class Population:
         dying_out = np.zeros(n, dtype=np.uint8)
         dm_out = np.empty(n, dtype=np.float64)
         grow_out = np.zeros(n, dtype=np.uint8)
+        # Bladunderskottet före kärnan; kärnan skalar det med förnafallet (0261).
+        D_old_k = store.flora_leaf_deficit[fl].astype(np.float64)
         claimed, lam, hsum, cellacc = self._flora_cell_buffers(n_cells)
 
         (shed_total, n_age, n_starve, produced, taken, died, light_lim,
@@ -3184,15 +3217,21 @@ class Population:
         # per cell, och ordningen mellan de två deponeringarna följer med.
         # `excrete_cells` filtrerar själv bort noll och negativa, så hela
         # vektorn kan skickas in — urvalet blir detsamma.
-        world.excrete_cells(cells, shed_out, struct32)
+        D_new_k = store.flora_leaf_deficit[fl].astype(np.float64)
+        s_shed = struct32.astype(np.float64) + np.where(
+            shed_out > 0.0, (D_old_k - D_new_k) / np.maximum(shed_out, 1e-300), 0.0)
+        world.excrete_cells(cells, shed_out, s_shed)
         self._last_flora_shed = float(shed_total)
         self._last_flora_died_age = int(n_age)
         self._last_flora_died_starve = int(n_starve)
 
         dyi = np.flatnonzero(dying_out)
         if dyi.size:
+            m_dy = store.mass[fl[dyi]].astype(np.float64)
             world.excrete_cells(
-                cells[dyi], store.mass[fl[dyi]].astype(np.float64), struct32[dyi]
+                cells[dyi], m_dy,
+                struct32[dyi].astype(np.float64)
+                + np.where(m_dy > 0.0, D_new_k[dyi] / np.maximum(m_dy, 1e-300), 0.0),
             )
             for slot in fl[dyi]:
                 # Reserven och poolen är redan återförda av kärnan, i rätt läge
@@ -3572,7 +3611,7 @@ class Population:
             float(self.world.carcass_structure[cell]), scav_eff
         )
         v_flora = assimilated_fraction(
-            float(self.store.flora_cell_structure[cell]), herb_eff
+            0.0, herb_eff   # bladen är labil vävnad (0261)
         )
 
         got_l = got_d = e_l = e_d = 0.0
@@ -5521,8 +5560,12 @@ class Population:
         n = int(store.n)
         fl = np.flatnonzero(store.alive[:n] & (store.kind[:n] == 1))
         keep = 1.0 + max(0.0, float(self.PP.flora_meristem_frac))
-        atk = np.maximum(0.0, store.mass[fl].astype(np.float64)
-                         - keep * store.flora_root_mass[fl].astype(np.float64))
+        _m = store.mass[fl].astype(np.float64)
+        _r = store.flora_root_mass[fl].astype(np.float64)
+        _bl = np.maximum(0.0, np.maximum(0.0, _m - np.minimum(_m, _r))
+                         * (1.0 - store.structure[fl].astype(np.float64))
+                         - store.flora_leaf_deficit[fl].astype(np.float64))
+        atk = np.maximum(0.0, _bl - (keep - 1.0) * _r)   # bladen ovanför refugen (0261)
         cell_m2 = _ph.LENGTH_UNIT_M ** 2
         rho_cell = np.bincount(store.cell_idx[fl].astype(np.int64), weights=atk,
                                minlength=nc) / cell_m2

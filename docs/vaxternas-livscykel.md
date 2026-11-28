@@ -523,7 +523,8 @@ förankras om, mot verklig primärproduktion. Det är en egen patch i floran.
    se nedan. Den åtkomliga andelen efter höjd kan mätas först med steg 4.
 2. ~~**Bladen som tillstånd**~~ (0260, bitidentisk). Representationen är
    bladunderskottet `D`, se TODO.
-3a. **Betet tar bladen** (0261).
+3a. ~~**Betet tar bladen**~~ (0261): alla fem frön lever vid månad 150, och
+    kropparna krymper. Se TODO.
 3b. **Återväxten går till bladen** (0262).
 4. **Höjden i meter, kronan och djurets räckvidd.** Dynamik. Kräver källor
    för `a`, `b` och `c`.

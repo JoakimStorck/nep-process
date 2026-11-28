@@ -220,6 +220,9 @@ def _growth_kernel_impl(
         # Förnafallet fäller proportionellt ur båda facken.
         keep = m_after / m0 if m0 > 0.0 else 1.0
         root_t = np.float64(root_mass[sl]) * keep
+        # Bladunderskottet följer förnafallet i proportion (0261). Samma
+        # uttryck som numpy-vägen; förnans sammansättning räknas i skalet.
+        leaf_deficit[sl] = np.float32(np.float64(leaf_deficit[sl]) * keep)
 
         # Rotens återgång mot plantans egen `flora_root_alloc`. Utan den
         # behåller en nedbetad planta hela sitt anspråk, eftersom anspråket

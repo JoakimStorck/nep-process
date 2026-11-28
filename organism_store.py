@@ -56,7 +56,6 @@ _NON_SLOT_ARRAYS = frozenset({
     "idx_cells",
     "idx_starts",
     "flora_cell_mass",
-    "flora_cell_structure",
     "flora_cell_claimed",
     "flora_claim_slot",
     "flora_claim_cell",
@@ -118,8 +117,8 @@ def _pairwise_sum(a, lo, n):
 
 @_njit(cache=True, nogil=True)
 def _csr_and_flora_fields(live, cell_idx, kind, mass, root_mass, structure,
-                          cursor, cell_slots, flora_cell_mass,
-                          flora_cell_structure, with_flora):
+                          leaf_deficit, cursor, cell_slots, flora_cell_mass,
+                          with_flora):
     """
     Celltillhörigheten och de härledda florafälten i ett svep per steg (0207).
 
@@ -131,8 +130,8 @@ def _csr_and_flora_fields(live, cell_idx, kind, mass, root_mass, structure,
       besöks i stigande ordning, så grupperingen är stabil och skrivs rakt in
       i `cell_slots`;
     - grupperna läses i stigande cellordning ur räknarna;
-    - florans skottmassa och massa gånger struktur summeras per cell med
-      `np.add.reduceat`:s ordning — första elementet plus `_pairwise_sum` av
+    - florans bladmassa (0261; före det skottmassa och massa gånger
+      struktur) summeras per cell med `np.add.reduceat`:s ordning — första elementet plus `_pairwise_sum` av
       resten — så att fälten blir bitidentiska.
 
     Returnerar (idx_cells, idx_starts, flora_cells). `m == 0` ger tomma
@@ -177,7 +176,6 @@ def _csr_and_flora_fields(live, cell_idx, kind, mass, root_mass, structure,
 
     # Florans värden i sorterad ordning, som numpy-vägens maskade gathers.
     fm = np.empty(m, np.float64)
-    fp = np.empty(m, np.float64)
     nf = 0
     n_fc = 0
     for gi in range(n_groups):
@@ -189,8 +187,11 @@ def _csr_and_flora_fields(live, cell_idx, kind, mass, root_mass, structure,
                 # np.maximum(0.0, d): noll vid d <= 0, NaN släpps igenom.
                 if not (d > 0.0 or d != d):
                     d = 0.0
-                fm[nf] = d
-                fp[nf] = d * np.float64(structure[sl])
+                # Bladen, skottets labila del minus bladunderskottet (0261).
+                lf = d * (1.0 - np.float64(structure[sl])) - np.float64(leaf_deficit[sl])
+                if not (lf > 0.0 or lf != lf):
+                    lf = 0.0
+                fm[nf] = lf
                 nf += 1
                 had = True
         if had:
@@ -206,13 +207,8 @@ def _csr_and_flora_fields(live, cell_idx, kind, mass, root_mass, structure,
         if cnt == 0:
             continue
         msum = fm[lo] + _pairwise_sum(fm, lo + 1, cnt - 1)
-        ssum = fp[lo] + _pairwise_sum(fp, lo + 1, cnt - 1)
         c = idx_cells[gi]
         flora_cell_mass[c] = np.float32(msum)
-        den = msum
-        if not (den >= 1e-30 or den != den):
-            den = 1e-30
-        flora_cell_structure[c] = np.float32(ssum / den)
         flora_cells[f] = c
         f += 1
         lo += cnt
@@ -288,10 +284,6 @@ class OrganismStore:
     # indexering, vilket tar bort n_cells-termen ur bygget.
     idx_cells: np.ndarray = field(init=False)
     idx_starts: np.ndarray = field(init=False)
-    # Massviktad strukturandel för floran i cellen. Utan den kan en konsument
-    # se *att* det finns föda men inte värdera den, och värdet är hela
-    # skillnaden mellan seg ved och färskt blad.
-    flora_cell_structure: np.ndarray = field(init=False)
     # Cellens anspråkade rotarea, summerad över de plantor som når in i den.
     # Cellarean är 1, så värdet är direkt jämförbart med 1: under betyder
     # bar mark, över betyder att marken är översökt och att varje planta
@@ -457,7 +449,6 @@ class OrganismStore:
 
         self.idx_cells = np.zeros(0, dtype=np.int64)
         self.idx_starts = np.zeros(1, dtype=np.int64)
-        self.flora_cell_structure = np.zeros(n_cells, dtype=np.float32)
         self.flora_cell_claimed = np.zeros(n_cells, dtype=np.float32)
         self.flora_claim_slot = np.zeros(0, dtype=np.int32)
         self.flora_claim_cell = np.zeros(0, dtype=np.int32)
@@ -574,7 +565,7 @@ class OrganismStore:
         cap = int(self.capacity)
         n_cells = int(self.n_cells)
 
-        for _name in ("flora_cell_mass", "flora_cell_structure", "flora_cell_claimed"):
+        for _name in ("flora_cell_mass", "flora_cell_claimed"):
             _got = int(getattr(self, _name).shape[0])
             if _got != n_cells:
                 raise AssertionError(
@@ -778,8 +769,8 @@ class OrganismStore:
         gånger per tick och gjorde allt tre båda gångerna.
 
         `id -> slot` och CSR-layouten ändras när någon föds, dör eller byter
-        cell. De härledda florafälten `flora_cell_mass` och
-        `flora_cell_structure` ändras varje tick, eftersom florans massa gör
+        cell. Det härledda florafältet `flora_cell_mass` (bladen sedan 0261)
+        ändras varje tick, eftersom florans massa gör
         det — men bara i tillväxtpasset, och betningen håller dem uppdaterade
         inkrementellt medan den äter.
 
@@ -815,7 +806,6 @@ class OrganismStore:
         # Nollställ bara det som var satt förra bygget.
         if with_flora_fields and self._flora_cells_prev.size:
             self.flora_cell_mass[self._flora_cells_prev] = np.float32(0.0)
-            self.flora_cell_structure[self._flora_cells_prev] = np.float32(0.0)
             self._flora_cells_prev = empty_i64
 
         self.idx_cells = empty_i64
@@ -859,8 +849,8 @@ class OrganismStore:
         if _HAVE_NUMBA:
             idx_cells, idx_starts, fu = _csr_and_flora_fields(
                 live, self.cell_idx, self.kind, self.mass, self.flora_root_mass,
-                self.structure, self._csr_cursor, self.cell_slots,
-                self.flora_cell_mass, self.flora_cell_structure,
+                self.structure, self.flora_leaf_deficit, self._csr_cursor,
+                self.cell_slots, self.flora_cell_mass,
                 bool(with_flora_fields),
             )
             if idx_starts.size > 1:
@@ -909,14 +899,14 @@ class OrganismStore:
             _fr_all = self.flora_root_mass[sorted_slots][is_flora].astype(np.float64, copy=False)
             fmass = np.maximum(0.0, _fm_all - _fr_all)
             fstruct = self.structure[sorted_slots][is_flora].astype(np.float64, copy=False)
+            _fd_all = self.flora_leaf_deficit[sorted_slots][is_flora].astype(np.float64, copy=False)
+            # Bladen, inte hela skottet (0261): stammen äts inte och syns inte
+            # som föda.
+            fleaf = np.maximum(0.0, fmass * (1.0 - fstruct) - _fd_all)
             fstarts = _group_starts(fcells)
             fu = fcells[fstarts]
-            msum = np.add.reduceat(fmass, fstarts)
-            ssum = np.add.reduceat(fmass * fstruct, fstarts)
+            msum = np.add.reduceat(fleaf, fstarts)
             self.flora_cell_mass[fu] = msum.astype(np.float32, copy=False)
-            self.flora_cell_structure[fu] = (
-                ssum / np.maximum(msum, 1e-30)
-            ).astype(np.float32, copy=False)
             self._flora_cells_prev = fu
 
     def slots_in_cell(self, cell: int) -> np.ndarray:

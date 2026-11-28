@@ -2671,6 +2671,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0259~~ | instrument: aptiten ur tarmen i budgeten i skugga (`phenotype.tarmens_genomflode_kg`, Müllers ekv. 7) | budgeten | **klart**, se nedan — bitidentisk; tarmen binder alltid, aptiten 2,6–3,6 % av kroppen per dygn; vid bästa målet ryms färd och bete i ticken i 100 % månad 0–20 och i 48–100 % därefter |
 | ~~—~~ | försök 0260: aptiten ur tarmen som dynamik (`onskat_intag_kg` = min(tarmens tak, energibehovet); `eat_rate` utgår) | budgeten | **tillbakadraget**, se nedan — alla djur i fem frön av fem svälter ihjäl inom 1,1 månad; diff i `runs/p260/0260-forsok.diff` |
 | ~~0260~~ | bladen blir ett tillstånd: bladunderskottet `flora_leaf_deficit` per planta, ljuspasset läser `skott·(1−s) − D` i båda vägarna, invariant `0 ≤ D ≤ skott·(1−s)` | floran | **klart**, se nedan — bitidentisk; ingen skrivare än, betet sätter D i 0261 |
+| ~~0261~~ | betet tar bladen: det ätbara är `skott·(1−s) − D` ovanför refugen, `D` växer med `uttag·s`, födan är labil; förnafall och död deponeras med den faktiska sammansättningen `s + D/m`; cellens födofält blir bladen och `flora_cell_structure` utgår | floran, betet | **klart**, se nedan — alla fem frön lever vid månad 150 (före: alla döda vid 93–132); smältbarheten 0,48 i median; kropparna krymper till 0,03–0,12 kg |
 | — | födan är för dålig för en tarm av verklig storlek: skenbar smältbarhet `aD` 0,24–0,38 (hela plantans medel, strukturandel 0,57–0,68) mot 0,6–0,7 i det små växtätare äter; genom tarmen ger det 0,57 BMR mot förbränningens 1,30. Faunan har levt på en obegränsad tarm (3–17 % av kroppen per dygn) | budgeten | **öppen**, blockerar 0260–0262 — inriktningen beslutad 28 nov (användaren): bladen blir ett tillstånd hos plantan, betet tar dem, och höjden avgör vad djuren når; skiss och ordning i `docs/vaxternas-livscykel.md` 10.1 |
 | ~~—~~ | mätning: bladen som föda, `f6-256` frö 1, tick 0 (`runs/atplats-geometri`) | floran | **klart** — blad 12,9 g/m², åtkomliga 9,8; tugga 0,7–0,9 mg och 3 g/h vid 1 kg; se `docs/vaxternas-livscykel.md` 10.1 |
 | — | `leaf_area_per_kg` = 182 m² per kg blad, kalibrerat, mot verklig specifik bladarea 5–50 m²/kg (Wright m.fl. 2004): bladen är 4–36 gånger för tunna och väger ~13 g/m² vid Λ 2,35 | floran | **öppen** — förankras ihop med `light_input` mot primärproduktion; se 10.1 punkt 5 |
@@ -2871,6 +2872,75 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Betet tar bladen (0261)
+
+*Dynamikändring. Steg 3a i `docs/vaxternas-livscykel.md` 10.1. Underlag
+`runs/p261`, fem frön, `f6-256`, 150 månader, med `--budget-log`, mot
+`runs/p259` (0260 är bitidentisk med den); prob `runs/p260-prob/prob.py`.*
+
+**Ändringen.**
+- **Betet tar bladen.** Det ätbara i en planta är bladen,
+  `max(0, skott · (1 − s) − D)`, minus refugen `meristem · rot`. Stammen äts
+  inte. Uttaget ökar bladunderskottet med `uttag · s`.
+- **Födan är labil vävnad.** Värdet räknas med strukturandel 0, och
+  sammansättningen ur det lagrade `D`, så att näringen som lämnar plantan är
+  exakt den djuret får.
+- **Förnafallet och döden deponeras med den faktiska sammansättningen**,
+  `s + ΔD / förna` respektive `s + D / m`. `D` krymper i proportion till
+  förnafallet, i båda vägarna.
+- **Näringen i floran räknas** `m · nc(s) − D · ΔN`: i invarianten, i
+  världsloggen och i startledgern.
+- **Cellens födofält** `flora_cell_mass` blir bladen. Det läses av betet,
+  perceptionen och viewern. `flora_cell_structure` utgick, eftersom bladen
+  alltid har strukturandel 0.
+- Budgeten i skugga läser de åtkomliga bladen.
+
+Återväxten är oförändrad: nytt skott byggs med plantans sammansättning, så
+`D` minskar bara med förnafallet (12–120 månaders uppehållstid). Att
+återväxten går till bladen först är nästa patch.
+
+**Kontroll:** numpy-vägen mot kärnan, `--verify-flora-growth 200` på `liten6`,
+utan strukturell avvikelse, med `flora_leaf_deficit` tillagd bland de jämförda
+fälten. Efter 60 tick i `f6-256` har 5 677 plantor `D > 0`, med 63 % av
+bladen kvar i median. Näringsdriften är under 3e-8 i alla fem frön. Invarianten
+och rökprovet är godkända.
+
+```
+            antal (median­massa kg) vid månad
+            30            60            90            120           149
+p259 frö 1  123 (0,37)     48 (0,21)      1             0             0
+p261 frö 1   86 (0,42)    322 (0,21)    856 (0,09)    396 (0,12)  1 003 (0,08)
+p261 frö 2  600 (0,15)    806 (0,07)  1 712 (0,03)  1 423 (0,03)  1 779 (0,03)
+p261 frö 3  153 (0,31)    183 (0,50)    597 (0,19)    209 (0,34)    743 (0,12)
+p261 frö 4   77 (0,38)     90 (0,43)    499 (0,07)    168 (0,21)    579 (0,03)
+p261 frö 5   32 (0,28)     41 (0,38)    478 (0,11)    150 (0,35)    669 (0,05)
+```
+
+**Alla fem frön lever vid månad 150**, för första gången i serien. I p259
+dog alla ut vid månad 93–132. Populationerna svänger med en period kring 30
+månader men går inte under.
+
+**Floran klarar betet.** I frö 1 står floran på 175 000–195 000 kg från
+månad 65, mot 111 000–164 000 i p259, trots fler djur. En betad planta
+behåller stam och rot och lever vidare.
+
+**Födan är bättre.** Smältbarheten är 0,48 i median (p10–p90 0,16–0,74), mot
+0,24–0,31 före. Underhållet räknat i rå föda är fortfarande 2,1–2,3 gånger
+tarmens tak i median, eller 1,2–1,4 med rätt energitäthet (fälla 9).
+
+**Kropparna krymper.** Medianmassan faller från 0,3–0,5 kg till 0,03–0,12 kg
+när populationen växer. Det är skenandet i livshistorien
+(`docs/design-regleringen.md` §1), nu i en population som lever. Enligt
+`docs/metabolismen.md` beslut 10 byggs ingen motkraft. Om litenheten är
+svaret eller en följd av den obegränsade aptiten prövas med tarmens tak.
+
+**Kostnad:** 117–484 ms per tick, mot 43–80, eftersom djuren blir 600–1 800
+i stället för att dö ut.
+
+**Förbehåll:** aptiten är fortfarande den gamla, 3–9 % av kroppen per dygn
+enligt skuggbudgeten och mer hos svältande. Tarmens tak (försök 0260) är
+inte infört.
 
 ### Bladen blir ett tillstånd (0260)
 

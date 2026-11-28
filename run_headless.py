@@ -2113,7 +2113,8 @@ def bench_flora_growth(a: argparse.Namespace, seed: int, warmup: int,
 # syns i en död slot är fortfarande ett fel, eftersom sloten återanvänds.
 _VERIFY_STORE_FIELDS = (
     "mass", "energy", "alive", "cell_idx",
-    "flora_root_mass", "flora_reserve", "flora_repro_pool", "flora_carbon_pool",
+    "flora_root_mass", "flora_leaf_deficit", "flora_reserve", "flora_repro_pool",
+    "flora_carbon_pool",
     "flora_cell_claimed", "flora_claim_share", "flora_claim_cell",
 )
 _VERIFY_WORLD_FIELDS = ("nutrient", "detritus", "detritus_structure")

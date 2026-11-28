@@ -1069,6 +1069,9 @@ def nutrient_balance(pop) -> dict[str, float]:
         from phenotype import NUTRIENT_PER_KG_LABILE, NUTRIENT_PER_KG_STRUCT
         in_flora = float(np.sum(m * (NUTRIENT_PER_KG_LABILE * (1.0 - st)
                                      + NUTRIENT_PER_KG_STRUCT * st)))
+        # Bladen som betats var labila: plantans näring är m · nc(s) − D · ΔN (0261).
+        in_flora -= float(np.sum(store.flora_leaf_deficit[flora].astype(np.float64))
+                          * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT))
         # Reserven och reproduktionspoolen är näring plantan tagit upp men ännu
         # inte bundit i vävnad. Utan dem läcker balansen i takt med upptaget.
         in_flora += float(np.sum(store.flora_reserve[flora], dtype=np.float64))
