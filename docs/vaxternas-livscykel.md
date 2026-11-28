@@ -322,7 +322,11 @@ följer inte med:** rotandelen är 0,632–0,639 i alla kvintiler, strukturandel
 Fri näring korrelerar 0,54 med grannen och 0,16 fyra celler bort, biomassan
 0,33 och 0,13 — fläckarna är en till två celler, mindre än fröspridningen.
 Mineraliseringen ur förnan är fjorton gånger vittringen, så varje cell göds av
-sitt eget bestånd. Markvattnet är grovkornigt men svagt och drivs mer av
+sitt eget bestånd. **Förbehåll (28 november):** att fläckarna är mindre än
+fröspridningen gäller en planta vid vuxenmassan, 23 kg (median 1,35, p90 7,5
+celler). För en faktisk planta på 1 kg med fröet 0,157 kg ger kärnan median
+0,28 och p90 1,6 celler. Talen är räknade ur kärnan, inte avlästa ur en
+körning (`docs/geologin-och-vattnet.md` 7.8). Markvattnet är grovkornigt men svagt och drivs mer av
 växternas uttorkning än av terrängen. Temperaturen är densamma överallt
 (grinden 0,69–0,74 i varje kvintil). Ingen planta växer upp under samma
 villkor som sin moder. Detaljerna och markens sida står i

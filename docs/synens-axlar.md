@@ -1025,78 +1025,139 @@ tuggan under 0,5 mg, intagstakten 0,02–0,03 g/min, och betet ryms inte i den
 vakna tiden i 89–100 % av djurtickarna, inte heller vid bästa målet. Aptiten
 är dessutom för stor, 250–350 g per dygn för djur på omkring en kilo.
 
-**Ätplatsmodellen måste räkna mot plantorna.** Floran är individer på i snitt
-en kilo, omkring fem per cell; födan är samlad, inte utbredd. Vid en planta
-begränsar munnen tuggan (Shipleys koncentrerade föda), och tiden mellan
-tuggorna blir gången mellan plantorna (Spalinger & Hobbs 1992, process 2).
-Formen skissas om innan 0253 byggs. Se TODO, 0252.
+~~**Ätplatsmodellen måste räkna mot plantorna.**~~ *Återkallat 28 november,
+se nästa avsnitt.* Slutsatsen i 0252 var att födan sitter i kompakta plantor,
+så att munnen fyller varje tugga vid en planta (Shipleys koncentrerade föda).
 
-### Byggplan — *Förslag*, att godkännas
+### Plantgeometrin vid munnen — *Mätt* (28 november)
 
-Ordningen följer besluten: tidsbudgeten först, händelserna längs banan sedan.
-Dygnsticket kom först som 0250 och spegelrättelsen vid födseln som 0251;
-numren nedan flyttas därför två steg (budgeten i skugga blir 0252, och så
-vidare). Varje dynamikändring körs med fem frön i `f6-256`,
-150 månader, mot föregående patch; instrumentpatcharna är bitidentiska.
-
-**Förutsättning, före 0250:** avgör om serien ska mätas med faunan insatt vid
-florans jämvikt (`insatts_vid: jamvikt`). Alla körningar i 0235–0249 låg i
-florans insvängning, 30 % över jämvikten; betestiden gör faunan känslig för
-just floratätheten, så en transient i floran blir en transient i faunan.
-
-**0250 — instrument: budgeten i skugga.** Bitidentisk. Varje djur och tick
-räknas budgeten fram utan att tillämpas: sömn, intagstakt ur ätplatsen,
-betestid till mättnad, målet och färdtiden, och om ticken räcker. Loggas per
-månad som fördelningar. Visar hur ofta ticken inte räcker, var, och vad
-målsökningen över cellerna kostar i tid — innan något byggs på det.
-
-**0251 — sömnen och betet som ätplatser.** Dynamik.
+`runs/atplats-geometri/probe.py`, `f6-256` frö 1, tick 0, levande plantor med
+massa (242 054 st). Ingen stegning.
 
 ```
-T_vaken = T_tick · (1 − sömnandel(M))
-I       = s / (t_bit + s / R_tugg),   s = f · ρ · b² (glest) eller munnens tak
-t_bete  = min(T_vaken, behov / I)
-fri vila = T_vaken − t_bete
+per planta        massa p50 1,30 kg   åtkomlig 0,56 kg   bladarea 46 m² (p10–p90 22–85)
+per bebodd cell   plantor p50 5       bladareaindex Λ 2,35 (p10 1,0, p90 3,5)
+                  total 61 g/m²       åtkomlig 27 g/m² (p10–p90 12–41), massviktad 31
+andel bebodda celler med Λ > 1        90 %
 ```
 
-Intaget ersätter `consume_food`:s svepta kapsel och Hollings tak.
-Förflyttningen är oförändrad i denna patch. **Utgår:** `forage_path_rate`,
-`graze_take_frac`, `graze_handle_h` (och `_svept_yta`). **Tillkommer**, med
-källa: `t_bit`, `R_tugg`-förankringen, `b(M)`, `r_n(M)`, `θ = ±10°`
-(antagande), `sömn(M)`. Mäts: intag per kg kropp, andel tickar där ticken
-inte räcker, boom och krasch, florans biomassa, strid och förtur vid betet
-(förutsägelse: födan blir lokalt knapp, 0248 omprövas).
+**Kronorna täcker cellen.** En planta bär i medel bladarea motsvarande halva
+cellen, och i nio celler av tio överlappar kronorna. Florans egen ljusmodell
+lägger dessutom bladarean över hela cellen (Beer–Lambert i Λ, avsnitt 3.6 i
+`docs/vaxternas-livscykel.md`). Att läsa plantan som en kompakt tuva skulle ge
+faunan en annan växt än floran räknar med. För att munnen ska fyllas vid en
+planta (`s_max` ≈ 9 mg vid 2 kg) måste den åtkomliga massan ligga på minst
+75 g/m² inom kronan. Med 0,56 kg åtkomligt ryms det på högst 7,5 m², ett
+bladareaindex på omkring sex inom kronan, mot ljusmodellens spridning över
+cellen. **Mattan är alltså rätt modell vid den här tätheten, räknad mot
+cellens åtkomliga massa per yta.** Geometrin ägs av floran, och faunan läser
+den.
 
-**0252 — målet och färden.** Dynamik. Målet för föda och värme väljs fritt
-inom synvidden som den cell där behovet täcks på kortast tid; övriga anspråk
-har redan ett mål. `t_färd = d / v_färd`, `v_färd = 1,09 · M^0,222 m/s`
-(Heglund & Taylor 1988), dras från den vakna tiden före betet. Nettoförflyttningen
-blir färden plus betets strövning. **Utgår:** `v_travel_ref`, `v_ref_mass_kg`
-(ersätts av Heglund & Taylors konstanter). Mäts: steglängd, andel tick med
-färd, värmeanspråkens verkan (förutsägelse: noll färd för värme), rakhet.
+**Felet i 0252 var aptiten och var djuren står, inte mattan.** Med aptiten
+250–350 g per dygn och orört bete (31 g/m², tugga 2,3 mg vid 1 kg) skulle
+betet ta 28–40 timmar. Med ett behov i storleksordningen 3–5 % av
+kroppsvikten (nedan) tar det 3–6 timmar.
 
-**0253 — målets minne.** Dynamik. En färd som inte hinns klart inom ticken
-fortsätter mot samma mål nästa tick; minnet ägs av anspråket och omprövas
-när ett annat anspråk vinner. Mäts: andel färder som sträcker sig över flera
-tick.
+### Ätandet — *Förslag* (28 november)
 
-**0254 — tröttheten i tickens skala.** Dynamik. Trötthet uppstår bara av arbete
-över den aeroba förmågan (flykt, rusning i strid och anfall, färd längre än
-uthålligheten), återhämtas med halveringstid i den snabba fasens storlek, och
-den tid det tar är budgetens tvingade vila; resten bärs som `Fg`. **Utgår:**
-`fatigue_effort`, `fatigue_recover` per månad. Mäts: `Fg`-fördelning, tvingad
-vila efter strid.
+Ätandet som helhet: hur stor tuggan blir, hur lång tid den tar, hur mycket
+djuret vill ha och hur länge det betar. Allt räknas ur storheter med källa.
+Ingen ny konstant läggs till utöver tarmens fyllnad (`docs/metabolismen.md`
+§3). Det ersätter `consume_food`:s svepta kapsel och Hollings tak.
 
-**0255–0257 — händelserna längs banan.** Parning, predation och strid, var för
-sig, som möten ur närmaste avstånd mellan delsträckor med olika fart (färd,
-bete), avgjorda i tidsordning.
+```
+vaken tid      T_vaken = dygnet − sömn(M)               sömn = 9,47 · M^−0,159 h
+tugga          s = min(s_max(M), ρ_åtk · b²)            b = 8,6 · M^0,36 mm
+tid per tugga  t_t = t_bit + s / R_tugg                 t_bit = 0,015 min
+                                                        R_tugg = 70 · (M/62)^0,70 g/min
+intagstakt     I = s / t_t
+behov          Q = aptiten ur tarmen (docs/metabolismen.md §3)
+betestid       t_bete = min(T_vaken − t_färd, Q / I)
+fri vila       det som blir över
+```
 
-**Instrumentpatchar emellan** där en dynamikändring behöver ett mått som inte
-finns; de numreras i ordning när de behövs.
+`ρ_åtk` är cellens åtkomliga biomassa per m², alltså `store.flora_cell_mass`
+genom cellarean. Det är samma storhet som refugen redan avgränsar.
+Uttaget fördelas på plantorna i cellen som i dag.
 
-**Kvar att avgöra längs vägen, inte före 0250:** tuggans tak i tätt bete
-(Shipleys M^0,72 utan koefficient; tackornas 91,5 mg vid 62 kg är en
-kandidat), räckviddens svaga förankring, och om matsmältningen ska kräva vila.
+**Regimerna faller ut.** Munnen fylls (`s = s_max`) först vid omkring
+75 g/m² åtkomligt hos ett djur på 2 kg. Modellens orörda mark har 12–41, så
+världen ligger i den glesa regimen, där intaget är proportionellt mot
+tätheten. Det gör att `s_max`:s svaga förankring knappt spelar roll i dag. Den
+täthetsberoende regleringen kommer ur att betestiden på avbetad mark blir
+längre än den vakna tiden. Djuret måste då flytta, och målet väljs av
+budgeten (ovan).
+
+**Vad det ger vid 1 kg** (räknat, inte simulerat; b = 8,6 mm, R_tugg = 3,9
+g/min, vaken 14,5 h):
+
+```
+                         ρ_åtk     tugga     intag     betestid för 30–50 g
+orört, start             31 g/m²   2,3 mg    8,8 g/h   3,4–5,7 h
+egen cell, p252 mån 0–20  7 g/m²   0,5 mg    2,0 g/h   15–25 h  -> ryms inte, flytt
+```
+
+**Tuggningen** är 4 % av tiden per tugga vid 2,3 mg. Formen kan därför tas
+med som den beslutades utan att den bär utfallet.
+
+**Uttömningen inom ticken** räknas inte i första steget. Ett djur som tar
+40 g ur en cell med 2,7 kg åtkomligt sänker tätheten 1,5 %. Det är flera djur
+i samma cell som tömmer den, och de betar i tur och ordning som i dag.
+Approximationen gäller så länge behovet är litet mot cellens åtkomliga massa.
+
+**Strövfarten** följer av ätplatsen (±10°, beslutat) som förut, men ytan
+som betas av per tid är `b² / t_t` oavsett vinkel.
+
+### Byggplan — *Förslag*, omritad 28 november
+
+Den första byggplanen (godkänd 26 september) föll vid sin första mätning
+(0252), och dess nummer 0253–0257 gick till städpatchar efter Ultrareview. Det
+som gäller nu:
+
+**Mätramen — Beslutat 28 november (användaren):** transienten accepteras.
+Faunan sätts inte in vid florans jämvikt. Användaren frågade om en kort väntan
+skulle låta floran "komma igång". Mätningen
+(`runs/flora-start`, `f6-256-utan-fauna` med dygnstick, 36 månader) visar att
+floran saknar en sådan fas. 23 % av de sådda plantorna svälter vid första
+ticken. Därefter faller massan jämnt, 313 000 → 262 000 kg på 10 månader och
+214 000 på 36, eftersom åldersdöden (80–180 per halvmånad) är större än
+etableringen (10–70). Medianplantan krymper 1,30 → 0,83 kg. En väntan ger
+faunan mindre föda i samma transient. **Förslag:** faunan sätts in vid start
+som i dag, och då behöver ingen ny baslinje köras. Transienten rättas på
+florans sida, med sådd mot lokal bärförmåga (`docs/vaxternas-livscykel.md`
+§10).
+
+Varje dynamikändring körs med fem frön i `f6-256`, 150 månader, mot
+föregående patch. Instrumentpatcharna är bitidentiska. Baslinje: `runs/p252`.
+
+1. **0258 — instrument: aptiten ur tarmen i skuggan.** Budgeten i skugga
+   räknar behovet som tarmens genomflöde i stället för `onskat_intag_kg`.
+   Mäts mot p252: andelen djurtick där betet ryms i den vakna tiden, i egen
+   cell och vid bästa målet.
+2. **0259 — aptiten ur tarmen.** Dynamik. Tarmens genomflöde blir taket på
+   intaget och ersätter `eat_rate · dt` (F2). Betet är i övrigt oförändrat.
+   Mäts: intag per kg kropp och dygn (mål 3–6 %), boom och krasch.
+3. **0260 — aptitens energitäthet.** Dynamik. Reservens utrymme och
+   förbrukningen räknas i sina egna tätheter i stället för `E_labile`
+   (fälla 9).
+4. **0261 — sömnen och betet ur tuggan.** Dynamik, enligt ätandet ovan.
+   **Utgår:** `forage_path_rate`, `graze_take_frac`, `graze_handle_h`,
+   `_svept_yta`. Mäts: andel tick där ticken inte räcker, florans biomassa,
+   strid och förtur vid betet (förutsägelse: födan blir lokalt knapp, och 0248
+   omprövas).
+5. **0262 — målet och färden**, som förut: målet väljs fritt inom synvidden,
+   `v_färd = 1,09 · M^0,222` m/s. **Utgår:** `v_travel_ref`,
+   `v_ref_mass_kg`.
+6. **0263 — målets minne.**
+7. **0264 — tröttheten i tickens skala.**
+8. **0265 och framåt — händelserna längs banan:** parning, predation och
+   strid, var för sig.
+
+**Instrumentpatchar emellan** får nummer i ordning när de behövs. Numren ovan
+flyttas om en rättelse kommer emellan.
+
+**Kvar att avgöra längs vägen:** tarmens fyllnad (`docs/metabolismen.md` §3),
+räckviddens svaga förankring, och om matsmältningen ska kräva vila.
 
 
 ---

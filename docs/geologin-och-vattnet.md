@@ -399,6 +399,56 @@ rot mot skott svarar mot vatten mot ljus, och rotdjup mot jorddjup.
 
 En ändring per commit, och varje dynamikändring med fem frön.
 
+### 7.8 Jämviktsdjupet räknat offline — *Mätt* (28 november)
+
+Steg 1 i 7.7. `runs/markdjup/hstjarna.py` och `hstjarna_utjamnad.py`,
+`f6-256`, terrängfrö 1–5. Ingen simulering. Konvexiteten är `κ = −` hexlaplacianen
+av höjden i meter. Svept: `P0` 0,05–0,5 mm/år, `K` 0,001–0,01 m²/år,
+`h0 = 0,5` m.
+
+```
+landets relief             20–29 m (scenariot och TODO anger 53 m, troligen med havsbotten)
+κ på land p10/p50/p90      ±2,4–6,9e-3 per meter, median nära noll
+konkav eller nästan plan   49 % av landet (41–44 % efter utjämning med σ 5 celler)
+h* på konvex mark p50      0,7–3,0 m beroende på P0 och K; p10–p90-spannet ~1,3 m överallt
+berg i dagen               0–18 %, bara vid P0 = 0,05 och K = 0,01
+autokorrelation h*         0,32 / −0,15 / 0,05 / −0,01 / 0,00 vid 1/2/4/8/16 celler
+  med κ på utjämnad yta    σ 2,6 celler: 0,90 / 0,74 / 0,41 / 0,10 / 0,05
+fröspridningen (kärnan)    planta på 1 kg, frö 0,157 kg: median 0,28, p90 1,6 celler
+                           vuxen 23 kg, frö 0,007 kg: median 1,35, p90 7,5 celler
+```
+
+**Krav (b) faller med Heimsaths form på den här terrängen.** Konvexiteten
+byter tecken varannan cell, så djupet gör det också. Mönstret är finare än
+fröspridningen och korrelerar negativt redan två celler bort. Grövre mönster
+uppstår bara om `κ` räknas på en utjämnad yta, alltså över sluttningens längd
+i stället för cellens. Det vore ett nytt modellval, och skalan saknar
+motivering.
+
+**Halva landet saknar jämvikt.** Taket för konkava celler (7.2, öppet) är
+alltså inte en detalj, eftersom det sätter djupet för hälften av världen.
+
+**Vattenkapaciteten skulle knappt skilja mellan platser.** Med så små `κ`
+blir `h*` 1–4 m på nästan all konvex mark, djupare än ett rotdjup på 0,3–1 m,
+och `W_max = min(h, rotdjup) · θ` mättas därför vid rotdjupet överallt. `h*`
+beror dessutom bara logaritmiskt på `κ`: tio gånger större `κ` ger 1,15 m
+grundare jord.
+
+**Följd för 7.7:** steg 3–5 kan inte byggas som de står. Platsen behöver en
+grovkornig egenskap ur något annat än cellens krökning. Kandidater som inte
+prövats:
+- uppströmsarean, som redan finns i dräneringsnätet;
+- avståndet till fåran;
+- en berggrund med egna fläckar, alltså ett modersmaterial med en rumslig
+  skala som sätts i scenariot.
+
+Valet är användarens.
+
+**Förbehåll:** sjöar räknas som land om höjden är ≥ 0. Utjämningen är n
+medelvärdessteg över cellen och dess sex grannar, och σ är ungefärlig. Talen
+för fröspridningen är räknade ur kärnan för en typisk planta, inte avlästa ur
+en körning.
+
 ---
 
 ## 8. Låsta beslut — *Beslutat*

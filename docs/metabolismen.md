@@ -145,6 +145,49 @@ Jästa andelar: 11 % vid 100 g, 26 % vid 2 kg, 70 % vid 500 kg, mot uppmätta
 - **Hungern** (`Body.hunger`) ser bara energi: reservens fyllnad, massan mot
   kroppens egen topp, och full hunger vid underskott. Den ser inte kvävet.
 
+**Mätt (0252):** aptiten är 250–350 g rå föda per dygn för djur på omkring en
+kilo, alltså 25–35 % av kroppsvikten. Hos svältande djur når den taket
+`eat_rate · dt` = 2,96 kg. Orsaken är att behovet räknar hela reservens lediga
+utrymme som något som ska fyllas inom ticken: en stock behandlas som en takt
+(F2, fälla 1). Dessutom räknas utrymmet i `E_labile` (fälla 9).
+
+### Aptiten ur tarmen — *Beslutat* form (28 november), *Förslag* konstanter
+
+**Beslutat (användaren):** taket på intaget är tarmens volym genom
+uppehållstiden. Det är den klassiska matsmältningsbegränsningen. Tarmens
+innehåll växer som M¹ (Parra 1978; samma antagande som Jarman–Bell och som
+`retention_time_h` redan bygger på), och behovet växer som M^0,75. Därför
+växer uppehållstiden som M^0,25.
+
+```
+genomflöde   Q_tarm = G(M) · dygnet / τ(M)          kg torrsubstans per tick
+             G = g · M          tarmens fyllnad i torrsubstans
+             τ = retention_time_h(M) = 20 h · (M / 2 kg)^0,25       (finns)
+energibehov  Q_E    = (förbrukning + reservens utrymme) / (assimilation · e)
+aptit        Q = min(Q_tarm, Q_E)
+```
+
+Reservens utrymme får stå kvar som stock. Ett djur med tom reserv äter så
+fort tarmen medger och fyller den över flera dygn. Det är hyperfagin efter
+svält, och den behöver ingen påfyllnadskonstant. `Q_tarm ∝ M^0,75`, så taket
+följer kroppen och `eat_rate` utgår som massfri konstant (F2, avsnitt 13).
+
+**Inget nytt tillstånd i första steget.** Med `τ` ≈ 17 h vid 1 kg mot en tick
+på 24 h kan genomflödet räknas kvasistatiskt. Magens fyllnad behöver bli ett
+tillstånd först om ticken blir kortare än uppehållstiden.
+
+**Konstanten `g` saknar verifierad källa.** Storleksordningen: herbivorers
+tarminnehåll är i storleksordningen 10–15 % av kroppsvikten vått, och
+innehållet är till 10–20 % torrsubstans. Torrsubstansens andel sjunker med
+kroppsstorleken (Müller m.fl. 2013, *PLoS ONE* 8: e68714, enligt abstraktet;
+artikeln gick inte att läsa härifrån). Det ger `g` ≈ 0,015–0,025, och vid
+1 kg `Q_tarm` ≈ 21–36 g per dygn, 2–4 % av kroppsvikten. Verkliga små
+växtätare äter i storleksordningen 4–6 % per dygn. **Förbehåll:** `τ` är
+kalibrerad mot den jästa fiberandelen (15–25 % hos kanin), inte uppmätt, och
+`Q_tarm` ärver kalibreringen. Både `g` och `τ` bör förankras i samma källa:
+Müller m.fl. 2013 har allometrier för tarmens fyllnad, intaget och
+uppehållstiden över 77 arter.
+
 ---
 
 ## 4. Kvävet i kroppen — *Byggt* (0216, 0222)

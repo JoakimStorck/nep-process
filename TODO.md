@@ -2667,7 +2667,9 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0255~~ | `VarldSpec.dt` importerar `world.DYGN` i stället för att upprepa talet 1/30,436875 | tiden | **klart**, se nedan — samma flyttal, bitidentisk |
 | ~~0256~~ | den onåbara grenen `d_m[rows, j]` i budgetinstrumentet tas bort; `d_m` har alltid en rad | tiden | **klart**, se nedan — bitidentisk, även budgetloggens `foda` |
 | ~~0257~~ | skada från ett annat djur, med tak, spegling och dödsorsak, samlas i `_tillfor_skada`; den stod tre gånger i striden och anfallet | striden | **klart**, se nedan — bitidentisk; dödsgrenarna för strid och försvar nås inte i någon körning efter 0250 och är provade direkt |
-| — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **öppen** — funnen i 0252 |
+| — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **form beslutad** 28 nov: tarmens volym genom uppehållstiden (`docs/metabolismen.md` §3); konstanten `g` saknar verifierad källa; byggs som 0258–0260 |
+| ~~—~~ | mätning: plantgeometrin vid munnen, `f6-256` frö 1, tick 0 (`runs/atplats-geometri`) | rörelsen | **klart**, se nedan — kronorna täcker cellen (Λ p50 2,35, > 1 i 90 % av cellerna); mattan är rätt modell, och 0252:s slutsats att tuggan ska räknas mot plantorna är återkallad |
+| ~~—~~ | mätning: florans första 36 månader med dygnstick, utan fauna (`runs/flora-start`) | floran | **klart**, se nedan — ingen inkörningsfas; floran faller jämnt från start, och en kort väntan med faunan ger inget |
 | ~~—~~ | mätning: florans insvängning, bördighet och mångfald utan fauna, 500 månader (`runs/flora-utan-fauna`) | floran | **klart**, se nedan |
 | — | världen skapas överfull: sådden fyller tills fri näring tar slut; floran faller från 313 000 till 213 000 kg på 50 månader, slår över nedåt och landar kring 240 000 efter 200–300 månader. Alla fem-frö-körningar (150 mån) har legat i transienten | floran | **öppen** — sådd mot lokal bärförmåga, eller fauna insatt efter insvängningen (`insatts_vid: jamvikt` finns) |
 | — | bördighet och vatten styr inte floran: biomassa per landcell mot vittring ρ ≈ −0,09; de blötaste cellerna har minst växtlighet (ρ upp till −0,66, en femtondel av de torraste) | floran | **öppen** — mätt, se nedan: den fria näringen binder, och vittringen når inte fram dit den sätts in |
@@ -2681,6 +2683,9 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | näringen är florans egen: mineraliseringen ur förnan tillför 164 kg/mån på land mot vittringens 12. Varje cell göds av sin egen förna, så bördigheten följer beståndet och inte platsen, och vittringens mönster kan inte synas | floran | **öppen** — grundorsaken till att bördigheten inte styr floran |
 | ~~—~~ | dokument: `docs/geologin-och-vattnet.md` reviderad till den gällande sanningen om terräng, jord, vatten och näringens fysiska väg; `docs/arkiv/naringens-ekonomi.md` markerad som ersatt | världen | **klart** |
 | — | markmodellen: vattnets storheter saknar enhet (`soil_capacity`, `et_max`, `rain_base`, `water_per_kg`), och platsen äger ingenting som beståndet inte ändrar. Förslag: jorddjup ur jordbildning mot krypning, vatten i mm, vittring ur jordbildningen, rotdjup, humus | världen | **förslag** — `docs/geologin-och-vattnet.md` avsnitt 7; väntar på beslut om form och konstanter |
+| ~~—~~ | mätning: jämviktsdjupet `h*` offline, `f6-256` terrängfrö 1–5 (`runs/markdjup`) | världen | **klart**, se nedan och `docs/geologin-och-vattnet.md` 7.8 |
+| — | jorddjupet ur Heimsaths jämvikt uppfyller inte krav (b): konvexiteten byter tecken varannan cell, 49 % av landet är konkavt eller plant och saknar jämvikt, och `h*` blir 1–4 m nästan överallt, så vattenkapaciteten mättas vid rotdjupet | världen | **öppen** — platsen behöver en grovkornig egenskap ur något annat än cellens krökning; användarens val |
+| — | landets relief i `f6-256` är 20–29 m, inte 53 m som scenariot och TODO anger (troligen med havsbotten) | världen | **öppen** — kontrollera vad 53 m mäter |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2858,6 +2863,69 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Mätning: plantgeometrin vid munnen
+
+*Prob utan stegning, `runs/atplats-geometri/probe.py`, `f6-256` frö 1, tick 0.*
+
+0252 drog slutsatsen att födan sitter i kompakta plantor, så att munnen fyller
+tuggan vid en planta. Proben prövar det mot florans egen geometri. Plantan
+har massan 1,30 kg (p50), varav 0,56 kg åtkomligt, och bladarean 46 m². En
+bebodd cell har 5 plantor och bladareaindexet 2,35, och 90 % av cellerna har
+Λ > 1. Kronorna täcker alltså cellen, och ljusmodellen lägger bladen över
+hela cellen. Åtkomlig massa är 27 g/m² (p10–p90 12–41). En kompakt tuva som
+fyller munnen vid 2 kg skulle kräva ett bladareaindex på omkring sex inom
+kronan.
+
+**Slutsats:** mattan, räknad mot cellens åtkomliga massa per yta, är rätt vid
+den här tätheten. Det som fällde budgeten i 0252 var aptiten: med 250–350 g
+per dygn tar betet 28–40 timmar även på orörd mark, och med 3–5 % av
+kroppsvikten 3–6 timmar. Ätandet och den omritade byggplanen står i
+`docs/synens-axlar.md` §10b.
+
+**Bifynd:** 72 698 av 314 752 floraslotar har massan noll vid tick 0 men är
+levande. Det är de sådda plantor som svälter vid första ticken (raden om
+sådden).
+
+### Mätning: florans första 36 månader med dygnstick
+
+*`runs/flora-start`, `f6-256-utan-fauna` frö 1, 1 100 tick, HEAD 2590b61.*
+
+Frågan var om faunan bör vänta en kort tid så att floran hinner "komma igång".
+Floran saknar en sådan fas:
+
+```
+månad          0       4      10      20      36
+flora (kg) 313 000 290 000 262 000 234 000 214 000
+plantor    242 000 221 000 198 000 174 000 151 000
+massa p50     1,30    1,32    1,27    1,15    0,83
+```
+
+23 % av sådden svälter vid första ticken. Därefter dör 80–180 plantor av
+ålder per halvmånad medan 10–70 etablerar sig, så beståndet faller jämnt.
+Förloppet är detsamma som vid `dt = 0,02` (`runs/flora-utan-fauna`). En väntan
+ger faunan mindre föda i samma transient. Transienten accepteras (användaren,
+28 november), och faunan sätts in vid start som i dag.
+
+### Mätning: jämviktsdjupet offline
+
+*`runs/markdjup/hstjarna.py` och `hstjarna_utjamnad.py`, `f6-256`, terrängfrö
+1–5, ingen simulering.*
+
+Markmodellens steg 1 (`docs/geologin-och-vattnet.md` 7.7). Med Heimsaths
+`h* = h0 · ln(P0 / (K · κ))` över litteraturens intervall:
+
+- **Konvexiteten byter tecken varannan cell.** `h*` korrelerar 0,32 med
+  grannen och −0,15 två celler bort, finare än fröspridningen (median
+  0,28–1,35 celler, p90 1,6–7,5). Krav (b) faller.
+- **49 % av landet** är konkavt eller plant och saknar jämvikt.
+- **`h*` blir 1–4 m** på nästan all konvex mark, så
+  `W_max = min(h, rotdjup) · θ` mättas vid rotdjupet. Berg i dagen finns bara
+  vid den grundaste kombinationen.
+- Grövre mönster ger bara en krökning räknad på en utjämnad yta (σ 3–5
+  celler), vilket vore ett nytt modellval.
+
+Detaljerna står i 7.8. Steg 3–5 i 7.7 byggs inte som de står.
 
 ### Skadan från ett annat djur har en väg (0257)
 
