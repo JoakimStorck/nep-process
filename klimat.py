@@ -58,10 +58,22 @@ from __future__ import annotations
 
 import math
 
-# Jordens axellutning. Används inte ännu — deklinationen kommer med
-# fotoperioden — men står här eftersom den är planetens egenskap och inte
-# klimatets.
+# Jordens axellutning. Deklinationen i `extraterrestrisk_stralning` läser den;
+# FAO-56 ekv. 24 skriver samma amplitud som 0,409 rad.
 OBLIQUITY_DEG: float = 23.44
+
+# Solkonstanten, MJ per m² och minut (FAO-56 ekv. 21, `refs/allen-1998.txt`).
+SOLKONSTANT_MJ_M2_MIN: float = 0.0820
+
+# Ångström–Prescott (FAO-56 ekv. 35): `Rs = (a_s + b_s · n/N) · Ra`. FAO
+# rekommenderar 0,25 och 0,50 där inga kalibrerade värden finns.
+ANGSTROM_A: float = 0.25
+ANGSTROM_B: float = 0.50
+
+# Vårdagjämningen som dag på året i FAO:s räkning: ekv. 24 har sin nollgång vid
+# `J = 1,39 · 365 / 2π`. Modellens t = 0 är vårdagjämningen (world.py), så
+# kalendern knyts här och ingen annanstans.
+_VARDAGJAMNING_J: float = 1.39 * 365.0 / (2.0 * math.pi)
 
 # --- Anpassade koefficienter -------------------------------------------------
 #
@@ -136,6 +148,37 @@ def beskriv(latitud: float, kontinentalitet: float) -> str:
         f"  (kallast {Tm - Ta:.1f}, varmast {Tm + Ta:.1f})"
         f"  eftersläpning {faseftersläpning(kontinentalitet):.1f} mån"
     )
+
+
+def extraterrestrisk_stralning(latitud: float, t_manad: float, year_len: float = 12.0) -> float:
+    """
+    Strålningen vid atmosfärens topp, MJ per m² och dygn, FAO-56 ekv. 21–25
+    (`refs/allen-1998.txt`, kapitel 3). Ren astronomi: latitud och dag.
+
+    `t_manad` är modellens tid; t = 0 är vårdagjämningen. Deklinationen har
+    axellutningen som amplitud. Söder om ekvatorn vänds årstiden av latitudens
+    tecken i formeln, utan särfall. Polarnatt ger noll och midnattssol full
+    dag via klämningen av solnedgångsvinkeln.
+    """
+    yl = float(year_len) if float(year_len) > 1e-9 else 12.0
+    frac = (float(t_manad) % yl) / yl
+    J = _VARDAGJAMNING_J + 365.0 * frac
+    phi = math.radians(float(latitud))
+    dr = 1.0 + 0.033 * math.cos(2.0 * math.pi * J / 365.0)           # ekv. 23
+    delta = math.radians(OBLIQUITY_DEG) * math.sin(2.0 * math.pi * frac)  # ekv. 24
+    x = -math.tan(phi) * math.tan(delta)
+    ws = math.acos(max(-1.0, min(1.0, x)))                            # ekv. 25
+    ra = (24.0 * 60.0 / math.pi) * SOLKONSTANT_MJ_M2_MIN * dr * (
+        ws * math.sin(phi) * math.sin(delta)
+        + math.cos(phi) * math.cos(delta) * math.sin(ws))             # ekv. 21
+    return max(0.0, ra)
+
+
+def globalstralning(latitud: float, t_manad: float, solskenskvot: float,
+                    year_len: float = 12.0) -> float:
+    """Strålningen vid marken, MJ per m² och dygn, Ångström (FAO-56 ekv. 35)."""
+    nN = _klamp01(solskenskvot)
+    return (ANGSTROM_A + ANGSTROM_B * nN) * extraterrestrisk_stralning(latitud, t_manad, year_len)
 
 
 def _klamp01(x: float) -> float:

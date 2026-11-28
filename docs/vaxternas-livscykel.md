@@ -651,7 +651,8 @@ bladen en egen struktur. Det är ett eget steg efter 6.
    och vad dagens ljuspass ger i kg per m² och år i jämvikt (`runs/flora-utan-fauna`).
    Ingen kod.
 2. **Instrument:** inkomsten enligt Monteith i skugga, bredvid dagens, i
-   `f6-256-utan-fauna` till jämvikt.
+   `f6-256-utan-fauna` till jämvikt. *Byggt i 0265*: absorberad PAR med
+   modellens och Wrights bladyta, och tillväxten som integral, i världsloggen.
 3. **Dynamik:** ljuset ur PAR och ε, `light_input` utgår.
 4. **Dynamik:** SLA ur Wright.
 5. **Ommätning** av florans mätpunkter, 300 månader utan fauna, och sedan

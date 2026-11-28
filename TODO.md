@@ -2675,6 +2675,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0262~~ | återväxten går till bladen: skottets tillskott byggs som blad så länge bladunderskottet finns, till kostnaden `(1 − ρ)·s·ΔN` mer näring per kilo; kärnan lämnar ut det underskott förnafallet tog | floran | **klart**, se nedan — fyra frön av fem lever vid månad 150; kropparna 0,15–0,38 kg mot 0,03–0,12; färre djur |
 | ~~0263~~ | aptiten ur tarmen: `onskat_intag_kg` = min(tarmens genomflöde, energibehovet), `eat_rate` utgår (försök 0260 igen, nu med bladen som föda) | budgeten | **klart**, se nedan — aptiten 3,2–6 % av kroppen per dygn; grundarna dör ut tidigt i två frön, tre boomar och kraschar till 1–85 djur vid månad 150 |
 | ~~0264~~ | `platsbild.py`: stillbilder av landskapet och floran från en vald kamera, från marken eller uppifrån — ett mätinstrument, `docs/bilden.md` | bilden | **klart**, se nedan — rent instrument, banan orörd; `f6-256` frö 1 vid månad 150 ser ut som ett glest buskland, inte en gräsmark |
+| ~~0265~~ | Monteiths inkomst i skugga: absorberad PAR ur instrålningen (FAO-56, scenariots latitud) med modellens och Wrights bladyta, och florans tillväxt, som integraler i världsloggen | ljuset, steg 6.2 | **klart**, se nedan — bitidentisk; numpy- och numba-vägen ger samma skugga |
 | — | födan är för dålig för en tarm av verklig storlek: skenbar smältbarhet `aD` 0,24–0,38 (hela plantans medel, strukturandel 0,57–0,68) mot 0,6–0,7 i det små växtätare äter; genom tarmen ger det 0,57 BMR mot förbränningens 1,30. Faunan har levt på en obegränsad tarm (3–17 % av kroppen per dygn) | budgeten | **löst i 0261–0263**: med bladen som föda är smältbarheten 0,5–0,7 och aptiten ur tarmen bär faunan |
 | ~~—~~ | mätning: bladen som föda, `f6-256` frö 1, tick 0 (`runs/atplats-geometri`) | floran | **klart** — blad 12,9 g/m², åtkomliga 9,8; tugga 0,7–0,9 mg och 3 g/h vid 1 kg; se `docs/vaxternas-livscykel.md` 10.1 |
 | ~~—~~ | mätning: höjden ur Niklas & Enquist 2001 mot djurens räckvidd, `f6-256` frö 1, tick 0 | floran | **klart** — plantorna 2–3 m, 3–7 % av bladen åtkomliga för 0,3–2 kg (0,3–0,7 g/m²); steg 4 kräver steg 6 först, se `docs/vaxternas-livscykel.md` 10.1 |
@@ -2878,6 +2879,37 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Monteiths inkomst i skugga (0265)
+
+*Instrument, steg 6.2 i `docs/vaxternas-livscykel.md` 10.2.*
+
+`klimat.py` får instrålningen: `extraterrestrisk_stralning` (FAO-56 ekv. 21–25,
+`refs/allen-1998.txt`) ur latitud och modelltid, med t = 0 som
+vårdagjämning, och `globalstralning` med Ångström (ekv. 35, 0,25 och 0,50).
+Solkonstanten och Ångströms tal har källa; axellutningen fanns redan.
+Kontroll vid 48°: 9 187 MJ/m² och år, 41,9 MJ/m² per dygn vid
+sommarsolståndet och 8,6 vid vintersolståndet, samma som räkningen i 10.2a.
+
+`Population._skugga_monteith` anropas efter tillväxten på båda vägarna och
+integrerar, sedan förra världsposten, den infallande PAR per m² och den
+absorberade PAR över alla celler, `PAR · (1 − exp(−k Λ)) · 100 m²`, med
+ljuspassets `Λ` (modellens bladyta) och med `Λ · 20 / 182` (Wrights).
+Dessutom integreras florans tillväxt, så att produktionen inte längre är ett
+stickprov per tick. Fälten `skugga_tid_man`, `skugga_produktion_kg`,
+`skugga_par_MJ_m2`, `skugga_apar_modell_MJ` och `skugga_apar_wright_MJ`
+nollställs när posten skrivs. Inkomsten enligt Monteith blir ε gånger den
+absorberade PAR, så ε kan sättas i efterhand när källan finns.
+
+Skuggans tre antaganden står vid metoden och styr ingenting: PAR-andelen
+0,48 (McCree 1972, saknas), solskenskvoten 0,40 för hela världen (hör till
+klimatet) och Wrights 20 m²/kg.
+
+**Bitprov:** `liten6`, 400 tick, frö 1, ren HEAD mot arbetsträdet med pop-
+och världslogg. Poploggen och varje världspost är identiska utom de nya
+fälten. Konsolen skiljer bara i två radnummer i diagnostiken, `population.py:5213 → 5275`,
+eftersom koden flyttats. Numpy- och numba-vägen ger samma skuggvärden på
+fyra decimaler (`liten6`, 120 tick).
 
 ### Mätning 6.1: florans inkomst och instrålningen
 

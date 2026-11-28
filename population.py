@@ -7,7 +7,7 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 
-from world import World, WorldParams
+from world import World, WorldParams, DYGN
 from mlp import MLPGenome
 from agent import Agent, AgentParams
 from genetics import (
@@ -460,6 +460,13 @@ class Population:
     _deaths_total: int = 0
 
     _last_flora_growth: float = 0.0
+    # Skuggan av Monteiths inkomst (0265, docs/vaxternas-livscykel.md 10.2):
+    # integraler sedan förra världsposten, nollställs när posten skrivs.
+    _skugga_tid: float = 0.0
+    _skugga_produktion: float = 0.0
+    _skugga_par: float = 0.0
+    _skugga_apar_modell: float = 0.0
+    _skugga_apar_wright: float = 0.0
     _last_flora_established: int = 0
     _last_flora_dispersed_mass: float = 0.0
     # Flöden och dödsorsaker per tick. De finns för att kunna läsas i
@@ -1023,6 +1030,12 @@ class Population:
                 "dM_wither": float(wf.get("dM_wither", 0.0)),
                 "dM_decay": float(wf.get("dM_decay", 0.0)),
                 "flora_dM_growth": float(getattr(self, "_last_flora_growth", 0.0)),
+                # Skuggan (0265): integraler sedan förra posten.
+                "skugga_tid_man": float(self._skugga_tid),
+                "skugga_produktion_kg": float(self._skugga_produktion),
+                "skugga_par_MJ_m2": float(self._skugga_par),
+                "skugga_apar_modell_MJ": float(self._skugga_apar_modell),
+                "skugga_apar_wright_MJ": float(self._skugga_apar_wright),
                 "flora_established": int(getattr(self, "_last_flora_established", 0)),
                 "flora_dispersed_mass": float(getattr(self, "_last_flora_dispersed_mass", 0.0)),
                 "flora_shed": float(getattr(self, "_last_flora_shed", 0.0)),
@@ -1105,6 +1118,12 @@ class Population:
                 "nutrient_lost_mineral": float(getattr(self.world, "_nutrient_lost_mineral", 0.0)),
             })
         self._emit("world", t, payload)
+        # Skuggans integraler gäller sedan förra posten (0265).
+        self._skugga_tid = 0.0
+        self._skugga_produktion = 0.0
+        self._skugga_par = 0.0
+        self._skugga_apar_modell = 0.0
+        self._skugga_apar_wright = 0.0
 
         self._flora_want_quantiles = False
 
@@ -3104,11 +3123,53 @@ class Population:
 
         produced = float(dm[grew].sum()) if np.any(grew) else 0.0
         taken = float(spent.sum())
+        self._skugga_monteith(lam, produced, dt)
 
         if produced > 0.0 or died > 0.0 or np.any(shedding):
             self._flora_summary_cache = None
 
         return float(produced), float(taken), float(died)
+
+    # Skuggans antaganden (0265). Instrumentets, inte modellens: de styr
+    # ingenting och ska ersättas av källor innan ljuset byggs (steg 6.3).
+    #   PAR-andelen av globalstrålningen, ~0,48 (McCree 1972; saknas i refs/).
+    #   Solskenskvoten n/N, 0,40: ett antagande för hela världen. Den hör till
+    #   klimatet och borde följa läget (docs/vaxternas-livscykel.md 10.2a).
+    #   Wrights bladyta, 20 m² per kg blad: LMA ~50 g/m² för örter (Wright m.fl.
+    #   2004, refs/wright-2004.pdf; medianen per växtform står i tilläggsmaterialet).
+    SKUGGA_PAR_ANDEL = 0.48
+    SKUGGA_SOLSKENSKVOT = 0.40
+    SKUGGA_SLA_WRIGHT_M2 = 20.0
+
+    def _skugga_monteith(self, lam: np.ndarray, produced: float, dt: float) -> None:
+        """
+        Monteiths inkomst i skugga, bredvid dagens ljuspass (0265).
+
+        Integrerar sedan förra världsposten: den infallande PAR per m², den
+        absorberade PAR över alla celler, `PAR · (1 − exp(−k Λ)) · cellarea`,
+        med modellens bladyta och med Wrights, och florans faktiska tillväxt.
+        Inkomsten enligt Monteith är `ε` gånger den absorberade PAR, så ε kan
+        sättas i efterhand. `lam` är cellens bladarealindex: ljuspassets Λ i
+        cellareor, alltså m² blad per m² mark. Läser bara; skriver inget som
+        dynamiken ser, så banan är bitidentisk.
+        """
+        from klimat import globalstralning
+        WP = self.WP
+        cell_m2 = float(_ph.LENGTH_UNIT_M) ** 2
+        dygn = float(dt) / float(DYGN)
+        par = self.SKUGGA_PAR_ANDEL * globalstralning(
+            float(WP.latitud), float(self.t), self.SKUGGA_SOLSKENSKVOT, float(WP.year_len))
+        k = float(WP.light_extinction)
+        sla_cell = float(WP.leaf_area_per_kg)
+        sla_m2 = sla_cell * cell_m2 / float(WP.B_K)
+        skala_w = self.SKUGGA_SLA_WRIGHT_M2 / max(1e-12, sla_m2)
+        fang_m = float(np.sum(-np.expm1(-k * lam)))
+        fang_w = float(np.sum(-np.expm1(-k * skala_w * lam)))
+        self._skugga_tid += float(dt)
+        self._skugga_produktion += float(produced)
+        self._skugga_par += par * dygn
+        self._skugga_apar_modell += par * dygn * fang_m * cell_m2
+        self._skugga_apar_wright += par * dygn * fang_w * cell_m2
 
     def _water_per_kg_effective(self) -> float:
         """
@@ -3265,6 +3326,7 @@ class Population:
             return 0.0, 0.0, float(died)
 
         store.set_flora_claims(claimed, fl[row_plant], row_cell, row_share)
+        self._skugga_monteith(lam, float(produced), dt)
         self._last_flora_light_limited = float(light_lim)
         self._last_flora_water_limited = float(water_lim)
 
