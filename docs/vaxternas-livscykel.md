@@ -621,8 +621,8 @@ k         0,3–0,5 i gräsbestånd, över 0,7 i ört- och buskbestånd (Monsi &
 
 `light_input` utgår. Taket per cell blir instrålningen, som finns i världen
 redan genom klimatet, och fotoperioden (förslag 7022) faller ut ur samma
-astronomi. Vid 48° är PAR omkring 900 MJ/m² och år. Med ε = 1,5 och halva
-ljuset absorberat blir produktionen ~670 g/m² och år, mot dagens tak på 180.
+astronomi. ~~Vid 48° är PAR omkring 900 MJ/m² och år~~ — fel med en faktor
+två, se 10.2a: PAR är 1 900–2 100 MJ/m² och år.
 
 **3. Vad det gör med floran.** Med nio gånger mindre bladyta per kilo måste en
 planta bära nio gånger mer bladmassa för samma ljus. Med en inkomst som är
@@ -657,9 +657,10 @@ bladen en egen struktur. Det är ett eget steg efter 6.
 5. **Ommätning** av florans mätpunkter, 300 månader utan fauna, och sedan
    faunan.
 
-Steg 3 och 4 ändrar båda ljusets nivå och bör prövas var för sig, men vart och
-ett för sig kan ge en flora som inte bär sig. **Öppet för användaren:** att
-ta dem i en commit, med motiveringen att talen bara har mening tillsammans.
+Steg 3 och 4 ändrar båda ljusets nivå och kan var för sig ge en flora som
+inte bär sig. **Beslutat (användaren, 28 november):** två commits, ljuset
+först. ε ska förankras i en annan källa än Monteith 1977, och användaren
+söker en.
 
 **Källorna, lästa 28 november.**
 
@@ -687,6 +688,64 @@ ta dem i en commit, med motiveringen att talen bara har mening tillsammans.
      som kalibrerat;
   3. att räkna ε ur bladets fotosyntes, som Monsi och Saeki gör (ekv. 12–13).
      Det kräver ljusresponsens konstanter, och de är en annan källa.
+
+### 10.2a Mätning 6.1: inkomsten i dag och instrålningen — *Mätt* (28 november)
+
+Utan kodändring. Produktionen är läst ur `runs/flora-utan-fauna`
+(`f6-256-utan-fauna`, frö 1, månad 400–600, `dt = 0,02` före dygnsticket;
+0250 mätte samma förlopp med dygnstick). Världsloggens värden per tick
+(`flora_dM_growth`, `flora_dispersed_mass`) är medel av en post var
+annan månad. Det är ett stickprov, inte en integral. Bindningen är hämtad ur
+mätningen av vad som binder floran per cell, `runs/flora-bindning` (TODO.md).
+
+**Floran använder en sjättedel av ljustaket.**
+
+```
+                                    g/m² och år (land)
+ljustaket, light_input 1,5            180
+tillväxt i kropp                       23
+frömassa                                5
+summa, ungefär nettoproduktionen       28
+Scurlock 2002, ovan jord               69–1 072 (fuktig gräsmark, medel 508)
+stående massa                          46 g/m²
+```
+
+Det som binder är näringen: 63 % av plantorna och 44 % av massan. Ljuset
+binder 17 % av plantorna och vattnet 20 %. Bland näringsfallen är tillgången
+i marken det som binder i 83 %, inte rötternas förmåga.
+
+**Näringen i världen är två till tre tiopotenser för liten.** Näringen är i
+praktiken kväve: 3,3 % i labil vävnad och 0,2 % i struktur, enligt
+`NUTRIENT_PER_KG_LABILE` och `_STRUCT` i `phenotype.py`. På land ligger
+0,19 g/m² fritt i marken, 0,54 i floran och 0,62 i förnan, sammanlagt
+1,35 g/m². Upptaget är 0,43 g/m² och år, alltså 1,5 % av produktionen, och
+det är en rimlig kvävehalt. En verklig gräsmark med 300 g/m² stående massa
+bär 5–15 g kväve i växterna. Den har dessutom ett organiskt markförråd på
+storleksordningen hundratals g/m² som mineraliseras med några procent om
+året. Det förrådet ger 5–20 g/m² och år, alltså 10–50 gånger modellens
+upptag. Dessa tal är inte lästa ur någon källa i `refs/` och behöver en
+innan de används. Förnan på 130 g/m² organiskt material är modellens enda
+markförråd. Humus saknas, vilket stämmer med markmodellens lista över det
+som fattas (TODO.md, markmodellen).
+
+**Instrålningen ur astronomin vid 48°.** Den extraterrestriska strålningen
+`Ra` ur FAO-56 (Allen m.fl. 1998, ekv. 21, inte i `refs/`) är 9 190 MJ/m² och
+år, 8,6–41,9 MJ/m² per dygn. Med Ångström–Prescott `Rs = (0,25 + 0,5 · n/N) ·
+Ra` (FAO-56 ekv. 35) och solskenskvoten 0,35–0,45 blir globalstrålningen
+3 900–4 400 MJ/m² och år. PAR (48 % av den) blir 1 900–2 100, varav
+1 300–1 500 under april–september. Solskenskvoten och PAR-andelen behöver
+källor (FAO-56 och till exempel McCree 1972).
+
+**Vad det betyder för steg 6.** Förutsägelsen i punkt 3 ovan, att den
+stående massan stiger när ljuset höjs, förutsätter att ljuset binder. Det gör
+det för en sjättedel av plantorna. Med Wrights bladyta blir bladarealindex
+omkring 0,1 vid dagens massa, ljusfångsten 5 % och Monteiths inkomst ungefär
+`1,5 · 2 000 · 0,05 ≈ 150` g/m² och år. Det är fortfarande fem gånger det
+floran producerar. Steg 6 gör alltså ljuset rätt, men det höjer inte
+produktionen. Det är näringens kretslopp som håller floran på en tiondel av
+en gräsmark. Den saknade mekanismen är troligen markens organiska förråd,
+och den hör till markmodellen (`docs/geologin-och-vattnet.md` 7), inte till
+bladen.
 
 ### 10.3 Höjden efter steg 6 (steg 4, omskissad) — *Förslag* (29 november)
 

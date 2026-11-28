@@ -2698,6 +2698,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | markmodellen: vattnets storheter saknar enhet (`soil_capacity`, `et_max`, `rain_base`, `water_per_kg`), och platsen äger ingenting som beståndet inte ändrar. Förslag: jorddjup ur jordbildning mot krypning, vatten i mm, vittring ur jordbildningen, rotdjup, humus | världen | **förslag** — `docs/geologin-och-vattnet.md` avsnitt 7; väntar på beslut om form och konstanter |
 | ~~—~~ | mätning: jämviktsdjupet `h*` offline, `f6-256` terrängfrö 1–5 (`runs/markdjup`) | världen | **klart**, se nedan och `docs/geologin-och-vattnet.md` 7.8 |
 | — | jorddjupet ur Heimsaths jämvikt uppfyller inte krav (b): konvexiteten byter tecken varannan cell, 49 % av landet är konkavt eller plant och saknar jämvikt, och `h*` blir 1–4 m nästan överallt, så vattenkapaciteten mättas vid rotdjupet | världen | **öppen** — platsen behöver en grovkornig egenskap ur något annat än cellens krökning; användarens val |
+| ~~—~~ | mätning 6.1: florans inkomst mot ljustaket och instrålningen vid 48°, ur `runs/flora-utan-fauna` | floran | **klart**, se nedan — floran producerar 28 g/m² och år av takets 180, och näringen binder; kväveförrådet på land är 1,35 g/m², två till tre tiopotenser under en verklig mark; PAR 1 900–2 100 MJ/m² och år |
+| — | markens organiska kväveförråd saknas: produktionen hålls på en tiondel av en gräsmark av näringens kretslopp, inte av ljuset | floran, världen | **öppen** — `docs/vaxternas-livscykel.md` 10.2a; väntar på beslut |
 | — | landets relief i `f6-256` är 20–29 m, inte 53 m som scenariot och TODO anger (troligen med havsbotten) | världen | **öppen** — kontrollera vad 53 m mäter |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
@@ -2876,6 +2878,28 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Mätning 6.1: florans inkomst och instrålningen
+
+*Utan kodändring. Ur `runs/flora-utan-fauna` och `runs/flora-bindning`; full
+redovisning i `docs/vaxternas-livscykel.md` 10.2a.*
+
+Floran producerar omkring 28 g/m² och år (23 i kropp, 5 i frö) under ett
+ljustak på 180. Scurlocks gräsmarker ligger på 69–1 072 ovan jord. Näringen
+binder 63 % av plantorna, och tillgången i marken binder snarare än rötternas
+förmåga. Kväveförrådet på land är 1,35 g/m² (0,19 fritt, 0,54 i floran, 0,62 i
+förnan). En verklig gräsmark har hundratals g/m² organiskt kväve i marken;
+det talet saknar källa i `refs/`. PAR vid 48° ur astronomin (FAO-56) blir
+1 900–2 100 MJ/m² och år, och 10.2:s uppgift om 900 var fel med en faktor två.
+
+Slutsatsen för steg 6: ljuset ur instrålningen och Wrights bladyta gör
+geometrin rätt men höjer inte produktionen, eftersom ljuset inte binder.
+Förutsägelsen att den stående massan stiger förutsatte motsatsen.
+
+**Förbehåll:** körningen gick med `dt = 0,02`, före dygnsticket. Produktionen
+är stickprov av tillväxten per tick, en post varannan månad, och ingen
+integral. Bindningen kommer från en annan körning (`flora-bindning`, månad
+288–300).
 
 ### Stillbilder från en vald plats (0264)
 
