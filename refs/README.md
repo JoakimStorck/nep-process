@@ -82,6 +82,8 @@ kontrollerat.
 | `noriegagardea-2021.pdf` | Noriega Gardea MMA, Corral Martínez LF, Anguiano Morales M, Trujillo Schiaffino G, Salas Peimbert DP (2021). Modeling photosynthetically active radiation: a review. *Atmósfera* 34: 357–370 | översikt: PAR/Rs 0,40–0,55; 4,57 ± 0,1 µmol/J (McCree) | **finns** |
 | `ruimy-1995.pdf` | Ruimy A, Jarvis PG, Baldocchi DD, Saugier B (1995). CO2 fluxes over plant canopies and solar radiation: a review. *Adv. Ecol. Res.* 26: 1–68 | ljusutnyttjandet: Monteith 1977:s 3 g TS per MJ absorberad PAR (s. 17); daglig lutning 0,020 mol CO2 per mol fotoner (tabell 2.2); gräsmarkernas initiala lutning 0,025 (tabell 2.1) | **finns** — ersätter `monteith-1977` |
 
+| `new-2002.pdf` | New M, Lister D, Hulme M, Makin I (2002). A high-resolution data set of surface climate over global land areas. *Clim. Res.* 21: 1–25 | CRU CL 2.0: 10'-rutnät av normaler 1961–90 (solskensandel från 4 792 stationer, temperatur, dygnsspann, nederbörd). Datafilerna hämtas från crudata.uea.ac.uk till `runs/hamtat-cru` (10.2c) | **finns** |
+| `dai-1999.pdf` | Dai A, Trenberth KE, Karl TR (1999). Effects of clouds, soil moisture, precipitation, and water vapor on diurnal temperature range. *J. Climate* 12: 2451–2473 | molnen bestämmer dygnsspannets geografi och minskar det med 25–50 % (sammanfattningen); Hargreaves väg är därför cirkulär (10.2c) | **finns** |
 ### 5. Markens kväve (10.2a)
 
 | fil | referens | förankrar | status |

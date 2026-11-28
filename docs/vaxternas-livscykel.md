@@ -834,6 +834,60 @@ Invariantsviten är godkänd. Värdena är integraler, inte stickprov.
   resurs följer solen. En verklig gräsmark vid 48° växer mest i april–juli.
   Steg 6.3 ger produktionen en årstid via PAR, men bara där ljuset binder.
 
+### 10.2c Solskenskvoten ur läget — *Mätt* (28 november)
+
+Utan kodändring. Underlaget är CRU CL 2.0 (New m.fl. 2002,
+`refs/new-2002.pdf`): normaler för 1961–90 på ett rutnät med 10
+bågminuters upplösning över land. Data ligger i `runs/hamtat-cru` och
+skriptet i `runs/solsken/anpassa.py`. 427 698 rutor mellan 15° och 70°,
+viktade efter area.
+
+**Kontinentaliteten per ruta** räknas ur klimat.py:s egen amplitudformel,
+inverterad: `k = (T_amp / sin|φ| − 4,51) / 21,73`. Därmed betyder `k`
+samma sak i anpassningen som i modellen. En värld med ett givet `k` har
+just den årsamplitud som rutorna med samma `k` har.
+
+**Hargreaves väg är cirkulär.** Dai m.fl. 1999 (`refs/dai-1999.pdf`) visar
+att molnen bestämmer dygnsspannets geografi. Dygnsspannet kan därför inte
+ge molnigheten utan att molnigheten redan är känd.
+
+**Solskenet bärs av läget, nederbörden inte:**
+
+```
+                         spridning   efter latitud   efter latitud + k
+solskenskvot n/N           0,165      0,104 (R² 0,60)   0,092 (R² 0,69)
+ln(årsnederbörd)           1,18       1,17  (R² 0,02)   1,02  (R² 0,26)
+```
+
+Restfelet 0,09 är storleken på det ett läge inte kan veta, på samma sätt
+som temperaturens 2 °C. Med samma form som temperaturens årsmedel i
+klimat.py, `n/N = 0,606 − 0,942 x + k (0,231 − 0,209 x)` där
+`x = (φ/100)²`, ligger medelfelet per tiogradersband under 0,035. Former
+med fler termer minskar restfelet bara från 0,092 till 0,091.
+
+**Utfallet:**
+
+```
+latitud   k-tertil:  låg (<0,60)   mitten        hög (>0,83)
+15–25°               0,62 ± 0,10   0,73 ± 0,11   0,78 ± 0,06
+35–45°               0,56 ± 0,09   0,60 ± 0,10   0,63 ± 0,05
+45–55°               0,39 ± 0,07   0,45 ± 0,08   0,53 ± 0,09
+55–65°               0,33 ± 0,07   0,36 ± 0,05   0,40 ± 0,04
+```
+
+För f6-256 (48°, k 0,55) ger formen 0,49. Rutorna där visar 0,43 ± 0,07, så
+västra Europa är molnigare än läget ensamt säger.
+
+**Solskenet har en egen årstid på mellanbreddgrader.** Vid 48° och k 0,55
+ligger kvoten på 0,22–0,27 i december och januari och på 0,60–0,61 i juli
+och augusti, alltså nästan tre gånger högre. Vid 25–35° är den nästan
+konstant. En konstant över året överskattar vinterns ljus och underskattar
+sommarens. Årets globalstrålning blir 6 % lägre med konstanten än med
+månadsprofilen (4 270 mot 4 540 MJ/m²).
+
+**Förbehåll:** rutorna är inte höjdkorrigerade. Månadsmedlet av
+solskensandelen är oviktat. Normalerna gäller 1961–90.
+
 ### 10.3 Höjden efter steg 6 (steg 4, omskissad) — *Förslag* (29 november)
 
 **Höjden ur Niklas & Enquist 2001**, `L = 2,58 · M^0,264` m (alla växter) och
