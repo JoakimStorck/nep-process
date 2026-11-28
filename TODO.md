@@ -2669,6 +2669,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0257~~ | skada från ett annat djur, med tak, spegling och dödsorsak, samlas i `_tillfor_skada`; den stod tre gånger i striden och anfallet | striden | **klart**, se nedan — bitidentisk; dödsgrenarna för strid och försvar nås inte i någon körning efter 0250 och är provade direkt |
 | ~~0258~~ | uppehållstiden i tarmen förankras i Müller m.fl. 2013, `22,8 · M^0,297` h (arter under 10 kg), i stället för `20 h · (M/2)^0,25`; jäsningstakten kalibreras om mot samma mål, 26 % jäst fiber vid 2 kg | kroppen | **klart**, se nedan — inom bruset; jäst andel vid 0,25 kg 16,3 → 15,1 %, oförändrad vid 2 kg |
 | ~~0259~~ | instrument: aptiten ur tarmen i budgeten i skugga (`phenotype.tarmens_genomflode_kg`, Müllers ekv. 7) | budgeten | **klart**, se nedan — bitidentisk; tarmen binder alltid, aptiten 2,6–3,6 % av kroppen per dygn; vid bästa målet ryms färd och bete i ticken i 100 % månad 0–20 och i 48–100 % därefter |
+| ~~—~~ | försök 0260: aptiten ur tarmen som dynamik (`onskat_intag_kg` = min(tarmens tak, energibehovet); `eat_rate` utgår) | budgeten | **tillbakadraget**, se nedan — alla djur i fem frön av fem svälter ihjäl inom 1,1 månad; diff i `runs/p260/0260-forsok.diff` |
+| — | födan är för dålig för en tarm av verklig storlek: skenbar smältbarhet `aD` 0,24–0,38 (hela plantans medel, strukturandel 0,57–0,68) mot 0,6–0,7 i det små växtätare äter; genom tarmen ger det 0,57 BMR mot förbränningens 1,30. Faunan har levt på en obegränsad tarm (3–17 % av kroppen per dygn) | budgeten | **öppen**, blockerar 0260–0262 — saknad mekanism, troligen urval: små växtätare äter bladen och lämnar stammen; användarens beslut |
 | — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **form beslutad** 28 nov: tarmens volym genom uppehållstiden (`docs/metabolismen.md` §3); konstanterna ur Müller m.fl. 2013 (`refs/muller-2013.pdf`): tarmens fyllnad 0,028 · M^0,91 kg, smältbarheten i genomflödet (ekv. 7); byggs som 0259–0261 |
 | ~~—~~ | `retention_time_h` var 25–30 % kortare än Müller m.fl. 2013 för arter under 10 kg | kroppen | **rättat i 0258** |
 | ~~—~~ | mätning: plantgeometrin vid munnen, `f6-256` frö 1, tick 0 (`runs/atplats-geometri`) | rörelsen | **klart**, se nedan — kronorna täcker cellen (Λ p50 2,35, > 1 i 90 % av cellerna); mattan är rätt modell, och 0252:s slutsats att tuggan ska räknas mot plantorna är återkallad |
@@ -2866,6 +2868,62 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Försök: aptiten ur tarmen som dynamik (0260, tillbakadraget)
+
+*Dynamikändring, prövad och tillbakadragen. Underlag `runs/p260`, fem frön,
+`f6-256`, 150 månader, mot `runs/p259`; prob `runs/p260-prob/prob.py`. Diffen
+ligger i `runs/p260/0260-forsok.diff`.*
+
+**Ändringen.** `onskat_intag_kg` blev det minsta av tarmens genomflöde
+(0259:s formel) och energibehovet. `eat_rate` utgick. Allt annat stod kvar,
+också den svepta ytan och Hollings tak.
+
+**Utfall:** alla 80 grundare svälter ihjäl inom 1,1 månad i alla fem frön, och
+ingen unge föds. Med HEAD lever `liten6` med 21 av 40 vid månad 13, och med
+försöket är populationen död före månad 3,3.
+
+**Varför** (proben, `f6-256` och `liten6`, de första 90 tickarna):
+
+```
+                              f6-256 tick 0–5   tick 5–30     liten6 tick 30–60
+kropp p50                     1,15 kg           0,92 kg       0,41 kg
+skenbar smältbarhet aD p50    0,24              0,31          0,38 (p10–p90 0,30–0,47)
+underhåll i rå föda / tak p50 5,1               3,6           2,1
+```
+
+Underhållet är räknat med `E_labile` (fälla 9) och är därför ~1,7 gånger för
+högt. Rättat är kvoten 1,2–3, och tarmen räcker ändå inte. Kontroll vid
+0,92 kg:
+
+```
+Kleibers BMR                         275 kJ/dygn
+modellens förbränning                358 kJ/dygn = 1,30 BMR   (inte överdriven;
+                                                              fältmetabolism är 2–3 BMR)
+genom tarmen vid aD = 0,30           33 g/dygn -> 158 kJ = 0,57 BMR
+genom tarmen vid aD = 0,65           41 g/dygn -> 432 kJ = 1,57 BMR
+```
+
+**Slutsatsen:** kostnaderna är inte för höga, och tarmen är inte för liten,
+eftersom Müllers tal är uppmätta. Det som skiljer är födans kvalitet. Djuren
+äter plantans medel, strukturandel 0,57–0,68, alltså ved, och får ut en
+tredjedel. Små växtätare äter blad, skott och örter med smältbarheten
+0,6–0,7. Faunan har hittills klarat sig genom att äta 3–17 % av kroppen per
+dygn (`runs/bete-och-fart`), vilket bara går med en obegränsad tarm. Det är
+det Jarman–Bell-principen säger att ett litet djur inte kan: det måste välja.
+
+**Den saknade mekanismen är troligen urvalet.** Plantans skott är redan delat
+i modellen: bladarean följer `skott · (1 − s)` och höjden `skott · s`
+(`docs/vaxternas-livscykel.md` 3.6). Ett djur som betar tar bladen först. Det
+kräver att bladen blir ett eget tillstånd hos plantan, på samma sätt som
+roten, eftersom strukturandelen i dag är en egenskap och inte en
+sammansättning som betet kan ändra. Det är florans område, och formen är
+användarens beslut. Urval mellan plantor ger lite: strukturandelen varierar
+bara 0,65–0,68 mellan p10 och p90.
+
+**0260–0262 i byggplanen är blockerade** tills födans kvalitet har en
+mekanism. Betet ur tuggan (0262) begränsar intaget ytterligare och skulle ge
+samma svält.
 
 ### Aptiten ur tarmen i skugga (0259)
 

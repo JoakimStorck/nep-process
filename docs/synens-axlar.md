@@ -1138,7 +1138,10 @@ var `runs/p250`.
    räknar behovet som tarmens genomflöde i stället för `onskat_intag_kg`.
    Mäts mot p252: andelen djurtick där betet ryms i den vakna tiden, i egen
    cell och vid bästa målet.
-2. **0260 — aptiten ur tarmen.** Dynamik. Tarmens genomflöde blir taket på
+2. **0260 — aptiten ur tarmen.** *Prövad och tillbakadragen 28 november: faunan
+   svälter på en månad, eftersom födan (aD 0,24–0,38) är för dålig för en tarm av
+   verklig storlek. Blockerad, liksom 0261–0262, tills urvalet har en mekanism;
+   se TODO.* Dynamik. Tarmens genomflöde blir taket på
    intaget och ersätter `eat_rate · dt` (F2). Betet är i övrigt oförändrat.
    Mäts: intag per kg kropp och dygn (mål 3–6 %), boom och krasch.
 3. **0261 — aptitens energitäthet.** Dynamik. Reservens utrymme och

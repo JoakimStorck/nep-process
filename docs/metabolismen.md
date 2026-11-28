@@ -220,6 +220,13 @@ ur Müller, tabell 5. Jäsningstakten är omkalibrerad mot samma mål som förut
 26 % jäst fiber vid 2 kg, alltså `FERM_RATE_PER_H` = 0,0107/h, och är
 fortfarande en kalibrerad konstant.
 
+**Mätt (försök 0260, tillbakadraget):** med tarmens tak som enda tak svälter
+alla djur ihjäl inom en månad. Vid 0,92 kg och modellens smältbarhet
+`aD` ≈ 0,30 ger tarmen 158 kJ per dygn, 0,57 BMR, mot förbränningens 358 kJ,
+1,30 BMR. Vid `aD` = 0,65, vad små växtätare äter, blir det 432 kJ. Felet
+ligger i födans kvalitet, inte i tarmen: djuren äter plantans medel, som är
+ved (strukturandel 0,57–0,68). Urvalet av blad saknas. Se TODO, försök 0260.
+
 **Förbehåll:** intaget är mätt i fångenskap, ofta på pelleterad föda och vid
 fri tillgång. Det är alltså intaget vid fri tillgång, vilket är vad taket
 ska vara, men på bättre föda än i modellen.
