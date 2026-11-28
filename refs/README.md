@@ -75,3 +75,13 @@ kontrollerat.
 | — | källa för bladens kompensationspunkt för ljus | kronan ur ljuset (10.3) | **täcks av `monsi-1953`** (s. 559 och 564 i översättningen) |
 | — | ljusutnyttjandet ε, ersättning för `monteith-1977` (till exempel Monteith 1972, *J. Appl. Ecol.* 9: 747–766) | 10.2 | ska letas fram |
 | — | djurets dragkraft mot kroppsmassan, för att böja en stjälk | styvheten (10.3) | ska letas fram |
+| `allen-1998.txt` | Allen RG, Pereira LS, Raes D, Smith M (1998). *Crop evapotranspiration — Guidelines for computing crop water requirements*. FAO Irrigation and Drainage Paper 56. Kapitel 3 (Meteorological data), sparat som text ur fao.org | instrålningen: `Ra` ekv. 21–25, Ångström ekv. 35 (`a_s` 0,25, `b_s` 0,50) (10.2a) | **finns** — kapitel 3 |
+| `mccree-1972.pdf` | McCree KJ (1972). Test of current definitions of photosynthetically active radiation against leaf photosynthesis data. *Agric. Meteorol.* 10: 443–453 | PAR-andelen av globalstrålningen, ~0,48 (10.2a) | saknas |
+
+### 5. Markens kväve (10.2a)
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `booth-2005.pdf` | Booth MS, Stark JM, Rastetter E (2005). Controls on nitrogen cycling in terrestrial ecosystems: a synthetic analysis of literature data. *Ecol. Monogr.* 75: 139–157 | mineraliseringens takt mot markens kvävehalt | **finns** |
+| `post-1985.pdf` | Post WM, Pastor J, Zinke PJ, Stangenberger AG (1985). Global patterns of soil nitrogen storage. *Nature* 317: 613–616 | markens kväveförråd per biom | ingen åtkomst |
+| `parton-1987.pdf` | Parton WJ, Schimel DS, Cole CV, Ojima DS (1987). Analysis of factors controlling soil organic matter levels in Great Plains grasslands. *Soil Sci. Soc. Am. J.* 51: 1173–1179 | markens organiska förråd (CENTURY) | ingen åtkomst |
