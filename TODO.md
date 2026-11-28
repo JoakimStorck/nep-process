@@ -2676,6 +2676,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0263~~ | aptiten ur tarmen: `onskat_intag_kg` = min(tarmens genomflöde, energibehovet), `eat_rate` utgår (försök 0260 igen, nu med bladen som föda) | budgeten | **klart**, se nedan — aptiten 3,2–6 % av kroppen per dygn; grundarna dör ut tidigt i två frön, tre boomar och kraschar till 1–85 djur vid månad 150 |
 | ~~0264~~ | `platsbild.py`: stillbilder av landskapet och floran från en vald kamera, från marken eller uppifrån — ett mätinstrument, `docs/bilden.md` | bilden | **klart**, se nedan — rent instrument, banan orörd; `f6-256` frö 1 vid månad 150 ser ut som ett glest buskland, inte en gräsmark |
 | ~~0265~~ | Monteiths inkomst i skugga: absorberad PAR ur instrålningen (FAO-56, scenariots latitud) med modellens och Wrights bladyta, och florans tillväxt, som integraler i världsloggen | ljuset, steg 6.2 | **klart**, se nedan — bitidentisk; numpy- och numba-vägen ger samma skugga |
+| ~~0266~~ | solskenskvoten och PAR ur läget i `klimat.py` (anpassning mot CRU CL 2.0, med årstid); skuggan läser dem | klimatet, steg 6.3 | **klart**, se nedan — bitidentisk utom skuggfälten; PAR vid 48°/k 0,55 = 2 043 MJ/m² och år |
 | ~~—~~ | mätning: skuggan i jämvikt, `f6-256-utan-fauna` 300 månader med dygnstick (`runs/p265-skugga`) | ljuset | **klart** — produktion 23–26 g/m² och år, ljusfångst 30 % (modellens SLA) och 5 % (Wrights), implicit ε 0,04 och 0,24 g/MJ; produktionen saknar årstid, `docs/vaxternas-livscykel.md` 10.2b |
 | — | florans produktion har ingen årstid: 1,85–2,49 g/m² per månad året runt, lägst vid midsommar, eftersom ljustaket är konstant och ingen resurs följer solen | floran | **öppen** — steg 6.3 ger ljuset årstid; 10.2b |
 | ~~—~~ | mätning: solskenskvoten ur läget, CRU CL 2.0 (New 2002), 427 698 landrutor (`runs/solsken`) | klimatet | **klart** — latitud och k förklarar 69 % (nederbörden 26 %); restfel 0,09; formen som temperaturens; årstid ×2,8 vid 48°; `docs/vaxternas-livscykel.md` 10.2c |
@@ -2882,6 +2883,29 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Solskenskvoten och PAR ur läget (0266)
+
+*Instrument inför steg 6.3. Mätningen bakom står i
+`docs/vaxternas-livscykel.md` 10.2c och i `runs/solsken`.*
+
+`klimat.solskenskvot(latitud, kontinentalitet, t)` ger `n/N` ur läget och
+årstiden: `m + A cos(ωt) + B sin(ωt)`, med t räknat från den lokala
+vårdagjämningen. Årsmedlet `m` har samma form som temperaturens, och `A` och
+`B` har sex termer i `|φ|/100` och `k`. Talen är anpassade mot CRU CL 2.0
+(New m.fl. 2002) och utmärkta som sådana, på samma sätt som temperaturen.
+`klimat.par_dygn` ger PAR vid marken: `PAR_ANDEL · Rs`, med
+`PAR_ANDEL = 0,433` ur Moreno-Cuenca m.fl. 2025 och `Rs` ur Ångström
+(0265). Skuggan i `Population._skugga_monteith` läser `par_dygn`.
+Antagandena om PAR-andelen 0,48 och solskenskvoten 0,40 utgår.
+
+Profilen vid 48° och k 0,55 går från 0,37 i januari till 0,60 i juni–juli
+(observerat 0,22–0,61). PAR blir 2 043 MJ/m² och år.
+
+**Bitprov:** `liten6`, 400 tick, frö 1, ren HEAD mot arbetsträdet. Poploggen
+är identisk, och världsposterna är identiska utom skuggfälten. PAR över
+intervallet ändras från 359 till 403 MJ/m². Konsolen skiljer bara i två
+radnummer i diagnostiken.
 
 ### Monteiths inkomst i skugga (0265)
 

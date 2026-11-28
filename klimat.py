@@ -70,6 +70,33 @@ SOLKONSTANT_MJ_M2_MIN: float = 0.0820
 ANGSTROM_A: float = 0.25
 ANGSTROM_B: float = 0.50
 
+# PAR-andelen av globalstrålningen i energienheter: 0,433 ± 0,044 ur åtta års
+# spektralmätningar vid Lindenberg, 52°N (Moreno-Cuenca m.fl. 2025,
+# `refs/morenocuenca-2025.pdf`, sammanfattningen). Proutsos m.fl. 2022 ger
+# 0,446 i Grekland och översikten Noriega Gardea m.fl. 2021 0,40–0,55.
+PAR_ANDEL: float = 0.433
+
+# Solskenskvoten n/N ur läget — **anpassad mot mätdata**, inte härledd.
+# Underlaget är CRU CL 2.0 (New m.fl. 2002, `refs/new-2002.pdf`), normaler
+# 1961–90 på 427 698 landrutor mellan 15° och 70°, viktade efter area; varje
+# rutas kontinentalitet är klimat.py:s amplitudformel inverterad, så att `k`
+# betyder samma sak här som i temperaturen. Mätningen och valet av form står i
+# docs/vaxternas-livscykel.md 10.2c; skripten i runs/solsken.
+#
+#   n/N(t) = m + A cos(ωt) + B sin(ωt),   t i månader från lokal vårdagjämning
+#   m: termer [1, x, k, kx] med x = (φ/100)², samma form som temperaturens medel
+#   A, B: termer [1, p, p², k, kp, kp²] med p = |φ|/100
+#
+# Restfelet i årsmedlet är 0,092 (latituden förklarar 60 %, k ytterligare 9);
+# i månadsvärdena 0,117 mot 0,137 utan årstid. Svagheter som inte ska upptäckas
+# på nytt: årstidens amplitud underskattas i maritimt klimat på mellanbredd
+# (±0,11 mot ±0,2 vid 48°, k 0,55), och vid 25–35° tar monsunens molniga och
+# Medelhavets klara sommar ut varandra, så årstiden blir svag där. Utanför
+# 15–70° hålls latituden vid gränsen.
+_SOL_M: tuple = (0.6055, -0.9416, 0.2307, -0.2089)
+_SOL_A: tuple = (0.2601, -1.2092, 1.2026, -0.0509, -0.1189, 0.5985)
+_SOL_B: tuple = (-0.5582, 2.8802, -2.8763, 0.4186, -2.4795, 2.9847)
+
 # Vårdagjämningen som dag på året i FAO:s räkning: ekv. 24 har sin nollgång vid
 # `J = 1,39 · 365 / 2π`. Modellens t = 0 är vårdagjämningen (world.py), så
 # kalendern knyts här och ingen annanstans.
@@ -179,6 +206,33 @@ def globalstralning(latitud: float, t_manad: float, solskenskvot: float,
     """Strålningen vid marken, MJ per m² och dygn, Ångström (FAO-56 ekv. 35)."""
     nN = _klamp01(solskenskvot)
     return (ANGSTROM_A + ANGSTROM_B * nN) * extraterrestrisk_stralning(latitud, t_manad, year_len)
+
+
+def solskenskvot(latitud: float, kontinentalitet: float, t_manad: float,
+                 year_len: float = 12.0) -> float:
+    """
+    Andelen möjliga soltimmar, n/N, ur läget och årstiden (anpassning mot
+    CRU CL 2.0; se konstanterna `_SOL_*`). Söder om ekvatorn räknas årstiden
+    från den lokala vårdagjämningen, sex månader efter modellens t = 0.
+    """
+    yl = float(year_len) if float(year_len) > 1e-9 else 12.0
+    p = min(0.70, max(0.15, abs(float(latitud)) / 100.0))
+    k = _klamp01(kontinentalitet)
+    t_lok = float(t_manad) if float(latitud) >= 0.0 else float(t_manad) - 0.5 * yl
+    w = 2.0 * math.pi * (t_lok % yl) / yl
+    x = p * p
+    m = _SOL_M[0] + _SOL_M[1] * x + k * (_SOL_M[2] + _SOL_M[3] * x)
+    f = (1.0, p, p * p, k, k * p, k * p * p)
+    a = sum(c * v for c, v in zip(_SOL_A, f))
+    b = sum(c * v for c, v in zip(_SOL_B, f))
+    return _klamp01(m + a * math.cos(w) + b * math.sin(w))
+
+
+def par_dygn(latitud: float, kontinentalitet: float, t_manad: float,
+             year_len: float = 12.0) -> float:
+    """Fotosyntetiskt aktiv strålning vid marken, MJ per m² och dygn."""
+    nN = solskenskvot(latitud, kontinentalitet, t_manad, year_len)
+    return PAR_ANDEL * globalstralning(latitud, t_manad, nN, year_len)
 
 
 def _klamp01(x: float) -> float:

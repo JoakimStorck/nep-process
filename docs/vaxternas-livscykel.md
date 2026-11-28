@@ -888,6 +888,14 @@ månadsprofilen (4 270 mot 4 540 MJ/m²).
 **Förbehåll:** rutorna är inte höjdkorrigerade. Månadsmedlet av
 solskensandelen är oviktat. Normalerna gäller 1961–90.
 
+**Byggt i 0266** (användarens beslut 29 november: med årstid). Årsmedlet har
+formen ovan. Årstiden är den första harmoniska svängningen, anpassad med sex
+termer i `|φ|/100` och `k`, eftersom formen med fyra termer underskattade
+amplituden med en faktor 2,5. Restfelet i månadsvärdena är 0,117, mot 0,137
+utan årstid. Vid 48° och k 0,55 går profilen från 0,37 till 0,60, mot
+observerade 0,22–0,61. Amplituden underskattas alltså fortfarande i maritimt
+klimat. `klimat.solskenskvot` och `klimat.par_dygn`; PAR-andelen är 0,433.
+
 ### 10.3 Höjden efter steg 6 (steg 4, omskissad) — *Förslag* (29 november)
 
 **Höjden ur Niklas & Enquist 2001**, `L = 2,58 · M^0,264` m (alla växter) och

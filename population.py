@@ -3130,15 +3130,10 @@ class Population:
 
         return float(produced), float(taken), float(died)
 
-    # Skuggans antaganden (0265). Instrumentets, inte modellens: de styr
-    # ingenting och ska ersättas av källor innan ljuset byggs (steg 6.3).
-    #   PAR-andelen av globalstrålningen, ~0,48 (McCree 1972; saknas i refs/).
-    #   Solskenskvoten n/N, 0,40: ett antagande för hela världen. Den hör till
-    #   klimatet och borde följa läget (docs/vaxternas-livscykel.md 10.2a).
-    #   Wrights bladyta, 20 m² per kg blad: LMA ~50 g/m² för örter (Wright m.fl.
-    #   2004, refs/wright-2004.pdf; medianen per växtform står i tilläggsmaterialet).
-    SKUGGA_PAR_ANDEL = 0.48
-    SKUGGA_SOLSKENSKVOT = 0.40
+    # Skuggans enda antagande (0265): Wrights bladyta, 20 m² per kg blad, LMA
+    # ~50 g/m² för örter (Wright m.fl. 2004, refs/wright-2004.pdf; medianen per
+    # växtform står i tilläggsmaterialet). PAR, solskenskvoten och PAR-andelen
+    # kommer sedan 0266 ur klimat.py.
     SKUGGA_SLA_WRIGHT_M2 = 20.0
 
     def _skugga_monteith(self, lam: np.ndarray, produced: float, dt: float) -> None:
@@ -3153,12 +3148,12 @@ class Population:
         cellareor, alltså m² blad per m² mark. Läser bara; skriver inget som
         dynamiken ser, så banan är bitidentisk.
         """
-        from klimat import globalstralning
+        from klimat import par_dygn
         WP = self.WP
         cell_m2 = float(_ph.LENGTH_UNIT_M) ** 2
         dygn = float(dt) / float(DYGN)
-        par = self.SKUGGA_PAR_ANDEL * globalstralning(
-            float(WP.latitud), float(self.t), self.SKUGGA_SOLSKENSKVOT, float(WP.year_len))
+        par = par_dygn(float(WP.latitud), float(WP.kontinentalitet),
+                       float(self.t), float(WP.year_len))
         k = float(WP.light_extinction)
         sla_cell = float(WP.leaf_area_per_kg)
         sla_m2 = sla_cell * cell_m2 / float(WP.B_K)
