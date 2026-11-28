@@ -366,6 +366,12 @@ class OrganismStore:
     # allokeringsbeslut, inte en andel som räknas om retroaktivt. Det gör
     # representationen redo för plasticitet utan att byta form.
     flora_root_mass: np.ndarray = field(init=False)
+    # Bladunderskott i kg: hur mycket bladmassa som fattas mot `skott · (1 − s)`.
+    # Bladen är `max(0, skott · (1 − s) − D)`, plantans labila massa
+    # `m · (1 − s) − D` och den faktiska strukturandelen `s + D / m`. En planta
+    # som inte betats har D = 0. Ägare: betningen (ökar) och tillväxtpasset.
+    # Se docs/vaxternas-livscykel.md 10.1.
+    flora_leaf_deficit: np.ndarray = field(init=False)
     # Näringsreserv och reproduktionspool, i kg näring. float64 av
     # bokföringsskäl: reserven är källa och sänka i näringsbalansen, och
     # float32 skulle kräva samma nedåtavrundningsdans som massan.
@@ -437,6 +443,7 @@ class OrganismStore:
         self.flora_root_alloc = np.zeros(cap, dtype=np.float32)
         self.flora_maturity = np.zeros(cap, dtype=np.float32)
         self.flora_root_mass = np.zeros(cap, dtype=np.float32)
+        self.flora_leaf_deficit = np.zeros(cap, dtype=np.float32)
         self.flora_reserve = np.zeros(cap, dtype=np.float64)
         self.flora_repro_pool = np.zeros(cap, dtype=np.float64)
         self.flora_carbon_pool = np.zeros(cap, dtype=np.float64)
@@ -723,6 +730,7 @@ class OrganismStore:
         self.flora_root_alloc[slot] = 0.0
         self.flora_maturity[slot] = 0.0
         self.flora_root_mass[slot] = 0.0
+        self.flora_leaf_deficit[slot] = 0.0
         self.flora_reserve[slot] = 0.0
         self.flora_repro_pool[slot] = 0.0
         self.flora_carbon_pool[slot] = 0.0

@@ -132,7 +132,7 @@ def _store_down(x: float) -> float:
 def _growth_kernel_impl(
     # --- store:ns arrayer, lästa och skrivna via slotindex --------------
     fl,
-    mass, structure, adult_mass, root_mass, seed_mass, energy,
+    mass, structure, adult_mass, root_mass, leaf_deficit, seed_mass, energy,
     temp_opt, temp_width, uptake_cap, repro_alloc, repro_cap, root_alloc,
     reserve, pool, carbon, lifespan,
     # --- per planta, i `fl`-ordning ---------------------------------------
@@ -281,7 +281,9 @@ def _growth_kernel_impl(
                 if shoot < 0.0:
                     shoot = 0.0
                 a_root[i] = sra * rm * (1.0 - su) / BK
-                leaf[i] = sla * shoot * (1.0 - su) / BK
+                lf = (sla * shoot * (1.0 - su) / BK
+                      - sla * np.float64(leaf_deficit[sl]) / BK)
+                leaf[i] = lf if lf > 0.0 else 0.0
                 height[i] = shoot * su
 
     # Seriellt: räknare, summa och näringen som återförs när en planta dör.

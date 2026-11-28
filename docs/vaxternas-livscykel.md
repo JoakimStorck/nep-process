@@ -521,9 +521,10 @@ förankras om, mot verklig primärproduktion. Det är en egen patch i floran.
 
 1. ~~**Mätning:** bladmassa per yta under dagens formler.~~ Klart 28 november,
    se nedan. Den åtkomliga andelen efter höjd kan mätas först med steg 4.
-2. **Bladen som tillstånd**, bitidentisk utan bete. Numpy-vägen och
-   numba-kärnan ändras båda.
-3. **Betet tar bladen, och återväxten går till bladen.** Dynamik, fem frön.
+2. ~~**Bladen som tillstånd**~~ (0260, bitidentisk). Representationen är
+   bladunderskottet `D`, se TODO.
+3a. **Betet tar bladen** (0261).
+3b. **Återväxten går till bladen** (0262).
 4. **Höjden i meter, kronan och djurets räckvidd.** Dynamik. Kräver källor
    för `a`, `b` och `c`.
 5. **Försök 0260 igen:** aptiten ur tarmen.

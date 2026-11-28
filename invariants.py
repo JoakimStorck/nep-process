@@ -628,6 +628,33 @@ def check_flora_claims(pop) -> list[Violation]:
     return out
 
 
+def check_leaf_deficit(pop) -> list[Violation]:
+    """
+    Bladunderskottet ligger mellan noll och skottets labila del (10.1).
+
+    `D` säger hur mycket bladmassa som fattas mot `skott · (1 − s)`. Negativt
+    vore blad som aldrig byggts, och större än skottets labila del vore blad
+    som ätits två gånger. Toleransen täcker float32-avrundningen i massan.
+    """
+    store = pop.store
+    live = _live_slots(store)
+    flora = live[store.kind[live] == 1] if live.size else live
+    if flora.size == 0:
+        return []
+    d = store.flora_leaf_deficit[flora].astype(np.float64)
+    m = store.mass[flora].astype(np.float64)
+    r = np.minimum(m, store.flora_root_mass[flora].astype(np.float64))
+    st = store.structure[flora].astype(np.float64)
+    tak = np.maximum(0.0, m - r) * (1.0 - st)
+    bad = np.flatnonzero((d < 0.0) | (d > tak * (1.0 + 1e-5) + 1e-7))
+    if bad.size == 0:
+        return []
+    i = int(bad[0])
+    return [Violation("leaf_deficit",
+                      f"{bad.size} plantor utanför 0 <= D <= skott·(1−s); "
+                      f"slot {int(flora[i])}: D={d[i]:.4g}, tak={tak[i]:.4g}")]
+
+
 def check_damage_saturation(pop) -> list[Violation]:
     """
     Ett levande djur får inte ligga kvar på skadetaket tick efter tick.
@@ -877,6 +904,7 @@ ALL_CHECKS = (
     check_spatial_index,
     check_agent_store_binding,
     check_flora_claims,
+    check_leaf_deficit,
     check_damage_saturation,
     check_death_cause_set,
 )

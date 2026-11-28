@@ -2670,6 +2670,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0258~~ | uppehållstiden i tarmen förankras i Müller m.fl. 2013, `22,8 · M^0,297` h (arter under 10 kg), i stället för `20 h · (M/2)^0,25`; jäsningstakten kalibreras om mot samma mål, 26 % jäst fiber vid 2 kg | kroppen | **klart**, se nedan — inom bruset; jäst andel vid 0,25 kg 16,3 → 15,1 %, oförändrad vid 2 kg |
 | ~~0259~~ | instrument: aptiten ur tarmen i budgeten i skugga (`phenotype.tarmens_genomflode_kg`, Müllers ekv. 7) | budgeten | **klart**, se nedan — bitidentisk; tarmen binder alltid, aptiten 2,6–3,6 % av kroppen per dygn; vid bästa målet ryms färd och bete i ticken i 100 % månad 0–20 och i 48–100 % därefter |
 | ~~—~~ | försök 0260: aptiten ur tarmen som dynamik (`onskat_intag_kg` = min(tarmens tak, energibehovet); `eat_rate` utgår) | budgeten | **tillbakadraget**, se nedan — alla djur i fem frön av fem svälter ihjäl inom 1,1 månad; diff i `runs/p260/0260-forsok.diff` |
+| ~~0260~~ | bladen blir ett tillstånd: bladunderskottet `flora_leaf_deficit` per planta, ljuspasset läser `skott·(1−s) − D` i båda vägarna, invariant `0 ≤ D ≤ skott·(1−s)` | floran | **klart**, se nedan — bitidentisk; ingen skrivare än, betet sätter D i 0261 |
 | — | födan är för dålig för en tarm av verklig storlek: skenbar smältbarhet `aD` 0,24–0,38 (hela plantans medel, strukturandel 0,57–0,68) mot 0,6–0,7 i det små växtätare äter; genom tarmen ger det 0,57 BMR mot förbränningens 1,30. Faunan har levt på en obegränsad tarm (3–17 % av kroppen per dygn) | budgeten | **öppen**, blockerar 0260–0262 — inriktningen beslutad 28 nov (användaren): bladen blir ett tillstånd hos plantan, betet tar dem, och höjden avgör vad djuren når; skiss och ordning i `docs/vaxternas-livscykel.md` 10.1 |
 | ~~—~~ | mätning: bladen som föda, `f6-256` frö 1, tick 0 (`runs/atplats-geometri`) | floran | **klart** — blad 12,9 g/m², åtkomliga 9,8; tugga 0,7–0,9 mg och 3 g/h vid 1 kg; se `docs/vaxternas-livscykel.md` 10.1 |
 | — | `leaf_area_per_kg` = 182 m² per kg blad, kalibrerat, mot verklig specifik bladarea 5–50 m²/kg (Wright m.fl. 2004): bladen är 4–36 gånger för tunna och väger ~13 g/m² vid Λ 2,35 | floran | **öppen** — förankras ihop med `light_input` mot primärproduktion; se 10.1 punkt 5 |
@@ -2870,6 +2871,36 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Bladen blir ett tillstånd (0260)
+
+*Instrument för floran, bitidentisk bana. Steg 2 i
+`docs/vaxternas-livscykel.md` 10.1.*
+
+Plantan får `flora_leaf_deficit`, `D` i kg: hur mycket bladmassa som fattas
+mot `skott · (1 − s)`. Representationen är vald så att allt som inte rör betet
+förblir rätt utan att röras: sådden, ungarna, krympningarna och döden ger
+`D = 0`. Sammansättningen följer exakt:
+
+```
+blad             max(0, skott · (1 − s) − D)
+labil massa      m · (1 − s) − D
+strukturandel    s + D / m
+näring           m · nc(s) − D · (N_L − N_S)
+```
+
+Ljuspasset läser bladen, `SLA · skott · (1 − s) / B_K − SLA · D / B_K`, i
+numpy-vägen och i numba-kärnan. Termen dras av efteråt, så att `D = 0` ger
+exakt samma tal. Invarianten `check_leaf_deficit` prövar `0 ≤ D ≤ skott · (1 − s)`.
+Numret 0260 bars tidigare av ett tillbakadraget försök (aptiten ur tarmen,
+se nedan). Det försöket committades aldrig.
+
+**Bitprov:** ren HEAD (5b99966) mot arbetsträdet. `liten6` 400 tick frö 1:
+konsollen identisk utom radnummer. `f6-256` frö 1 600 tick: konsollen och
+poploggen identiska. Invariantsviten godkänd.
+
+**Ingen skrivare än.** Betet sätter `D` i 0261. Fältet är skrivet för att den
+patchen ska vara en ren dynamikändring.
 
 ### Försök: aptiten ur tarmen som dynamik (0260, tillbakadraget)
 

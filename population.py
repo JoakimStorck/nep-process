@@ -1905,6 +1905,7 @@ class Population:
         self.store.flora_root_alloc[slot] = rho
         self.store.flora_maturity[slot] = mat
         self.store.flora_root_mass[slot] = np.float32(float(mass) * float(rho))
+        self.store.flora_leaf_deficit[slot] = 0.0
         self.store.flora_adult_mass[slot] = a_mass
         self.store.flora_reserve[slot] = 0.0
         self.store.flora_repro_pool[slot] = 0.0
@@ -2919,7 +2920,14 @@ class Population:
         L_cell = float(self.WP.light_input) * dt
 
         sla = float(self.WP.leaf_area_per_kg)
-        leaf = sla * shoot * (1.0 - struct) / BK
+        # Bladen är skottets labila del minus bladunderskottet (10.1). Termen
+        # dras av efteråt, så att en planta med D = 0 får exakt samma tal som
+        # före fältet.
+        leaf = np.maximum(
+            0.0,
+            sla * shoot * (1.0 - struct) / BK
+            - sla * store.flora_leaf_deficit[fl].astype(np.float64, copy=False) / BK,
+        )
         # Höjden kommer ur stammen, inte ur hela kroppen: en planta blir inte
         # längre av att bygga rot. Det var fel redan i 0061 men syns först när
         # rot och skott skiljs åt.
@@ -3141,7 +3149,8 @@ class Population:
          row_plant, row_cell, row_share) = flora_growth.growth_kernel(
             fl,
             store.mass, store.structure, store.flora_adult_mass,
-            store.flora_root_mass, store.flora_seed_mass, store.energy,
+            store.flora_root_mass, store.flora_leaf_deficit,
+            store.flora_seed_mass, store.energy,
             store.flora_temp_opt, store.flora_temp_width,
             store.uptake_capacity, store.flora_repro_alloc,
             store.repro_capacity, store.flora_root_alloc,
