@@ -435,6 +435,107 @@ Ska inte prövas om.
 
 ---
 
+### 10.1 Bladen, stammen och höjden — *Förslag* (28 november)
+
+**Varför.** Försök 0260 (TODO) visade att faunan svälter med en tarm av
+verklig storlek, eftersom den äter plantans medel. Det medlet är ved
+(strukturandel 0,57–0,68) och ger en skenbar smältbarhet på 0,24–0,38. Små
+växtätare äter blad och skott, med smältbarheten 0,6–0,7, och lämnar stammen.
+Användaren (28 november): växter som är olika höga har bladen på olika höjd,
+och alla växter är inte åtkomliga för små djur. Växtlighetens skikt blir
+habitat, med gräs och små växter under träden.
+
+**I dag** delas skottet bara implicit. Bladarean följer `skott · (1 − s)`,
+höjden `skott · s` i kg, och betet tar `m − rot · (1 + meristem)` som om
+plantan vore homogen. Strukturandelen `s` är en egenskap, inte en
+sammansättning, så betet kan inte ändra den.
+
+**1. Bladen blir ett tillstånd.** Plantan får `flora_leaf_mass` (kg), med
+tillväxtpasset och betningen som ägare, på samma sätt som
+`flora_root_mass`. Stammen är `skott − blad`.
+
+```
+tillväxt      skottets tillskott delas blad : stam = (1 − s) : s,
+              men går först till bladen tills blad / skott = 1 − s
+              (kompensatorisk återväxt, samma funktionella jämvikt som
+              rot mot skott, Brouwer 1963, Bloom m.fl. 1985)
+bladarea      SLA · blad / B_K        (i dag SLA · skott · (1 − s) / B_K)
+förnafall     ur blad och stam i proportion, som i dag ur rot och skott
+```
+
+En planta som inte betas har `blad = skott · (1 − s)` hela livet, och banan
+ändras inte. Steget kan därför byggas och provas bitidentiskt. Betet gör
+plantan bladfattig. Den förlorar ljus tills den vuxit tillbaka, och det är
+växtens kostnad för att bli betad, som i dag saknas.
+
+**2. Betet tar bladen.** Föda från levande plantor är de åtkomliga bladen
+ovanför meristemrefugen. Bladen är labil vävnad, alltså strukturandel 0 i
+matsmältningen, och smältbarheten blir `0,80 · diet_eff`, omkring 0,7 för en
+ren betare. Stammen äts inte i första steget, eftersom barkgnag och ved är en
+egen nisch.
+
+**3. Höjden i meter och bladens läge.** Höjden ur stammens massa genom en
+allometri med källa, `H = a · stam^b` (kandidat: Niklas & Enquist 2001,
+höjden ∝ M^¼ över växter; Moles m.fl. 2009 för fördelningen). Bladen sitter
+i en krona från `H · (1 − c)` till `H`, där `c` är kronans andel av höjden.
+Djuret når upp till `z_r`, i första steget huvudets räckvidd som redan finns
+(`phenotype.rackvidd_m`, ∝ M^⅓, 16 cm vid 2 kg). Den åtkomliga andelen av
+bladen är kronans del under `z_r`:
+
+```
+åtkomlig = blad · clamp((z_r − H(1 − c)) / (H · c), 0, 1)
+```
+
+En ört under `z_r` är helt åtkomlig. Ett träd vars krona börjar ovanför `z_r`
+går inte att nå, och höjden blir ett försvar som faller ut ur geometrin.
+**Öppet:** `c`. Antingen en konstant med källa (kronkvot), eller härledd ur
+ljuset: de nedre bladen fälls där de står i för djup skugga. Det senare är
+mekanism men kräver bladens fördelning i höjd också i ljuspasset.
+
+**4. Skikten som habitat.** Ljuspasset ger redan asymmetrisk konkurrens efter
+relativ höjd (3.6). Med höjden i meter kan det läsa samma höjd som betet:
+- låga plantor under höga står i skugga och är de enda små djur når;
+- öppen mark med bara låga plantor betas hårt överallt;
+- där träd står är födan liten och skyddad.
+
+Skogsfläckar och öppna fläckar blir en rumslig struktur som floran själv bär.
+Den är grövre än cellen om träden lever länge och står tätt, och det är just
+den sortens skillnad mellan platser som saknas (7.3). Det är inte platsens
+egenskap i markmodellens mening (`docs/geologin-och-vattnet.md` §6), men den
+ger olika strategier något att svara på: att bli hög och oåtkomlig mot att
+bli liten, snabb och tålig mot bete.
+
+**5. Bladens tyngd — ett fynd som måste hanteras samtidigt.**
+`leaf_area_per_kg = 20` cellareor per `B_K` är `20 / 11 · 100 m²` = 182 m²
+per kg skott. Talet är kalibrerat så att en groddplanta hinner växa snabbare
+än sitt förnafall, och är inte uppmätt. Verklig specifik bladarea är
+5–50 m²/kg, median kring 15 (Wright m.fl. 2004). Modellens blad är alltså
+4–36 gånger för tunna. Vid Λ = 2,35 (`docs/synens-axlar.md` §10b) väger bladen
+bara ~13 g/m². Med bladen som föda blir tuggan därefter: 0,7 mg vid 1 kg och
+omkring 3 g/h. **Kvaliteten löses av bladen, men mängden blir då florans
+stående massa, som redan ligger på 46 g/m² mot gräsmarkens 100–400**
+(`docs/varldens-skala.md` §9). En SLA med källa kräver att `light_input`
+förankras om, mot verklig primärproduktion. Det är en egen patch i floran.
+
+**Ordning, en ändring per commit:**
+
+1. **Mätning:** bladmassa per yta, höjd och den åtkomliga andelen under
+   dagens formler, ur proben `runs/atplats-geometri`. Ingen kod.
+2. **Bladen som tillstånd**, bitidentisk utan bete. Numpy-vägen och
+   numba-kärnan ändras båda.
+3. **Betet tar bladen, och återväxten går till bladen.** Dynamik, fem frön.
+4. **Höjden i meter, kronan och djurets räckvidd.** Dynamik. Kräver källor
+   för `a`, `b` och `c`.
+5. **Försök 0260 igen:** aptiten ur tarmen.
+6. **I floran, parallellt eller före 4:** SLA ur Wright m.fl. 2004 och
+   `light_input` mot primärproduktion. Ljuspasset läser höjden i meter.
+
+**Källor som behövs** (`refs/README.md`): Wright m.fl. 2004, Niklas & Enquist
+2001, Moles m.fl. 2009, Poorter m.fl. 2012 (fördelningen mellan blad, stam och
+rot mot plantans storlek), samt en källa för kronkvoten.
+
+---
+
 ## 11. Vad som inte görs
 
 - **Artgränser.** Ettårig och flerårig, ört och träd, faller ut ur
