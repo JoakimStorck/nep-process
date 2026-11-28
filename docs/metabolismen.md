@@ -418,7 +418,8 @@ kostnaden (~2 % av basalen) inte mot driften (0240).
 
 ## 12. Tidsskalan, parameterklasserna och fällorna — *Beslutat*
 
-**Tidsenheten är månader**, `dt = 0,02`, ungefär 15 timmar. Den valdes så att
+**Tidsenheten är månader**; ticken är ett dygn sedan 0250 (`world.DYGN`), före
+det 0,02 månader. Tidsenheten valdes så att
 livstidsomsättningen hamnar i det biologiska intervallet 30–100; med
 Kleibers M^−0,25 **väljer tidsenheten kroppsmasseskalan** — månader ger djur på
 några kilo, dygn skulle ge milligram. `year_len = 12`.

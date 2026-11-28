@@ -22,8 +22,8 @@ resonemang finns i git-historiken; det som fortfarande gäller står här.*
 
 ## 1. Tidsskalan och varför hydro löser jämvikt — *Beslutat*
 
-`dt = 0,02` månader, ungefär femton timmar. Vatten i en fåra hinner korsa hela
-världen på ett tick. Ett explicit grannflöde håller informationshastigheten
+Ticken är ett dygn (0250; före det 0,02 månader, ungefär femton timmar). Vatten
+i en fåra hinner korsa hela världen på ett tick. Ett explicit grannflöde håller informationshastigheten
 under ungefär en cell per tick och skulle låta en flod behöva tio simulerade
 månader på att nå havet — en fördröjning som är numerik utan biologisk
 motsvarighet. Uppmätt i Numba vid 256x256: explicit grannflöde 2,83 ms,

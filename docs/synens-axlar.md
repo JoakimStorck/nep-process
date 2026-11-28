@@ -8,7 +8,9 @@ något annat gäller det här. Rörelsens energikostnad, bansträckan och
 betesytan ägs av `docs/metabolismen.md`; parning, strid, rang och
 predationens skada av `docs/design-regleringen.md`; vattnets djup och
 strömmen av `docs/geologin-och-vattnet.md`; cellens storlek (10 m) och
-ticklängden (0,02 månader, knappt 15 timmar) av `docs/varldens-skala.md`.*
+ticklängden (ett dygn sedan 0250, före det 0,02 månader) av
+`docs/varldens-skala.md`. Mätningar gjorda före 0250 avser den gamla ticken på
+knappt 15 timmar.*
 
 *Varje avsnitt bär sin status:*
 
@@ -670,7 +672,8 @@ Tre saker följer:
    för födan ur sektorperceptets fördelning (var i sektorn biomassan ligger),
    för värmen ur hur långt gradienten måste följas.
 2. **De mål som har ett avstånd ligger nära**, 10–45 m. Med en gångfart på över
-   en meter i sekunden (nedan) tar färden dit under en minut av tickens 876.
+   en meter i sekunden (nedan) tar färden dit under en minut av tickens 876 (vid `dt = 0,02`; dygnet har
+   1 440).
    Förflyttningen blir alltså en liten del av budgeten; bete och vila dominerar.
 3. **Djuren är mätta för det mesta.** Medianhungern är 0,01–0,05 när flocken
    eller värmen vinner. Med budgeten blir resten av ticken vila för dem, vilket
@@ -983,8 +986,8 @@ Siegel 2005 (*Nature* 437: 1264): växtätare sover minst av däggdjuren, och
 det är bland växtätarna som sömnen minskar med kroppens storlek; mer föda
 att hinna äta lämnar mindre tid att sova. Exempel ur datan: kanin 2,5 kg,
 8,4 h; marsvin 0,7 kg, 9,4 h. **Förbehåll:** värdena är mestadels mätta i
-fångenskap, och vilda djur kan sova mindre. En tick är 14,6 timmar och ligger
-inte i fas med dygnet; sömnen tas som dygnsandel av ticken, 35 % vid 2 kg.
+fångenskap, och vilda djur kan sova mindre. Sedan 0250 är ticken ett dygn,
+så sömnen är en andel av ticken direkt, 35 % vid 2 kg.
 
 **Återhämtningen.** Den förhöjda syreförbrukningen efter hårt arbete har en
 snabb fas och en långsam: hos råtta 0–1 h respektive 1–24 h, och hos öring
@@ -1140,7 +1143,7 @@ ihågkommen.
 
 1. **Ticken är ett beslut, en rak linje och två ändpunkter.** Steget är
    kort (p99 6–8 celler, §10) och sällan längre än synvidden, så djuret
-   flyger inte. Felet är att allt som sker under femton timmar — möten, bete,
+   flyger inte. Felet är att allt som sker under ticken — möten, bete,
    omprövning — samlas i ändpunkterna: hälften av mötena missas, var fjärde
    bana under boomen passerar dubbelt så bra bete, och betet räknar med en
    bana på 868 m medan mötena räknar med en punkt. Marschfartens tak 11–28
@@ -1199,7 +1202,7 @@ Axlarnas ordning bör sättas av vad rörelsen kan uttrycka; en strategi som
    men inte blockerande.
 3. **Fast antal sektorer.** Nätverkets indimension får inte bero på
    genotypen, så att vikterna förblir ärftliga.
-4. **Kursen är ett beslut per tick.** Ingen svängtröghet vid dt = 0,02;
+4. **Kursen är ett beslut per tick.** Ingen svängtröghet vid dygnsticket;
    rotationsbruset skalar med √dt.
 5. **Hårt val mellan anspråk, blandning bara inom ett beteende.** Nivåerna
    skiljer nödläge från vardag. Detta ersätter augustibeslutet om viktade

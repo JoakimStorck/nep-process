@@ -109,7 +109,8 @@ vid sidan av.
   passet ändras båda vägarna.
 - Traitsemantik ägs av `phenotype.py`, mutation och arv av `genetics.py` —
   ny biologisk logik byggs där och anropas från passen.
-- Tidsenheten är **månader**: `dt = 0.02` → 50 tick per månad.
+- Tidsenheten är **månader**, och ticken är ett dygn sedan 0250:
+  `dt = world.DYGN = 1/30,436875` → 30,4 tick per månad.
   `--world-every` räknar simulerade månader, inte tick.
 - `_flora_slots()` cachas per tick; andra `rebuild_spatial_index`-anropet
   per tick är no-op via smutsflaggan — bryt inte de invarianterna.

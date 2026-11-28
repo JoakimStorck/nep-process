@@ -56,7 +56,7 @@ Bär in i loggarna och i körningskatalogen.
 | fält | förval | betydelse |
 |---|---|---|
 | `bredd`, `hojd` | 64, 256 | i celler; `hojd` måste vara jämn. En cell är 100 m² och en värld på 256x256 är 2,75 x 2,38 km — se `docs/varldens-skala.md` §1 |
-| `dt` | 0,02 | ticklängden i månader |
+| `dt` | `world.DYGN` = 1/30,436875 | ticklängden i månader, ett dygn (0250) |
 | `bordighet` | 1,0 | multiplikator på näringsflödet; skalar `nutrient_input`, `nutrient_init` och `detritus_init` tillsammans |
 | `latitud`, `kontinentalitet` | 48,0, 0,55 | världens position på planeten; klimatet härleds ur dem i `klimat.py`. Negativ latitud = södra halvklotet |
 | `terrang` | utelämnad = platt | nycklarna är fälten i `terrain.TerrainParams`; se `docs/geologin-och-vattnet.md` §2 |

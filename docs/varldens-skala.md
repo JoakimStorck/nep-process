@@ -104,7 +104,7 @@ avvägning har valt det.
 startklimatet ligger under årsmedlet och stiger (7014), så sådden sker i sen
 vinter.
 
-`dt` sätts i scenariot (`varld.dt`, förval 0,02) och är den enda parameter som
+`dt` sätts i scenariot (`varld.dt`, förval `world.DYGN` sedan 0255) och är den enda parameter som
 ändrar innebörden av varje annan; se `docs/scenariers-anatomi.md`.
 
 ### 2.1 Tidsstegsinvarians — *Byggt*
@@ -364,8 +364,8 @@ inte en ombyggnad.
 ## 7. Låsta beslut — *Beslutat*
 
 1. **Cellen är 100 m², längdenheten 10 m.** Varje ny storhet får enhet i den.
-2. **Tidsenheten är månaden**; `dt = 0,02` tills en mätning motiverar byte, och
-   varje nytt pass prövas mot `dt`.
+2. **Tidsenheten är månaden, ticken ett dygn** (0250, `world.DYGN`), och varje
+   nytt pass prövas mot `dt`.
 3. **Världen ligger på en breddgrad.** Latitud och kontinentalitet är skalärer i
    scenariot; klimatet härleds en gång ur dem.
 4. **Varje världsfält har en kadensklass**, och pass skrivs mot den.
@@ -391,5 +391,5 @@ inte en ombyggnad.
 | florans biomassa per cell mot verkliga ekosystem | inom gräsmarkens 100–400 g/m² | **nej**, ~46 g/m² |
 | rumslig temperatursignal | märkbar för floran | **nej**, 0,2 °C (968a195) |
 | fält utan läsare i `Grid` | inga | `cell_lat`, `band_lat` läses bara av viewern och `calibrate.py` |
-| körning med `dt ≠ 0,02` | utvärderad | **aldrig gjord** |
+| körning med `dt ≠ 0,02` | utvärderad | gjord i 0250: utfallet är **inte** tidsstegsinvariant |
 | hela modellen över 256x256 | körd | **aldrig gjord** |
