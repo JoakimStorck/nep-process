@@ -497,10 +497,14 @@ def _growth_kernel_impl(
             continue
         sl = fl[i]
         c = cells[i]
+        # Ljuset ur instrålningen (0267): cellen fångar 1 − exp(−k Λ) av
+        # `L_cell`, som nu är inkomsten vid full fångst, och fångsten delas
+        # efter blad · skugga. Samma uttryck som numpy-vägen.
         d = cellacc[c]
-        if d < 1.0:
-            d = 1.0
-        light = L_cell * eff[i] / d * (1.0 - 1e-12)
+        if d > 0.0:
+            light = L_cell * (1.0 - np.exp(-k_ext * lam[c])) * eff[i] / d * (1.0 - 1e-12)
+        else:
+            light = 0.0
 
         c_cap = seed_cap_mult * np.float64(seed_mass[sl])
         head_c = c_cap - carbon[sl]

@@ -433,24 +433,25 @@ class WorldParams:
 
     # --- Ljus som andra begränsande resurs ---------------------------------
     #
-    # Tillförsel per cell och månad, uttryckt direkt i **kg vävnad** som
-    # cellens instrålning räcker till att bygga. Att välja den enheten i
-    # stället för joule sparar en omvandlingskonstant utan att förlora något:
-    # ingenting annat i modellen läser ljus.
+    # Ljusutnyttjandet ε i Monteiths samband (0267): kg vävnad per cell och
+    # tick = ε · PAR · dygn · cellarea · (1 − exp(−k Λ)), där PAR ur läget och
+    # årstiden ägs av `klimat.par_dygn` (0266). Enhet: g torrsubstans per MJ
+    # absorberad PAR; modellens kg vävnad läses som torrsubstans.
     #
-    # Nivån är satt så att ljus och näring är jämförbart begränsande vid den
-    # uppmätta jämvikten. Vid 254 000 kg stående biomassa och ett förnafall
-    # kring tre procent per månad är primärproduktionen omkring 0,46 kg per
-    # cell och månad. Är talet mycket högre blir ljuset inert, mycket lägre
-    # och näringen blir det.
+    # 2,4 ur Ruimy m.fl. 1995 (`refs/ruimy-1995.pdf`, tabell 2.2): dagliga
+    # CO2-flöden över slutna bestånd är linjära i fotonflödet med lutningen
+    # 0,020 mol CO2 per mol fotoner; med 4,57 mol fotoner per MJ PAR (McCree,
+    # enligt `refs/noriegagardea-2021.pdf`) blir det 1,1 g kol per MJ, och 2,4 g
+    # torrsubstans vid 45 % kol (kolandelen saknar källa). Förbehåll: flödet är
+    # mest ekosystemets nettoutbyte dagtid, inte nettoprimärproduktion.
+    # Monteith 1977:s 3,0 för grödor (Ruimy s. 17) är en övre gräns; naturlig
+    # vegetation ligger lägre. Användarens beslut 28 november
+    # (docs/vaxternas-livscykel.md 10.2).
     #
-    # 0,60 gav en ljusbegränsad värld: `flora_light_limited` låg på 0,886 vid
-    # mättnad och biomassan på 136 914 kg mot baslinjens 254 566. Och ju
-    # knappare ljuset är, desto mer är höjd värd — vilket ger strukturandelen
-    # en uppsida som förstärker just det ljuset skulle motverka. 1,5 är satt
-    # för att kväve och kol ska binda jämförbart; utfallet mäts som att
-    # `flora_light_limited` faller mot 0,5.
-    light_input: float = 1.5
+    # Ersätter `light_input` (1,5 kg vävnad per cell och månad, ett tak som
+    # delades efter bladarea och var kalibrerat mot jämvikten): taket var
+    # konstant över året och motsvarade 180 g/m² och år.
+    light_use_efficiency: float = 2.4
 
     # Extinktionskoefficient i Beer–Lambert. Ljuset som når en planta avtar
     # exponentiellt med bladarean ovanför den. Λ i modellen är ett

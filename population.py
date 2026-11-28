@@ -2967,7 +2967,8 @@ class Population:
         # sortering per cell: två bincounts räcker.
         k_ext = float(self.WP.light_extinction)
         h_ref = max(1e-12, float(self.WP.light_height_ref))
-        L_cell = float(self.WP.light_input) * dt
+        # Cellens inkomst vid full ljusfångst, kg vävnad per tick (0267).
+        I_full = self._ljus_full_cell(dt)
 
         sla = float(self.WP.leaf_area_per_kg)
         # Bladen är skottets labila del minus bladunderskottet (10.1). Termen
@@ -2993,10 +2994,14 @@ class Population:
         shade = np.exp(-k_ext * lam[cells] * (1.0 - r_rel))
         eff = np.where(holds, leaf * shade, 0.0)
 
+        # Ljuset ur instrålningen (0267, Monteith): cellen fångar
+        # `1 − exp(−k Λ)` av PAR, och fångsten delas efter blad · skugga.
         eff_cell = np.bincount(cells[vi], weights=eff[vi], minlength=n_cells)[:n_cells]
+        fang = 1.0 - np.exp(-k_ext * lam)
         light = np.where(
-            holds,
-            L_cell * eff / np.maximum(1.0, eff_cell)[cells] * (1.0 - 1e-12),
+            holds & (eff_cell[cells] > 0.0),
+            I_full * fang[cells] * eff / np.where(eff_cell > 0.0, eff_cell, 1.0)[cells]
+            * (1.0 - 1e-12),
             0.0,
         )
 
@@ -3136,6 +3141,20 @@ class Population:
     # kommer sedan 0266 ur klimat.py.
     SKUGGA_SLA_WRIGHT_M2 = 20.0
 
+    def _ljus_full_cell(self, dt: float) -> float:
+        """
+        Kg vävnad som en cell bygger vid full ljusfångst under ticken (0267):
+        `ε · PAR · dygn · cellarea / 1000`, med PAR ur `klimat.par_dygn` för
+        världens läge och tiden vid tickens början.
+        """
+        from klimat import par_dygn
+        WP = self.WP
+        cell_m2 = float(_ph.LENGTH_UNIT_M) ** 2
+        par = par_dygn(float(WP.latitud), float(WP.kontinentalitet),
+                       float(self.t), float(WP.year_len))
+        return (float(WP.light_use_efficiency) * par * (float(dt) / float(DYGN))
+                * cell_m2 / 1000.0)
+
     def _skugga_monteith(self, lam: np.ndarray, produced: float, dt: float) -> None:
         """
         Monteiths inkomst i skugga, bredvid dagens ljuspass (0265).
@@ -3273,7 +3292,7 @@ class Population:
             float(self.WP.leaf_area_per_kg),
             float(self.WP.light_extinction),
             max(1e-12, float(self.WP.light_height_ref)),
-            float(self.WP.light_input) * dt,
+            self._ljus_full_cell(dt),
             self._water_per_kg_effective(),
             float(self.WP.water_extract_rate) * dt,
             float(self.PP.flora_min_mass_frac) * BK,

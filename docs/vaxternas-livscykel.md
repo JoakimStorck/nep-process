@@ -156,10 +156,15 @@ höjd       = skott · s                           strukturmassan i stammen
 Λ          = Σ bladarea i cellen;  h̄ = bladareaviktad medelhöjd
 r          = höjd / (höjd + h_ref · h̄)           light_height_ref = 1,0
 skugga     = exp(−k · Λ · (1 − r))               light_extinction = 0,5
-ljus       = L · dt · blad·skugga / max(1, Σ blad·skugga)   light_input = 1,5
+I_full     = ε · PAR(läge, t) · dygn · 100 m² / 1000       light_use_efficiency = 2,4
+ljus       = I_full · (1 − exp(−k · Λ)) · blad·skugga / Σ blad·skugga
 ```
 
-`light_input` är i kg vävnad per cell och månad; inget annat läser ljus.
+Sedan 0267 kommer ljuset ur instrålningen (Monteith): cellen fångar
+`1 − exp(−k Λ)` av PAR, och fångsten delas efter blad gånger skugga. PAR ur
+latitud, kontinentalitet och årstid ägs av `klimat.par_dygn` (0266). ε är g
+torrsubstans per MJ absorberad PAR, ur Ruimy m.fl. 1995 (10.2). Taket
+`light_input` på 1,5 kg vävnad per cell och månad, konstant över året, utgick.
 Konkurrensen om ljus är storleksasymmetrisk, om näring symmetrisk — den
 uppdelning litteraturen stöder (Schwinning & Weiner 1998, Weiner 1990).
 Kolet lagras bara i kolpoolen; fotosyntat som varken byggs in eller avsätts
@@ -653,7 +658,7 @@ bladen en egen struktur. Det är ett eget steg efter 6.
 2. **Instrument:** inkomsten enligt Monteith i skugga, bredvid dagens, i
    `f6-256-utan-fauna` till jämvikt. *Byggt i 0265*: absorberad PAR med
    modellens och Wrights bladyta, och tillväxten som integral, i världsloggen.
-3. **Dynamik:** ljuset ur PAR och ε, `light_input` utgår.
+3. **Dynamik:** ljuset ur PAR och ε, `light_input` utgår. *Byggt i 0267.*
 4. **Dynamik:** SLA ur Wright.
 5. **Ommätning** av florans mätpunkter, 300 månader utan fauna, och sedan
    faunan.

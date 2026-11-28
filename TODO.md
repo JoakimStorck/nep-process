@@ -2677,6 +2677,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0264~~ | `platsbild.py`: stillbilder av landskapet och floran från en vald kamera, från marken eller uppifrån — ett mätinstrument, `docs/bilden.md` | bilden | **klart**, se nedan — rent instrument, banan orörd; `f6-256` frö 1 vid månad 150 ser ut som ett glest buskland, inte en gräsmark |
 | ~~0265~~ | Monteiths inkomst i skugga: absorberad PAR ur instrålningen (FAO-56, scenariots latitud) med modellens och Wrights bladyta, och florans tillväxt, som integraler i världsloggen | ljuset, steg 6.2 | **klart**, se nedan — bitidentisk; numpy- och numba-vägen ger samma skugga |
 | ~~0266~~ | solskenskvoten och PAR ur läget i `klimat.py` (anpassning mot CRU CL 2.0, med årstid); skuggan läser dem | klimatet, steg 6.3 | **klart**, se nedan — bitidentisk utom skuggfälten; PAR vid 48°/k 0,55 = 2 043 MJ/m² och år |
+| ~~0267~~ | ljuset ur instrålningen: cellen fångar `1 − exp(−kΛ)` av ε · PAR (ε = 2,4 g/MJ, Ruimy 1995), `light_input` utgår | ljuset, steg 6.3 | **klart**, se nedan — ljusbundna plantor 17 % → 0, produktionen +2–3 %, stående massa +3–5 %; näringen och vattnet binder |
 | ~~—~~ | mätning: skuggan i jämvikt, `f6-256-utan-fauna` 300 månader med dygnstick (`runs/p265-skugga`) | ljuset | **klart** — produktion 23–26 g/m² och år, ljusfångst 30 % (modellens SLA) och 5 % (Wrights), implicit ε 0,04 och 0,24 g/MJ; produktionen saknar årstid, `docs/vaxternas-livscykel.md` 10.2b |
 | — | florans produktion har ingen årstid: 1,85–2,49 g/m² per månad året runt, lägst vid midsommar, eftersom ljustaket är konstant och ingen resurs följer solen | floran | **öppen** — steg 6.3 ger ljuset årstid; 10.2b |
 | ~~—~~ | mätning: solskenskvoten ur läget, CRU CL 2.0 (New 2002), 427 698 landrutor (`runs/solsken`) | klimatet | **klart** — latitud och k förklarar 69 % (nederbörden 26 %); restfel 0,09; formen som temperaturens; årstid ×2,8 vid 48°; `docs/vaxternas-livscykel.md` 10.2c |
@@ -2883,6 +2884,54 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Ljuset ur instrålningen (0267)
+
+*Dynamik, steg 6.3 i `docs/vaxternas-livscykel.md` 10.2.*
+
+Cellens ljusinkomst var `light_input · dt · min(1, Σ blad · skugga)`, ett tak
+på 1,5 kg vävnad per cell och månad som var konstant över året och
+kalibrerat mot jämvikten. Nu följer den Monteiths samband:
+`I_full · (1 − exp(−k Λ))`, där `I_full = ε · PAR · dygn · 100 m² / 1000`.
+Fångsten delas efter blad gånger skugga, som förut. PAR kommer ur
+`klimat.par_dygn` (0266). ε = 2,4 g torrsubstans per MJ absorberad PAR ur
+Ruimy m.fl. 1995, tabell 2.2 (användarens beslut). Modellens kg vävnad läses
+som torrsubstans. `WorldParams.light_input` ersätts av
+`light_use_efficiency`. Båda vägarna är ändrade: numpy äger semantiken, och
+`--verify-flora-growth 200` på `liten6` ger högst 4e-16 relativt.
+
+**Mätt, `f6-256-utan-fauna`, fem frön, 300 månader med dygnstick
+(`runs/p267`, `jamfor_flora.py`). Referensen är ren 0266 i en egen worktree.
+Månad 240–300, intervallet över fröna:**
+
+```
+                         0266          0267
+produktion g/m²·år     24,5–24,8  →  24,9–25,3
+stående g/m²           45,7–47,0  →  47,1–48,8
+plantor (tusen)          236–243  →    258–264
+ljusbundna plantor     0,17–0,18  →  0,00
+vattenbundna           0,21–0,22  →  0,28–0,29
+fri näring kg          1 070–1 096 → 749–836
+strukturandel          0,658–0,666 → 0,663–0,675
+ljusfångst             0,30       →  0,30
+```
+
+Ljuset binder inte längre någon planta, inte heller på vintern. Näringen och
+vattnet håller floran, och utslaget i produktion och massa är några procent,
+som 10.2a förutsade. Produktionen har fortfarande ingen årstid (2,6 g/m² per
+månad kring vårdagjämningen och 1,9 vid midsommar), eftersom inget som binder
+följer solen.
+
+**Med fauna, `f6-256`, fem frön, 150 månader (`runs/p267-fauna` mot `p263`):**
+samma mönster som förut. Frö 1 och 5 dör ut tidigt (månad 73 och 45, mot 53
+och 60). Frö 2–4 boomar till 1 963, 489 och 1 694 djur (mot 2 527, 508 och
+2 324), och vid månad 150 finns 51, 39 och 1 638 kvar (mot 1, 85 och 14).
+Skillnaderna ryms i den variation som boom och krasch ger.
+
+**Förbehåll:** `water_per_kg` kalibrerades så att vatten och ljus skulle binda
+jämförbart (10.2 punkt 4). Med ljuset borta som gräns binder vattnet fler
+plantor, och kalibreringen gäller inte längre. `ESTABLISH_CROWD` och
+förnafallets takt är orörda.
 
 ### Solskenskvoten och PAR ur läget (0266)
 
