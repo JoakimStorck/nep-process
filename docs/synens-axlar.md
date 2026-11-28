@@ -1128,29 +1128,32 @@ florans sida, med sådd mot lokal bärförmåga (`docs/vaxternas-livscykel.md`
 §10).
 
 Varje dynamikändring körs med fem frön i `f6-256`, 150 månader, mot
-föregående patch. Instrumentpatcharna är bitidentiska. Baslinje: `runs/p252`.
+föregående patch. Instrumentpatcharna är bitidentiska. Baslinjen för 0258
+var `runs/p250`.
 
-1. **0258 — instrument: aptiten ur tarmen i skuggan.** Budgeten i skugga
+0. ~~**0258 — uppehållstiden ur Müller m.fl. 2013.**~~ Klart: inom bruset,
+   se TODO.
+1. **0259 — instrument: aptiten ur tarmen i skuggan.** Budgeten i skugga
    räknar behovet som tarmens genomflöde i stället för `onskat_intag_kg`.
    Mäts mot p252: andelen djurtick där betet ryms i den vakna tiden, i egen
    cell och vid bästa målet.
-2. **0259 — aptiten ur tarmen.** Dynamik. Tarmens genomflöde blir taket på
+2. **0260 — aptiten ur tarmen.** Dynamik. Tarmens genomflöde blir taket på
    intaget och ersätter `eat_rate · dt` (F2). Betet är i övrigt oförändrat.
    Mäts: intag per kg kropp och dygn (mål 3–6 %), boom och krasch.
-3. **0260 — aptitens energitäthet.** Dynamik. Reservens utrymme och
+3. **0261 — aptitens energitäthet.** Dynamik. Reservens utrymme och
    förbrukningen räknas i sina egna tätheter i stället för `E_labile`
    (fälla 9).
-4. **0261 — sömnen och betet ur tuggan.** Dynamik, enligt ätandet ovan.
+4. **0262 — sömnen och betet ur tuggan.** Dynamik, enligt ätandet ovan.
    **Utgår:** `forage_path_rate`, `graze_take_frac`, `graze_handle_h`,
    `_svept_yta`. Mäts: andel tick där ticken inte räcker, florans biomassa,
    strid och förtur vid betet (förutsägelse: födan blir lokalt knapp, och 0248
    omprövas).
-5. **0262 — målet och färden**, som förut: målet väljs fritt inom synvidden,
+5. **0263 — målet och färden**, som förut: målet väljs fritt inom synvidden,
    `v_färd = 1,09 · M^0,222` m/s. **Utgår:** `v_travel_ref`,
    `v_ref_mass_kg`.
-6. **0263 — målets minne.**
-7. **0264 — tröttheten i tickens skala.**
-8. **0265 och framåt — händelserna längs banan:** parning, predation och
+6. **0264 — målets minne.**
+7. **0265 — tröttheten i tickens skala.**
+8. **0266 och framåt — händelserna längs banan:** parning, predation och
    strid, var för sig.
 
 **Instrumentpatchar emellan** får nummer i ordning när de behövs. Numren ovan

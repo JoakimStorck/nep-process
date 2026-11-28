@@ -2667,8 +2667,9 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0255~~ | `VarldSpec.dt` importerar `world.DYGN` i stället för att upprepa talet 1/30,436875 | tiden | **klart**, se nedan — samma flyttal, bitidentisk |
 | ~~0256~~ | den onåbara grenen `d_m[rows, j]` i budgetinstrumentet tas bort; `d_m` har alltid en rad | tiden | **klart**, se nedan — bitidentisk, även budgetloggens `foda` |
 | ~~0257~~ | skada från ett annat djur, med tak, spegling och dödsorsak, samlas i `_tillfor_skada`; den stod tre gånger i striden och anfallet | striden | **klart**, se nedan — bitidentisk; dödsgrenarna för strid och försvar nås inte i någon körning efter 0250 och är provade direkt |
-| — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **form beslutad** 28 nov: tarmens volym genom uppehållstiden (`docs/metabolismen.md` §3); konstanterna ur Müller m.fl. 2013 (`refs/muller-2013.pdf`): tarmens fyllnad 0,028 · M^0,91 kg, smältbarheten i genomflödet (ekv. 7); byggs som 0258–0260 |
-| — | `retention_time_h` = 20 h · (M/2)^0,25 är 25–30 % kortare än Müller m.fl. 2013 för arter under 10 kg (22,8 · M^0,297 h); exponenten 0,25 håller för små arter men inte för hela materialet (0,16) | kroppen | **öppen** — användarens beslut: förankra `τ` i Müller (egen dynamikändring; den jästa fiberandelen vid 2 kg går från 26 till ~34 % om `FERM_RATE_PER_H` står kvar) eller behålla den |
+| ~~0258~~ | uppehållstiden i tarmen förankras i Müller m.fl. 2013, `22,8 · M^0,297` h (arter under 10 kg), i stället för `20 h · (M/2)^0,25`; jäsningstakten kalibreras om mot samma mål, 26 % jäst fiber vid 2 kg | kroppen | **klart**, se nedan — inom bruset; jäst andel vid 0,25 kg 16,3 → 15,1 %, oförändrad vid 2 kg |
+| — | aptiten `onskat_intag_kg` är 250–350 g per dygn för djur på omkring en kilo och når taket 2,96 kg hos svältande; verkliga växtätare äter omkring fem procent av kroppsvikten per dygn | budgeten | **form beslutad** 28 nov: tarmens volym genom uppehållstiden (`docs/metabolismen.md` §3); konstanterna ur Müller m.fl. 2013 (`refs/muller-2013.pdf`): tarmens fyllnad 0,028 · M^0,91 kg, smältbarheten i genomflödet (ekv. 7); byggs som 0259–0261 |
+| ~~—~~ | `retention_time_h` var 25–30 % kortare än Müller m.fl. 2013 för arter under 10 kg | kroppen | **rättat i 0258** |
 | ~~—~~ | mätning: plantgeometrin vid munnen, `f6-256` frö 1, tick 0 (`runs/atplats-geometri`) | rörelsen | **klart**, se nedan — kronorna täcker cellen (Λ p50 2,35, > 1 i 90 % av cellerna); mattan är rätt modell, och 0252:s slutsats att tuggan ska räknas mot plantorna är återkallad |
 | ~~—~~ | mätning: florans första 36 månader med dygnstick, utan fauna (`runs/flora-start`) | floran | **klart**, se nedan — ingen inkörningsfas; floran faller jämnt från start, och en kort väntan med faunan ger inget |
 | ~~—~~ | mätning: florans insvängning, bördighet och mångfald utan fauna, 500 månader (`runs/flora-utan-fauna`) | floran | **klart**, se nedan |
@@ -2864,6 +2865,48 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Uppehållstiden ur Müller m.fl. 2013 (0258)
+
+*Dynamikändring. Underlag `runs/p258`, fem frön, `f6-256`, 150 månader, mot
+`runs/p250`. Ingen dynamik har ändrats mellan 0250 och 0257; 0251 rättade en
+spegling som inte påverkar banan.*
+
+`retention_time_h` blir `22,8 · M^0,297` h. Källan är Müller m.fl. 2013,
+*Comp. Biochem. Physiol. A* 164: 129–140, tabell 5, OLS för arter under
+10 kg (n = 36, exponentens 95 %-intervall 0,22–0,37, `refs/muller-2013.pdf`).
+Den gamla formen, `20 h · (M/2 kg)^0,25`, var Jarman–Bell härledd ur M¹ mot
+M^0,75 och 25–30 % kortare. Över hela materialet är exponenten 0,16, så
+formeln gäller bara modellens storleksområde.
+
+Uppehållstidens enda läsare är jäsningen i `_digest`. Jäsningstakten var
+kalibrerad mot kaninens 15–25 % jäst fiber (26 % vid 2 kg och 20 h) och
+kalibreras om mot samma mål: `k = 0,3 / τ(2 kg)` = 0,0107/h. Vid 2 kg är den
+jästa andelen därför oförändrad. Det som ändras är massberoendet:
+
+```
+kropp     τ före    τ efter    jäst andel före    efter
+0,1 kg     9,5 h    11,6 h        13,2 %          11,7 %
+0,25 kg   11,9 h    15,3 h        16,3 %          15,1 %
+1 kg      16,8 h    22,8 h        22,3 %          21,6 %
+2 kg      20,0 h    28,0 h        25,9 %          25,9 %
+```
+
+**Utfall:** inom bruset. Banorna skiljer sig från första ticken, eftersom
+smältningen ändras något för varje djur som inte väger 2 kg.
+
+```
+            frö 1        frö 2        frö 3        frö 4        frö 5
+topp p250   225 (44)     384 (32)     235 (43)   1 397 (33)      80 (0)
+     p258 1 055 (44)     383 (92)     151 (54)     262 (66)   1 015 (33)
+utdöd p250   98,8        lever        115,1        100,9         46,9
+      p258   92,7        132,4        116,1        129,4         94,8
+```
+
+Ändringen är ett förarbete. Det som räknas är att aptiten (0259–0260) läser
+en uppehållstid med källa. Svält är fortfarande den helt dominerande
+dödsorsaken. **Rökprov:** `liten6` 400 tick, invariantsviten godkänd. Alla
+fem frön godkända med kontroll var 1 000:e tick.
 
 ### Mätning: plantgeometrin vid munnen
 

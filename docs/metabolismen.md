@@ -215,12 +215,10 @@ så kolumnen under 10 kg gäller.
    hela materialet (0,12–0,19). Med modellens `τ` och Müllers `G` blir taket
    en tredjedel för högt.
 
-**Öppet för användaren:** `τ` kan förankras i Müller (22,8 · M^0,297 h). Det
-är en egen dynamikändring, eftersom `τ` också styr den jästa fiberandelen
-(`fermented_fraction`). Vid 2 kg går andelen från 26 % till ~34 % med
-oförändrad `FERM_RATE_PER_H`, över kaninens uppmätta 15–25 %. Jäsningstakten
-måste då förankras om, eller sättas ur källa. Alternativet är att behålla
-`τ` och acceptera ett tak som är en tredjedel för högt.
+**Byggt i 0258 (användarens beslut):** `retention_time_h` = 22,8 · M^0,297 h
+ur Müller, tabell 5. Jäsningstakten är omkalibrerad mot samma mål som förut,
+26 % jäst fiber vid 2 kg, alltså `FERM_RATE_PER_H` = 0,0107/h, och är
+fortfarande en kalibrerad konstant.
 
 **Förbehåll:** intaget är mätt i fångenskap, ofta på pelleterad föda och vid
 fri tillgång. Det är alltså intaget vid fri tillgång, vilket är vad taket

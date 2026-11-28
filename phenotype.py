@@ -814,14 +814,20 @@ E_FOOD_LABILE_J_PER_KG = 17.2e6
 # Cellulosans förbränningsvärme. Jäsningen förlorar metan och jäsningsvärme.
 E_FIBER_J_PER_KG = 17.5e6
 FERMENTATION_LOSS = 0.20
-# Jäsningens takt och uppehållstiden i tarmen. Tarmvolymen växer som M¹ och
-# behovet som M^0,75, så uppehållstiden växer som M^0,25 — Jarman–Bell som
-# mekanism. 20 timmar vid 2 kg ger 80 timmar vid 500 kg, vilket är idisslarens
-# storleksordning. Takten 0,015/h ger 26 % jäst fiber vid 2 kg och 70 % vid
-# 500 — mot uppmätta 15–25 % hos kanin och 50–60 % hos nöt.
-FERM_RATE_PER_H = 0.015
-RETENTION_H_REF = 20.0
-RETENTION_REF_KG = 2.0
+# Uppehållstiden i tarmen för partiklar, MRT = 22,8 · M^0,297 h (M i kg).
+# Källa: Müller m.fl. 2013, Comp. Biochem. Physiol. A 164: 129–140, tabell 5,
+# OLS för arter under 10 kg (n = 36; exponentens 95 %-intervall 0,22–0,37),
+# `refs/muller-2013.pdf`. Modellens djur väger 0,05–5 kg. Över hela
+# materialet (77 arter, upp till elefant) är exponenten 0,16, så formeln ska
+# inte förlängas till stora djur. Den ersätter 20 h · (M/2)^0,25 (0258), som
+# var 25–30 % för kort.
+RETENTION_H_COEF = 22.8
+RETENTION_EXP = 0.297
+# Jäsningens takt. **Kalibrerad**, inte uppmätt: satt så att jäst andel av
+# fibern vid 2 kg blir 26 %, mot kaninens uppmätta 15–25 %. Det är samma mål
+# som före 0258 (då 0,015/h vid 20 h); bara uppehållstiden bytte värde.
+# 1 − exp(−k · 28,05 h) = 0,259  ->  k = 0,3 / 28,05 h.
+FERM_RATE_PER_H = 0.3 / (RETENTION_H_COEF * 2.0 ** RETENTION_EXP)
 
 
 def milk_energy_per_kg_dm() -> float:
@@ -850,9 +856,9 @@ def fiber_fraction(structure: float) -> float:
 
 
 def retention_time_h(M_wet: float) -> float:
-    """Uppehållstid i tarmen, timmar. Växer som M^0,25."""
+    """Uppehållstid i tarmen för partiklar, timmar (Müller m.fl. 2013)."""
     m = max(1e-9, float(M_wet))
-    return RETENTION_H_REF * (m / RETENTION_REF_KG) ** 0.25
+    return RETENTION_H_COEF * m ** RETENTION_EXP
 
 
 def fermented_fraction(tau_h: float) -> float:
