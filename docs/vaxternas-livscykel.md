@@ -681,14 +681,34 @@ söker en.
   ligger på 0,46–0,95 (tabell 5 och texten intill). Dagens tak på 180 ligger i den kalla stäppens
   nivå, och Monteith-räkningens 670 ligger inom den fuktiga gräsmarkens
   intervall.
-- **Monteith 1977 gick inte att hämta.** Det betyder att ljusutnyttjandet ε
-  saknar källa. Det finns tre vägar:
-  1. en annan källa för ε, till exempel Monteith 1972 i *J. Appl. Ecol.*
-     eller en sammanställning av ljusutnyttjandet;
-  2. att kalibrera ε mot Scurlocks medel för fuktig gräsmark och märka det
-     som kalibrerat;
-  3. att räkna ε ur bladets fotosyntes, som Monsi och Saeki gör (ekv. 12–13).
-     Det kräver ljusresponsens konstanter, och de är en annan källa.
+- **Ljusutnyttjandet ε ur Ruimy m.fl. 1995** (`refs/ruimy-1995.pdf`), som
+  ersätter Monteith 1977. Översikten ger tre tal:
+  1. **Monteith 1977:s 3 g torrsubstans per MJ absorberad PAR.** Den är
+     konstant över grödor och klimat i England, med årlig nettoproduktion
+     mot årlig absorberad PAR (s. 17, andrahandscitat).
+  2. **Naturlig vegetation har lägre och mer varierande ε än grödor**
+     (s. 17, med hänvisning till Ruimy m.fl. 1994, som inte finns i `refs/`).
+  3. **Mätta CO2-flöden över slutna bestånd.** De dagliga dataseten är
+     linjära med lutningen 0,020 mol CO2 per mol fotoner (tabell 2.2, n = 66).
+     Gräsmarkernas initiala lutning i timdata är 0,025 och grödornas 0,056
+     (tabell 2.1). Med 4,57 mol fotoner per MJ PAR (McCree, enligt
+     `refs/noriegagardea-2021.pdf`) blir 0,020 mol/mol lika med
+     1,1 g kol per MJ, alltså omkring 2,4 g torrsubstans vid 45 % kol. Kolets
+     andel saknar källa. Flödet är mest nettoutbytet över ekosystemet dagtid
+     och alltså inte nettoprimärproduktion.
+
+  ε för en naturlig gräsmark ligger alltså under grödornas 3 g/MJ,
+  troligen kring 1–2,4. Talet ska sättas när 6.3 byggs. **Öppet för
+  användaren:** vilket värde.
+- **PAR-andelen av globalstrålningen** har nu källa i mätningar:
+  - 0,433 ± 0,044 vid Lindenberg, 52°N, över åtta år
+    (`refs/morenocuenca-2025.pdf`, sammanfattningen);
+  - 0,446 i Grekland, med 0,462 på sommaren och 0,432 på hösten
+    (`refs/proutsos-2022.pdf`);
+  - 0,40–0,55 i översikten (`refs/noriegagardea-2021.pdf`).
+
+  Alla tre är i energienheter. Skuggan i 0265 använder 0,48, alltså tio
+  procent för högt, men det påverkar bara instrumentet.
 
 ### 10.2a Mätning 6.1: inkomsten i dag och instrålningen — *Mätt* (28 november)
 
