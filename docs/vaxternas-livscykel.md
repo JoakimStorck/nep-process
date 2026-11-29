@@ -1051,6 +1051,47 @@ i landskapets skala, med autokorrelationen 0,62 vid 16 celler och 0,35 vid
 resursen som varierar grövre än fröspridningen. Topografin är flack (TODO)
 och kan bli en starkare betingelse senare.
 
+**Mätt: egenskaperna längs vatten- och ljusgradienten** (29 november,
+`runs/gradient`). `f6-256-utan-fauna`, frö 1, efter 0269, med sonden
+`probe_gradient.py`, som omsluter kärnan och är bitidentisk. Ögonblicksbilder
+togs av varje planta vid månad 288, 292 och 296 och jämförs med en nollnivå
+vid månad 2. Nollnivån behövs eftersom höjden räknas ur rotandel och
+strukturandel. Vid start förklarar höjdklassen därför 39 % av rotandelens
+variation utan att någon selektion har verkat. Analysen ligger i `analys.py`.
+
+*Vattnet delar bindningen men inte egenskaperna.* Månad 288, kvintiler av
+cellens markvatten:
+
+```
+                 vattenbundna  näringsbundna  rotandel  strukturandel  frömassa
+torrast              0,73          0,08         0,636       0,671        0,158
+mitten               0,82          0,15         0,631       0,677        0,155
+blötast              0,22          0,69         0,621       0,688        0,140
+```
+
+I torra celler binder vattnet och i blöta celler näringen, så gradienten finns
+i landskapets skala. Egenskaperna rör sig åt rätt håll, med mer rot i torra
+celler och mer struktur och mindre frön i blöta, men skillnaden är liten.
+Gruppernas andel av variationen, η², är högst 0,006 för varje egenskap.
+Rotandelen har gått från 0,50 till 0,63 överallt, oberoende av vattnet.
+
+*Ljuset varierar knappt, eftersom beståndet är glest.* Cellens bladarealindex
+är 0,25 i median, mot 2,9 vid start och 4–7 i Monsi och Saekis bestånd.
+Skuggfaktorn är 0,83–0,98, och inom en cell får den lägsta plantan 93 % av
+den högstas ljus (2,9 i bladarealindex gav 55 % vid start). Två tredjedelar
+av plantorna är under halva cellens medelhöjd, med en medianmassa på 0,3 kg,
+men de står inte i nämnvärd skugga. Ljuset binder 0–5 % av plantorna kring
+vårdagjämningen och sommaren och 19 % vid månad 296, under vinterns låga PAR.
+Det är den första årstid ljuset visar.
+
+*Tolkning:* förutsättningen för vattnets del finns nu, en bindande resurs
+som varierar grövre än fröspridningen, men selektionen svarar inte. Möjliga
+skäl, inte mätta: spridningen blandar mer än gradienten skiljer,
+egenskapernas inverkan på överlevnad och fröproduktion är svag, eller tiden
+är för kort. Skuggans nisch kan inte uppstå förrän beståndet sluter sig. Det
+kräver en produktion som vattnet och kvävet i dag inte bär, och därför
+kommer kronan (10.3) och vattnets enheter före en skuggstrategi.
+
 **Kandidater:**
 
 | | mekanism | varför den kan dela floran | källa |
