@@ -91,3 +91,7 @@ kontrollerat.
 | `booth-2005.pdf` | Booth MS, Stark JM, Rastetter E (2005). Controls on nitrogen cycling in terrestrial ecosystems: a synthetic analysis of literature data. *Ecol. Monogr.* 75: 139–157 | mineraliseringens takt mot markens kvävehalt | **finns** |
 | `post-1985.pdf` | Post WM, Pastor J, Zinke PJ, Stangenberger AG (1985). Global patterns of soil nitrogen storage. *Nature* 317: 613–616 | markens kväveförråd per biom | ingen åtkomst |
 | `parton-1987.pdf` | Parton WJ, Schimel DS, Cole CV, Ojima DS (1987). Analysis of factors controlling soil organic matter levels in Great Plains grasslands. *Soil Sci. Soc. Am. J.* 51: 1173–1179 | markens organiska förråd (CENTURY) | ingen åtkomst |
+| `cleveland-1999.pdf` | Cleveland CC, Townsend AR, Schimel DS, Fisher H, Howarth RW, Hedin LO, Perakis SS, Latty EF, von Fischer JC, Elseroad A, Wasson MF (1999). Global patterns of terrestrial biological nitrogen fixation in natural ecosystems. *Global Biogeochem. Cycles* 13: 623–645 | kvävefixeringens takt per biom, kvävets källa (geologin 7.9) | saknas |
+| `schmidt-2011.pdf` | Schmidt MWI m.fl. (2011). Persistence of soil organic matter as an ecosystem property. *Nature* 478: 49–56 | humusens omsättningstid (geologin 7.9) | saknas |
+| — | atmosfäriskt kvävenedfall på mellanbreddgrader, g N per m² och år (t.ex. Galloway m.fl. 2004, *Biogeochemistry* 70: 153–226) | kvävets källa (geologin 7.9) | ska letas fram |
+| — | jordens skrymdensitet och matjordens djup, för att räkna Booths halter per kg till förråd per m² | geologin 7.9 | ska letas fram |

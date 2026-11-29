@@ -451,6 +451,113 @@ en körning.
 
 ---
 
+### 7.9 Kvävets källa och förråd — *Mätt* och *Förslag* (29 november)
+
+Efter steg 6 (`docs/vaxternas-livscykel.md` 10.2a–b) producerar floran
+omkring 25 g/m² och år, en tiondel av en gräsmark, och näringen håller den
+där. Det här avsnittet mäter varför och skissar vad som saknas. Ingen kod är
+ändrad.
+
+**Budgeten efter 0268.** `f6-256-utan-fauna`, frö 1, 300 månader med
+dygnstick, med sonden `runs/kvave/probe_budget.py`. Det är sonden från
+`runs/flora-urlakning`, med ticken per månad satt till dygnstickets. Värdena
+gäller månad 288–300, land, kg per månad:
+
+```
+vittring   mineralisering   urlakning in / ut   diffusion   förnans transport   växterna
+  11,9          172,5          136,0 / −118,8       −5,0           −24,2          −197,8
+```
+
+Förråd och flöden för hela världen, sista året:
+
+```
+fri näring            818 kg
+i floran            2 990 kg
+i förnan            3 604 kg
+summa               7 412 kg    = 1,4 g/m² land
+tillförsel            135 kg/år  = 0,027 g/m² och år (vittringen)
+förlust               141 kg/år  (förna till havet 82, löst 38, nutrient_loss_frac 22)
+växternas upptag    2 374 kg/år  = 0,45 g/m² och år
+```
+
+- **Kvävets uppehållstid är 53 år** (förrådet delat med tillförseln). En atom
+  går omkring 17 varv genom växterna innan den lämnar systemet.
+- **Systemet står i jämvikt**, med tillförsel lika med förlust. Förrådet är
+  alltså det tillförseln och uppehållstiden ger.
+
+**Vad en gräsmark behöver.** Med modellens kvävehalt i produktionen (1,5 %,
+10.2a) kräver Scurlocks medel för fuktig gräsmark, 508 g/m² och år ovan jord
+(`refs/scurlock-2002.pdf`), 7,6 g kväve per m² och år bara ovan jord. Med
+rötterna, alltså total produktion på 700–2 000 g/m², blir det 10–30 g. Det
+är 20–60 gånger modellens upptag.
+
+**Vad en verklig mark har.** Booth m.fl. 2005 (`refs/booth-2005.pdf`):
+
+- Gräsmarkernas mineraljord har i medel 3,9 g kväve per kg jord och 45 g kol
+  per kg, alltså C:N 12,4 (s. 147).
+- Den grova mineraliseringen följer markens kväve,
+  `log min = 0,852 · log N + 1,076`, med min i mg N per kg jord och dygn och N i
+  g per kg (tabell 3). Vid 3,9 g/kg blir det 38 mg per kg och dygn, en procent
+  av markens kväve per dygn. Omkring tre fjärdedelar tas genast upp igen av
+  mikroberna (`log assim = 1,02 · log min − 0,153`, tabell 3). Det växterna
+  får ligger mellan netto- och bruttotakten (s. 151).
+- Med en matjord på 0,15 m och en skrymdensitet på 1,2 ton per m³ blir
+  3,9 g/kg omkring 700 g kväve per m². Djupet och densiteten saknar källa.
+  Det är 500 gånger modellens förråd.
+
+**Två saker saknas, inte en:**
+
+1. **Källan.** Kvävet vittrar inte (7.4). Det kommer ur atmosfären genom
+   nedfall och biologisk fixering. Modellens enda källa är vittringen, 0,027
+   g/m² och år. Nedfall och fixering i en tempererad gräsmark ligger i
+   storleksordningen 0,1–2 g/m² och år. Talet är ur minnet och saknar källa
+   (`refs/README.md`: Cleveland m.fl. 1999, Galloway m.fl. 2004).
+2. **Förrådet.** Utan humus (7.5) är förnan, med sina 18 månader, det enda
+   markförrådet, och uppehållstiden stannar vid decennier. Humus ökar
+   uppehållstiden men tillför inget. Med dagens tillförsel skulle humusen
+   behöva hålla kvävet i årtusenden för att nå en gräsmarks förråd.
+
+**Alternativ, för användarens beslut:**
+
+- **A. Bara humus** (7.5). En andel av den nedbrutna förnan stabiliseras och
+  mineraliseras långsamt. Det förlänger uppehållstiden men räcker inte ensamt,
+  enligt räkningen ovan. Startförrådet måste dessutom sättas till jämvikten
+  (princip 3 i 5), annars blir insvängningen hundratals år lång.
+- **B. Kvävets källa: nedfall och fixering.**
+  - *Nedfallet* är ett randvillkor, på samma sätt som latituden: g kväve per
+    m² och år, i scenariot.
+  - *Fixeringen* blir en växtegenskap med en kostnad i kol. Fixering kostar
+    kol, i storleksordningen 6–12 g per g kväve (källa saknas). Det är en
+    verklig avvägning, och den passar läget efter steg 6: ljuset binder inte
+    längre, kol är billigt och kväve dyrt, så fixerare bör vinna där kvävet
+    binder och tappa där det inte gör det. Det öppnar en strategiaxel för en
+    flora där olika strategier i dag inte uppstår
+    (`docs/vaxternas-livscykel.md`, TODO.md).
+- **C. B först, A sedan.** Källan först, eftersom den avgör nivån. Humusen
+  tas när platsens minne och kvarhållningen behövs (7.7 punkt 6).
+
+**Förslag: C.** Förutsägelser att mäta när B är byggt:
+
+- Kvävet i systemet stiger under decennier, med en tidsskala lika med
+  uppehållstiden, tills ljus eller vatten börjar binda.
+- Produktionen stiger mot Scurlocks nivå.
+- Produktionen får en årstid när ljuset binder.
+- Fixerande plantor finns där kvävet är knappt och försvinner där det inte
+  är det.
+
+**Källor som behövs** innan något byggs (`refs/README.md` avsnitt 5):
+
+- fixeringens takt per biom: Cleveland m.fl. 1999;
+- nedfallet på mellanbreddgrader: Galloway m.fl. 2004;
+- fixeringens kostnad i kol;
+- humusens omsättning: Schmidt m.fl. 2011, eller Parton m.fl. 1987, som inte
+  gick att nå;
+- skrymdensitet och matjordens djup.
+
+**Kopplingar:** `water_per_kg` är kalibrerad mot det ljustak som föll i 0267.
+När kvävet inte längre binder blir vattnet nästa gräns, och den kalibreringen
+måste då ersättas med enheter (7.1).
+
 ## 8. Låsta beslut — *Beslutat*
 
 1. **Jämviktslösning, inte transient.** Det explicita schemat är orakel, inte
