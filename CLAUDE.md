@@ -27,6 +27,10 @@ commitmeddelanden och dokument skrivs på svenska.
   Grunddokumenten hänvisar till filen vid sidan av den bibliografiska
   uppgiften, och tal som läses ur en källa märks med var de står (ekvation,
   tabell eller avläst ur figur).
+- `rapporter/` har försöksrapporter i IMRAD-form, namngivna
+  `ÅÅÅÅ-MM-DD-ämne.md`. En rapport beskriver ett försök och dess utfall och
+  kan föreslå åtgärder, men den är inte gällande sanning. Det som håller
+  förs in i grunddokumentet och åtgärderna i TODO.md.
 - `patches/` är arkivet med de gamla patch- och difffilerna. Den ignoreras
   av git; historiken finns i git-loggen.
 - `docs/` har **ett grunddokument per område**, och det är den gällande
