@@ -2682,7 +2682,9 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0269~~ | kvävet ur luften: 0,3 g N/m² och år (fixering + nedfall; Cleveland 1999, Galloway 2004) på varje cell som inte är hav; startförrådet skalat till jämvikten (faktor 11,9) | kvävet, geologin 7.9 | **klart**, se nedan — produktionen 25 → 62 g/m²·år, stående 47 → 122 g/m²; vattnet binder 65 %; fri näring 800 → 87 000 kg; startförrådet låg inte i jämvikt |
 | ~~—~~ | mätning: egenskaper och bindning längs vatten- och ljusgradienten efter 0269 (`runs/gradient`) | floran | **klart** — vattnet delar bindningen (torrt: vatten 0,73, blött: näring 0,69) men inte egenskaperna (η² ≤ 0,006); beståndet glest (Λ 0,25), lägsta plantan får 93 % av den högstas ljus; `docs/vaxternas-livscykel.md` 10.5 |
 | ~~—~~ | mätning: spridning mot gradientens skala och selektionsgradienter per vattenkvintil (`runs/selektion`) | floran | **klart** — spridning median 1 cell, p90 5; markvattnets autokorrelation 0,58 vid 1 cell; selektionen stark på storlek och fortplantning men ingen på rotandelen (|β| < 0,02) i någon kvintil; `docs/vaxternas-livscykel.md` 10.5 |
-| — | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness. I en verklig växt begränsar vattnet fotosyntesen och hela kolbudgeten | floran | **öppen** — funnen i selektionsmätningen 29 november; trolig orsak till att rotandelen inte väljs |
+| ~~0270~~ | vattnet begränsar kolets inkomst: A = min(ljus, vatten / `water_per_kg`) till kropp och kolpool; transpirationen för fröets kol och vävnaden | floran, 10.6 steg 1 | **klart**, se nedan — rotandelen väljs nu (β 0,008 → 0,037), strukturandelen byter tecken längs vattnet (−0,076 torrt, +0,047 blött); produktionen 62 → 38 g/m²·år |
+| — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
+| ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
 | — | `store.age` räknas bara upp för faunan; floran har ålder noll, och generationstiden går inte att läsa | mätningen | **öppen** — funnen 29 november |
 | ~~—~~ | mätning: kvävebudgeten efter steg 6, `f6-256-utan-fauna` 300 månader med dygnstick (`runs/kvave`) | världen | **klart** — tillförsel = förlust ≈ 140 kg/år, förråd 1,4 g/m², uppehållstid 53 år, upptag 0,45 g/m²·år (en gräsmark kräver 10–30); `docs/geologin-och-vattnet.md` 7.9 |
 | ~~—~~ | mätning: skuggan i jämvikt, `f6-256-utan-fauna` 300 månader med dygnstick (`runs/p265-skugga`) | ljuset | **klart** — produktion 23–26 g/m² och år, ljusfångst 30 % (modellens SLA) och 5 % (Wrights), implicit ε 0,04 och 0,24 g/MJ; produktionen saknar årstid, `docs/vaxternas-livscykel.md` 10.2b |
@@ -2892,6 +2894,51 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Vattnet begränsar kolet (0270)
+
+*Dynamik, steg 1 i `docs/vaxternas-livscykel.md` 10.6.*
+
+Selektionsmätningen efter 0269 visade att rotandelen inte var under
+selektion, eftersom vattnet bara begränsade kroppens tillväxt medan fröna
+betalades ur ljusets kol och näringsupptaget. Nu begränsar vattnet kolets
+inkomst: `A = min(ljus, w_avail / water_per_kg)`. A går till kolpoolen och
+kroppen, och vattnet för allt kol som används (fröets och vävnadens) dras ur
+marken. Koden för vad som binder blir vatten när vattnet satte A. I
+numpy-vägen räknas vattnets tillgång nu före kolet. `--verify-flora-growth
+200` på `liten6` ger högst 1,6e-15 relativt i kolpoolen, där
+transpirationens summa har en annan ordning, och 8e-16 i övrigt. Rökprovet
+är godkänt med drift 1e-11.
+
+**Selektionen** (`runs/selektion/probe_selektion.py` på frö 1, månad
+288–300, 219 000 plantor, 52 000 etableringar; β för överlevnad plus
+rekryter):
+
+```
+                 rotandel (0269 → 0270)   strukturandel   fortplantning
+alla               0,008 → 0,037             −0,051          0,076
+torrast            0,001 → 0,028             −0,076          0,099
+mitten             0,004 → 0,044             −0,064          0,071
+blötast            0,008 → 0,011             +0,047          0,008
+```
+
+Rotandelen väljs positivt i alla kvintiler. Via rekryteringen ensam är
+gradienten 0,161 (0,046 förut), störst i den blötaste kvintilen. Rötterna
+tar upp näring också, så delningen för dem är inte ren. Strukturandelen byter
+tecken längs gradienten, och det är modellens första splittrande selektion.
+
+**Floran, `f6-256-utan-fauna`, fem frön, 300 månader (`runs/p270/ny` mot
+`runs/p269/ny`), månad 240–300:** produktionen 62 → 38 g/m² och år, stående
+massa 122 → 79 g/m², plantor 335 → 206 tusen, vattenbundna 0,65 → 0,83,
+ljusbundna 0,10 → 0,03, fri näring 87 000 → 96 000 kg. Samma vatten ska nu
+räcka till både fröets kol och vävnaden. Produktionen saknar fortfarande
+årstid.
+
+**Med fauna (`runs/p270-fauna`, stoppad efter 60 minuter):** frö 5 dör ut vid
+månad 32. Frö 1–4 boomar till 6 494, 8 197, 4 546 och 8 196 djur, och frö 2
+och 4 når taket `max_antal`. Vid stoppet hade de 4 319, 4 565, 2 417 och
+8 193 djur, vid månad 124, 62, 127 och 73. Körningarna stoppades eftersom en
+körning vid taket mäter taket och inte regleringen (ny öppen punkt).
 
 ### Kvävet ur luften (0269)
 

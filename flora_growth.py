@@ -194,6 +194,8 @@ def _growth_kernel_impl(
     w_avail = np.zeros(n, np.float64)
     take = np.empty(n, np.float64)
     eff = np.empty(n, np.float64)
+    # Kolet som gick till kolpoolen per planta, för transpirationens summa (0270).
+    wc_out = np.zeros(n, np.float64)
     alloc = np.empty(n, np.float64)
     holds = np.zeros(n, np.bool_)
 
@@ -506,30 +508,37 @@ def _growth_kernel_impl(
         else:
             light = 0.0
 
+        # Vattnet begränsar kolets inkomst (0270): A = min(ljus, vatten /
+        # w_per_kg), till kolpoolen och kroppen. w_per_kg <= 0 betyder att
+        # vatten inte är en resurs i den här världen (platt värld utan
+        # hydrologi). Samma uttryck som numpy-vägen.
+        if w_per_kg > 0.0:
+            wa = w_avail[i]
+            if wa < 0.0:
+                wa = 0.0
+            w_cap = wa / w_per_kg
+        else:
+            w_cap = 1e300
+        vatten_satte = w_cap < light
+        kol_in = w_cap if vatten_satte else light
+
         c_cap = seed_cap_mult * np.float64(seed_mass[sl])
         head_c = c_cap - carbon[sl]
         if head_c < 0.0:
             head_c = 0.0
-        to_carbon = light * alloc[i]
+        to_carbon = kol_in * alloc[i]
         if to_carbon > head_c:
             to_carbon = head_c
         carbon[sl] = carbon[sl] + to_carbon
-        light_growth = light - to_carbon
+        light_growth = kol_in - to_carbon
+        if w_per_kg > 0.0 and to_carbon > 0.0:
+            soil_water[cells[i]] -= to_carbon * w_per_kg
+            wc_out[i] = to_carbon
 
         res = reserve[sl]
         adult = np.float64(adult_mass[sl])
         if adult < 1e-12:
             adult = 1e-12
-        # w_per_kg <= 0 betyder att vatten inte är en resurs i den här världen.
-        # En platt värld har ingen hydrologi, och då ska markvattnet inte
-        # begränsa något — annars skulle varje scenario före Steg 7 stanna av,
-        # eftersom fältet står på noll och aldrig fylls på.
-        if w_per_kg > 0.0:
-            dm_water = w_avail[i] / w_per_kg
-            if dm_water <= 0.0:
-                continue
-        else:
-            dm_water = 1e300
         if not (m[i] < adult and res > 0.0 and light_growth > 0.0):
             continue
         cst = cost[i]
@@ -548,12 +557,10 @@ def _growth_kernel_impl(
         if cst < 1e-12:
             cst = 1e-12
         dm_nutrient = res / cst
-        # Vem som band: 1 näring, 2 ljus, 3 vatten. Liebigs minimumlag med tre
-        # poster i stället för två.
-        if dm_water < dm_nutrient and dm_water < light_growth:
-            grow_out[i] = 3
-        elif light_growth < dm_nutrient:
-            grow_out[i] = 2
+        # Vem som band: 1 näring, 2 ljus, 3 vatten. Kolet (ljus och vatten)
+        # mot näringen; vatten när vattnet satte kolets inkomst (0270).
+        if light_growth < dm_nutrient:
+            grow_out[i] = 3 if vatten_satte else 2
         else:
             grow_out[i] = 1
         want = adult - m[i]
@@ -561,8 +568,6 @@ def _growth_kernel_impl(
             want = dm_nutrient
         if light_growth < want:
             want = light_growth
-        if dm_water < want:
-            want = dm_water
         stored = _store_down(m[i] + want)
         dm = stored - m[i]
         if dm <= 0.0:
@@ -610,7 +615,7 @@ def _growth_kernel_impl(
         produced += dm_out[i]
         taken += dm_out[i] * cost[i]
         if w_per_kg > 0.0:
-            transpired += dm_out[i] * w_per_kg
+            transpired += (wc_out[i] + dm_out[i]) * w_per_kg
         g = grow_out[i]
         if g != 0:
             n_grow += 1

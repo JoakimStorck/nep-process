@@ -1230,6 +1230,42 @@ kräver strålning, temperatur, luftfuktighet och vind:
   det är tätt, blött och bördigt, eller på vintern (10.5).
 - Produktionen får en årstid, i steg 3, när vattnets pris följer ET₀.
 
+**Byggt i 0270** (steg 1: kopplingen med dagens `water_per_kg`). Båda
+vägarna är ändrade, och numpy och numba stämmer inom 1,6e-15. Vattnet räknas
+nu före kolet. Transpirationen är vattnet för det kol som användes, alltså
+fröets kol plus vävnaden.
+
+**Mätt** (`runs/p270`, `f6-256-utan-fauna`, fem frön, 300 månader; selektionen
+med `runs/selektion` på frö 1, månad 288–300):
+
+```
+β, överlevnad + rekryter    rotandel (0269 → 0270)   strukturandel   fortplantning
+alla                          0,008 → 0,037             −0,051          0,076
+torrast                       0,001 → 0,028             −0,076          0,099
+mitten                        0,004 → 0,044             −0,064          0,071
+blötast                       0,008 → 0,011             +0,047          0,008
+```
+
+- **Rotandelen väljs nu positivt i alla kvintiler.** Via rekryteringen ensam
+  är gradienten 0,161, mot 0,046 förut, och störst i den blötaste kvintilen
+  (0,288). I den samlade fitnessen är den svagast där. Delningen för
+  rötterna är alltså inte ren, som förutsagt: rötterna tar upp näring också.
+- **Strukturandelen byter tecken längs gradienten**, från −0,076 i torrt till
+  +0,047 i blött. Det är modellens första splittrande selektion: snabb och
+  billig vävnad lönar sig där vattnet binder, och seg och långlivad där
+  näringen gör det.
+- **Floran krymper.** Produktionen föll från 62 till 38 g/m² och år, den
+  stående massan från 122 till 79 g/m², och antalet plantor med 39 %, eftersom
+  samma vatten nu ska räcka både till fröns kol och till vävnad. Andelen
+  vattenbundna steg från 65 % till 83 %, och de ljusbundna föll från 10 % till
+  3 %. Den fria näringen ökade något, från 87 000 till 96 000 kg.
+- **Produktionen har ingen årstid.** Den är högst på vintern, som i 0269.
+  Vattnets pris följer inte avdunstningsbehovet förrän i steg 3.
+- **Med fauna** (`runs/p270-fauna`, stoppad efter 60 minuter): frö 5 dör ut
+  vid månad 32. De övriga fyra boomar till 4 546–8 197 djur, och två av dem
+  når taket `max_antal`. Körningarna stoppades eftersom en körning vid taket
+  mäter taket och inte dynamiken (TODO).
+
 **Förbehåll:** WP* gäller grödor med god kvävetillgång (150–250 kg N per ha,
 s. 240) och sjunker vid brist. Att modellens kg vävnad är torrsubstans är
 samma antagande som i 0267.

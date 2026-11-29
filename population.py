@@ -3015,14 +3015,6 @@ class Population:
         # näringsrikt och därför nästan alltid näringsbegränsat. Kol som inte
         # ryms går till kropp i stället för att gå förlorat, vilket är samma
         # fel som den låsta näringspoolen var före 0059.
-        c_cap = float(self.PP.flora_max_seeds_per_tick) * store.flora_seed_mass[fl].astype(
-            np.float64, copy=False
-        )
-        head_c = np.maximum(0.0, c_cap - store.flora_carbon_pool[fl])
-        to_carbon = np.minimum(light * alloc, head_c)
-        store.flora_carbon_pool[fl] += to_carbon
-        light_growth = light - to_carbon
-
         # --- 6b. vattnet ------------------------------------------------------
         # Samma delning som näringen: rotarean mot cellens totala anspråk. Bara
         # egen cell — vatten spiller inte till grannringen, eftersom marken
@@ -3039,22 +3031,35 @@ class Population:
                       share_row[own] * soil[row_cell[own]]
                       * float(self.WP.water_extract_rate) * dt)
 
-        # --- 7. tillväxt: min() över resurser ---------------------------------
-        # Näring ur reserven, kol ur ljuset, vatten ur marken. Liebigs
-        # minimumlag: den knappaste sätter takten. Kolet lagras bara i
-        # reproduktionspoolen — fotosyntat som varken byggs in eller avsätts
-        # samma tick är borta.
-        # Noll betyder att vatten inte är en resurs i den här världen — se
-        # `_water_per_kg_effective`.
+        # Vattnet begränsar kolets inkomst, inte bara tillväxten (0270,
+        # docs/vaxternas-livscykel.md 10.6). Klyvöppningarna släpper ut vatten
+        # för varje kol de tar in, så kolet plantan får är det mindre av vad
+        # ljuset ger och vad vattnet räcker till: `A = min(ljus, vatten /
+        # water_per_kg)`. A går till kolpoolen och kroppen, så en vattenbunden
+        # planta får också färre frön. Noll i `w_per_kg` betyder att vatten
+        # inte är en resurs i den här världen — se `_water_per_kg_effective`.
         w_per_kg = self._water_per_kg_effective()
         if w_per_kg > 0.0:
-            dm_water = w_avail / w_per_kg
-            water_binds = dm_water > 0.0
+            w_cap = np.maximum(0.0, w_avail) / w_per_kg
         else:
-            dm_water = np.full(fl.size, np.inf, dtype=np.float64)
-            water_binds = np.ones(fl.size, dtype=bool)
+            w_cap = np.full(fl.size, np.inf, dtype=np.float64)
+        vatten_satte = w_cap < light
+        kol_in = np.minimum(light, w_cap)
+
+        c_cap = float(self.PP.flora_max_seeds_per_tick) * store.flora_seed_mass[fl].astype(
+            np.float64, copy=False
+        )
+        head_c = np.maximum(0.0, c_cap - store.flora_carbon_pool[fl])
+        to_carbon = np.minimum(kol_in * alloc, head_c)
+        store.flora_carbon_pool[fl] += to_carbon
+        light_growth = kol_in - to_carbon
+
+        # --- 7. tillväxt: min() över resurser ---------------------------------
+        # Näring ur reserven och kol ur ljuset och vattnet. Liebigs minimumlag:
+        # den knappaste sätter takten. Kolet lagras bara i reproduktionspoolen —
+        # fotosyntat som varken byggs in eller avsätts samma tick är borta.
         can_grow = (holds & (m < m_adult) & (reserve > 0.0)
-                    & (light_growth > 0.0) & water_binds)
+                    & (light_growth > 0.0))
         room = np.where(can_grow, m_adult - m, 0.0)
         # Återväxten går till bladen först (0262): så länge bladunderskottet
         # finns byggs skottets del som blad, som kostar `(1 − ρ) · s · ΔN` mer
@@ -3066,8 +3071,7 @@ class Population:
         dm_nutrient = np.where(can_grow, reserve / np.maximum(cost_eff, 1e-12), 0.0)
         dm_want = np.minimum(
             room,
-            np.minimum(np.minimum(dm_nutrient, np.where(can_grow, light_growth, 0.0)),
-                       np.where(can_grow, dm_water, 0.0)),
+            np.minimum(dm_nutrient, np.where(can_grow, light_growth, 0.0)),
         )
 
         target = m + dm_want
@@ -3112,16 +3116,21 @@ class Population:
                 * (1.0 - struct[g])
             ).astype(np.float32)
 
-        # Transpirationen lämnar marken och bokförs i vattenledgern.
-        if w_per_kg > 0.0 and np.any(grew):
-            world.take_soil_water(cells[grew], dm[grew] * w_per_kg)
+        # Transpirationen lämnar marken och bokförs i vattenledgern: vattnet
+        # för allt kol som användes, fröets och vävnadens (0270). En planta som
+        # står still av näringsbrist och har full kolpool tar inget vatten.
+        if w_per_kg > 0.0:
+            vatten_ut = (to_carbon + np.where(grew, dm, 0.0)) * w_per_kg
+            tar = vatten_ut > 0.0
+            if np.any(tar):
+                world.take_soil_water(cells[tar], vatten_ut[tar])
 
         if np.any(can_grow):
             lg = light_growth[can_grow]
             dn = dm_nutrient[can_grow]
-            dw = dm_water[can_grow]
-            self._last_flora_light_limited = float(np.mean((lg < dn) & (lg <= dw)))
-            self._last_flora_water_limited = float(np.mean((dw < dn) & (dw < lg)))
+            vs = vatten_satte[can_grow]
+            self._last_flora_light_limited = float(np.mean((lg < dn) & ~vs))
+            self._last_flora_water_limited = float(np.mean((lg < dn) & vs))
         else:
             self._last_flora_light_limited = 0.0
             self._last_flora_water_limited = 0.0
