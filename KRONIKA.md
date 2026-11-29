@@ -2697,6 +2697,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0271~~ | instrument för jämvikten: `jamvikt.py` sparar drivarna per cell (ljus, terräng, kväve, markvatten utan växter) och årsmedlet av cellernas tillstånd som träningsdata; `--jamvikt-ut` | starten, P1 | **klart**, se nedan — bitidentisk |
 | ~~—~~ | mätning: första träningsdatan för jämvikten och anpassningen, `f6-256-utan-fauna` fem frön (`runs/p271`) | starten, P1 | **klart** — massan per cell är brus (0,02 mellan frön); väntevärdet följer markvattnet utan växter, B = 20,45·(W − 0,354)^0,41, inom 1 % i alla deciler; `docs/vaxternas-livscykel.md` 10.4 |
 | ~~0272~~ | starten ur modellen för jämvikten: `flora.sadd: jamvikt` — plantor, förna och fri näring per cell dragna kring skattningen ur `jamvikt_parametrar.yaml` | starten, P1 | **klart**, se nedan — driften i massa 165 % → 49 %, plantor 480 % → 24 %, 4× snabbare; men körningen hamnar i ett annat tillstånd (struktur 0,58 mot 0,69, produktion 50 mot 38) |
+| ~~0273~~ | `live_flora_plot.py`: följer florans utfall i flera världsloggar medan körningarna går (massa, produktion, struktur och rotandel, plantor, kväve, bindning; tid i år) | verktygen | **klart**, se nedan — läser bara loggarna |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2909,6 +2910,22 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Florans utfall live (0273)
+
+`live_world_plot.py` fungerar fortfarande, men läser en fil i taget, har
+tiden i månader och saknar produktionen, bindningen och strukturandelen som
+absolut tal. Den fria näringen räknas över hela världen och dominerar
+näringspanelen. Det nya `live_flora_plot.py` följer en eller flera
+världsloggar och läser bara de rader som tillkommit. Det visar sex paneler
+med en färg per körning: stående massa (log), produktion (skuggans integral
+delad med den verkliga tiden, glidande ett år), strukturandel och rotandel,
+plantor (log), kväve på land totalt och fritt, och andelen vatten- och
+ljusbundna (glidande ett år, eftersom samplingen var tredje månad annars ger
+svävningar med årstiden). `--save` ritar en bild utan fönster. Ytan tas ur
+`--land-celler` (förval f6-256).
+
+    python live_flora_plot.py runs/p500/*.world.jsonl
 
 ### Starten ur modellen för jämvikten (0272)
 
