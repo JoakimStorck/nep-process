@@ -999,6 +999,78 @@ busken och trädet skiljs åt först när kronans bas finns. Utan den är varje
 styv planta en buske med blad från marken, och det felet är det försiktiga:
 djuren når hellre för mycket än för lite.
 
+### 10.4 Antalet plantor: sådden, klonerna och kohorterna — *Förslag* (29 november)
+
+**En planta är en genet, inte ett strå.** Medianplantan väger 0,4 kg, alltså
+en tuva eller klon. Det är rätt nivå, eftersom selektionen verkar på
+geneten. Skott och strån är moduler inom den och ska inte modelleras var
+för sig.
+
+**Antalet växer med sådden, inte med jämvikten** (0269, `runs/p269`). Med
+tolv gånger större kväveförråd sådde `_seed_initial_flora` 3,7 miljoner
+plantor på 1,3 kg, 0,68 s per tick på ledig maskin. Vid jämvikt, månad
+240–300, fanns 335 000 mot 255 000 före 0269, alltså 32 % fler. Starten är
+dyr och missvisande, eftersom massan faller från 714 till 120 g/m² på 200
+månader.
+
+**Ordning:**
+
+1. **Mät vilka plantor som kostar:** andelen groddplantor, antal per cell,
+   livslängd och massfördelning, med en sond på ett sluttillstånd.
+2. **Så mot jämvikten** (princip 3 i `docs/geologin-och-vattnet.md` 5): färre
+   och större plantor, upp till den massa vattnet och kvävet bär. Det är en
+   ändring av starten, inte av dynamiken.
+3. **Klonal tillväxt för gräs och örter.** En genet breder ut sig genom skott
+   in i grannceller i stället för att sätta frön, och blir en slot med
+   anspråk på flera celler. Anspråksraderna (`flora_claims`) finns redan. Det
+   minskar antalet slots där de är flest, och det är så gräs växer. Det ger
+   också en strategiaxel (10.5) och berör frågan om vuxenmassan: en klon kan
+   bli stor fast varje skott är litet.
+4. **Superindivider** (en slot för n lika groddplantor; Scheffer m.fl. 1995,
+   inte i `refs/`) bara om mätningen i punkt 1 visar att groddplantorna står
+   för kostnaden. De kostar komplexitet i varje pass.
+
+### 10.5 Hur olika strategier kan uppstå — *Förslag* (29 november)
+
+**Varför floran blir en enda strategi** (7.4 och TODO):
+
+- Miljön varierar i fel skala. Näringsfläckarna är en till två celler, mindre
+  än fröspridningen, och temperaturen är densamma överallt.
+- Avvägningarna slår inte om. Egenskaperna räknas i en valuta, tillväxt, och
+  strukturandelen kryper uppåt överallt (7.4).
+- Vuxenmassan är död. Ingen planta når den: medianplantan väger 0,4 kg mot
+  23 kg, så egenskapen kan inte väljas.
+
+**Vad samexistens kräver:** olika strategier måste vinna på olika platser
+eller vid olika tider, i en skala större än spridningen, eller så måste det
+som är sällsynt få en fördel genom frekvensberoende.
+
+**Vad 0269 ändrar:** vattnet binder 65 % av plantorna. Markvattnet varierar
+i landskapets skala, med autokorrelationen 0,62 vid 16 celler och 0,35 vid
+32 (TODO, mätningen av vad som binder floran). Det är den första bindande
+resursen som varierar grövre än fröspridningen. Topografin är flack (TODO)
+och kan bli en starkare betingelse senare.
+
+**Kandidater:**
+
+| | mekanism | varför den kan dela floran | källa |
+|---|---|---|---|
+| 1 | bladekonomin (10.2 punkt 5) | LMA ger en axel mellan snabb och sparsam: tunna blad är kortlivade och kväverika, sega blad långlivade och fattiga. Vinsten slår om med näringen. | `refs/wright-2004.pdf` |
+| 2 | kronan och höjden (10.3) | Ljuset i skikt, och skuggblad har lägre kompensationspunkt (1,1 mot 3,7 %). Det ger en nisch under kronorna och frekvensberoende genom skuggan. | `refs/monsi-1953.pdf` |
+| 3 | symbiotisk fixering | Fixerare vinner där kvävet är knappt och kolet billigt, och de gödslar åt andra. | `refs/cleveland-1999.pdf`; kostnaden i kol fattas |
+| 4 | bete och störning | Fläckvis bete gynnar antingen försvar och styvhet eller återväxt. Luckor ger en avvägning mellan spridning och konkurrens; fröstorleken finns redan. | — |
+| 5 | klonal tillväxt (10.4) | Skott mot frön: att breda ut sig lokalt eller sprida sig långt. | — |
+
+**Ordning:**
+
+1. **Mätning.** Delar sig rotandel och strukturandel längs vattengradienten
+   när vattnet binder? Med en sond på sluttillståndet efter 0269 jämförs
+   egenskapernas fördelning per kvintil av markvattnet.
+2. **Bladekonomin.** Den har källan, avvägningen slår om med näringen, och
+   den ger bladen en egen strukturandel, vilket gör betet rikare.
+3. **Kronan** (steg 4), som redan är beslutad.
+4. **Fixering och klonal tillväxt.**
+
 ---
 
 ## 11. Vad som inte görs
