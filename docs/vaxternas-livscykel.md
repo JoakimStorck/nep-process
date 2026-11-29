@@ -1159,6 +1159,81 @@ och generationstiden går inte att läsa där.
 3. **Kronan** (steg 4), som redan är beslutad.
 4. **Fixering och klonal tillväxt.**
 
+### 10.6 Vattnet och kolet — *Förslag* (29 november)
+
+**Det som saknas** (selektionsmätningen i 10.5): vattnet begränsar i dag bara
+kroppens tillväxt. Kärnan räknar `dm_water = w_avail / water_per_kg` och tar
+minimum av näring, ljus och vatten för tillväxten. Kolet som går till fröna,
+`to_carbon = light · alloc`, räknas ur ljuset ensamt, och näringspoolen ur
+upptaget. En vattenbunden planta sätter därför lika mycket frö som en obunden
+av samma storlek, och rotandelen väljs inte (|β| < 0,02). I en verklig växt
+stänger vattenbristen klyvöppningarna, och då går kolet förlorat både för
+kroppen och för fröna.
+
+**Mekanismen: vattnet begränsar kolets inkomst, inte tillväxten.** Plantans
+kolinkomst blir det mindre av ljusinkomsten och det kol det tillgängliga
+vattnet räcker till:
+
+```
+A_i = min(ljus_i, w_avail_i / water_per_kg)          kg vävnad per tick
+```
+
+`A_i` går till kroppen och kolpoolen, på samma sätt som ljuset gör i dag.
+Vattnet som förbrukas är `A_i · water_per_kg`. Näringen begränsar kroppens
+tillväxt som förut. Liebig gäller då mellan ljus och vatten för kolet och
+mellan kol och näring för vävnaden, vilket är närmare fysiologin än tre
+parallella tak.
+
+**Vattnets pris i kol har en källa.** AquaCrop omvandlar transpiration till
+biomassa med vattenproduktiviteten normerad mot avdunstningsbehovet:
+`WP* = B / Σ(Tr / ET₀)` (Steduto m.fl. 2012, `refs/steduto-2012.pdf`, ekv. 5 på
+s. 24). Den är nästan konstant för en art oavsett vattenstress när näringen
+räcker: 14–20 g/m² för C3-växter och omkring 30 för C4 (s. 240). Den sjunker
+vid kvävebrist (s. 24). Per kilo vatten blir det:
+
+```
+kg vatten per kg torrsubstans = ET₀ [mm/dygn] · 1000 / WP* [g/m²]
+                              ≈ 180 vid ET₀ 3 mm/dygn,  ≈ 300 vid 5   (WP* 17)
+```
+
+Transpirationskvoten följer alltså avdunstningsbehovet. Den är lägre en sval
+vår än en torr sommar, så vattnets pris får en egen årstid.
+
+**ET₀ ur klimatet.** FAO-56:s Penman–Monteith (`refs/allen-1998.pdf`, ekv. 6)
+kräver strålning, temperatur, luftfuktighet och vind:
+
+- Strålningen finns (0266).
+- Temperaturen finns (`klimat.py`).
+- Luftfuktigheten kan tas ur dygnets lägsta temperatur (FAO-56 ekv. 48).
+- Vinden kan sättas till FAO:s förval 2 m/s.
+- Dygnets temperaturspann saknas. Det finns i CRU CL 2.0 (`refs/new-2002.pdf`)
+  och kan anpassas mot läget som solskenet i 0266, med molnens inverkan enligt
+  Dai m.fl. 1999.
+
+**Ordning, en ändring per commit:**
+
+1. **Kopplingen** med dagens kalibrerade `water_per_kg`: `A_i` som ovan, i
+   båda vägarna av kärnan. Mät selektionen på rotandelen per vattenkvintil
+   igen med `runs/selektion`.
+2. **Vattnet i millimeter** (`docs/geologin-och-vattnet.md` 7.1), med
+   markvattnet, nederbörden och avdunstningen i mm.
+3. **ET₀ ur klimatet** (dygnsspannet anpassat mot CRU), och `water_per_kg`
+   ersatt av `ET₀ · 1000 / WP*`, där WP* = 17 g/m² (C3).
+
+**Förutsägelser:**
+
+- I torra celler går kolpoolen ned, fröna blir färre, och rotandelen väljs
+  positivt.
+- I blöta celler binder näringen, och rötterna tar upp näring också, så
+  rotandelen väljs positivt även där, men svagare. Delningen blir därför
+  bara delvis. En verklig motvikt kräver att ljuset binder någonstans, där
+  det är tätt, blött och bördigt, eller på vintern (10.5).
+- Produktionen får en årstid, i steg 3, när vattnets pris följer ET₀.
+
+**Förbehåll:** WP* gäller grödor med god kvävetillgång (150–250 kg N per ha,
+s. 240) och sjunker vid brist. Att modellens kg vävnad är torrsubstans är
+samma antagande som i 0267.
+
 ---
 
 ## 11. Vad som inte görs
