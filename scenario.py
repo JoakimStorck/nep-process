@@ -146,11 +146,36 @@ class Scenario:
 
     @property
     def nutrient_init(self) -> float:
-        return _NUTRIENT_INIT_BASE * float(self.varld.bordighet)
+        return _NUTRIENT_INIT_BASE * float(self.varld.bordighet) * self.jamviktsfaktor
 
     @property
     def detritus_init(self) -> float:
-        return _DETRITUS_INIT_BASE * float(self.varld.bordighet)
+        return _DETRITUS_INIT_BASE * float(self.varld.bordighet) * self.jamviktsfaktor
+
+    @property
+    def jamviktsfaktor(self) -> float:
+        """
+        Startförrådets skala mot basvärdena (0269): den totala externa
+        tillförseln, vittring plus kväve ur luften, delad med vittringen.
+
+        Basvärdena är jämvikten för vittringen ensam (p201). Med kvävet ur
+        luften ska startförrådet vara den jämvikt den större tillförseln ger
+        (princip 3 i docs/geologin-och-vattnet.md 5; användarens beslut 29
+        november). Att jämvikten skalar linjärt med tillförseln är samma
+        antagande som bördigheten redan gör — förlusterna går som förrådet —
+        och är inte mätt.
+        """
+        from world import WorldParams
+        from phenotype import LENGTH_UNIT_M
+        vitt = float(self.nutrient_input)                    # kg per cell och månad, medel
+        if vitt <= 0.0:
+            return 1.0
+        wp = WorldParams()
+        luft = (float(wp.kvave_ur_luften) * float(LENGTH_UNIT_M) ** 2 / 1000.0
+                / float(wp.year_len))                         # kg per cell och månad
+        tp = self.terrain
+        ej_hav = 1.0 - float(tp.hav_andel) if tp is not None else 1.0
+        return 1.0 + luft * ej_hav / vitt
 
     @property
     def terrain(self):

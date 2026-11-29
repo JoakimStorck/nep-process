@@ -36,6 +36,7 @@ from hydro import (
 from phenotype import (
     DECAY_SCALE_LABILE,
     DECAY_SCALE_STRUCT,
+    LENGTH_UNIT_M,
     NUTRIENT_PER_KG_LABILE,
     NUTRIENT_PER_KG_STRUCT,
 )
@@ -452,6 +453,22 @@ class WorldParams:
     # delades efter bladarea och var kalibrerat mot jämvikten): taket var
     # konstant över året och motsvarade 180 g/m² och år.
     light_use_efficiency: float = 2.4
+
+    # --- Kvävet ur luften (0269) ---------------------------------------------
+    #
+    # Modellens "näring" är i praktiken kväve (3,3 % i labil vävnad, 0,2 % i
+    # struktur), och kvävet vittrar inte: det kommer ur atmosfären. Tillförsel
+    # i g N per m² och år, lagd som löst näring på varje cell som inte är hav:
+    #
+    #   icke-symbiotisk och symbiotisk fixering i tempererad gräsmark
+    #     0,23–0,31 (Cleveland m.fl. 1999, refs/cleveland-1999.pdf, tabell 5b)
+    #   förindustriellt nedfall i avlägsna landområden
+    #     0,05–0,10 (Galloway m.fl. 2004, refs/galloway-2004.pdf, s. 172)
+    #
+    # 0,3 är summans nedre del. Fixeringen följer avdunstningen (Cleveland
+    # figur 1); när vattnet har enheter kan den fördelas efter den
+    # (docs/geologin-och-vattnet.md 7.9). Användarens beslut 29 november.
+    kvave_ur_luften: float = 0.3
 
     # Extinktionskoefficient i Beer–Lambert. Ljuset som når en planta avtar
     # exponentiellt med bladarean ovanför den. Λ i modellen är ett
@@ -1294,18 +1311,41 @@ class World:
 
     def nutrient_input_pass(self) -> float:
         """
-        Vittring. Rumsligt konstant i en platt värld, lutningsstyrd med terräng.
+        Extern tillförsel: vittring och kväve ur luften.
+
+        Vittringen är rumsligt konstant i en platt värld och lutningsstyrd med
+        terräng. Kvävet ur luften (0269) är lika per ytenhet på varje cell som
+        inte är hav: `kvave_ur_luften` g N per m² och år.
         """
+        total = 0.0
         add = float(self.WP.dt) * float(self.WP.nutrient_input)
-        if add == 0.0:
-            return 0.0
-        if self._weathering is None:
-            self.nutrient += add
-        else:
-            self.nutrient += add * self._weathering
-        total = add * float(self.grid.n_cells)
+        if add != 0.0:
+            if self._weathering is None:
+                self.nutrient += add
+            else:
+                self.nutrient += add * self._weathering
+            total += add * float(self.grid.n_cells)
+        luft = self._kvave_ur_luften_per_tick()
+        if luft != 0.0:
+            dr = self.drainage
+            if dr is None:
+                self.nutrient += luft
+                total += luft * float(self.grid.n_cells)
+            else:
+                ej_hav = ~np.asarray(dr.sea, dtype=bool)
+                self.nutrient[ej_hav] += luft
+                total += luft * float(np.count_nonzero(ej_hav))
         self._nutrient_added_total += total
         return total
+
+    def _kvave_ur_luften_per_tick(self) -> float:
+        """Kg kväve per cell och tick ur `kvave_ur_luften` (g/m² och år)."""
+        g_m2_ar = float(self.WP.kvave_ur_luften)
+        if g_m2_ar == 0.0:
+            return 0.0
+        year_len = float(self.WP.year_len) if float(self.WP.year_len) > 1e-9 else 12.0
+        cell_m2 = float(LENGTH_UNIT_M) ** 2
+        return g_m2_ar * cell_m2 / 1000.0 * float(self.WP.dt) / year_len
 
     def sediment_pass(self) -> tuple[float, float]:
         """

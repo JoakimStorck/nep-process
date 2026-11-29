@@ -565,6 +565,42 @@ lång tid som uppehållstiden, alltså omkring 50 år eller 640 månader.
 sätts det startförråd som tillförseln och förlusterna ger, eller så körs
 floran in i snabbare tid. Det är ett eget beslut.
 
+**Byggt i 0269** (användarens beslut 29 november: B, med jämvikten som
+startförråd). `WorldParams.kvave_ur_luften = 0,3` g N per m² och år, lagd
+som löst näring på varje cell som inte är hav, i `nutrient_input_pass`.
+Startförrådet (`nutrient_init`, `detritus_init`) skalas med
+`Scenario.jamviktsfaktor`, den totala tillförseln delad med vittringen: 11,9
+för f6-256, under antagandet att jämvikten är linjär i tillförseln.
+
+**Mätt (`runs/p269`, `f6-256-utan-fauna`, fem frön, 300 månader).**
+
+- **Startförrådet låg inte i jämvikt.** Sådden lade ut 714 g/m², som vattnet
+  inte bär. Massan föll till 275 g/m² på 24 månader och till 120 vid månad
+  200. Linjäriteten håller inte när en annan resurs tar över.
+- **Vattnet är den nya gränsen,** som förutsagt. 65 % av plantorna är
+  vattenbundna vid månad 240–300 (27 % före), och 10 % ljusbundna.
+- **Produktionen är 62 g/m² och år** (25 före), och den stående massan 122
+  g/m² (47). Det är 2,5 gånger mer, men en fjärdedel av räkningens 300–450,
+  eftersom vattnet binder först.
+- **Kvävet samlas löst i marken.** Den fria näringen är 87 000 kg (800 före),
+  alltså 17 g/m², eftersom de vattenbundna växterna inte kan ta upp den.
+  Förlusten, 3 200 kg per år, mest löst, är dubbelt så stor som tillförseln på
+  1 700, och förrådet sjunker långsamt: 21,3 g/m² vid månad 200 och 20,5 vid
+  månad 250. En verklig mark håller den mineraliska kvävepoolen liten,
+  eftersom mikroberna och humusen binder den (Booth 2005: tre fjärdedelar av
+  det mineraliserade tas genast upp igen). Det talar för humusen (A) som nästa
+  steg för kvävet.
+- **Produktionen har fortfarande ingen årstid.** Den är högst kring
+  vårdagjämningen och vintern och lägst på sommaren, som en vattengräns ger.
+
+**Med fauna** (`runs/p269-fauna`, fem frön, 150 månader): tre frön dör ut
+tidigt, vid månad 61–84, och två boomar till taket på 8 192 djur. Orsaken är
+inte undersökt (TODO 0269).
+
+**Nästa gräns är vattnet,** och den kan inte rättas med en källa förrän
+vattnet har enheter (7.1). `water_per_kg` är kalibrerad mot det ljustak som
+föll i 0267.
+
 **Källor som saknas:** fixeringens kostnad i kol för den framtida
 växtegenskapen, och skrymdensitet och matjordens djup, som bara behövs för att
 räkna om Booths halter till förråd per m².

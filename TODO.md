@@ -2679,6 +2679,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0266~~ | solskenskvoten och PAR ur läget i `klimat.py` (anpassning mot CRU CL 2.0, med årstid); skuggan läser dem | klimatet, steg 6.3 | **klart**, se nedan — bitidentisk utom skuggfälten; PAR vid 48°/k 0,55 = 2 043 MJ/m² och år |
 | ~~0267~~ | ljuset ur instrålningen: cellen fångar `1 − exp(−kΛ)` av ε · PAR (ε = 2,4 g/MJ, Ruimy 1995), `light_input` utgår | ljuset, steg 6.3 | **klart**, se nedan — ljusbundna plantor 17 % → 0, produktionen +2–3 %, stående massa +3–5 %; näringen och vattnet binder |
 | ~~0268~~ | specifik bladarea ur Wright 2004: 20 m²/kg i stället för 182 (`leaf_area_per_kg` 20 → 2,2) | floran, steg 6.4 | **klart**, se nedan — ljusfångsten 0,30 → 0,05, ljusbundna 0 → 6 %, produktionen orörd; groddplantorna klarar sig |
+| ~~0269~~ | kvävet ur luften: 0,3 g N/m² och år (fixering + nedfall; Cleveland 1999, Galloway 2004) på varje cell som inte är hav; startförrådet skalat till jämvikten (faktor 11,9) | kvävet, geologin 7.9 | **klart**, se nedan — produktionen 25 → 62 g/m²·år, stående 47 → 122 g/m²; vattnet binder 65 %; fri näring 800 → 87 000 kg; startförrådet låg inte i jämvikt |
 | ~~—~~ | mätning: kvävebudgeten efter steg 6, `f6-256-utan-fauna` 300 månader med dygnstick (`runs/kvave`) | världen | **klart** — tillförsel = förlust ≈ 140 kg/år, förråd 1,4 g/m², uppehållstid 53 år, upptag 0,45 g/m²·år (en gräsmark kräver 10–30); `docs/geologin-och-vattnet.md` 7.9 |
 | ~~—~~ | mätning: skuggan i jämvikt, `f6-256-utan-fauna` 300 månader med dygnstick (`runs/p265-skugga`) | ljuset | **klart** — produktion 23–26 g/m² och år, ljusfångst 30 % (modellens SLA) och 5 % (Wrights), implicit ε 0,04 och 0,24 g/MJ; produktionen saknar årstid, `docs/vaxternas-livscykel.md` 10.2b |
 | — | florans produktion har ingen årstid: 1,85–2,49 g/m² per månad året runt, lägst vid midsommar, eftersom ljustaket är konstant och ingen resurs följer solen | floran | **öppen** — steg 6.3 ger ljuset årstid; 10.2b |
@@ -2707,8 +2708,9 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: jämviktsdjupet `h*` offline, `f6-256` terrängfrö 1–5 (`runs/markdjup`) | världen | **klart**, se nedan och `docs/geologin-och-vattnet.md` 7.8 |
 | — | jorddjupet ur Heimsaths jämvikt uppfyller inte krav (b): konvexiteten byter tecken varannan cell, 49 % av landet är konkavt eller plant och saknar jämvikt, och `h*` blir 1–4 m nästan överallt, så vattenkapaciteten mättas vid rotdjupet | världen | **öppen** — platsen behöver en grovkornig egenskap ur något annat än cellens krökning; användarens val |
 | ~~—~~ | mätning 6.1: florans inkomst mot ljustaket och instrålningen vid 48°, ur `runs/flora-utan-fauna` | floran | **klart**, se nedan — floran producerar 28 g/m² och år av takets 180, och näringen binder; kväveförrådet på land är 1,35 g/m², två till tre tiopotenser under en verklig mark; PAR 1 900–2 100 MJ/m² och år |
-| — | markens organiska kväveförråd saknas: produktionen hålls på en tiondel av en gräsmark av näringens kretslopp, inte av ljuset | floran, världen | **mätt 29 november** — källan är för liten (vittringen 0,027 g N/m² och år), förrådet 1,4 g/m², uppehållstiden 53 år; skiss med alternativ i `docs/geologin-och-vattnet.md` 7.9; väntar på beslut och källor |
+| ~~—~~ | markens organiska kväveförråd saknas: produktionen hålls på en tiondel av en gräsmark av näringens kretslopp, inte av ljuset | floran, världen | **källan byggd i 0269**; humusen (geologin 7.5, 7.9 A) står kvar som nästa steg för kvävet |
 | — | landets relief i `f6-256` är 20–29 m, inte 53 m som scenariot och TODO anger (troligen med havsbotten) | världen | **öppen** — kontrollera vad 53 m mäter |
+| — | topografin är flack: landet 0–26 m, brantaste lutning median 2,9 %, lokal relief 5 m inom 100 m och 20 m inom 500 m (Hurst 0,64, jordmedel). Kan behöva ses över, och kan tas med i florans växtbetingelser (vatten, exponering, jorddjup) | världen | **öppen** — noterad 29 november, efter växtligheten |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
 | — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
@@ -2886,6 +2888,63 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kvävet ur luften (0269)
+
+*Dynamik. Underlaget och skissen står i `docs/geologin-och-vattnet.md` 7.9;
+användarens beslut 29 november: alternativ B, med jämvikten som
+startförråd.*
+
+Kvävets enda källa var vittringen, 0,027 g/m² och år. Kväve vittrar inte. Nu
+lägger `World.nutrient_input_pass` dessutom `WorldParams.kvave_ur_luften =
+0,3` g N per m² och år som löst näring på varje cell som inte är hav. Talet
+är fixeringen i tempererad gräsmark, 0,23–0,31 och mest icke-symbiotisk
+(Cleveland m.fl. 1999, tabell 5b), plus förindustriellt nedfall på 0,05–0,10
+(Galloway m.fl. 2004, s. 172). Tillförseln bokförs i
+`_nutrient_added_total`, så näringsbalansen håller (drift 1e-11 i
+rökprovet). `Scenario.jamviktsfaktor` skalar `nutrient_init` och
+`detritus_init` med den totala tillförseln delad med vittringen: 11,9 för
+f6-256. Antagandet att jämvikten är linjär i tillförseln är detsamma som
+bördigheten redan gör.
+
+**Mätt, `f6-256-utan-fauna`, fem frön, 300 månader (`runs/p269`,
+`kvave_bana.py`, `jamfor_flora.py` mot `runs/p268/ny`):**
+
+```
+månad   N g/m²   stående g/m²   produktion g/m²·år   vattenbundna   ljusbundna
+   1     23,5        714              114                0,84          0,00
+  24     16,6        275               98                0,90          0,00
+  97     19,2        141               89                0,69          0,00
+ 201     21,3        120               63                0,56          0,24
+ 251     20,5        117               64                0,46          0,28
+```
+
+Månad 240–300, medel över fem frön (fröna skiljer sig mindre än 1 %):
+produktionen 25 → 62 g/m² och år, stående massa 47 → 122 g/m², plantor 255
+→ 335 tusen, fri näring 800 → 87 000 kg, kväve i floran 3 000 → 7 150 kg,
+vattenbundna 0,27 → 0,65 och ljusbundna 0,06 → 0,10 (i medel över fönstret).
+
+- **Startförrådet låg inte i jämvikt.** Sådden lade ut 714 g/m², och massan
+  föll till 120 på 200 månader. Linjäriteten bryts när vattnet tar över.
+- **Vattnet är den nya gränsen**, som 7.9 förutsade. `water_per_kg` är
+  kalibrerad mot det ljustak som föll i 0267 och saknar enhet.
+- **Kvävet samlas löst.** 17 g/m² ligger fritt i marken, och förlusten
+  (3 200 kg/år) är dubbelt så stor som tillförseln (1 700), så förrådet
+  sjunker långsamt. En verklig mark håller den mineraliska poolen liten genom
+  mikroberna och humusen. Det är nästa steg för kvävet (7.9 A).
+- **Produktionen har ingen årstid.** Den är högst kring vårdagjämningen och
+  vintern och lägst på sommaren, som en vattengräns ger.
+- **Kostnaden:** sådden gav 3,7 miljoner plantor och 0,68 s per tick på ledig
+  maskin under starten. Vid jämvikt fanns 335 000 plantor. Se
+  `docs/vaxternas-livscykel.md` 10.4.
+
+**Med fauna, `f6-256`, fem frön, 150 månader (`runs/p269-fauna` mot
+`p268-fauna`):** frö 1, 2 och 5 dör ut vid månad 61, 84 och 62, och
+grundarna hinner bara få 18–35 ungar. Förut dog bara frö 5 ut. Frö 3 och 4
+boomar till taket `max_antal` 8 192 (förut 854 och 3 008) och har 2 462 och
+4 070 djur kvar vid månad 150. De två körningarna tog 1,5 och 2,7 s per tick.
+Varför grundarna dör i tre frön är inte undersökt. Florans fall från 714 till
+275 g/m² under de första två åren är en kandidat.
 
 ### Bladytan ur Wright (0268)
 
