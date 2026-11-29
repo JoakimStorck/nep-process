@@ -2,7 +2,7 @@
 
 Grunddokument för visningen som mätinstrument: stillbilder av landskapet och
 floran från en vald kameraposition. Viewerns karta ovanifrån
-(`viewer_pygame.py`, `viewframe.py`) har sin historik i TODO.md under
+(`viewer_pygame.py`, `viewframe.py`) har sin historik i KRONIKA.md under
 "ögat"; det här dokumentet gäller bilden från marken och från godtycklig
 kamera.
 

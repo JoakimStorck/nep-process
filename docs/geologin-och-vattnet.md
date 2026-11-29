@@ -407,7 +407,7 @@ av höjden i meter. Svept: `P0` 0,05–0,5 mm/år, `K` 0,001–0,01 m²/år,
 `h0 = 0,5` m.
 
 ```
-landets relief             20–29 m (scenariot och TODO anger 53 m, troligen med havsbotten)
+landets relief             20–29 m (scenariot och KRONIKA anger 53 m, troligen med havsbotten)
 κ på land p10/p50/p90      ±2,4–6,9e-3 per meter, median nära noll
 konkav eller nästan plan   49 % av landet (41–44 % efter utjämning med σ 5 celler)
 h* på konvex mark p50      0,7–3,0 m beroende på P0 och K; p10–p90-spannet ~1,3 m överallt
@@ -595,7 +595,7 @@ för f6-256, under antagandet att jämvikten är linjär i tillförseln.
 
 **Med fauna** (`runs/p269-fauna`, fem frön, 150 månader): tre frön dör ut
 tidigt, vid månad 61–84, och två boomar till taket på 8 192 djur. Orsaken är
-inte undersökt (TODO 0269).
+inte undersökt (KRONIKA 0269).
 
 **Nästa gräns är vattnet,** och den kan inte rättas med en källa förrän
 vattnet har enheter (7.1). `water_per_kg` är kalibrerad mot det ljustak som

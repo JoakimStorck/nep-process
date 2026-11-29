@@ -1132,9 +1132,9 @@ föregående patch. Instrumentpatcharna är bitidentiska. Baslinjen för 0258
 var `runs/p250`.
 
 0. ~~**0258 — uppehållstiden ur Müller m.fl. 2013.**~~ Klart: inom bruset,
-   se TODO.
+   se KRONIKA.
 1. ~~**0259 — instrument: aptiten ur tarmen i skuggan.**~~ Klart: tarmen binder
-   alltid, aptiten 2,6–3,6 % av kroppen per dygn, och betet ryms vid målet. Se TODO. Budgeten i skugga
+   alltid, aptiten 2,6–3,6 % av kroppen per dygn, och betet ryms vid målet. Se KRONIKA. Budgeten i skugga
    räknar behovet som tarmens genomflöde i stället för `onskat_intag_kg`.
    Mäts mot p252: andelen djurtick där betet ryms i den vakna tiden, i egen
    cell och vid bästa målet.
@@ -1142,7 +1142,7 @@ var `runs/p250`.
    Resten av planen numreras om från 0264. *Prövad och tillbakadragen 28 november: faunan
    svälter på en månad, eftersom födan (aD 0,24–0,38) är för dålig för en tarm av
    verklig storlek. Blockerad, liksom 0261–0262, tills urvalet har en mekanism;
-   se TODO.* Dynamik. Tarmens genomflöde blir taket på
+   se KRONIKA.* Dynamik. Tarmens genomflöde blir taket på
    intaget och ersätter `eat_rate · dt` (F2). Betet är i övrigt oförändrat.
    Mäts: intag per kg kropp och dygn (mål 3–6 %), boom och krasch.
 3. **0261 — aptitens energitäthet.** Dynamik. Reservens utrymme och

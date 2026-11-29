@@ -8,12 +8,16 @@ commitmeddelanden och dokument skrivs på svenska.
 
 ## Var planen finns
 
-- `TODO.md` är projektets enda plan- och patchlogg. Filen börjar med
-  utvecklingsplanen från juli (Del A–D, steg för steg). Patchloggen ligger
-  längre ned, under Steg 7: en tabell med en rad per ändring i stigande
-  ordning, där de öppna punkterna (`—` i första kolumnen) står sist efter
-  de klara. Därefter följer en sektion per ändring, nyaste överst. Håll den
-  uppdaterad — en ändring är inte klar förrän dess rad och sektion finns.
+- `TODO.md` är **arbetsplanen** och inget annat: läget, arbetspaketen i
+  ordning (P1, P2 …), beslut som väntar på användaren, det som är parkerat,
+  och de öppna punkterna sorterade. Den hålls kort och uppdateras när ett
+  paket avslutas, ändras eller får ett beslut. Historik hör inte hemma där.
+- `KRONIKA.md` är **historiken och patchloggen** (hette TODO.md till 29
+  november 2026). Under Steg 7 står en tabell med en rad per ändring i
+  stigande ordning, där de öppna punkterna (`—` i första kolumnen) står sist
+  efter de klara. Därefter följer en sektion per ändring, nyaste överst. En
+  ändring är inte klar förrän dess rad och sektion finns där. En ny öppen
+  punkt får en rad i krönikan och sorteras samtidigt in i TODO.md.
   Städcommits som bara rör arbetsordningen (CLAUDE.md, `.gitignore`) får
   ingen rad.
 - Raden bär patchnumret i första kolumnen (överstruket när den är klar),
@@ -56,7 +60,7 @@ commitmeddelanden och dokument skrivs på svenska.
    saknade mekanismen i stället.
 2. **Mät före bygg.** Ingen optimering och ingen mekanismändring utan
    mätning först. Misslyckanden dokumenteras lika noga som framgångar:
-   en falsifierad hypotes skrivs in i TODO.md så att den inte prövas om.
+   en falsifierad hypotes skrivs in i KRONIKA.md så att den inte prövas om.
    (Exempel som redan står där: parallelliseringen av tillväxtkärnan,
    0117, tillbakadragen 4 augusti — en procent långsammare på tolv kärnor,
    och Amdahl-räkningen hade gått att göra i förväg.)
@@ -64,7 +68,7 @@ commitmeddelanden och dokument skrivs på svenska.
    aldrig i samma commit. Varje patch numreras löpande med fyra siffror i
    committiteln, följt av en kort svensk mening om vad som var fel eller
    vad som ändras: `0201: kort beskrivning`. Nästa nummer är det högsta
-   0xxx-numret i `git log` plus ett. Numret är referensen i TODO.md och i
+   0xxx-numret i `git log` plus ett. Numret är referensen i KRONIKA.md och i
    löptext ("se 0190") — det tål omskrivning, vilket hashen inte gör.
    7xxx-serien var Steg 7:s geologi och vatten och fortsätts inte.
    Städcommits som bara rör arbetsordningen är onumrerade.
@@ -101,7 +105,8 @@ vid sidan av.
 
 - Meddelandet dokumenterar **mekanism och uppmätt utfall**, inklusive
   förbehåll och det som inte gick att mäta.
-- TODO.md får sin rad och sin sektion i samma commit.
+- KRONIKA.md får sin rad och sin sektion i samma commit, och TODO.md
+  uppdateras om paketets läge ändras.
 - Rör aldrig omkringliggande kod "i förbifarten" — följdrättelser är egna
   patchar.
 

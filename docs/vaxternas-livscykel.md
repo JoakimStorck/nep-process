@@ -442,7 +442,7 @@ Ska inte prövas om.
 
 ### 10.1 Bladen, stammen och höjden — *Förslag* (28 november)
 
-**Varför.** Försök 0260 (TODO) visade att faunan svälter med en tarm av
+**Varför.** Försök 0260 (KRONIKA) visade att faunan svälter med en tarm av
 verklig storlek, eftersom den äter plantans medel. Det medlet är ved
 (strukturandel 0,57–0,68) och ger en skenbar smältbarhet på 0,24–0,38. Små
 växtätare äter blad och skott, med smältbarheten 0,6–0,7, och lämnar stammen.
@@ -527,16 +527,16 @@ förankras om, mot verklig primärproduktion. Det är en egen patch i floran.
 1. ~~**Mätning:** bladmassa per yta under dagens formler.~~ Klart 28 november,
    se nedan. Den åtkomliga andelen efter höjd kan mätas först med steg 4.
 2. ~~**Bladen som tillstånd**~~ (0260, bitidentisk). Representationen är
-   bladunderskottet `D`, se TODO.
+   bladunderskottet `D`, se KRONIKA.
 3a. ~~**Betet tar bladen**~~ (0261): alla fem frön lever vid månad 150, och
-    kropparna krymper. Se TODO.
+    kropparna krymper. Se KRONIKA.
 3b. ~~**Återväxten går till bladen**~~ (0262): fyra frön av fem lever, och
-    kropparna krymper mindre. Se TODO.
+    kropparna krymper mindre. Se KRONIKA.
 4. **Höjden i meter, kronan och djurets räckvidd.** Dynamik. Kräver källor
    för `a`, `b` och `c`.
 5. ~~**Försök 0260 igen:** aptiten ur tarmen.~~ Klart som 0263: aptiten är
    3–6 % av kroppen per dygn, grundarna är sårbara, och boomen och kraschen står
-   kvar. Se TODO.
+   kvar. Se KRONIKA.
 6. **I floran, parallellt eller före 4:** SLA ur Wright m.fl. 2004 och
    `light_input` mot primärproduktion. Ljuspasset läser höjden i meter.
 
@@ -736,7 +736,7 @@ Utan kodändring. Produktionen är läst ur `runs/flora-utan-fauna`
 0250 mätte samma förlopp med dygnstick). Världsloggens värden per tick
 (`flora_dM_growth`, `flora_dispersed_mass`) är medel av en post var
 annan månad. Det är ett stickprov, inte en integral. Bindningen är hämtad ur
-mätningen av vad som binder floran per cell, `runs/flora-bindning` (TODO.md).
+mätningen av vad som binder floran per cell, `runs/flora-bindning` (KRONIKA.md).
 
 **Floran använder en sjättedel av ljustaket.**
 
@@ -766,7 +766,7 @@ storleksordningen hundratals g/m² som mineraliseras med några procent om
 upptag. Dessa tal är inte lästa ur någon källa i `refs/` och behöver en
 innan de används. Förnan på 130 g/m² organiskt material är modellens enda
 markförråd. Humus saknas, vilket stämmer med markmodellens lista över det
-som fattas (TODO.md, markmodellen).
+som fattas (KRONIKA.md, markmodellen).
 
 **Instrålningen ur astronomin vid 48°.** Den extraterrestriska strålningen
 `Ra` ur FAO-56 (Allen m.fl. 1998, ekv. 21, inte i `refs/`) är 9 190 MJ/m² och
@@ -1034,7 +1034,7 @@ månader.
 
 ### 10.5 Hur olika strategier kan uppstå — *Förslag* (29 november)
 
-**Varför floran blir en enda strategi** (7.4 och TODO):
+**Varför floran blir en enda strategi** (7.4 och KRONIKA):
 
 - Miljön varierar i fel skala. Näringsfläckarna är en till två celler, mindre
   än fröspridningen, och temperaturen är densamma överallt.
@@ -1049,8 +1049,8 @@ som är sällsynt få en fördel genom frekvensberoende.
 
 **Vad 0269 ändrar:** vattnet binder 65 % av plantorna. Markvattnet varierar
 i landskapets skala, med autokorrelationen 0,62 vid 16 celler och 0,35 vid
-32 (TODO, mätningen av vad som binder floran). Det är den första bindande
-resursen som varierar grövre än fröspridningen. Topografin är flack (TODO)
+32 (KRONIKA, mätningen av vad som binder floran). Det är den första bindande
+resursen som varierar grövre än fröspridningen. Topografin är flack (KRONIKA)
 och kan bli en starkare betingelse senare.
 
 **Mätt: egenskaperna längs vatten- och ljusgradienten** (29 november,
@@ -1110,7 +1110,7 @@ vid p99. Markvattnets autokorrelation är 0,58 vid en cells avstånd, 0,30 vid
 ger 20 %), men korrelationen mellan moderns och barnets markvatten är bara
 0,24. Spridningen blandar alltså inte bort gradienten. Det som gör barnets
 miljö svår att förutsäga är vattnets brus i cellskala, som till stor del är
-växternas egen uttorkning (TODO, mätningen av vad som binder floran).
+växternas egen uttorkning (KRONIKA, mätningen av vad som binder floran).
 
 *Selektionen är stark men lika överallt, och den gäller inte rötterna:*
 
@@ -1266,7 +1266,7 @@ blötast                       0,008 → 0,011             +0,047          0,008
 - **Med fauna** (`runs/p270-fauna`, stoppad efter 60 minuter): frö 5 dör ut
   vid månad 32. De övriga fyra boomar till 4 546–8 197 djur, och två av dem
   når taket `max_antal`. Körningarna stoppades eftersom en körning vid taket
-  mäter taket och inte dynamiken (TODO).
+  mäter taket och inte dynamiken (KRONIKA).
 
 **Förbehåll:** WP* gäller grödor med god kvävetillgång (150–250 kg N per ha,
 s. 240) och sjunker vid brist. Att modellens kg vävnad är torrsubstans är

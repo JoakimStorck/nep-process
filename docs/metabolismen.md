@@ -221,14 +221,14 @@ ur Müller, tabell 5. Jäsningstakten är omkalibrerad mot samma mål som förut
 fortfarande en kalibrerad konstant.
 
 **Byggt i 0263**, efter bladen (0261–0262): aptiten är 3,2–6 % av kroppen per
-dygn, och tarmen binder i 57–99 % av djurtickarna. Se TODO 0263.
+dygn, och tarmen binder i 57–99 % av djurtickarna. Se KRONIKA 0263.
 
 **Mätt (försök 0260, tillbakadraget):** med tarmens tak som enda tak svälter
 alla djur ihjäl inom en månad. Vid 0,92 kg och modellens smältbarhet
 `aD` ≈ 0,30 ger tarmen 158 kJ per dygn, 0,57 BMR, mot förbränningens 358 kJ,
 1,30 BMR. Vid `aD` = 0,65, vad små växtätare äter, blir det 432 kJ. Felet
 ligger i födans kvalitet, inte i tarmen: djuren äter plantans medel, som är
-ved (strukturandel 0,57–0,68). Urvalet av blad saknas. Se TODO, försök 0260.
+ved (strukturandel 0,57–0,68). Urvalet av blad saknas. Se KRONIKA, försök 0260.
 
 **Förbehåll:** intaget är mätt i fångenskap, ofta på pelleterad föda och vid
 fri tillgång. Det är alltså intaget vid fri tillgång, vilket är vad taket
@@ -597,7 +597,7 @@ Ingen motkraft byggs.
 ## 14. Revisionernas fynd
 
 *Revisionen av faunans balans, 19 sep (HEAD 8accae8, `runs/rev-fauna`). Fynden
-som är rättade står med patch; de öppna står också som rader i TODO.md eller i
+som är rättade står med patch; de öppna står också som rader i KRONIKA.md eller i
 avsnitt 15.*
 
 | fynd | innehåll | status |

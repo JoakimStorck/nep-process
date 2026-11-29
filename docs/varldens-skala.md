@@ -49,7 +49,7 @@ Läget i dag, med samma skala:
 ```
 storhet          nu                                   källa                     jämförelse
 flora            ~240 000 kg på ~52 000 landceller    f6-256-utan-fauna,        gräsmark 100–400 g/m²
-                 = 4,6 kg/cell = 46 g/m²              mån 200–500 (TODO,
+                 = 4,6 kg/cell = 46 g/m²              mån 200–500 (KRONIKA,
                                                       "florans insvängning")
 fauna, grundare  80 på 6,55 km² = 12/km²              f6-256                    2 kg herbivor 10–100/km²
 fauna, bestånd   bommar till tusentals och kraschar;  runs/p236 (0236)          —
@@ -131,7 +131,7 @@ dokumentet såg:
 - Sträckan **gås i delsteg** inom ticken, högst `kostnad_rackvidd / 2 = 3`
   cellbredder och högst åtta, och djuret stannar där vattnet blir djupare än
   det självt.
-- **Mätt:** mediansteget är 2,06 cellbredder per tick och p90 10,6 (TODO,
+- **Mätt:** mediansteget är 2,06 cellbredder per tick och p90 10,6 (KRONIKA,
   öppen rad om parningsradien). Faunan överlever i `f6-256` för första gången
   efter 0219–0224.
 

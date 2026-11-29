@@ -151,7 +151,7 @@ Själva perceptfrågan är inte körd. Bördigheten 4,0 har ingen härledning; d
 ## 4. Vad som gör en körning ogiltig — *Beslutat*
 
 **Inkörningen.** Floran sås omkring 30 % över jämvikten, faller i 50 månader,
-slår över och landar efter 200–300 månader (`f6-256-utan-fauna`, TODO
+slår över och landar efter 200–300 månader (`f6-256-utan-fauna`, KRONIKA
 "florans insvängning"). Näringen ligger sedan 0202 inom 1–3 % av jämvikten från
 tick 0, men floran gör det inte. **Vänta med slutsatser om jämvikt till efter
 tick 15 000** (300 månader). Fem-frö-körningarna i serien 0235–0249, 150
