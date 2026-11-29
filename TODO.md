@@ -62,7 +62,10 @@ inga vikter per cell.
 
 1. **Instrument:** spara sluttillståndet per cell med drivarna
    (bitidentiskt). *Klart i 0271* (`jamvikt.py`, `--jamvikt-ut`).
-2. **Första anpassningen** mot fem frön efter 0270.
+2. **Första anpassningen** mot fem frön efter 0270. *Klar:* massan per cell
+   är brus, men väntevärdet följer markvattnet utan växter inom 1 %. Ljus och
+   kväve kan inte identifieras ur en enda värld, så träningen måste spänna
+   över inställningarna (latitud, bördighet, kväve, terräng).
 3. **Starten ur skattningen**, mätt som drift under de första 100 månaderna.
 
 Hör hit: `flora.plantmassa` i scenariot har ingen läsare, och 23 % av de

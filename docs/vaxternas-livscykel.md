@@ -1054,6 +1054,37 @@ B_eq(cell) = min( a_L · ε · PAR · f(Λ),                    ljusets tak
 2. **Första anpassningen** mot fem frön av `f6-256-utan-fauna` efter 0270.
 3. **Starten ur skattningen** i stället för sådden till näringen tar slut,
    mätt som drift.
+
+**Mätt: första träningsdatan och anpassningen** (29 november, 0271,
+`runs/p271/trana`, `anpassning/forsta.py`). `f6-256-utan-fauna`, fem frön,
+300 månader, årsmedel för månad 288–300, 50 012 landceller utan sjö.
+
+- **Massan i en enskild cell är nästan bara brus.** Samma cell korrelerar
+  0,02 mellan fröna, eftersom omkring fyra plantor per cell och en eller två
+  stora avgör massan. Det som går att förutsäga är väntevärdet givet
+  drivarna och fördelningen kring det. Starten måste därför dra plantorna
+  slumpvis ur skattningen, och modellen kan inte ge ett exakt värde per
+  cell. Det stöder formen med gemensamma parametrar.
+- **Vattnet är drivaren.** Rangkorrelationen med massan är 0,28 för
+  markvattnet utan växter och 0,27 för höjd och orografi, som hänger ihop
+  med vattnet. Kvävets vittring (−0,02) och uppströmsarean (0,02) betyder
+  inget. Ljuset och kvävet ur luften är lika överallt i en värld och kan
+  därför inte identifieras ur en enda värld.
+- **Anpassningen av väntevärdet,** med `W` = markvattnet utan växter:
+  `B = 20,45 · (W − 0,354)^0,41` kg per cell. Den träffar decilernas medel
+  inom 1 % (6,5–10,0 kg) och totalmassan (412 000 kg per frö), och
+  förklarar 2 % av variationen per cell, alltså taket. Formen är
+  empirisk: tröskeln och exponenten är anpassade, inte härledda.
+- **Det övriga utfallet:** den fria näringen följer vattnet åt andra hållet,
+  3,5 kg per cell i torra celler och 1,0 i blöta, eftersom vattenbundna
+  plantor inte tar upp kvävet. Antalet plantor är 3,8–4,7 per cell och förnan
+  omkring 25 kg per cell, båda svagt beroende av vattnet.
+
+**Vad det betyder för lärandet:** fem frön av samma scenario delar terräng och
+inställningar och ger ingen ny spridning i drivarna. För att parametrarna ska
+kunna gälla i alla världar måste träningen spänna över inställningarna:
+latitud, bördighet, kväve ur luften och terräng. Fröna behövs bara för att
+skatta bruset.
 4. **Klonal tillväxt för gräs och örter.** En genet breder ut sig genom skott
    in i grannceller i stället för att sätta frön, och blir en slot med
    anspråk på flera celler. Anspråksraderna (`flora_claims`) finns redan. Det
