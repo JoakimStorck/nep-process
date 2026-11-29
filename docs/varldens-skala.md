@@ -33,6 +33,12 @@ Höjd, vattendjup och vågrätt avstånd delar enheten sedan 7011. Arean är det
 runda talet och centrumavståndet dess följd, `d = sqrt(2A/sqrt(3))`, eftersom
 arean är vad ekologin räknar med: biomassa, näring och ljus per cell.
 
+**Arealogiken är aren** (användarens beslut, bekräftat 30 november): en cell är
+en ar, 100 m², och allt som räknas per yta skalar med den. Tusen celler är tio
+hektar, och en värld på 2048² celler är omkring 420 km². Cellstorleken behålls
+när världarna växer (`TODO.md` P8); skalningen ska komma ur takt,
+parallellism och färre slots, inte ur större celler.
+
 *Byggt* i `grid.py`: cellarean är 1, `COL_SPACING = sqrt(2/sqrt(3)) = 1,0746`
 och `ROW_SPACING = COL_SPACING · sqrt(3)/2 = 0,9306`. En värld med lika många
 rader som kolumner är därför inte kvadratisk i meter.
