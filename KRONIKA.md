@@ -2694,6 +2694,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: egenskaper och bindning längs vatten- och ljusgradienten efter 0269 (`runs/gradient`) | floran | **klart** — vattnet delar bindningen (torrt: vatten 0,73, blött: näring 0,69) men inte egenskaperna (η² ≤ 0,006); beståndet glest (Λ 0,25), lägsta plantan får 93 % av den högstas ljus; `docs/vaxternas-livscykel.md` 10.5 |
 | ~~—~~ | mätning: spridning mot gradientens skala och selektionsgradienter per vattenkvintil (`runs/selektion`) | floran | **klart** — spridning median 1 cell, p90 5; markvattnets autokorrelation 0,58 vid 1 cell; selektionen stark på storlek och fortplantning men ingen på rotandelen (|β| < 0,02) i någon kvintil; `docs/vaxternas-livscykel.md` 10.5 |
 | ~~0270~~ | vattnet begränsar kolets inkomst: A = min(ljus, vatten / `water_per_kg`) till kropp och kolpool; transpirationen för fröets kol och vävnaden | floran, 10.6 steg 1 | **klart**, se nedan — rotandelen väljs nu (β 0,008 → 0,037), strukturandelen byter tecken längs vattnet (−0,076 torrt, +0,047 blött); produktionen 62 → 38 g/m²·år |
+| ~~0271~~ | instrument för jämvikten: `jamvikt.py` sparar drivarna per cell (ljus, terräng, kväve, markvatten utan växter) och årsmedlet av cellernas tillstånd som träningsdata; `--jamvikt-ut` | starten, P1 | **klart**, se nedan — bitidentisk |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
 | — | `store.age` räknas bara upp för faunan; floran har ålder noll, och generationstiden går inte att läsa | mätningen | **öppen** — funnen 29 november |
@@ -2905,6 +2906,36 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Instrument för jämvikten (0271)
+
+*Instrument, steg 1 av P1 i `TODO.md` (`docs/vaxternas-livscykel.md` 10.4).*
+
+Startläget ska räknas fram av en modell för jämvikten med några få
+parametrar, gemensamma för alla celler och världar, som lärs ur tidigare
+körningars utfall. Den här patchen sparar träningsdatan. `jamvikt.py`:
+
+- `drivare(world)` räknar ur världen innan den körs: PAR per år
+  (`klimat.par_dygn`), höjd, lutning, uppströmsarea, hav och sjö, orografi,
+  temperaturens höjdavdrag, kvävets tillförsel per cell och år (vittringen
+  med sin vikt och kvävet ur luften), och **markvattnet utan växter**.
+  Det sista är ett årsmedel efter 24 månader av bara temperatur- och
+  vattenpassen i en ny värld, byggd ur samma `WorldParams`. En kopia går
+  inte, eftersom världen bär krokar in i populationen. Terrängen har sitt
+  eget seedade slumptal och blir densamma.
+- `JamviktsLogg` samlar vid varje månadsskifte i ett slutfönster, förval 12
+  månader, cellernas massa, antal plantor, rotmassa, bladarea, strukturens
+  massa, kväve i floran, förna och dess struktur, fri näring och markvatten,
+  och sparar tidsmedlen med drivarna och metadata (scenario, frö, tick,
+  fönster, git-version). Plantornas medianmassa per cell tas ur det sista
+  provet.
+- `run_headless.py --jamvikt-ut FIL [--jamvikt-fonster 12]`.
+
+Utfallet är träningsdata och aldrig ett startvärde.
+
+**Bitprov:** `liten6`, 400 tick, frö 1, med och utan `--jamvikt-ut`, med pop-
+och världslogg. Konsolen och båda loggarna är identiska. Den extra världen och
+dess vatteninlopp kostar omkring 12 s i `liten6`.
 
 ### Vattnet begränsar kolet (0270)
 

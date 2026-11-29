@@ -1064,6 +1064,11 @@ def parse_args() -> argparse.Namespace:
                     help="skriv life.jsonl med födslar och dödsfall, inklusive dödsorsak")
     ap.add_argument("--budget-log", type=str, default=None,
                     help="tidsbudgeten i skugga (0252): en JSON-rad per månad; påverkar inte banan")
+    ap.add_argument("--jamvikt-ut", type=str, default=None,
+                    help="spara drivarna och årsmedlet av cellernas tillstånd vid slutet "
+                         "som träningsdata åt modellen för jämvikten (jamvikt.py); påverkar inte banan")
+    ap.add_argument("--jamvikt-fonster", type=float, default=12.0,
+                    help="slutfönstret i månader för --jamvikt-ut")
     ap.add_argument("--check-every", type=int, default=500,
                     help="kör invariantsviten var N:te tick (0 = bara vid start och slut)")
     ap.add_argument("--report-every", type=int, default=2000,
@@ -1698,12 +1703,23 @@ def _run_inner(a: argparse.Namespace, seed: int, hub) -> int:
     pop = build_population(a, seed, hub=hub)
     if getattr(a, "budget_log", None):
         pop.budget_logg_oppna(str(a.budget_log))
+    jl = None
+    if getattr(a, "jamvikt_ut", None):
+        from jamvikt import JamviktsLogg
+        sc = getattr(a, "_scenario", None)
+        jl = JamviktsLogg(pop, slut_man=float(a.ticks) * float(pop.WP.dt),
+                          fonster_man=float(a.jamvikt_fonster),
+                          meta=dict(scenario=getattr(sc, "namn", None), seed=int(seed),
+                                    ticks=int(a.ticks)))
+        pop._jamvikt_logg = jl
     # Budgetloggen skriver en månad i taget och den sista först vid
     # stängningen, så den stängs här oavsett --quiet eller avbrott (0254).
     try:
         return _run_loop(a, seed, pop, t_run_start)
     finally:
         pop.budget_logg_stang()
+        if jl is not None:
+            jl.spara(str(a.jamvikt_ut))
 
 
 def _run_loop(a: argparse.Namespace, seed: int, pop: Population,
@@ -1865,6 +1881,9 @@ def _run_loop(a: argparse.Namespace, seed: int, pop: Population,
         except Exception as exc:  # noqa: BLE001 — vi vill se vilket tick som small
             print(f"AVBROTT i tick {tick}: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
             raise
+        _jl = getattr(pop, "_jamvikt_logg", None)
+        if _jl is not None:
+            _jl.efter_tick(pop)
 
         if timer is not None:
             timer.end_tick(pop, tick_t0, tick)

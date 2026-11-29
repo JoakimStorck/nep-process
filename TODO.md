@@ -61,7 +61,7 @@ som sparas som träningsdata och aldrig som startvärde. Ingen sparad värld,
 inga vikter per cell.
 
 1. **Instrument:** spara sluttillståndet per cell med drivarna
-   (bitidentiskt).
+   (bitidentiskt). *Klart i 0271* (`jamvikt.py`, `--jamvikt-ut`).
 2. **Första anpassningen** mot fem frön efter 0270.
 3. **Starten ur skattningen**, mätt som drift under de första 100 månaderna.
 
