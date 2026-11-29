@@ -508,51 +508,66 @@ rötterna, alltså total produktion på 700–2 000 g/m², blir det 10–30 g. D
 **Två saker saknas, inte en:**
 
 1. **Källan.** Kvävet vittrar inte (7.4). Det kommer ur atmosfären genom
-   nedfall och biologisk fixering. Modellens enda källa är vittringen, 0,027
-   g/m² och år. Nedfall och fixering i en tempererad gräsmark ligger i
-   storleksordningen 0,1–2 g/m² och år. Talet är ur minnet och saknar källa
-   (`refs/README.md`: Cleveland m.fl. 1999, Galloway m.fl. 2004).
+   nedfall och biologisk fixering:
+   - **Nedfallet** var förindustriellt 50–100 mg N per m² och år i avlägsna
+     landområden. I början av 1990-talet fick stora delar av Europa över 750
+     (Galloway m.fl. 2004, `refs/galloway-2004.pdf`, s. 172–173).
+   - **Fixeringen** i tempererad gräsmark är 0,23–0,31 g N per m² och år.
+     Den är mest icke-symbiotisk, från fritt levande bakterier och
+     cyanobakterier, omkring 0,22. Baljväxternas symbiotiska fixering bidrar
+     bara med 0,02–0,09 (Cleveland m.fl. 1999, `refs/cleveland-1999.pdf`,
+     tabell 5b och s. 632). Fixeringen följer ekosystemets avdunstning:
+     ungefär `0,234 · ET − 0,17` kg N per hektar och år, med ET i cm per år
+     och R² 0,63 (figur 1 på s. 639, avläst ur legenden).
+   - **Sammanlagt** ger det 0,3–0,4 g N per m² och år i en förindustriell
+     tempererad gräsmark, mot modellens 0,027 från vittringen. Tillförseln är
+     alltså 10–15 gånger för liten.
 2. **Förrådet.** Utan humus (7.5) är förnan, med sina 18 månader, det enda
-   markförrådet, och uppehållstiden stannar vid decennier. Humus ökar
-   uppehållstiden men tillför inget. Med dagens tillförsel skulle humusen
-   behöva hålla kvävet i årtusenden för att nå en gräsmarks förråd.
+   markförrådet. Markens organiska material omsätts på år till decennier i
+   ytjorden och på 1 000–10 000 år på djupet. Beständigheten är en egenskap
+   hos ekosystemet, framför allt mineralytornas skydd, inte hos molekylerna
+   (Schmidt m.fl. 2011, `refs/schmidt-2011.pdf`, figur 1 och texten). Humus
+   ökar uppehållstiden men tillför inget.
+
+**Räkningen.** Förrådet i jämvikt är tillförseln gånger uppehållstiden. Med
+dagens uppehållstid på 53 år och 10–15 gånger större tillförsel blir förrådet
+14–21 g/m², och upptaget, med samma 17 varv, 4,5–7 g/m² och år. Det är nära
+de 7,6 som Scurlocks fuktiga gräsmark kräver ovan jord. Kvävets källa kan
+alltså ensam ta floran större delen av vägen. Två förbehåll: förlusterna är
+inte nödvändigtvis proportionella mot förrådet, och insvängningen tar lika
+lång tid som uppehållstiden, alltså omkring 50 år eller 640 månader.
 
 **Alternativ, för användarens beslut:**
 
-- **A. Bara humus** (7.5). En andel av den nedbrutna förnan stabiliseras och
-  mineraliseras långsamt. Det förlänger uppehållstiden men räcker inte ensamt,
-  enligt räkningen ovan. Startförrådet måste dessutom sättas till jämvikten
-  (princip 3 i 5), annars blir insvängningen hundratals år lång.
-- **B. Kvävets källa: nedfall och fixering.**
-  - *Nedfallet* är ett randvillkor, på samma sätt som latituden: g kväve per
-    m² och år, i scenariot.
-  - *Fixeringen* blir en växtegenskap med en kostnad i kol. Fixering kostar
-    kol, i storleksordningen 6–12 g per g kväve (källa saknas). Det är en
-    verklig avvägning, och den passar läget efter steg 6: ljuset binder inte
-    längre, kol är billigt och kväve dyrt, så fixerare bör vinna där kvävet
-    binder och tappa där det inte gör det. Det öppnar en strategiaxel för en
-    flora där olika strategier i dag inte uppstår
-    (`docs/vaxternas-livscykel.md`, TODO.md).
-- **C. B först, A sedan.** Källan först, eftersom den avgör nivån. Humusen
-  tas när platsens minne och kvarhållningen behövs (7.7 punkt 6).
+- **A. Bara humus** (7.5). Det förlänger uppehållstiden men räcker inte
+  ensamt med dagens tillförsel.
+- **B. Kvävets tillförsel ur luften.** Nedfall och icke-symbiotisk fixering
+  som tillförsel per ytenhet, i g N per m² och år, med 0,3 som värde ur
+  källorna ovan. Formen är ett randvillkor i scenariot på samma sätt som
+  latituden, som bärs av världens pass bredvid vittringen. När vattnet fått
+  enheter (7.1) kan fixeringen följa avdunstningen enligt Clevelands samband.
+  Vittringen av "näring" är fel källa för kväve och kan sedan tas bort i en
+  egen ändring.
+- **C. B först, A sedan.** Humusen tas när platsens minne och kvarhållningen
+  behövs (7.7 punkt 6).
+- **Senare: symbiotisk fixering som växtegenskap**, med en kostnad i kol på
+  2,5–4 g C per g N (källa ska letas fram). Den är liten i gräsmark enligt
+  Cleveland, men den är en verklig strategiaxel för floran.
 
 **Förslag: C.** Förutsägelser att mäta när B är byggt:
 
-- Kvävet i systemet stiger under decennier, med en tidsskala lika med
-  uppehållstiden, tills ljus eller vatten börjar binda.
-- Produktionen stiger mot Scurlocks nivå.
-- Produktionen får en årstid när ljuset binder.
-- Fixerande plantor finns där kvävet är knappt och försvinner där det inte
-  är det.
+- Förrådet stiger mot 14–21 g/m² med en tidsskala på omkring 50 år.
+- Upptaget når 4,5–7 g/m² och år, och produktionen 300–450 g/m² och år.
+- Ljuset börjar binda och produktionen får en årstid.
+- Vattnet blir en gräns, där `water_per_kg` saknar enhet.
 
-**Källor som behövs** innan något byggs (`refs/README.md` avsnitt 5):
+**Startförrådet** (princip 3 i 5): 50 år är längre än en körning. Antingen
+sätts det startförråd som tillförseln och förlusterna ger, eller så körs
+floran in i snabbare tid. Det är ett eget beslut.
 
-- fixeringens takt per biom: Cleveland m.fl. 1999;
-- nedfallet på mellanbreddgrader: Galloway m.fl. 2004;
-- fixeringens kostnad i kol;
-- humusens omsättning: Schmidt m.fl. 2011, eller Parton m.fl. 1987, som inte
-  gick att nå;
-- skrymdensitet och matjordens djup.
+**Källor som saknas:** fixeringens kostnad i kol för den framtida
+växtegenskapen, och skrymdensitet och matjordens djup, som bara behövs för att
+räkna om Booths halter till förråd per m².
 
 **Kopplingar:** `water_per_kg` är kalibrerad mot det ljustak som föll i 0267.
 När kvävet inte längre binder blir vattnet nästa gräns, och den kalibreringen
