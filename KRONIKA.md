@@ -2696,6 +2696,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0270~~ | vattnet begränsar kolets inkomst: A = min(ljus, vatten / `water_per_kg`) till kropp och kolpool; transpirationen för fröets kol och vävnaden | floran, 10.6 steg 1 | **klart**, se nedan — rotandelen väljs nu (β 0,008 → 0,037), strukturandelen byter tecken längs vattnet (−0,076 torrt, +0,047 blött); produktionen 62 → 38 g/m²·år |
 | ~~0271~~ | instrument för jämvikten: `jamvikt.py` sparar drivarna per cell (ljus, terräng, kväve, markvatten utan växter) och årsmedlet av cellernas tillstånd som träningsdata; `--jamvikt-ut` | starten, P1 | **klart**, se nedan — bitidentisk |
 | ~~—~~ | mätning: första träningsdatan för jämvikten och anpassningen, `f6-256-utan-fauna` fem frön (`runs/p271`) | starten, P1 | **klart** — massan per cell är brus (0,02 mellan frön); väntevärdet följer markvattnet utan växter, B = 20,45·(W − 0,354)^0,41, inom 1 % i alla deciler; `docs/vaxternas-livscykel.md` 10.4 |
+| ~~0272~~ | starten ur modellen för jämvikten: `flora.sadd: jamvikt` — plantor, förna och fri näring per cell dragna kring skattningen ur `jamvikt_parametrar.yaml` | starten, P1 | **klart**, se nedan — driften i massa 165 % → 49 %, plantor 480 % → 24 %, 4× snabbare; men körningen hamnar i ett annat tillstånd (struktur 0,58 mot 0,69, produktion 50 mot 38) |
+| — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
 | — | `store.age` räknas bara upp för faunan; floran har ålder noll, och generationstiden går inte att läsa | mätningen | **öppen** — funnen 29 november |
@@ -2907,6 +2909,53 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Starten ur modellen för jämvikten (0272)
+
+*Dynamik i starten, steg 3 av P1 i `TODO.md` (`docs/vaxternas-livscykel.md`
+10.4).*
+
+`flora.sadd: jamvikt` ersätter sådden till näringen tar slut med en start ur
+modellen för jämvikten. `jamvikt.skatta` räknar väntevärdena per cell ur
+drivarna och de anpassade parametrarna i den nya, spårade filen
+`jamvikt_parametrar.yaml`: massa `a · (W − w_c)^b`, plantor, fri näring och
+förna mot markvattnet utan växter `W`, med ursprung och träningens
+intervall. `Population._seed_flora_jamvikt` drar ett Poisson-antal plantor
+per landcell, med massor ur den uppmätta storleksfördelningen (51 kvantiler;
+en lognormal med samma spridning gav 25 % för lite efter klämningen),
+klämda vid vuxenmassan. Cellen får också förna och fri näring. Egenskaperna
+dras som vid vanlig sådd. Startläget bokförs som vid all start. Ny scenariofil
+`f6-256-utan-fauna-jamvikt.yaml`. Utanför träningens `W` klämmer skattningen
+och varnar. `liten6` (`W` 0,24) ligger helt utanför. Rökprovet med
+`liten6` och vanlig sådd är godkänt, och en kopia av `liten6` med
+`sadd: jamvikt` driver 4e-15 i näringsbalansen.
+
+**Mätt** (`runs/p272`, fem frön, 300 månader, `drift.py`, mot `runs/p271/trana`
+med samma dynamik och gammal sådd):
+
+```
+avvikelse från den gamla jämvikten, månad 0–100   start ur skattningen   gammal sådd
+stående massa                                           49 %                 165 %
+produktion                                              47 %                  69 %
+kväve totalt                                            10 %                  12 %
+fri näring                                               8 %                  45 %
+antal plantor                                           24 %                 480 %
+```
+
+Starten är 403 000 kg i 218 000 plantor (3,7 miljoner förut), uppstarten tar
+14 s (130), och körningen går på 58 ms per tick (217).
+
+**Men körningen hamnar inte i den gamla jämvikten.** Massan faller från 64 till
+33 g/m² på fem år och stiger sedan till 76 vid år 22. Produktionen slutar på 50
+g/m² och år (38), med 344 000 plantor (204 000), strukturandel 0,58 (0,69) och
+fri näring 9,7 g/m² (18). Den gamla jämvikten var formad av startens
+transient: den överfulla såddens avdöing valde seg vävnad, och en lugn start
+behåller den snabba. Raset i början har samma orsak: jämviktens massa men
+startens egenskaper. Efter 25 år driver körningen fortfarande.
+
+**Följder (TODO.md P1):** modellen måste skatta egenskaperna också;
+träningsdatan ska komma från körningar som startat ur skattningen; och
+historieberoendet ska mätas (ny öppen punkt).
 
 ### Instrument för jämvikten (0271)
 

@@ -202,6 +202,10 @@ class PopParams:
     # Måltotal för sådden i kg. None = markens bördighet, alltså så tills den
     # fria näringspoolen är förbrukad. Sätts av scenariots `flora.sadd`.
     flora_init_target_kg: float | None = None
+    # Starten ur modellen för jämvikten (0272, `flora.sadd: jamvikt`): varje
+    # landcell får sin skattade massa, sina plantor, sin förna och sin fria
+    # näring, dragna slumpvis kring skattningen. Se `_seed_flora_jamvikt`.
+    flora_start_jamvikt: bool = False
     # Medelmassa per sådd planta. Antalet faller ut ur måltotalen dividerat med
     # det här talet, i stället för ur världens cellantal.
     #
@@ -609,12 +613,14 @@ class Population:
         # 0,117 och 16 384 celler bär 1 917 kg näring, vilket vid typisk
         # stökiometri räcker till omkring 108 000 kg vävnad mot jämviktens
         # uppmätta 118 100.
-        target = self.PP.flora_init_target_kg
-        if target is None:
-            free_n = float(np.sum(np.asarray(self.world.nutrient), dtype=np.float64))
-            target = free_n / max(1e-9, nutrient_content(0.5))
-
-        _ = self._seed_initial_flora(target_mass=float(target))
+        if bool(getattr(self.PP, "flora_start_jamvikt", False)):
+            self._seed_flora_jamvikt()
+        else:
+            target = self.PP.flora_init_target_kg
+            if target is None:
+                free_n = float(np.sum(np.asarray(self.world.nutrient), dtype=np.float64))
+                target = free_n / max(1e-9, nutrient_content(0.5))
+            _ = self._seed_initial_flora(target_mass=float(target))
         self.store.rebuild_spatial_index()
 
         self._book_initial_nutrient()
@@ -2443,6 +2449,61 @@ class Population:
         return created
         
             
+    def _seed_flora_jamvikt(self) -> int:
+        """
+        Starten ur modellen för jämvikten (0272, docs/vaxternas-livscykel.md 10.4).
+
+        Drivarna räknas ur världen (`jamvikt.drivare`), och väntevärdena per
+        cell ur de anpassade parametrarna (`jamvikt.skatta`). Varje landcell
+        som inte är sjö får sedan:
+
+          plantor   Poisson kring väntevärdet; massorna dragna ur den
+                    uppmätta fördelningen (kvantiler av massa / medel), med
+                    medel = massa / plantor, klämda till [golvet, vuxenmassan]
+          förna     väntevärdet, med den anpassade strukturandelen
+          fri näring väntevärdet
+
+        Massan i en enskild cell går inte att förutsäga (0,02 mellan frön),
+        så starten drar slumpvis kring väntevärdet i stället för att sätta det.
+        Plantornas egenskaper dras som vid vanlig sådd; modellen skattar inte
+        egenskaperna. Näringen betalas inte ur marken: startläget bokförs som
+        tillfört av `_book_initial_nutrient`, som vid all start.
+        """
+        from jamvikt import drivare, las_parametrar, skatta
+
+        w = self.world
+        est = skatta(drivare(w), las_parametrar())
+        land = est["land"]
+        w.nutrient[land] = est["fri_naring"][land]
+        w.detritus[land] = est["forna"][land]
+        w.detritus_structure[land] = est["forna_struktur"]
+
+        celler = np.flatnonzero(land & (est["massa"] > 0.0))
+        lam = est["plantor"][celler]
+        antal = self.rng.poisson(np.maximum(lam, 1e-9))
+        kv = est["plantmassa_kvantiler"]
+        kv_p = np.linspace(0.0, 1.0, kv.size)
+        golv = float(self.PP.flora_min_mass_frac) * float(self.WP.B_K)
+        created = 0
+        placed = 0.0
+        for cell, n, B, nl in zip(celler, antal, est["massa"][celler], lam):
+            if n <= 0:
+                continue
+            medel = B / max(nl, 1e-9)
+            for m in medel * np.interp(self.rng.random(int(n)), kv_p, kv):
+                self._ensure_store_capacity(1)
+                slot = self.store.alloc_slot()
+                traits = init_organism_traits(self.rng, int(self.PP.n_traits), mode="flora")
+                tak = float(flora_adult_mass(traits, mass_scale=float(self.WP.B_K)))
+                mass = float(min(max(m, golv), max(golv, tak)))
+                self._init_flora_slot(int(slot), int(cell), mass, traits)
+                created += 1
+                placed += float(self.store.mass[slot])
+        print(f"[flora] start ur jämviktsskattningen: {created} plantor, {placed:.0f} kg "
+              f"(skattat {float(est['massa'].sum()):.0f}), förna {float(w.detritus[land].sum()):.0f} kg, "
+              f"fri näring {float(w.nutrient[land].sum()):.0f} kg på land", flush=True)
+        return created
+
     def _consume_flora_from_store(self, x: float, y: float, amount: float,
                                   max_radius: int = 1,
                                   svept: float = 0.0) -> tuple[float, float]:

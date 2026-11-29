@@ -23,6 +23,10 @@ Två delar:
       blir brus i träningsdatat.
 
 Utfallet sparas som träningsdata, aldrig som startvärde.
+
+Tredje delen (0272): `skatta(drivare, parametrar)` ger väntevärdena per cell
+ur de anpassade parametrarna i `jamvikt_parametrar.yaml`, och
+`Population._seed_flora_jamvikt` drar starten slumpvis kring dem.
 """
 
 from __future__ import annotations
@@ -223,3 +227,47 @@ def _NL() -> float:
 def _NS() -> float:
     from phenotype import NUTRIENT_PER_KG_STRUCT
     return float(NUTRIENT_PER_KG_STRUCT)
+
+
+# ---------------------------------------------------------------------------
+# Skattningen (0272)
+# ---------------------------------------------------------------------------
+
+PARAMETRAR_FIL = "jamvikt_parametrar.yaml"
+
+
+def las_parametrar(sokvag: str | None = None) -> dict:
+    """Läs de anpassade parametrarna (jamvikt_parametrar.yaml vid repots rot)."""
+    import os
+    import yaml
+    if sokvag is None:
+        sokvag = os.path.join(os.path.dirname(os.path.abspath(__file__)), PARAMETRAR_FIL)
+    with open(sokvag, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def skatta(dv: dict, par: dict) -> dict:
+    """
+    Väntevärdena per cell ur drivarna. Celler som är hav eller sjö får inga
+    plantor; deras förråd lämnas åt världens startvärden (`land` är masken).
+    """
+    W = np.asarray(dv["markvatten_utan_vaxter"], dtype=np.float64)
+    land = ~np.asarray(dv["hav"], bool) & ~np.asarray(dv["sjo"], bool)
+    lo, hi = (float(x) for x in par.get("W_intervall", [-np.inf, np.inf]))
+    utanfor = float(np.mean((W[land] < lo) | (W[land] > hi))) if land.any() else 0.0
+    if utanfor > 0.05:
+        print(f"[jämvikt] VARNING: {100 * utanfor:.0f} % av landcellerna har W utanför "
+              f"träningens {lo:g}–{hi:g} (median {np.median(W[land]):.3f}); skattningen "
+              f"klämmer W och gäller inte för den här världen", flush=True)
+    W = np.clip(W, lo, hi)
+    pm = par["massa"]
+    massa = float(pm["a"]) * np.maximum(W - float(pm["w_c"]), 0.0) ** float(pm["b"])
+    pp = par["plantor"]
+    plantor = np.maximum(0.0, float(pp["c1"]) * W + float(pp["c0"]))
+    pn = par["fri_naring"]
+    fri = np.maximum(0.0, float(pn["p2"]) * W * W + float(pn["p1"]) * W + float(pn["p0"]))
+    pf = par["forna"]
+    forna = np.maximum(0.0, float(pf["f1"]) * W + float(pf["f0"]))
+    return dict(land=land, massa=np.where(land, massa, 0.0), plantor=np.where(land, plantor, 0.0),
+                fri_naring=fri, forna=forna, forna_struktur=float(pf["struktur"]),
+                plantmassa_kvantiler=np.asarray(par["plantmassa_kvantiler"], dtype=np.float64))

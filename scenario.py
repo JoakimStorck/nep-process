@@ -200,10 +200,16 @@ class Scenario:
         v = self.flora.sadd
         if isinstance(v, str):
             key = v.strip().lower()
-            if key in ("bordighet", "bördighet", "fertility"):
+            if key in ("bordighet", "bördighet", "fertility", "jamvikt", "jämvikt"):
                 return None
             raise ValueError(f"okänt värde för flora.sadd: {v!r}")
         return float(v)
+
+    @property
+    def flora_jamvikt(self) -> bool:
+        """Starten ur modellen för jämvikten (0272), `flora.sadd: jamvikt`."""
+        v = self.flora.sadd
+        return isinstance(v, str) and v.strip().lower() in ("jamvikt", "jämvikt")
 
     @property
     def fauna_at_tick(self) -> int:

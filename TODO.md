@@ -67,6 +67,16 @@ inga vikter per cell.
    kväve kan inte identifieras ur en enda värld, så träningen måste spänna
    över inställningarna (latitud, bördighet, kväve, terräng).
 3. **Starten ur skattningen**, mätt som drift under de första 100 månaderna.
+   *Byggd i 0272* (`flora.sadd: jamvikt`). Driften sjönk kraftigt, i massa
+   från 165 % till 49 % och i antal plantor från 480 % till 24 %, och körningen
+   går fyra gånger fortare. Men den hamnar i ett annat tillstånd, med
+   strukturandel 0,58 mot 0,69 och produktion 50 mot 38: den gamla jämvikten
+   var formad av den överfulla sådden.
+4. **Nästa:**
+   - mät historieberoendet: konvergerar de två tillstånden på längre sikt?
+   - låt modellen skatta egenskaperna (strukturandel, rotandel);
+   - träna om på körningar som startat ur skattningen;
+   - bredda träningen över inställningarna.
 
 Hör hit: `flora.plantmassa` i scenariot har ingen läsare, och 23 % av de
 sådda plantorna svälter ihjäl vid första ticken.

@@ -1214,6 +1214,7 @@ def build_population(a: argparse.Namespace, seed: int, hub=None) -> Population:
         # och det upptäcktes när geo-scenariot bad om en hundradels sådd och
         # fick full.
         PP.flora_init_target_kg = _sc.flora_seed_kg
+        PP.flora_start_jamvikt = bool(_sc.flora_jamvikt)
         PP.fauna_spawn_patches = int(_sc.fauna.flackar)
         PP.founder_group_sep = float(_sc.fauna.grupp_avstand)
         PP.founder_group_spread = float(_sc.fauna.grupp_spridning)

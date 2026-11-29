@@ -1,0 +1,28 @@
+# Parametrarna i modellen för jämvikten (jamvikt.py, docs/vaxternas-livscykel.md 10.4).
+#
+# **Anpassade, inte härledda.** De är gemensamma för alla celler; det som skiljer
+# cellerna åt är drivarna. Anpassningen ska breddas till flera världar
+# (latitud, bördighet, kväve, terräng) innan parametrarna kan sägas gälla
+# överallt — i dag är de bara anpassade mot f6-256.
+#
+# W = markvattnet utan växter (jamvikt.drivare), samma enhet som world.soil_water.
+ursprung:
+  korningar: runs/p271/trana, f6-256-utan-fauna frö 1–5, årsmedel månad 288–300
+  kod: d2d8403 (0271; dynamiken som 0270)
+  datum: 2026-11-29
+# Träningens intervall i W (p1–p99 av landcellerna). Skattningen klämmer W hit
+# och varnar när en värld ligger utanför: parametrarna extrapolerar inte.
+W_intervall: [0.408, 0.550]
+# Väntevärdet av cellens floramassa, kg: a · max(W − w_c, 0)^b
+massa: {a: 20.45, w_c: 0.354, b: 0.41}
+# Plantor per cell, väntevärde: c1 · W + c0 (Poisson kring det)
+plantor: {c1: 6.637, c0: 1.269}
+# Plantans massa genom medelplantans, som 51 kvantiler (0, 2, …, 100 %) ur
+# ögonblicksbilden runs/p270/selektion_s1 (219 000 plantor). Fördelningen är
+# kraftigt skev (de största är 20 gånger medel) och redan avhuggen vid
+# vuxenmassan, så den dras som den är och inte som en lognormal.
+plantmassa_kvantiler: [0.0006, 0.0034, 0.0064, 0.0098, 0.0137, 0.0181, 0.0231, 0.0286, 0.0347, 0.0412, 0.0482, 0.0551, 0.062, 0.0696, 0.0775, 0.0857, 0.0937, 0.102, 0.1102, 0.1187, 0.1274, 0.1361, 0.1441, 0.1523, 0.1613, 0.1712, 0.1827, 0.1952, 0.2099, 0.2271, 0.2465, 0.2697, 0.2963, 0.3273, 0.3654, 0.4131, 0.4697, 0.5416, 0.6327, 0.7505, 0.9048, 1.1168, 1.3988, 1.7855, 2.3518, 3.1584, 4.1229, 5.3694, 7.0418, 9.2937, 19.7572]
+# Fri näring per cell, kg: p2 · W² + p1 · W + p0
+fri_naring: {p2: 558.89, p1: -545.52, p0: 134.06}
+# Förna per cell, kg: f1 · W + f0, med massviktad strukturandel
+forna: {f1: 11.20, f0: 19.69, struktur: 0.929}

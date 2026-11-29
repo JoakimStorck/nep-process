@@ -1080,6 +1080,48 @@ B_eq(cell) = min( a_L · ε · PAR · f(Λ),                    ljusets tak
   plantor inte tar upp kvävet. Antalet plantor är 3,8–4,7 per cell och förnan
   omkring 25 kg per cell, båda svagt beroende av vattnet.
 
+**Byggt i 0272: starten ur skattningen** (`flora.sadd: jamvikt`,
+`scenarios/f6-256-utan-fauna-jamvikt.yaml`). `jamvikt.skatta` ger
+väntevärdena per cell ur `jamvikt_parametrar.yaml`. `_seed_flora_jamvikt`
+drar sedan ett Poisson-antal plantor per cell, med massorna ur den uppmätta
+storleksfördelningen (51 kvantiler av massa genom medel, eftersom en
+lognormal överskattar svansen, som redan är avhuggen vid vuxenmassan),
+klämda vid vuxenmassan. Cellen får också skattad förna och fri näring.
+Egenskaperna dras som vid vanlig sådd. Skattningen klämmer `W` till
+träningens intervall och varnar utanför det. `liten6`, med sitt `W` på 0,24,
+ligger helt utanför och får en skattning som inte gäller.
+
+**Mätt** (`runs/p272`, `drift.py`; fem frön, 300 månader, mot `runs/p271/trana`
+med samma dynamik och gammal sådd):
+
+- **Starten** lägger ut 403 000 kg mot skattade 412 000 i 218 000 plantor, mot
+  3,7 miljoner plantor förut. Uppstarten tar 14 s mot 130, och körningen går
+  på 58 ms per tick mot 217.
+- **Driften under månad 0–100,** avvikelse från den gamla jämvikten: massa
+  49 % (165 % med gammal sådd), produktion 47 % (69), kväve 10 % (12), fri
+  näring 8 % (45), antal plantor 24 % (480).
+- **Körningen hamnar inte i den gamla jämvikten.** Massan faller från 64 till
+  33 g/m² på fem år och stiger sedan till 76 vid år 22. Produktionen slutar på
+  50 g/m² och år mot 38, med 344 000 plantor mot 204 000, och strukturandelen
+  stannar på 0,58 mot 0,69. **Den gamla jämvikten var formad av startens
+  transient:** den överfulla såddens avdöing valde fram seg vävnad, och en lugn
+  start behåller den snabba. Floran har minst två tillstånd beroende på
+  historien. Raset i början har samma orsak: jämviktens massa med startens
+  egenskaper.
+- Efter 25 år driver den nya körningen fortfarande (massan stiger, den fria
+  näringen sjunker från 17,5 till 9,7 g/m²).
+
+**Följder:**
+
+1. Modellen för jämvikten måste skatta egenskaperna också, åtminstone
+   strukturandel och rotandel, annars startar plantorna i fel tillstånd.
+2. Träningsdatan ska komma från körningar som själva startat ur
+   skattningen. En överfull sådd ger ett annat tillstånd, så p271 är inte rätt
+   facit.
+3. Att jämvikten beror på historien är ett fynd i sig. Det behöver mätas,
+   till exempel om tillstånden konvergerar på längre sikt, innan modellen kan
+   sägas skatta *en* jämvikt.
+
 **Vad det betyder för lärandet:** fem frön av samma scenario delar terräng och
 inställningar och ger ingen ny spridning i drivarna. För att parametrarna ska
 kunna gälla i alla världar måste träningen spänna över inställningarna:
