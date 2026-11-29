@@ -1092,6 +1092,53 @@ egenskapernas inverkan på överlevnad och fröproduktion är svag, eller tiden
 kräver en produktion som vattnet och kvävet i dag inte bär, och därför
 kommer kronan (10.3) och vattnets enheter före en skuggstrategi.
 
+**Mätt: spridningen mot gradientens skala, och selektionen** (29 november,
+`runs/selektion`). Samma körning som ovan, med sonden `probe_selektion.py`,
+som är bitidentisk. Varje planta som levde vid månad 288 (367 000) följdes
+till månad 300, med 88 000 etableringar knutna till sin mor.
+Selektionsgradienterna β är Lande–Arnolds: relativ fitness, alltså
+överlevnad plus antal rekryter, regresserad på standardiserade egenskaper
+med log massa som kovariat, inom varje kvintil av markvattnet. Analysen
+ligger i `analys.py`.
+
+*Spridningen är kort, men markvattnet har mycket brus i cellskala.*
+Avståndet från mor till barn är 1,0 cellbredd i median, 5,2 vid p90 och 14
+vid p99. Markvattnets autokorrelation är 0,58 vid en cells avstånd, 0,30 vid
+8 och 0,07 vid 32. 45 % av barnen hamnar i moderns vattenkvintil (slumpen
+ger 20 %), men korrelationen mellan moderns och barnets markvatten är bara
+0,24. Spridningen blandar alltså inte bort gradienten. Det som gör barnets
+miljö svår att förutsäga är vattnets brus i cellskala, som till stor del är
+växternas egen uttorkning (TODO, mätningen av vad som binder floran).
+
+*Selektionen är stark men lika överallt, och den gäller inte rötterna:*
+
+```
+β, överlevnad + rekryter     rotandel  struktur  fortplantning  log massa
+torrast                        0,001    −0,055      0,112         0,418
+mitten                         0,004    −0,070      0,114         0,335
+blötast                        0,008    −0,001      0,045         0,177
+```
+
+- Storleken och fortplantningsandelen väljs starkt, starkare i torra celler.
+- Strukturandelen är en avvägning: den sänker rekryteringen (β −0,43) och
+  höjer överlevnaden (+0,06), lika i alla kvintiler.
+- **Rotandelen är inte under selektion någonstans** (|β| < 0,02), varken i
+  torra eller blöta celler. Det är därför egenskaperna inte delar sig.
+
+*Trolig orsak, ur koden och inte mätt:* vattnet delas efter rotarea, så fler
+rötter ger mer vatten. Men vattnet begränsar bara kroppens tillväxt.
+Fortplantningen betalas ur näringsinkomsten (`flora_repro_alloc` av
+upptaget) och kolpoolen (ljuset). En vattenbunden planta fortplantar sig
+därför nästan som en obunden av samma storlek. Fler rötter ger en större
+kropp, men inte fler frön per massa. Vattnet syns i fitness bara via
+storleken, och den är redan kovariat. Det är en saknad koppling i
+mekanismen, inte en brist i miljön: i en verklig växt begränsar vattnet
+fotosyntesen och därmed hela kolbudgeten, även fröna.
+
+*Övrigt:* 83 % av plantorna överlever ett år, och 11 % får minst en rekryt.
+`store.age` räknas bara upp för faunan, så floran har ålder noll i store:n,
+och generationstiden går inte att läsa där.
+
 **Kandidater:**
 
 | | mekanism | varför den kan dela floran | källa |
