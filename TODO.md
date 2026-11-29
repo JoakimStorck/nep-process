@@ -134,6 +134,43 @@ Jorddjup och de egenskaper som platsen äger och beståndet inte kan ändra.
 Heimsaths jämviktsdjup föll på krav (b). Hit hör också topografin, som är
 flack (relief 5 m inom 100 m). Den kan bli en starkare växtbetingelse.
 
+### P8. Skala: större världar och fler plantor (`docs/varldens-skala.md`)
+
+*Mål:* att kunna köra världar på 1024² och 2048² celler, alltså 115 och 420
+km² mot dagens 6,6. Det behövs för faunan, som är för fåtalig i f6-256 för att
+slumpen vid grundandet inte ska avgöra, och för migration, flockstruktur och
+artbildning. *Cellstorleken behålls* (100 m², 10 m, användarens beslut 30
+november). Utan åtgärder kostar 2048² omkring 64 gånger mer, 4–8 s per tick,
+och omkring 25 miljoner plantor.
+
+1. **Profil vid 1024²** utan fauna: var tiden går (världens pass, florans
+   kärna, spatialindex, anspråk, spridning) och minnet. Inget optimeras
+   före profilen.
+2. **Florans takt:** tillväxtpasset var sjunde dygn, i tre varianter mätta mot
+   dygnstakten över minst 150 år och mot facittabellen i
+   `rapporter/2026-11-30-floran-500-ar.md` 3.4:
+   - (a) alla plantor var sjunde dygn;
+   - (b) en sjundedel av plantorna varje dygn;
+   - (c) en sjundedel av cellerna varje dygn, med alla plantor i en cell
+     tillsammans. (c) är förslaget: rättvis konkurrens inom cellen och jämn
+     kostnad. (b) gör uppdateringsfasen till en dold egenskap som påverkar
+     fitness, och (a) låter vatten och kväve ligga orörda i sex dygn.
+
+   Det avgörande måttet är hur mycket vatten- och kvävebudgeten flyttar sig.
+   Därefter kommer världens långsamma pass (nedbrytning, urlakning, sediment)
+   i egen takt, enligt kadensklasserna.
+3. **Parallella rutor:** världen delas i block på var sin kärna, med
+   kantutbyte för spridning, anspråk och djur. Parallelliseringen 0117 föll på
+   Amdahl vid 256². De seriella delarna måste bort först, och det ska räknas
+   igenom innan något byggs.
+4. **Färre slots:** kloner för gräs och örter och kohorter för groddplantor
+   (P6, `docs/vaxternas-livscykel.md` 10.4).
+
+*Förväntan:* i storleksordningen hundra gånger tillsammans (kadensen 3–5,
+rutorna 8–15 på 24 kärnor, färre slots 2–5), så att 2048² går ungefär som
+256² gör i dag. Steg 2 prövas tidigt, eftersom det också kortar varje
+långkörning.
+
 ---
 
 ## 3. Beslut som väntar på användaren
@@ -151,7 +188,7 @@ flack (relief 5 m inom 100 m). Den kan bli en starkare växtbetingelse.
 Inte nu, men inte bortglömt:
 
 - **Prestanda:** målet på 30 ms per tick, per-agent-Python och 65 anrop av
-  `cell_of` per djur och tick. Floran först, se P1.
+  `cell_of` per djur och tick. Floran först; skalningen står i P8.
 - **Arter:** partnerval på synliga egenskaper (`docs/design-arter.md`).
 - **Faunans kropp:** se listan i 5.3.
 - **Scenarioformen:** `dt` i varje scenario, kalibreringsblock, och vem som
