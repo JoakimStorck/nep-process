@@ -121,6 +121,31 @@ enlighet med `docs/vaxternas-livscykel.md` 10.3 och 11.
   jord. Det är inte steg 6:s jämvikt, där massan väntas stiga, men det visar
   att dagens grönska bärs av den uppblåsta bladytan.
 
+### 5.2 Med verklig bladyta — *Mätt* (29 november, efter 0268)
+
+Samma scenario, frö och månad som 5.1, med ljuset ur instrålningen (0267)
+och Wrights bladyta (0268). Bilderna ligger i `runs/bild/f6-0268-*.png`.
+
+```
+                      5.1 (före steg 6)   5.2 (efter 0268)
+plantor                   196 000             201 000
+plantor per landcell        3 (median)          3
+stående g/m², median        23                  19
+stående g/m², medel         48                  46
+täckning, medel landcell    0,32                0,05
+djur vid månad 150           0                 164
+```
+
+- **Uppifrån** syns bar jord med glest strödda, smala kronor. Det liknar en
+  halvöken eller en gles buskstäpp, inte en gräsmark. Den gröna ton som
+  bilden i 5.1 hade var den uppblåsta bladytan.
+- **Från marken** står några få kronor på 2–6 m med långt emellan. Ljusfångsten
+  kring kameran är 10–15 %.
+- **Faunan lever** i det här fröet, med 164 djur, mot noll i 5.1.
+
+Bilden bekräftar 10.2a med ögat. Med verkliga proportioner har floran en
+tiondel av en gräsmarks massa, och det är näringen som håller den där.
+
 ---
 
 ## 6. Vad som inte görs
