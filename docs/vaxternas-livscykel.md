@@ -811,16 +811,18 @@ bladen.
 
 `f6-256-utan-fauna`, frö 1, 9 131 tick (300 månader) med dygnstick,
 världspost varje månad (`runs/p265-skugga`, analys `analys.py`).
-Invariantsviten är godkänd. Värdena är integraler, inte stickprov.
+Invariantsviten är godkänd. Värdena är integraler, inte stickprov, normerade
+med den verkliga tiden i årsfönstret (rättat 29 november: fönster med elva
+poster gav för låga årsvärden).
 
 ```
 år    produktion   PAR        fångst          fångst        stående   ljusbundna
       g/m²·år      MJ/m²·år   modellens SLA   Wrights SLA   g/m²      plantor
- 0       27,5       1 875        0,61            0,11          54        0,10
- 4       21,5       1 876        0,34            0,06          40        0,10
-10       25,1       2 014        0,30            0,05          44        0,17
-16       26,1       2 018        0,32            0,05          47        0,18
-23       25,0       2 012        0,30            0,05          46        0,17
+ 0       29,3       2 003        0,61            0,11          54        0,10
+ 4       23,0       2 009        0,34            0,06          40        0,10
+10       24,6       1 977        0,30            0,05          44        0,17
+16       25,7       1 981        0,32            0,05          47        0,18
+23       24,6       1 975        0,30            0,05          46        0,17
 ```
 
 - **Produktionen är 23–26 g/m² och år.** Integralen bekräftar
