@@ -1015,20 +1015,52 @@ plantor på 1,3 kg, 0,68 s per tick på ledig maskin. Vid jämvikt, månad
 dyr och missvisande, eftersom massan faller från 714 till 120 g/m² på 200
 månader.
 
+**Starten ur en modell för jämvikten** (användarens beslut 29 november).
+Startläget räknas fram ur världens förutsättningar av en egen modell. Det är
+ingen sparad värld att starta om ifrån. Modellens parametrar lärs ur
+tidigare körningars utfall och är desamma för alla celler och alla världar.
+De multiplicerar fysiska drivare och är inga fasta tal per värld:
+
+```
+B_eq(cell) = min( a_L · ε · PAR · f(Λ),                    ljusets tak
+                  a_W · vattentillförsel(cell) / water_per_kg,
+                  a_N · kvävetillförsel(cell) · τ_N / kvävehalt )
+```
+
+- **Drivarna** räknas ur världen innan den körs. PAR kommer ur `klimat.py`.
+  Vattentillförseln kommer ur nederbörd, uppströmsarea, lutning och
+  vattenkapacitet. Kvävetillförseln är vittring plus kväve ur luften.
+- **Parametrarna** `a_L`, `a_W`, `a_N` och några till, för plantstorlek,
+  förna och fri näring, är få och dimensionslösa. Inga vikter per cell: det
+  som skiljer cellerna åt är drivarna.
+- **Lärandet:** efter en körning i jämvikt sparas sluttillståndet per cell
+  med sina drivare som träningsdata. Det används aldrig som startvärde.
+  Parametrarna anpassas mot alla celler i alla sparade körningar, och data
+  från en äldre kodversion utesluts när dynamiken har ändrats. Parametrarna
+  märks som anpassade, med ursprung: körningar och kodversion.
+- **Prövningen:** driften under de första 100 månaderna i en körning som
+  startar ur skattningen. Driften är också ett mätinstrument: driver en
+  körning bort från sin skattning, finns det något modellen för jämvikten
+  inte vet.
+- Varje dynamikändring flyttar jämvikten, och parametrarna lärs då om.
+  Strukturen visar direkt om ändringen flyttade vatten-, kväve- eller
+  ljustaket.
+
 **Ordning:**
 
-1. **Mät vilka plantor som kostar:** andelen groddplantor, antal per cell,
-   livslängd och massfördelning, med en sond på ett sluttillstånd.
-2. **Så mot jämvikten** (princip 3 i `docs/geologin-och-vattnet.md` 5): färre
-   och större plantor, upp till den massa vattnet och kvävet bär. Det är en
-   ändring av starten, inte av dynamiken.
-3. **Klonal tillväxt för gräs och örter.** En genet breder ut sig genom skott
+1. **Instrument:** sluttillståndet per cell, alltså massa, antal plantor,
+   storleksfördelning, förna, fri näring och markvatten, sparas tillsammans
+   med drivarna. Det är bitidentiskt.
+2. **Första anpassningen** mot fem frön av `f6-256-utan-fauna` efter 0270.
+3. **Starten ur skattningen** i stället för sådden till näringen tar slut,
+   mätt som drift.
+4. **Klonal tillväxt för gräs och örter.** En genet breder ut sig genom skott
    in i grannceller i stället för att sätta frön, och blir en slot med
    anspråk på flera celler. Anspråksraderna (`flora_claims`) finns redan. Det
    minskar antalet slots där de är flest, och det är så gräs växer. Det ger
    också en strategiaxel (10.5) och berör frågan om vuxenmassan: en klon kan
    bli stor fast varje skott är litet.
-4. **Superindivider** (en slot för n lika groddplantor; Scheffer m.fl. 1995,
+5. **Superindivider** (en slot för n lika groddplantor; Scheffer m.fl. 1995,
    inte i `refs/`) bara om mätningen i punkt 1 visar att groddplantorna står
    för kostnaden. De kostar komplexitet i varje pass.
 

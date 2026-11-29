@@ -53,14 +53,17 @@ dynamiken. Grunddokumentet för varje paket står inom parentes.
 *Mål:* en körning ska börja nära sin jämvikt, så att mätningar inte blir
 transienter och starten inte kostar miljontals plantor.
 
-1. **Mätning:** vilka plantor som kostar (groddplantor, antal per cell,
-   massfördelning), och hur lång transienten är i massa, kväve och vatten.
-2. **Beslut om form**, se avsnitt 3:
-   - en sådd som begränsas av vattnet och inte bara av kvävet;
-   - en sparad jämviktsvärld, där ett tillstånd körs in en gång och varje
-     experiment startar från det;
-   - båda.
-3. **Bygget.**
+*Form, beslutad 29 november:* startläget räknas fram av en egen modell för
+jämvikten. Den skattar jämvikten per cell ur cellens drivare (ljus, vatten,
+kväve) med Liebigs struktur och några få parametrar, gemensamma för alla
+celler och världar. Parametrarna lärs ur tidigare körningars sluttillstånd,
+som sparas som träningsdata och aldrig som startvärde. Ingen sparad värld,
+inga vikter per cell.
+
+1. **Instrument:** spara sluttillståndet per cell med drivarna
+   (bitidentiskt).
+2. **Första anpassningen** mot fem frön efter 0270.
+3. **Starten ur skattningen**, mätt som drift under de första 100 månaderna.
 
 Hör hit: `flora.plantmassa` i scenariot har ingen läsare, och 23 % av de
 sådda plantorna svälter ihjäl vid första ticken.
@@ -124,7 +127,6 @@ flack (relief 5 m inom 100 m). Den kan bli en starkare växtbetingelse.
 
 | beslut | paket | var det står |
 |---|---|---|
-| starten i jämvikt: sådd mot vattnet, sparad jämviktsvärld eller båda | P1 | 10.4 |
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
