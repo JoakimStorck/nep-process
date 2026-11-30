@@ -295,6 +295,7 @@ långkörning.
 
 | beslut | paket | var det står |
 |---|---|---|
+| granskningens åtgärdslista H0–H18: ordning och vad som kommer före M1; 0281 (förrådet som andel per tick) avvisas eller committas | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
