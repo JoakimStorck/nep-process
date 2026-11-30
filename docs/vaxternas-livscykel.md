@@ -1533,6 +1533,58 @@ inbyggnaden av vävnad, alltså sink-förmågan, och inte kolinkomsten.
    källa. Det enklare alternativet, `f(T)` gånger dagens kolinkomst, är
    samma sak som en grind på kolet och har samma brist.
 
+**Skissen: ett kolförråd och en bromsad inbyggnad** (30 november).
+
+*Förrådet.* Varje planta får ett förråd `S` (kg kol i vävnadsekvivalenter)
+av vattenlösliga kolhydrater, fruktaner hos gräs. Det fylls under sommar och
+höst och bär återväxten på våren (Wingler & Hennessy s. 2, Pollock & Jones
+1979 citerade där).
+
+- **Tak:** `S ≤ s_max · m` med `s_max = 0,25`. Gräs håller 20–250 mg
+  vattenlösliga kolhydrater per g torrsubstans i skottet på våren och
+  109–163 i säsongsmedel (Gallagher m.fl. 2015, `refs/gallagher-2015.pdf`
+  s. 2). Det är förädlade populationer, så 0,25 är en övre gräns.
+- **Flödet per tick:**
+  1. Kolinkomsten `A = min(ljus, vatten)` som i dag. Fröpoolens andel går
+     till kolpoolen som i dag.
+  2. Resten går in i `S`, upp till taket. Det som inte ryms tas aldrig upp:
+     ackumulerat socker hämmar fotosyntesen (sink-återkoppling), och då
+     betalas inte heller något vatten för det kolet.
+  3. Inbyggnaden tar ur `S`:
+     `bygg = f(T) · min(S, näring, rum)`. Det som inte byggs ligger kvar till
+     nästa tick.
+- **Vid död** går förrådet förlorat som kol, utan näring, precis som
+  kolpoolen i dag.
+- **Massan:** `S` räknas inte i plantans massa `m`, lika lite som kolpoolen
+  gör i dag. Faunan äter inte förrådet.
+
+*Varför `f(T)` gånger det möjliga och inte gånger en högsta tillväxttakt.*
+En högsta takt per kilo vid optimum (RGRmax) finns i källor för
+groddplantor: 113–356 mg/g·dygn (Poorter & Remkes 1990). Ett etablerat
+bestånd växer en tiopotens långsammare. Gräsmarkens topp på 80 kg TS/ha·dygn
+(AHDB, Grasscheck) mot en stående massa på några hundra g/m² ger omkring
+0,03 per dygn, och modellens flora växer 0,0014 per dygn. Ett tak ur
+groddplantornas RGR skulle aldrig binda, inte ens vid 0 °C (0,2 · 0,03 =
+0,006 per dygn). Skissen antar därför att tillväxten vid optimum begränsas av
+resurserna (source-begränsad, som källan säger om den varma säsongen) och att
+kylan tar en andel `f(T)` av den. **Förbehåll:** det överskattar bromsen vid
+mellantemperaturer om den verkliga sink-förmågan vid optimum är större än
+resurserna medger. Med ett källbelagt tak för etablerade bestånd kan formen
+bytas mot `bygg = min(S, näring, rum, f(T) · RGR_bestånd · m)`.
+
+*Förväntat utfall.*
+- På vintern är `f` 0,03–0,2, så förrådet fylls av vinterns svaga ljus,
+  och produktionen faller.
+- När det blir varmt byggs förrådet och vinterns näringsreserv in samtidigt,
+  vilket ger en topp på våren.
+- På sommaren binder näringen som i dag, och förrådet står vid taket.
+- Den totala produktionen kan sjunka, eftersom vinterns kol bara delvis
+  sparas.
+
+*Mätning:* produktionen per månad mot Wingler & Hennessy (topp sen vår och
+försommar), förrådets årsgång mot Pollock & Jones mönster (högst på vintern,
+lägst tidigt på våren), och facittabellen.
+
 Den gaussiska grinden på näringsupptaget står kvar tills vidare. Den saknar
 också källa, och dess bredd är fri (10.6a, TODO under P6).
 
