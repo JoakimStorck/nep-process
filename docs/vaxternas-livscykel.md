@@ -1537,6 +1537,12 @@ inbyggnaden av vävnad, alltså sink-förmågan, och inte kolinkomsten.
    samma sak som en grind på kolet och har samma brist.
 
 **Skissen: ett kolförråd och en bromsad inbyggnad** (30 november).
+*Formen falsifierad i 0281 (byggd, mätt och avvisad):* `bygg = f(T) · min(S,
+näring, rum)` tar en andel av lager per tick, så takten beror på `dt`, och
+vinterns förråd byggs in redan vid 2 °C. Toppen kom i februari–april i
+stället för sen vår och försommar. Strukturen (förråd, tak, Peacocks kurva)
+står kvar. Ombyggnaden med en takt, `f(T) · RGR · m · dt` eller BASGRA:s
+sänkor, är H13 i `rapporter/2026-11-30-heuristik-granskning.md`.
 
 *Förrådet.* Varje planta får ett förråd `S` (kg kol i vävnadsekvivalenter)
 av vattenlösliga kolhydrater, fruktaner hos gräs. Det fylls under sommar och

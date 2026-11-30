@@ -2706,6 +2706,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0278~~ | avdunstningsbehovet ur klimatet: ET₀ ur FAO-56 Penman–Monteith (dygnsspannet anpassat mot CRU `dtr`), markens Kc_max 1,20, sjöarnas Kc 1,05 | vattnet, P3 steg 2a | **klart**, se nedan — mellanläge: floran nästan borta (produktion 2–6 g/m²·år) tills priset följer ET₀ (0279) |
 | ~~0279~~ | vattnets pris ur avdunstningsbehovet: transpirationskvoten `ET₀ · 1000 / WP*`, WP* 17 g/m² (C3, FAO 66) | vattnet, P3 steg 2b | **klart**, se nedan — produktion 140–161 g/m²·år (0275: 87), vattenbundna 0,33–0,41, ljusbundna 0,17–0,19, rotandel 0,70 → 0,65; avrinningen tillbaka; produktionen fortfarande utan årstid (kolet saknar temperaturgrind, P6) |
 | ~~0280~~ | temperaturens eftersläpning anpassad mot CRU: 0,83–0,96 mån i alla k-band (var 2,0 vid kusten och 1,0 i inlandet, ansatt); `lag = L0 + L1 k + L2 p + L3 k p` | klimatet | **klart**, se nedan — eftersläpningen 1,45 → 1,01 mån vid 48°; produktionen 140–161 → 105–125 g/m²·år, vattenbundna 0,33–0,41 → 0,45–0,51 |
+| ~~0281~~ | kolförrådet och den bromsade inbyggnaden: förråd S ≤ 0,25 · m, inbyggnaden f(T) · min(S, näring, rum) med Peacocks kurva | floran, 10.7 | **avvisad**, se nedan — formen tar en andel av lager per tick och beror på dt; toppen i februari–april; patchen i runs/p281/patch.diff |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2918,6 +2919,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kolförrådet som andel per tick — avvisat (0281)
+
+*Dynamik, byggd och mätt men inte införd. Patchen ligger i
+`runs/p281/patch.diff`, och skissen står i `docs/vaxternas-livscykel.md`
+10.7.*
+
+**Det som byggdes:**
+- Varje planta fick ett kolförråd `flora_storage`, med taket `0,25 · m`
+  (Gallagher m.fl. 2015; BASGRA mätte 0,15 g/g).
+- Kolinkomsten gick in i förrådet. Det som inte rymdes togs aldrig upp och
+  kostade inget vatten.
+- Inbyggnaden blev `f(T) · min(S, näring, rum)`, med Peacocks kurva
+  `f(T) = (−2,16 + 3,19 e^(0,14 T))/32,2`, klämd till [0, 1].
+- Båda vägarna byggdes, och numpy-vägen och kärnan skilde sig med 4e-16.
+
+**Mätt** (`runs/p281`, två frön, 100 år från jämviktsstarten, mot 0280), år
+90–100:
+
+```
+                              0280          0281
+produktion g/m²·år            105–125       99–119
+vattenbundna                  0,45–0,51     0,54–0,59
+ljusbundna                    0,18–0,19     0,14–0,15
+per kvartal (Q1 = vår)        120/109/135/136   135/106/110/125   (frö 1)
+```
+
+Årstiden per månad (ett frö, år 30–40, `arstid_s1.jsonl`): lägst 20
+december–20 januari (4,6 g/m²·mån), toppen 20 februari–20 april (19,3 och
+15,6) vid 2–8 °C, sommaren låg (8,4). Förrådet låg på 0,17–0,21 av massan,
+högst på vintern.
+
+**Varför formen avvisas:** `f(T)` tar en andel av lager (förrådet och
+näringsreserven) per tick, inte en andel av en takt. Vid 2 °C är f 0,06, men
+6 % av ett fullt vinterförråd per dygn räcker till en vårtopp i februari.
+Utfallet beror dessutom på `dt`, samma felklass som vattenuttaget per tick
+hade före 0250. Granskningen (`rapporter/2026-11-30-heuristik-granskning.md`)
+kom till samma slutsats. Förrådet byggs om med en egen takt efter
+respirationen (H13).
 
 ### Temperaturens eftersläpning ur CRU (0280)
 
