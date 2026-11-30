@@ -518,6 +518,9 @@ class Population:
     def __post_init__(self) -> None:
         random.seed(self.seed)
         self.rng = np.random.default_rng(self.seed)
+        # Vädret får ett eget frö ur populationens (0277).
+        if getattr(self.WP, "vader_fro", None) is None:
+            self.WP.vader_fro = int(self.seed)
         self.world = World(self.WP)
         # Geometrin är en enda: dela världens Grid i stället för att instansiera
         # en andra med samma parametrar. Grid bär förberäknade tabeller och ska

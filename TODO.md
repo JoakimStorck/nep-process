@@ -157,8 +157,11 @@ sjöar och fåror. P2 är därför en dynamikändring och ingen ren omskalning.
 *Efter 0275 har P3 två delar, i den här ordningen, en ändring per commit:*
 
 1. **Markavdunstningen** ur ytskiktet, med FAO-56:s Ke, TEW och REW
-   (tabell 19, ekv. 71–74) och bara på den bara marken. Det är det som ska ge
-   tillbaka avrinningen och vattendragen.
+   (tabell 19, ekv. 71–74) och bara på den bara marken. *Byggt i 0276–0277*,
+   tillsammans med regn i skurar (134 regndagar per år ur CRU). Produktionen
+   blev 39–45 g/m² och år (87 med den gamla formeln), och åren skiljer sig.
+   Floran är gles, så marken är nästan bar och avdunstar det mesta. Det rättas
+   när priset blir verkligt i steg 2.
 2. **ET₀ och transpirationens pris** som nedan.
 
 *Mål:* ET₀ per dygn ur FAO-56 Penman–Monteith med klimatet. Dygnsspannet

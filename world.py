@@ -263,6 +263,19 @@ class WorldParams:
     # monsun-Indien ligger båda kring tjugo grader. Talet hör till världen och
     # sätts om när världen flyttas.
     nederbord_mm_ar: float = 551.0
+    # Regndagar per år (0277). Regnet faller i skurar: varje dygn regnar det
+    # med sannolikheten regndagar / 365,25, och dagens mängd är dygnets
+    # medelmängd delad med den andelen, så att årssumman och årstiden står
+    # kvar. CRU CL 2.0 `rd0` (dagar med minst 0,1 mm), normalen 1961–90 för
+    # 46–50°N och kontinentalitet 0,45–0,65: median 134 (p10–p90 101–162;
+    # refs/new-2002.pdf, runs/hamtat-cru). Det ger 3–6 mm per regndag, mer på
+    # sommaren, i linje med CRU:s 3,1–5,7. Dagarna dras oberoende; verkliga
+    # regnperioder (en Markovkedja) saknar källa. Samma väder i hela världen.
+    # 365,25 betyder duggregn varje dag, som före 0277.
+    regndagar_per_ar: float = 134.0
+    # Vädrets eget frö, så att regnet inte drar ur populationens slumptal.
+    # Sätts av Population ur dess frö; None ger 0.
+    vader_fro: int | None = None
     # Varm luft bär mer fukt — ungefär en fördubbling per tio grader. Med
     # klimatet som tidsprofil ger det en regnperiod på sommaren och en torr
     # vinter, vilket är den kontinentala nederbördsfördelningen. Den rumsliga
@@ -745,6 +758,9 @@ class World:
         # avrundningen systematiskt och balansen drev 5,4e-8 relativt, linjärt
         # i tid; i float64 ligger den vid 1e-16.
         self.soil_water = np.zeros(nc, dtype=np.float64)
+        # Vädrets slumptal (0277), skilt från populationens.
+        _fro = self.WP.vader_fro
+        self._vader_rng = np.random.default_rng(0 if _fro is None else int(_fro))
         # Ytskiktets uttorkning, mm (0276); ytan börjar våt. Ägs av markpasset.
         self.ytans_underskott = np.zeros(nc, dtype=np.float64)
         # Bladens ljusfångst per cell, 1 − exp(−k Λ) (0276). Skrivs av floran
@@ -1148,6 +1164,20 @@ class World:
             self._rain_bas_mm = bas
         return float(bas) * 2.0 ** (dT / max(1e-9, float(WP.rain_T_doubling)))
 
+    def _regn_idag(self) -> float:
+        """
+        Nederbörden den här ticken, mm per månad före orografi (0277): skurar
+        på slumpvisa regndagar, med medelmängden bevarad.
+        """
+        p_dag = min(1.0, float(self.WP.regndagar_per_ar) / 365.25)
+        r = self._rain_now()
+        if p_dag >= 1.0:
+            return r
+        p = min(1.0, p_dag * float(self.WP.dt) / float(DYGN))
+        if self._vader_rng.random() < p:
+            return r / p
+        return 0.0
+
     def _berakna_rain_bas_mm(self) -> float:
         """
         Månadsbasen i mm så att årsnederbörden över land blir `nederbord_mm_ar`
@@ -1191,7 +1221,7 @@ class World:
         T_span = max(1e-9, float(WP.T1) - T0)
         hydro_soil_pass(
             self.soil_water,
-            self._rain_now() * dt,
+            self._regn_idag() * dt,
             float(self.T_air), self._T_offset_arr,
             T0, T_span, self._oro,
             float(WP.et_max) * dt,

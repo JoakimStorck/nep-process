@@ -2702,6 +2702,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vattenbudgeten i dag (P2 steg 1), `f6-256-utan-fauna-jamvikt` 100 år (`runs/p2-budget`) | vattnet, P2 | **klart** — markavdunstningen tar 81 % av regnet, transpirationen 18 %, avrinningen 0,4 %; landskapet torkar ut när floran växer (sjöarna halveras, fårorna försvinner); `docs/geologin-och-vattnet.md` 7.1a |
 | ~~0275~~ | vattnet i millimeter: nederbörd 551 mm/år ur CRU, markens kapacitet 150 mm (FAO-56), sjövolymer i mm mot terrängen i meter, priset som transpirationskvot 1 176 kg/kg | vattnet, P2 | **klart**, se nedan — produktionen 58 → 87 g/m²·år, vattenbundna 0,93 → 0,73; men avrinningen och fårorna försvann |
 | ~~0276~~ | markavdunstningen ur ytskiktet: FAO-56 REW 9 och TEW 19 mm, bara från den bara marken (1 − bladens fångst) | vattnet, P3 steg 1 | **klart**, se nedan — med duggregn varje dag *sämre*: markavdunstning 71 → 92 % av regnet, produktion 87 → 27 g/m²·år; kräver regn i skurar (0277) |
+| ~~0277~~ | regn i skurar: 134 regndagar per år (CRU `rd0`), dagens mängd medel / andel; vädret med eget frö | vattnet, P3 steg 1 | **klart**, se nedan — med 0276: produktion 27 → 39–45 g/m²·år (0275: 87), markavdunstning 92 → 85 %; år skiljer sig; floran gles tills priset rättas (P3 steg 2) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2914,6 +2915,47 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Regn i skurar (0277)
+
+*Dynamik, P3 steg 1 forts.*
+
+Nederbörden föll som duggregn varje dygn, och då verkar inte ytskiktet i 0276,
+eftersom ytan aldrig torkar. Nu regnar det på slumpvisa regndagar med
+sannolikheten `regndagar_per_ar / 365,25`, förval 134 (CRU CL 2.0 `rd0`,
+dagar med minst 0,1 mm, median för 46–50°N och k 0,45–0,65; p10–p90
+101–162). Dagens mängd är dygnets medelmängd delad med regndagsandelen, så
+årssumman och årstiden står kvar. Det ger 3–6 mm per regndag och mer på
+sommaren, i linje med CRU:s 3,1–5,7 mm. Samma väder gäller i hela världen.
+`World._regn_idag` drar ur `World._vader_rng`, vars frö `WP.vader_fro`
+Population sätter ur sitt eget, så att populationens slumptal inte rubbas.
+Dagarna dras oberoende; regnperioder (en Markovkedja) saknar källa.
+Rökprovet är godkänt.
+
+**Mätt** (`runs/p277`, två frön, 100 år från jämviktsstarten), år 90–100, mot
+0275 (gammal markavdunstning) och 0276 (ytskikt, duggregn):
+
+```
+                              0275        0276        0277
+avdunstning från marken, mm   373 (71 %)  505 (92 %)  450–459 (85 %)
+transpiration, mm             153         42          62–74
+produktion g/m²·år            87–88       27          39–45
+stående g/m²                  150         46          67–78
+vattenbundna                  0,73        0,99        0,92–0,95
+```
+
+- **Skurarna hjälper mot ytskiktet ensamt, men inte förbi den gamla
+  formeln.** Ett regn på 3–6 mm stannar i ytskiktet (upp till 19 mm) och
+  avdunstar från den bara marken under de följande dagarna. Bara de största
+  regnen och vinterns regn når djupare. Med en bladtäckning kring 10 % är det
+  fysikaliskt rätt för ett glest bestånd. Den gamla formeln gav mer
+  produktion, men den var en kalibrerad förenkling utan källa.
+- **Åren skiljer sig** nu. Floran varierar mellan 350 och 520 ton med blöta
+  och torra år, och vattendragen kommer tillbaka under blöta år
+  (avrinningen till havet är 0–44 mm per år).
+- **Floran är gles** eftersom vattnet är dyrt, 1 176 kg/kg mot verkliga
+  180–300. Billigare vatten ger mer täckning och mindre bar mark. Det är P3
+  steg 2.
 
 ### Markavdunstningen ur ytskiktet (0276)
 
