@@ -3282,10 +3282,12 @@ class Population:
         """
         if getattr(self.world, "drainage", None) is None:
             return 0.0
-        # mm vattenpelare över cellen per kg vävnad (0275): kvoten i kg per kg
-        # delad med cellens 100 kg per mm.
+        # mm vattenpelare över cellen per kg vävnad: transpirationskvoten
+        # `ET₀ · 1000 / WP*` i kg per kg (0279) delad med cellens 100 kg per mm.
         cell_m2 = float(_ph.LENGTH_UNIT_M) ** 2
-        return max(0.0, float(self.WP.transpirationskvot) / cell_m2)
+        kvot = (float(self.world.et0_mm_dygn) * 1000.0
+                / max(1e-9, float(self.WP.vattenproduktivitet_g_m2)))
+        return max(0.0, kvot / cell_m2)
 
     def _flora_cell_buffers(self, n_cells: int) -> tuple:
         """Fyra återanvända cellindexerade skrivbuffertar åt tillväxtkärnan."""

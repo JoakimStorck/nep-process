@@ -162,7 +162,11 @@ sjöar och fåror. P2 är därför en dynamikändring och ingen ren omskalning.
    blev 39–45 g/m² och år (87 med den gamla formeln), och åren skiljer sig.
    Floran är gles, så marken är nästan bar och avdunstar det mesta. Det rättas
    när priset blir verkligt i steg 2.
-2. **ET₀ och transpirationens pris** som nedan.
+2. **ET₀ och transpirationens pris** som nedan. *Byggt i 0278–0279.*
+   Produktionen blev 140–161 g/m² och år, och vattnet binder 33–41 % av
+   plantorna, ljuset 17–19 %. Rotandelen sjönk till 0,65, och avrinningen
+   kom tillbaka. Produktionen saknar fortfarande årstid, eftersom kolet inte
+   grindas av temperaturen (6.1, P6).
 
 *Mål:* ET₀ per dygn ur FAO-56 Penman–Monteith med klimatet. Dygnsspannet
 anpassas mot CRU som solskenet i 0266, ångtrycket tas ur Tmin och vinden är 2
@@ -282,7 +286,10 @@ finns i krönikan.
 
 - P1: världen skapas överfull, och transienten är 200–300 månader; sådden
   skapar plantor som inte bär sig; `flora.plantmassa` saknar läsare.
-- P2–P3: markmodellens storheter saknar enhet; produktionen saknar årstid.
+- P2–P3: *klara (0275–0279).* Produktionen saknar fortfarande årstid, och
+  orsaken är kolets saknade temperaturgrind under P6 (mätt i 0279). ET₀ ur
+  modellens klimat blir 865 mm mot 736–779 med CRU:s, eftersom modellens
+  höst är för varm (september 19,9 mot 14,0 °C).
 - P4: näringen är florans egen (mineraliseringen är 14 gånger vittringen),
   och bördigheten följer beståndet.
 - P5: boom och krasch i alla körningar; konkurrensen är ren scramble;

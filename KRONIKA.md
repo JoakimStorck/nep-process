@@ -2704,6 +2704,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0276~~ | markavdunstningen ur ytskiktet: FAO-56 REW 9 och TEW 19 mm, bara från den bara marken (1 − bladens fångst) | vattnet, P3 steg 1 | **klart**, se nedan — med duggregn varje dag *sämre*: markavdunstning 71 → 92 % av regnet, produktion 87 → 27 g/m²·år; kräver regn i skurar (0277) |
 | ~~0277~~ | regn i skurar: 134 regndagar per år (CRU `rd0`), dagens mängd medel / andel; vädret med eget frö | vattnet, P3 steg 1 | **klart**, se nedan — med 0276: produktion 27 → 39–45 g/m²·år (0275: 87), markavdunstning 92 → 85 %; år skiljer sig; floran gles tills priset rättas (P3 steg 2) |
 | ~~0278~~ | avdunstningsbehovet ur klimatet: ET₀ ur FAO-56 Penman–Monteith (dygnsspannet anpassat mot CRU `dtr`), markens Kc_max 1,20, sjöarnas Kc 1,05 | vattnet, P3 steg 2a | **klart**, se nedan — mellanläge: floran nästan borta (produktion 2–6 g/m²·år) tills priset följer ET₀ (0279) |
+| ~~0279~~ | vattnets pris ur avdunstningsbehovet: transpirationskvoten `ET₀ · 1000 / WP*`, WP* 17 g/m² (C3, FAO 66) | vattnet, P3 steg 2b | **klart**, se nedan — produktion 140–161 g/m²·år (0275: 87), vattenbundna 0,33–0,41, ljusbundna 0,17–0,19, rotandel 0,70 → 0,65; avrinningen tillbaka; produktionen fortfarande utan årstid (kolet saknar temperaturgrind, P6) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2916,6 +2917,55 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Vattnets pris ur avdunstningsbehovet (0279)
+
+*Dynamik, P3 steg 2 andra halvan. P3 är därmed klart.*
+
+Transpirationskvoten var en konstant, 1 176 kg vatten per kg torrsubstans,
+omräknad från ett kalibrerat tal. Nu följer den luftens avdunstningsbehov
+enligt AquaCrops normaliserade vattenproduktivitet, där biomassan är
+`WP* · Σ Tr/ET₀`. Kvoten blir `ET₀ · 1000 / WP*` kg/kg, med
+`vattenproduktivitet_g_m2 = 17`, mitten av C3:s 15–20 (FAO 66).
+
+- Priset blir omkring 180–290 kg/kg på sommaren och omkring 35 på vintern.
+- `Population._water_per_kg_effective` läser `World.et0_mm_dygn`.
+- **Förbehåll:** WP* gäller biomassan ovan jord, men här betalar hela
+  plantan med den (rotandelen är ~0,7).
+
+Rökprovet är godkänt och `--verify-flora-growth` utan avvikelse.
+
+**Mätt** (`runs/p279`, två frön, 100 år från jämviktsstarten), år 90–100:
+
+```
+                              0275     0277     0278     0279
+produktion g/m²·år            87–88    39–45    2–6      140–161
+stående g/m²                  150      67–78    4–11     275–314
+plantor (tusen)               349–364  361–375  44–105   535–544
+vattenbundna                  0,73     0,92–95  0,93     0,33–0,41
+ljusbundna                    0,04     0,01     0,05     0,17–0,19
+rotandel                      0,70     0,70     0,69     0,65
+avdunstning från marken, mm   373      450–459  512–528  470–478 (≈ 90 %)
+transpiration, mm             153      62–74    3–9      28–33
+avrinning till havet, mm      0        0–0,1    0        8,6–14,7
+sjöceller med vatten          2 260    2 220    1 570    1 980–2 070
+```
+
+- **Floran är den rikaste hittills.** Produktionen är 1,7 gånger 0275:s, och
+  för första gången binder ljuset (17–19 %) nästan lika ofta som vattnet.
+- **Rotandelen sjunker** från 0,70 till 0,65. Det är den broms som 6.1
+  förutsade när ljuset börjar binda.
+- **Avrinningen och sjöarna** kommer tillbaka: 9–15 mm per år når havet.
+- **Transpirationen är bara 28–33 mm.** Varje kilo är nu billigt, men den
+  bara marken avdunstar fortfarande nästan 90 % av regnet. Bladfångsten är
+  omkring en tredjedel (stående ovan jord ~105 g/m²), mot gräsmarkens LAI
+  2–4.
+- **Produktionen saknar årstid.** Förutsägelsen att den skulle förskjutas
+  mot våren höll inte: takten är 140–177 g/m²·år i alla fyra kvartalen.
+  Orsaken är att kolets inkomst ur ljuset saknar temperaturgrind (bara
+  näringsupptaget grindas), så plantorna bygger på vintern ur lagrad näring.
+  Det är den öppna punkten "temperaturgrinden verkar inte på kolet" under
+  P6.
 
 ### Avdunstningsbehovet ur klimatet (0278)
 

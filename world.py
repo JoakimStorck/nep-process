@@ -343,13 +343,17 @@ class WorldParams:
 
     # --- Vattnet som florans tredje resurs ---------------------------------
     #
-    # Transpirationskvoten: kg vatten per kg torrsubstans som kolet kostar
-    # (0270: A · kvot). **Omräknad, inte härledd:** var `water_per_kg` = 0,12
-    # enheter per kg och cell, kalibrerad mot att vatten och ljus skulle binda
-    # jämförbart under det ljustak som utgick i 0267; i skalan 98 mm är det
-    # 0,12 · 98 mm · 100 kg/mm = 1 176 kg/kg. Verkligt 180–300 för C3 (FAO 66 via
-    # WP*, docs/vaxternas-livscykel.md 10.6); priset ersätts i P3.
-    transpirationskvot: float = 0.12 * 98.0 * 100.0
+    # Vattnets pris ur avdunstningsbehovet (0279). AquaCrops normaliserade
+    # vattenproduktivitet: biomassan är `WP* · Σ Tr/ET₀`, så ett kilo
+    # torrsubstans kostar `ET₀ · 1000 / WP*` kg vatten (transpirationskvoten),
+    # som följer årstiden och vädret. WP* = 17 g/m² är mitten av C3-växternas
+    # 15–20 (FAO Irrigation and Drainage Paper 66, Steduto m.fl. 2012, kap. 3;
+    # docs/vaxternas-livscykel.md 10.6). Vid ET₀ 3–5 mm/dygn blir kvoten
+    # 180–290 kg/kg. Förbehåll: WP* gäller biomassan ovan jord, och här
+    # betalas hela plantan med det (rotandelen är ~0,7). Priset per kilo ovan
+    # jord blir därmed högre än källans.
+    # Ersätter den omräknade konstanten 1 176 kg/kg.
+    vattenproduktivitet_g_m2: float = 17.0
     # Andel av cellens markvatten som är åtkomlig för upptag per **månad**.
     # Under ett betyder att marken inte kan tömmas på en gång — växten når det
     # lätt tillgängliga först, och resten binds hårdare i porerna.
