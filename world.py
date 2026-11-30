@@ -20,6 +20,7 @@ from klimat import (
     arsamplitud,
     arsmedeltemperatur,
     faseftersläpning,
+    et0_dygn,
     halvklotstecken,
 )
 from terrain import TerrainParams, generate_elevation
@@ -297,12 +298,13 @@ class WorldParams:
     # 65–270 mm, 150 i mitten. Överskott blir avrinning samma tick. (Var 0,60,
     # alltså 59 mm i skalan ur nederbörden.)
     soil_capacity: float = 150.0
-    # Potentiell avdunstning per månad vid full tillväxtgrind, mm. Den faktiska
-    # avtar linjärt med torrhet, så att markfuktigheten blir en gradient i
-    # stället för en binär grind. **Omräknad, inte härledd:** 1,15 · 98 mm. Den
-    # ersätts av ET₀ ur FAO-56 i P3, och markavdunstningen får då ytans
-    # torka (TEW), som saknas i dag (7.1a: markavdunstningen tar 81 % av regnet).
-    et_max: float = 1.15 * 98.0
+    # Den bara markens avdunstning med våt yta är `Kc_max · ET₀` (0278), med
+    # ET₀ ur Penman–Monteith (`klimat.et0_dygn`). Kc_max = 1,20 är FAO-56:s
+    # övre gräns för markavdunstningen efter regn (ekv. 72, s. 199, vid
+    # u₂ = 2 m/s och RHmin = 45 %, där klimatjusteringen är noll). Den del av
+    # Ke som går till grödans basala Kcb räknas inte av, eftersom den bara
+    # marken saknar växter.
+    kc_max_mark: float = 1.20
     # Andel av markvattnet som lämnar som basflöde per månad. Det är det som
     # håller fåror rinnande mellan regnen; utan det torkar varje vattendrag ut
     # samma tick som regnet slutar.
@@ -320,9 +322,10 @@ class WorldParams:
     # 16–22; mitten av intervallen.
     ytans_tew_mm: float = 19.0
     ytans_rew_mm: float = 9.0
-    # Öppet vatten avdunstar utan markens torrhetsbroms. Multiplikator på
-    # `et_max` för sjöyta.
-    lake_evap_mult: float = 1.0
+    # Öppet vatten avdunstar utan markens torrhetsbroms: `Kc · ET₀` (0278),
+    # Kc = 1,05 för öppet vatten under 2 m djup i subhumitt klimat (FAO-56
+    # tabell 12, s. 112). Var 1,0 på `et_max`.
+    lake_evap_mult: float = 1.05
 
     # Fårans djup ur genomströmningen: Mannings form förenklad till en
     # potenslag, eftersom bredden inte modelleras.
@@ -920,6 +923,12 @@ class World:
         phase -= float(WP.season_phase0)
 
         self.T_air = np.float32(self.T_mean + self.T_amp * math.sin(phase))
+        # Avdunstningsbehovet (0278): referensavdunstningen ET₀, mm per dygn,
+        # för världen som helhet ur läget, tiden och luftens temperatur.
+        # Världen äger fältet; markpasset och floran läser det.
+        self.et0_mm_dygn = et0_dygn(float(WP.latitud), float(WP.kontinentalitet),
+                                    float(self.t), float(self.T_air),
+                                    year_len=year_len)
 
     def _gate_from_T(self, T):
         """
@@ -1215,16 +1224,15 @@ class World:
         dt = float(WP.dt)
         dr = self.drainage
 
-        # 1. Marken, punktvis. Forcingen räknas inne i kärnan ur bandprofilerna
-        #    och den statiska orografin — se hydro.soil_pass.
-        T0 = float(WP.T0)
-        T_span = max(1e-9, float(WP.T1) - T0)
+        # 1. Marken, punktvis. Forcingen räknas inne i kärnan ur nederbörden,
+        #    ET₀ och den statiska orografin — se hydro.soil_pass.
+        dygn = dt / DYGN
+        et0_dt = float(self.et0_mm_dygn) * dygn
         hydro_soil_pass(
             self.soil_water,
             self._regn_idag() * dt,
-            float(self.T_air), self._T_offset_arr,
-            T0, T_span, self._oro,
-            float(WP.et_max) * dt,
+            self._oro,
+            float(WP.kc_max_mark) * et0_dt,
             float(WP.soil_capacity),
             float(WP.baseflow_frac) * dt,
             dr.sea, dr.lake_id, self.water,
@@ -1239,8 +1247,7 @@ class World:
         # 2. Sjöytan avdunstar utan markens torrhetsbroms. Per bassäng, alltså
         #    några hundra tal.
         if dr.n_lakes:
-            et_lake = (self.growth_gate_of_cells(dr.lake_outlet).astype(np.float64)
-                       * float(WP.et_max) * float(WP.lake_evap_mult) * dt)
+            et_lake = float(WP.lake_evap_mult) * et0_dt
             loss = np.minimum(self.lake_storage, et_lake * self._lake_area[:dr.n_lakes])
             self.lake_storage -= loss
             removed += float(loss.sum())

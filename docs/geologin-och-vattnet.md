@@ -129,7 +129,10 @@ Parametrar sedan 0275, i mm (7.1b):
 - `nederbord_mm_ar = 551`; månadsbasen räknas ur temperaturprofilen och
   orografin.
 - `soil_capacity = 150` mm (TAW enligt FAO-56).
-- `et_max = 113` mm/mån (omräknad).
+- Avdunstningsbehovet är ET₀ ur Penman–Monteith (`klimat.et0_dygn`, 0278),
+  865 mm/år vid 48° och k 0,55. Den bara marken avdunstar
+  `Kc_max · ET₀ · Kr · (1 − bladtäckning)` med Kc_max 1,20, ytskiktet
+  REW 9 och TEW 19 mm (0276), och sjöarna `1,05 · ET₀`.
 - `baseflow_frac = 0,25` per månad.
 - `reinfiltration_max = 98` mm/mån (omräknad).
 - Sjöarnas volymer i mm · celler (`MM_PER_LANGDENHET = 10 000`).

@@ -64,9 +64,9 @@ except Exception:  # pragma: no cover - beror på miljön
 
 
 @_njit(cache=True, fastmath=True)
-def soil_pass(soil, rain_dt, T_air, T_off, T0, T_span, oro,
-              et_max_dt, capacity, baseflow_k, sea, lake_id, water,
-              submerged_thr, runoff, acc, deficit, cover, tew, rew):
+def soil_pass(soil, rain_dt, oro, e_pot_dt, capacity, baseflow_k, sea,
+              lake_id, water, submerged_thr, runoff, acc, deficit, cover,
+              tew, rew):
     """
     Markvattnet, punktvis. Returnerar via `runoff` och två summor i `acc`.
 
@@ -77,10 +77,13 @@ def soil_pass(soil, rain_dt, T_air, T_off, T0, T_span, oro,
     temperaturen. Nederbörd och lufttemperatur är skalärer sedan latituden
     föll; det rumsliga bärs av `oro` och `T_off`.
 
-    **Tillväxtgrinden räknas per cell.** Temperaturen är luftens skalär plus
-    höjdens statiska modifierare, och grinden är en klippt linjär funktion av
-    den summan. Att räkna den här kostar ingenting: svepet går ändå över varje
-    cell, och alternativet vore ett tätt fält som materialiseras och kastas.
+    **Avdunstningsbehovet ur klimatet (0278).** `e_pot_dt` är den bara
+    markens avdunstning med våt yta under ticken, mm: `Kc_max · ET₀ · dygn`,
+    med ET₀ ur Penman–Monteith (`klimat.et0_dygn`, `World.et0_mm_dygn`). Den
+    ersätter `g(T) · et_max`, där grinden var tillväxtens temperaturgrind per
+    cell och `et_max` en omräknad konstant. ET₀ bär temperaturen,
+    strålningen och luftens torrhet själv. Höjdens modifierare (högst 0,2 °C
+    i f6-256) faller bort ur avdunstningen.
 
     Ordningen är nederbörd, avdunstning, mättnadsöverskott, basflöde. Att lägga
     avdunstningen före överskottet gör att ett regn som ändå avdunstar aldrig
@@ -141,16 +144,10 @@ def soil_pass(soil, rain_dt, T_air, T_off, T0, T_span, oro,
             kr = 0.0
         else:
             kr = (tew - D) / (tew - rew)
-        T = T_air + T_off[i]
-        g = (T - T0) / T_span
-        if g < 0.0:
-            g = 0.0
-        elif g > 1.0:
-            g = 1.0
         bar = 1.0 - cover[i]
         if bar < 0.0:
             bar = 0.0
-        e = g * et_max_dt * kr * bar
+        e = e_pot_dt * kr * bar
         if e > s:
             e = s
         s -= e

@@ -2703,6 +2703,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0275~~ | vattnet i millimeter: nederbörd 551 mm/år ur CRU, markens kapacitet 150 mm (FAO-56), sjövolymer i mm mot terrängen i meter, priset som transpirationskvot 1 176 kg/kg | vattnet, P2 | **klart**, se nedan — produktionen 58 → 87 g/m²·år, vattenbundna 0,93 → 0,73; men avrinningen och fårorna försvann |
 | ~~0276~~ | markavdunstningen ur ytskiktet: FAO-56 REW 9 och TEW 19 mm, bara från den bara marken (1 − bladens fångst) | vattnet, P3 steg 1 | **klart**, se nedan — med duggregn varje dag *sämre*: markavdunstning 71 → 92 % av regnet, produktion 87 → 27 g/m²·år; kräver regn i skurar (0277) |
 | ~~0277~~ | regn i skurar: 134 regndagar per år (CRU `rd0`), dagens mängd medel / andel; vädret med eget frö | vattnet, P3 steg 1 | **klart**, se nedan — med 0276: produktion 27 → 39–45 g/m²·år (0275: 87), markavdunstning 92 → 85 %; år skiljer sig; floran gles tills priset rättas (P3 steg 2) |
+| ~~0278~~ | avdunstningsbehovet ur klimatet: ET₀ ur FAO-56 Penman–Monteith (dygnsspannet anpassat mot CRU `dtr`), markens Kc_max 1,20, sjöarnas Kc 1,05 | vattnet, P3 steg 2a | **klart**, se nedan — mellanläge: floran nästan borta (produktion 2–6 g/m²·år) tills priset följer ET₀ (0279) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2915,6 +2916,51 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Avdunstningsbehovet ur klimatet (0278)
+
+*Dynamik, P3 steg 2 första halvan.*
+
+Markens och sjöarnas avdunstning drevs av `g(T) · et_max`, alltså
+tillväxtens temperaturgrind gånger en konstant omräknad från den enhetslösa
+skalan. Nu drivs de av referensavdunstningen ET₀, mm per dygn, ur FAO-56
+Penman–Monteith (`klimat.et0_dygn`, ekv. 6–48):
+
+- **Indata:** världens lufttemperatur och dygnsspannet. Spannet är anpassat
+  mot CRU CL 2.0 `dtr` på samma sätt som solskenet (`klimat.dygnsspann`;
+  restfel 2,0 °C i årsmedlet, R² 0,48; `runs/dtr/anpassa.py`).
+- **Ersättningar för saknade mätningar:** ångtrycket tas ur Tmin (ekv. 48)
+  och vinden sätts till 2 m/s.
+- **Strålningen** kommer ur Ångström med den anpassade solskenskvoten.
+- `World.et0_mm_dygn` räknas i `_update_temperature`.
+- Den bara marken avdunstar `Kc_max · ET₀ · Kr · (1 − bladtäckning)` med
+  `kc_max_mark = 1,20` (ekv. 72).
+- Sjöarna avdunstar `1,05 · ET₀` (tabell 12, öppet vatten under 2 m).
+- `et_max` och temperaturgrinden i `hydro.soil_pass` är borta.
+
+**Kontroll mot CRU** (`runs/dtr/et0_mot_cru.py`): vid 48° och k 0,55 ger
+formeln 736 mm/år med CRU:s temperatur, spann och luftfuktighet, och 779 mm
+med ångtrycket ur Tmin (+6 %). Modellens eget klimat ger 865 mm, eftersom
+modellens temperatur ligger över CRU-rutornas på hösten (september 19,9 mot
+14,0 °C). Det är en egen öppen punkt om temperaturens fas och nivå.
+
+**Mätt** (`runs/p278`, två frön, 100 år från jämviktsstarten), år 90–100, mot
+0277:
+
+```
+                              0277          0278
+avdunstning från marken, mm   450–459       512–528 (97–99 %)
+transpiration, mm             62–74         3–9
+produktion g/m²·år            39–45         2–6
+stående g/m²                  67–78         4–11
+plantor (tusen)               361–375       44–105
+sjöceller med vatten          2 210–2 230   1 500–1 640
+```
+
+Ett mellanläge, som väntat: med ET₀ blir den bara markens potentiella
+avdunstning omkring 1 000 mm per år mot 530 mm regn, och floran betalar
+fortfarande 1 176 kg vatten per kilo. Den har inte råd att täcka marken.
+Priset ur samma ET₀ (180–290 kg/kg) byggs i 0279.
 
 ### Regn i skurar (0277)
 

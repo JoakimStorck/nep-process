@@ -97,6 +97,29 @@ _SOL_M: tuple = (0.6055, -0.9416, 0.2307, -0.2089)
 _SOL_A: tuple = (0.2601, -1.2092, 1.2026, -0.0509, -0.1189, 0.5985)
 _SOL_B: tuple = (-0.5582, 2.8802, -2.8763, 0.4186, -2.4795, 2.9847)
 
+# Dygnets temperaturspann Tmax − Tmin, °C, ur läget — **anpassat mot
+# mätdata**, inte härlett (0278). Samma underlag och form som solskenskvoten:
+# CRU CL 2.0 `dtr` (New m.fl. 2002), 15–70°, viktat efter area; skriptet i
+# runs/dtr/anpassa.py.
+#
+#   DTR(t) = m + A cos(ωt) + B sin(ωt),   t i månader från lokal vårdagjämning
+#   m: termer [1, p², k, k p²];  A, B: termer [1, p, p², k, k p, k p²];  p = |φ|/100
+#
+# Restfelet i årsmedlet är 2,0 °C mot spridningen 2,8 (R² 0,48); i
+# månadsvärdena 2,4 °C. Torrhet och höjd, som styr spannet mest, finns inte i
+# läget. Vid 48°, k 0,55 ger formen 8,8–12,5 °C mot CRU:s 6,7–13,0: årstiden
+# blir för svag, vintern för bred och sensommaren för smal.
+_DTR_M: tuple = (11.8939, -16.9969, 3.9443, 4.0027)
+_DTR_A: tuple = (7.2669, -33.5465, 34.414, -3.1976, 12.2161, -6.905)
+_DTR_B: tuple = (-9.8129, 52.3232, -56.1591, 6.6878, -36.8365, 43.7163)
+
+# Penman–Monteith (FAO-56 kap. 3, `refs/allen-1998.pdf`): referensgräsets
+# albedo 0,23 (ekv. 38), Stefan–Boltzmann per dygn 4,903e-9 MJ K⁻⁴ m⁻² (ekv.
+# 39), vinden 2 m/s när mätning saknas ("as a temporary measure", s. 63).
+_PM_ALBEDO: float = 0.23
+_PM_SIGMA: float = 4.903e-9
+VIND_2M: float = 2.0
+
 # Vårdagjämningen som dag på året i FAO:s räkning: ekv. 24 har sin nollgång vid
 # `J = 1,39 · 365 / 2π`. Modellens t = 0 är vårdagjämningen (world.py), så
 # kalendern knyts här och ingen annanstans.
@@ -226,6 +249,70 @@ def solskenskvot(latitud: float, kontinentalitet: float, t_manad: float,
     a = sum(c * v for c, v in zip(_SOL_A, f))
     b = sum(c * v for c, v in zip(_SOL_B, f))
     return _klamp01(m + a * math.cos(w) + b * math.sin(w))
+
+
+def dygnsspann(latitud: float, kontinentalitet: float, t_manad: float,
+               year_len: float = 12.0) -> float:
+    """
+    Dygnets temperaturspann Tmax − Tmin, °C, ur läget och årstiden
+    (anpassning mot CRU CL 2.0; se `_DTR_*`). Minst 2 °C.
+    """
+    yl = float(year_len) if float(year_len) > 1e-9 else 12.0
+    p = min(0.70, max(0.15, abs(float(latitud)) / 100.0))
+    k = _klamp01(kontinentalitet)
+    t_lok = float(t_manad) if float(latitud) >= 0.0 else float(t_manad) - 0.5 * yl
+    w = 2.0 * math.pi * (t_lok % yl) / yl
+    m = _DTR_M[0] + _DTR_M[1] * p * p + k * (_DTR_M[2] + _DTR_M[3] * p * p)
+    f = (1.0, p, p * p, k, k * p, k * p * p)
+    a = sum(c * v for c, v in zip(_DTR_A, f))
+    b = sum(c * v for c, v in zip(_DTR_B, f))
+    return max(2.0, m + a * math.cos(w) + b * math.sin(w))
+
+
+def _mattnadstryck(T: float) -> float:
+    """Mättnadsångtrycket, kPa (FAO-56 ekv. 11)."""
+    return 0.6108 * math.exp(17.27 * T / (T + 237.3))
+
+
+def et0_dygn(latitud: float, kontinentalitet: float, t_manad: float, T_medel: float,
+             hojd_m: float = 0.0, year_len: float = 12.0,
+             ea_kpa: float | None = None, dtr: float | None = None) -> float:
+    """
+    Referensavdunstningen ET₀, mm per dygn, FAO-56 Penman–Monteith (ekv. 6)
+    med de ersättningar boken anvisar när mätningar saknas (0278):
+
+    - Tmax och Tmin är `T_medel ± spann/2`, med spannet ur `dygnsspann`.
+    - Ångtrycket är mättnadstrycket vid Tmin (ekv. 48), om inte `ea_kpa` ges.
+    - Vinden är 2 m/s (s. 63).
+    - Strålningen är globalstrålningen ur Ångström (ekv. 35), med
+      klarvädersstrålningen enligt ekv. 37 och nettot enligt ekv. 38–40.
+    - Markvärmeflödet per dygn är noll (ekv. 42).
+    - Trycket och psykrometerkonstanten tas ur höjden (ekv. 7–8).
+
+    Termerna `es − ea` och Rnl tar Tmax och Tmin var för sig, som boken
+    föreskriver (ekv. 12 och 39). Resultatet kläms till ≥ 0.
+    """
+    T = float(T_medel)
+    spann = dygnsspann(latitud, kontinentalitet, t_manad, year_len) if dtr is None else float(dtr)
+    tmax, tmin = T + 0.5 * spann, T - 0.5 * spann
+    delta = 4098.0 * _mattnadstryck(T) / (T + 237.3) ** 2                 # ekv. 13
+    P = 101.3 * ((293.0 - 0.0065 * float(hojd_m)) / 293.0) ** 5.26       # ekv. 7
+    gamma = 0.665e-3 * P                                                 # ekv. 8
+    es = 0.5 * (_mattnadstryck(tmax) + _mattnadstryck(tmin))            # ekv. 12
+    ea = _mattnadstryck(tmin) if ea_kpa is None else float(ea_kpa)     # ekv. 48
+    ra = extraterrestrisk_stralning(latitud, t_manad, year_len)
+    rs = globalstralning(latitud, t_manad,
+                         solskenskvot(latitud, kontinentalitet, t_manad, year_len), year_len)
+    rso = (0.75 + 2e-5 * float(hojd_m)) * ra                             # ekv. 37
+    kvot = min(1.0, rs / rso) if rso > 1e-9 else 0.5
+    rnl = (_PM_SIGMA * 0.5 * ((tmax + 273.16) ** 4 + (tmin + 273.16) ** 4)
+           * (0.34 - 0.14 * math.sqrt(max(0.0, ea)))
+           * (1.35 * kvot - 0.35))                                       # ekv. 39
+    rn = (1.0 - _PM_ALBEDO) * rs - rnl                                   # ekv. 38, 40
+    u2 = VIND_2M
+    et0 = ((0.408 * delta * rn + gamma * 900.0 / (T + 273.0) * u2 * max(0.0, es - ea))
+           / (delta + gamma * (1.0 + 0.34 * u2)))                        # ekv. 6
+    return max(0.0, et0)
 
 
 def par_dygn(latitud: float, kontinentalitet: float, t_manad: float,
