@@ -2698,6 +2698,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: första träningsdatan för jämvikten och anpassningen, `f6-256-utan-fauna` fem frön (`runs/p271`) | starten, P1 | **klart** — massan per cell är brus (0,02 mellan frön); väntevärdet följer markvattnet utan växter, B = 20,45·(W − 0,354)^0,41, inom 1 % i alla deciler; `docs/vaxternas-livscykel.md` 10.4 |
 | ~~0272~~ | starten ur modellen för jämvikten: `flora.sadd: jamvikt` — plantor, förna och fri näring per cell dragna kring skattningen ur `jamvikt_parametrar.yaml` | starten, P1 | **klart**, se nedan — driften i massa 165 % → 49 %, plantor 480 % → 24 %, 4× snabbare; men körningen hamnar i ett annat tillstånd (struktur 0,58 mot 0,69, produktion 50 mot 38) |
 | ~~0273~~ | `live_flora_plot.py`: följer florans utfall i flera världsloggar medan körningarna går (massa, produktion, struktur och rotandel, plantor, kväve, bindning; tid i år) | verktygen | **klart**, se nedan — läser bara loggarna |
+| ~~0274~~ | loggarnas takt schemaläggs kumulativt: nästa post räknas från den förra schemalagda tiden, inte från posttiden | mätningen | **klart**, se nedan — banan orörd; intervallen 30/31 tick i stället för alltid 31 (1 mån) eller 92 (3 mån) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2910,6 +2911,31 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Loggarnas takt utan glidning (0274)
+
+`BaseObserver.allow` (`simlog/base.py`) schemalade nästa post från den tid
+posten faktiskt skrevs: `_next_t = t + every_s`. En post kan bara skrivas på ett
+helt tick, så avrundningen lades på varje intervall. En månad är 30,44 tick
+men blev alltid 31, och tre månader är 91,31 men blev 92. Posterna gled därför
+mot årstiden, 0,0227 månader per post vid tre månaders takt. Det gav två
+artefakter som syntes i november:
+
+- årsfönster med elva världsposter i stället för tolv, alltså dippar på 8 %
+  vart fjärde–femte år i årssummor (rättat i analysen i fa07703);
+- en svävning med 33 års period, `3 / 0,0227 · 3` månader, i de bundna
+  andelarna, som är ögonblicksbilder med stark årstid
+  (`rapporter/2026-11-30-floran-500-ar.md`).
+
+Nu flyttas `_next_t` fram med steget tills det passerat `t`, så att schemat
+ligger fast och intervallen växlar mellan närmaste hela tick. Det gäller alla
+observatörer med `every_s` (världs- och poploggen).
+
+**Bitprov:** `liten6`, 400 tick, frö 1, med världslogg varje månad och poplogg.
+Konsolen är identisk, så banan är orörd. Världsloggen får 14 poster i stället
+för 13, med intervallen 0,9856 och 1,0185 månader (medel 0,998), mot förut
+alltid 1,0185. Loggar skrivna före 0274 har glidningen; årssummor ur dem ska
+delas med fönstrets verkliga tid.
 
 ### Florans utfall live (0273)
 
