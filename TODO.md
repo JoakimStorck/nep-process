@@ -129,22 +129,35 @@ inga vikter per cell.
 Hör hit: `flora.plantmassa` i scenariot har ingen läsare, och 23 % av de
 sådda plantorna svälter ihjäl vid första ticken.
 
-### P2. Vattnet i millimeter (`docs/geologin-och-vattnet.md` 7.1)
+### P2. Vattnet i millimeter (`docs/geologin-och-vattnet.md` 7.1a–b)
 
-*Mål:* markvatten, nederbörd, avdunstning och transpiration i mm, med
-konstanter som har enhet och källa. Hydrologin är densamma; nivåerna flyttas
-bara där enheterna kräver det. `soil_capacity`, `et_max`, `rain_base` och
-`water_per_kg` får enheter.
+*Mätt 30 november, utan kod:* med en skala där nederbörden blir CRU:s 551
+mm/år är markens kapacitet 59 mm (FAO-56 ger 65–270), avdunstningen 113
+mm/mån (rimligt) och vattnets pris **1 178 kg/kg TS mot 180–300** (FAO 66).
+Vattnet är alltså 4–6 gånger för dyrt, den troliga huvudorsaken till den glesa
+floran. Terrängen och vattnet delar längdenheten 10 m, så enheterna ändrar
+sjöar och fåror. P2 är därför en dynamikändring och ingen ren omskalning.
+
+1. Mätning av vattenbudgeten, sjöarna och fårorna i dag (referens).
+2. Konstanterna med källa:
+   - nederbörd i mm/år, en scenarioparameter med förval ur CRU;
+   - TAW 150 mm (FAO-56 ekv. 82, tabell 19 och 22);
+   - et_max 113 mm/mån som provisorium;
+   - priset kvar som 1 178 kg/kg.
+3. Bygget: markvattnet i mm, och omvandlingen till terrängens meter i sjöar
+   och fåror. Kort mätning med två frön.
 
 ### P3. Vattnets pris ur klimatet (`docs/vaxternas-livscykel.md` 10.6 steg 3)
 
-*Mål:* `water_per_kg` ersätts av `ET₀ · 1000 / WP*`, där WP* är 17 g/m² för
-C3 (FAO 66). ET₀ räknas ur FAO-56 Penman–Monteith med klimatet. Dygnets
-temperaturspann anpassas mot CRU, som solskenet i 0266. Vattnets pris får då
-en årstid, och produktionen kan få sin.
+*Mål:* ET₀ per dygn ur FAO-56 Penman–Monteith med klimatet. Dygnsspannet
+anpassas mot CRU som solskenet i 0266, ångtrycket tas ur Tmin och vinden är 2
+m/s. Avdunstningen från marken blir ET₀ · (1 − fångsten), och
+transpirationen `A · ET₀ · 1000 / WP*` med WP* = 17 g/m² (C3). Priset blir
+180–300 kg/kg i stället för 1 178, och det får en årstid.
 
-*Förutsägelse:* lägre transpirationskvot på våren än på sommaren, och
-produktionen förskjuts mot försommaren.
+*Förutsägelse:* produktionen stiger tills kvävet binder (då P4), och den
+förskjuts mot våren. Rotandelen kan få en broms om ljuset börjar binda. Efter
+P3 nås **milstolpe M1**.
 
 ### P4. Kvävets kvarhållning: humus (`docs/geologin-och-vattnet.md` 7.5, 7.9)
 

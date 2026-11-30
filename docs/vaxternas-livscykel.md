@@ -1325,7 +1325,23 @@ kräver strålning, temperatur, luftfuktighet och vind:
 2. **Vattnet i millimeter** (`docs/geologin-och-vattnet.md` 7.1), med
    markvattnet, nederbörden och avdunstningen i mm.
 3. **ET₀ ur klimatet** (dygnsspannet anpassat mot CRU), och `water_per_kg`
-   ersatt av `ET₀ · 1000 / WP*`, där WP* = 17 g/m² (C3).
+   ersatt av `ET₀ · 1000 / WP*`, där WP* = 17 g/m² (C3). Skissad i detalj
+   30 november (P3 i `TODO.md`):
+   - **ET₀** per dygn ur FAO-56 Penman–Monteith (ekv. 6), med strålningen ur
+     `klimat.globalstralning` (0266). Temperaturen kommer ur `klimat.py` med
+     dygnets max och min, där dygnsspannet anpassas mot CRU CL 2.0 (`dtr`)
+     på samma sätt som solskenet. Ångtrycket tas ur dygnets lägsta
+     temperatur (FAO-56 ekv. 48), och vinden sätts till FAO:s förval 2 m/s.
+     Höjdens avdrag per cell följer som i dag.
+   - **Avdunstningen från marken** blir ET₀ gånger den bara markens andel,
+     `1 − fångsten` (FAO-56:s dubbla koefficient, Ke, i förenklad form). Den
+     ersätter `et_max` från P2.
+   - **Transpirationen** blir `A · ET₀ · 1000 / WP*` för det kol plantan tar
+     in (0270): billig en sval vår, dyr en torr sommar.
+   - *Förutsägelse:* med priset 180–300 kg/kg i stället för 1 178 stiger
+     produktionen, tills kvävet binder i stället (P4). Produktionen
+     förskjuts mot våren och försommaren, och rotandelen får en broms om
+     ljuset börjar binda. Mätningen av dessa förutsägelser är milstolpe M1.
 
 **Förutsägelser:**
 

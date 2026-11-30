@@ -302,6 +302,84 @@ jordens djup i meter, växternas vattenbehov i kg vatten per kg torrsubstans.
 Varje konstant får enhet och källa i docstringen, eller markeras som
 kalibrerad med vad den kalibrerades mot.
 
+#### 7.1a Mätning: vattnets tal i en skala med verklig nederbörd — *Mätt* (30 november)
+
+Utan kodändring. Modellens årsnederbörd i `f6-256` är 4,56 enheter före
+orografin och 5,61 med landets orografi (medel 1,23), räknat genom att
+`World._rain_now` körs ett år. CRU-normalen för samma läge, 46–50°N och
+kontinentalitet 0,45–0,65, är 551 mm i median (p10–p90: 391–1 049, 4 817
+rutor; `refs/new-2002.pdf`, data i `runs/hamtat-cru`). Får nederbörden vara
+verklig blir **en vattenenhet 98 mm**, och då blir de övriga talen:
+
+```
+storhet                    modellens tal   omräknat (98 mm/enhet)   verklighet
+nederbörd                  5,61/år         551 mm/år (satt)          391–1 049 mm/år (CRU)
+potentiell avdunstning     1,15/mån        113 mm/mån                rimligt sommartid; ET₀ ur FAO-56 i P3
+markens kapacitet          0,60            59 mm                     65–270, ~150 mm (se nedan)
+vatten per kg växt         0,12 per cell   1 178 kg/kg TS            180–300 kg/kg (FAO 66, 10.6)
+```
+
+Markens växttillgängliga vatten är `TAW = 1000 · (θFC − θWP) · Zr` mm (FAO-56
+ekv. 82, s. 162, `refs/allen-1998.pdf`). θFC − θWP är 0,13–0,18 för lerjord
+(tabell 19, s. 144), och betesmarkens rotdjup `Zr` är 0,5–1,5 m (tabell 22,
+s. 165). Det ger 65–270 mm, kring 150 i mitten.
+
+**Diagnosen:**
+
+- Med verklig nederbörd är **vattnet 4–6 gånger för dyrt** för växterna
+  (1 178 mot 180–300 kg/kg).
+- Markens kapacitet är 2,5 gånger för liten.
+- Avdunstningens nivå är rimlig.
+
+Med skalan ur kapaciteten i stället (150 mm, alltså 250 mm per enhet) blir
+vattnet 10–17 gånger för dyrt och nederbörden 1 400 mm per år. Båda skalorna
+pekar åt samma håll: det dyra vattnet är den troliga huvudorsaken till att
+floran är en tiopotens för gles (`rapporter/2026-11-30-floran-500-ar.md`).
+
+**Komplikationen: terrängen och vattnet delar längdenheten.** Höjden, sjöarnas
+djup och magasin och fårornas djup räknas i längdenheten 10 m, och markvattnet
+i samma tal. Tolkat så faller 56 m regn om året. Att ge vattnet enheter kan
+därför inte vara en ren omskalning: när nederbörden blir 551 mm mot en
+terräng i meter fylls sjöarna långsammare och fårorna blir grundare. Sjöarnas
+jämvikt (inflöde mot avdunstning per yta) skalar med, men tiden att fylla dem
+och fårornas form gör det inte.
+
+#### 7.1b P2: vattnet i millimeter — *Förslag* (30 november)
+
+**Mål:** markvatten, nederbörd, avdunstning, avrinning och transpiration i mm,
+och sjöar och fåror i volym och djup mot en terräng i meter, med konstanter
+som har enhet och källa. Vattnets pris för växterna står kvar som det är, men
+uttryckt i kg vatten per kg torrsubstans (1 178). Det ändras i P3.
+
+1. **Mätning** (ingen kod): vattenbudgeten i dag per land och år, alltså
+   nederbörd, avdunstning från mark och sjö, transpiration, avrinning till
+   havet och magasin, samt sjöarnas utbredning och fårornas andel. Det är
+   referensen för steg 3.
+2. **Konstanterna med källa:**
+   - nederbörden som scenarioparameter i mm per år, med förval ur CRU för
+     läget. Den rumsliga delen är orografin som i dag, och årstiden är
+     temperaturberoendet som i dag. `klimat.py` avstår från att härleda
+     nederbörden, eftersom läget bara förklarar 26 % (0266-mätningen);
+   - markens kapacitet som TAW, 150 mm (FAO-56);
+   - den potentiella avdunstningen omräknad till mm per månad med skalan ur
+     nederbörden, 113 mm per månad (ett provisorium till P3);
+   - basflödet och återinfiltrationen omräknade;
+   - sjöarnas och fårornas konstanter (`channel_k`, `submerged_threshold`,
+     `lake_evap_mult`) prövas mot mätningen i steg 1.
+3. **Bygget:** markvattnet i mm i `hydro.soil_pass`, och omvandlingen till
+   terrängens enhet (10 000 mm) där vattnet går in i sjöar och fåror.
+   Växternas uttag i kg vatten per kg torrsubstans. Ändringen ändrar
+   dynamiken, eftersom sjöarna och fårorna ändras och kapaciteten ökar 2,5
+   gånger. Den mäts kort med två frön, 50–100 år från jämviktsstarten, mot
+   steg 1.
+
+**Förutsägelse:** med 2,5 gånger större kapacitet buffrar marken mellan regnen,
+och vattnet binder något färre plantor. Produktionen ändras lite, eftersom
+priset (1 178 kg/kg) står kvar. Sjöarna krymper eller fylls långsammare.
+
+**Steget efter, P3**, se `docs/vaxternas-livscykel.md` 10.6 steg 3: priset blir
+`ET₀ · 1000 / WP*`, och den potentiella avdunstningen blir ET₀.
+
 ### 7.2 Berggrund och jordlager
 
 Varje landcell får ett **jorddjup `h`** i meter, ovanpå en berggrund.
