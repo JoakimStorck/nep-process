@@ -1507,6 +1507,15 @@ Kurvan når 1 vid 17 °C, där Peacock också mätte sin högsta takt (dag/natt
 - Vid samma temperatur växer bladen 20–100 % fortare på våren än på hösten
   (III, s. 688), av en endogen orsak kopplad till blomningen. Det modelleras
   inte.
+- **Peacock 1976** (`refs/peacock-1976.pdf`, tabell 1, s. 229) visar att
+  sambandet är *linjärt inom varje fas*: för *L. perenne* `−1,13 + 0,75 T`
+  mm/dygn före blomanläggningen (noll vid 1,5 °C) och `−8,21 + 1,75 T` efter
+  (noll vid 4,7 °C). 1975 års exponentiella kurva över våren är därför till
+  en del bytet från den flackare vegetativa linjen till den brantare
+  reproduktiva. I vegetativ fas skiljer arterna sig i lutning (0,52–0,86 per
+  °C) och i nollpunkt (−1,7 till 4,5 °C), vilket är en ärftlig axel med källa
+  för P6. Som säsongsform för floran duger 1975 års kurva. Om
+  fortplantningsfasen en gång modelleras bör de två linjerna ersätta den.
 
 **Vad kurvan begränsar, och två beslut som återstår.** `f(T)` gäller
 inbyggnaden av vävnad, alltså sink-förmågan, och inte kolinkomsten.
