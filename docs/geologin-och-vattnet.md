@@ -98,14 +98,21 @@ Temperaturen är en tidsprofil (årstiden) plus en statisk höjdmodifierare,
 `lapse_rate = 0,065` °C per längdenhet, alltså jordens 6,5 °C/km. Sänkor kyls
 inte; kalluftsdränering är en egen mekanism som inte finns.
 
-Nederbörden är en skalär i tiden, `rain_base = 0,32` per månad, som
-fördubblas per tio grader (`rain_T_doubling`) mätt mot världens årsmedel, och
-multipliceras per cell med det orografiska lyftet
-`oro = 1 + 0,6 · max(z, 0)/z_max`. Ingen regnskugga.
+Nederbörden är en skalär i tiden. Årssumman är `nederbord_mm_ar` (551 mm ur
+CRU, 0275), och den faller på slumpvisa regndagar (134 per år, 0277). Inom
+året fördubblas den per tio grader (`rain_T_doubling`), mätt mot världens
+årsmedel. Per cell multipliceras den med det orografiska lyftet
+`oro = 1 + 0,6 · max(z, 0)/z_max`. Ingen regnskugga. Både årstiden och
+orografin är heuristik
+(`rapporter/2026-11-30-heuristik-granskning.md` 3.2).
 
 **Mätt (968a195):** i `f6-256` ger 53 meters relief 0,2 °C, och
 tillväxtgrinden ligger på 0,69–0,74 i varje kvintil av landet. Temperaturen
 varierar inte i rummet.
+
+*Rättelse 30 november:* världens tillväxtgrind (`T0`, `T1`, `_gate_from_T`)
+läses bara av diagnostiken. Floran har en egen, ärftlig gaussisk grind på
+näringsupptaget, och markavdunstningen drivs sedan 0278 av ET₀.
 
 ---
 
@@ -114,8 +121,9 @@ varierar inte i rummet.
 `hydro.soil_pass`, `hydro.hydro_route`, per tick och i den ordningen:
 
 ```
-1. mark, punktvis     s += regn · oro
-                      e  = grind(T) · et_max · dt · s/kapacitet    (avdunstning)
+1. mark, punktvis     s += regn · oro;  ytskiktets uttorkning D −= regn
+                      e  = Kc_max · ET₀ · dygn · Kr(D) · (1 − bladtäckning)
+                                                                   (avdunstning, 0276–0278)
                       q  = s − kapacitet om s > kapacitet          (mättnadsöverskott)
                       q += basflöde_k · dt · s                     (basflöde)
 2. sjöar              avdunstning ur magasinet
@@ -142,9 +150,10 @@ sjöceller har inget markvatten.
 
 Vattenbalansen är exakt av strukturella skäl, uppmätt drift ~1e-14 relativt.
 
-### Talen saknar fysisk enhet
+### Talen saknade fysisk enhet (före 0275, historik)
 
-Ingen av vattenstorheterna har en enhet. Tolkade som meter vatten, vilket är
+*Avsnittet beskriver läget före 0275, då vattnet fick millimeter. Det står
+kvar som bakgrund till 7.1a–b.* Ingen av vattenstorheterna hade en enhet. Tolkade som meter vatten, vilket är
 den enda tolkning längdenheten och cellarean tillåter, blir de:
 
 ```
@@ -331,7 +340,7 @@ vatten per kg växt         0,12 per cell   1 178 kg/kg TS            180–300 
 ```
 
 Markens växttillgängliga vatten är `TAW = 1000 · (θFC − θWP) · Zr` mm (FAO-56
-ekv. 82, s. 162, `refs/allen-1998.pdf`). θFC − θWP är 0,13–0,18 för lerjord
+ekv. 82, s. 162, `refs/allen-1998.pdf`). θFC − θWP är 0,13–0,18 för loam
 (tabell 19, s. 144), och betesmarkens rotdjup `Zr` är 0,5–1,5 m (tabell 22,
 s. 165). Det ger 65–270 mm, kring 150 i mitten.
 
@@ -379,7 +388,7 @@ mättad mark                 45–56 %                   0,4 %
 - **Markavdunstningen tar fyra femtedelar av regnet.** `soil_pass` avdunstar
   ur hela rotzonens förråd med `grind · et_max · s / kapacitet`, alltså med
   full potentiell takt gånger fuktkvoten. I verkligheten torkar ytan, och
-  avdunstningen faller när det lättavdunstade är borta: 16–22 mm i en lerjords
+  avdunstningen faller när det lättavdunstade är borta: 16–22 mm i en loams
   översta 0,10 m (TEW, FAO-56 tabell 19, s. 144, ekv. 71–74). Under ett slutet
   bestånd avdunstar marken knappt alls. I en gräsmark dominerar
   transpirationen (andelen saknar källa i `refs/`). Det är en vattensänka som

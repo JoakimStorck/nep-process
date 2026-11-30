@@ -293,7 +293,7 @@ class WorldParams:
     rain_oro_gain: float = 0.6
 
     # Markens växttillgängliga vatten, mm: TAW = 1000 · (θFC − θWP) · Zr (FAO-56
-    # ekv. 82, s. 162, refs/allen-1998.pdf), med θFC − θWP 0,13–0,18 för lerjord
+    # ekv. 82, s. 162, refs/allen-1998.pdf), med θFC − θWP 0,13–0,18 för loam
     # (tabell 19, s. 144) och betesmarkens rotdjup 0,5–1,5 m (tabell 22, s. 165):
     # 65–270 mm, 150 i mitten. Överskott blir avrinning samma tick. (Var 0,60,
     # alltså 59 mm i skalan ur nederbörden.)
@@ -318,7 +318,7 @@ class WorldParams:
     reinfiltration_max: float = 98.0
     # Ytskiktet (0276): det som kan avdunsta ur markens översta 0,10 m innan
     # avdunstningen upphör (TEW) och det som avdunstar med full takt (REW), mm.
-    # FAO-56 tabell 19, s. 144 (refs/allen-1998.pdf), lerjord: REW 8–10, TEW
+    # FAO-56 tabell 19, s. 144 (refs/allen-1998.pdf), loam: REW 8–10, TEW
     # 16–22; mitten av intervallen.
     ytans_tew_mm: float = 19.0
     ytans_rew_mm: float = 9.0
@@ -504,10 +504,9 @@ class WorldParams:
     kvave_ur_luften: float = 0.3
 
     # Extinktionskoefficient i Beer–Lambert. Ljuset som når en planta avtar
-    # exponentiellt med bladarean ovanför den. Λ i modellen är ett
-    # markarealindex och inte ett bladarealindex, så koefficienten bär även
-    # omräkningen mellan dem. Vid Λ = 1,4 får en helt undertryckt planta
-    # omkring elva procent av full instrålning.
+    # exponentiellt med bladarean ovanför den. Λ är bladarealindex sedan 0268
+    # (bladyta per markyta), och k = 0,5 ligger i Monsi & Saekis 0,3–0,5 för
+    # gräs (refs/monsi-1953.pdf tabell 5).
     light_extinction: float = 0.5
 
     # Specifik bladarea, i cellareor per B_K kilo blad: m² blad per kg är

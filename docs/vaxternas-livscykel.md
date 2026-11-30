@@ -174,19 +174,22 @@ samma tick är borta.
 
 ```
 tillgång  = andel_egen_cell · markvatten · 0,25 · dt      water_extract_rate, per månad
-dm_vatten = tillgång / 0,12                                water_per_kg
+pris      = ET₀ · 1000 / WP* / 100                         mm per kg och cell (0279)
+A         = min(ljus, tillgång / pris)                     kolets inkomst (0270)
 ```
 
+Vattnet begränsar kolets inkomst, inte tillväxten direkt (0270, 10.6).
+Transpirationen `(kol till fröpoolen + dm) · pris` dras ur markvattnet.
 Bara egen cell. Hav och sjöceller har inget markvatten, och det är hela
 regeln för att växter inte står i vatten. I en värld utan terräng är vattnet
-ingen resurs (`_water_per_kg_effective`). Transpirationen `dm · 0,12` dras ur
-markvattnet. Vad talen betyder fysiskt — de saknar enhet — står i
-`docs/geologin-och-vattnet.md` 4.
+ingen resurs (`_water_per_kg_effective`). Uttaget 0,25 och transpirationen
+bunden till kolet är heuristik
+(`rapporter/2026-11-30-heuristik-granskning.md` 3.3).
 
 ### 3.8 Tillväxt
 
 ```
-dm = min(vuxenmassa − m,  reserv / näring_per_kg(s),  ljus_till_kropp,  dm_vatten)
+dm = min(vuxenmassa − m,  reserv / näring_per_kg(s),  A − kol_till_fröpoolen)
 ```
 
 Liebigs minimumlag. Tillskottet delas `ρ : 1 − ρ` på rot och skott enligt
@@ -1540,7 +1543,14 @@ av vattenlösliga kolhydrater, fruktaner hos gräs. Det fylls under sommar och
 höst och bär återväxten på våren (Wingler & Hennessy s. 2, Pollock & Jones
 1979 citerade där).
 
-- **Tak:** `S ≤ s_max · m` med `s_max = 0,25`. Gräs håller 20–250 mg
+- **Förebild:** vallmodellen BASGRA (Höglind m.fl. 2016,
+  `refs/hoglind-2016.pdf`) har samma struktur. Källan är fotosyntesen plus
+  ett omfördelat förråd av vattenlösliga kolhydrater, och bladens sänka
+  följer en temperaturberoende bladförlängning ur Peacock 1976. Skillnaden
+  är att BASGRA:s sänkor har absoluta styrkor (skott per m², blad per skott,
+  bladbredd), medan skissen tar en andel av det resurserna medger.
+- **Tak:** `S ≤ s_max · m` med `s_max = 0,25`. BASGRA:s fältdata ger 0,15
+  g/g i medel och 13–28 % av biomassan i december–januari (rad 335–337). Gräs håller 20–250 mg
   vattenlösliga kolhydrater per g torrsubstans i skottet på våren och
   109–163 i säsongsmedel (Gallagher m.fl. 2015, `refs/gallagher-2015.pdf`
   s. 2). Det är förädlade populationer, så 0,25 är en övre gräns.
