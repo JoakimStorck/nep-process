@@ -97,3 +97,13 @@ kontrollerat.
 | `galloway-2004.pdf` | Galloway JN, Dentener FJ, Capone DG, Boyer EW, Howarth RW, Seitzinger SP, Asner GP, Cleveland CC, Green PA, Holland EA, Karl DM, Michaels AF, Porter JH, Townsend AR, Vörösmarty CJ (2004). Nitrogen cycles: past, present, and future. *Biogeochemistry* 70: 153–226 | nedfallet: 50–100 mg N/m²·år i avlägsna landområden 1860, över 750 i stora delar av Europa i början av 1990-talet (s. 172–173) (geologin 7.9) | **finns** |
 | — | fixeringens kostnad i kol för symbiotisk fixering, 2,5–4 g C per g N (till exempel Holland m.fl. 2023, *New Phytol.*) | en framtida fixerande växtegenskap (geologin 7.9) | ska letas fram; behövs inte för förslaget |
 | — | jordens skrymdensitet och matjordens djup, för att räkna Booths halter per kg till förråd per m² | geologin 7.9 | ska letas fram |
+
+### 6. Facit för floran: årstiden, kylan, förnan (A9, `docs/vaxternas-livscykel.md` 10.6a)
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `wingler-2016.pdf` | Wingler A, Hennessy D (2016). Limitation of grassland productivity by low temperature and seasonality of growth. *Front. Plant Sci.* 7: 1130. doi:10.3389/fpls.2016.01130 (översikt, fri åtkomst) | produktionens årstid: högst sen vår och försommar, avtagande under sommaren (s. 2, Hurtado-Uria 2013a), CO₂-upptaget högst april–maj (s. 4, Peichl 2011); kylan begränsar **tillväxten och inte fotosyntesen** (sink-begränsning, s. 2), upptaget fortsätter året runt även under 0 °C (s. 2, Skinner 2007); bladens förlängning låg ned till 0 °C och kraftigt stigande över 5 °C (s. 2, Peacock 1975, Nagelmüller 2016); markens temperatur på 50–100 mm styr våren (tabell 1, s. 4) | **finns** |
+| — | Hurtado-Uria C m.fl. (2013a), grästillväxt och väder vid Moorepark 1982–2010 (*Grass Forage Sci.*), primärkällan för årstidens kurva i kg TS/ha·dygn | årstidens kurva i tal | ska letas fram |
+| — | Peacock JM (1975), temperatur och bladförlängning hos gräs (*J. Appl. Ecol.* 12) | tillväxtens temperaturkurva nära 0–5 °C | ska letas fram |
+| — | förnans och den stående döda massans mängd i tempererad fuktig gräsmark, g/m² | facit för förnan | inte funnen: Matthews 1997 och Holland m.fl. (ORNL DAAC 1244) täcker mest skog |
+| — | plantor per m² | facit för antalet | kräver först ett beslut om vad en modellplanta motsvarar (genet, skott, tuva; A8) |

@@ -1411,7 +1411,7 @@ två frön vardera, år 90–100 från jämviktsstarten, och p500:s jämviktsarm
 | vattnets pris, kg/kg | 180–300 (FAO 66) | — | 1 740–1 765 | 200–204 |
 | plantor per m² | källa saknas (A9) | 0,08 | 0,07 | 0,10 |
 | förna, g/m² | källa saknas (A9) | 318 | 464 | 857–902 |
-| produktionens årstid | vår och försommar (källa saknas, A9) | jämn | jämn | jämn |
+| produktionens årstid | högst sen vår och försommar, avtagande under sommaren, låg på vintern (Wingler & Hennessy 2016 s. 2 och 4) | jämn | jämn | jämn |
 
 - **Ovan jord har produktionen fyrdubblats** sedan 500-årsförsöket, men den
   är fortfarande omkring en tiondel av Scurlocks medel. Bladarealindex är en
@@ -1452,8 +1452,22 @@ månad           T °C  PAR MJ/m²·d  grind  prod g/m²·mån  ljus  vatten  n�
   skulle räkna den två gånger. Fotosyntesens temperaturkurva hör till P6 och
   behöver en källa, ett ε som hör ihop med den, och en avvägning mellan bredd
   och topp.
-- **Det som saknas för vintern är fysik som gäller alla:** frusen mark ger
-  inget vatten åt rötterna. Det kommer efter temperaturens fas (TODO).
+- **Kylan begränsar tillväxten, inte fotosyntesen** (Wingler & Hennessy 2016,
+  `refs/wingler-2016.pdf`, s. 2). Gräsmarkens CO₂-upptag fortsätter året
+  runt i fuktigt tempererat klimat, också under 0 °C, men tillväxten hålls
+  aktivt tillbaka av att celldelning och cellsträckning hämmas i kyla.
+  Växten blir sink-begränsad i stället för source-begränsad, och
+  fotosyntatet lagras (fruktaner). Bladen förlängs långsamt ned till 0 °C och
+  allt snabbare över 5 °C. På våren är det markens temperatur på 5–10 cm
+  djup som styr (tabell 1, s. 4). Två slutsatser för modellen:
+  - Grinden hör till **kroppens tillväxt**, inte till kolinkomsten. Det
+    stöder att grinden på kolet ströks.
+  - Den frusna marken som stopp för vattnet har inget stöd i den här källan
+    för fuktig gräsmark. Det källan pekar på är tillväxtens temperatur,
+    räknad på marken.
+- **Mot facit** är modellens sommarsvacka delvis rätt: källan har en topp på
+  sen vår och försommar och en nedgång senare på sommaren. Det som är fel är
+  vintern, där modellen bygger lika mycket som på sommaren.
 
 ---
 

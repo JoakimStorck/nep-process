@@ -68,10 +68,17 @@ ljuset, och det ger samma takt.
 
 1. Facittabellen efter 0279. *Klar* (10.6a).
 2. A9: källor för produktionens årstid, plantor per m² och förnans mängd.
+   *Årstiden klar* (`refs/wingler-2016.pdf`, 10.6a). Förnan saknar källa,
+   och plantor per m² kräver ett beslut om vad en modellplanta motsvarar
+   (A8).
 3. Temperaturens fas mot CRU. Eftersläpningen är 1,45 månader mot CRU:s
    0,97, och årsmedlet ska kontrolleras mot rutor på låg höjd.
-4. Frusen mark: under tjäle når rötterna inte markvattnet. Först en källa
-   för markens temperatur och tjäle.
+4. Tillväxtens temperatur (sink-begränsning): kylan hämmar kroppens
+   tillväxt, inte kolinkomsten, och det är markens temperatur som styr
+   (Wingler & Hennessy 2016). Ersätter förslaget om frusen mark, som saknar
+   stöd i källan. Formen kräver beslut: vart överskottet av kol tar vägen
+   (förråd eller förlust) och vilken temperaturkurva som gäller (Peacock
+   1975 ska letas fram).
 5. A12: bindningsandelarna som medel över intervallet (instrumentpatch).
 6. P1:s omträning mot körningar med vattnet ur klimatet.
 7. M1.
