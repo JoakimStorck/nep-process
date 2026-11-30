@@ -77,8 +77,9 @@ ljuset, och det ger samma takt.
    tillväxt, inte kolinkomsten, och det är markens temperatur som styr
    (Wingler & Hennessy 2016). Ersätter förslaget om frusen mark, som saknar
    stöd i källan. Formen kräver beslut: vart överskottet av kol tar vägen
-   (förråd eller förlust) och vilken temperaturkurva som gäller (Peacock
-   1975 ska letas fram).
+   (förråd eller förlust) och vad kurvan multipliceras med (en högsta
+   tillväxttakt med källa). Kurvan finns: Peacock 1975, `f(T)` 0,03 vid 0 °C,
+   0,33 vid 10 och 1 vid 17 (`docs/vaxternas-livscykel.md` 10.7).
 5. A12: bindningsandelarna som medel över intervallet (instrumentpatch).
 6. P1:s omträning mot körningar med vattnet ur klimatet.
 7. M1.

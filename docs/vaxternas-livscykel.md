@@ -1471,6 +1471,62 @@ månad           T °C  PAR MJ/m²·d  grind  prod g/m²·mån  ljus  vatten  n�
 
 ---
 
+### 10.7 Tillväxtens temperatur — *Förslag* (30 november)
+
+**Det som saknas** (10.6a): kroppen byggs lika fort i kyla som i värme.
+Kolinkomsten har ingen temperatur, och det är riktigt, eftersom fotosyntesen
+fortsätter året runt (Wingler & Hennessy 2016, s. 2). Men tillväxten saknar
+också temperatur, och det är fel: i kyla hämmas celldelning och
+cellsträckning, växten blir sink-begränsad, och fotosyntatet lagras.
+
+**Kurvan, ur Peacock 1975.** Bladförlängningen hos engelskt rajgräs i fält
+följer dygnsmedeltemperaturen exponentiellt, `y = α + β e^(k T)` mm/dygn
+(I, s. 107). Konstanterna står i tabell 3 (s. 110). Det finns ingen tröskel
+(s. 111). Högsta takten är 32,2 mm/dygn (s. 111). Med luftens konstanter
+(5 cm över marken: α −2,16, β 3,19, k 0,14) blir tillväxtens relativa
+förmåga
+
+```
+f(T) = klämd till [0, 1] av (α + β e^(k T)) / 32,2
+T °C    −2     0     5    10    12    15    17
+f     0,01  0,03  0,13  0,33  0,46  0,74  1,00
+```
+
+Kurvan når 1 vid 17 °C, där Peacock också mätte sin högsta takt (dag/natt
+22,9/12,0 °C). Över 17 °C antas full förmåga, eftersom optimum för dagtemperaturen
+är 20–25 °C (Cooper 1964 och Silsbury 1971, citerade s. 111).
+
+**Förbehåll ur källorna:**
+- Temperaturen verkar vid stamspetsen, vid markytan hos gräs (II). Markytans
+  kurva korrelerar bäst (r 0,96), men luftens följer nästan lika bra (r
+  0,95), och modellen har bara luftens dygnsmedel. På våren släpar marken
+  efter luften (Wingler & Hennessy tabell 1), så luften ger en något för
+  tidig vår.
+- Kurvan gäller bladförlängning hos ett gräs, inte torrsubstans hos alla
+  växter. Den används som tillväxtens temperaturform för floran i stort.
+- Vid samma temperatur växer bladen 20–100 % fortare på våren än på hösten
+  (III, s. 688), av en endogen orsak kopplad till blomningen. Det modelleras
+  inte.
+
+**Vad kurvan begränsar, och två beslut som återstår.** `f(T)` gäller
+inbyggnaden av vävnad, alltså sink-förmågan, och inte kolinkomsten.
+
+1. **Vart kolet tar vägen när tillväxten bromsas.** I dag försvinner kol som
+   varken byggs in eller går till fröpoolen samma tick. Utan ett förråd
+   betyder `f(T)` på inbyggnaden samma sak som en grind på kolet, och den är
+   struken. Med ett kolförråd i plantan (källan: fruktaner som lagras under
+   sommar och höst och bär återväxten på våren, Wingler & Hennessy s. 2)
+   lagras vinterns fotosyntat och byggs in när det blir varmt. Det är
+   mekanismen bakom vårtoppen. Förrådet blir ett nytt fält och behöver ett tak
+   och en kostnad.
+2. **Vad `f(T)` multipliceras med.** Sink-förmågan behöver en högsta takt:
+   den relativa tillväxthastigheten vid optimum (RGRmax per kg och dygn), med
+   källa. Det enklare alternativet, `f(T)` gånger dagens kolinkomst, är
+   samma sak som en grind på kolet och har samma brist.
+
+Den gaussiska grinden på näringsupptaget står kvar tills vidare. Den saknar
+också källa, och dess bredd är fri (10.6a, TODO under P6).
+
 ## 11. Vad som inte görs
 
 - **Artgränser.** Ettårig och flerårig, ört och träd, faller ut ur
