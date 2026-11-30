@@ -71,8 +71,9 @@ ljuset, och det ger samma takt.
    *Årstiden klar* (`refs/wingler-2016.pdf`, 10.6a). Förnan saknar källa,
    och plantor per m² kräver ett beslut om vad en modellplanta motsvarar
    (A8).
-3. Temperaturens fas mot CRU. Eftersläpningen är 1,45 månader mot CRU:s
-   0,97, och årsmedlet ska kontrolleras mot rutor på låg höjd.
+3. Temperaturens fas mot CRU. *Klar i 0280:* eftersläpningen 1,01
+   månader (CRU 0,97), årsmedlet stämmer vid havsnivå. Produktionen föll till
+   105–125 g/m² och år, eftersom värmen nu sammanfaller med ljuset.
 4. Tillväxtens temperatur (sink-begränsning): kylan hämmar kroppens
    tillväxt, inte kolinkomsten, och det är markens temperatur som styr
    (Wingler & Hennessy 2016). Ersätter förslaget om frusen mark, som saknar

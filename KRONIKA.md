@@ -2705,6 +2705,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0277~~ | regn i skurar: 134 regndagar per år (CRU `rd0`), dagens mängd medel / andel; vädret med eget frö | vattnet, P3 steg 1 | **klart**, se nedan — med 0276: produktion 27 → 39–45 g/m²·år (0275: 87), markavdunstning 92 → 85 %; år skiljer sig; floran gles tills priset rättas (P3 steg 2) |
 | ~~0278~~ | avdunstningsbehovet ur klimatet: ET₀ ur FAO-56 Penman–Monteith (dygnsspannet anpassat mot CRU `dtr`), markens Kc_max 1,20, sjöarnas Kc 1,05 | vattnet, P3 steg 2a | **klart**, se nedan — mellanläge: floran nästan borta (produktion 2–6 g/m²·år) tills priset följer ET₀ (0279) |
 | ~~0279~~ | vattnets pris ur avdunstningsbehovet: transpirationskvoten `ET₀ · 1000 / WP*`, WP* 17 g/m² (C3, FAO 66) | vattnet, P3 steg 2b | **klart**, se nedan — produktion 140–161 g/m²·år (0275: 87), vattenbundna 0,33–0,41, ljusbundna 0,17–0,19, rotandel 0,70 → 0,65; avrinningen tillbaka; produktionen fortfarande utan årstid (kolet saknar temperaturgrind, P6) |
+| ~~0280~~ | temperaturens eftersläpning anpassad mot CRU: 0,83–0,96 mån i alla k-band (var 2,0 vid kusten och 1,0 i inlandet, ansatt); `lag = L0 + L1 k + L2 p + L3 k p` | klimatet | **klart**, se nedan — eftersläpningen 1,45 → 1,01 mån vid 48°; produktionen 140–161 → 105–125 g/m²·år, vattenbundna 0,33–0,41 → 0,45–0,51 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2917,6 +2918,46 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Temperaturens eftersläpning ur CRU (0280)
+
+*Dynamik, punkt 3 i ordningen före M1 (`TODO.md` §1).*
+
+`klimat.faseftersläpning` var ansatt till 2,0 månader vid kusten och 1,0 i
+inlandet. CRU CL 2.0 `tmp` (410 213 landrutor, 15–70°, viktade efter area,
+fasen ur en harmonisk anpassning; `runs/tfas/anpassa.py`) ger något annat:
+eftersläpningen är 0,83–0,96 månader i alla k-band, och kontinentaliteten
+förklarar ingenting (R² 0,00). Latituden förklarar en fjärdedel. Den nya formen
+är `lag = L0 + L1 k + L2 p + L3 k p`, med p = |φ|/100, och funktionen tar nu
+latituden. Restfelet är 0,28 månader, mot 0,62 för den gamla formen, som låg
+0,47 månader för sent i medel. Vid 48° och k 0,55 blir eftersläpningen 1,01
+mot CRU:s 0,97 (förut 1,45).
+
+Årsmedlet kontrollerades samtidigt. Vid havsnivå ger CRU 10,5 °C mot
+modellens 10,9 för läget, så det står kvar. Skillnaden mot de 7,4 °C som
+nämndes vid 0278 var bergsrutornas höjd. Amplituden stämmer (12,1 mot 12,2).
+
+Rökprovet är godkänt.
+
+**Mätt** (`runs/p280`, två frön, 100 år från jämviktsstarten, mot 0279),
+år 90–100:
+
+```
+                              0279          0280
+produktion g/m²·år            140–161       105–125
+ovan jord                     49–57         38–45
+stående g/m²                  275–314       205–248
+vattenbundna                  0,33–0,41     0,45–0,51
+ljusbundna                    0,17–0,19     0,18–0,19
+transpiration, mm             28–33         21–25
+avdunstning från marken, mm   470–478       483–494
+```
+
+Floran krymper med en knapp fjärdedel. Värmen kommer nu en halv månad
+tidigare och sammanfaller bättre med strålningens topp, så
+avdunstningsbehovet är som störst när ljuset är som starkast, och vattnet
+binder oftare. Produktionen saknar fortfarande årstid (106–136 per kvartal),
+och det är förrådets uppgift (0281).
 
 ### Vattnets pris ur avdunstningsbehovet (0279)
 

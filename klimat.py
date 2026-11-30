@@ -146,11 +146,20 @@ _T_MEAN_K1: float = -50.35
 _T_AMP_A0: float = 4.51
 _T_AMP_A1: float = 21.73
 
-# Termisk eftersläpning i månader. Havet lagrar värme och släpper den sent, så
-# den varmaste månaden ligger efter solståndet — två månader vid kusten, en i
-# inlandet. Det är samma tröghet som styr amplituden, sedd i tidsdomänen.
-_LAG_MARITIME: float = 2.0
-_LAG_CONTINENTAL: float = 1.0
+# Termisk eftersläpning i månader mellan sol och temperatur — **anpassad mot
+# mätdata** (0280). Den var ansatt till två månader vid kusten och en i
+# inlandet. CRU CL 2.0 `tmp` (New m.fl. 2002) visar något annat: på 410 213
+# landrutor mellan 15° och 70°, viktade efter area, är eftersläpningen ur en
+# harmonisk anpassning 0,83–0,96 månader i alla k-band, och k förklarar
+# ingenting (R² 0,00). Latituden förklarar en fjärdedel. Formen är
+#
+#   lag = L0 + L1 k + L2 p + L3 k p,   p = |φ|/100 (15–70°)
+#
+# och restfelet är 0,28 månader, mot 0,62 för den gamla formeln, som låg 0,47
+# månader för sent i medel. Vid 48° och k 0,55 ger formen 1,01 mot CRU:s
+# 0,97 (förut 1,45). Skriptet ligger i runs/tfas/anpassa.py. Havets tröghet
+# syns i amplituden men knappt i fasen över land.
+_LAG: tuple = (0.172, 0.502, 2.093, -1.690)
 
 
 def arsmedeltemperatur(latitud: float, kontinentalitet: float) -> float:
@@ -171,10 +180,12 @@ def arsamplitud(latitud: float, kontinentalitet: float) -> float:
     return (_T_AMP_A0 + _T_AMP_A1 * k) * math.sin(math.radians(abs(float(latitud))))
 
 
-def faseftersläpning(kontinentalitet: float) -> float:
-    """Termisk eftersläpning i månader, mellan sol och temperatur."""
+def faseftersläpning(latitud: float, kontinentalitet: float) -> float:
+    """Termisk eftersläpning i månader, mellan sol och temperatur (anpassning
+    mot CRU CL 2.0; se `_LAG`)."""
     k = _klamp01(kontinentalitet)
-    return _LAG_MARITIME + (_LAG_CONTINENTAL - _LAG_MARITIME) * k
+    p = min(0.70, max(0.15, abs(float(latitud)) / 100.0))
+    return _LAG[0] + _LAG[1] * k + _LAG[2] * p + _LAG[3] * k * p
 
 
 def halvklotstecken(latitud: float) -> float:
@@ -196,7 +207,7 @@ def beskriv(latitud: float, kontinentalitet: float) -> str:
         f"latitud {float(latitud):+.1f}° kontinentalitet {_klamp01(kontinentalitet):.2f}"
         f"  ->  årsmedel {Tm:.1f} °C  amplitud ±{Ta:.1f}"
         f"  (kallast {Tm - Ta:.1f}, varmast {Tm + Ta:.1f})"
-        f"  eftersläpning {faseftersläpning(kontinentalitet):.1f} mån"
+        f"  eftersläpning {faseftersläpning(latitud, kontinentalitet):.1f} mån"
     )
 
 

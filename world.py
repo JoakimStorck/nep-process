@@ -873,7 +873,7 @@ class World:
         kont = float(self.WP.kontinentalitet)
         self.T_mean = float(arsmedeltemperatur(lat, kont))
         self.T_amp = float(arsamplitud(lat, kont)) * float(halvklotstecken(lat))
-        self.season_lag = float(faseftersläpning(kont))
+        self.season_lag = float(faseftersläpning(lat, kont))
 
         self._update_temperature()
 
