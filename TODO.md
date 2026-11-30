@@ -47,6 +47,35 @@ Tre resultat bär planen:
 - **Den första splittrande selektionen har uppstått:** strukturandelen väljs
   nedåt där vattnet binder och uppåt där näringen gör det.
 
+**Efter P2–P3** (0275–0279, 30 november; facittabellen i
+`docs/vaxternas-livscykel.md` 10.6a), år 90–100 från jämviktsstarten:
+
+| | |
+|---|---|
+| produktion | 140–161 g/m² och år, varav ovan jord 49–57 |
+| stående massa | 275–314 g/m² |
+| vattenbundna / ljusbundna | 33–41 % / 17–19 % |
+| rotandel | 0,65 (var 0,77 och stigande) |
+| bladarealindex | 0,5 |
+| ljus som når marken | 76–79 % |
+| vattnets pris | 200 kg/kg, som FAO 66 |
+
+Floran är fortfarande omkring en tiopotens för gles ovan jord. Produktionen
+saknar årstid: på sommaren binder plantornas näringsupptag och på vintern
+ljuset, och det ger samma takt.
+
+**Nästa steg före M1, i ordning** (beslutat 30 november):
+
+1. Facittabellen efter 0279. *Klar* (10.6a).
+2. A9: källor för produktionens årstid, plantor per m² och förnans mängd.
+3. Temperaturens fas mot CRU. Eftersläpningen är 1,45 månader mot CRU:s
+   0,97, och årsmedlet ska kontrolleras mot rutor på låg höjd.
+4. Frusen mark: under tjäle når rötterna inte markvattnet. Först en källa
+   för markens temperatur och tjäle.
+5. A12: bindningsandelarna som medel över intervallet (instrumentpatch).
+6. P1:s omträning mot körningar med vattnet ur klimatet.
+7. M1.
+
 **Faunans tak** gör körningar med fauna dyra: med mer föda boomar den upp till
 `max_antal`, och utfallet mäter taket, inte regleringen.
 
@@ -291,7 +320,9 @@ finns i krönikan.
   modellens klimat blir 865 mm mot 736–779 med CRU:s, eftersom modellens
   höst är för varm (september 19,9 mot 14,0 °C).
 - P4: näringen är florans egen (mineraliseringen är 14 gånger vittringen),
-  och bördigheten följer beståndet.
+  och bördigheten följer beståndet; nedbrytningen har konstant takt utan
+  temperatur och fukt, så kvävet frigörs lika mycket på vintern (mätt 30
+  november).
 - P5: boom och krasch i alla körningar; konkurrensen är ren scramble;
   fortplantningen läser inte trängseln; livshistorien skenar under boomen;
   designskissen för reglering; förtur vid betet ger nästan inget; rang kräver
@@ -299,7 +330,13 @@ finns i krönikan.
   parningsmisslyckande under ~500 djur; parningsradien mot steget per tick;
   ticken som en rak linje mellan två ändpunkter; bete i varje tick.
 - P6: olika växtstrategier uppstår inte; ingen planta når sin vuxenmassa;
-  temperaturgrinden verkar inte på kolet; miljön varierar mest i cellskala.
+  miljön varierar mest i cellskala.
+- P6: fotosyntesens temperaturkurva. Att lägga upptagets gaussiska grind på
+  kolet är struket: formen saknar källa, och Ruimys ε innehåller redan
+  temperaturen (10.6a). Kurvan behöver tre saker: en källa och ett ε som hör
+  ihop med den, en avvägning där bredd kostar topp (temperaturbredden är fri
+  i dag och glider mot taket), och ett beslut om vad som är gemensamt och vad
+  som är ärftligt.
 - P7: jorddjupet ur Heimsath föll; topografin är flack; reliefens 53 m i
   scenariot stämmer inte med landets 20–29 m.
 

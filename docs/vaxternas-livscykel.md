@@ -1266,7 +1266,7 @@ och generationstiden går inte att läsa där.
 3. **Kronan** (steg 4), som redan är beslutad.
 4. **Fixering och klonal tillväxt.**
 
-### 10.6 Vattnet och kolet — *Förslag* (29 november)
+### 10.6 Vattnet och kolet — *Byggt i 0270 och 0279* (29–30 november)
 
 **Det som saknas** (selektionsmätningen i 10.5): vattnet begränsar i dag bara
 kroppens tillväxt. Kärnan räknar `dm_water = w_avail / water_per_kg` och tar
@@ -1392,6 +1392,68 @@ blötast                       0,008 → 0,011             +0,047          0,008
 **Förbehåll:** WP* gäller grödor med god kvävetillgång (150–250 kg N per ha,
 s. 240) och sjunker vid brist. Att modellens kg vävnad är torrsubstans är
 samma antagande som i 0267.
+
+#### 10.6a Läget mot facit efter P3 — *Mätt* (30 november)
+
+Facittabellen ur rapporten `rapporter/2026-11-30-floran-500-ar.md` (3.4), med
+samma räkning (`runs/p279/facit.py`, utskriften i `facit.txt`). Kolumnerna är
+två frön vardera, år 90–100 från jämviktsstarten, och p500:s jämviktsarm år
+490–500.
+
+| storhet | verklighet (källa) | p500 | 0275 | 0279 |
+|---|---|---|---|---|
+| produktion totalt, g/m²·år | 700–2 000 (Scurlock tab. 6) | 61 | 87–88 | 140–161 |
+| produktion ovan jord | 197–1 072, medel 508 (Scurlock tab. 6) | 14 | 26–27 | 49–57 |
+| rötternas andel | 0,46–0,95 (Scurlock tab. 5) | 0,77 | 0,70 | 0,65 |
+| bladarealindex | 4–7 (Monsi & Saeki tab. 5) | 0,18 | 0,31 | 0,48–0,54 |
+| ljus vid marken | 2–3 % (Monsi & Saeki s. 553) | 91 % | 86 % | 76–79 % |
+| kväve på land, g/m² | ~700, mest organiskt (Booth s. 147) | 10,0 | 10,7 | 15,2–15,4 |
+| vattnets pris, kg/kg | 180–300 (FAO 66) | — | 1 740–1 765 | 200–204 |
+| plantor per m² | källa saknas (A9) | 0,08 | 0,07 | 0,10 |
+| förna, g/m² | källa saknas (A9) | 318 | 464 | 857–902 |
+| produktionens årstid | vår och försommar (källa saknas, A9) | jämn | jämn | jämn |
+
+- **Ovan jord har produktionen fyrdubblats** sedan 500-årsförsöket, men den
+  är fortfarande omkring en tiondel av Scurlocks medel. Bladarealindex är en
+  tiondel av det verkliga, och tre fjärdedelar av ljuset når marken.
+- **Vattnets pris stämmer nu med källan.** Priset är räknat som
+  transpirationen delad med produktionen. Det är 200–204 kg/kg i 0279. I
+  0275 var det 1 740–1 765, högre än parametern 1 176, eftersom också kolet
+  till fröna betalar vatten men inte räknas i produktionen.
+- **Kvävet ökar** från 10 till 15 g/m², men det är en sjuttiondel av det
+  verkliga, och hälften är fritt. Det är P4.
+- **Plantorna är små.** Medianen är 0,27 kg mot en vuxenmassa på 32 kg, och
+  13 % är mogna.
+
+**Årstiden, mätt per månad** (`runs/tgrind/probe_arstid.py`, ett frö, år
+30–40 från jämviktsstarten med 0279; `tabell.txt`). Tabellen visar produktion
+och vad som binder de växande plantorna:
+
+```
+månad           T °C  PAR MJ/m²·d  grind  prod g/m²·mån  ljus  vatten  näring
+20 mar–20 apr    5,1     6,5       0,88      15,4       0,08   0,26    0,66
+20 maj–20 jun   17,2     9,8       0,80      11,6       0,01   0,35    0,65
+20 jul–20 aug   23,0     8,6       0,71      11,7       0,00   0,38    0,61
+20 sep–20 okt   16,6     4,3       0,91      15,8       0,09   0,33    0,59
+20 nov–20 dec    4,6     1,8       0,72      12,3       0,48   0,07    0,46
+20 jan–20 feb   −1,2     2,6       0,62      14,5       0,34   0,15    0,51
+```
+
+- **Produktionen är jämn och lägst på sommaren.** Sommaren binds av
+  näringen, trots 12,7 g fritt kväve per m² i marken, så det är plantornas
+  upptag och inte markens förråd som binder. Vintern binds av ljuset, men
+  vinterljuset räcker till lika mycket som sommarens näring.
+- **Temperaturgrinden** (plantans gaussiska grind, som bara verkar på
+  upptaget) ligger på 0,61–0,91 hela året. Optimum har glidit till 12,3 °C och
+  bredden till 13,8 °C. Bredden kostar inget och fortsätter mot taket på 18.
+- **Att lägga samma grind på kolet är struket.** Formen är byggd för
+  upptaget och inte för fotosyntesen. Den har ingen källa, och Ruimys ε
+  (2,4 g/MJ) är ett säsongsmedel där temperaturen redan ingår, så grinden
+  skulle räkna den två gånger. Fotosyntesens temperaturkurva hör till P6 och
+  behöver en källa, ett ε som hör ihop med den, och en avvägning mellan bredd
+  och topp.
+- **Det som saknas för vintern är fysik som gäller alla:** frusen mark ger
+  inget vatten åt rötterna. Det kommer efter temperaturens fas (TODO).
 
 ---
 
