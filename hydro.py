@@ -66,7 +66,7 @@ except Exception:  # pragma: no cover - beror på miljön
 @_njit(cache=True, fastmath=True)
 def soil_pass(soil, rain_dt, T_air, T_off, T0, T_span, oro,
               et_max_dt, capacity, baseflow_k, sea, lake_id, water,
-              submerged_thr, runoff, acc):
+              submerged_thr, runoff, acc, deficit, cover, tew, rew):
     """
     Markvattnet, punktvis. Returnerar via `runoff` och två summor i `acc`.
 
@@ -89,6 +89,18 @@ def soil_pass(soil, rain_dt, T_air, T_off, T0, T_span, oro,
 
     acc[0] = tillförd nederbörd, acc[1] = avdunstat. Båda över land; havet har
     inget markvatten och räknas i sitt eget lager.
+
+    **Avdunstningen ur ytskiktet (0276).** Markavdunstningen tog ur hela
+    rotzonen med `g · et_max · s / kapacitet` och tog 81 % av regnet
+    (docs/geologin-och-vattnet.md 7.1a). Nu följer den FAO-56:s ytskikt
+    (refs/allen-1998.pdf, ekv. 71–74 och tabell 19, s. 144): `deficit` är
+    ytskiktets uttorkning i mm. Regnet väter ytan och minskar uttorkningen.
+    Avdunstningen sker med full takt så länge uttorkningen är under `rew`
+    (det lättavdunstade) och avtar sedan linjärt till noll vid `tew` (det
+    som alls kan avdunsta ur ytskiktet), `Kr = (tew − D)/(tew − rew)`. Den sker
+    bara från den bara marken, `1 − cover`, där `cover` är bladens ljusfångst
+    `1 − exp(−k Λ)` som floran skriver (förra ticken). Vattnet tas ur
+    rotzonens förråd `soil`, som ytskiktet är en del av.
 
     **Seriell sedan 0204.** Kärnan var kompilerad med `parallel=True`. Uppmätt
     vid f6-256 i jämvikt, 65 536 celler, ledig maskin: hydro_pass 0,65 ms med
@@ -118,20 +130,35 @@ def soil_pass(soil, rain_dt, T_air, T_off, T0, T_span, oro,
         s = soil[i] + p
         p_tot += p
 
-        # Avdunstningen avtar med torrhet: full potential vid mättnad, noll vid
-        # tom mark. Utan den termen torkar marken ut till exakt noll och
-        # markfuktigheten blir en binär grind i stället för en gradient.
+        # Ytskiktet (0276): regnet väter ytan, och avdunstningen avtar när ytan
+        # torkat förbi det lättavdunstade.
+        D = deficit[i] - p
+        if D < 0.0:
+            D = 0.0
+        if D <= rew:
+            kr = 1.0
+        elif D >= tew:
+            kr = 0.0
+        else:
+            kr = (tew - D) / (tew - rew)
         T = T_air + T_off[i]
         g = (T - T0) / T_span
         if g < 0.0:
             g = 0.0
         elif g > 1.0:
             g = 1.0
-        e = g * et_max_dt * (s / capacity)
+        bar = 1.0 - cover[i]
+        if bar < 0.0:
+            bar = 0.0
+        e = g * et_max_dt * kr * bar
         if e > s:
             e = s
         s -= e
         e_tot += e
+        D += e
+        if D > tew:
+            D = tew
+        deficit[i] = D
 
         q = 0.0
         if s > capacity:

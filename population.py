@@ -3199,6 +3199,7 @@ class Population:
         produced = float(dm[grew].sum()) if np.any(grew) else 0.0
         taken = float(spent.sum())
         self._skugga_monteith(lam, produced, dt)
+        self._skriv_bladtackning(lam)
 
         if produced > 0.0 or died > 0.0 or np.any(shedding):
             self._flora_summary_cache = None
@@ -3210,6 +3211,17 @@ class Population:
     # växtform står i tilläggsmaterialet). PAR, solskenskvoten och PAR-andelen
     # kommer sedan 0266 ur klimat.py.
     SKUGGA_SLA_WRIGHT_M2 = 20.0
+
+    def _skriv_bladtackning(self, lam: np.ndarray) -> None:
+        """
+        Bladens ljusfångst per cell, `1 − exp(−k Λ)`, till världen (0276).
+
+        Markpasset avdunstar bara från den bara marken. Floran är fältets enda
+        skrivare. Λ gäller ticken som just räknats, och markpasset läser det
+        nästa tick.
+        """
+        k = float(self.WP.light_extinction)
+        np.subtract(1.0, np.exp(-k * np.asarray(lam, dtype=np.float64)), out=self.world.bladtackning)
 
     def _ljus_full_cell(self, dt: float) -> float:
         """
@@ -3414,6 +3426,7 @@ class Population:
 
         store.set_flora_claims(claimed, fl[row_plant], row_cell, row_share)
         self._skugga_monteith(lam, float(produced), dt)
+        self._skriv_bladtackning(lam)
         self._last_flora_light_limited = float(light_lim)
         self._last_flora_water_limited = float(water_lim)
 

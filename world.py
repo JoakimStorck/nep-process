@@ -301,6 +301,12 @@ class WorldParams:
     # tjugo celler och inga fåror kunde bildas.
     # mm per månad; omräknad (1,0 · 98 mm), inte härledd.
     reinfiltration_max: float = 98.0
+    # Ytskiktet (0276): det som kan avdunsta ur markens översta 0,10 m innan
+    # avdunstningen upphör (TEW) och det som avdunstar med full takt (REW), mm.
+    # FAO-56 tabell 19, s. 144 (refs/allen-1998.pdf), lerjord: REW 8–10, TEW
+    # 16–22; mitten av intervallen.
+    ytans_tew_mm: float = 19.0
+    ytans_rew_mm: float = 9.0
     # Öppet vatten avdunstar utan markens torrhetsbroms. Multiplikator på
     # `et_max` för sjöyta.
     lake_evap_mult: float = 1.0
@@ -739,6 +745,12 @@ class World:
         # avrundningen systematiskt och balansen drev 5,4e-8 relativt, linjärt
         # i tid; i float64 ligger den vid 1e-16.
         self.soil_water = np.zeros(nc, dtype=np.float64)
+        # Ytskiktets uttorkning, mm (0276); ytan börjar våt. Ägs av markpasset.
+        self.ytans_underskott = np.zeros(nc, dtype=np.float64)
+        # Bladens ljusfångst per cell, 1 − exp(−k Λ) (0276). Skrivs av floran
+        # efter tillväxten (`Population._skriv_bladtackning`), läses av
+        # markpasset nästa tick; den bara marken avdunstar.
+        self.bladtackning = np.zeros(nc, dtype=np.float64)
         # discharge i float64: sjöarnas magasin och havets utflöde summeras ur
         # den, och vattenbalansen ska kunna påstås på 1e-6.
         self.discharge = np.zeros(nc, dtype=np.float64)
@@ -1188,6 +1200,8 @@ class World:
             dr.sea, dr.lake_id, self.water,
             float(WP.submerged_threshold),
             self._runoff, self._hydro_acc,
+            self.ytans_underskott, self.bladtackning,
+            float(WP.ytans_tew_mm), float(WP.ytans_rew_mm),
         )
         added = float(self._hydro_acc[0])
         removed = float(self._hydro_acc[1])

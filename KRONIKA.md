@@ -2701,6 +2701,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0274~~ | loggarnas takt schemaläggs kumulativt: nästa post räknas från den förra schemalagda tiden, inte från posttiden | mätningen | **klart**, se nedan — banan orörd; intervallen 30/31 tick i stället för alltid 31 (1 mån) eller 92 (3 mån) |
 | ~~—~~ | mätning: vattenbudgeten i dag (P2 steg 1), `f6-256-utan-fauna-jamvikt` 100 år (`runs/p2-budget`) | vattnet, P2 | **klart** — markavdunstningen tar 81 % av regnet, transpirationen 18 %, avrinningen 0,4 %; landskapet torkar ut när floran växer (sjöarna halveras, fårorna försvinner); `docs/geologin-och-vattnet.md` 7.1a |
 | ~~0275~~ | vattnet i millimeter: nederbörd 551 mm/år ur CRU, markens kapacitet 150 mm (FAO-56), sjövolymer i mm mot terrängen i meter, priset som transpirationskvot 1 176 kg/kg | vattnet, P2 | **klart**, se nedan — produktionen 58 → 87 g/m²·år, vattenbundna 0,93 → 0,73; men avrinningen och fårorna försvann |
+| ~~0276~~ | markavdunstningen ur ytskiktet: FAO-56 REW 9 och TEW 19 mm, bara från den bara marken (1 − bladens fångst) | vattnet, P3 steg 1 | **klart**, se nedan — med duggregn varje dag *sämre*: markavdunstning 71 → 92 % av regnet, produktion 87 → 27 g/m²·år; kräver regn i skurar (0277) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2913,6 +2914,46 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Markavdunstningen ur ytskiktet (0276)
+
+*Dynamik, P3 steg 1 (`TODO.md`).*
+
+`hydro.soil_pass` avdunstade ur hela rotzonen med `g · et_max · s/kapacitet`
+och tog 81 % av regnet (geologin 7.1a). Nu följer markavdunstningen FAO-56:s
+ytskikt (ekv. 71–74, tabell 19, s. 144):
+
+- `World.ytans_underskott` är ytskiktets uttorkning i mm.
+- Regnet väter ytan.
+- Avdunstningen sker med full takt till `ytans_rew_mm = 9` och avtar sedan
+  linjärt till noll vid `ytans_tew_mm = 19` (lerjord, mitten av intervallen).
+- Den sker bara från den bara marken, `1 − World.bladtackning`, där
+  `bladtackning` är bladens ljusfångst `1 − exp(−k Λ)`. Floran skriver den
+  efter tillväxten (`Population._skriv_bladtackning`, båda vägarna), och
+  markpasset läser den nästa tick.
+
+Rökprovet är godkänt, med vattenbalansen 2e-15. Budgetsonden
+(`runs/p2-budget/probe_vatten.py`) läser nu `acc` som sextonde argument.
+
+**Mätt** (`runs/p276`, två frön, 100 år från jämviktsstarten, mot `runs/p275`),
+år 90–100:
+
+```
+                              0275          0276
+avdunstning från marken, mm   373 (71 %)    505 (92 %)
+transpiration, mm             153           42
+produktion g/m²·år            87–88         27
+stående g/m²                  150–151       45–46
+vattenbundna                  0,73          0,99
+fåror                         0             0
+```
+
+**Sämre, och av ett förutsett skäl.** Nederbörden faller som duggregn varje
+dygn (551 mm jämnt fördelat, 1,5 mm per dag). Ytskiktet väts då varje dag och
+avdunstar med full takt från den nästan helt bara marken (fångsten ~10 %). Den
+gamla formeln dämpade med markens fuktkvot. FAO:s ytskikt verkar genom att ytan
+torkar mellan regnen, och det kräver regn i skurar: 134 regndagar per år för
+läget (CRU `rd0`). Det byggs i 0277. Hjälper det inte tas 0276 tillbaka.
 
 ### Vattnet i millimeter (0275)
 
