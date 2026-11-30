@@ -66,17 +66,21 @@ utvärderingarna görs när en vald milstolpe är nådd.
   gäller. En dynamikändring får en kort mätning med två frön, 50–100 år från
   jämviktsstarten, mot föregående version. Den visar riktning och storlek,
   inte jämviktsnivå, och utfallet står i commitmeddelandet.
-- **Vid en milstolpe:** en fullständig utvärdering som försök, med 500 år, två
-  starter eller jämviktsstarten, minst tre frön när skillnaderna är runt en
-  procent, och facittabellen. Den skrivs som rapport i `rapporter/` i
-  IMRAD-form med en åtgärdslista, och TODO justeras efter den. Förlagan är
+- **Vid en milstolpe:** en utvärdering som försök, så lång som jämvikten
+  kräver, i dag omkring 150 år från jämviktsstarten (floran ställer in sig på
+  75–140 år). Minst tre frön när skillnaderna är runt en procent, och
+  facittabellen. Den skrivs som rapport i `rapporter/` i IMRAD-form med en
+  åtgärdslista, och TODO justeras efter den. Förlagan är
   `rapporter/2026-11-30-floran-500-ar.md`.
+- **500 år är aldrig ett regelbundet test.** Det är ett experiment som görs
+  när det är särskilt motiverat, som M0, där frågan gällde historieberoende
+  och tidsskalor.
 
 **Milstolparna:**
 
 | milstolpe | när | vad som prövas |
 |---|---|---|
-| M0 | uppnådd 30 november | floran under 500 år efter 0266–0272 (rapporten ovan) |
+| M0 | uppnådd 30 november | floran under 500 år efter 0266–0272 (rapporten ovan; experiment, inte mall för längden) |
 | M1 | P2 och P3 klara | vattnet med enheter och pris ur klimatet: rikligheten, årstiden och rotandelens broms |
 | M2 | P4 och P1:s omträning klara | kvävets kvarhållning; startens drift |
 | M3 | P6:s första steg klart | florans strategier: delning längs gradienter och skiktning |
