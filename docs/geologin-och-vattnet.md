@@ -344,6 +344,44 @@ terräng i meter fylls sjöarna långsammare och fårorna blir grundare. Sjöarn
 jämvikt (inflöde mot avdunstning per yta) skalar med, men tiden att fylla dem
 och fårornas form gör det inte.
 
+#### 7.1a forts. Vattenbudgeten i dag — *Mätt* (30 november, P2 steg 1)
+
+`f6-256-utan-fauna-jamvikt`, frö 1, 100 år, med sonden
+`runs/p2-budget/probe_vatten.py`. Sonden är bitidentisk och omsluter
+`hydro_soil_pass`, `hydro_route`, `hydro_pass` och växternas uttag.
+Budgeten går ihop med en rest under 0,1 mm. Värdena är mm per år och
+landcell, med skalan 98 mm per enhet ur 7.1a:
+
+```
+                          år 1–3     år 90–100    andel av regnet år 90–100
+nederbörd                   536         536            100 %
+avdunstning från marken     472–487     434             81 %
+transpiration               15–39       95              18 %
+avdunstning från sjöar      5–6         5                1 %
+avrinning till havet        20–31       2                0,4 %
+
+sjöceller med vatten        2 404–2 412 av 2 417     1 228 av 2 417
+fåror (celler)              3 918–4 534               189–411
+mättad mark                 45–56 %                   0,4 %
+```
+
+- **Markavdunstningen tar fyra femtedelar av regnet.** `soil_pass` avdunstar
+  ur hela rotzonens förråd med `grind · et_max · s / kapacitet`, alltså med
+  full potentiell takt gånger fuktkvoten. I verkligheten torkar ytan, och
+  avdunstningen faller när det lättavdunstade är borta: 16–22 mm i en lerjords
+  översta 0,10 m (TEW, FAO-56 tabell 19, s. 144, ekv. 71–74). Under ett slutet
+  bestånd avdunstar marken knappt alls. I en gräsmark dominerar
+  transpirationen (andelen saknar källa i `refs/`). Det är en vattensänka som
+  är större än priset (7.1a), och den hör till P3:s markavdunstning
+  (`ET₀ · Ke`, med Ke begränsad av TEW och REW).
+- **Landskapet torkar ut när floran växer.** Sjöarna halveras, fårorna
+  nästan försvinner och avrinningen till havet faller från 31 till 2 mm per
+  år. I en tempererad fuktig region rinner en betydande andel av nederbörden
+  av (källa saknas).
+- Transpirationen per producerad massa är 95 mm mot 60 g/m², alltså omkring
+  1 600 kg vatten per kg tillväxt, eftersom fröets kol också kostar vatten
+  (0270).
+
 #### 7.1b P2: vattnet i millimeter — *Förslag* (30 november)
 
 **Mål:** markvatten, nederbörd, avdunstning, avrinning och transpiration i mm,
