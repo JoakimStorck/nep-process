@@ -131,6 +131,11 @@ sådda plantorna svälter ihjäl vid första ticken.
 
 ### P2. Vattnet i millimeter (`docs/geologin-och-vattnet.md` 7.1a–b)
 
+*Byggt i 0275.* Produktionen steg från 58 till 87 g/m² och år, och andelen
+vattenbundna föll från 0,93 till 0,73, eftersom 150 mm kapacitet buffrar
+regnet. Men vattendragen försvann (ingen avrinning, inga fåror), eftersom
+markavdunstningen tar ur hela rotzonen. Det rättas i P3.
+
 *Mätt 30 november, utan kod:* med en skala där nederbörden blir CRU:s 551
 mm/år är markens kapacitet 59 mm (FAO-56 ger 65–270), avdunstningen 113
 mm/mån (rimligt) och vattnets pris **1 178 kg/kg TS mot 180–300** (FAO 66).
@@ -148,6 +153,13 @@ sjöar och fåror. P2 är därför en dynamikändring och ingen ren omskalning.
    och fåror. Kort mätning med två frön.
 
 ### P3. Vattnets pris ur klimatet (`docs/vaxternas-livscykel.md` 10.6 steg 3)
+
+*Efter 0275 har P3 två delar, i den här ordningen, en ändring per commit:*
+
+1. **Markavdunstningen** ur ytskiktet, med FAO-56:s Ke, TEW och REW
+   (tabell 19, ekv. 71–74) och bara på den bara marken. Det är det som ska ge
+   tillbaka avrinningen och vattendragen.
+2. **ET₀ och transpirationens pris** som nedan.
 
 *Mål:* ET₀ per dygn ur FAO-56 Penman–Monteith med klimatet. Dygnsspannet
 anpassas mot CRU som solskenet i 0266, ångtrycket tas ur Tmin och vinden är 2

@@ -2700,6 +2700,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0273~~ | `live_flora_plot.py`: följer florans utfall i flera världsloggar medan körningarna går (massa, produktion, struktur och rotandel, plantor, kväve, bindning; tid i år) | verktygen | **klart**, se nedan — läser bara loggarna |
 | ~~0274~~ | loggarnas takt schemaläggs kumulativt: nästa post räknas från den förra schemalagda tiden, inte från posttiden | mätningen | **klart**, se nedan — banan orörd; intervallen 30/31 tick i stället för alltid 31 (1 mån) eller 92 (3 mån) |
 | ~~—~~ | mätning: vattenbudgeten i dag (P2 steg 1), `f6-256-utan-fauna-jamvikt` 100 år (`runs/p2-budget`) | vattnet, P2 | **klart** — markavdunstningen tar 81 % av regnet, transpirationen 18 %, avrinningen 0,4 %; landskapet torkar ut när floran växer (sjöarna halveras, fårorna försvinner); `docs/geologin-och-vattnet.md` 7.1a |
+| ~~0275~~ | vattnet i millimeter: nederbörd 551 mm/år ur CRU, markens kapacitet 150 mm (FAO-56), sjövolymer i mm mot terrängen i meter, priset som transpirationskvot 1 176 kg/kg | vattnet, P2 | **klart**, se nedan — produktionen 58 → 87 g/m²·år, vattenbundna 0,93 → 0,73; men avrinningen och fårorna försvann |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2912,6 +2913,58 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Vattnet i millimeter (0275)
+
+*Dynamik, P2 i `TODO.md`. Skissen och mätningen står i
+`docs/geologin-och-vattnet.md` 7.1a–b.*
+
+Vattnet saknade enhet. Markvattnet, nederbörden, avdunstningen och sjöarnas
+magasin räknas nu i mm vattenpelare. Terrängen, sjöarnas nivåer och
+djupfältet `water` står kvar i längdenheten 10 m.
+
+- **`nederbord_mm_ar = 551`** (CRU-normalen för läget) ersätter
+  `rain_base`. Månadsbasen räknas ur temperaturprofilen och landets orografi
+  (`World._berakna_rain_bas_mm`).
+- **`soil_capacity = 150` mm**, som är TAW enligt FAO-56 ekv. 82 med tabell 19
+  och 22. Den var 59 mm i skalan ur nederbörden, så det är den enda nivå som
+  flyttas med avsikt.
+- **`et_max` och `reinfiltration_max`** räknas om med skalan 98 mm per enhet.
+  `channel_k` räknas om med 98^−0,4, så att fårornas djup står still. De är
+  märkta som omräknade och ersätts i P3.
+- **Sjöarnas `lake_cap` och `lake_vol`** räknas om till mm · celler med
+  `MM_PER_LANGDENHET = 10 000` när världen skapas. Magasinet och nivåerna
+  följer.
+- **`transpirationskvot = 1 176` kg/kg** ersätter `water_per_kg`. Det är samma
+  pris i enhet, och kärnan får `kvot / 100` mm per kg.
+- **Jämviktsstarten** räknar om markvattnet med `W_mm_per_enhet = 98`
+  (`jamvikt_parametrar.yaml`) i väntan på omträningen.
+
+Rökprovet är godkänt, med vattenbalansen 5e-16 och näringsbalansen 3e-11.
+`--verify-flora-growth` ger 4e-16.
+
+**Mätt** (`runs/p275`, två frön, 100 år från jämviktsstarten, mot
+`runs/p2-budget`), år 90–100:
+
+```
+                              före     0275
+produktion g/m²·år              58     87–88
+stående g/m²                    94     150–151
+plantor (tusen)                406     349–364
+vattenbundna                  0,93     0,73
+ljusbundna                    0,01     0,04
+avdunstning från marken, mm    434     373 (81 → 71 % av regnet)
+transpiration, mm               95     153 (18 → 29 %)
+avrinning till havet, mm       2,3     0
+fåror (celler)                 302     0
+```
+
+Kapaciteten buffrar regnet mellan skurarna, och floran växer med hälften. Men
+marken mättas nästan aldrig, och vattendragen försvann. Det beror på att
+markavdunstningen tar ur hela rotzonen med full takt, och det rättas i P3.
+Sjöarna står fullare som en transient: deras volymer i verkliga mm töms
+mycket långsamt. Jämviktsstarten klämmer (markvattnet utan växter ligger över
+träningens intervall), så starten är ungefärlig.
 
 ### Loggarnas takt utan glidning (0274)
 

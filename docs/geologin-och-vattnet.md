@@ -124,10 +124,18 @@ varierar inte i rummet.
 4. härledda fält      nivåer, fåra eller sluttning
 ```
 
-Parametrar: `soil_capacity = 0,60`, `et_max = 1,15` per månad,
-`baseflow_frac = 0,25` per månad, `reinfiltration_max = 1,0` per månad. Vid
-start står marken på kapaciteten. Havet och dränkta sjöceller har inget
-markvatten.
+Parametrar sedan 0275, i mm (7.1b):
+
+- `nederbord_mm_ar = 551`; månadsbasen räknas ur temperaturprofilen och
+  orografin.
+- `soil_capacity = 150` mm (TAW enligt FAO-56).
+- `et_max = 113` mm/mån (omräknad).
+- `baseflow_frac = 0,25` per månad.
+- `reinfiltration_max = 98` mm/mån (omräknad).
+- Sjöarnas volymer i mm · celler (`MM_PER_LANGDENHET = 10 000`).
+
+Vid start står marken på kapaciteten och sjöarna är fulla. Havet och dränkta
+sjöceller har inget markvatten.
 
 Vattenbalansen är exakt av strukturella skäl, uppmätt drift ~1e-14 relativt.
 
@@ -382,7 +390,7 @@ mättad mark                 45–56 %                   0,4 %
   1 600 kg vatten per kg tillväxt, eftersom fröets kol också kostar vatten
   (0270).
 
-#### 7.1b P2: vattnet i millimeter — *Förslag* (30 november)
+#### 7.1b P2: vattnet i millimeter — *Byggt i 0275* (30 november)
 
 **Mål:** markvatten, nederbörd, avdunstning, avrinning och transpiration i mm,
 och sjöar och fåror i volym och djup mot en terräng i meter, med konstanter
@@ -417,6 +425,41 @@ priset (1 178 kg/kg) står kvar. Sjöarna krymper eller fylls långsammare.
 
 **Steget efter, P3**, se `docs/vaxternas-livscykel.md` 10.6 steg 3: priset blir
 `ET₀ · 1000 / WP*`, och den potentiella avdunstningen blir ET₀.
+
+**Mätt efter 0275** (`runs/p275`, `f6-256-utan-fauna-jamvikt`, två frön, 100
+år, sonden från steg 1, mot `runs/p2-budget`). Medel för år 90–100, mm per år
+och landcell:
+
+```
+                          före 0275     0275
+nederbörd                   536          529
+avdunstning från marken     434 (81 %)   373 (71 %)
+transpiration                95 (18 %)   153 (29 %)
+avdunstning från sjöar        5            3
+avrinning till havet          2,3          0
+fåror (celler)              302            0
+sjöceller med vatten      1 278        2 265 av 2 417
+```
+
+Floran år 90–100: produktionen 58 → 87–88 g/m² och år, stående massa 94 →
+150–151 g/m², plantor 406 → 349–364 tusen, vattenbundna 0,93 → 0,73,
+ljusbundna 0,01 → 0,04 och rotandel 0,708 → 0,697.
+
+- **Bufferten gör skillnad.** Med 150 mm kapacitet sparar marken regnet mellan
+  skurarna, och växterna hinner ta mer innan avdunstningen tar det.
+  Förutsägelsen ("produktionen ändras lite") var fel: kapaciteten bar mer än
+  priset.
+- **Vattendragen försvann.** Marken mättas nästan aldrig, och avrinningen och
+  fårorna är noll. Det är orimligt för en fuktig region, och orsaken är
+  markavdunstningen ur hela rotzonen (7.1a), som P3 rättar med ytans torka
+  (TEW).
+- **Sjöarna** står fullare, men det är en transient. Volymerna är nu i
+  verkliga mm mot terrängen och omkring hundra gånger större mot inflödet, så
+  de töms mycket långsamt från sin fulla start.
+- Nederbörden blev 529 mm mot målet 551. Sjöcellerna räknas i orografins
+  medel men tar inget regn i markpasset (en skillnad på 4 %).
+- Jämviktsstarten varnar: markvattnet utan växter ligger nu över träningens
+  intervall, och skattningen klämmer. P1 tränas om efter P3.
 
 ### 7.2 Berggrund och jordlager
 

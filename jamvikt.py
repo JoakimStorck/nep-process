@@ -251,7 +251,9 @@ def skatta(dv: dict, par: dict) -> dict:
     Väntevärdena per cell ur drivarna. Celler som är hav eller sjö får inga
     plantor; deras förråd lämnas åt världens startvärden (`land` är masken).
     """
-    W = np.asarray(dv["markvatten_utan_vaxter"], dtype=np.float64)
+    # Parametrarna kan vara anpassade i en äldre vattenenhet; `W_mm_per_enhet`
+    # räknar om markvattnet i mm (0275) till den.
+    W = np.asarray(dv["markvatten_utan_vaxter"], dtype=np.float64) / float(par.get("W_mm_per_enhet", 1.0))
     land = ~np.asarray(dv["hav"], bool) & ~np.asarray(dv["sjo"], bool)
     lo, hi = (float(x) for x in par.get("W_intervall", [-np.inf, np.inf]))
     utanfor = float(np.mean((W[land] < lo) | (W[land] > hi))) if land.any() else 0.0

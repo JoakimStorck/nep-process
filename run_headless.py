@@ -1969,7 +1969,8 @@ def _run_loop(a: argparse.Namespace, seed: int, pop: Population,
                 f"[hydro] markfukt p10/median/p90 "
                 f"{np.quantile(_m, 0.1):.2f}/{np.quantile(_m, 0.5):.2f}/{np.quantile(_m, 0.9):.2f}  "
                 f"fåror {100.0 * float(np.mean((np.asarray(w.water) > 0)[_land])):.2f} %  "
-                f"sjömagasin {float(w.lake_storage.sum()):.2f} av {float(_dr.lake_cap.sum()):.2f}  "
+                f"sjömagasin {float(w.lake_storage.sum()):.0f} av "
+                f"{float(np.sum(getattr(w, '_lake_cap_mm', _dr.lake_cap))):.0f} mm·celler  "
                 f"vattenbalans {abs(_resid) / max(1e-12, float(w._water_added_total)):.1e} rel",
                 flush=True,
             )

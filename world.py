@@ -60,6 +60,9 @@ def clamp(x: float, lo: float, hi: float) -> float:
 # 365,2425 / 12 = 30,436875 dygn. Tidssteget var 0,02 månader, ett arv från
 # den första versionen då enheten var sekunder; se docs/varldens-skala.md §2.
 DYGN = 1.0 / 30.436875
+# Millimeter vattenpelare per längdenhet (10 m). Terrängen och sjöarnas nivåer
+# står i längdenheten, markvattnet och magasinen i mm (0275).
+MM_PER_LANGDENHET = 10_000.0
 
 
 @dataclass
@@ -240,29 +243,26 @@ class WorldParams:
     #
     # Enheten för vatten är densamma som för höjd, eftersom fri yta är summan.
 
-    # Nederbörd per månad vid världens årsmedeltemperatur, före orografi.
+    # --- Vattnet i millimeter (0275, docs/geologin-och-vattnet.md 7.1) -------
     #
-    # Var 0,65 med referensen på 25 grader. Referensen låg då nära den gamla
-    # latitudvärldens beboeliga mitt, så basen betydde ungefär "nederbörd på en
-    # normalt bördig plats". När klimatet blev en dalgång på 11 grader hade
-    # samma referens halverat nederbörden — inte som ett val utan som en
-    # kvarleva av en världsbild.
+    # Markvatten, nederbörd, avdunstning, avrinning och sjömagasin räknas i mm
+    # vattenpelare (1 mm över en cell om 100 m² är 100 kg). Terrängen, sjöarnas
+    # nivåer och djupfältet `water` står kvar i längdenheten 10 m; sjöarnas
+    # volymer ur terrängen räknas om med `MM_PER_LANGDENHET` när världen skapas.
     #
-    # Referensen är därför världens årsmedel, som positionen sätter, och basen
-    # den nederbörd som hör till det. Talet är satt så att **ariditeten är
-    # oförändrad**: uppmätt landmedel av temperaturfaktorn var 0,897 i den
-    # gamla `f5-terrang` och tidsmedlet vid amplitud 12 är 1,180, vilket ger
-    # 0,494 för bevarad nederbörd — och gånger 0,532/0,821, kvoten mellan ny
-    # och gammal potentiell avdunstning, blir det 0,320. Ett kallare klimat ska
-    # ha mindre nederbörd; att hålla P konstant medan PET faller vore att smyga
-    # in en våtare värld i en klimatändring.
+    # Före 0275 saknade vattnet enhet. Med en skala där nederbörden blir CRU:s
+    # normal för f6-256:s läge var en enhet 98 mm (7.1a). De tal som saknar
+    # egen källa är omräknade med den skalan och märkta så; de ersätts i P3.
     #
-    # **Nederbörden härleds inte ur positionen.** Sahara och monsun-Indien
-    # ligger båda kring tjugo grader nord och skiljer tre tusen millimeter —
-    # spridningen inom en breddgrad är större än signalen mellan breddgrader.
-    # Talet nedan hör därför till världen och inte till platsen, och bör ses
-    # över när världen flyttas långt.
-    rain_base: float = 0.320
+    # Årsnederbörd över land, mm. CRU CL 2.0-normalen 1961–90 för 46–50°N och
+    # kontinentalitet 0,45–0,65: median 551 mm (p10–p90 391–1 049; New m.fl.
+    # 2002, refs/new-2002.pdf; runs/hamtat-cru). Månadsbasen räknas ur det här
+    # talet, temperaturens årsprofil och landets orografi när världen skapas
+    # (`_rain_base_mm`). **Nederbörden härleds inte ur positionen:** läget
+    # förklarar bara 26 % av dess spridning (0266-mätningen), och Sahara och
+    # monsun-Indien ligger båda kring tjugo grader. Talet hör till världen och
+    # sätts om när världen flyttas.
+    nederbord_mm_ar: float = 551.0
     # Varm luft bär mer fukt — ungefär en fördubbling per tio grader. Med
     # klimatet som tidsprofil ger det en regnperiod på sommaren och en torr
     # vinter, vilket är den kontinentala nederbördsfördelningen. Den rumsliga
@@ -278,12 +278,18 @@ class WorldParams:
     # kräver en förhärskande vindriktning och hör till senare arbete.
     rain_oro_gain: float = 0.6
 
-    # Markens fältkapacitet. Överskott blir avrinning samma tick.
-    soil_capacity: float = 0.60
-    # Potentiell avdunstning per månad vid full tillväxtgrind. Den faktiska
+    # Markens växttillgängliga vatten, mm: TAW = 1000 · (θFC − θWP) · Zr (FAO-56
+    # ekv. 82, s. 162, refs/allen-1998.pdf), med θFC − θWP 0,13–0,18 för lerjord
+    # (tabell 19, s. 144) och betesmarkens rotdjup 0,5–1,5 m (tabell 22, s. 165):
+    # 65–270 mm, 150 i mitten. Överskott blir avrinning samma tick. (Var 0,60,
+    # alltså 59 mm i skalan ur nederbörden.)
+    soil_capacity: float = 150.0
+    # Potentiell avdunstning per månad vid full tillväxtgrind, mm. Den faktiska
     # avtar linjärt med torrhet, så att markfuktigheten blir en gradient i
-    # stället för en binär grind.
-    et_max: float = 1.15
+    # stället för en binär grind. **Omräknad, inte härledd:** 1,15 · 98 mm. Den
+    # ersätts av ET₀ ur FAO-56 i P3, och markavdunstningen får då ytans
+    # torka (TEW), som saknas i dag (7.1a: markavdunstningen tar 81 % av regnet).
+    et_max: float = 1.15 * 98.0
     # Andel av markvattnet som lämnar som basflöde per månad. Det är det som
     # håller fåror rinnande mellan regnen; utan det torkar varje vattendrag ut
     # samma tick som regnet slutar.
@@ -293,14 +299,18 @@ class WorldParams:
     # än ryggar — den topografiska fuktgradienten uppstår aldrig. Taket är
     # absolut och inte en andel: som andel förlorade en flod hela sitt flöde på
     # tjugo celler och inga fåror kunde bildas.
-    reinfiltration_max: float = 1.0
+    # mm per månad; omräknad (1,0 · 98 mm), inte härledd.
+    reinfiltration_max: float = 98.0
     # Öppet vatten avdunstar utan markens torrhetsbroms. Multiplikator på
     # `et_max` för sjöyta.
     lake_evap_mult: float = 1.0
 
     # Fårans djup ur genomströmningen: Mannings form förenklad till en
     # potenslag, eftersom bredden inte modelleras.
-    channel_k: float = 0.010
+    # Djupet i längdenheten ur genomflödet i mm · celler per tick. Talet var
+    # 0,010 mot den enhetslösa skalan; omräknat med 98^−0,4 så att fårornas
+    # djup står still. Kalibrerat, inte härlett.
+    channel_k: float = 0.010 * 98.0 ** -0.40
     channel_exp: float = 0.40
     channel_slope_floor: float = 1e-3
     # Gränsen mellan fåra och sluttning, uttryckt i hur många cellers
@@ -311,16 +321,13 @@ class WorldParams:
 
     # --- Vattnet som florans tredje resurs ---------------------------------
     #
-    # Vattenbehov per kilo byggd vävnad. Sätter hur hårt vattnet binder mot
-    # näring och ljus; kalibrerat mot att `flora_water_limited` och
-    # `flora_light_limited` blir jämförbara, på samma sätt som ljuset
-    # kalibrerades mot näringen. Uppmätt vid 64x128 över 5 000 tick:
-    #
-    #     0,03   vatten 0,004  ljus 0,272   bebodda 61,5 %   12 325 kg
-    #     0,06          0,025       0,243            59,4    11 777
-    #     0,12          0,196       0,251            48,8     7 067
-    #     0,25          0,429       0,127            19,8     1 577
-    water_per_kg: float = 0.12
+    # Transpirationskvoten: kg vatten per kg torrsubstans som kolet kostar
+    # (0270: A · kvot). **Omräknad, inte härledd:** var `water_per_kg` = 0,12
+    # enheter per kg och cell, kalibrerad mot att vatten och ljus skulle binda
+    # jämförbart under det ljustak som utgick i 0267; i skalan 98 mm är det
+    # 0,12 · 98 mm · 100 kg/mm = 1 176 kg/kg. Verkligt 180–300 för C3 (FAO 66 via
+    # WP*, docs/vaxternas-livscykel.md 10.6); priset ersätts i P3.
+    transpirationskvot: float = 0.12 * 98.0 * 100.0
     # Andel av cellens markvatten som är åtkomlig för upptag per **månad**.
     # Under ett betyder att marken inte kan tömmas på en gång — växten når det
     # lätt tillgängliga först, och resten binds hårdare i porerna.
@@ -749,7 +756,11 @@ class World:
             # Sjöarna börjar fulla. En tom sänka som fylls under inkörningen
             # vore samma sorts övergående omfördelning som `nutrient_init`
             # rättade för näringen.
-            self.lake_storage[:] = dr.lake_cap
+            # Sjöarnas volymer ur terrängen i längdenhet · celler, omräknade till
+            # mm · celler (0275), så att magasinet räknas som markvattnet.
+            self._lake_cap_mm = np.asarray(dr.lake_cap, dtype=np.float64) * MM_PER_LANGDENHET
+            self._lake_vol_mm = np.asarray(dr.lake_vol, dtype=np.float64) * MM_PER_LANGDENHET
+            self.lake_storage[:] = self._lake_cap_mm
             # Den orografiska modifieraren är statisk. Höjden normeras mot
             # landets högsta punkt, så att talet betyder samma sak oavsett
             # `relief`.
@@ -1102,7 +1113,7 @@ class World:
         if dr is None or dr.n_lakes == 0:
             return
         hydro_lake_levels(
-            self.lake_storage, dr.lake_start, dr.lake_cells, dr.lake_vol,
+            self.lake_storage, dr.lake_start, dr.lake_cells, self._lake_vol_mm,
             np.asarray(self.elevation, dtype=np.float64),
             self._lake_level, self._lake_area,
         )
@@ -1119,7 +1130,32 @@ class World:
         """
         WP = self.WP
         dT = float(self.T_air) - self.T_mean
-        return float(WP.rain_base) * 2.0 ** (dT / max(1e-9, float(WP.rain_T_doubling)))
+        bas = getattr(self, "_rain_bas_mm", None)
+        if bas is None:
+            bas = self._berakna_rain_bas_mm()
+            self._rain_bas_mm = bas
+        return float(bas) * 2.0 ** (dT / max(1e-9, float(WP.rain_T_doubling)))
+
+    def _berakna_rain_bas_mm(self) -> float:
+        """
+        Månadsbasen i mm så att årsnederbörden över land blir `nederbord_mm_ar`
+        (0275): talet delat med årsmedlet av temperaturfaktorn och landets
+        medelorografi. Räknas en gång, när orografin finns.
+        """
+        WP = self.WP
+        yl = float(WP.year_len) if float(WP.year_len) > 1e-9 else 12.0
+        n = 365
+        s = 0.0
+        for k in range(n):
+            t = k * yl / n
+            phase = 2.0 * math.pi * (((t - self.season_lag) % yl) / yl) - float(WP.season_phase0)
+            dT = self.T_amp * math.sin(phase)
+            s += 2.0 ** (dT / max(1e-9, float(WP.rain_T_doubling))) * (yl / n)
+        oro = 1.0
+        if self.drainage is not None and self._oro is not None:
+            land = ~np.asarray(self.drainage.sea, dtype=bool)
+            oro = float(np.mean(np.asarray(self._oro)[land])) if land.any() else 1.0
+        return float(WP.nederbord_mm_ar) / max(1e-12, s * oro)
 
     def hydro_pass(self) -> tuple[float, float]:
         """
@@ -1168,7 +1204,7 @@ class World:
         # 3. Routing med sjöarna som magasin. Ett svep, varje cell en gång.
         hydro_route(
             self._runoff, dr.flow_to, dr.flow_order, dr.outlet_lake, dr.lake_id,
-            self.lake_storage, dr.lake_cap, dr.sea,
+            self.lake_storage, self._lake_cap_mm, dr.sea,
             self.soil_water, float(WP.soil_capacity),
             float(WP.reinfiltration_max) * dt,
             self.discharge, self._hydro_acc,

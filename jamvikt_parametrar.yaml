@@ -10,6 +10,11 @@ ursprung:
   korningar: runs/p271/trana, f6-256-utan-fauna frö 1–5, årsmedel månad 288–300
   kod: d2d8403 (0271; dynamiken som 0270)
   datum: 2026-11-29
+# Parametrarna är anpassade när vattnet saknade enhet. Sedan 0275 är markvattnet
+# i mm; skattningen delar W med det här talet (skalan ur nederbörden, 7.1a).
+# Kapaciteten ändrades samtidigt (59 → 150 mm), så omräkningen är ungefärlig
+# tills parametrarna tränas om (P1, efter P3).
+W_mm_per_enhet: 98.0
 # Träningens intervall i W (p1–p99 av landcellerna). Skattningen klämmer W hit
 # och varnar när en värld ligger utanför: parametrarna extrapolerar inte.
 W_intervall: [0.408, 0.550]

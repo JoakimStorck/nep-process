@@ -3096,7 +3096,7 @@ class Population:
         # docs/vaxternas-livscykel.md 10.6). Klyvöppningarna släpper ut vatten
         # för varje kol de tar in, så kolet plantan får är det mindre av vad
         # ljuset ger och vad vattnet räcker till: `A = min(ljus, vatten /
-        # water_per_kg)`. A går till kolpoolen och kroppen, så en vattenbunden
+        # vattnets pris)`. A går till kolpoolen och kroppen, så en vattenbunden
         # planta får också färre frön. Noll i `w_per_kg` betyder att vatten
         # inte är en resurs i den här världen — se `_water_per_kg_effective`.
         w_per_kg = self._water_per_kg_effective()
@@ -3267,7 +3267,10 @@ class Population:
         """
         if getattr(self.world, "drainage", None) is None:
             return 0.0
-        return max(0.0, float(self.WP.water_per_kg))
+        # mm vattenpelare över cellen per kg vävnad (0275): kvoten i kg per kg
+        # delad med cellens 100 kg per mm.
+        cell_m2 = float(_ph.LENGTH_UNIT_M) ** 2
+        return max(0.0, float(self.WP.transpirationskvot) / cell_m2)
 
     def _flora_cell_buffers(self, n_cells: int) -> tuple:
         """Fyra återanvända cellindexerade skrivbuffertar åt tillväxtkärnan."""
