@@ -5,7 +5,7 @@
 patchloggen: varje ny patch får en rad i tabellen under Steg 7 och en sektion,
 nyaste överst, precis som förut. Planen från juli (Del A–D) och de öppna
 punkterna i tabellen är historik. Det som fortfarande gäller av dem är
-sorterat in i `TODO.md`, avsnitt 5.*
+sorterat in i `TODO.md`, avsnitt 6.*
 
 ---
 

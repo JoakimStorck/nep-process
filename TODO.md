@@ -8,7 +8,7 @@ annat. Historiken, med vad som gjorts, varför och vad det mätte, står i
 
 ---
 
-## 1. Läget efter 0270
+## 1. Läget efter milstolpe M0 (30 november, 0274)
 
 **Floran** har verkliga proportioner och en ljusbudget med källor:
 
@@ -17,25 +17,38 @@ annat. Historiken, med vad som gjorts, varför och vad det mätte, står i
 - **Bladytan** följer Wright 2004 (0268).
 - **Kvävet** kommer ur luften, genom fixering och nedfall (0269).
 - **Vattnet** begränsar kolets inkomst, så fröna betalar också för det (0270).
+- **Starten** ur modellen för jämvikten (0271–0272) gör långa körningar
+  billiga: 500 år tar 4–6 timmar.
+
+**Jämvikten efter 500 år** (`rapporter/2026-11-30-floran-500-ar.md`):
+
+| | |
+|---|---|
+| stående massa | 103 g/m² |
+| produktion | 60 g/m² och år |
+| plantor | 426 000 |
+| kväve på land | 10 g/m², varav 7 fritt |
+| vattenbundna plantor | 93 % |
+| bladarealindex | 0,18 |
+| ljus som når marken | 91 % |
+
+Floran ställer in sig på 75–140 år, och tidigare mätningar vid 25 år var
+transienter.
 
 Tre resultat bär planen:
 
-- **Vattnet binder 83 % av plantorna.** Vattenåtgången per kilo,
-  `water_per_kg`, är fortfarande ett kalibrerat tal utan enhet, satt mot ett
-  ljustak som inte längre finns.
-- **Produktionen är 38 g/m² och år,** mot 200–500 i en verklig fuktig
-  gräsmark (Scurlock). Den har ingen årstid som följer solen, utan är lägst
-  på sommaren, som en vattengräns ger.
+- **Floran är en tiopotens för gles.** Produktionen ovan jord är omkring 1/36
+  av en fuktig tempererad gräsmark, och bladytan omkring 1/30. Vattnet binder
+  nästan allt genom `water_per_kg`, ett kalibrerat tal utan enhet som sattes
+  mot ett ljustak som inte längre finns. Kvävet ligger löst i stället för i
+  humus. Det är P2–P4.
+- **Rotandelen har ingen broms.** Den stiger med 0,014 per sekel, eftersom
+  ljuset nästan aldrig binder i ett så glest bestånd.
 - **Den första splittrande selektionen har uppstått:** strukturandelen väljs
-  nedåt där vattnet binder och uppåt där näringen gör det. Rotandelen väljs
-  nu, men delar sig inte rent.
+  nedåt där vattnet binder och uppåt där näringen gör det.
 
-Två saker gör varje mätning dyrare än den behöver vara:
-
-- **Startens transient.** Sådden lägger ut 714 g/m², och floran driver i mer
-  än 25 år efter det.
-- **Faunans tak.** Med mer föda boomar faunan upp till `max_antal`. Det kostar
-  1,5–3 s per tick, och utfallet mäter taket, inte regleringen.
+**Faunans tak** gör körningar med fauna dyra: med mer föda boomar den upp till
+`max_antal`, och utfallet mäter taket, inte regleringen.
 
 **Faunan** har aptit ur tarmen och betar blad (0258–0263). Den boomar och
 kraschar fortfarande: konkurrensen är ren scramble, utan någon reglering som
@@ -43,10 +56,35 @@ verkar.
 
 ---
 
-## 2. Arbetspaket i ordning
+## 2. Arbetssätt: korta mätningar per ändring, utvärdering vid milstolpar
 
-Varje paket mäts före och efter, en ändring per commit, med fem frön för
-dynamiken. Grunddokumentet för varje paket står inom parentes.
+*Beslutat 30 november.* En fullständig utvärdering efter varje ändring skulle
+göra varje utvecklingscykel mycket lång. Arbetet följer därför planen, och
+utvärderingarna görs när en vald milstolpe är nådd.
+
+- **Per ändring:** en ändring per commit, med rökprov och bitprov där det
+  gäller. En dynamikändring får en kort mätning med två frön, 50–100 år från
+  jämviktsstarten, mot föregående version. Den visar riktning och storlek,
+  inte jämviktsnivå, och utfallet står i commitmeddelandet.
+- **Vid en milstolpe:** en fullständig utvärdering som försök, med 500 år, två
+  starter eller jämviktsstarten, minst tre frön när skillnaderna är runt en
+  procent, och facittabellen. Den skrivs som rapport i `rapporter/` i
+  IMRAD-form med en åtgärdslista, och TODO justeras efter den. Förlagan är
+  `rapporter/2026-11-30-floran-500-ar.md`.
+
+**Milstolparna:**
+
+| milstolpe | när | vad som prövas |
+|---|---|---|
+| M0 | uppnådd 30 november | floran under 500 år efter 0266–0272 (rapporten ovan) |
+| M1 | P2 och P3 klara | vattnet med enheter och pris ur klimatet: rikligheten, årstiden och rotandelens broms |
+| M2 | P4 och P1:s omträning klara | kvävets kvarhållning; startens drift |
+| M3 | P6:s första steg klart | florans strategier: delning längs gradienter och skiktning |
+| M4 | P5 klart | samma försök med fauna |
+
+## 3. Arbetspaket i ordning
+
+Grunddokumentet för varje paket står inom parentes.
 
 ### P1. Starten i jämvikt (`docs/vaxternas-livscykel.md` 10.4)
 
@@ -72,11 +110,17 @@ inga vikter per cell.
    går fyra gånger fortare. Men den hamnar i ett annat tillstånd, med
    strukturandel 0,58 mot 0,69 och produktion 50 mot 38: den gamla jämvikten
    var formad av den överfulla sådden.
-4. **Nästa:**
-   - mät historieberoendet: konvergerar de två tillstånden på längre sikt?
-   - låt modellen skatta egenskaperna (strukturandel, rotandel);
-   - träna om på körningar som startat ur skattningen;
-   - bredda träningen över inställningarna.
+4. **Historieberoendet** mättes i M0 (500 år): starterna konvergerar efter
+   75–140 år, och 0272:s två tillstånd var en transient. Produktionen skiljer
+   1 % mellan starterna år 300–500, och om det är verkligt kräver fler frön.
+5. **Nästa (A5 i rapporten):**
+   - uppdatera parametrarna med anpassningen mot år 499–500 (`a` 25,90,
+     `w_c` 0,118, `b` 0,83; de nuvarande ger 23 % för lite massa, hälften så
+     många plantor och 2,6 gånger för mycket fri näring);
+   - låt modellen skatta kvävet och egenskaperna;
+   - bredda träningen över latitud, bördighet, kväve och terräng.
+
+   Görs efter P2–P3, eftersom de flyttar jämvikten.
 
 Hör hit: `flora.plantmassa` i scenariot har ingen läsare, och 23 % av de
 sådda plantorna svälter ihjäl vid första ticken.
@@ -173,7 +217,7 @@ långkörning.
 
 ---
 
-## 3. Beslut som väntar på användaren
+## 4. Beslut som väntar på användaren
 
 | beslut | paket | var det står |
 |---|---|---|
@@ -183,26 +227,26 @@ långkörning.
 
 ---
 
-## 4. Parkerat
+## 5. Parkerat
 
 Inte nu, men inte bortglömt:
 
 - **Prestanda:** målet på 30 ms per tick, per-agent-Python och 65 anrop av
   `cell_of` per djur och tick. Floran först; skalningen står i P8.
 - **Arter:** partnerval på synliga egenskaper (`docs/design-arter.md`).
-- **Faunans kropp:** se listan i 5.3.
+- **Faunans kropp:** se listan i 6.3.
 - **Scenarioformen:** `dt` i varje scenario, kalibreringsblock, och vem som
   vinner av fil och flagga.
 
 ---
 
-## 5. Öppna punkter ur krönikan, sorterade
+## 6. Öppna punkter ur krönikan, sorterade
 
 Krönikans tabell hade 84 öppna punkter den 29 november. Här står de som
 fortfarande gäller, sorterade. Formuleringen är förkortad, och detaljen
 finns i krönikan.
 
-### 5.1 Hör till ett paket
+### 6.1 Hör till ett paket
 
 - P1: världen skapas överfull, och transienten är 200–300 månader; sådden
   skapar plantor som inte bär sig; `flora.plantmassa` saknar läsare.
@@ -220,12 +264,16 @@ finns i krönikan.
 - P7: jorddjupet ur Heimsath föll; topografin är flack; reliefens 53 m i
   scenariot stämmer inte med landets 20–29 m.
 
-### 5.2 Små rättelser, oberoende av paketen
+### 6.2 Små rättelser, oberoende av paketen
 
-- Floran har ingen ålder i `store.age`.
+- Floran har ingen ålder i `store.age` (rapportens A10).
+- Logga andelen vatten- och ljusbundna som medel över intervallet i stället
+  för som ögonblicksbild (A12). Taktstyrningen rättades i 0274.
 - Etableringens trängsel räknar en annan storhet än upptaget
   (`vaxternas-livscykel.md` 12).
 - Florans mutationsklämma är hårdkodad till ±2,5 mot `traits_clip` 4,0.
+  Den är inte akut: rotandelen är 0,76 vid år 500 och når taket 0,91 först om
+  omkring tusen år (A3).
 - Riskbedömningen läser motpartens arvsmassa.
 - Döda fält: `risk_aversion`, `flee_radius`, `attack_energy_gain`,
   `ray_eccentricity`, `n_rays`, `store.sense_radius`, `store.sense_rate` och
@@ -240,7 +288,7 @@ finns i krönikan.
 - Sammanfattningen saknar väg för en körning utan fauna.
 - Ett `cell_idx`-brott i p194, en slot av 1,2 miljoner.
 
-### 5.3 Faunans kropp och livshistoria (parkerat)
+### 6.3 Faunans kropp och livshistoria (parkerat)
 
 - Hungern ser bara energi, inte kväve.
 - Köttätare äter för lite per mål.
@@ -268,7 +316,7 @@ finns i krönikan.
 - Kontrollen av utdöendet vid månad 105.
 - Hungern påverkar inte striden.
 
-### 5.4 Avslutade eller inaktuella sedan krönikans tabell skrevs
+### 6.4 Avslutade eller inaktuella sedan krönikans tabell skrevs
 
 - Bladytan på 182 m²/kg rättades i 0268.
 - Ljustaket utgick i 0267, och ljuset har årstid sedan 0266.
