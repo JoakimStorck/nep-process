@@ -222,6 +222,10 @@ P3 nås **milstolpe M1**.
 
 ### P4. Kvävets kvarhållning: humus (`docs/geologin-och-vattnet.md` 7.5, 7.9)
 
+*Skissat 1 december (7.10): förnans eget kväveförråd, i fyra steg —
+bokföringen, stökiometrin per vävnad och organism med återtagning,
+nedbrytningens klimat och sist humus med immobilisering.*
+
 *Mål:* det fria kvävet, 17 g/m² som lakas ut, binds i ett långsamt
 organiskt förråd. Källa: Schmidt 2011, omsättning på år till decennier i
 ytjorden. Booth 2005 visar att tre fjärdedelar av det mineraliserade tas upp
@@ -304,7 +308,7 @@ långkörning.
 
 | beslut | paket | var det står |
 |---|---|---|
-| granskningens åtgärdslista: H0–H6 klara (0282–0286, dokumenten i 8075fc2), 0281 avvisad; H7–H11 kräver förnans eget kväveförråd (P4-skiss); H12 kräver källa (Reich 2008) | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
+| granskningens åtgärdslista: H0–H6 klara (0282–0286), 0281 avvisad; H7–H11 i P4 (skissat i geologin 7.10, bygget godkänt 1 december); H12 har källa (Reich 2008) | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |

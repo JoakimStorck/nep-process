@@ -782,6 +782,68 @@ räkna om Booths halter till förråd per m².
 När kvävet inte längre binder blir vattnet nästa gräns, och den kalibreringen
 måste då ersättas med enheter (7.1).
 
+### 7.10 Förnans kväveförråd och stökiometrin — *Förslag* (1 december, P4)
+
+*Användarens beslut 1 december: skissa förnans eget kväveförråd. Underlaget
+är granskningens H7–H11 (`rapporter/2026-11-30-heuristik-granskning.md`
+3.4).*
+
+**Problemet.** Förnans och kadavrens kväve är i dag implicit: `massa ·
+näringshalt(strukturandel)`, med de två halterna `NUTRIENT_PER_KG_LABILE`
+(1/30) och `NUTRIENT_PER_KG_STRUCT` (1/500). Det får tre följder:
+
+1. Strukturandelen bär två saker samtidigt: hur fort materialet bryts ned
+   (lignin) och hur mycket kväve det har. Faunans exkrement räknar fram en
+   strukturandel för att få rätt kväve (`agent.py`, `s_out`), och det ändrar
+   också nedbrytningstakten.
+2. Kväve kan inte lämna vävnaden utan massa. Bladens återtagning före
+   förnafall (62 % i medel, gräs 75 %; Vergutz m.fl. 2012) går därför inte
+   att bygga.
+3. Växter och djur delar halt. Bladen har omkring 2 % kväve (Vergutz tabell
+   2), fina rötter 1,1 % (Gordon & Jackson 2000) och djur omkring 8 %
+   (insekter C:N ~6, Elser m.fl. 2000). Modellen ger allt labilt 3,3 %.
+
+**Förslaget, i fyra steg, ett per commit:**
+
+1. **Förnans kväve som eget fält** (bokföring). `World.detritus_n` och
+   `World.carcass_n`, kg kväve per cell, skrivs av alla som lägger förna
+   (förnafall, död, fröer som inte etablerar sig, exkrement, kadaver) och läses
+   av nedbrytningen, sedimentet och invariantsviten. Strukturfraktionens
+   kväve hålls fast per kg, som CENTURY:s strukturpool med fast C:N, och det
+   labila bär resten: `N_lab = N − struktur · N_STRUCT`. Nedbrytningen
+   frisätter `d_str · N_STRUCT + d_lab · N_lab / lab`. Så länge alla skrivare
+   lägger in `massa · näringshalt(s)` är utfallet detsamma som i dag. Målet
+   är bitidentitet, eller en skillnad på avrundningsnivå som redovisas.
+2. **Stökiometrin per vävnad och organism.** Halterna för blad, rötter och
+   djur var för sig (Vergutz, Gordon & Jackson, Elser), och strukturens 0,2 %
+   (utan källa, märkt). Faunans exkrement skrivs med sitt verkliga kväve, och
+   strukturandelen lämnas åt ligninet. Kväveåtertagning vid bladens
+   förnafall går till reserven, men inte vid rötternas (Gordon & Jackson:
+   levande och döda fina rötter har samma halt).
+3. **Nedbrytningens klimat.** `k = k_ref · f(T) · f(W)` med Lloyd & Taylors
+   temperaturkurva (ekv. 11, `refs/lloyd-1994.pdf`) normerad till 10 °C, och
+   en fuktfunktion av markvattnets andel av TAW ur Sierra m.fl. 2015 (tabell
+   2, `refs/sierra-2015.pdf`). `k_ref` = 0,077 per månad står kvar och märks
+   som okällad. Nedbrytningen får årstid och torka.
+4. **Humus och immobilisering** (7.5): en långsam pool med omsättning på år
+   till decennier (Schmidt 2011), och mikrobernas upptag av fritt kväve när
+   förnan är kvävefattig (Booth 2005). Andelen som humifieras saknar källa
+   (Parton 1987 gick inte att hämta). Steget skissas för sig när källan finns.
+
+**Sedimentet och urlakningen** (H10–H11) följer efter. De flyttar förnans
+kväve med massan per fraktion och påverkar inte förrådets form.
+
+**Förväntat:**
+- Steg 1 ändrar ingenting.
+- Steg 2 sänker kostnaden per kg vävnad och behåller mer kväve i plantorna,
+  så floran blir tätare där kvävet binder. Förnan blir kvävefattigare, så
+  nedbrytningen frisätter mindre per kg.
+- Steg 3 flyttar mineraliseringen till sommaren.
+
+**Ägare:** världen äger förnans och kadavrens fält. Floran och faunan
+lägger in genom `excrete_cells`, `excrete_at` och `add_carcass`, som får ett
+kväveargument.
+
 ## 8. Låsta beslut — *Beslutat*
 
 1. **Jämviktslösning, inte transient.** Det explicita schemat är orakel, inte
