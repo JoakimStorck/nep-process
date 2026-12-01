@@ -124,8 +124,8 @@ näringsupptaget, och markavdunstningen drivs sedan 0278 av ET₀.
 1. mark, punktvis     s += regn · oro;  ytskiktets uttorkning D −= regn
                       e  = Kc_max · ET₀ · dygn · Kr(D) · (1 − bladtäckning)
                                                                    (avdunstning, 0276–0278)
-                      q  = s − kapacitet om s > kapacitet          (mättnadsöverskott)
-                      q += basflöde_k · dt · s                     (basflöde)
+                      perk = s − kapacitet om s > kapacitet        (perkolation, 0286)
+                      G += perk;  q = G · (1 − exp(−κ · dygn))     (grundvattnet, κ 0,08/dygn)
 2. sjöar              avdunstning ur magasinet
 3. routing            q längs flow_order; sjön fångar och spiller; varje cell
                       återinfiltrerar upp till reinfiltration_max · dt
@@ -142,7 +142,8 @@ Parametrar sedan 0275, i mm (7.1b):
   CRU (0284). Den bara marken avdunstar
   `Kc_max · ET₀ · Kr · (1 − bladtäckning)` med Kc_max 1,20, ytskiktet
   REW 9 och TEW 19 mm (0276), och sjöarna `1,05 · ET₀`.
-- `baseflow_frac = 0,25` per månad.
+- Grundvattnet: perkolationen över fältkapaciteten till ett linjärt
+  magasin per cell, κ = 0,08 per dygn (Beck m.fl. 2013, 0286).
 - `reinfiltration_max = 98` mm/mån (omräknad).
 - Sjöarnas volymer i mm · celler (`MM_PER_LANGDENHET = 10 000`).
 

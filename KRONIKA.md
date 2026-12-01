@@ -2711,6 +2711,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0283~~ | orografin som absolut gradient: 3,8 % per 100 m (Dura 2024) i stället för `1 + 0,6 · z/z_max` | klimatet, H2 | **klart**, se nedan — helheten oförändrad; den skalfria fuktgradienten (+60 % vid 53 m) borta |
 | ~~0284~~ | avdunstningsbehovets indata ur CRU: luftfuktighet och vind (10 m → 2 m, FAO ekv. 47) per månad i stället för ångtrycket ur Tmin och 2 m/s | klimatet, H6 | **klart**, se nedan — ET₀ 865 → 849 mm/år; markavdunstningen −20 mm, till havet +23 mm |
 | ~~0285~~ | transpirationen ur bladtäckningen: `Kcb · täckning · ET₀ · Ks` per cell (FAO-56 dubbla Kc), delad efter blad · skugga, oavsett tillväxt; ersätter uttaget 0,25/mån och transpirationen bunden till kolet | vattnet, H3 + H5 | **klart**, se nedan — transpiration 43–44 → 117–129 mm; produktionen får en vårtopp; rötterna förlorar sin roll för vattnet |
+| ~~0286~~ | grundvattnet som linjärt magasin: perkolation över fältkapaciteten, `Q = κ G` med κ 0,08/dygn (Beck 2013); ersätter basflödet 0,25/mån ur rotzonen | vattnet, H4 | **klart**, se nedan — produktion 192–195 → 219–226 g/m²·år, kväve 14 → 23–24 g/m² |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2923,6 +2924,41 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Grundvattnet som linjärt magasin (0286)
+
+*Dynamik, H4.*
+
+Basflödet tog 25 % av hela rotzonens vatten per månad (`baseflow_frac`, utan
+källa), alltså också under fältkapaciteten, där FAO-56 inte låter något
+dränera. Nu perkolerar vattnet över fältkapaciteten till
+`World.grundvatten` (mm per cell), som töms som ett linjärt magasin,
+`Q = κ · G` (Beck m.fl. 2013, `refs/beck-2013.pdf`, ekv. 1 s. 7845).
+κ = 0,08 per dygn är medianen för Köppen Cf ur 3 394 avrinningsområden
+(tabell 4, s. 7856). Tickens andel är `1 − exp(−κ · dygn)`, exakt för
+magasinet och oberoende av dt. Grundvattnet ingår i `water_stock` och
+vattenbalansen (4e-16). Rökprovet är godkänt.
+
+**Mätt** (`runs/p0286`, två frön, 100 år, mot 0285), år 90–100:
+
+```
+                              0285          0286
+produktion g/m²·år            192–195       219–226
+ovan jord                     68–71         79–85
+stående g/m²                  359–381       397–429
+bladarealindex                0,68–0,70     0,80–0,84
+vattenbundna                  0,11–0,12     0,15
+kväve på land g/m²            13,7–13,8     22,8–23,8
+transpiration, mm             117–129       129–146
+till havet, mm                4–8           3–6
+```
+
+Marken håller sitt vatten under fältkapaciteten i stället för att dräneras
+varje månad, och transpirationen stiger. Kvävet stiger med två tredjedelar,
+eftersom urlakningen följer avrinningen ur cellen: den kommer nu bara ur
+grundvattnet, när marken har varit mättad, och inte ur rotzonen varje
+tick. Floran är den rikaste hittills. Ovan jord är produktionen omkring en
+sjättedel av Scurlocks medel, mot en tiondel efter 0279.
 
 ### Transpirationen ur bladtäckningen (0285)
 

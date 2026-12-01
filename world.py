@@ -323,10 +323,14 @@ class WorldParams:
     # Ke som går till grödans basala Kcb räknas inte av, eftersom den bara
     # marken saknar växter.
     kc_max_mark: float = 1.20
-    # Andel av markvattnet som lämnar som basflöde per månad. Det är det som
-    # håller fåror rinnande mellan regnen; utan det torkar varje vattendrag ut
-    # samma tick som regnet slutar.
-    baseflow_frac: float = 0.25
+    # Grundvattnets avtappning (0286): perkolationen över fältkapaciteten går
+    # till ett grundvattenmagasin per cell, som töms som ett linjärt magasin,
+    # Q = κ · G. κ = 0,08 per dygn är medianen för tempererat klimat utan
+    # torrperiod (Köppen Cf) ur 3 394 avrinningsområden (Beck m.fl. 2013,
+    # refs/beck-2013.pdf, ekv. 1 s. 7845 och tabell 4 s. 7856; Df ger 0,05).
+    # Ersätter `baseflow_frac` = 0,25 per månad ur hela rotzonen, som saknade
+    # källa och dränerade marken också under fältkapaciteten.
+    grundvatten_kappa: float = 0.08
     # Infiltrationstak per cell och månad för vatten som passerar. Utan
     # återinfiltration är markvattnet rent punktvis och dalar blir inte blötare
     # än ryggar — den topografiska fuktgradienten uppstår aldrig. Taket är
@@ -780,6 +784,9 @@ class World:
         # avrundningen systematiskt och balansen drev 5,4e-8 relativt, linjärt
         # i tid; i float64 ligger den vid 1e-16.
         self.soil_water = np.zeros(nc, dtype=np.float64)
+        # Grundvattnet per cell, mm (0286). Fylls av perkolationen över
+        # fältkapaciteten och töms mot avrinningen; ägs av markpasset.
+        self.grundvatten = np.zeros(nc, dtype=np.float64)
         # Vädrets slumptal (0277), skilt från populationens.
         _fro = self.WP.vader_fro
         self._vader_rng = np.random.default_rng(0 if _fro is None else int(_fro))
@@ -1263,12 +1270,13 @@ class World:
             self._oro,
             float(WP.kc_max_mark) * et0_dt,
             float(WP.soil_capacity),
-            float(WP.baseflow_frac) * dt,
+            1.0 - math.exp(-float(WP.grundvatten_kappa) * dygn),
             dr.sea, dr.lake_id, self.water,
             float(WP.submerged_threshold),
             self._runoff, self._hydro_acc,
             self.ytans_underskott, self.bladtackning,
             float(WP.ytans_tew_mm), float(WP.ytans_rew_mm),
+            self.grundvatten,
         )
         added = float(self._hydro_acc[0])
         removed = float(self._hydro_acc[1])
@@ -1350,6 +1358,7 @@ class World:
         if self.drainage is None:
             return float(np.sum(self.water, dtype=np.float64))
         return (float(np.sum(self.soil_water, dtype=np.float64))
+                + float(np.sum(self.grundvatten, dtype=np.float64))
                 + float(np.sum(self.lake_storage, dtype=np.float64)))
 
     def _build_elevation_gradient(self):

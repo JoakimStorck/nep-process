@@ -71,7 +71,10 @@ ljuset, och det ger samma takt.
    *Årstiden klar* (`refs/wingler-2016.pdf`, 10.6a). Förnan saknar källa,
    och plantor per m² kräver ett beslut om vad en modellplanta motsvarar
    (A8).
-3. Temperaturens fas mot CRU. *Klar i 0280:* eftersläpningen 1,01
+3. Granskningens vatten och klimat, H0–H6. *Klart i 0282–0286:*
+   produktionen 219–226 g/m² och år (ovan jord 79–85), vattenbundna 0,15,
+   transpiration 129–146 mm, kväve 23–24 g/m², och en vårtopp.
+4. Temperaturens fas mot CRU. *Klar i 0280:* eftersläpningen 1,01
    månader (CRU 0,97), årsmedlet stämmer vid havsnivå. Produktionen föll till
    105–125 g/m² och år, eftersom värmen nu sammanfaller med ljuset.
 4. Tillväxtens temperatur (sink-begränsning): kylan hämmar kroppens
@@ -295,7 +298,7 @@ långkörning.
 
 | beslut | paket | var det står |
 |---|---|---|
-| granskningens åtgärdslista H0–H18: ordning och vad som kommer före M1; 0281 (förrådet som andel per tick) avvisas eller committas | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
+| granskningens åtgärdslista: H0–H6 klara (0282–0286, dokumenten i 8075fc2), 0281 avvisad; H7–H11 kräver förnans eget kväveförråd (P4-skiss); H12 kräver källa (Reich 2008) | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |

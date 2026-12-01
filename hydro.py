@@ -64,9 +64,9 @@ except Exception:  # pragma: no cover - beror på miljön
 
 
 @_njit(cache=True, fastmath=True)
-def soil_pass(soil, rain_dt, oro, e_pot_dt, capacity, baseflow_k, sea,
+def soil_pass(soil, rain_dt, oro, e_pot_dt, capacity, gw_frac, sea,
               lake_id, water, submerged_thr, runoff, acc, deficit, cover,
-              tew, rew):
+              tew, rew, gw):
     """
     Markvattnet, punktvis. Returnerar via `runoff` och två summor i `acc`.
 
@@ -126,8 +126,9 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, capacity, baseflow_k, sea,
         # Det som fanns kvar blir avrinning i stället för att försvinna, så att
         # övergången mellan de två regimerna bevarar massa.
         if sea[i] or (lake_id[i] >= 0 and water[i] > submerged_thr):
-            runoff[i] = soil[i]
+            runoff[i] = soil[i] + gw[i]
             soil[i] = 0.0
+            gw[i] = 0.0
             continue
         p = rain_dt * oro[i]
         s = soil[i] + p
@@ -157,15 +158,18 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, capacity, baseflow_k, sea,
             D = tew
         deficit[i] = D
 
-        q = 0.0
+        # Vatten över fältkapaciteten perkolerar ur rotzonen till grundvattnet
+        # (FAO-56: ingen dränering under fältkapaciteten). Grundvattnet är ett
+        # linjärt magasin, Q = κ · G (Beck m.fl. 2013 ekv. 1), som håller
+        # fårorna rinnande mellan regnen; `gw_frac = 1 − exp(−κ · dygn)` är
+        # tickens andel, exakt för magasinet och oberoende av dt (0286).
+        perk = 0.0
         if s > capacity:
-            q = s - capacity
+            perk = s - capacity
             s = capacity
-        # Basflödet är det som håller fåror rinnande mellan regnen. Utan det
-        # torkar varje vattendrag ut samma tick som regnet slutar.
-        bf = baseflow_k * s
-        s -= bf
-        q += bf
+        g = gw[i] + perk
+        q = g * gw_frac
+        gw[i] = g - q
 
         soil[i] = s
         runoff[i] = q
