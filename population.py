@@ -244,7 +244,13 @@ class PopParams:
     # för alla plantor samtidigt. Världen, vattnet och faunan går varje dygn.
     # 1 är dygnstakten. Taket på frön per tick ovan gäller per florapass och
     # skalas med takten, så att fröflödet per tid står kvar.
-    flora_takt_dygn: int = 1
+    #
+    # Förval veckotakt sedan 0288 (användarens beslut 1 december), uppmätt i
+    # runs/takt (docs/varldens-skala.md 2.4): 2,2 gånger snabbare; vattnet,
+    # egenskaperna och årstiden inom frönas spridning, men produktionen 5 %
+    # och kvävet 10 % lägre än med dygnstakt. Milstolpar och mätningar av
+    # kvävets nivå körs med dygnstakt (`--flora-takt 1`).
+    flora_takt_dygn: int = 7
     # Andel av propagulmassan under vilken en groddplanta räknas som förlorad.
     flora_seedling_floor: float = 0.5
 

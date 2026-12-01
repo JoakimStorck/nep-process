@@ -2713,6 +2713,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0285~~ | transpirationen ur bladtäckningen: `Kcb · täckning · ET₀ · Ks` per cell (FAO-56 dubbla Kc), delad efter blad · skugga, oavsett tillväxt; ersätter uttaget 0,25/mån och transpirationen bunden till kolet | vattnet, H3 + H5 | **klart**, se nedan — transpiration 43–44 → 117–129 mm; produktionen får en vårtopp; rötterna förlorar sin roll för vattnet |
 | ~~0286~~ | grundvattnet som linjärt magasin: perkolation över fältkapaciteten, `Q = κ G` med κ 0,08/dygn (Beck 2013); ersätter basflödet 0,25/mån ur rotzonen | vattnet, H4 | **klart**, se nedan — produktion 192–195 → 219–226 g/m²·år, kväve 14 → 23–24 g/m² |
 | ~~0287~~ | florans takt som parameter: `flora_takt_dygn` (förval 1), florapassen var N:e dygn med N dygns tidssteg; fröns tak skalas | P8 steg 2 | **klart**, se nedan — bitidentisk vid 1; N = 7 2,6 gånger snabbare på liten6; förvalet avgörs av `runs/takt` |
+| ~~0288~~ | florans takt: veckotakt som förval (`flora_takt_dygn = 7`) | P8 steg 2 | **klart**, se nedan — användarens beslut; 2,2 gånger snabbare, produktion −5 % och kväve −10 % mot dygnstakt; milstolpar med `--flora-takt 1` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2925,6 +2926,25 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Veckotakt som förval (0288)
+
+*Dynamik, användarens beslut 1 december. Utfallet är mätt i `runs/takt`
+(`docs/varldens-skala.md` 2.4).*
+
+`PopParams.flora_takt_dygn` får förvalet 7. `--flora-takt` utan värde
+lämnar förvalet orört, och `--flora-takt 1` ger dygnstakt. Mot dygnstakt
+(tre frön, 150 år, år 140–150):
+
+- Tiden per tick är 2,2 gånger kortare.
+- Vattnet, bindningen, rot- och strukturandelen och årstidens form flyttar
+  sig inom frönas spridning.
+- Produktionen är 5 % lägre och kvävet på land 10 % lägre (det fria 15 %).
+
+Korta mätningar per ändring jämför ändringar med samma takt och körs med
+förvalet. Milstolpar och mätningar av kvävets nivå körs med dygnstakt.
+Rökprovet på `liten6`: 16 ms per tick på ledig maskin, och invariantsviten
+är godkänd.
 
 ### Florans takt som parameter (0287)
 

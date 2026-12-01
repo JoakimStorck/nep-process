@@ -105,8 +105,9 @@ utvärderingarna görs när en vald milstolpe är nådd.
 
 - **Per ändring:** en ändring per commit, med rökprov och bitprov där det
   gäller. En dynamikändring får en kort mätning med två frön, 50–100 år från
-  jämviktsstarten, mot föregående version. Den visar riktning och storlek,
-  inte jämviktsnivå, och utfallet står i commitmeddelandet.
+  jämviktsstarten, mot föregående version, med florans veckotakt (förval
+  sedan 0288). Den visar riktning och storlek, inte jämviktsnivå, och
+  utfallet står i commitmeddelandet.
 - **Vid en milstolpe:** en utvärdering som försök, så lång som jämvikten
   kräver, i dag omkring 150 år från jämviktsstarten (floran ställer in sig på
   75–140 år). Minst tre frön när skillnaderna är runt en procent, och
@@ -270,7 +271,8 @@ och omkring 25 miljoner plantor.
 2. *Profil vid 256² klar och variant (a) byggd som parameter i 0287
    (`docs/varldens-skala.md` 2.4). Mätt 1 december: veckotakt 2,2 gånger
    snabbare; vattnet och egenskaperna står kvar, men produktionen faller 5 %
-   och kvävet 10 %. Beslut om förvalet väntar (§4).*
+   och kvävet 10 %. Veckotakt är förval sedan 0288; milstolpar och mätningar
+   av kvävets nivå körs med `--flora-takt 1`.*
    **Florans takt:** tillväxtpasset var sjunde dygn, i tre varianter mätta mot
    dygnstakten över minst 150 år och mot facittabellen i
    `rapporter/2026-11-30-floran-500-ar.md` 3.4:
@@ -302,7 +304,6 @@ långkörning.
 
 | beslut | paket | var det står |
 |---|---|---|
-| florans takt: veckotakt för korta mätningar och dygnstakt vid milstolpar, eller pröva N = 3 eller variant (c) först | P8 | `docs/varldens-skala.md` 2.4 |
 | granskningens åtgärdslista: H0–H6 klara (0282–0286, dokumenten i 8075fc2), 0281 avvisad; H7–H11 kräver förnans eget kväveförråd (P4-skiss); H12 kräver källa (Reich 2008) | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
