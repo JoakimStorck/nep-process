@@ -2707,6 +2707,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0279~~ | vattnets pris ur avdunstningsbehovet: transpirationskvoten `ET₀ · 1000 / WP*`, WP* 17 g/m² (C3, FAO 66) | vattnet, P3 steg 2b | **klart**, se nedan — produktion 140–161 g/m²·år (0275: 87), vattenbundna 0,33–0,41, ljusbundna 0,17–0,19, rotandel 0,70 → 0,65; avrinningen tillbaka; produktionen fortfarande utan årstid (kolet saknar temperaturgrind, P6) |
 | ~~0280~~ | temperaturens eftersläpning anpassad mot CRU: 0,83–0,96 mån i alla k-band (var 2,0 vid kusten och 1,0 i inlandet, ansatt); `lag = L0 + L1 k + L2 p + L3 k p` | klimatet | **klart**, se nedan — eftersläpningen 1,45 → 1,01 mån vid 48°; produktionen 140–161 → 105–125 g/m²·år, vattenbundna 0,33–0,41 → 0,45–0,51 |
 | ~~0281~~ | kolförrådet och den bromsade inbyggnaden: förråd S ≤ 0,25 · m, inbyggnaden f(T) · min(S, näring, rum) med Peacocks kurva | floran, 10.7 | **avvisad**, se nedan — formen tar en andel av lager per tick och beror på dt; toppen i februari–april; patchen i runs/p281/patch.diff |
+| ~~0282~~ | nederbördens årstid ur CRU: tolv månadsandelar (världens parameter, förval medianen för läget) i stället för `2^(ΔT/10)` | klimatet, H1 | **klart**, se nedan — produktion 104–125 → 195–198 g/m²·år, vattenbundna 0,45–0,51 → 0,07; markvattnets median 2–17 → 141–143 mm |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2919,6 +2920,47 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Nederbördens årstid ur CRU (0282)
+
+*Dynamik, granskningens H1 (`rapporter/2026-11-30-heuristik-granskning.md`).*
+
+Nederbörden fördubblades per tio grader över årsmedlet (`rain_T_doubling`,
+"Clausius–Clapeyron"). Det gav en kvot på 5,4 mellan blötaste och torraste
+månad, med toppen i juli, mot CRU:s 2,0 för läget. Clausius–Clapeyron styr
+luftens vattenkapacitet, inte nederbördens årstid. CRU CL 2.0 `pre` förklarar
+inte profilen ur latitud och kontinentalitet (restfel 0,58 mot 0,36 med
+rutans egen harmoniska; `runs/nederbord/anpassa.py`), så årstiden blir
+världens egen parameter, som årssumman: `nederbord_manadsandel`, tolv andelar
+januari–december med medel 1. Förvalet är medianprofilen för 46–50°N och
+k 0,45–0,65 (4 817 rutor): 0,89, 0,80, 0,73, 0,90, 1,15, 1,47, 1,27, 1,10,
+0,93, 0,74, 0,99 och 1,05. Andelarna står mitt i sin kalendermånad och
+interpoleras linjärt (`World._manadsvarde`). Månadsbasen normeras mot
+profilens årsintegral. Rökprovet är godkänt.
+
+**Mätt** (`runs/p0282`, två frön, 100 år från jämviktsstarten, mot 0280), år
+90–100:
+
+```
+                              0280          0282
+produktion g/m²·år            104–125       195–198
+ovan jord                     37–45         65–66
+stående g/m²                  205–248       379–388
+vattenbundna                  0,45–0,51     0,07–0,08
+ljusbundna                    0,18–0,19     0,14
+bladarealindex                0,36–0,42     0,65–0,66
+markavdunstning, mm           483–494       419–431
+transpiration, mm             21–25         44–45
+till havet, mm                5–9           41–55
+markvattnets median, mm       2–17          141–143
+```
+
+Med CRU:s profil faller mer av regnet under vinterhalvåret, när
+avdunstningsbehovet är litet, och det sparas i marken till våren. Med den
+gamla profilen föll det mesta på sommaren och avdunstade. Floran växer med
+60–90 %, och vattnet binder bara 7 % av plantorna. Vattendragen kommer
+tillbaka. Produktionen per kvartal (frö 1) är 206, 175, 197 och 201 från
+vårdagjämningen, så sommaren har fortfarande en svacka.
 
 ### Kolförrådet som andel per tick — avvisat (0281)
 

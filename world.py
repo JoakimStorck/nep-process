@@ -21,6 +21,7 @@ from klimat import (
     arsmedeltemperatur,
     faseftersläpning,
     et0_dygn,
+    _VARDAGJAMNING_J,
     halvklotstecken,
 )
 from terrain import TerrainParams, generate_elevation
@@ -258,7 +259,7 @@ class WorldParams:
     # Årsnederbörd över land, mm. CRU CL 2.0-normalen 1961–90 för 46–50°N och
     # kontinentalitet 0,45–0,65: median 551 mm (p10–p90 391–1 049; New m.fl.
     # 2002, refs/new-2002.pdf; runs/hamtat-cru). Månadsbasen räknas ur det här
-    # talet, temperaturens årsprofil och landets orografi när världen skapas
+    # talet, årstidens andelar och landets orografi när världen skapas
     # (`_rain_base_mm`). **Nederbörden härleds inte ur positionen:** läget
     # förklarar bara 26 % av dess spridning (0266-mätningen), och Sahara och
     # monsun-Indien ligger båda kring tjugo grader. Talet hör till världen och
@@ -277,17 +278,17 @@ class WorldParams:
     # Vädrets eget frö, så att regnet inte drar ur populationens slumptal.
     # Sätts av Population ur dess frö; None ger 0.
     vader_fro: int | None = None
-    # Varm luft bär mer fukt — ungefär en fördubbling per tio grader. Med
-    # klimatet som tidsprofil ger det en regnperiod på sommaren och en torr
-    # vinter, vilket är den kontinentala nederbördsfördelningen. Den rumsliga
-    # delen — våta tropiker och torra poler — föll med latituden; kvar rumsligt
-    # är bara det orografiska lyftet.
-    #
-    # Referensen är inte en parameter utan **världens egen årsmedeltemperatur**,
-    # och sätts därför av positionen. Ett fast tal var det som gjorde 25 grader
-    # till en kvarleva: flyttas världen norrut utan att referensen följer med
-    # torkar den ut av ett tal ingen valt.
-    rain_T_doubling: float = 10.0
+    # Nederbördens årstid (0282): andelen av månadsmedlet per kalendermånad,
+    # januari–december, med medel 1. Nederbörden härleds inte ur läget:
+    # CRU CL 2.0 `pre` (New m.fl. 2002) förklarar profilen dåligt ur latitud
+    # och kontinentalitet (restfel 0,58 mot 0,36 med rutans egen harmoniska;
+    # runs/nederbord/anpassa.py). Den är därför världens egen parameter, som
+    # årssumman. Förvalet är medianprofilen för 46–50°N och k 0,45–0,65
+    # (4 817 rutor): topp i juni, minimum i mars och oktober, och kvoten
+    # mellan blötaste och torraste månad 2,0. Ersätter `rain_T_doubling`
+    # (2^(ΔT/10), "Clausius–Clapeyron"), som gav kvoten 5,4.
+    nederbord_manadsandel: tuple = (0.890, 0.796, 0.728, 0.895, 1.151, 1.471,
+                                    1.270, 1.101, 0.925, 0.741, 0.985, 1.049)
     # Orografiskt lyft: nederbörden växer med höjden. Ingen regnskugga — den
     # kräver en förhärskande vindriktning och hör till senare arbete.
     rain_oro_gain: float = 0.6
@@ -1158,23 +1159,32 @@ class World:
             self._lake_level, self._lake_area,
         )
 
+    def _nederbord_profil(self, t: float) -> float:
+        """
+        Nederbördens årstid vid modelltiden t (månader, t = 0 vid
+        vårdagjämningen), 0282: kalendermånadernas andelar
+        (`nederbord_manadsandel`) placerade mitt i sin månad och
+        interpolerade linjärt, periodiskt över året.
+        """
+        andel = self.WP.nederbord_manadsandel
+        yl = float(self.WP.year_len) if float(self.WP.year_len) > 1e-9 else 12.0
+        # Kalendermånad (från 1 januari) vid modelltiden: vårdagjämningen är
+        # dag _VARDAGJAMNING_J på året i FAO:s räkning (klimat.py).
+        m = (float(t) / yl * 12.0 + _VARDAGJAMNING_J * 12.0 / 365.0 - 0.5) % 12.0
+        i0 = int(m) % 12
+        f = m - int(m)
+        return (1.0 - f) * float(andel[i0]) + f * float(andel[(i0 + 1) % 12])
+
     def _rain_now(self) -> float:
         """
-        Nederbörd per månad, före orografi.
-
-        Clausius–Clapeyron i förenklad form: mängden fördubblas per
-        `rain_T_doubling` grader. Den är därmed en funktion av `T_air`, som bär
-        årstiden — en regnperiod på sommaren och en torr vinter faller ut utan
-        att någon av dem kodas. Den rumsliga delen föll med latituden; kvar
-        rumsligt är `_oro`.
+        Nederbörd per månad, före orografi: månadsbasen gånger årstidens
+        andel (0282). Den rumsliga delen är `_oro`.
         """
-        WP = self.WP
-        dT = float(self.T_air) - self.T_mean
         bas = getattr(self, "_rain_bas_mm", None)
         if bas is None:
             bas = self._berakna_rain_bas_mm()
             self._rain_bas_mm = bas
-        return float(bas) * 2.0 ** (dT / max(1e-9, float(WP.rain_T_doubling)))
+        return float(bas) * self._nederbord_profil(float(self.t))
 
     def _regn_idag(self) -> float:
         """
@@ -1193,18 +1203,15 @@ class World:
     def _berakna_rain_bas_mm(self) -> float:
         """
         Månadsbasen i mm så att årsnederbörden över land blir `nederbord_mm_ar`
-        (0275): talet delat med årsmedlet av temperaturfaktorn och landets
-        medelorografi. Räknas en gång, när orografin finns.
+        (0275): talet delat med årets integral av årstidens andel (0282) och
+        landets medelorografi. Räknas en gång, när orografin finns.
         """
         WP = self.WP
         yl = float(WP.year_len) if float(WP.year_len) > 1e-9 else 12.0
         n = 365
         s = 0.0
         for k in range(n):
-            t = k * yl / n
-            phase = 2.0 * math.pi * (((t - self.season_lag) % yl) / yl) - float(WP.season_phase0)
-            dT = self.T_amp * math.sin(phase)
-            s += 2.0 ** (dT / max(1e-9, float(WP.rain_T_doubling))) * (yl / n)
+            s += self._nederbord_profil(k * yl / n) * (yl / n)
         oro = 1.0
         if self.drainage is not None and self._oro is not None:
             land = ~np.asarray(self.drainage.sea, dtype=bool)
