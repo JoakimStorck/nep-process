@@ -2714,6 +2714,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0286~~ | grundvattnet som linjärt magasin: perkolation över fältkapaciteten, `Q = κ G` med κ 0,08/dygn (Beck 2013); ersätter basflödet 0,25/mån ur rotzonen | vattnet, H4 | **klart**, se nedan — produktion 192–195 → 219–226 g/m²·år, kväve 14 → 23–24 g/m² |
 | ~~0287~~ | florans takt som parameter: `flora_takt_dygn` (förval 1), florapassen var N:e dygn med N dygns tidssteg; fröns tak skalas | P8 steg 2 | **klart**, se nedan — bitidentisk vid 1; N = 7 2,6 gånger snabbare på liten6; förvalet avgörs av `runs/takt` |
 | ~~0288~~ | florans takt: veckotakt som förval (`flora_takt_dygn = 7`) | P8 steg 2 | **klart**, se nedan — användarens beslut; 2,2 gånger snabbare, produktion −5 % och kväve −10 % mot dygnstakt; milstolpar med `--flora-takt 1` |
+| ~~0289~~ | förnans och kadavrens kväve som egna fält (`detritus_n`, `carcass_n`); strukturens kväve fast per kg, det labila bär resten | P4 steg 1 | **klart**, se nedan — bokföring, bitidentisk på liten6 (400 och 3 000 tick) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2926,6 +2927,32 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Förnans kväve som eget fält (0289)
+
+*Bokföring, P4 steg 1 (`docs/geologin-och-vattnet.md` 7.10). Bitidentisk.*
+
+Förnans och kadavrens kväve var implicit: massa gånger näringshalten för
+strukturandelen. Nu har världen `detritus_n` och `carcass_n` (kg per cell).
+
+- **Struktur och labilt:** strukturfraktionens kväve är fast per kg
+  (`NUTRIENT_PER_KG_STRUCT`, som CENTURY:s strukturpool med fast C:N), och
+  den labila fraktionen bär resten.
+- **Nedbrytningen** frisätter `d_str · N_STRUCT + d_lab · N_lab / lab`.
+- **Sedimentkärnan** flyttar kvävet per fraktion, och det som når havet
+  bokförs ur fältet (`acc[3]`).
+- **Ätandet:** när faunan äter kadaver tas kvävet i proportion till massan.
+- **Skrivarna:** `excrete_cells`, `excrete_at`, `add_carcass` och
+  `_pool_add` tar ett valfritt kväveargument. Utan argument används massan
+  gånger näringshalten, så alla nuvarande anropare ger samma tal som förut.
+- **Läsarna:** invariantsviten, näringsbalansen och världsloggens
+  `nutrient_in_*` läser fälten. `detritus_n` ingår i
+  `--verify-flora-growth`.
+
+**Bitprov:** `liten6` frö 1 i 400 tick och frö 2 i 3 000 tick gav samma
+utskrift som 0288, bortsett från källkodsradnummer, och näringsbalansens
+drift var densamma. Stegen 2 och 3 (stökiometrin och nedbrytningens klimat)
+skriver nu kväve som inte följer strukturandelen.
 
 ### Veckotakt som förval (0288)
 

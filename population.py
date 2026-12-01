@@ -658,16 +658,9 @@ class Population:
         # fria poolen. Posten var noll så länge `detritus_init` var det, och
         # blev synlig först när världen började sås vid sin jämviktsfördelning:
         # 1 454 kg av 3 371 låg i marken och såg ut som en läcka på 43 procent.
-        act = np.asarray(world.detritus_active_cells, dtype=np.int64)
-        if act.size:
-            d = np.asarray(world.detritus)[act].astype(np.float64)
-            ds = np.asarray(world.detritus_structure)[act].astype(np.float64)
-            total += float(np.sum(d * nutrient_content_array(ds)))
-        cact = np.asarray(world.carcass_active_cells, dtype=np.int64)
-        if cact.size:
-            c = np.asarray(world.carcass)[cact].astype(np.float64)
-            cs = np.asarray(world.carcass_structure)[cact].astype(np.float64)
-            total += float(np.sum(c * nutrient_content_array(cs)))
+        # Förnans och kadavrens kväve är egna fält sedan 0289.
+        total += float(np.sum(np.asarray(world.detritus_n), dtype=np.float64))
+        total += float(np.sum(np.asarray(world.carcass_n), dtype=np.float64))
 
         # Floran bär näring efter strukturandelen; faunans vävnad bär
         # proteinets kväve, `0,16·(1 − s)`, och dess reserv inget alls (0216).
@@ -1120,15 +1113,15 @@ class Population:
                 # läsare som inte känner till delningen. `nutrient_in_litter`
                 # och `nutrient_in_carcass` är de två var för sig.
                 "nutrient_in_detritus": float(np.sum(
-                    det * nutrient_content_array(det_s), dtype=np.float64
+                    self.world.detritus_n, dtype=np.float64
                 )) + float(np.sum(
-                    car * nutrient_content_array(car_s), dtype=np.float64
+                    self.world.carcass_n, dtype=np.float64
                 )),
                 "nutrient_in_litter": float(np.sum(
-                    det * nutrient_content_array(det_s), dtype=np.float64
+                    self.world.detritus_n, dtype=np.float64
                 )),
                 "nutrient_in_carcass": float(np.sum(
-                    car * nutrient_content_array(car_s), dtype=np.float64
+                    self.world.carcass_n, dtype=np.float64
                 )),
                 "carcass_cells": int(np.count_nonzero(car)),
                 "detritus_cells": int(np.count_nonzero(det)),
@@ -2492,6 +2485,8 @@ class Population:
         w.nutrient[land] = est["fri_naring"][land]
         w.detritus[land] = est["forna"][land]
         w.detritus_structure[land] = est["forna_struktur"]
+        # Förnans kväve följer massan och strukturandelen (0289).
+        w.detritus_n[land] = w.detritus[land] * nutrient_content_array(w.detritus_structure[land])
 
         celler = np.flatnonzero(land & (est["massa"] > 0.0))
         lam = est["plantor"][celler]

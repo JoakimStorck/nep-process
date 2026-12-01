@@ -733,6 +733,13 @@ class World:
         # utan detritus vore ett tillstånd utan bärare, och `_detritus_add`
         # blandar massviktat och skulle då blanda mot ett spöke.
         self.detritus_structure[~self._detritus_member] = 0.0
+        # Förnans kväve, kg per cell (0289, docs/geologin-och-vattnet.md 7.10).
+        # Strukturfraktionens kväve är fast per kg (NUTRIENT_PER_KG_STRUCT, som
+        # CENTURY:s strukturpool med fast C:N); den labila fraktionen bär
+        # resten, `N − struktur · N_STRUCT`. Samma glesa mängd som massan.
+        self.detritus_n = self.detritus * (
+            NUTRIENT_PER_KG_LABILE * (1.0 - self.detritus_structure)
+            + NUTRIENT_PER_KG_STRUCT * self.detritus_structure)
 
         # Ackumulerad exkreterad massa sedan senaste ledgeruppdatering.
         self._dM_excreted = 0.0
@@ -767,6 +774,8 @@ class World:
         # och ingen avvägning. Samma glesa maskineri som förnan, egen takt.
         self.carcass = np.zeros(nc, dtype=np.float64)
         self.carcass_structure = np.zeros(nc, dtype=np.float64)
+        # Kadavrens kväve, kg per cell (0289), som förnans.
+        self.carcass_n = np.zeros(nc, dtype=np.float64)
         self._carcass_member = np.zeros(nc, dtype=bool)
         self._carcass_active = np.zeros(0, dtype=np.int32)
         self._carcass_pending: list[int] = []
@@ -849,7 +858,8 @@ class World:
         self._water_lost_total = 0.0
         self._water_stock_init = self.water_stock()
         self._leach_acc = np.zeros(2, dtype=np.float64)
-        self._sed_acc = np.zeros(3, dtype=np.float64)
+        self._sed_acc = np.zeros(4, dtype=np.float64)
+        self._sed_in_nlab = np.zeros(nc, dtype=np.float64)
         self._sed_in_lab = np.zeros(nc, dtype=np.float64)
         self._sed_in_str = np.zeros(nc, dtype=np.float64)
         self._sed_changed = np.zeros(nc, dtype=bool)
@@ -1055,9 +1065,12 @@ class World:
             pending.append(c)
 
     def _pool_add(self, v, st, member, pending, cell: int,
-                  amount: float, structure: float) -> None:
+                  amount: float, structure: float, n_arr=None,
+                  n_amount: float | None = None) -> None:
         """
         Lägg till massa i en cell och blanda in strukturandelen massviktat.
+        Kvävet (0289) läggs till i `n_arr`: `n_amount` om det ges, annars
+        massan gånger näringshalten för strukturandelen.
         """
         add = float(amount)
         if not (math.isfinite(add) and add > 0.0):
@@ -1068,15 +1081,23 @@ class World:
         if tot <= 0.0:
             return
         s_old = float(st[c])
-        st[c] = (s_old * old + float(structure) * add) / tot
+        s_add = float(structure)
+        st[c] = (s_old * old + s_add * add) / tot
         v[c] = tot
+        if n_arr is not None:
+            if n_amount is None:
+                n_amount = add * (NUTRIENT_PER_KG_LABILE * (1.0 - s_add)
+                                  + NUTRIENT_PER_KG_STRUCT * s_add)
+            n_arr[c] = float(n_arr[c]) + float(n_amount)
         self._pool_activate(member, pending, c)
 
-    def _pool_deactivate_if_empty(self, v, st, member, cell: int) -> bool:
+    def _pool_deactivate_if_empty(self, v, st, member, cell: int, n_arr=None) -> bool:
         c = int(cell)
         if member[c] and float(v[c]) <= _DETRITUS_EPS:
             v[c] = 0.0
             st[c] = 0.0
+            if n_arr is not None:
+                n_arr[c] = 0.0
             member[c] = False
             return True
         return False
@@ -1094,14 +1115,15 @@ class World:
                 self._carcass_active = np.unique(act).astype(np.int32, copy=False)
             self._carcass_dirty = False
 
-    def _carcass_add(self, cell: int, amount: float, structure: float) -> None:
+    def _carcass_add(self, cell: int, amount: float, structure: float,
+                     n_amount: float | None = None) -> None:
         self._pool_add(self.carcass, self.carcass_structure,
                        self._carcass_member, self._carcass_pending,
-                       cell, amount, structure)
+                       cell, amount, structure, self.carcass_n, n_amount)
 
     def _carcass_deactivate_if_empty(self, cell: int) -> None:
         if self._pool_deactivate_if_empty(self.carcass, self.carcass_structure,
-                                          self._carcass_member, cell):
+                                          self._carcass_member, cell, self.carcass_n):
             self._carcass_dirty = True
 
     @property
@@ -1137,18 +1159,19 @@ class World:
                 self._detritus_active = np.unique(act).astype(np.int32, copy=False)
             self._detritus_dirty = False
 
-    def _detritus_add(self, cell: int, amount: float, structure: float) -> None:
+    def _detritus_add(self, cell: int, amount: float, structure: float,
+                      n_amount: float | None = None) -> None:
         """
         Lägg till massa i en cells detritus och blanda in dess strukturandel
         massviktat. Se `_pool_add`.
         """
         self._pool_add(self.detritus, self.detritus_structure,
                        self._detritus_member, self._detritus_pending,
-                       cell, amount, structure)
+                       cell, amount, structure, self.detritus_n, n_amount)
 
     def _detritus_deactivate_if_empty(self, cell: int) -> None:
         if self._pool_deactivate_if_empty(self.detritus, self.detritus_structure,
-                                          self._detritus_member, cell):
+                                          self._detritus_member, cell, self.detritus_n):
             self._detritus_dirty = True
 
     @property
@@ -1494,10 +1517,12 @@ class World:
             float(self.WP.sediment_struct_mobility),
             float(_DETRITUS_EPS),
             self._sed_in_lab, self._sed_in_str, self._sed_acc,
+            self.detritus_n, self._sed_in_nlab, float(NUTRIENT_PER_KG_STRUCT),
         )
         hydro_deposit(self.detritus, self.detritus_structure,
                       self._sed_in_lab, self._sed_in_str,
-                      float(_DETRITUS_EPS), self._sed_changed)
+                      float(_DETRITUS_EPS), self._sed_changed,
+                      self.detritus_n, self._sed_in_nlab, float(NUTRIENT_PER_KG_STRUCT))
 
         # Medlemskapet: celler som tagit emot material blir aktiva, celler som
         # tömts lämnar mängden. Utan det bryts kontraktet att en inaktiv cell
@@ -1511,15 +1536,13 @@ class World:
         if empt.size:
             self.detritus[empt] = 0.0
             self.detritus_structure[empt] = 0.0
+            self.detritus_n[empt] = 0.0
             self._detritus_member[empt] = False
             self._detritus_dirty = True
 
         to_sea = float(self._sed_acc[0])
-        to_sea_str = float(self._sed_acc[1])
         if to_sea > 0.0:
-            lab = to_sea - to_sea_str
-            lost = (lab * NUTRIENT_PER_KG_LABILE
-                    + to_sea_str * NUTRIENT_PER_KG_STRUCT)
+            lost = float(self._sed_acc[3])
             self._nutrient_lost_total += lost
             self._nutrient_lost_sediment += lost
         return to_sea, float(self._sed_acc[2])
@@ -1638,7 +1661,7 @@ class World:
 
         return float(np.sum(np.abs(delta))) * 0.5
 
-    def _decompose_pool(self, v, st, member, active, rate: float) -> tuple:
+    def _decompose_pool(self, v, st, member, active, rate: float, n_arr=None) -> tuple:
         """
         Nedbrytning av en dödpool. Returnerar (nedbruten massa, frisatt näring).
 
@@ -1665,14 +1688,22 @@ class World:
         new = lab_new + stru_new
 
         decayed = float(np.sum(d_lab + d_str, dtype=np.float64))
-        released = float(
-            np.sum(d_lab, dtype=np.float64) * NUTRIENT_PER_KG_LABILE
-            + np.sum(d_str, dtype=np.float64) * NUTRIENT_PER_KG_STRUCT
-        )
+        # Kvävet ur förrådet (0289): strukturfraktionen med fast halt, den
+        # labila med det som återstår av cellens kväve, i proportion till den
+        # labila massa som bröts ned.
+        if n_arr is not None:
+            n_cell = n_arr[active]
+            n_lab = np.maximum(0.0, n_cell - stru * NUTRIENT_PER_KG_STRUCT)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                frisatt_lab = np.where(lab > 0.0, d_lab * n_lab / np.where(lab > 0.0, lab, 1.0), 0.0)
+            frisatt = frisatt_lab + d_str * NUTRIENT_PER_KG_STRUCT
+            frisatt = np.minimum(frisatt, n_cell)
+            n_arr[active] = n_cell - frisatt
+        else:
+            frisatt = d_lab * NUTRIENT_PER_KG_LABILE + d_str * NUTRIENT_PER_KG_STRUCT
+        released = float(np.sum(frisatt, dtype=np.float64))
         retained = 1.0 - float(self.WP.nutrient_loss_frac)
-        np.add.at(self.nutrient, active,
-                  (d_lab * NUTRIENT_PER_KG_LABILE
-                   + d_str * NUTRIENT_PER_KG_STRUCT) * retained)
+        np.add.at(self.nutrient, active, frisatt * retained)
 
         with np.errstate(invalid="ignore", divide="ignore"):
             st_new = np.where(new > 0.0, stru_new / np.maximum(new, 1e-300), 0.0)
@@ -1685,6 +1716,8 @@ class World:
         if empty.any():
             new[empty] = 0.0
             st[active[empty]] = 0.0
+            if n_arr is not None:
+                n_arr[active[empty]] = 0.0
             member[active[empty]] = False
             emptied = True
         v[active] = new
@@ -1705,13 +1738,13 @@ class World:
 
         d_dec, d_rel, d_empty = self._decompose_pool(
             self.detritus, self.detritus_structure, self._detritus_member,
-            self._detritus_active, float(self.WP.detritus_decay))
+            self._detritus_active, float(self.WP.detritus_decay), self.detritus_n)
         if d_empty:
             self._detritus_dirty = True
 
         c_dec, c_rel, c_empty = self._decompose_pool(
             self.carcass, self.carcass_structure, self._carcass_member,
-            self._carcass_active, float(self.WP.carcass_decay))
+            self._carcass_active, float(self.WP.carcass_decay), self.carcass_n)
         if c_empty:
             self._carcass_dirty = True
 
@@ -1875,6 +1908,12 @@ class World:
 
         got = amt if amt < avail else avail
         field[cell] = (avail - got) if field.dtype == np.float64 else np.float32(avail - got)
+        # Kvävet följer massan i proportion (0289): det som äts är samma
+        # blandning som det som ligger kvar.
+        n_arr = self.detritus_n if field is self.detritus else (
+            self.carcass_n if field is self.carcass else None)
+        if n_arr is not None:
+            n_arr[cell] = float(n_arr[cell]) * (1.0 - got / avail)
 
         struct = 0.0
         if field is self.detritus:
@@ -1916,7 +1955,8 @@ class World:
         got_d, e_d = self._consume_from_field(self.carcass, x, y, amt)
         return 0.0, float(got_d), 0.0, float(e_d)
 
-    def excrete_at(self, x: float, y: float, amount_kg: float, structure: float) -> float:
+    def excrete_at(self, x: float, y: float, amount_kg: float, structure: float,
+                   n_kg: float | None = None) -> float:
         """
         Återför icke assimilerad massa till cellen som detritus.
 
@@ -1929,11 +1969,11 @@ class World:
         if not (math.isfinite(float(x)) and math.isfinite(float(y))):
             return 0.0
         cell = int(self.grid.cell_of(float(x), float(y)))
-        self._detritus_add(cell, amt, float(structure))
+        self._detritus_add(cell, amt, float(structure), n_kg)
         self._dM_excreted += amt
         return amt
 
-    def excrete_cells(self, cells, amounts, structures) -> float:
+    def excrete_cells(self, cells, amounts, structures, n_kg=None) -> float:
         """
         Vektoriserad exkretion: massa till detritus i angivna celler.
 
@@ -1946,10 +1986,15 @@ class World:
         c = np.asarray(cells, dtype=np.int64)
         a = np.asarray(amounts, dtype=np.float64)
         s = np.asarray(structures, dtype=np.float64)
+        # Kvävet (0289): givet per rad, annars massan gånger näringshalten.
+        if n_kg is None:
+            nk = a * (NUTRIENT_PER_KG_LABILE * (1.0 - s) + NUTRIENT_PER_KG_STRUCT * s)
+        else:
+            nk = np.broadcast_to(np.asarray(n_kg, dtype=np.float64), a.shape)
         keep = np.isfinite(a) & (a > 0.0) & (c >= 0) & (c < int(self.grid.n_cells))
         if not np.any(keep):
             return 0.0
-        c = c[keep]; a = a[keep]; s = s[keep]
+        c = c[keep]; a = a[keep]; s = s[keep]; nk = nk[keep]
 
         # Aggregering via bincount över n_cells i stället för np.unique med
         # return_inverse. Unique sorterar; bincount gör samma jobb med ett svep.
@@ -1957,6 +2002,7 @@ class World:
         nc = int(self.grid.n_cells)
         add_all = np.bincount(c, weights=a, minlength=nc)[:nc]
         addw_all = np.bincount(c, weights=a * s, minlength=nc)[:nc]
+        addn_all = np.bincount(c, weights=nk, minlength=nc)[:nc]
         uniq = np.flatnonzero(add_all > 0.0)
         if uniq.size == 0:
             return 0.0
@@ -1971,6 +2017,7 @@ class World:
         s_new[safe] = (s_old[safe] * old[safe] + addw[safe]) / tot[safe]
         self.detritus[uniq] = tot.astype(self.detritus.dtype, copy=False)
         self.detritus_structure[uniq] = s_new.astype(self.detritus_structure.dtype, copy=False)
+        self.detritus_n[uniq] += addn_all[uniq]
 
         fresh = uniq[~self._detritus_member[uniq]]
         if fresh.size:
@@ -1982,7 +2029,7 @@ class World:
         return total
 
     def add_carcass(self, x: float, y: float, amount_kg: float, rad: int = 3,
-                    structure: float = 0.45) -> None:
+                    structure: float = 0.45, n_kg: float | None = None) -> None:
         """
         Deponera kadavermassa i kadaverpoolen (kg/cell).
 
@@ -1998,13 +2045,15 @@ class World:
             r = 1
     
         center = int(self.grid.cell_of(float(x), float(y)))
+        # Kväve per kg kadaver (0289): givet, annars ur strukturandelen.
+        n_per_kg = (float(n_kg) / amt) if n_kg is not None else None
     
         # Topologisk spridning: cellerna inom r steg, viktade med topologiskt
         # avstånd. Ersätter den kvadratiska dx/dy-kärnan med euklidiskt avstånd,
         # som var det sista geometriantagandet i world.py.
         cells = self.grid.cells_within(center, r)
         if not cells:
-            self._carcass_add(center, amt, structure)
+            self._carcass_add(center, amt, structure, None if n_per_kg is None else amt * n_per_kg)
             return
     
         sigma = max(0.75, 0.5 * r)
@@ -2019,11 +2068,12 @@ class World:
             wsum += w
     
         if wsum <= 1e-12:
-            self._carcass_add(center, amt, structure)
+            self._carcass_add(center, amt, structure, None if n_per_kg is None else amt * n_per_kg)
             return
     
         scale = amt / wsum
         for cell, w in weights:
-            self._carcass_add(cell, scale * w, structure)
+            self._carcass_add(cell, scale * w, structure,
+                              None if n_per_kg is None else scale * w * n_per_kg)
 
 

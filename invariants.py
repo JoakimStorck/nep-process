@@ -1051,14 +1051,9 @@ def nutrient_balance(pop) -> dict[str, float]:
     # Två dödpooler sedan kadavret skildes från förnan. Missas den ena syns det
     # som en läcka i takt med dödligheten, vilket är precis den storleksordning
     # som är svårast att skilja från en verklig läcka.
-    in_litter = _pool_nutrient(
-        np.asarray(world.detritus_active_cells, dtype=np.int64),
-        world.detritus, world.detritus_structure)
-    in_carcass = _pool_nutrient(
-        np.asarray(getattr(world, "carcass_active_cells", np.zeros(0, np.int64)),
-                   dtype=np.int64),
-        getattr(world, "carcass", np.zeros(0)),
-        getattr(world, "carcass_structure", np.zeros(0)))
+    # Förnans och kadavrens kväve är egna fält sedan 0289.
+    in_litter = float(np.sum(np.asarray(world.detritus_n), dtype=np.float64))
+    in_carcass = float(np.sum(np.asarray(world.carcass_n), dtype=np.float64))
     in_detritus = in_litter + in_carcass
 
     live = _live_slots(store)

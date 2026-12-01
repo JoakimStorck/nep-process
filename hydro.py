@@ -327,7 +327,7 @@ def leach_pass(nutrient, soil, runoff, flow_to, flow_order, lake_id, sea,
 @_njit(cache=True, fastmath=True)
 def sediment_pass(detritus, structure, slope, flow_to, flow_order,
                   sea, rate, slope_ref, struct_mobility, eps,
-                  in_lab, in_str, acc):
+                  in_lab, in_str, acc, dn, in_nlab, n_struct):
     """
     Partikulär transport: förna följer vattnet nedströms och avsätts där
     flödet saktar.
@@ -360,15 +360,21 @@ def sediment_pass(detritus, structure, slope, flow_to, flow_order,
     Havet är sänka: det som når det lämnar modellen och bokförs som förlust.
 
     acc[0] = massa till havet, acc[1] = strukturmassa till havet,
-    acc[2] = flyttad massa.
+    acc[2] = flyttad massa, acc[3] = kväve till havet.
+
+    **Kvävet** (0289): `dn` är cellens kväve. Strukturfraktionen har den fasta
+    halten `n_struct`, den labila resten; det flyttade bär sin fraktions
+    halt. `in_nlab` samlar det labila kväve som läggs på nedströms.
     """
     n = detritus.shape[0]
     for i in range(n):
         in_lab[i] = 0.0
         in_str[i] = 0.0
+        in_nlab[i] = 0.0
 
     to_sea = 0.0
     to_sea_str = 0.0
+    to_sea_n = 0.0
     moved = 0.0
     for m in range(flow_order.shape[0]):
         c = flow_order[m]
@@ -398,8 +404,18 @@ def sediment_pass(detritus, structure, slope, flow_to, flow_order,
         if d_lab + d_str <= 0.0:
             continue
 
+        n0 = dn[c]
+        n_lab = n0 - stru * n_struct
+        if n_lab < 0.0:
+            n_lab = 0.0
+        dn_lab = n_lab * (d_lab / lab) if lab > 0.0 else 0.0
+        dn_mov = dn_lab + d_str * n_struct
+        if dn_mov > n0:
+            dn_mov = n0
+
         new = (lab - d_lab) + (stru - d_str)
         detritus[c] = new
+        dn[c] = n0 - dn_mov
         if new > 0.0:
             structure[c] = (stru - d_str) / new
         else:
@@ -411,21 +427,26 @@ def sediment_pass(detritus, structure, slope, flow_to, flow_order,
             # Ändstation utan väg ut: lägg tillbaka hellre än att tappa tyst.
             detritus[c] = d
             structure[c] = st
+            dn[c] = n0
             moved -= d_lab + d_str
         elif sea[t]:
             to_sea += d_lab + d_str
             to_sea_str += d_str
+            to_sea_n += dn_mov
         else:
             in_lab[t] += d_lab
             in_str[t] += d_str
+            in_nlab[t] += dn_mov - d_str * n_struct
 
     acc[0] = to_sea
     acc[1] = to_sea_str
     acc[2] = moved
+    acc[3] = to_sea_n
 
 
 @_njit(cache=True, fastmath=True)
-def sediment_deposit(detritus, structure, in_lab, in_str, eps, changed):
+def sediment_deposit(detritus, structure, in_lab, in_str, eps, changed,
+                     dn, in_nlab, n_struct):
     """
     Lägg på det transporterade materialet och blanda strukturandelen
     massviktat. Skilt från svepet så att ett steg per tick verkligen blir ett
@@ -444,6 +465,7 @@ def sediment_deposit(detritus, structure, in_lab, in_str, eps, changed):
         stru = d * st + b
         new = lab + stru
         detritus[i] = new
+        dn[i] = dn[i] + in_nlab[i] + b * n_struct
         structure[i] = stru / new if new > 0.0 else 0.0
         changed[i] = True
 

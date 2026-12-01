@@ -782,7 +782,7 @@ räkna om Booths halter till förråd per m².
 När kvävet inte längre binder blir vattnet nästa gräns, och den kalibreringen
 måste då ersättas med enheter (7.1).
 
-### 7.10 Förnans kväveförråd och stökiometrin — *Förslag* (1 december, P4)
+### 7.10 Förnans kväveförråd och stökiometrin — *Förslag*, steg 1 *Byggt i 0289* (1 december, P4)
 
 *Användarens beslut 1 december: skissa förnans eget kväveförråd. Underlaget
 är granskningens H7–H11 (`rapporter/2026-11-30-heuristik-granskning.md`
