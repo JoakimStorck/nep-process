@@ -136,6 +136,12 @@ vid sidan av.
   hemma. Prestandabeslut fattas på mätningar gjorda här, i realistisk
   skala.
 - `store.energy` är för floran härledd diagnostik, inte tillstånd.
+- **Numba-cachen bakar in importerade konstanter.** Kärnorna kompileras med
+  `cache=True`, och cachen ogiltigförklaras bara när kärnans egen fil ändras.
+  Ändras en konstant i `phenotype.py` (t.ex. `NUTRIENT_PER_KG_*`) som en kärna
+  läser, kör kärnan med det gamla talet tills `__pycache__/<modul>*.nbi` och
+  `*.nbc` tas bort. Symptomet 1 december var en näringsläcka i takt med
+  florapasset.
 - Fysisk härledning i docstrings: enheter och källa för varje konstant.
 
 ## Vad som inte får göras
