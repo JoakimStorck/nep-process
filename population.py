@@ -291,6 +291,12 @@ class PopParams:
     # hård och floran faller till en fjärdedel; 0,1 sänker rotandelen från 0,85
     # till 0,66 och ger flest djur.
     flora_root_dieback: float = 0.1
+    # Kväveåtertagning vid bladens förnafall (0291): andelen av bladens labila
+    # kväve som plantan drar tillbaka till reserven innan bladet fälls. 62,1 %
+    # är det globala medlet över 948 observationer (Vergutz m.fl. 2012,
+    # refs/vergutz-2012.pdf, s. 211; gräs 74,6 %). Rötterna återtar knappt
+    # något (Gordon & Jackson 2000: levande och döda fina rötter har samma N).
+    flora_kvave_atertagning: float = 0.621
 
     # sampling
     sample_dt: float = 1.0
@@ -2859,7 +2865,8 @@ class Population:
         # är oförändrad. Fina rötter omsätts i verkligheten ungefär lika fort
         # som blad, så förenklingen håller hyggligt.
         keep_frac = np.where(m > 0.0, m_after / np.maximum(m, 1e-30), 1.0)
-        root_t = store.flora_root_mass[fl].astype(np.float64, copy=False) * keep_frac
+        root0 = store.flora_root_mass[fl].astype(np.float64, copy=False)
+        root_t = root0 * keep_frac
         # Bladunderskottet följer förnafallet i proportion (0261): det fällda
         # har plantans faktiska sammansättning, `s + D / m`. Det lagrade D avgör
         # förnans strukturandel, så att näringen stämmer exakt.
@@ -2868,6 +2875,16 @@ class Population:
         store.flora_leaf_deficit[fl] = D_new32
         D_new = D_new32.astype(np.float64)
         D_rem = D_old - D_new
+        # Kväveåtertagning vid bladens förnafall (0291): skottets andel av det
+        # proportionella förnafallet, labil del minus bladunderskottet som
+        # följde med, gånger återtagningen, till reserven.
+        sh0 = np.maximum(0.0, m - root0)
+        blad_lab = np.maximum(
+            0.0,
+            np.where(m > 0.0, shed_want * sh0 / np.maximum(m, 1e-300), 0.0) * (1.0 - struct) - D_rem,
+        )
+        resorb = float(self.PP.flora_kvave_atertagning) * blad_lab * NUTRIENT_PER_KG_LABILE
+        store.flora_reserve[fl] += resorb
 
         # Rotens återgång mot plantans egen `flora_root_alloc`. Den exakta
         # återställningen är (rot - rho*m)/(1 - rho), vilket för en hårt betad
@@ -2901,9 +2918,10 @@ class Population:
         self._last_flora_shed = float(shed[shedding].sum()) if np.any(shedding) else 0.0
         if np.any(shedding):
             store.mass[fl[shedding]] = stored_left[shedding]
+            s_sh = struct[shedding] + D_rem[shedding] / shed[shedding]
             world.excrete_cells(
-                cells[shedding], shed[shedding],
-                struct[shedding] + D_rem[shedding] / shed[shedding],
+                cells[shedding], shed[shedding], s_sh,
+                shed[shedding] * nutrient_content_array(s_sh) - resorb[shedding],
             )
         m = stored_left64
 
@@ -3398,6 +3416,8 @@ class Population:
         grow_out = np.zeros(n, dtype=np.uint8)
         # Det bladunderskott förnafallet tar, per planta (0261, 0262).
         dshed_out = np.zeros(n, dtype=np.float64)
+        # Det kväve plantan återtog vid förnafallet (0291).
+        resorb_out = np.zeros(n, dtype=np.float64)
         claimed, lam, hsum, cellacc = self._flora_cell_buffers(n_cells)
 
         (shed_total, n_age, n_starve, produced, taken, died, light_lim,
@@ -3428,7 +3448,8 @@ class Population:
             self._fro_tak(),
             float(self.WP.E_labile_J_per_kg),
             float(self.PP.flora_root_dieback),
-            shed_out, dying_out, dm_out, grow_out, dshed_out,
+            float(self.PP.flora_kvave_atertagning),
+            shed_out, dying_out, dm_out, grow_out, dshed_out, resorb_out,
             claimed, lam, hsum, cellacc,
         )
 
@@ -3443,7 +3464,8 @@ class Population:
         D_new_k = store.flora_leaf_deficit[fl].astype(np.float64)
         s_shed = struct32.astype(np.float64) + np.where(
             shed_out > 0.0, dshed_out / np.maximum(shed_out, 1e-300), 0.0)
-        world.excrete_cells(cells, shed_out, s_shed)
+        world.excrete_cells(cells, shed_out, s_shed,
+                            shed_out * nutrient_content_array(s_shed) - resorb_out)
         self._last_flora_shed = float(shed_total)
         self._last_flora_died_age = int(n_age)
         self._last_flora_died_starve = int(n_starve)

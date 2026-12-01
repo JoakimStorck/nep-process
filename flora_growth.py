@@ -143,8 +143,9 @@ def _growth_kernel_impl(
     dt, BK, u_area, sra, sla, k_ext, h_ref, L_cell,
     w_per_kg, tr_full, ks_taw,
     m_floor_abs, seedling_floor, seed_cap_mult, e_labile, root_dieback,
+    resorb,
     # --- utdata per planta, i `fl`-ordning -------------------------------
-    shed_out, dying_out, dm_out, grow_out, dshed_out,
+    shed_out, dying_out, dm_out, grow_out, dshed_out, resorb_out,
     # --- skrivbuffertar med längd n_cells --------------------------------
     claimed, lam, hsum, cellacc,
 ):
@@ -214,6 +215,7 @@ def _growth_kernel_impl(
         cost[i] = _nutrient_content(s)
 
         m0 = np.float64(mass[sl])
+        root0 = np.float64(root_mass[sl])
         shed_want = _turnover_rate(s) * dt * m0
         if shed_want > m0:
             shed_want = m0
@@ -229,6 +231,19 @@ def _growth_kernel_impl(
         # Det förnafallet tog av underskottet; skalet ger förnan dess
         # sammansättning (0262: tillväxten minskar D senare i kärnan).
         dshed_out[i] = _d0 - np.float64(leaf_deficit[sl])
+        # Kväveåtertagning vid bladens förnafall (0291): andelen `resorb` av
+        # bladens labila kväve går till reserven. Bladdelen är skottets andel
+        # av det proportionella förnafallet, minus det bladunderskott som
+        # följde med. Samma uttryck som numpy-vägen.
+        sh0 = m0 - root0
+        if sh0 < 0.0:
+            sh0 = 0.0
+        blad_lab = (shed_want * (sh0 / m0) * (1.0 - s) if m0 > 0.0 else 0.0) - dshed_out[i]
+        if blad_lab < 0.0:
+            blad_lab = 0.0
+        rz = resorb * blad_lab * NUTRIENT_PER_KG_LABILE
+        resorb_out[i] = rz
+        reserve[sl] = reserve[sl] + rz
 
         # Rotens återgång mot plantans egen `flora_root_alloc`. Utan den
         # behåller en nedbetad planta hela sitt anspråk, eftersom anspråket

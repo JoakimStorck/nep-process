@@ -2716,6 +2716,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0288~~ | florans takt: veckotakt som förval (`flora_takt_dygn = 7`) | P8 steg 2 | **klart**, se nedan — användarens beslut; 2,2 gånger snabbare, produktion −5 % och kväve −10 % mot dygnstakt; milstolpar med `--flora-takt 1` |
 | ~~0289~~ | förnans och kadavrens kväve som egna fält (`detritus_n`, `carcass_n`); strukturens kväve fast per kg, det labila bär resten | P4 steg 1 | **klart**, se nedan — bokföring, bitidentisk på liten6 (400 och 3 000 tick) |
 | ~~0290~~ | växtvävnadens labila kväve 2,0 % (Vergutz 2012) i stället för 3,3 % | P4 steg 2, H7 | **klart**, se nedan — produktion 209–211 → 257 g/m²·år, ovan jord +45 %, rotandel 0,63 → 0,55–0,57 |
+| ~~0291~~ | kväveåtertagning vid bladens förnafall: 62,1 % av bladens labila kväve till reserven (Vergutz 2012), inte vid rötternas | P4 steg 2, H8 | **klart**, se nedan — produktion 257 → 264–265 g/m²·år |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2928,6 +2929,27 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kväveåtertagning vid bladens förnafall (0291)
+
+*Dynamik, P4 steg 2, H8.*
+
+Vid förnafallet återtar plantan andelen `flora_kvave_atertagning = 0,621`
+av bladens labila kväve till reserven. Det är det globala medlet över 948
+observationer (Vergutz m.fl. 2012, s. 211; gräs 74,6 %). Bladdelen är
+skottets andel av det proportionella förnafallet, minus det bladunderskott
+som följde med. Rötternas förnafall och rotåtergången behåller sitt kväve,
+eftersom levande och döda fina rötter har samma halt (Gordon & Jackson
+2000). Förnan får sitt verkliga kväve genom `excrete_cells(..., n_kg)`
+(0289). Båda vägarna är byggda: `--verify-flora-growth` ger reserven 2e-16
+och förnans kväve 2e-16. Rökprovet är godkänt.
+
+**Mätt** (`runs/p0291`, två frön, 100 år, mot 0290): produktionen steg från
+257 till 264–265 g/m²·år, ovan jord från 110–115 till 118–120, och
+bladarealindex från 1,10 till 1,16. Vattenbundna och ljusbundna steg till
+0,21–0,23, och kvävet på land och det fria kvävet är oförändrade. En liten
+effekt, eftersom bladens labila del är en liten del av förnafallet när
+rotandelen är 0,55.
 
 ### Växtvävnadens kväve ur Vergutz (0290)
 
