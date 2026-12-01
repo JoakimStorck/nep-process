@@ -166,6 +166,38 @@ floran på 0,02 månader, faunans sensing och beslut i understeg — kostar bara
 faunapassen flera gånger, och de är en bråkdel av tickens arbete. Ingen av
 vägarna behöver väljas förrän en mätning visar att beslutsintervallet binder.
 
+### 2.4 Florans takt — *Byggt som parameter i 0287, mäts* (1 december)
+
+**Profilen** (`runs/prof/f6_jamvikt_2ar.prof`, f6-256 utan fauna, två år
+från jämviktsstarten med koden vid 0286, på en maskin med tio andra
+körningar): 127 ms per tick, varav
+
+```
+florans tillväxtkärna (numba)            55 ms   43 %
+spridning och etablering                 47 ms   37 %
+  födslar (~160 per tick) och dödsfall (~190), en i taget i Python   ~17 ms
+  frönas landningsceller (cell_of_many)                               ~8 ms
+spatialindexet (ett bygge per tick)      12 ms   10 %
+världens pass                            12 ms    9 %
+```
+
+Florans två pass tar fyra femtedelar. Födslar och dödsfall är inte längre
+sällsynta händelser, vilket CLAUDE.md förutsätter för loopar per organism.
+
+**Florans takt** (`PopParams.flora_takt_dygn`, `--flora-takt N`; P8 steg 2,
+variant a): tillväxt- och spridningspasset går var N:e dygn med N dygns
+tidssteg, för alla plantor samtidigt. Världen, vattnet och faunan går varje
+dygn. Taket på frön per tick skalas med N, så att fröflödet per tid står
+kvar. Spatialindexet byggs bara om efter ett florapass, eftersom dess
+florafält annars bara ändras av betningen, som håller det själv. Variant
+(c), en sjundedel av cellerna per dygn, valdes inte först: anspråken sprider
+sig till grannceller, och grannar i olika fas skulle konkurrera om samma
+näring vid olika tider.
+
+På `liten6` med fauna ger N = 7 35 ms per tick mot 89 (2,6 gånger), med
+florans massa 1,8 % lägre efter 400 dygn. Försöket som avgör förvalet står i
+`runs/takt` (tre frön, 150 år, dygns- mot veckotakt, med vattenbudgeten).
+
 ---
 
 ## 3. Världens position och årstiden — *Byggt*

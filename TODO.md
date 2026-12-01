@@ -267,7 +267,9 @@ och omkring 25 miljoner plantor.
 1. **Profil vid 1024²** utan fauna: var tiden går (världens pass, florans
    kärna, spatialindex, anspråk, spridning) och minnet. Inget optimeras
    före profilen.
-2. **Florans takt:** tillväxtpasset var sjunde dygn, i tre varianter mätta mot
+2. *Profil vid 256² klar och variant (a) byggd som parameter i 0287
+   (`docs/varldens-skala.md` 2.4); försöket i `runs/takt` avgör förvalet.*
+   **Florans takt:** tillväxtpasset var sjunde dygn, i tre varianter mätta mot
    dygnstakten över minst 150 år och mot facittabellen i
    `rapporter/2026-11-30-floran-500-ar.md` 3.4:
    - (a) alla plantor var sjunde dygn;

@@ -1069,6 +1069,8 @@ def parse_args() -> argparse.Namespace:
                          "som träningsdata åt modellen för jämvikten (jamvikt.py); påverkar inte banan")
     ap.add_argument("--jamvikt-fonster", type=float, default=12.0,
                     help="slutfönstret i månader för --jamvikt-ut")
+    ap.add_argument("--flora-takt", type=int, default=1,
+                    help="florapassen var N:e dygn med N dygns tidssteg (P8 steg 2); 1 = dygnstakt")
     ap.add_argument("--check-every", type=int, default=500,
                     help="kör invariantsviten var N:te tick (0 = bara vid start och slut)")
     ap.add_argument("--report-every", type=int, default=2000,
@@ -1215,6 +1217,7 @@ def build_population(a: argparse.Namespace, seed: int, hub=None) -> Population:
         # fick full.
         PP.flora_init_target_kg = _sc.flora_seed_kg
         PP.flora_start_jamvikt = bool(_sc.flora_jamvikt)
+        PP.flora_takt_dygn = max(1, int(getattr(a, "flora_takt", 1)))
         PP.fauna_spawn_patches = int(_sc.fauna.flackar)
         PP.founder_group_sep = float(_sc.fauna.grupp_avstand)
         PP.founder_group_spread = float(_sc.fauna.grupp_spridning)

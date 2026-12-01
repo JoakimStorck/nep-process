@@ -2712,6 +2712,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0284~~ | avdunstningsbehovets indata ur CRU: luftfuktighet och vind (10 m → 2 m, FAO ekv. 47) per månad i stället för ångtrycket ur Tmin och 2 m/s | klimatet, H6 | **klart**, se nedan — ET₀ 865 → 849 mm/år; markavdunstningen −20 mm, till havet +23 mm |
 | ~~0285~~ | transpirationen ur bladtäckningen: `Kcb · täckning · ET₀ · Ks` per cell (FAO-56 dubbla Kc), delad efter blad · skugga, oavsett tillväxt; ersätter uttaget 0,25/mån och transpirationen bunden till kolet | vattnet, H3 + H5 | **klart**, se nedan — transpiration 43–44 → 117–129 mm; produktionen får en vårtopp; rötterna förlorar sin roll för vattnet |
 | ~~0286~~ | grundvattnet som linjärt magasin: perkolation över fältkapaciteten, `Q = κ G` med κ 0,08/dygn (Beck 2013); ersätter basflödet 0,25/mån ur rotzonen | vattnet, H4 | **klart**, se nedan — produktion 192–195 → 219–226 g/m²·år, kväve 14 → 23–24 g/m² |
+| ~~0287~~ | florans takt som parameter: `flora_takt_dygn` (förval 1), florapassen var N:e dygn med N dygns tidssteg; fröns tak skalas | P8 steg 2 | **klart**, se nedan — bitidentisk vid 1; N = 7 2,6 gånger snabbare på liten6; förvalet avgörs av `runs/takt` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2924,6 +2925,24 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Florans takt som parameter (0287)
+
+*Prestanda, P8 steg 2. Bitidentisk vid förvalet.*
+
+Profilen vid 0286 (`docs/varldens-skala.md` 2.4) visar att florans två pass
+tar fyra femtedelar av ticken. `PopParams.flora_takt_dygn` (`--flora-takt`)
+kör tillväxt- och spridningspasset var N:e dygn med N dygns tidssteg, för
+alla plantor samtidigt. Taket på frön per tick skalas med N
+(`_fro_tak`), och spatialindexet byggs bara om efter ett florapass.
+Floragångarnas tidssteg kommer ur `_dt_flora`.
+
+**Bitprov:** `liten6` med N = 1 gav samma utskrift som 0286, bortsett från
+radnummer i källkodsreferenserna. **Med N = 7** på `liten6` med fauna: 35
+ms per tick mot 89 (2,6 gånger), florans massa 1,8 % lägre efter 400 dygn,
+och invariantsviten godkänd. Förvalet står kvar på 1 tills försöket i
+`runs/takt` (tre frön, 150 år, dygns- mot veckotakt) har visat hur mycket
+vatten- och kvävebudgeten och facit flyttar sig.
 
 ### Grundvattnet som linjärt magasin (0286)
 

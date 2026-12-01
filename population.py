@@ -239,6 +239,12 @@ class PopParams:
     # propagulmassa ner till 1e-4 kg kan en full pool annars ge tusentals frön
     # i ett svep, och etableringsutfallet dras ändå innan slots allokeras.
     flora_max_seeds_per_tick: int = 64
+    # Florans takt (P8 steg 2, variant a): tillväxt- och spridningspasset
+    # körs var `flora_takt_dygn`:e tick med tidssteget `flora_takt_dygn · dt`,
+    # för alla plantor samtidigt. Världen, vattnet och faunan går varje dygn.
+    # 1 är dygnstakten. Taket på frön per tick ovan gäller per florapass och
+    # skalas med takten, så att fröflödet per tid står kvar.
+    flora_takt_dygn: int = 1
     # Andel av propagulmassan under vilken en groddplanta räknas som förlorad.
     flora_seedling_floor: float = 0.5
 
@@ -2744,6 +2750,15 @@ class Population:
                 ).astype(np.int64, copy=False)
         return self._fauna_slots_cache
 
+    def _dt_flora(self) -> float:
+        """Florapassens tidssteg: `dt` gånger florans takt i dygn (P8)."""
+        return float(self.WP.dt) * max(1, int(self.PP.flora_takt_dygn))
+
+    def _fro_tak(self) -> float:
+        """Taket på frön per planta och florapass: taket per tick gånger
+        florans takt, så att fröflödet per tid inte beror på takten."""
+        return float(self.PP.flora_max_seeds_per_tick) * max(1, int(self.PP.flora_takt_dygn))
+
     def _flora_slots(self, rebuild: bool = False) -> np.ndarray:
         """
         Aktiv delmängd: slotindex för levande flora.
@@ -2802,7 +2817,7 @@ class Population:
 
         Returnerar (producerad kg, upptagen näring kg, död massa kg).
         """
-        dt = float(self.WP.dt)
+        dt = self._dt_flora()
         BK = float(self.WP.B_K)
         if BK <= 0.0 or dt <= 0.0:
             self.store.clear_flora_claims()
@@ -3121,7 +3136,7 @@ class Population:
         vatten_satte = w_cap < light
         kol_in = np.minimum(light, w_cap)
 
-        c_cap = float(self.PP.flora_max_seeds_per_tick) * store.flora_seed_mass[fl].astype(
+        c_cap = self._fro_tak() * store.flora_seed_mass[fl].astype(
             np.float64, copy=False
         )
         head_c = np.maximum(0.0, c_cap - store.flora_carbon_pool[fl])
@@ -3351,7 +3366,7 @@ class Population:
 
         Returnerar (producerad kg, upptagen näring kg, död massa kg).
         """
-        dt = float(self.WP.dt)
+        dt = self._dt_flora()
         BK = float(self.WP.B_K)
         if BK <= 0.0 or dt <= 0.0:
             self.store.clear_flora_claims()
@@ -3409,7 +3424,7 @@ class Population:
             *self._transpiration_skalarer(dt),
             float(self.PP.flora_min_mass_frac) * BK,
             float(self.PP.flora_seedling_floor),
-            float(self.PP.flora_max_seeds_per_tick),
+            self._fro_tak(),
             float(self.WP.E_labile_J_per_kg),
             float(self.PP.flora_root_dieback),
             shed_out, dying_out, dm_out, grow_out, dshed_out,
@@ -3522,7 +3537,7 @@ class Population:
 
         Returnerar (antal etableringar, totalt utspridd massa i kg).
         """
-        dt = float(self.WP.dt)
+        dt = self._dt_flora()
         BK = float(self.WP.B_K)
 
         # Nollställs varje anrop, till skillnad från de äldre `_last_`-fälten:
@@ -3624,7 +3639,7 @@ class Population:
         # numpy-anrop på 64-elementsarrayer, tusentals gånger. Den serielle
         # delen är bara etableringarna, och de är få.
         n_seed = np.minimum(
-            int(self.PP.flora_max_seeds_per_tick),
+            int(self._fro_tak()),
             np.minimum(
                 (pool_c / np.maximum(1e-30, seed_cost_c)).astype(np.int64),
                 (carbon_c / np.maximum(1e-30, seed_c)).astype(np.int64),
@@ -4174,10 +4189,18 @@ class Population:
         self.world.step()
         self._drift_system()
 
-        dM_growth_flora, dM_uptake, dM_flora_death = self._growth_system_flora()
-        flora_established, flora_dispersed_mass = self._dispersal_system_flora()
-    
-        self.store.rebuild_spatial_index()
+        # Florans takt (P8): florapassen var `flora_takt_dygn`:e tick, med
+        # det längre tidssteget. Mellan passen står floran still; indexets
+        # härledda florafält ändras då bara av betningen, som håller det
+        # uppdaterat själv, så indexet byggs bara om när floran har rört sig.
+        n_takt = max(1, int(self.PP.flora_takt_dygn))
+        if n_takt == 1 or (self._tick - 1) % n_takt == 0:
+            dM_growth_flora, dM_uptake, dM_flora_death = self._growth_system_flora()
+            flora_established, flora_dispersed_mass = self._dispersal_system_flora()
+            self.store.rebuild_spatial_index()
+        else:
+            dM_growth_flora, flora_established, flora_dispersed_mass = 0.0, 0, 0.0
+
         self._flora_summary_cache = None
     
         return float(dM_growth_flora), int(flora_established), float(flora_dispersed_mass)
