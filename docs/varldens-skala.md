@@ -166,7 +166,7 @@ floran på 0,02 månader, faunans sensing och beslut i understeg — kostar bara
 faunapassen flera gånger, och de är en bråkdel av tickens arbete. Ingen av
 vägarna behöver väljas förrän en mätning visar att beslutsintervallet binder.
 
-### 2.4 Florans takt — *Byggt som parameter i 0287, mäts* (1 december)
+### 2.4 Florans takt — *Byggt som parameter i 0287, mätt* (1 december)
 
 **Profilen** (`runs/prof/f6_jamvikt_2ar.prof`, f6-256 utan fauna, två år
 från jämviktsstarten med koden vid 0286, på en maskin med tio andra
@@ -195,8 +195,39 @@ sig till grannceller, och grannar i olika fas skulle konkurrera om samma
 näring vid olika tider.
 
 På `liten6` med fauna ger N = 7 35 ms per tick mot 89 (2,6 gånger), med
-florans massa 1,8 % lägre efter 400 dygn. Försöket som avgör förvalet står i
-`runs/takt` (tre frön, 150 år, dygns- mot veckotakt, med vattenbudgeten).
+florans massa 1,8 % lägre efter 400 dygn.
+
+**Mätt** (`runs/takt`, `jamfor.py` och `jamfor.txt`; f6-256 utan fauna,
+koden vid 0287, tre frön per takt, 150 år från jämviktsstarten, fönstret år
+140–150). Kolumnerna är medel för N = 1 och N = 7, skillnaden och frönas
+standardavvikelse:
+
+```
+                              N = 1     N = 7     skillnad   frön sd
+produktion g/m²·år            221       210       −5,1 %     0,9 %
+ovan jord                     81,7      77,0      −5,8 %     4,6 %
+stående g/m²                  420       404       −3,9 %     4,2 %
+bladarealindex                0,81      0,77      −5,8 %     3,8 %
+vattenbundna / ljusbundna     0,15/0,18 0,14/0,17 −2 %       3–7 %
+rotandel / strukturandel      0,63/0,69 0,63/0,70 +0,5 %     2–3 %
+kväve på land g/m²            21,2      19,2      −9,8 %     2,2 %
+  fritt                       10,1      8,6       −14,9 %    5,7 %
+markavdunstning / transp. mm  398/138   403/134   +1/−3 %    1–4 %
+per kvartal från vårdagjämning 292/154/206/232   281/141/196/222
+tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
+```
+
+- **Vattnet och egenskaperna flyttar sig inom eller nära frönas spridning.**
+  Det gäller markvattnet, markavdunstningen, bindningen och rot- och
+  strukturandelen. Årstidens form står kvar.
+- **Produktionen och kvävet flyttar sig utanför den.** Produktionen är 5 %
+  lägre och kvävet 10 % lägre (det fria kvävet 15 % lägre). Troligen ligger
+  det fria kvävet sex dygn utan upptag och lakas och förloras under tiden.
+  Det är den förskjutning planen förutsåg.
+- **Förslag:** veckotakt för de korta mätningarna per ändring, som
+  jämför ändringar med samma takt, och dygnstakt vid milstolparna och när
+  kvävets nivå är det som mäts. Variant (c) eller en kortare takt (N = 3)
+  kan prövas om förskjutningen ska ner.
 
 ---
 
