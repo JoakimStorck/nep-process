@@ -119,6 +119,9 @@ _DTR_B: tuple = (-9.8129, 52.3232, -56.1591, 6.6878, -36.8365, 43.7163)
 _PM_ALBEDO: float = 0.23
 _PM_SIGMA: float = 4.903e-9
 VIND_2M: float = 2.0
+# Vindens höjdomräkning från 10 m till 2 m, FAO-56 ekv. 47:
+# 4,87 / ln(67,8 · 10 − 5,42) = 0,748.
+VIND_10M_TILL_2M: float = 4.87 / math.log(67.8 * 10.0 - 5.42)
 
 # Vårdagjämningen som dag på året i FAO:s räkning: ekv. 24 har sin nollgång vid
 # `J = 1,39 · 365 / 2π`. Modellens t = 0 är vårdagjämningen (world.py), så
@@ -287,14 +290,17 @@ def _mattnadstryck(T: float) -> float:
 
 def et0_dygn(latitud: float, kontinentalitet: float, t_manad: float, T_medel: float,
              hojd_m: float = 0.0, year_len: float = 12.0,
-             ea_kpa: float | None = None, dtr: float | None = None) -> float:
+             ea_kpa: float | None = None, dtr: float | None = None,
+             rh_procent: float | None = None, u2: float | None = None) -> float:
     """
     Referensavdunstningen ET₀, mm per dygn, FAO-56 Penman–Monteith (ekv. 6)
     med de ersättningar boken anvisar när mätningar saknas (0278):
 
     - Tmax och Tmin är `T_medel ± spann/2`, med spannet ur `dygnsspann`.
-    - Ångtrycket är mättnadstrycket vid Tmin (ekv. 48), om inte `ea_kpa` ges.
-    - Vinden är 2 m/s (s. 63).
+    - Ångtrycket ur den relativa luftfuktigheten, `ea = RH/100 · es` (ekv. 19
+      med RHmedel), när `rh_procent` ges (0284); annars mättnadstrycket vid
+      Tmin (ekv. 48), om inte `ea_kpa` ges.
+    - Vinden på 2 m höjd är `u2` (0284), annars 2 m/s (s. 63).
     - Strålningen är globalstrålningen ur Ångström (ekv. 35), med
       klarvädersstrålningen enligt ekv. 37 och nettot enligt ekv. 38–40.
     - Markvärmeflödet per dygn är noll (ekv. 42).
@@ -310,7 +316,12 @@ def et0_dygn(latitud: float, kontinentalitet: float, t_manad: float, T_medel: fl
     P = 101.3 * ((293.0 - 0.0065 * float(hojd_m)) / 293.0) ** 5.26       # ekv. 7
     gamma = 0.665e-3 * P                                                 # ekv. 8
     es = 0.5 * (_mattnadstryck(tmax) + _mattnadstryck(tmin))            # ekv. 12
-    ea = _mattnadstryck(tmin) if ea_kpa is None else float(ea_kpa)     # ekv. 48
+    if ea_kpa is not None:
+        ea = float(ea_kpa)
+    elif rh_procent is not None:
+        ea = max(0.0, min(100.0, float(rh_procent))) / 100.0 * es       # ekv. 19
+    else:
+        ea = _mattnadstryck(tmin)                                        # ekv. 48
     ra = extraterrestrisk_stralning(latitud, t_manad, year_len)
     rs = globalstralning(latitud, t_manad,
                          solskenskvot(latitud, kontinentalitet, t_manad, year_len), year_len)
@@ -320,7 +331,7 @@ def et0_dygn(latitud: float, kontinentalitet: float, t_manad: float, T_medel: fl
            * (0.34 - 0.14 * math.sqrt(max(0.0, ea)))
            * (1.35 * kvot - 0.35))                                       # ekv. 39
     rn = (1.0 - _PM_ALBEDO) * rs - rnl                                   # ekv. 38, 40
-    u2 = VIND_2M
+    u2 = VIND_2M if u2 is None else max(0.5, float(u2))                 # FAO: u2 ≥ 0,5
     et0 = ((0.408 * delta * rn + gamma * 900.0 / (T + 273.0) * u2 * max(0.0, es - ea))
            / (delta + gamma * (1.0 + 0.34 * u2)))                        # ekv. 6
     return max(0.0, et0)

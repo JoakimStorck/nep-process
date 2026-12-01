@@ -2709,6 +2709,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0281~~ | kolförrådet och den bromsade inbyggnaden: förråd S ≤ 0,25 · m, inbyggnaden f(T) · min(S, näring, rum) med Peacocks kurva | floran, 10.7 | **avvisad**, se nedan — formen tar en andel av lager per tick och beror på dt; toppen i februari–april; patchen i runs/p281/patch.diff |
 | ~~0282~~ | nederbördens årstid ur CRU: tolv månadsandelar (världens parameter, förval medianen för läget) i stället för `2^(ΔT/10)` | klimatet, H1 | **klart**, se nedan — produktion 104–125 → 195–198 g/m²·år, vattenbundna 0,45–0,51 → 0,07; markvattnets median 2–17 → 141–143 mm |
 | ~~0283~~ | orografin som absolut gradient: 3,8 % per 100 m (Dura 2024) i stället för `1 + 0,6 · z/z_max` | klimatet, H2 | **klart**, se nedan — helheten oförändrad; den skalfria fuktgradienten (+60 % vid 53 m) borta |
+| ~~0284~~ | avdunstningsbehovets indata ur CRU: luftfuktighet och vind (10 m → 2 m, FAO ekv. 47) per månad i stället för ångtrycket ur Tmin och 2 m/s | klimatet, H6 | **klart**, se nedan — ET₀ 865 → 849 mm/år; markavdunstningen −20 mm, till havet +23 mm |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2921,6 +2922,28 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Luftfuktighet och vind ur CRU (0284)
+
+*Dynamik, H6 (delvis).*
+
+Penman–Monteith fick två av FAO:s nödlösningar: ångtrycket ur Tmin
+(ekv. 48) och vinden 2 m/s. Nu ger två nya parametrar indata per
+kalendermånad, med förval ur CRU CL 2.0 för läget (median för 46–50°N,
+k 0,45–0,65; New m.fl. 2002):
+
+- `luftfuktighet_manad`, RH 65–86 %, ger `ea = RH/100 · es` (ekv. 19).
+- `vind_10m_manad`, 3,0–4,1 m/s på 10 m höjd (New 2002, s. 6), räknas om
+  till 2 m med ekv. 47 (× 0,748).
+
+`klimat.et0_dygn` tar `rh_procent` och `u2`. ET₀ blir 849 mm/år mot 865:
+den fuktigare luften och den starkare vinden tar nästan ut varandra.
+Rökprovet är godkänt. Årsmedlet och amplituden (17 stationer) står kvar,
+eftersom en omanpassning ändrar k:s definition för alla anpassningar.
+
+**Mätt** (`runs/p0284`, två frön, 100 år, mot 0283): markavdunstningen föll
+från 416–430 till 395–409 mm, och avrinningen till havet steg från 42–56 till
+64–78 mm. Floran är oförändrad (194–198 g/m²·år).
 
 ### Orografin som absolut gradient (0283)
 

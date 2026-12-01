@@ -22,6 +22,7 @@ from klimat import (
     faseftersläpning,
     et0_dygn,
     _VARDAGJAMNING_J,
+    VIND_10M_TILL_2M,
     halvklotstecken,
 )
 from terrain import TerrainParams, generate_elevation
@@ -289,6 +290,17 @@ class WorldParams:
     # (2^(ΔT/10), "Clausius–Clapeyron"), som gav kvoten 5,4.
     nederbord_manadsandel: tuple = (0.890, 0.796, 0.728, 0.895, 1.151, 1.471,
                                     1.270, 1.101, 0.925, 0.741, 0.985, 1.049)
+    # Avdunstningsbehovets indata som FAO-56 ersatte med nödlösningar (0284):
+    # luftens relativa fuktighet (%) och vinden på 10 m höjd (m/s) per
+    # kalendermånad, januari–december. Förvalen är CRU CL 2.0 `reh` och `wnd`
+    # (New m.fl. 2002; vinden representerar 10 m, s. 6), median för 46–50°N
+    # och k 0,45–0,65 (4 817 rutor; runs/hamtat-cru). Fuktigheten är världens
+    # egen, som nederbörden. Vinden räknas om till 2 m med FAO-56 ekv. 47.
+    # Ersätter ångtrycket ur Tmin (ekv. 48) och vinden 2 m/s.
+    luftfuktighet_manad: tuple = (84.2, 82.2, 77.9, 68.2, 65.0, 66.3,
+                                  65.9, 64.8, 68.7, 76.3, 83.9, 86.3)
+    vind_10m_manad: tuple = (3.9, 4.1, 4.0, 4.0, 3.6, 3.2,
+                             3.1, 3.0, 3.2, 3.3, 3.8, 3.8)
     # Orografiskt lyft (0283): nederbörden växer med höjden över havet med en
     # absolut gradient, andel per 100 m. Dura m.fl. 2024 (refs/dura-2024.pdf,
     # s. 2592, tabell 3) mätte 4,7 % per 100 m på vintern och 2,8 % på
@@ -933,9 +945,11 @@ class World:
         # Avdunstningsbehovet (0278): referensavdunstningen ET₀, mm per dygn,
         # för världen som helhet ur läget, tiden och luftens temperatur.
         # Världen äger fältet; markpasset och floran läser det.
-        self.et0_mm_dygn = et0_dygn(float(WP.latitud), float(WP.kontinentalitet),
-                                    float(self.t), float(self.T_air),
-                                    year_len=year_len)
+        self.et0_mm_dygn = et0_dygn(
+            float(WP.latitud), float(WP.kontinentalitet), float(self.t), float(self.T_air),
+            year_len=year_len,
+            rh_procent=self._manadsvarde(WP.luftfuktighet_manad, float(self.t)),
+            u2=self._manadsvarde(WP.vind_10m_manad, float(self.t)) * VIND_10M_TILL_2M)
 
     def _gate_from_T(self, T):
         """
@@ -1169,7 +1183,11 @@ class World:
         (`nederbord_manadsandel`) placerade mitt i sin månad och
         interpolerade linjärt, periodiskt över året.
         """
-        andel = self.WP.nederbord_manadsandel
+        return self._manadsvarde(self.WP.nederbord_manadsandel, t)
+
+    def _manadsvarde(self, andel, t: float) -> float:
+        """Ett värde per kalendermånad, mitt i månaden, linjärt interpolerat
+        periodiskt över året till modelltiden t."""
         yl = float(self.WP.year_len) if float(self.WP.year_len) > 1e-9 else 12.0
         # Kalendermånad (från 1 januari) vid modelltiden: vårdagjämningen är
         # dag _VARDAGJAMNING_J på året i FAO:s räkning (klimat.py).
