@@ -945,14 +945,28 @@ def decay_rate_scale(structure: float) -> float:
 DECAY_SCALE_LABILE = 1.00
 DECAY_SCALE_STRUCT = 0.15
 
-# Näringsinnehåll per kilo vävnad, per fraktion. Speglar kol-kväve-förhållandet:
-# blad ligger kring 30:1, ved kring 500:1. Strukturmaterial är alltså kolrikt och
-# näringsfattigt.
+# Kväve per kilo torrsubstans, per fraktion (näringen är kväve, 0269).
+#
+# Labil vävnad: 2,0 % (0290). Gröna blad hos örter 2,12 % och gräs 1,94 % av
+# torrsubstansen (Vergutz m.fl. 2012, refs/vergutz-2012.pdf, tabell 2 s. 210;
+# alla 1,84 %). Var 1/30 = 3,3 %, motiverat som "C:N 30:1" men tillämpat på
+# torrsubstansen; med 44 % kol ger C:N 30 bara 1,5 %. Fina rötter har 1,1 %
+# (Gordon & Jackson 2000, refs/gordon-2000.pdf); att ge rot och skott var sin
+# halt är en egen ändring (docs/geologin-och-vattnet.md 7.10 steg 2).
+#
+# Struktur: 1/500 = 0,2 %, "ved kring 500:1". Källa saknas; grova rötter (2–5
+# mm) har 0,65 % (Gordon & Jackson).
 #
 # Samma tal används i båda riktningarna: det som frisätts när materialet bryts
 # ner är det som kostade att bygga det. Därav byggkostnadens inversion — seg
-# vävnad är billig i näring men fattig på energi.
-NUTRIENT_PER_KG_LABILE = 1.0 / 30.0
+# vävnad är billig i näring men fattig på energi. Faunans vävnad har ett eget
+# kväve (protein, 0216); talet här gäller växtvävnad, förna och det faunan
+# äter av den.
+#
+# **Numba-cachen:** flora_growth.py:s kärna bakar in talen när den kompileras,
+# och cachen ogiltigförklaras inte när den här filen ändras. Ta bort
+# __pycache__/flora_growth*.nbi och *.nbc efter en ändring här.
+NUTRIENT_PER_KG_LABILE = 0.020
 NUTRIENT_PER_KG_STRUCT = 1.0 / 500.0
 
 

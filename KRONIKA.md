@@ -2715,6 +2715,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0287~~ | florans takt som parameter: `flora_takt_dygn` (förval 1), florapassen var N:e dygn med N dygns tidssteg; fröns tak skalas | P8 steg 2 | **klart**, se nedan — bitidentisk vid 1; N = 7 2,6 gånger snabbare på liten6; förvalet avgörs av `runs/takt` |
 | ~~0288~~ | florans takt: veckotakt som förval (`flora_takt_dygn = 7`) | P8 steg 2 | **klart**, se nedan — användarens beslut; 2,2 gånger snabbare, produktion −5 % och kväve −10 % mot dygnstakt; milstolpar med `--flora-takt 1` |
 | ~~0289~~ | förnans och kadavrens kväve som egna fält (`detritus_n`, `carcass_n`); strukturens kväve fast per kg, det labila bär resten | P4 steg 1 | **klart**, se nedan — bokföring, bitidentisk på liten6 (400 och 3 000 tick) |
+| ~~0290~~ | växtvävnadens labila kväve 2,0 % (Vergutz 2012) i stället för 3,3 % | P4 steg 2, H7 | **klart**, se nedan — produktion 209–211 → 257 g/m²·år, ovan jord +45 %, rotandel 0,63 → 0,55–0,57 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2927,6 +2928,27 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Växtvävnadens kväve ur Vergutz (0290)
+
+*Dynamik, P4 steg 2 (geologin 7.10), granskningens H7.*
+
+`NUTRIENT_PER_KG_LABILE` var 1/30 = 3,3 %, motiverat som "C:N 30:1" men
+tillämpat på torrsubstansen. Med 44 % kol ger C:N 30 bara 1,5 %. Talet blir
+0,020, alltså 2,0 %, eftersom gröna blad hos örter har 2,12 % och gräs 1,94 %
+(Vergutz m.fl. 2012, `refs/vergutz-2012.pdf`, tabell 2 s. 210). Fina rötter
+har 1,1 % (Gordon & Jackson 2000), och att ge rot och skott var sin halt är
+en egen ändring. Strukturens 0,2 % står kvar och är märkt utan källa.
+Faunans vävnad har sitt eget kväve (0216). Numba-cachen måste tas bort
+efter en sådan ändring (CLAUDE.md, e07c4a8). Rökprovet är godkänt.
+
+**Mätt** (`runs/p0290`, två frön, 100 år, veckotakt, mot 0289 = `runs/takt`
+t7), år 90–100: produktionen steg från 209–211 till 257 g/m²·år, ovan jord
+från 76–79 till 110–115, och bladarealindex från 0,77–0,78 till 1,09–1,11.
+Rotandelen föll från 0,63 till 0,55–0,57, transpirationen steg från 127–140
+till 160–179 mm, förnan från 1 145 till 1 397 g/m², och det fria kvävet
+ligger kvar på 10,4–10,8 g/m². Varje kilo vävnad kostar 40 % mindre kväve,
+så samma kväve bär mer växt, och den bär mer skott än rot.
 
 ### Förnans kväve som eget fält (0289)
 
