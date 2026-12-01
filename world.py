@@ -389,6 +389,10 @@ class WorldParams:
     # -------------------------
     # Detritus / decay
     # -------------------------
+    # Förnans nedbrytningstakt per månad vid 10 °C och fuktig mark (0292).
+    # **Okällad:** talet är från fas 1.5 och var konstant över året; sedan 0292
+    # är det referenstakten som klimatet skalar (`_nedbrytningens_klimat`).
+    # 0,077 per månad är 0,92 per år.
     detritus_decay: float = 0.077
     # Kadaver bryts ned åtta gånger snabbare än förna. Kött är inte lignin, och
     # takten är det som avgör om en kollaps kan livnära sig på sina egna döda:
@@ -1661,7 +1665,34 @@ class World:
 
         return float(np.sum(np.abs(delta))) * 0.5
 
-    def _decompose_pool(self, v, st, member, active, rate: float, n_arr=None) -> tuple:
+    def _nedbrytningens_klimat(self, celler: np.ndarray) -> np.ndarray:
+        """
+        Nedbrytningens klimatfaktor per cell, f(T) · f(W) (0292).
+
+        f(T) är Lloyd & Taylors temperaturkurva för markrespiration
+        (refs/lloyd-1994.pdf ekv. 11): `exp(308,56 · (1/56,02 − 1/(T − 227,13)))`
+        med T i kelvin, lika med 1 vid 10 °C. f(W) är fuktfunktionen efter
+        Bauer m.fl. 2008 i Sierra m.fl. 2015 (refs/sierra-2015.pdf tabell 2):
+        `4W(1 − W)` för W ≤ 0,5 och 1 därutöver, med W markvattnets andel av
+        TAW. Den har inga fria parametrar. En dränkt cell (sjöbotten, hav)
+        räknas som blöt. Temperaturen är cellens luft; marken saknas.
+        """
+        T = np.asarray(self.temperature_of_cells(celler), dtype=np.float64)
+        T_K = np.maximum(T, -40.0) + 273.15
+        f_T = np.exp(308.56 * (1.0 / 56.02 - 1.0 / (T_K - 227.13)))
+        if self.drainage is not None:
+            W = np.asarray(self.soil_water, dtype=np.float64)[celler] / max(1e-9, float(self.WP.soil_capacity))
+            W = np.clip(W, 0.0, 1.0)
+            dransk = np.asarray(self.drainage.sea)[celler] | (
+                np.asarray(self.water)[celler] > float(self.WP.submerged_threshold))
+            W = np.where(dransk, 1.0, W)
+            f_W = np.where(W <= 0.5, 4.0 * W * (1.0 - W), 1.0)
+        else:
+            f_W = np.ones_like(f_T)
+        return f_T * f_W
+
+    def _decompose_pool(self, v, st, member, active, rate: float, n_arr=None,
+                        klimat=None) -> tuple:
         """
         Nedbrytning av en dödpool. Returnerar (nedbruten massa, frisatt näring).
 
@@ -1680,6 +1711,9 @@ class World:
         stru = d * sf
         k_lab = dt * float(rate) * float(DECAY_SCALE_LABILE)
         k_str = dt * float(rate) * float(DECAY_SCALE_STRUCT)
+        if klimat is not None:
+            k_lab = k_lab * klimat
+            k_str = k_str * klimat
         d_lab = np.minimum(lab, lab * k_lab)
         d_str = np.minimum(stru, stru * k_str)
 
@@ -1738,7 +1772,8 @@ class World:
 
         d_dec, d_rel, d_empty = self._decompose_pool(
             self.detritus, self.detritus_structure, self._detritus_member,
-            self._detritus_active, float(self.WP.detritus_decay), self.detritus_n)
+            self._detritus_active, float(self.WP.detritus_decay), self.detritus_n,
+            klimat=self._nedbrytningens_klimat(self._detritus_active))
         if d_empty:
             self._detritus_dirty = True
 

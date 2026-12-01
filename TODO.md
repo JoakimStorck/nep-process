@@ -222,9 +222,11 @@ P3 nås **milstolpe M1**.
 
 ### P4. Kvävets kvarhållning: humus (`docs/geologin-och-vattnet.md` 7.5, 7.9)
 
-*Skissat 1 december (7.10): förnans eget kväveförråd, i fyra steg —
-bokföringen, stökiometrin per vävnad och organism med återtagning,
-nedbrytningens klimat och sist humus med immobilisering.*
+*Skissat 1 december (7.10). Byggt 0289–0292: förnans kväve som eget fält,
+växtvävnadens kväve 2,0 %, bladens återtagning 62 %, nedbrytningens klimat.
+Produktionen 234–237 g/m² och år (ovan jord ~100), förnan 2,2 kg/m². Kvar:
+rot och skott med var sin kvävehalt, kadavrens klimat, och humus med
+immobilisering (källa för humifieringen saknas).*
 
 *Mål:* det fria kvävet, 17 g/m² som lakas ut, binds i ett långsamt
 organiskt förråd. Källa: Schmidt 2011, omsättning på år till decennier i

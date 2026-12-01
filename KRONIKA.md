@@ -2717,6 +2717,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0289~~ | förnans och kadavrens kväve som egna fält (`detritus_n`, `carcass_n`); strukturens kväve fast per kg, det labila bär resten | P4 steg 1 | **klart**, se nedan — bokföring, bitidentisk på liten6 (400 och 3 000 tick) |
 | ~~0290~~ | växtvävnadens labila kväve 2,0 % (Vergutz 2012) i stället för 3,3 % | P4 steg 2, H7 | **klart**, se nedan — produktion 209–211 → 257 g/m²·år, ovan jord +45 %, rotandel 0,63 → 0,55–0,57 |
 | ~~0291~~ | kväveåtertagning vid bladens förnafall: 62,1 % av bladens labila kväve till reserven (Vergutz 2012), inte vid rötternas | P4 steg 2, H8 | **klart**, se nedan — produktion 257 → 264–265 g/m²·år |
+| ~~0292~~ | nedbrytningens klimat: förnans takt gånger f(T) (Lloyd & Taylor) och f(W) (Bauer, i Sierra 2015) | P4 steg 3, H9 delvis | **klart**, se nedan — förna 1 413 → 2 200 g/m², fritt kväve 10,6–11,1 → 9,4, produktion 264 → 234–237 g/m²·år |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2929,6 +2930,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Nedbrytningens klimat (0292)
+
+*Dynamik, P4 steg 3, H9 (utan humus och immobilisering).*
+
+Förnan bröts ned med konstant takt året runt. Nu blir takten
+`detritus_decay · f(T) · f(W)` (`World._nedbrytningens_klimat`):
+
+- **f(T)** är Lloyd & Taylors kurva (ekv. 11, `refs/lloyd-1994.pdf`), 1 vid
+  10 °C: 0,30 vid 0 °C, 0,58 vid 5, 1,57 vid 15 och 2,30 vid 20.
+- **f(W)** är fuktfunktionen efter Bauer m.fl. 2008 i Sierra m.fl. 2015
+  (tabell 2, `refs/sierra-2015.pdf`): `4W(1 − W)` för W ≤ 0,5 och 1
+  därutöver, där W är markvattnets andel av TAW. Den har inga fria
+  parametrar.
+- Dränkta celler räknas som blöta.
+- `detritus_decay` = 0,077 per månad blir takten vid 10 °C och fuktig mark,
+  märkt okällad.
+- Kadavren har ingen klimatfaktor än.
+
+Rökprovet är godkänt.
+
+**Mätt** (`runs/p0292`, två frön, 100 år, mot 0291), år 90–100:
+
+```
+                              0291          0292
+förna g/m²                    1 413         2 187–2 217
+fritt kväve g/m²              10,6–11,1     9,4–9,5
+kväve på land g/m²            19,8–20,3     21,3–21,4
+produktion g/m²·år            264–265       234–237
+ovan jord                     118–120       99–102
+per kvartal (frö 1)           359/176/250/272   322/177/221/227
+```
+
+I medel går nedbrytningen långsammare: vintern är kall (f 0,3 vid 0 °C),
+och marken torkar under halva TAW på sommaren. Förnan växer med hälften och
+binder kväve, så det fria kvävet sjunker och produktionen med det. Mer
+kväve stannar på land, eftersom en större del ligger i förnan och inte lakas
+ut. Hösten och vintern får lägre produktion, eftersom mineraliseringen följer
+värmen.
 
 ### Kväveåtertagning vid bladens förnafall (0291)
 
