@@ -102,9 +102,9 @@ Nederbörden är en skalär i tiden. Årssumman är `nederbord_mm_ar` (551 mm ur
 CRU, 0275), och den faller på slumpvisa regndagar (134 per år, 0277).
 Årstiden är världens egen: tolv månadsandelar, förval CRU:s medianprofil för
 läget (0282; topp i juni, minimum i mars och oktober, kvot 2,0). Per cell
-multipliceras den med det orografiska lyftet
-`oro = 1 + 0,6 · max(z, 0)/z_max`, som är heuristik
-(`rapporter/2026-11-30-heuristik-granskning.md` 3.2). Ingen regnskugga.
+multipliceras den med det orografiska lyftet `oro = 1 + 0,038 · z_m/100`,
+3,8 % per 100 m höjd över havet (0283; Dura m.fl. 2024,
+`refs/dura-2024.pdf`). Ingen regnskugga.
 
 **Mätt (968a195):** i `f6-256` ger 53 meters relief 0,2 °C, och
 tillväxtgrinden ligger på 0,69–0,74 i varje kvintil av landet. Temperaturen

@@ -2708,6 +2708,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0280~~ | temperaturens eftersläpning anpassad mot CRU: 0,83–0,96 mån i alla k-band (var 2,0 vid kusten och 1,0 i inlandet, ansatt); `lag = L0 + L1 k + L2 p + L3 k p` | klimatet | **klart**, se nedan — eftersläpningen 1,45 → 1,01 mån vid 48°; produktionen 140–161 → 105–125 g/m²·år, vattenbundna 0,33–0,41 → 0,45–0,51 |
 | ~~0281~~ | kolförrådet och den bromsade inbyggnaden: förråd S ≤ 0,25 · m, inbyggnaden f(T) · min(S, näring, rum) med Peacocks kurva | floran, 10.7 | **avvisad**, se nedan — formen tar en andel av lager per tick och beror på dt; toppen i februari–april; patchen i runs/p281/patch.diff |
 | ~~0282~~ | nederbördens årstid ur CRU: tolv månadsandelar (världens parameter, förval medianen för läget) i stället för `2^(ΔT/10)` | klimatet, H1 | **klart**, se nedan — produktion 104–125 → 195–198 g/m²·år, vattenbundna 0,45–0,51 → 0,07; markvattnets median 2–17 → 141–143 mm |
+| ~~0283~~ | orografin som absolut gradient: 3,8 % per 100 m (Dura 2024) i stället för `1 + 0,6 · z/z_max` | klimatet, H2 | **klart**, se nedan — helheten oförändrad; den skalfria fuktgradienten (+60 % vid 53 m) borta |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2920,6 +2921,24 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Orografin som absolut gradient (0283)
+
+*Dynamik, H2.*
+
+`rain_oro_gain = 0,6` gav `oro = 1 + 0,6 · z/z_max`, alltså +60 % på världens
+högsta punkt oavsett om den låg 53 m eller 3 000 m över havet. Nu är det en
+absolut gradient, `nederbord_hojdgradient = 0,038` per 100 m. Dura m.fl.
+2024 (`refs/dura-2024.pdf`, s. 2592 och tabell 3 s. 2593) mätte 4,7 % per
+100 m på vintern och 2,8 % på sommaren, i medel över 23 massiv i de franska
+Alperna. 0,038 är medlet. I f6-256 är skillnaden mellan topp och strand nu
+omkring 2 %. Rökprovet är godkänt.
+
+**Mätt** (`runs/p0283`, två frön, 100 år, mot 0282): helheten är oförändrad
+inom frönas spridning. Produktionen är 195–198 g/m²·år, och de vattenbundna
+är 0,07. Antalet fåror föll från 26–484 till 28–384 celler. Det som ändras
+är rummet: fuktgradienten mellan höjd och dal som orografin skapade finns
+inte längre. Den gradient som är kvar kommer ur dräneringen.
 
 ### Nederbördens årstid ur CRU (0282)
 

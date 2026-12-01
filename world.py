@@ -289,9 +289,14 @@ class WorldParams:
     # (2^(ΔT/10), "Clausius–Clapeyron"), som gav kvoten 5,4.
     nederbord_manadsandel: tuple = (0.890, 0.796, 0.728, 0.895, 1.151, 1.471,
                                     1.270, 1.101, 0.925, 0.741, 0.985, 1.049)
-    # Orografiskt lyft: nederbörden växer med höjden. Ingen regnskugga — den
-    # kräver en förhärskande vindriktning och hör till senare arbete.
-    rain_oro_gain: float = 0.6
+    # Orografiskt lyft (0283): nederbörden växer med höjden över havet med en
+    # absolut gradient, andel per 100 m. Dura m.fl. 2024 (refs/dura-2024.pdf,
+    # s. 2592, tabell 3) mätte 4,7 % per 100 m på vintern och 2,8 % på
+    # sommaren i medel över 23 massiv i de franska Alperna (delregional skala);
+    # 0,038 är medlet. Ersätter `rain_oro_gain` = 0,6 relativt världens högsta
+    # punkt, som var skalfri och gav +60 % vid 53 m relief. Ingen regnskugga:
+    # den kräver en förhärskande vindriktning.
+    nederbord_hojdgradient: float = 0.038
 
     # Markens växttillgängliga vatten, mm: TAW = 1000 · (θFC − θWP) · Zr (FAO-56
     # ekv. 82, s. 162, refs/allen-1998.pdf), med θFC − θWP 0,13–0,18 för loam
@@ -796,13 +801,11 @@ class World:
             self._lake_cap_mm = np.asarray(dr.lake_cap, dtype=np.float64) * MM_PER_LANGDENHET
             self._lake_vol_mm = np.asarray(dr.lake_vol, dtype=np.float64) * MM_PER_LANGDENHET
             self.lake_storage[:] = self._lake_cap_mm
-            # Den orografiska modifieraren är statisk. Höjden normeras mot
-            # landets högsta punkt, så att talet betyder samma sak oavsett
-            # `relief`.
-            z = np.asarray(self.elevation, dtype=np.float64)
-            zmax = float(z.max())
+            # Den orografiska modifieraren är statisk: en absolut gradient per
+            # 100 m höjd över havet (0283). Höjden står i längdenheten.
+            z_m = np.maximum(np.asarray(self.elevation, dtype=np.float64), 0.0) * float(LENGTH_UNIT_M)
             self._oro = (
-                1.0 + float(self.WP.rain_oro_gain) * np.maximum(z, 0.0) / max(zmax, 1e-9)
+                1.0 + float(self.WP.nederbord_hojdgradient) * z_m / 100.0
             ).astype(np.float64, copy=False)
             self.soil_water[:] = float(self.WP.soil_capacity)
             self.soil_water[dr.sea] = 0.0
