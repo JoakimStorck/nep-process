@@ -372,17 +372,15 @@ class WorldParams:
     # jord blir därmed högre än källans.
     # Ersätter den omräknade konstanten 1 176 kg/kg.
     vattenproduktivitet_g_m2: float = 17.0
-    # Andel av cellens markvatten som är åtkomlig för upptag per **månad**.
-    # Under ett betyder att marken inte kan tömmas på en gång — växten når det
-    # lätt tillgängliga först, och resten binds hårdare i porerna.
-    #
-    # Var en andel per *tick*, vilket är fel skalningsklass: 0,25 per tick är
-    # 12,5 gånger per månad, alltså tjugo gånger nederbörden, och floran
-    # dränerade marken till 0,12 av fältkapacitet så att varje fåra torkade ut.
-    # Värre än så var att utfallet berodde på `dt` — halverat tidssteg hade gett
-    # halverad månadstakt. Samma sorts fel som bruset som skalade med `dt` i
-    # stället för med roten ur det.
-    water_extract_rate: float = 0.25
+    # Transpirationen ur bladtäckningen (0285, FAO-56 dubbla Kc,
+    # refs/allen-1998.pdf). Kcb vid full täckning: betesmark med rotationsbete
+    # 0,80–1,00 (tabell 17, s. 140), mitten. Uttömningsandelen p före stress:
+    # betesmark 0,60 (tabell 22, s. 165), så Ks = markvatten / (0,4 · TAW)
+    # under 40 % av TAW (ekv. 84). Ersätter `water_extract_rate` = 0,25 per
+    # månad, som saknade källa och begränsade transpirationen till omkring
+    # 1,2 mm/dygn vid full mark.
+    kcb_full: float = 0.90
+    uttomning_p: float = 0.60
 
     # -------------------------
     # Detritus / decay

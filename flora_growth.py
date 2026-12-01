@@ -141,7 +141,7 @@ def _growth_kernel_impl(
     nutrient, neighbor_idx, soil_water,
     # --- skalärer --------------------------------------------------------
     dt, BK, u_area, sra, sla, k_ext, h_ref, L_cell,
-    w_per_kg, w_extract,
+    w_per_kg, tr_full, ks_taw,
     m_floor_abs, seedling_floor, seed_cap_mult, e_labile, root_dieback,
     # --- utdata per planta, i `fl`-ordning -------------------------------
     shed_out, dying_out, dm_out, grow_out, dshed_out,
@@ -440,11 +440,6 @@ def _growth_kernel_impl(
     # som torkan ger.
     for i in range(n):
         w_avail[i] = 0.0
-    for t in range(n_rows):
-        i = row_plant[t]
-        c = row_cell[t]
-        if c == cells[i]:
-            w_avail[i] = row_share[t] * soil_water[c] * w_extract
 
     # --- 4. bladarean per cell -------------------------------------------
     for c in range(n_cells):
@@ -491,6 +486,23 @@ def _growth_kernel_impl(
         if holds[i]:
             cellacc[cells[i]] += eff[i]
 
+    # Transpirationen per cell (0285, FAO-56 dubbla Kc och AquaCrop): bladens
+    # täckning gånger Kcb · ET₀, gånger rotzonens stressfaktor
+    # Ks = markvatten / ((1 − p) · TAW), högst 1, och högst det vatten som
+    # finns. Räknas ur markvattnet före plantornas uttag, som numpy-vägen.
+    tr_c = np.zeros(n_cells, np.float64)
+    if w_per_kg > 0.0:
+        for c in range(n_cells):
+            if cellacc[c] > 0.0:
+                sw = soil_water[c]
+                if sw < 0.0:
+                    sw = 0.0
+                ks = sw / ks_taw if ks_taw > 0.0 else 1.0
+                if ks > 1.0:
+                    ks = 1.0
+                tp = tr_full * (1.0 - np.exp(-k_ext * lam[c])) * ks
+                tr_c[c] = tp if tp < sw else sw
+
     # --- 6. ljus och tillväxt --------------------------------------------
     for i in range(n):
         dm_out[i] = 0.0
@@ -508,15 +520,21 @@ def _growth_kernel_impl(
         else:
             light = 0.0
 
-        # Vattnet begränsar kolets inkomst (0270): A = min(ljus, vatten /
-        # w_per_kg), till kolpoolen och kroppen. w_per_kg <= 0 betyder att
-        # vatten inte är en resurs i den här världen (platt värld utan
-        # hydrologi). Samma uttryck som numpy-vägen.
+        # Vattnet begränsar kolets inkomst (0270): A = min(ljus, Tr /
+        # w_per_kg). Plantans transpiration Tr är cellens delad efter
+        # blad · skugga, som ljuset (0285). Den transpireras oavsett om plantan
+        # växer. w_per_kg <= 0 betyder att vatten inte är en resurs i den här
+        # världen (platt värld utan hydrologi). Samma uttryck som numpy-vägen.
         if w_per_kg > 0.0:
-            wa = w_avail[i]
-            if wa < 0.0:
+            if d > 0.0:
+                wa = tr_c[c] * eff[i] / d * (1.0 - 1e-12)
+            else:
                 wa = 0.0
+            w_avail[i] = wa
             w_cap = wa / w_per_kg
+            if wa > 0.0:
+                soil_water[c] -= wa
+                wc_out[i] = wa
         else:
             w_cap = 1e300
         vatten_satte = w_cap < light
@@ -531,9 +549,6 @@ def _growth_kernel_impl(
             to_carbon = head_c
         carbon[sl] = carbon[sl] + to_carbon
         light_growth = kol_in - to_carbon
-        if w_per_kg > 0.0 and to_carbon > 0.0:
-            soil_water[cells[i]] -= to_carbon * w_per_kg
-            wc_out[i] = to_carbon
 
         res = reserve[sl]
         adult = np.float64(adult_mass[sl])
@@ -573,13 +588,6 @@ def _growth_kernel_impl(
         if dm <= 0.0:
             continue
         dm_out[i] = dm
-        # Vattnet som byggde vävnaden lämnar marken. Transpiration bunden till
-        # tillväxten och inte till bladarean: en planta som står stilla av
-        # näringsbrist tar inget vatten. Biologiskt förenklat — stomata står
-        # öppna för kolets skull även när kvävet är slut — men det håller
-        # vattenbalansen sluten utan ett andra flöde att bokföra.
-        if w_per_kg > 0.0:
-            soil_water[cells[i]] -= dm * w_per_kg
         # Bladunderskottet minskar med skottets tillskott gånger s, och det
         # lagrade värdet avrundas uppåt så att det bokförda tillskottet av
         # blad aldrig överstiger det reserven betalade för.
@@ -615,7 +623,7 @@ def _growth_kernel_impl(
         produced += dm_out[i]
         taken += dm_out[i] * cost[i]
         if w_per_kg > 0.0:
-            transpired += (wc_out[i] + dm_out[i]) * w_per_kg
+            transpired += wc_out[i]
         g = grow_out[i]
         if g != 0:
             n_grow += 1

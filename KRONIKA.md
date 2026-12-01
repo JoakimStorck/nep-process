@@ -2710,6 +2710,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0282~~ | nederbördens årstid ur CRU: tolv månadsandelar (världens parameter, förval medianen för läget) i stället för `2^(ΔT/10)` | klimatet, H1 | **klart**, se nedan — produktion 104–125 → 195–198 g/m²·år, vattenbundna 0,45–0,51 → 0,07; markvattnets median 2–17 → 141–143 mm |
 | ~~0283~~ | orografin som absolut gradient: 3,8 % per 100 m (Dura 2024) i stället för `1 + 0,6 · z/z_max` | klimatet, H2 | **klart**, se nedan — helheten oförändrad; den skalfria fuktgradienten (+60 % vid 53 m) borta |
 | ~~0284~~ | avdunstningsbehovets indata ur CRU: luftfuktighet och vind (10 m → 2 m, FAO ekv. 47) per månad i stället för ångtrycket ur Tmin och 2 m/s | klimatet, H6 | **klart**, se nedan — ET₀ 865 → 849 mm/år; markavdunstningen −20 mm, till havet +23 mm |
+| ~~0285~~ | transpirationen ur bladtäckningen: `Kcb · täckning · ET₀ · Ks` per cell (FAO-56 dubbla Kc), delad efter blad · skugga, oavsett tillväxt; ersätter uttaget 0,25/mån och transpirationen bunden till kolet | vattnet, H3 + H5 | **klart**, se nedan — transpiration 43–44 → 117–129 mm; produktionen får en vårtopp; rötterna förlorar sin roll för vattnet |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2922,6 +2923,48 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Transpirationen ur bladtäckningen (0285)
+
+*Dynamik, H3 och H5. Båda hör till FAO-56:s dubbla Kc.*
+
+Plantornas vatten var en andel av markvattnet, 0,25 per månad
+(`water_extract_rate`, utan källa), delad efter rotarean, och det
+transpirerades bara för det kol som användes. Nu:
+
+- Cellens potentiella transpiration är `Kcb · täckning · ET₀`, med
+  `kcb_full = 0,90`, mitten av betesmarkens 0,80–1,00 (FAO-56 tabell 17,
+  s. 140). Täckningen är bladens fångst `1 − exp(−k Λ)`.
+- Rotzonens stress är `Ks = markvatten / ((1 − p) · TAW)`, högst 1, med
+  `uttomning_p = 0,60` för betesmark (tabell 22, s. 165; ekv. 84).
+- Plantans del följer blad · skugga, som ljuset, och den transpireras
+  oavsett om plantan växer. Kolet som vattnet räcker till är `Tr / pris`.
+- Numpy-vägen och kärnan stämmer (markvattnet relativt 6e-16), och
+  `soil_water` ingår nu i `--verify-flora-growth`.
+
+**Konsekvens:** rötterna har ingen roll för vattnet längre. Inom en cell
+delar alla plantor samma hink, och vattnet tas av bladen. Rötternas fördel
+kommer med ett rotdjup, som inte finns.
+
+**Mätt** (`runs/p0285`, två frön, 100 år, mot 0284), år 90–100:
+
+```
+                              0284          0285
+transpiration, mm             43–44         117–129
+markavdunstning, mm           395–409       396–405
+till havet, mm                64–78         4–8
+produktion g/m²·år            194–198       192–195
+ovan jord                     65            68–71
+vattenbundna                  0,07          0,11–0,12
+rotandel                      0,66–0,67     0,64–0,65
+per kvartal (frö 1)           205/173/198/200   253/138/186/202
+```
+
+Transpirationen tredubblas, eftersom en näringsbunden planta nu också
+transpirerar. Det vattnet togs förut av avrinningen. Produktionen får en
+vårtopp (253 i kvartalet efter vårdagjämningen) och en sommarsvacka (138),
+som i Wingler & Hennessy. Rotandelen sjunker något, nu när rötterna inte
+längre ger vatten.
 
 ### Luftfuktighet och vind ur CRU (0284)
 

@@ -173,18 +173,19 @@ samma tick är borta.
 ### 3.7 Vatten
 
 ```
-tillgång  = andel_egen_cell · markvatten · 0,25 · dt      water_extract_rate, per månad
+Tr_cell   = Kcb · (1 − exp(−k Λ)) · ET₀ · dygn · Ks        mm, Ks = markvatten/((1 − p)·TAW) ≤ 1
+Tr_i      = Tr_cell · blad·skugga_i / Σ blad·skugga         plantans del, som ljuset (0285)
 pris      = ET₀ · 1000 / WP* / 100                         mm per kg och cell (0279)
-A         = min(ljus, tillgång / pris)                     kolets inkomst (0270)
+A         = min(ljus, Tr_i / pris)                         kolets inkomst (0270)
 ```
 
 Vattnet begränsar kolets inkomst, inte tillväxten direkt (0270, 10.6).
-Transpirationen `(kol till fröpoolen + dm) · pris` dras ur markvattnet.
-Bara egen cell. Hav och sjöceller har inget markvatten, och det är hela
-regeln för att växter inte står i vatten. I en värld utan terräng är vattnet
-ingen resurs (`_water_per_kg_effective`). Uttaget 0,25 och transpirationen
-bunden till kolet är heuristik
-(`rapporter/2026-11-30-heuristik-granskning.md` 3.3).
+Transpirationen `Tr_i` dras ur markvattnet oavsett om plantan växer (FAO-56
+dubbla Kc, 0285). Kcb 0,90 och p 0,60 för betesmark. Bara egen cell. Hav
+och sjöceller har inget markvatten, och det är hela regeln för att växter
+inte står i vatten. I en värld utan terräng är vattnet ingen resurs
+(`_water_per_kg_effective`). Rötterna har ingen roll för vattnet förrän ett
+rotdjup finns.
 
 ### 3.8 Tillväxt
 

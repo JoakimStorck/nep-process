@@ -2138,7 +2138,7 @@ _VERIFY_STORE_FIELDS = (
     "flora_carbon_pool",
     "flora_cell_claimed", "flora_claim_share", "flora_claim_cell",
 )
-_VERIFY_WORLD_FIELDS = ("nutrient", "detritus", "detritus_structure")
+_VERIFY_WORLD_FIELDS = ("nutrient", "detritus", "detritus_structure", "soil_water")
 
 
 def _max_rel(a_arr, b_arr) -> tuple[float, float]:

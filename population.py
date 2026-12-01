@@ -3080,20 +3080,32 @@ class Population:
         # ryms går till kropp i stället för att gå förlorat, vilket är samma
         # fel som den låsta näringspoolen var före 0059.
         # --- 6b. vattnet ------------------------------------------------------
-        # Samma delning som näringen: rotarean mot cellens totala anspråk. Bara
-        # egen cell — vatten spiller inte till grannringen, eftersom marken
-        # redan flyttat det åt oss i hydros återinfiltration.
+        # Transpirationen ur bladtäckningen (0285; FAO-56 dubbla Kc, ekv. 69
+        # och 84, och AquaCrop, refs/allen-1998.pdf, refs/steduto-2012.pdf):
+        # cellens potentiella transpiration är Kcb · täckning · ET₀, och
+        # rotzonens stressfaktor Ks = markvatten / ((1 − p) · TAW) drar ned den
+        # när marken torkar. Plantans del följer blad · skugga, som ljuset, och
+        # den transpireras oavsett om plantan växer. Ersätter uttaget
+        # `water_extract_rate` (0,25 per månad, utan källa) och transpirationen
+        # som följde använt kol.
         #
-        # Havsceller och sjöceller har `soil_water = 0` och därmed noll
-        # vattentak. Det är hela regeln för att växter inte står i vatten:
-        # ingen artgräns, ingen etableringsspärr, bara en resurs som saknas.
+        # Havsceller och sjöceller har `soil_water = 0` och därmed ingen
+        # transpiration. Det är hela regeln för att växter inte står i vatten.
         w_avail = np.zeros(fl.size, dtype=np.float64)
         soil = np.asarray(world.soil_water, dtype=np.float64)
-        own = row_cell == cells[row_plant]
-        if np.any(own):
-            np.add.at(w_avail, row_plant[own],
-                      share_row[own] * soil[row_cell[own]]
-                      * float(self.WP.water_extract_rate) * dt)
+        w_per_kg = self._water_per_kg_effective()
+        if w_per_kg > 0.0:
+            tr_full, ks_taw = self._transpiration_skalarer(dt)
+            sw = np.maximum(soil[:n_cells], 0.0)
+            ks = np.minimum(1.0, sw / ks_taw) if ks_taw > 0.0 else np.ones_like(sw)
+            tp = tr_full * fang * ks
+            tr_c = np.where(eff_cell > 0.0, np.minimum(tp, sw), 0.0)
+            w_avail = np.where(
+                holds & (eff_cell[cells] > 0.0),
+                tr_c[cells] * eff / np.where(eff_cell > 0.0, eff_cell, 1.0)[cells]
+                * (1.0 - 1e-12),
+                0.0,
+            )
 
         # Vattnet begränsar kolets inkomst, inte bara tillväxten (0270,
         # docs/vaxternas-livscykel.md 10.6). Klyvöppningarna släpper ut vatten
@@ -3102,7 +3114,6 @@ class Population:
         # vattnets pris)`. A går till kolpoolen och kroppen, så en vattenbunden
         # planta får också färre frön. Noll i `w_per_kg` betyder att vatten
         # inte är en resurs i den här världen — se `_water_per_kg_effective`.
-        w_per_kg = self._water_per_kg_effective()
         if w_per_kg > 0.0:
             w_cap = np.maximum(0.0, w_avail) / w_per_kg
         else:
@@ -3180,11 +3191,10 @@ class Population:
                 * (1.0 - struct[g])
             ).astype(np.float32)
 
-        # Transpirationen lämnar marken och bokförs i vattenledgern: vattnet
-        # för allt kol som användes, fröets och vävnadens (0270). En planta som
-        # står still av näringsbrist och har full kolpool tar inget vatten.
+        # Transpirationen lämnar marken och bokförs i vattenledgern: bladens
+        # transpiration, oavsett tillväxt (0285).
         if w_per_kg > 0.0:
-            vatten_ut = (to_carbon + np.where(grew, dm, 0.0)) * w_per_kg
+            vatten_ut = w_avail
             tar = vatten_ut > 0.0
             if np.any(tar):
                 world.take_soil_water(cells[tar], vatten_ut[tar])
@@ -3269,6 +3279,18 @@ class Population:
         self._skugga_par += par * dygn
         self._skugga_apar_modell += par * dygn * fang_m * cell_m2
         self._skugga_apar_wright += par * dygn * fang_w * cell_m2
+
+    def _transpiration_skalarer(self, dt: float) -> tuple:
+        """
+        Transpirationens två skalärer för ticken (0285): den potentiella
+        transpirationen vid full täckning, `Kcb · ET₀ · dygn` mm, och
+        `(1 − p) · TAW` mm, under vilket rotzonens stressfaktor Ks < 1.
+        """
+        WP = self.WP
+        tr_full = (float(WP.kcb_full) * float(self.world.et0_mm_dygn)
+                   * float(dt) / float(DYGN))
+        ks_taw = (1.0 - float(WP.uttomning_p)) * float(WP.soil_capacity)
+        return tr_full, ks_taw
 
     def _water_per_kg_effective(self) -> float:
         """
@@ -3384,7 +3406,7 @@ class Population:
             max(1e-12, float(self.WP.light_height_ref)),
             self._ljus_full_cell(dt),
             self._water_per_kg_effective(),
-            float(self.WP.water_extract_rate) * dt,
+            *self._transpiration_skalarer(dt),
             float(self.PP.flora_min_mass_frac) * BK,
             float(self.PP.flora_seedling_floor),
             float(self.PP.flora_max_seeds_per_tick),
