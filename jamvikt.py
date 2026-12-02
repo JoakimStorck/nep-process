@@ -108,12 +108,13 @@ def _markvatten_utan_vaxter(world) -> np.ndarray:
     Markvattnets årsmedel när bara klimatet och terrängen verkar.
 
     En ny värld byggs ur samma parametrar. Den delar inget tillstånd med
-    simuleringen (en kopia går inte, eftersom världen bär krokar in i
-    populationen), och terrängen har sitt eget seedade slumptal, så den blir
-    densamma.
+    simuleringen (en kopia av hela världen går inte, eftersom världen bär
+    krokar in i populationen). Terrängen och dräneringsnätet kopieras ur
+    simuleringens värld i stället för att genereras om (0301); de är statiska,
+    och en ny generering ur samma parametrar gav samma terräng.
     """
     from world import World
-    w = World(dataclasses.replace(world.WP))
+    w = World(dataclasses.replace(world.WP), terrang_fran=world)
     dt = float(w.WP.dt)
     n = int(round(VATTEN_INLOPP_MAN / dt))
     n_medel = int(round(VATTEN_MEDEL_MAN / dt))

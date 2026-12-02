@@ -277,8 +277,9 @@ och omkring 25 miljoner plantor.
    Mätt samtidigt: ticken kostar 3,6 gånger mer per cell vid 1024² än vid
    256², och uppstarten var 124 s, varav 93 % sådden plant för plant.
    *Sådden som arrayer klar i 0300:* uppstarten 48 s, bit för bit samma
-   store. Kvar: jämviktsskattningen bygger en andra värld (11 s) och kör 730
-   hydropass (11 s) (`docs/varldens-skala.md` 9.1).
+   store. *Terrängen återanvänds i jämviktsskattningen sedan 0301:* 28 s.
+   Kvar: 730 hydropass för markvattnet utan växter (omkring 11 s)
+   (`docs/varldens-skala.md` 9.1).
 1. **Profil vid 1024²** utan fauna: var tiden går (världens pass, florans
    kärna, spatialindex, anspråk, spridning) och minnet. Inget optimeras
    före profilen.

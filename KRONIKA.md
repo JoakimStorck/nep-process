@@ -2726,6 +2726,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0298~~ | plantans geometri (höjd, krona, bladandel, täckning) flyttas från `platsbild.py` till `viewframe.py` med en ägare | bilden, P9 A3 | **klart**, se nedan — stillbilden byte för byte lika, bitprov noll skillnad |
 | ~~0299~~ | bildrutan packas i serverns egen packartråd i stället för i simuleringens | bilden, P9 A4 | **klart**, se nedan — 256²: 51,1 mot 51,9 ms/tick; 1024²: inte mätbart; bitprov noll skillnad |
 | ~~0300~~ | jämviktssådden som arrayer: slumptalen i samma ordning, fenotypen och slotarna i block | skalan, P8 | **klart**, se nedan — store, slumptal och id bit för bit lika vid 256² och 1024²; uppstarten 9,2 → 2,2 s och 120 → 48 s |
+| ~~0301~~ | jämviktsskattningens värld kopierar terrängen och dräneringsnätet ur simuleringens värld i stället för att generera om dem | skalan, P8 | **klart**, se nedan — bit för bit samma drivare och store; uppstarten vid 1024² 36,7 → 28,0 s |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2941,6 +2942,31 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Jämviktsskattningen återanvänder terrängen (0301)
+
+*Prestandapatch, P8 (`docs/varldens-skala.md` 9.1), användarens beslut 2
+december.*
+
+`jamvikt._markvatten_utan_vaxter` byggde en egen värld ur samma parametrar
+för att köra in markvattnet utan växter, och genererade då terrängen och
+dräneringsnätet en gång till: omkring 11 s av uppstarten vid 1024². `World`
+tar nu `terrang_fran`, en färdig värld vars höjd och nät kopieras
+(`np.array(copy=True)` och `copy.deepcopy`) i stället för att genereras. De
+är statiska och skrivs aldrig efter bygget (sökt: inga tilldelningar och
+inga `out=` mot dem), så kopian är samma terräng som en ny generering gav.
+Världarna delar ingen array. Parametrarna som bestämmer terrängen (bredd,
+höjd, storlek, terräng, havsnivå) måste vara lika; annars kastas ett fel.
+
+**Prövat:** drivarna ur `jamvikt.drivare` (11 arrayer, markvattnet utan
+växter inräknat) bit för bit lika vid 256². Tillståndet efter uppstarten
+(55 arrayer) bit för bit lika vid 256² och 1024². Bitprov 400 tick på
+`liten6` och `f6-256-utan-fauna-jamvikt`: noll skillnad. Rökprovet godkänt.
+
+**Mätt**, en uppstart i taget mot 0300: 256² 2,2 → 1,7 s (två körningar
+var), 1024² 36,7 → 28,0 s. (0300 mätte 48 s vid 1024² när en annan körning
+delade maskinen; 36,7 är samma kod på ledig maskin.) Kvar: 730 hydropass för
+markvattnet (omkring 11 s) och huvudvärldens terräng och avrinning.
 
 ### Jämviktssådden som arrayer (0300)
 

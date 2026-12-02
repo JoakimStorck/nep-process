@@ -1,6 +1,7 @@
 # world.py
 from __future__ import annotations
 
+import copy
 import math
 import random
 from dataclasses import dataclass, field
@@ -637,9 +638,22 @@ class WorldParams:
 @dataclass
 class World:
     WP: WorldParams
-    grid: Grid = field(init=False)    
+    grid: Grid = field(init=False)
+    # En färdig värld vars terräng och dräneringsnät ska återanvändas i stället
+    # för att genereras om (0301). Höjden och nätet är statiska och skrivs
+    # aldrig efter bygget, så en kopia av dem är samma terräng som en ny
+    # generering ur samma parametrar ger. Används av jämviktsskattningen, som
+    # bygger en egen värld för markvattnet utan växter. Parametrarna som
+    # bestämmer terrängen måste vara desamma; annars är det ett fel.
+    terrang_fran: "World | None" = field(default=None, repr=False, compare=False)
 
     def __post_init__(self) -> None:
+        src = self.terrang_fran
+        self.terrang_fran = None   # ingen referens kvar till den andra världen
+        if src is not None:
+            for namn in ("width", "height", "size", "terrain", "sea_level"):
+                if getattr(src.WP, namn) != getattr(self.WP, namn):
+                    raise ValueError(f"terrang_fran: {namn} skiljer mellan världarna")
         self.grid = Grid(size=int(self.WP.size),
                          width=int(self.WP.width),
                          height=int(self.WP.height))
@@ -667,7 +681,9 @@ class World:
         # Promoveringen skalär -> array är en engångshändelse som fältet självt
         # hanterar; anropare behöver inte veta vilken form det har.
         # `check_world_field_domains` prövar båda formerna.
-        if self.WP.terrain is not None:
+        if self.WP.terrain is not None and src is not None:
+            self.elevation = np.array(src.elevation, copy=True)
+        elif self.WP.terrain is not None:
             self.elevation = generate_elevation(self.grid, self.WP.terrain)
         else:
             self.elevation = float(self.WP.elevation_init)
@@ -676,11 +692,12 @@ class World:
         # Det är inte ett världsfält utan en struktur över dem — därför en egen
         # attribut och en egen invariant, inte en post i WORLD_CELL_FIELDS.
         # None i en platt värld: utan höjdskillnader finns ingen riktning.
-        self.drainage = (
-            build_drainage(self.grid, self.elevation, float(self.WP.sea_level))
-            if self.WP.terrain is not None
-            else None
-        )
+        if self.WP.terrain is not None and src is not None:
+            self.drainage = copy.deepcopy(src.drainage)
+        elif self.WP.terrain is not None:
+            self.drainage = build_drainage(self.grid, self.elevation, float(self.WP.sea_level))
+        else:
+            self.drainage = None
         # Höjdens statiska temperaturmodifierare. Byggs före hydrolagren,
         # eftersom markens avdunstning läser tillväxtgrinden per cell.
         self._T_offset = self._build_T_offset()

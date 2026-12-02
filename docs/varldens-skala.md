@@ -462,7 +462,7 @@ inte en ombyggnad.
 | fält utan läsare i `Grid` | inga | `cell_lat`, `band_lat` läses bara av viewern och `calibrate.py` |
 | körning med `dt ≠ 0,02` | utvärderad | gjord i 0250: utfallet är **inte** tidsstegsinvariant |
 | hela modellen över 256x256 | körd | 1024² startad och körd 21 tick utan fauna (0296, 9.1); **2048² startar inte** (cykel i avrinningsnätet) |
-| uppstart vid 1024² | — | 124 s före 0300, varav 93 % sådden plantvis; **48 s** efter 0300 (9.1) |
+| uppstart vid 1024² | — | 124 s före 0300, varav 93 % sådden plantvis; 37 s efter 0300 och **28 s** efter 0301, på ledig maskin (9.1) |
 
 ### 9.1 Större världar — *Mätt* (2 december)
 
@@ -496,4 +496,10 @@ värld för markvattnet utan växter.
 s vid 1024² och 2,2 s vid 256². Profilen (42 s under profilen): sådden
 omkring 6 s, jämviktsskattningens markvatten 22 s (en andra värld med
 terräng och avrinning, 11 s, och 730 hydropass, 11 s), huvudvärldens terräng
-och avrinning omkring 11 s, och startnäringens bokföring 3 s.
+och avrinning omkring 11 s, och startnäringens bokföring 3 s. (48 s mättes
+med en annan körning på maskinen; samma kod tar 37 s på ledig maskin.)
+
+**Efter 0301** kopierar jämviktsskattningens värld terrängen och nätet ur
+simuleringens värld: 28 s vid 1024² och 1,7 s vid 256², bit för bit samma
+start. Kvar är de 730 hydropassen för markvattnet utan växter (omkring 11 s)
+och huvudvärldens terräng och avrinning.
