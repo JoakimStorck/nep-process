@@ -311,6 +311,7 @@ långkörning.
 | beslut | paket | var det står |
 |---|---|---|
 | granskningens åtgärdslista: H0–H6 klara (0282–0286), 0281 avvisad; H7–H11 i P4 (skissat i geologin 7.10, bygget godkänt 1 december); H12 har källa (Reich 2008) | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
+| respirationen (H12): MOD17 som helhet (ε för GPP, f(TMIN), f(VPD), Rm per kol, Rg 25 %), och svälten som egen ändring | floran | `docs/vaxternas-livscykel.md` 10.8 |
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |

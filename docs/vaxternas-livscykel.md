@@ -1605,6 +1605,87 @@ lägst tidigt på våren), och facittabellen.
 Den gaussiska grinden på näringsupptaget står kvar tills vidare. Den saknar
 också källa, och dess bredd är fri (10.6a, TODO under P6).
 
+### 10.8 Respirationen och bruttoproduktionen — *Förslag* (2 december)
+
+*Användarens beslut 2 december: skissa respirationen och leta en källa för
+bruttoproduktionen (granskningens H12).*
+
+**Problemet.** Plantorna har ingen underhållsrespiration. Kolet går direkt
+till vävnad, och inget kostar att hålla vid liv. Det är skälet till att
+storleken aldrig binder, att döden är en klocka (`6·40^s`) och att
+`ESTABLISH_CROWD` behövs som protes (CLAUDE.md). Men ljusutnyttjandet
+ε = 2,4 g TS per MJ APAR (10.2) bygger på ekosystemets nettoutbyte dagtid
+(Ruimy 1995, tabell 2.2). Respirationen är alltså delvis redan avdragen, och
+en respiration ovanpå skulle räknas två gånger.
+
+**Källan: MOD17** (Running & Zhao 2015, `refs/running-2015.pdf`). NASA:s
+algoritm för brutto- och nettoproduktion ger en sammanhängande uppsättning
+per biom, kalibrerad mot flödestorn och prövad mot NPP. För gräsmark
+(tabell 2.2, s. 12):
+
+```
+GPP  = εmax · f(TMIN) · f(VPD) · APAR                      ekv. 1.1–1.2
+       εmax = 0,86 g C per MJ APAR; APAR = 0,45 · globalstrålning · FPAR
+       f(TMIN): linjär från −8 °C (0) till 12,02 °C (1), dygnets minimitemperatur
+       f(VPD):  linjär från 650 Pa (1) till 5 300 Pa (0), dagens ångtrycksbrist
+Rm   = blad  · 0,0098 · Q10^((T − 20)/10),  Q10 = 3,22 − 0,046 T (Tjoelker 2001)
+     + fina rötter · 0,00819 · 2,0^((T − 20)/10)            kg C per kg C och dygn, ekv. 1.6–1.7, 1.11
+NPP  = 0,8 · (GPP − Rm)                                     Rg = 25 % av NPP (Ryan 1991, Cannell 2000), ekv. 1.12–1.13
+```
+
+Rotkvoten (fina rötter mot blad) är 2,6 och SLA 37,5 LAI per kg C, alltså
+omkring 17 m² per kg TS mot modellens 20. Gräsmarken har ingen levande ved
+(`livewood_mr_base` 0).
+
+**Mot dagens tal:**
+- εmax 0,86 g C/MJ är 1,9 g TS/MJ, mot dagens 2,4, och den dras ned av
+  f(TMIN) och f(VPD). I mol är det 0,016 mol C per mol foton, mot Ruimys
+  0,020 för dagens nettoutbyte. MOD17 räknar absorptionen ur satelliternas
+  FPAR och kalibrerar ε mot tornens GPP, så talen mäter inte samma sak.
+  Därför tas MOD17 som helhet, ε och respiration tillsammans, och inte i
+  delar.
+- **Reich 2008** (`refs/reich-2008.pdf`) är en kontroll. Örters blad med
+  2 % kväve andas 12 nmol CO₂/g/s vid 20 °C, alltså omkring 2,8 % av sitt kol
+  per dygn. Det är 2,8 gånger MOD17:s 0,98 %. Reich mäter mörkrespirationen i
+  unga, aktiva blad, så tillväxtrespirationen ingår. Formen per kväve är
+  mekanismen bakom MOD17:s tal per kol. Den kan ersätta dem senare, när
+  vävnaderna har var sin kvävehalt (7.10).
+- **f(TMIN) är den temperaturkurva för fotosyntesen** som P6 efterfrågade
+  (10.6a): gemensam för alla, med källa och inte ärftlig. Den är 0,4 vid
+  0 °C, vilket stämmer med att upptaget fortsätter i kyla (Wingler &
+  Hennessy).
+
+**Formen i modellen:**
+1. **Kolinkomsten blir bruttoproduktionen:** cellens fångst gånger εmax ·
+   f(TMIN) · f(VPD), med TMIN = T − spann/2 (`klimat.dygnsspann`) och VPD ur
+   ångtrycket (0284). Vattnet begränsar den som i dag (0270, 0285).
+2. **Underhållsrespirationen dras per planta.** Bladen är skottets labila
+   del, och de fina rötterna är rotens labila del. Strukturen andas inte, som
+   gräsmarkens ved i MOD17.
+3. **Det som är kvar** (`GPP − Rm`) går till fröpoolen och kroppen gånger 0,8.
+   Tillväxtrespirationen är 25 %.
+4. **När Rm överstiger GPP** betalas skillnaden med vävnad: plantan krymper,
+   och det labila andas först. En planta som inte bär sin respiration svälter
+   ihjäl. Det är mekanismen som ska ersätta `ESTABLISH_CROWD` och livslängden
+   som klocka (H14, H16), var för sig och sist.
+
+**Uppskattning för dagens flora** (räknad för hand, inte körd):
+- **Bruttoproduktionen:** APAR är omkring 650 MJ/m² och år vid
+  bladarealindex 1, vilket ger GPP ≈ 0,86 · 0,7 · 650 ≈ 390 g C.
+- **Respirationen:** bladen är ~22 g C/m² och de labila rötterna ~32. Det ger
+  Rm ≈ 90 g C per år vid årsmedlet.
+- **Nettoproduktionen:** 0,8 · (390 − 90) ≈ 240 g C, alltså ~530 g TS, mot
+  dagens 235 g TS. Kvävet och vattnet binder ändå.
+- **Det som ändras är fördelningen:** stora plantor med mycket labil vävnad
+  blir dyra att hålla, och vintern blir en förlust (Rm > GPP vid låg sol).
+
+**Två beslut:**
+1. **MOD17 som helhet:** ε, f(TMIN), f(VPD), Rm per kol och Rg 25 % i en
+   ändring, mätt mot dagens. Alternativet är Reichs respiration per kväve
+   med ett annat GPP-ε, men det saknar en kalibrerad källa som hör ihop.
+2. **Svälten** (punkt 4) i samma ändring eller som en egen. Mitt förslag är
+   en egen, eftersom den rör döden.
+
 ## 11. Vad som inte görs
 
 - **Artgränser.** Ettårig och flerårig, ört och träd, faller ut ur
