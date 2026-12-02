@@ -91,7 +91,12 @@ import numpy as np
 # fylls varje fält ut till en multipel av åtta. Med självtestet på bär varje
 # array och block sin Adler-32 (`k`) över byten på tråden, så att en mottagare
 # kan visa att avkodningen gav samma byte som servern packade.
-PROTOCOL_VERSION = 12
+# 13: solen och instrålningen som skalärer (P9 A7): latituden, solens
+# deklination, timvinkeln vid solnedgången och dygnets strålning vid
+# atmosfärens topp och vid marken, ur `klimat.py`. Klienten ritar solen ur dem
+# och bär ingen egen solmodell; bara tiden på dygnet är dess konvention,
+# eftersom modellens minsta steg är dygnet.
+PROTOCOL_VERSION = 13
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -308,6 +313,14 @@ class ViewFrame:
     flora_n: int = 0
     flora_mass: float = 0.0
     flora_summary: dict[str, float] = field(default_factory=dict)
+
+    # --- solen (protokoll 13), ur `klimat.py` vid bildrutans tid ---
+    sol_latitud_deg: float = 0.0
+    sol_deklination: float = 0.0       # radianer
+    sol_ws: float = 0.0                # timvinkeln vid solnedgången, radianer
+    stralning_toa_MJ: float = 0.0      # MJ per m² och dygn vid atmosfärens topp
+    stralning_mark_MJ: float = 0.0     # MJ per m² och dygn vid marken (Ångström)
+    solskenskvot: float = 0.0          # n/N, andelen möjliga soltimmar
 
     @property
     def n_cells(self) -> int:
@@ -601,6 +614,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         temp = np.zeros(n_cells, dtype=np.float32)
 
     elev01, wet, soil01, e_lo, e_hi, has_terr = _terrain_fields(world, n_cells)
+    sol = _sol(pop.WP, float(getattr(world, "t", 0.0)))
 
     return ViewFrame(
         grid_width=int(grid.width),
@@ -651,7 +665,27 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         flora_n=int(fl.size),
         flora_mass=flora_mass,
         flora_summary=summary,
+        **sol,
     )
+
+
+def _sol(WP, t: float) -> dict[str, float]:
+    """Solens läge och dygnets strålning ur `klimat.py`, vid världens tid."""
+    import klimat
+
+    lat = float(getattr(WP, "latitud", 0.0))
+    kont = float(getattr(WP, "kontinentalitet", 0.5))
+    yl = float(getattr(WP, "year_len", 12.0))
+    d = klimat.solens_deklination(t, yl)
+    nN = klimat.solskenskvot(lat, kont, t, yl)
+    return {
+        "sol_latitud_deg": lat,
+        "sol_deklination": d,
+        "sol_ws": klimat.solnedgangsvinkel(lat, d),
+        "stralning_toa_MJ": klimat.extraterrestrisk_stralning(lat, t, yl),
+        "stralning_mark_MJ": klimat.globalstralning(lat, t, nN, yl),
+        "solskenskvot": nN,
+    }
 
 
 # ---------------------------------------------------------------------------

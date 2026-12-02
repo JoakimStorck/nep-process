@@ -214,6 +214,23 @@ def beskriv(latitud: float, kontinentalitet: float) -> str:
     )
 
 
+def solens_deklination(t_manad: float, year_len: float = 12.0) -> float:
+    """
+    Solens deklination, radianer, FAO-56 ekv. 24 (`refs/allen-1998.pdf`, s.
+    46), med axellutningen som amplitud och t = 0 vid vårdagjämningen. Läses av
+    `extraterrestrisk_stralning` och av bilden (0306), som ritar solen ur den.
+    """
+    yl = float(year_len) if float(year_len) > 1e-9 else 12.0
+    frac = (float(t_manad) % yl) / yl
+    return math.radians(OBLIQUITY_DEG) * math.sin(2.0 * math.pi * frac)
+
+
+def solnedgangsvinkel(latitud: float, deklination: float) -> float:
+    """Timvinkeln vid solnedgången, radianer, FAO-56 ekv. 25; kläms vid polarnatt och midnattssol."""
+    x = -math.tan(math.radians(float(latitud))) * math.tan(float(deklination))
+    return math.acos(max(-1.0, min(1.0, x)))
+
+
 def extraterrestrisk_stralning(latitud: float, t_manad: float, year_len: float = 12.0) -> float:
     """
     Strålningen vid atmosfärens topp, MJ per m² och dygn, FAO-56 ekv. 21–25
@@ -229,9 +246,8 @@ def extraterrestrisk_stralning(latitud: float, t_manad: float, year_len: float =
     J = _VARDAGJAMNING_J + 365.0 * frac
     phi = math.radians(float(latitud))
     dr = 1.0 + 0.033 * math.cos(2.0 * math.pi * J / 365.0)           # ekv. 23
-    delta = math.radians(OBLIQUITY_DEG) * math.sin(2.0 * math.pi * frac)  # ekv. 24
-    x = -math.tan(phi) * math.tan(delta)
-    ws = math.acos(max(-1.0, min(1.0, x)))                            # ekv. 25
+    delta = solens_deklination(t_manad, yl)                           # ekv. 24
+    ws = solnedgangsvinkel(latitud, delta)                            # ekv. 25
     ra = (24.0 * 60.0 / math.pi) * SOLKONSTANT_MJ_M2_MIN * dr * (
         ws * math.sin(phi) * math.sin(delta)
         + math.cos(phi) * math.cos(delta) * math.sin(ws))             # ekv. 21

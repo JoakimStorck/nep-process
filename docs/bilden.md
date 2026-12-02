@@ -631,7 +631,7 @@ servern.
 | A4 | instrument | ögonblicksbilden: simuleringens tråd kopierar, serverns tråd packar | bitprov; ms/tick med ansluten viewer mätt före och efter vid 256² och 1024² |
 | A5 | instrument | protokoll 11, rutorna: 64×64 celler, nivåer, versioner, `tiles`-förfrågan; pygame-viewern flyttas till dem | bitprov; trafik och packning vid 1024² mätta mot A1 — *klart i 0303* (10.2) |
 | A6 | instrument | WebSocket och statiska filer i `viewer_server.py`, standardbiblioteket; buffertarna på 4-byte-gränser; självtestets kontrollsummor | bitprov; en tom sida i webbläsaren visar *avkodning OK* och samma HUD-tal som pygame — *klart i 0304* (8-byte-gränser) |
-| A7 | instrument | solens läge (höjd och riktning) och instrålningen som skalärer i bildrutan, räknade ur `klimat.py`, så att klienten inte bär en egen solmodell | bitprov |
+| A7 | instrument | solens läge (höjd och riktning) och instrålningen som skalärer i bildrutan, räknade ur `klimat.py`, så att klienten inte bär en egen solmodell | bitprov — *klart i 0306*: deklination och solnedgångsvinkel; höjd och riktning räknas i klienten ur dem och en konventionell tid på dygnet |
 
 ### Etapp B — klienten, landskapet
 
