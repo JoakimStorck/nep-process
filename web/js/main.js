@@ -13,6 +13,7 @@ import { Kamera } from "./kamera.js";
 import { tileGrid } from "./protokoll.js";
 import { solen } from "./sol.js";
 import { Terrang } from "./terrang.js";
+import { Vatten } from "./vatten.js";
 import { Varld } from "./varld.js";
 
 const WET_LAND = 0, WET_CHANNEL = 1, WET_LAKE = 2, WET_SEA = 3;
@@ -27,6 +28,7 @@ const state = {
   ritade: 0,                 // antal ritade bilder, för prov
   klocka: 10.0,              // soltid; konvention, modellens minsta steg är dygnet
   terrang: null,
+  vatten: null,
   sol: null,
 };
 window.nep = state;
@@ -88,13 +90,16 @@ conn = new Anslutning({
       for (const n of state.terrang.nivaer) scene.remove(n);
       state.terrang = null;
     }
+    if (state.vatten) { state.vatten.taBort(scene); state.vatten = null; }
     if (state.varld.hasTerrain) {
       if (rutnat) { scene.remove(rutnat); rutnat = null; state.konventioner.delete("rutnät"); }
       state.terrang = new Terrang(scene, state.varld);
       state.terrang.uLuft.copy(LUFT);
+      state.vatten = new Vatten(scene, state.terrang);
       kamera.ground = (x, z) => state.terrang.hojdM(x, z);
       state.konventioner.set("yta", "ytan mellan cellcentrum (Catmull-Rom)");
       state.konventioner.set("mark", "markens färg ur fukt, förna och täckning");
+      state.konventioner.set("vatten", "stranden mellan cellerna; vattnets dämpning, volymfärg och glitter");
       state.konventioner.set("norr", "norr = −z");
     } else {
       kamera.ground = () => 0;

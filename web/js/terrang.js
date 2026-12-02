@@ -35,13 +35,19 @@ export const NIVAER = 9;
 export const N = 128;          // rutor per sida och nivå
 export const STEG0 = 2.0;      // m mellan hörnen i den finaste nivån
 export const SIKT_M = 30000;   // meteorologisk sikt, konvention (avsnitt 9.3)
+export const TORR = -1e6;      // vattenytan i en cell där inget vatten står
 
-const GLSL_HOJD = /* glsl */ `
-uniform highp sampler2D uHojd;
+// GLSL-delarna delas med vattnet (vatten.js): gittret, höjden, nivåns
+// hörnpunkt, markens färg och ljuset.
+export const GLSL_BAS = /* glsl */ `
 uniform ivec2 uCeller;
 const float DX = ${CELL_DX.toFixed(9)};
 const float DZ = ${CELL_DZ.toFixed(9)};
 int wrapi(int a, int n) { return a - n * int(floor(float(a) / float(n))); }
+`;
+
+export const GLSL_HOJD = /* glsl */ `
+uniform highp sampler2D uHojd;
 float hc(int r, int c) {
   return texelFetch(uHojd, ivec2(wrapi(c, uCeller.x), wrapi(r, uCeller.y)), 0).r;
 }
@@ -63,29 +69,79 @@ float hojd(vec2 p) {
 }
 `;
 
-const VERT = /* glsl */ `
-${GLSL_HOJD}
+// Nivåns hörnpunkt i meter ur hörnets heltalsindex, med geomorfningen, och
+// om punkten ligger i nästa finare nivås område (där den trycks ned).
+export const GLSL_NIVA = /* glsl */ `
 uniform vec2 uCentrum;     // nivåns centrum, m
 uniform float uSteg;       // nivåns steg, m
-uniform vec3 uKamera;
 uniform vec2 uInreC;       // nästa finare nivås centrum
 uniform float uInreR;      // och halva bredd minus ett steg av denna nivå; 0 = ingen
-varying vec2 vP;
-varying vec3 vN;
-varying vec3 vW;
-void main() {
-  // position.xz är heltalsindex i [0, N]; N/2 är jämnt, så pariteten följer
-  // det globala gittret.
-  vec2 idx = position.xz;
+vec2 nivaPunkt(vec2 idx) {
+  // idx är heltalsindex i [0, N]; N/2 är jämnt, så pariteten följer det
+  // globala gittret.
   vec2 q = idx - ${N / 2}.0;
   float dc = max(abs(q.x), abs(q.y)) / ${N / 2}.0;
   float morf = clamp((dc - 0.70) / 0.25, 0.0, 1.0);
   // Indexet morfas, inte positionen: helt morfad får en udda hörnpunkt
   // exakt samma aritmetik, och därmed samma bitar, som sin jämna granne.
   q -= fract(idx * 0.5) * 2.0 * morf;
-  vec2 p = uCentrum + q * uSteg;
+  return uCentrum + q * uSteg;
+}
+bool iInre(vec2 p) {
+  return uInreR > 0.0 && max(abs(p.x - uInreC.x), abs(p.y - uInreC.y)) < uInreR;
+}
+`;
+
+export const GLSL_MARK = /* glsl */ `
+uniform highp sampler2D uMark;   // R markfukt, G förna, B anspråk/4, A våt klass/3
+vec4 mc(int r, int c) {
+  return texelFetch(uMark, ivec2(wrapi(c, uCeller.x), wrapi(r, uCeller.y)), 0);
+}
+vec4 radM(int r, float x) {
+  float u = x / DX - 0.5 - 0.5 * float(wrapi(r, 2));
+  float fc = floor(u);
+  int c = int(fc);
+  return mix(mc(r, c), mc(r, c + 1), u - fc);
+}
+vec3 markAlbedo(vec2 p) {
+  float v = p.y / DZ - 0.5;
+  float fr = floor(v);
+  int r = int(fr);
+  vec4 m = mix(radM(r, p.x), radM(r + 1, p.x), v - fr);
+  float fukt = m.r, forna = m.g, tack = clamp(m.b * 4.0, 0.0, 1.0), vat = m.a * 3.0;
+  vec3 jord = mix(vec3(0.42, 0.34, 0.25), vec3(0.20, 0.155, 0.11), fukt);
+  vec3 alb = mix(jord, vec3(0.24, 0.17, 0.10), 0.6 * forna);
+  alb = mix(alb, vec3(0.10, 0.19, 0.06), tack);
+  return mix(alb, vec3(0.40, 0.37, 0.28), smoothstep(1.5, 2.5, vat));   // botten under sjö och hav
+}
+`;
+
+export const GLSL_LJUS = /* glsl */ `
+uniform vec3 uSol;               // riktning mot solen
+uniform float uDirekt, uDiffus;  // ljusets två delar, relativa
+uniform vec3 uLuft;              // luftens färg i fjärran
+uniform float uBeta;             // utsläckning, 1/m
+uniform vec3 uKamera;
+float ljusAv(vec3 n) {
+  return uDirekt * max(0.0, dot(n, uSol)) + uDiffus * (0.55 + 0.45 * n.y);
+}
+// Avståndet per pixel: interpolerat över en stor triangel blir det för långt.
+vec3 iLuft(vec3 col, vec3 w) {
+  return mix(uLuft, col, exp(-uBeta * distance(w, uKamera)));
+}
+`;
+
+const VERT = /* glsl */ `
+${GLSL_BAS}
+${GLSL_HOJD}
+${GLSL_NIVA}
+varying vec2 vP;
+varying vec3 vN;
+varying vec3 vW;
+void main() {
+  vec2 p = nivaPunkt(position.xz);
   float h = hojd(p);
-  if (uInreR > 0.0 && max(abs(p.x - uInreC.x), abs(p.y - uInreC.y)) < uInreR) h -= 5000.0;
+  if (iInre(p)) h -= 5000.0;
   float e = max(1.0, uSteg);
   vN = normalize(vec3(hojd(p - vec2(e, 0.0)) - hojd(p + vec2(e, 0.0)), 2.0 * e,
                       hojd(p - vec2(0.0, e)) - hojd(p + vec2(0.0, e))));
@@ -97,50 +153,21 @@ void main() {
 `;
 
 const FRAG = /* glsl */ `
-uniform highp sampler2D uMark;   // R markfukt, G förna, B anspråk/4, A våt klass/3
-uniform ivec2 uCeller;
-uniform vec3 uSol;               // riktning mot solen
-uniform float uDirekt, uDiffus;  // ljusets två delar, relativa
-uniform vec3 uLuft;              // luftens färg i fjärran
-uniform float uBeta;             // utsläckning, 1/m
-uniform vec3 uKamera;
+${GLSL_BAS}
+${GLSL_MARK}
+${GLSL_LJUS}
 varying vec2 vP;
 varying vec3 vN;
 varying vec3 vW;
-const float DX = ${CELL_DX.toFixed(9)};
-const float DZ = ${CELL_DZ.toFixed(9)};
-int wrapi(int a, int n) { return a - n * int(floor(float(a) / float(n))); }
-vec4 mc(int r, int c) {
-  return texelFetch(uMark, ivec2(wrapi(c, uCeller.x), wrapi(r, uCeller.y)), 0);
-}
-vec4 radM(int r, float x) {
-  float u = x / DX - 0.5 - 0.5 * float(wrapi(r, 2));
-  float fc = floor(u);
-  int c = int(fc);
-  return mix(mc(r, c), mc(r, c + 1), u - fc);
-}
 void main() {
-  float v = vP.y / DZ - 0.5;
-  float fr = floor(v);
-  int r = int(fr);
-  vec4 m = mix(radM(r, vP.x), radM(r + 1, vP.x), v - fr);
-  float fukt = m.r, forna = m.g, tack = clamp(m.b * 4.0, 0.0, 1.0), vat = m.a * 3.0;
-  vec3 jord = mix(vec3(0.42, 0.34, 0.25), vec3(0.20, 0.155, 0.11), fukt);
-  vec3 alb = mix(jord, vec3(0.24, 0.17, 0.10), 0.6 * forna);
-  alb = mix(alb, vec3(0.10, 0.19, 0.06), tack);
-  alb = mix(alb, vec3(0.40, 0.37, 0.28), smoothstep(1.5, 2.5, vat));   // botten under sjö och hav
-  vec3 n = normalize(vN);
-  float ljus = uDirekt * max(0.0, dot(n, uSol)) + uDiffus * (0.55 + 0.45 * n.y);
-  vec3 col = alb * ljus;
-  // Avståndet per pixel: interpolerat över en stor triangel blir det för långt.
-  col = mix(uLuft, col, exp(-uBeta * distance(vW, uKamera)));
-  gl_FragColor = vec4(col, 1.0);
+  vec3 col = markAlbedo(vP) * ljusAv(normalize(vN));
+  gl_FragColor = vec4(iLuft(col, vW), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
 `;
 
-function nivaGeometri() {
+export function nivaGeometri() {
   const pos = new Float32Array((N + 1) * (N + 1) * 3);
   let k = 0;
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { pos[k++] = i; pos[k++] = 0; pos[k++] = j; }
@@ -169,6 +196,10 @@ export class Terrang {
     this.markData = new Uint8Array(W * H * 4);
     this.markTex = new THREE.DataTexture(this.markData, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
     this.markTex.minFilter = this.markTex.magFilter = THREE.NearestFilter;
+    // Vattenytan i meter per cell (protokoll 14), TORR där inget vatten står.
+    this.vattenData = new Float32Array(W * H).fill(TORR);
+    this.vattenTex = new THREE.DataTexture(this.vattenData, W, H, THREE.RedFormat, THREE.FloatType);
+    this.vattenTex.minFilter = this.vattenTex.magFilter = THREE.NearestFilter;
     this.uSol = new THREE.Vector3(0, 1, 0);
     this.uLuft = new THREE.Color(0.62, 0.70, 0.80);
     const geo = nivaGeometri();
@@ -242,6 +273,13 @@ export class Terrang {
       o[4 * i + 3] = wet ? wet[i] * 85 : 0;
     }
     this.markTex.needsUpdate = true;
+    const y = f.vattenyta01;
+    if (y) {
+      // Samma skala som höjden: vattenytan är kvantiserad som elevation01.
+      const lo = v.elevMin, span = v.elevMax - v.elevMin, d = this.vattenData;
+      for (let i = 0; i < n; i++) d[i] = y[i] > 0 ? (lo + (y[i] / 65535) * span) * 10 : TORR;
+      this.vattenTex.needsUpdate = true;
+    }
   }
 
   // Ljuset: riktning mot solen och dess två delar (se sol.js).

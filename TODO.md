@@ -329,8 +329,8 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
 2. **A2–A7, servern:** *A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), A7 klar (0306).* djurens id och höjden i 16 bitar, plantans geometri
    i `viewframe.py`, packningen i serverns tråd, rutorna, WebSocket, solen.
    Alla är instrumentpatchar med bitprov.
-3. **B1–B5, klienten:** *B1 klar (0305), B2 klar (0307).* Skelett, terräng,
-   vatten, himmel och luft, djur. Nästa: B3, vattnet.
+3. **B1–B5, klienten:** *B1 klar (0305), B2 klar (0307), B3 klar (0308–0309).*
+   Skelett, terräng, vatten, himmel och luft, djur. Nästa: B4, himlen.
 4. **C1–C5, floran:** närbandet, cellstatistiken, fjärranbandet,
    mellanbandet, skuggorna.
 5. **D1–D4, instrumentet:** klickningen, de draperade fälten,
@@ -348,6 +348,7 @@ Bilden ska inte ligga före dynamiken: skog ritas när modellen har skog.
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
+| sjönivåns enheter (`hydro.lake_levels`, sedan 0275): rätta nu som dynamikändring med egen mätning, eller efter P9; nivåerna står över bräddpunkten i 428 av 435 sjöar, och vattendjupet läses av faunan, etableringen och markpasset | P2 | KRONIKA 0309, `docs/bilden.md` 11.2 |
 
 ---
 
@@ -374,6 +375,10 @@ finns i krönikan.
 
 - P1: världen skapas överfull, och transienten är 200–300 månader; sådden
   skapar plantor som inte bär sig; `flora.plantmassa` saknar läsare.
+- P2: sjönivåns restvolym räknas i mm men läggs till höjden i längdenheter
+  (sedan 0275), så sjöarna står över bräddpunkten (beslut i avsnitt 4).
+  Fåratröskeln följer dagens regn, så en torr dag efter regn gör upp till 60 %
+  av cellerna till fåra (mätt i 0309).
 - P2–P3: *klara (0275–0279).* Produktionen saknar fortfarande årstid, och
   orsaken är kolets saknade temperaturgrind under P6 (mätt i 0279). ET₀ ur
   modellens klimat blir 865 mm mot 736–779 med CRU:s, eftersom modellens

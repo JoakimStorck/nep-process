@@ -2734,6 +2734,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0306~~ | protokoll 13: solens deklination, solnedgångsvinkel och dygnets strålning i bildrutan, ur `klimat.py` | bilden, P9 A7 | **klart**, se nedan — strålningen tal för tal som förut; bitprov noll skillnad på två scenarier |
 | ~~0307~~ | terrängen i webbläsaren: höjdkartan som textur, nio nivåer kring kameran, solen ur bildrutan | bilden, P9 B2 | **klart**, se nedan — inga hål vid horisonten och ingen söm vid torusranden; att kasta pixlar falsifierat |
 | ~~0308~~ | protokoll 14: vattenytans höjd per cell i rutorna, för vattnet i webbläsaren | bilden, P9 B3 | **klart**, se nedan — ytan i stället för djupet: 6 kB per tick i stället för 34 kB i demovärlden; bitprov noll skillnad |
+| ~~0309~~ | vattnet i webbläsaren: ytan på vattnets egen nivå, stranden där terrängen möter den, botten genom vattnet, Fresnel | bilden, P9 B3 | **klart**, se nedan — havets stränder mjuka; bilden visade två fel i modellens vatten (nedan) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2864,8 +2865,10 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), nästa steg B3 |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), nästa steg B4 |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
+| — | sjönivåns restvolym räknas i mm men läggs till höjden i längdenheter: `hydro.lake_levels` ger `z + (V − vol)/k` med V och vol i mm·celler sedan 0275 | vattnet, P2 | **öppen** — funnen med bilden i 0309: 428 av 435 sjöar står över bräddpunkten i `f6-256-utan-fauna-jamvikt`, nivåer upp till 76 längdenheter i en värld som är 3,4 hög; vattendjupet läses av faunan, etableringen och markpasset; beslut väntar |
+| — | fåratröskeln `q_min` följer dagens regn, så en torr dag efter regn gör all avrinning till fåra | vattnet, P2 | **öppen** — mätt i 0309 över 3 000 dygn: oftast 0 % fåra, men 28–60 % av cellerna vissa torra dagar, med 1–4 cm djup |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 
 ### Vad mätningarna ändrade i planen
@@ -2949,6 +2952,50 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Vattnet i webbläsaren (0309)
+
+*Klientpatch, P9 B3 (`docs/bilden.md` 11.2 och 18).*
+
+- **Ytan** (`web/js/vatten.js`) är medlet av de våta grannarnas vattenyta
+  (0308), viktat som markens färg. Torra celler räknas inte, så en sjö är
+  plan ut till stranden. Vattnet ritas där ytan ligger över terrängens yta,
+  så stranden går där terrängen möter vattnets nivå.
+- **Nätet** är terrängens nio nivåer med samma uniformobjekt (centrum, steg,
+  kamera och ljus). Per pixel räknas ytan och marken om, och pixeln kastas
+  där djupet inte är positivt.
+- **Färgen.** Botten räknas ur markens färg i samma skuggare och dämpas
+  ned och upp genom vattnet, per färgkanal. Till det kommer en volymfärg,
+  Fresnel mot luften (F0 ≈ 0,020 ur n = 1,33) och solens glitter. κ, volymfärgen
+  och glittret är konventioner och står i HUD:en.
+- Terrängens GLSL delades i delar som vattnet återanvänder (gittret, höjden,
+  nivåns hörnpunkt, markens färg och ljuset). Terrängen ritar som förut.
+
+**Prövat** i Firefox utan fönster mot `f6-256-utan-fauna-jamvikt`:
+självtestet OK och inga konsolfel. Havet får ton efter djupet. Stranden är
+mjuk i ögonhöjd, och solens glitter står mot väster klockan 17.30. Bilder:
+`runs/bild3d/b3-havet.png`, `b3-strand.png` och
+`b3-sjon-over-bradden.png`. Servern pausades från sidan för sjöbilden.
+
+**Bilden visade två fel i modellens vatten** (öppna punkter i tabellen):
+
+1. **Sjönivån.** Sjöarna stod som platåer med lodräta kanter. Mätt i
+   demovärlden: 428 av 435 sjöar står över sin bräddpunkt (lägsta randcell),
+   med nivåer på 3–76 längdenheter i en värld som är 3,4 hög. I
+   `hydro.lake_levels` är nivån `z + (V − vol)/k`. V och vol är i mm·celler
+   sedan 0275, men z är i längdenheter om 10 m, så restvolymen blir
+   10 000 gånger för hög. Vattendjupet (`world.water`) läses av faunan
+   (`agent.py`), etableringen (`population.py`) och markpasset, så felet
+   påverkar dynamiken. Det rättas inte här: rättelsen är en dynamikändring
+   och väntar på beslut.
+2. **Fåratröskeln.** `q_min` räknas ur dagens tillskott av regn. En torr dag
+   efter regn är tröskeln noll, och all avrinning blir fåra. Mätt var 61:a
+   dygn över 3 000 dygn: oftast 0 %, men 28–60 % av cellerna vissa dagar,
+   med 1–4 cm djup. I bilden syns det som en glans över landet i flack
+   vinkel.
+
+Sjöarna torkar dessutom ut helt under torrperioder och fylls igen
+(HUD:ens sjö 0 % ↔ 1,7 %). Det är modellens årstid och inget fel i sidan.
 
 ### Vattenytan på tråden (0308)
 

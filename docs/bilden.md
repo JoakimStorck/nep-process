@@ -548,6 +548,34 @@ rå WebGL2 är avgjort: three.js, sparad i repot (avsnitt 16).
   en nivå grövre för varje fördubbling av avståndet.
 - **Ej byggt:** terrängens egen skugga (C5).
 
+### 11.2 Vattnet som det byggdes — *Byggt* (0308, 0309)
+
+`web/js/vatten.js`, med vattenytans höjd per cell ur protokoll 14 (0308).
+
+- **Ytan** mellan cellcentrum är medlet av de våta grannarnas yta, viktat som
+  markens färg. Torra celler räknas inte, så en sjö är plan ända ut till
+  stranden. Vattnet ritas där ytan ligger över terrängens yta, och stranden
+  går där terrängen möter vattnets nivå. Det är en konvention, eftersom
+  terrängens yta också är det.
+- **Nätet** är terrängens nio nivåer med delade uniformer. Ett hörn utan
+  vatten läggs under marken, och per pixel räknas ytan och marken om. Pixeln
+  kastas där djupet inte är positivt.
+- **Färgen.** Vattnet ritas ogenomskinligt, och botten räknas i samma
+  skuggare ur markens färg. Ljuset dämpas som T = exp(−κ · d · (1 + 1/cos θt)),
+  där θt är brytningsvinkeln. κ = (0,45; 0,12; 0,08) per m är en konvention i
+  rent vattens ordning, och grumlighet modelleras inte. Spridningen i
+  vattenkroppen ger en volymfärg, också den en konvention. Reflexen är
+  Fresnel (Schlick, F0 ≈ 0,020 ur n = 1,33) mot luftens färg tills himlen
+  finns (B4), och solens glitter är en smal topp, eftersom ytans råhet inte
+  modelleras.
+- **Vad bilden visade om modellen** (öppna punkter i krönikan):
+  sjönivåerna står över sina bräddpunkter, i 428 av 435 sjöar i demovärlden.
+  Restvolymen räknas i mm men läggs till en höjd i längdenheter, sedan 0275.
+  Sjöarna ritas därför som platåer, klippta vid världens högsta höjd i
+  `vattenyta01`. Fåratröskeln följer dagens regn, så en torr dag efter regn
+  gör upp till 60 % av cellerna till fåra med 1–4 cm djup. Det syns som en
+  glans i flack vinkel.
+
 ## 12. Ljus, luft och färg — *Beslutat* (2 december)
 
 - **Solen** ur modellens latitud, deklination och årstid. Ljusstyrkan ur
@@ -673,7 +701,7 @@ servern.
 |---|---|---|
 | B1 | skelettet i `web/`: three.js (fast version, licens), anslutning, avkodare, kamera (WASD och mus; gå på marken eller flyg), HUD med konventionerna | självtestet går; kameran rör sig i en tom värld — *klart i 0305* |
 | B2 | terrängen: höjdkarta som textur, clipmap, hexförskjutning, mjuka normaler, torus; höjden cachad i webbläsaren | fast kamera i demovärlden; inga sömmar vid torusranden — *klart i 0307* |
-| B3 | vattnet: ytan på vattenytans höjd, klippt vid noll djup, ton ur djupet, Fresnel | sjöarna i stillbilden 5.2 känns igen, med mjuka stränder |
+| B3 | vattnet: ytan på vattenytans höjd, klippt vid noll djup, ton ur djupet, Fresnel | sjöarna i stillbilden 5.2 känns igen, med mjuka stränder — *byggt i 0309*; havets stränder är mjuka, men sjöarna står som platåer så länge modellens sjönivåer står över bräddpunkten (11.2) |
 | B4 | himmel och luft: sol ur A7, förberäknad atmosfär (Hillaire 2020), sikt 30 km, tonmappning | kontrasten på 1 och 2 km stämmer med Koschmieder inom 5 % |
 | B5 | djuren: ellipsoider, interpolerade mellan rutor med id | ett djur går att följa över hundra tick utan hopp |
 
