@@ -326,7 +326,7 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
 1. **A1, mätning i verklig skala:** *klar för 256² och 1024² (0296):*
    bildrutan är 2–3 % av ticken och 2,08 MB vid 1024². 2048² väntar på
    rättelsen av avrinningscykeln (P8).
-2. **A2–A7, servern:** *A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304).* djurens id och höjden i 16 bitar, plantans geometri
+2. **A2–A7, servern:** *A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304).* *B1 klar (0305).* djurens id och höjden i 16 bitar, plantans geometri
    i `viewframe.py`, packningen i serverns tråd, rutorna, WebSocket, solen.
    Alla är instrumentpatchar med bitprov.
 3. **B1–B5, klienten:** skelett, terräng, vatten, himmel och luft, djur.

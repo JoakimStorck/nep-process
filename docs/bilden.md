@@ -637,7 +637,7 @@ servern.
 
 | steg | innehåll | klart när |
 |---|---|---|
-| B1 | skelettet i `web/`: three.js (fast version, licens), anslutning, avkodare, kamera (WASD och mus; gå på marken eller flyg), HUD med konventionerna | självtestet går; kameran rör sig i en tom värld |
+| B1 | skelettet i `web/`: three.js (fast version, licens), anslutning, avkodare, kamera (WASD och mus; gå på marken eller flyg), HUD med konventionerna | självtestet går; kameran rör sig i en tom värld — *klart i 0305* |
 | B2 | terrängen: höjdkarta som textur, clipmap, hexförskjutning, mjuka normaler, torus; höjden cachad i webbläsaren | fast kamera i demovärlden; inga sömmar vid torusranden |
 | B3 | vattnet: ytan på vattenytans höjd, klippt vid noll djup, ton ur djupet, Fresnel | sjöarna i stillbilden 5.2 känns igen, med mjuka stränder |
 | B4 | himmel och luft: sol ur A7, förberäknad atmosfär (Hillaire 2020), sikt 30 km, tonmappning | kontrasten på 1 och 2 km stämmer med Koschmieder inom 5 % |

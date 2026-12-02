@@ -176,7 +176,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--url", required=True)
     ap.add_argument("--storlek", default="1280x720")
-    ap.add_argument("--js", action="append", default=[], help="sats att köra efter laddningen; får upprepas")
+    ap.add_argument("--js", action="append", default=[],
+                    help="sats att köra efter väntan, i tur och ordning; `vila:MS` väntar; får upprepas")
     ap.add_argument("--vanta", default="", help="uttryck att vänta på (sant)")
     ap.add_argument("--timeout", type=float, default=120.0)
     ap.add_argument("--uttryck", action="append", default=[], help="skriv ut som JSON; får upprepas")
@@ -198,7 +199,10 @@ def main() -> int:
                     break
                 time.sleep(0.25)
         for js in a.js:
-            ff.evaluate(js)
+            if js.startswith("vila:"):
+                time.sleep(float(js[5:]) / 1000.0)
+            else:
+                ff.evaluate(js)
         if a.efter_ms:
             time.sleep(a.efter_ms / 1000.0)
         for e in a.uttryck:

@@ -2730,6 +2730,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0302~~ | `ViewFrame.tick` var alltid 0: populationen får en läsbar `tick` | bilden | **klart**, se nedan — rutan bär ticken; bitprov noll skillnad |
 | ~~0303~~ | protokoll 11: cellfälten i rutor om 64×64 celler med nivåer och versioner; bildrutan utan cellfält; pygame-klienten flyttad till rutorna | bilden, P9 A5 | **klart**, se nedan — nivå 0 bit för bit som protokoll 10; 1024²: bildrutan 0,8 ms mot 58, en kamera 0,20 MB; bitprov noll skillnad |
 | ~~0304~~ | protokoll 12: WebSocket och sidans filer på samma port, buffertar på 8-byte-gränser, självtestets kontrollsummor; första webbsidan och `webbprov.py` | bilden, P9 A6 | **klart**, se nedan — sidan i Firefox: avkodning OK och samma HUD-tal som pygame; bitprov noll skillnad |
+| ~~0305~~ | klientens skelett: three.js r187 i repot, scen, förstapersonskamera, HUD med konventioner | bilden, P9 B1 | **klart**, se nedan — sidan ritar i Firefox, kameran rör sig, självtestet OK |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2860,7 +2861,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), nästa steg B1 |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), nästa steg A7 och B2 |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 
@@ -2945,6 +2946,31 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Klientens skelett (0305)
+
+*Klientpatch, P9 B1 (`docs/bilden.md` 10.5 och 18).*
+
+- **three.js r187** (npm `three@0.187.0`, MIT) ligger i
+  `web/vendor/three-0.187.0/`: de två moduler sidan laddar, licensen och
+  `KALLA.txt` med kontrollsummorna. Sidan laddar den genom en importkarta,
+  utan byggsteg och utan nätet.
+- **Världen i meter** (`web/js/geometri.js`): en kolumn är 10,75 m, en rad
+  9,31 m, cellens yta 100 m², y uppåt. Cellens mittpunkt och cellen under en
+  punkt räknas som i `grid.py`.
+- **Kameran** (`web/js/kamera.js`): klick låser musen; W A S D, mellanslag
+  och C, skift springer, hjulet ändrar farten, G växlar mellan att gå
+  (1,7 m över marken) och att flyga. Positionen tas modulo världen (torus).
+  `set` ställer en fast kamera utifrån.
+- **HUD:en** har pygame-viewerns rader, kamerans läge och en rad med de
+  konventioner som ritas just nu. Utan terräng ritas ett rutnät per km på
+  havsnivån, och det står som konvention.
+- `webbprov.py` fick steget `vila:MS` mellan satser.
+
+**Prövat** i Firefox utan fönster mot `f6-256-utan-fauna-jamvikt`: sidan
+ritar (121 bilder på de första sekunderna), självtestet är OK (515 arrayer
+och block), W i 1,5 s flyttar kameran 60 m i 40 m/s, inga fel i konsolen.
+Bild: `runs/bild3d/b1-skelett.png`.
 
 ### WebSocket och första sidan (0304)
 

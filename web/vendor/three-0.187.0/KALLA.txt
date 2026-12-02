@@ -1,0 +1,11 @@
+three.js r187 (npm-paketet three@0.187.0), MIT-licens, se LICENSE.
+Hämtad 2 december 2026 ur npm-registret; tarbollens integritet stämde mot
+registrets sha512. Bara de två modulerna som sidan laddar finns här:
+build/three.module.js och build/three.core.js, oförändrade.
+
+sha256
+104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341  three.module.js
+613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578  three.core.js
+8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc  LICENSE
+
+Byts versionen byts katalognamnet och importkartan i web/index.html.

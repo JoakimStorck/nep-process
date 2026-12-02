@@ -1,10 +1,15 @@
-// main.js — sidan: anslutningen, världen och HUD:en.
+// main.js — sidan: anslutningen, världen, scenen, kameran och HUD:en.
 //
-// I A6 är sidan tom utom HUD:en och självtestet: den visar att varje array
-// och varje rutblock avkodades till samma byte som servern packade (när
-// servern körs med --serve-selftest), och samma tal som pygame-viewerns HUD.
+// Självtestet står kvar uppe till höger: med --serve-selftest visar det att
+// varje array och rutblock avkodades till samma byte som servern packade.
+// HUD:en har pygame-viewerns rader (prövat lika i 0304), kamerans läge och
+// de konventioner som just nu ritas (docs/bilden.md 15): det som är
+// konvention ska gå att se på skärmen.
 
+import * as THREE from "three";
 import { Anslutning } from "./anslutning.js";
+import { extentM } from "./geometri.js";
+import { Kamera } from "./kamera.js";
 import { tileGrid } from "./protokoll.js";
 import { Varld } from "./varld.js";
 
@@ -16,11 +21,44 @@ const state = {
   selftest: { ok: null, checked: 0, bad: [] },
   hud: [],
   status: "",
+  konventioner: new Map(),   // namn -> kort text, visas i HUD:en
+  ritade: 0,                 // antal ritade bilder, för prov
 };
 window.nep = state;
 
 const hudEl = document.getElementById("hud");
 const testEl = document.getElementById("selftest");
+const konvEl = document.getElementById("konv");
+
+// --- scenen ---
+const canvas = document.getElementById("vy");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio || 1);
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8fa9c4);
+const kamera = new Kamera(canvas, window.innerWidth / window.innerHeight);
+state.kamera = kamera;
+state.scene = scene;
+state.renderer = renderer;
+
+// Ett rutnät på havsnivån tills terrängen finns, så att rörelsen syns.
+// Konvention: en linje per kilometer.
+let rutnat = null;
+function byggRutnat(wM, hM) {
+  if (rutnat) scene.remove(rutnat);
+  const size = Math.max(wM, hM);
+  rutnat = new THREE.GridHelper(size, Math.round(size / 1000), 0x335577, 0x557799);
+  rutnat.position.set(size / 2, 0, size / 2);
+  scene.add(rutnat);
+  state.konventioner.set("rutnät", "rutnät 1 km på havsnivån (ingen terräng ännu)");
+}
+
+window.addEventListener("resize", () => {
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  kamera.cam.aspect = window.innerWidth / window.innerHeight;
+  kamera.cam.updateProjectionMatrix();
+});
 
 function noteSelftest(m) {
   state.selftest.checked += m.checked;
@@ -30,12 +68,19 @@ function noteSelftest(m) {
 
 let conn = null;
 conn = new Anslutning({
-  onStatus: (s) => { state.status = s; render(); },
+  onStatus: (s) => { state.status = s; },
   onStatic: (m) => {
     noteSelftest(m);
+    const ny = !state.varld || state.varld.width !== m.scalars.grid_width
+      || state.varld.height !== m.scalars.grid_height;
     state.varld = new Varld(m);
+    const [wM, hM] = extentM(state.varld.width, state.varld.height);
+    kamera.setExtent(wM, hM);
+    if (ny) {
+      kamera.set({ x: wM / 2, z: hM / 2, y: 400, yaw: 0, pitch: -0.35 });
+      byggRutnat(wM, hM);
+    }
     const [ntx, nty] = tileGrid(state.varld.width, state.varld.height);
-    // Självtestets sida vill ha hela världen i full upplösning, som pygame.
     conn.requestTiles([[0, 0, ntx, nty, 0]]);
   },
   onTiles: (m) => {
@@ -45,9 +90,9 @@ conn = new Anslutning({
   onFrame: (m) => {
     noteSelftest(m);
     state.frame = m;
-    render();
   },
 });
+state.conn = conn;
 
 const f = (x, n) => x.toFixed(n);
 const pad = (s, n) => String(s).padStart(n);
@@ -96,9 +141,17 @@ function hudLines() {
   return out;
 }
 
-function render() {
-  state.hud = hudLines();
-  hudEl.textContent = [state.status, ...state.hud].join("\n");
+// HUD:en räknas om några gånger i sekunden, inte varje bild: raderna går
+// över hela världen.
+let hudT = 0;
+function hud(now) {
+  const k = kamera.state;
+  const kam = `kamera x=${f(k.x, 0)} z=${f(k.z, 0)} y=${f(k.y, 0)} m  ${k.fly ? "flyger" : "går"}`
+    + `  fart ${f(k.speed, 0)} m/s   [klick: mus  WASD  mellanslag/C  G  hjul]`;
+  if (now - hudT > 400) { state.hud = hudLines(); hudT = now; }
+  hudEl.textContent = [state.status, ...state.hud, kam].join("\n");
+  konvEl.textContent = state.konventioner.size
+    ? "konvention: " + [...state.konventioner.values()].join(" · ") : "";
   const st = state.selftest;
   if (!conn || !conn.selftest) {
     testEl.textContent = "självtest av (starta servern med --serve-selftest)";
@@ -114,3 +167,19 @@ function render() {
     testEl.className = "fel";
   }
 }
+
+// Moduler som ritar något registrerar en uppdatering per bild här.
+state.uppdaterare = [];
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  kamera.update(dt);
+  for (const u of state.uppdaterare) u(dt, now);
+  renderer.render(scene, kamera.cam);
+  state.ritade++;
+  hud(now);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
