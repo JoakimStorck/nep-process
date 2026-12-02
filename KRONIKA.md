@@ -2725,6 +2725,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0297~~ | protokoll 10: djurens organism-id i bildrutan och höjden i 16 bitar | bilden, P9 A2 | **klart**, se nedan — bitprov noll skillnad; höjdfelet 0,1 mm mot 2,8 cm i liten6 |
 | ~~0298~~ | plantans geometri (höjd, krona, bladandel, täckning) flyttas från `platsbild.py` till `viewframe.py` med en ägare | bilden, P9 A3 | **klart**, se nedan — stillbilden byte för byte lika, bitprov noll skillnad |
 | ~~0299~~ | bildrutan packas i serverns egen packartråd i stället för i simuleringens | bilden, P9 A4 | **klart**, se nedan — 256²: 51,1 mot 51,9 ms/tick; 1024²: inte mätbart; bitprov noll skillnad |
+| ~~0300~~ | jämviktssådden som arrayer: slumptalen i samma ordning, fenotypen och slotarna i block | skalan, P8 | **klart**, se nedan — store, slumptal och id bit för bit lika vid 256² och 1024²; uppstarten 9,2 → 2,2 s och 120 → 48 s |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2940,6 +2941,51 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Jämviktssådden som arrayer (0300)
+
+*Prestandapatch, P8 (`docs/varldens-skala.md` 9.1), användarens beslut 2
+december.*
+
+Uppstarten vid 1024² tog 124 s, och 93 % var sådden, som satte upp tre
+miljoner plantor en och en i Python: `init_organism_traits`,
+`_init_flora_slot` och fenotypens skalärfunktioner per planta. Nu sås de i
+block om omkring 250 000 plantor:
+
+- **Slumptalen** dras med ett `rng.random` per block, i samma ordning som
+  förut: per cell först massornas n tal, sedan varje plantas 57 (45 loci
+  och 12 florans överskrivningar). `init_flora_traits_batch` räknar
+  `uniform(lo, hi)` som `lo + (hi − lo) · next_double`, alltså samma uttryck
+  som numpy. Florans intervall och dragningsordning står i `_FLORA_INIT`, som
+  den skalära `init_organism_traits` nu också läser, så de två vägarna inte
+  kan glida isär.
+- **Fenotypen** räknas av `phenotype.flora_fenotyp_batch`, uttryck för
+  uttryck som de skalära funktionerna. Exponentialfunktionen i sigmoiden tas
+  med `math.exp` element för element: numpy:s `exp` kan gå genom en
+  SIMD-rutin (AVX-512 på den här maskinen) som inte garanterat ger libm:s
+  sista bit.
+- **Slotarna, id:na och lagrets tillväxt** tas i samma ordning och med samma
+  steg (`_init_flora_slots`), och varje fält skrivs med samma omvandlingar.
+  Livslängden går genom samma njit-hjälpare (`lifespan_of_stored_array`).
+
+**Prövat:**
+
+- Hela store:n (`[:n]` för varje array), världens näring och förna,
+  slumptalsgeneratorns tillstånd, nästa organism-id och lagrets kapacitet
+  efter uppstarten: 55 arrayer **bit för bit lika** vid 256² och 1024².
+- Bitprov 400 tick på `f6-256-utan-fauna-jamvikt` (sådden) och `liten6` (den
+  omskrivna skalära vägen): noll skillnad utöver radnummer i en
+  källradsrapport. Rökprovet godkänt.
+
+**Mätt**, uppstarten utan profil, en körning i taget: 256² 9,2 → 2,2 s (två
+körningar var), 1024² 120 → 48 s.
+
+**Vad som återstår** (profil vid 1024², 42 s under profilen,
+`runs/prof/uppstart-1024-0300.*`): själva sådden omkring 6 s;
+jämviktsskattningens markvatten utan växter 22 s, som bygger en egen värld
+med terräng och avrinning (11 s) och kör 730 hydropass (11 s); huvudvärldens
+terräng och avrinning omkring 11 s; bokföringen av startnäringen 3 s
+(`nutrient_content` per planta).
 
 ### Packningen i serverns tråd (0299)
 

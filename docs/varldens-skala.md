@@ -462,7 +462,7 @@ inte en ombyggnad.
 | fält utan läsare i `Grid` | inga | `cell_lat`, `band_lat` läses bara av viewern och `calibrate.py` |
 | körning med `dt ≠ 0,02` | utvärderad | gjord i 0250: utfallet är **inte** tidsstegsinvariant |
 | hela modellen över 256x256 | körd | 1024² startad och körd 21 tick utan fauna (0296, 9.1); **2048² startar inte** (cykel i avrinningsnätet) |
-| uppstart vid 1024² | — | 124 s, varav omkring 93 % sådden plantvis (9.1) |
+| uppstart vid 1024² | — | 124 s före 0300, varav 93 % sådden plantvis; **48 s** efter 0300 (9.1) |
 
 ### 9.1 Större världar — *Mätt* (2 december)
 
@@ -491,3 +491,9 @@ snarare än cellerna. Att sätta upp plantorna som arrayer i ett svep, med
 samma slumptal i samma ordning, skulle ta bort det mesta. Terrängen och
 avrinningen byggs två gånger, eftersom jämviktsskattningen bygger en egen
 värld för markvattnet utan växter.
+
+**Efter 0300** (sådden som arrayer, bit för bit samma store) är uppstarten 48
+s vid 1024² och 2,2 s vid 256². Profilen (42 s under profilen): sådden
+omkring 6 s, jämviktsskattningens markvatten 22 s (en andra värld med
+terräng och avrinning, 11 s, och 730 hydropass, 11 s), huvudvärldens terräng
+och avrinning omkring 11 s, och startnäringens bokföring 3 s.

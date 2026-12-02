@@ -1494,6 +1494,74 @@ def flora_repro_capacity(traits: np.ndarray | None) -> float:
     sexual = sexual_mode_from_traits(traits, default=0.0)
     return float(max(0.0, 1.0 - sexual))
 
+
+def _trait_unit_cols(traits2d: np.ndarray, i: int, default: float) -> np.ndarray:
+    """
+    `trait_unit` för en kolumn, bit för bit lika den skalära.
+
+    Exponentialfunktionen tas med `math.exp` element för element. numpy:s
+    `exp` kan på den här maskinen gå genom en egen SIMD-rutin som inte
+    garanterat ger libm:s sista bit, och då vore sådden inte längre samma
+    sådd. Resten är elementvis aritmetik med samma operationer i samma
+    ordning som `_sigmoid`.
+    """
+    n = int(traits2d.shape[0])
+    if i < 0 or i >= int(traits2d.shape[1]):
+        return np.full(n, _sigmoid(default), dtype=np.float64)
+    v = np.clip(traits2d[:, i].astype(np.float64), -8.0, 8.0)
+    e = np.fromiter(map(math.exp, (-v).tolist()), dtype=np.float64, count=n)
+    return 1.0 / (1.0 + e)
+
+
+def _lerp_cols(a: float, b: float, u: np.ndarray) -> np.ndarray:
+    return float(a) + (float(b) - float(a)) * u
+
+
+def flora_fenotyp_batch(
+    traits2d: np.ndarray,
+    mass_scale: float,
+    e_labile_per_kg: float,
+    R: FloraRanges = FloraRanges(),
+) -> dict[str, np.ndarray]:
+    """
+    Florans fenotyp för många plantor på en gång, som float64-arrayer.
+
+    Varje fält är bit för bit vad den skalära funktionen med samma namn ger
+    för samma traitvektor (0300); de skalära funktionerna ovan äger
+    semantiken, och den här följer dem uttryck för uttryck. Används av
+    sådden, där plantorna är miljoner och den skalära vägen tog 93 % av
+    uppstarten vid 1024².
+    """
+    t = np.asarray(traits2d, dtype=np.float32)
+    struct_u = _trait_unit_cols(t, _T_STRUCTURE, 0.5)
+    struct = STRUCTURE_MIN + (STRUCTURE_MAX - STRUCTURE_MIN) * struct_u
+    lo, hi = np.log(SEED_MASS_MIN), np.log(SEED_MASS_MAX)
+    seed_u = _trait_unit_cols(t, _T_SEED_MASS, 0.5)
+    sexual = _trait_unit_cols(t, _T_SEXUAL_MODE, 0.0)
+    rho = DENSITY_LABILE * (1.0 - np.clip(struct, 0.0, 1.0)) + DENSITY_STRUCT * np.clip(struct, 0.0, 1.0)
+    return {
+        "structure": struct,
+        "energy_density": float(e_labile_per_kg) * (1.0 - struct),
+        "repro_alloc": _lerp_cols(R.repro_alloc_min, R.repro_alloc_max,
+                                  _trait_unit_cols(t, _T_GROWTH, 0.5)),
+        "root_alloc": _lerp_cols(ROOT_ALLOC_MIN, ROOT_ALLOC_MAX,
+                                 _trait_unit_cols(t, _T_ROOT_ALLOC, 0.5)),
+        "maturity": _lerp_cols(MATURITY_MIN, MATURITY_MAX,
+                               _trait_unit_cols(t, _T_MATURITY, 0.3)),
+        "adult_mass": _lerp_cols(R.adult_mass_k_min, R.adult_mass_k_max,
+                                 _trait_unit_cols(t, _T_ADULT_MASS, 0.5)) * float(mass_scale),
+        "temp_opt": _lerp_cols(R.temp_opt_min, R.temp_opt_max,
+                               _trait_unit_cols(t, _T_TEMP_OPT, 0.5)),
+        "temp_width": _lerp_cols(R.temp_width_min, R.temp_width_max,
+                                 _trait_unit_cols(t, _T_TEMP_WIDTH, 0.5)),
+        "apparatus": APPARATUS_MAX * _trait_unit_cols(t, _T_DISPERSAL, 0.5),
+        "seed_mass": np.exp(lo + (hi - lo) * seed_u),
+        "uptake_capacity": _lerp_cols(R.uptake_capacity_min, R.uptake_capacity_max,
+                                      _trait_unit_cols(t, _T_UPTAKE, 0.5)),
+        "repro_capacity": np.maximum(0.0, 1.0 - sexual),
+        "buoyancy": np.clip(1.0 - np.abs(rho - 1.0) / DENSITY_DEV_REF, 0.0, 1.0),
+    }
+
 # ---------------------------------------------------------------------------
 # Tidsbudgetens storheter (0252)
 # ---------------------------------------------------------------------------

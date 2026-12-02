@@ -304,6 +304,66 @@ def genetic_compatibility(g1: MLPGenome, g2: MLPGenome, sigma: float = 2.0) -> f
     sigma_sq = max(float(sigma), 1e-9) ** 2
     return float(np.exp(-d_sq_norm / (2.0 * sigma_sq)))
 
+# Florans startintervall i u-rymden, ett per locus, **i dragningsordning**.
+# Både `init_organism_traits(mode="flora")` och `init_flora_traits_batch`
+# läser listan, så de kan inte glida isär (0300). Ett locus som saknas i en
+# kortare traitvektor hoppas över utan att dra något slumptal.
+_FLORA_INIT: tuple[tuple[int, float, float], ...] = (
+    (_T_AUTOTROPHY, 0.80, 0.98),
+    (_T_GROWTH, 0.10, 0.90),
+    (_T_ADULT_MASS, 0.10, 0.90),
+    (_T_TEMP_OPT, 0.05, 0.95),
+    (_T_TEMP_WIDTH, 0.10, 0.90),
+    (_T_SEXUAL_MODE, 0.02, 0.10),           # asexuell bias
+    (_T_DISPERSAL, 0.05, 0.95),
+    (_T_STRUCTURE, *STRUCTURE_INIT_FLORA),
+    (_T_UPTAKE, *UPTAKE_INIT),
+    # Brett, så att selektionen har hela fyra tiopotenser att gripa i från
+    # start i stället för att först behöva vänta ut mutationen.
+    (_T_SEED_MASS, 0.05, 0.95),
+    # Brett kring mitten. Ändarna är dödliga, så selektionen ska få närma sig
+    # optimum inifrån snarare än att först behöva överleva en kohort utan
+    # rötter.
+    (_T_ROOT_ALLOC, 0.25, 0.75),
+    # Låg initiering. Vid mättnad står plantorna på några procent av sin
+    # vuxenmassa, så en tröskel från mitten av intervallet skulle göra nästan
+    # hela startpopulationen steril innan selektionen hunnit verka.
+    # Selektionen får utforska uppåt om det lönar sig.
+    (_T_MATURITY, 0.05, 0.40),
+)
+
+_INIT_EPS = 0.02
+
+
+def flora_init_draws(n_traits: int) -> int:
+    """Antal slumptal `init_organism_traits(mode="flora")` drar per planta."""
+    n = int(n_traits)
+    return n + sum(1 for idx, _lo, _hi in _FLORA_INIT if n > idx)
+
+
+def init_flora_traits_batch(draws: np.ndarray, n_traits: int) -> np.ndarray:
+    """
+    Florans traitvektorer ur färdiga slumptal, en rad per planta.
+
+    `draws` har formen `(N, flora_init_draws(n_traits))` och innehåller de
+    `next_double` som `init_organism_traits(rng, n_traits, mode="flora")`
+    skulle ha dragit för varje planta, i samma ordning. Resultatet är bit för
+    bit detsamma: numpy:s `uniform(lo, hi)` är `lo + (hi − lo) · next_double`,
+    och samma uttryck räknas här elementvis. Logit-transformen är densamma.
+    """
+    n = int(n_traits)
+    d = np.asarray(draws, dtype=np.float64)
+    eps = _INIT_EPS
+    lo0, hi0 = eps, 1.0 - eps
+    u = lo0 + (hi0 - lo0) * d[:, :n]
+    j = n
+    for idx, lo, hi in _FLORA_INIT:
+        if n > idx:
+            u[:, idx] = lo + (hi - lo) * d[:, j]
+            j += 1
+    return np.log(u / (1.0 - u)).astype(np.float32)
+
+
 def init_organism_traits(
     rng: np.random.Generator,
     n_traits: int,
@@ -316,44 +376,16 @@ def init_organism_traits(
     mode="flora": bias mot växtlik strategi men utan hård typflagga.
     """
     n = int(n_traits)
-    eps = 0.02
+    eps = _INIT_EPS
 
     u = rng.uniform(eps, 1.0 - eps, size=n).astype(np.float64)
 
     if mode == "flora":
-        if n > _T_AUTOTROPHY:
-            u[_T_AUTOTROPHY] = rng.uniform(0.80, 0.98)
-        if n > _T_GROWTH:
-            u[_T_GROWTH] = rng.uniform(0.10, 0.90)
-        if n > _T_ADULT_MASS:
-            u[_T_ADULT_MASS] = rng.uniform(0.10, 0.90)
-        if n > _T_TEMP_OPT:
-            u[_T_TEMP_OPT] = rng.uniform(0.05, 0.95)
-        if n > _T_TEMP_WIDTH:
-            u[_T_TEMP_WIDTH] = rng.uniform(0.10, 0.90)
-        if n > _T_SEXUAL_MODE:
-            u[_T_SEXUAL_MODE] = rng.uniform(0.02, 0.10)  # asexuell bias
-        if n > _T_DISPERSAL:
-            u[_T_DISPERSAL] = rng.uniform(0.05, 0.95)
-        if n > _T_STRUCTURE:
-            u[_T_STRUCTURE] = rng.uniform(*STRUCTURE_INIT_FLORA)
-        if n > _T_UPTAKE:
-            u[_T_UPTAKE] = rng.uniform(*UPTAKE_INIT)
-        if n > _T_SEED_MASS:
-            # Brett, så att selektionen har hela fyra tiopotenser att gripa i
-            # från start i stället för att först behöva vänta ut mutationen.
-            u[_T_SEED_MASS] = rng.uniform(0.05, 0.95)
-        if n > _T_ROOT_ALLOC:
-            # Brett kring mitten. Ändarna är dödliga, så selektionen ska få
-            # närma sig optimum inifrån snarare än att först behöva överleva
-            # en kohort utan rötter.
-            u[_T_ROOT_ALLOC] = rng.uniform(0.25, 0.75)
-        if n > _T_MATURITY:
-            # Låg initiering. Vid mättnad står plantorna på några procent av sin
-            # vuxenmassa, så en tröskel från mitten av intervallet skulle göra
-            # nästan hela startpopulationen steril innan selektionen hunnit
-            # verka. Selektionen får utforska uppåt om det lönar sig.
-            u[_T_MATURITY] = rng.uniform(0.05, 0.40)
+        # Intervallen och ordningen står i `_FLORA_INIT`, som också
+        # `init_flora_traits_batch` läser. Ordningen är slumptalens ordning.
+        for idx, lo, hi in _FLORA_INIT:
+            if n > idx:
+                u[idx] = rng.uniform(lo, hi)
     else:
         if n > _T_STRUCTURE:
             u[_T_STRUCTURE] = rng.uniform(*STRUCTURE_INIT_FAUNA)

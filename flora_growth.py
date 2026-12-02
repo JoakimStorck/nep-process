@@ -119,6 +119,29 @@ def lifespan_of_stored(structure32) -> float:
     return float(_lifespan(s))
 
 
+@_njit(cache=True, nogil=True)
+def _lifespan_of_stored_many(structure32, out):
+    for i in range(structure32.shape[0]):
+        s = np.float64(structure32[i])
+        if s < 0.0:
+            s = 0.0
+        elif s > 1.0:
+            s = 1.0
+        out[i] = _lifespan(s)
+
+
+def lifespan_of_stored_array(structure32) -> np.ndarray:
+    """
+    `lifespan_of_stored` för många plantor (0300), genom samma njit-hjälpare
+    och därmed med samma sista bit. Utan numba blir loopen ren Python: rätt,
+    men långsam.
+    """
+    s = np.ascontiguousarray(structure32, dtype=np.float32)
+    out = np.empty(s.shape[0], dtype=np.float64)
+    _lifespan_of_stored_many(s, out)
+    return out
+
+
 @_njit(cache=True, nogil=True, inline="always")
 def _store_down(x: float) -> float:
     """

@@ -15,6 +15,8 @@ from genetics import (
     recombine,
     MutationConfig,
     genetic_compatibility,
+    flora_init_draws,
+    init_flora_traits_batch,
     init_organism_traits,
     mutate_trait_vector,
 )
@@ -1909,6 +1911,80 @@ class Population:
         struct = float(self.store.structure[int(slot)])
         return float(self.WP.E_labile_J_per_kg) * (1.0 - struct)
 
+    def _init_flora_slots(
+        self,
+        cells: np.ndarray,
+        mass: np.ndarray,
+        traits: np.ndarray,
+        ph: dict[str, np.ndarray],
+    ) -> np.ndarray:
+        """
+        `_init_flora_slot` för många plantor på en gång (0300). Returnerar slotarna.
+
+        Slotarna tas ur fria listan i samma ordning, och lagret växer med samma
+        steg, som när plantorna allokerades en och en; id:na delas ut i
+        plantornas ordning. Varje fält skrivs med samma omvandlingar som den
+        skalära vägen, så att store:n blir bit för bit densamma. `ph` är
+        `phenotype.flora_fenotyp_batch` för `traits`.
+        """
+        st = self.store
+        N = int(cells.shape[0])
+        slots = np.empty(N, dtype=np.int64)
+        k = 0
+        while k < N:
+            if not st.free_slots:
+                self._ensure_store_capacity(1)
+            take = min(N - k, len(st.free_slots))
+            for j in range(take):
+                slots[k + j] = st.alloc_slot()
+            k += take
+        ids = np.fromiter((next_organism_id() for _ in range(N)), dtype=np.int64, count=N)
+
+        st.id[slots] = ids
+        st.alive[slots] = True
+        st.kind[slots] = 1
+        st.cell_idx[slots] = cells
+        st.mark_index_dirty()
+        st.pos_x[slots] = self.grid.cell_center_x[cells]
+        st.pos_y[slots] = self.grid.cell_center_y[cells]
+
+        m = np.asarray(mass, dtype=np.float64)
+        st.mass[slots] = m.astype(np.float32)
+        st.energy[slots] = (m * ph["energy_density"]).astype(np.float32)
+        st.age[slots] = np.float32(0.0)
+        st.genome_idx[slots] = -1
+        st.traits[slots, :] = np.asarray(traits, dtype=np.float32)
+
+        rho = ph["root_alloc"].astype(np.float32)
+        st.flora_repro_alloc[slots] = ph["repro_alloc"].astype(np.float32)
+        st.flora_root_alloc[slots] = rho
+        st.flora_maturity[slots] = ph["maturity"].astype(np.float32)
+        st.flora_root_mass[slots] = (m * rho.astype(np.float64)).astype(np.float32)
+        st.flora_leaf_deficit[slots] = 0.0
+        st.flora_adult_mass[slots] = ph["adult_mass"].astype(np.float32)
+        st.flora_reserve[slots] = 0.0
+        st.flora_repro_pool[slots] = 0.0
+        st.flora_carbon_pool[slots] = 0.0
+        st.flora_temp_opt[slots] = ph["temp_opt"].astype(np.float32)
+        st.flora_temp_width[slots] = ph["temp_width"].astype(np.float32)
+        appar = ph["apparatus"].astype(np.float32)
+        st.flora_apparatus[slots] = appar
+        st.flora_seed_mass[slots] = ph["seed_mass"].astype(np.float32)
+        st.uptake_capacity[slots] = ph["uptake_capacity"].astype(np.float32)
+        st.growth_capacity[slots] = np.float32(0.0)
+        st.dispersal_capacity[slots] = appar
+        st.sense_radius[slots] = np.float32(0.0)
+        st.sense_rate[slots] = np.float32(0.0)
+        st.mobility[slots] = np.float32(0.0)
+        st.attack_capacity[slots] = np.float32(0.0)
+        st.repair_capacity[slots] = np.float32(0.0)
+        st.repro_capacity[slots] = ph["repro_capacity"].astype(np.float32)
+        st.structure[slots] = ph["structure"].astype(np.float32)
+        st.flora_lifespan[slots] = flora_growth.lifespan_of_stored_array(st.structure[slots])
+        st.flood_tolerance[slots] = np.float32(0.0)
+        st.buoyancy[slots] = ph["buoyancy"].astype(np.float32)
+        return slots
+
     def _init_flora_slot(
         self,
         slot: int,
@@ -2500,21 +2576,48 @@ class Population:
         kv = est["plantmassa_kvantiler"]
         kv_p = np.linspace(0.0, 1.0, kv.size)
         golv = float(self.PP.flora_min_mass_frac) * float(self.WP.B_K)
+        # Plantorna sås i block av celler, som arrayer (0300). Slumptalen dras
+        # i exakt samma ordning som när plantorna såddes en och en: per cell
+        # först massornas n tal, sedan varje plantas traitdragning. Ett enda
+        # `random` över blocket ger samma `next_double`-följd, och
+        # `init_flora_traits_batch` räknar `uniform` med samma uttryck som
+        # numpy. Blocken håller minnet nere: 57 tal per planta.
+        n_tr = int(self.PP.n_traits)
+        per_planta = flora_init_draws(n_tr)
+        BLOCK = 250_000
+        keep = antal > 0
+        c_cell = celler[keep].astype(np.int64)
+        c_n = antal[keep].astype(np.int64)
+        c_medel = est["massa"][celler][keep] / np.maximum(lam[keep], 1e-9)
         created = 0
-        placed = 0.0
-        for cell, n, B, nl in zip(celler, antal, est["massa"][celler], lam):
-            if n <= 0:
-                continue
-            medel = B / max(nl, 1e-9)
-            for m in medel * np.interp(self.rng.random(int(n)), kv_p, kv):
-                self._ensure_store_capacity(1)
-                slot = self.store.alloc_slot()
-                traits = init_organism_traits(self.rng, int(self.PP.n_traits), mode="flora")
-                tak = float(flora_adult_mass(traits, mass_scale=float(self.WP.B_K)))
-                mass = float(min(max(m, golv), max(golv, tak)))
-                self._init_flora_slot(int(slot), int(cell), mass, traits)
-                created += 1
-                placed += float(self.store.mass[slot])
+        massor: list[np.ndarray] = []
+        i0 = 0
+        while i0 < c_n.size:
+            # Så många hela celler som ryms i blocket, minst en.
+            cum = np.cumsum(c_n[i0:])
+            i1 = i0 + max(1, int(np.searchsorted(cum, BLOCK, side="right")))
+            bn = c_n[i0:i1]
+            N = int(bn.sum())
+            d = self.rng.random(N * (1 + per_planta))
+            start = np.zeros(bn.size, dtype=np.int64)
+            np.cumsum(bn[:-1] * (1 + per_planta), out=start[1:])
+            plant_c = np.repeat(np.arange(bn.size), bn)
+            first = np.zeros(bn.size, dtype=np.int64)
+            np.cumsum(bn[:-1], out=first[1:])
+            lokal = np.arange(N, dtype=np.int64) - first[plant_c]
+            bas = start[plant_c]
+            m = c_medel[i0:i1][plant_c] * np.interp(d[bas + lokal], kv_p, kv)
+            t0 = bas + bn[plant_c] + lokal * per_planta
+            traits = init_flora_traits_batch(d[t0[:, None] + np.arange(per_planta)[None, :]], n_tr)
+            ph = _ph.flora_fenotyp_batch(traits, float(self.WP.B_K),
+                                         float(self.WP.E_labile_J_per_kg))
+            mass = np.minimum(np.maximum(m, golv), np.maximum(golv, ph["adult_mass"]))
+            slots = self._init_flora_slots(c_cell[i0:i1][plant_c], mass, traits, ph)
+            massor.append(self.store.mass[slots])
+            created += N
+            i0 = i1
+        # Summan i plantornas ordning, som när den räknades en planta i taget.
+        placed = sum(np.concatenate(massor).astype(np.float64).tolist()) if massor else 0.0
         print(f"[flora] start ur jämviktsskattningen: {created} plantor, {placed:.0f} kg "
               f"(skattat {float(est['massa'].sum()):.0f}), förna {float(w.detritus[land].sum()):.0f} kg, "
               f"fri näring {float(w.nutrient[land].sum()):.0f} kg på land", flush=True)
