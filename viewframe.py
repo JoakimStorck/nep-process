@@ -33,6 +33,8 @@ inte känna till `WorldParams` för att rita rätt.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import math
+
 import numpy as np
 
 # 4: klienten förhandlar sitt synliga utsnitt med `cmd: "view"`, och servern
@@ -107,6 +109,57 @@ FAUNA_CLAIMS: tuple[str, ...] = (
 _CLAIM_IDX = {namn: i for i, namn in enumerate(FAUNA_CLAIMS)}
 
 TEMP_RANGE = (-10.0, 40.0)
+
+
+# ---------------------------------------------------------------------------
+# Plantans geometri — en ägare för stillbilden och vyn i realtid
+# ---------------------------------------------------------------------------
+#
+# Flyttad hit från `platsbild.py` i 0298 (docs/bilden.md 3 och 10.3), så att
+# varje bild som ritar en planta ritar samma planta. Modellen har i dag ingen
+# höjd i meter, ingen krona och ingen plats inom cellen. Det som ritas är:
+#
+#   höjd     L = 2,58 · M^0,264 m, Niklas & Enquist 2001 (refs/niklas-2001.pdf,
+#            alla växter), med M = plantans massa i kg. Konvention: modellens
+#            egen höjd (m · s, ljuspasset) har ingen längdenhet. När steg 4
+#            bygger höjden i `phenotype.py` läses den i stället.
+#   täckning cellens täckta yta är 1 − exp(−k Λ) av cellen, med Λ och k ur
+#            modellens ljuspass; varje planta får sin bladandel av den. Det är
+#            modellens egen storhet: andelen ljus som inte når marken.
+#   bladandel blad / (skott · (1 − s)), alltså hur mycket av bladen som finns
+#            kvar efter bete och svält.
+#
+# Formen skickas som talen själva (höjd, krona, struktur, bladandel); hur de
+# blir en form avgör mottagaren.
+
+# Längdenheten är 10 m och cellarean 100 m² (docs/varldens-skala.md 1).
+METER_PER_ENHET = 10.0
+CELLAREA_M2 = 100.0
+NIKLAS_A = 2.58
+NIKLAS_B = 0.264
+
+
+def vaxtgeometri(mass, root, struct, deficit, cell, n_cells, sla, B_K, k):
+    """
+    Höjd (m), kronradie (m), bladandel per planta och cellens täckning.
+
+    `mass`, `root` och `deficit` i kg, `struct` som andel, `cell` som
+    cellindex, `sla` i cellareor per kg delat med B_K som i ljuspasset, `k`
+    ljusets utsläckningskoefficient.
+    """
+    m = np.maximum(1e-9, mass.astype(np.float64))
+    shoot = np.maximum(0.0, m - root)
+    blad = np.maximum(0.0, shoot * (1.0 - struct) - deficit)
+    lam_p = sla * blad / B_K                       # cellareor, som i ljuspasset
+    lam_c = np.bincount(cell, weights=lam_p, minlength=n_cells)
+    tack_c = 1.0 - np.exp(-k * lam_c)
+    andel = np.where(lam_c[cell] > 0, lam_p / np.maximum(lam_c[cell], 1e-30), 0.0)
+    yta = tack_c[cell] * andel * CELLAREA_M2
+    L = NIKLAS_A * m ** NIKLAS_B
+    r = np.sqrt(yta / math.pi)
+    full = shoot * (1.0 - struct)
+    bladfrac = np.where(full > 0, blad / np.maximum(full, 1e-30), 0.0)
+    return L, r, bladfrac, tack_c
 
 
 def _norm(x: np.ndarray, lo: float, hi: float) -> np.ndarray:

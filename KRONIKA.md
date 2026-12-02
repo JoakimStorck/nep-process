@@ -2723,6 +2723,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0295~~ | röterisken ersätter livslängden som klocka: konstant risk 0,5 % per år för ved (Lines 2010), skalad med vävnadens nedbrytbarhet och förnans klimat | floran, H14 steg 2 | **klart**, se nedan — produktion 176–181 → 231–233, bladarealindex 1,0 → 1,85, döden från ålder till svält; spridningen blev dyrare (31 → 67 ms/tick) |
 | ~~0296~~ | skalmätningen för bilden (P9 A1): bildrutan, kopian och packningen vid 256² och 1024²; scenarier `f6-1024-` och `f6-2048-utan-fauna-jamvikt`, `bildmatning.py` | bilden, P9 | **klart** för 256² och 1024², se nedan — rutan är 2–3 % av ticken; ticken kostar 3,6 gånger mer per cell vid 1024²; 2048² stoppas av en cykel i avrinningsnätet |
 | ~~0297~~ | protokoll 10: djurens organism-id i bildrutan och höjden i 16 bitar | bilden, P9 A2 | **klart**, se nedan — bitprov noll skillnad; höjdfelet 0,1 mm mot 2,8 cm i liten6 |
+| ~~0298~~ | plantans geometri (höjd, krona, bladandel, täckning) flyttas från `platsbild.py` till `viewframe.py` med en ägare | bilden, P9 A3 | **klart**, se nedan — stillbilden byte för byte lika, bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2853,7 +2854,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), nästa steg A3 |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), nästa steg A4 |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 
 ### Vad mätningarna ändrade i planen
@@ -2937,6 +2938,22 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Plantans geometri får en ägare (0298)
+
+*Instrumentpatch, P9 A3 (`docs/bilden.md` 18).*
+
+`vaxtgeometri` (höjd ur Niklas & Enquist, kronradie ur cellens täckning,
+bladandel), längdskalan `METER_PER_ENHET` och `CELLAREA_M2`, och
+Niklas-konstanterna flyttas från `platsbild.py` till `viewframe.py`.
+Stillbilden importerar dem därifrån, och vyn i realtid ska göra detsamma, så
+att båda ritar samma planta. Formen skickas som talen; klassningen buske
+eller tuva (`STYV_RITGRANS`) stannar i stillbilden som dess egen
+ritkonvention.
+
+**Prövat:** två stillbilder ur `runs/bild/f6-s1-t4566-0268.npz` (en från
+marken, en uppifrån) före och efter är byte för byte lika. Bitprov på
+`liten6`: noll skillnad. Rökprovet godkänt.
 
 ### Djurens id och höjden i 16 bitar (0297)
 

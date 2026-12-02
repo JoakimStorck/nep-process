@@ -38,9 +38,9 @@ import sys
 
 import numpy as np
 
-# Längdenheten är 10 m och cellarean 100 m² (docs/varldens-skala.md 1).
-METER_PER_ENHET = 10.0
-CELLAREA_M2 = 100.0
+# Längdskalan och plantans geometri ägs av `viewframe.py` sedan 0298, så att
+# stillbilden och vyn i realtid ritar samma planta (docs/bilden.md 10.3).
+from viewframe import CELLAREA_M2, METER_PER_ENHET, vaxtgeometri  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -112,43 +112,19 @@ def kor_och_spara(scenario: str, seed: int, ticks: int, path: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Plantans geometri — ritkonventioner tills steg 4 och 6 finns
+# Stillbildens egna ritkonventioner
 # ---------------------------------------------------------------------------
 #
-# Modellen har i dag ingen höjd i meter, ingen krona och ingen plats inom
-# cellen. Det som ritas är därför:
+# Höjden, kronan och bladandelen är `viewframe.vaxtgeometri`. Det som bara
+# stillbilden har:
 #
-#   höjd     L = 2,58 · M^0,264 m, Niklas & Enquist 2001 (refs/niklas-2001.pdf,
-#            alla växter), med M = plantans massa i kg. Konvention: modellens
-#            egen höjd (m · s, ljuspasset) har ingen längdenhet.
-#   täckning cellens täckta yta är 1 − exp(−k Λ) av cellen, med Λ och k ur
-#            modellens ljuspass; varje planta får sin bladandel av den. Det är
-#            modellens egen storhet: andelen ljus som inte når marken.
 #   form     styv (s ≥ STYV_RITGRANS) ritas som buske med blad från marken,
 #            böjlig som tuva. Gränsen styr bara ritningen (docs/bilden.md);
-#            kronans bas är noll tills kronan ur ljuset finns.
+#            kronans bas är noll tills kronan ur ljuset finns. Vyn i realtid
+#            väljer formen steglöst ur talen i stället (docs/bilden.md 10.3).
 #   plats    utströdd i cellen ur organismens id, alltså stabil mellan bilder.
 
 STYV_RITGRANS = 0.5
-NIKLAS_A = 2.58
-NIKLAS_B = 0.264
-
-
-def vaxtgeometri(mass, root, struct, deficit, cell, n_cells, sla, B_K, k):
-    """Höjd (m), kronradie (m) och bladandel per planta, se kommentaren ovan."""
-    m = np.maximum(1e-9, mass.astype(np.float64))
-    shoot = np.maximum(0.0, m - root)
-    blad = np.maximum(0.0, shoot * (1.0 - struct) - deficit)
-    lam_p = sla * blad / B_K                       # cellareor, som i ljuspasset
-    lam_c = np.bincount(cell, weights=lam_p, minlength=n_cells)
-    tack_c = 1.0 - np.exp(-k * lam_c)
-    andel = np.where(lam_c[cell] > 0, lam_p / np.maximum(lam_c[cell], 1e-30), 0.0)
-    yta = tack_c[cell] * andel * CELLAREA_M2
-    L = NIKLAS_A * m ** NIKLAS_B
-    r = np.sqrt(yta / math.pi)
-    full = shoot * (1.0 - struct)
-    bladfrac = np.where(full > 0, blad / np.maximum(full, 1e-30), 0.0)
-    return L, r, bladfrac, tack_c
 
 
 def _hash01(ids, salt):

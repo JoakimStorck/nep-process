@@ -65,7 +65,9 @@ bildens textrad räknar upp de konventioner som gällde.
 
 ## 3. Plantans geometri — *Förslag*, byggd som ritkonvention
 
-`platsbild.vaxtgeometri` ger höjd, kronradie och bladandel per planta:
+`viewframe.vaxtgeometri` ger höjd, kronradie och bladandel per planta (i
+`platsbild.py` till 0298, flyttad så att stillbilden och vyn i realtid har
+samma ägare):
 
 - **Höjden** `L = 2,58 · M^0,264` m (Niklas & Enquist 2001,
   `refs/niklas-2001.pdf`, alla växter), med `M` plantans massa i kg.
