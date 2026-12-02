@@ -514,6 +514,40 @@ rå WebGL2 är avgjort: three.js, sparad i repot (avsnitt 16).
   om när solhöjden ändras med årstiden. Nära kameran används skuggkartor i
   flera nivåer för plantor och djur.
 
+### 11.1 Terrängen som den byggdes — *Byggt* (0307)
+
+`web/js/terrang.js`. Avvikelserna från planen ovan och skälen till dem:
+
+- **Höjden som flyttal i meter**, inte 16 bitar: en texel per cell, 16 MB vid
+  2048². Den räknas en gång ur `elevation01` och världens höjdintervall.
+- **Ytan mellan cellcentrum** är Catmull-Rom längs varje rad, i radens egen
+  kolumnkoordinat (udda rader en halv kolumn förskjutna), och sedan mellan
+  fyra rader. Den går genom varje cells höjd och har kontinuerlig lutning.
+  Det är en konvention, och den står i HUD:en. Samma funktion finns i
+  JavaScript, så att kameran går på samma yta som ritas.
+- **Torusen** kommer av modulo i texturuppslaget (`texelFetch`), inte av en
+  upprepad textur, eftersom höjden hämtas cell för cell.
+- **Nätet** är nio nivåer om 128 × 128 rutor, steget 2 m · 2^L (2 m till
+  512 m), var och en fäst vid sitt dubbla steg kring kameran. Det blir
+  295 000 trianglar oavsett världens storlek, och ytterkanten ligger 65 km
+  bort. Nära nivåns yttre kant morfas varannan hörnpunkt in på nästa nivås
+  gitter. Det är indexet som morfas, inte positionen, så att hörnen får
+  exakt samma bitar som grannnivåns.
+- **Överlappet:** den grövre nivåns hörn inom den finares område, utom ett
+  steg vid kanten, trycks ned under ytan, och den grövre ligger en aning
+  bakom i djupled. Att i stället kasta den grövre nivåns pixlar gav hål vid
+  horisonten (*Falsifierat* i 0307).
+- **Markens färg** är en konvention tills kronskiktet (C3) och plantorna (C1)
+  finns: bar jord mörknar med markfukten, förnan drar mot brunt och
+  anspråket mot grönt, och botten under sjö och hav är ljus sand.
+- **Ljuset** är solen ur bildrutan (12, A7) vid en klocka som är konvention
+  (`[` och `]` ändrar den), med direkt ljus i proportion till solskenskvoten
+  och diffust efter himlens ljushet. Luften är Koschmieders utsläckning vid
+  30 km sikt mot en fast färg. Himlen och ljusets färg kommer i B4.
+- **Rutorna** begärs efter avståndet från kameran: nivå 0 inom 1,5 km, sedan
+  en nivå grövre för varje fördubbling av avståndet.
+- **Ej byggt:** terrängens egen skugga (C5).
+
 ## 12. Ljus, luft och färg — *Beslutat* (2 december)
 
 - **Solen** ur modellens latitud, deklination och årstid. Ljusstyrkan ur
@@ -638,7 +672,7 @@ servern.
 | steg | innehåll | klart när |
 |---|---|---|
 | B1 | skelettet i `web/`: three.js (fast version, licens), anslutning, avkodare, kamera (WASD och mus; gå på marken eller flyg), HUD med konventionerna | självtestet går; kameran rör sig i en tom värld — *klart i 0305* |
-| B2 | terrängen: höjdkarta som textur, clipmap, hexförskjutning, mjuka normaler, torus; höjden cachad i webbläsaren | fast kamera i demovärlden; inga sömmar vid torusranden |
+| B2 | terrängen: höjdkarta som textur, clipmap, hexförskjutning, mjuka normaler, torus; höjden cachad i webbläsaren | fast kamera i demovärlden; inga sömmar vid torusranden — *klart i 0307* |
 | B3 | vattnet: ytan på vattenytans höjd, klippt vid noll djup, ton ur djupet, Fresnel | sjöarna i stillbilden 5.2 känns igen, med mjuka stränder |
 | B4 | himmel och luft: sol ur A7, förberäknad atmosfär (Hillaire 2020), sikt 30 km, tonmappning | kontrasten på 1 och 2 km stämmer med Koschmieder inom 5 % |
 | B5 | djuren: ellipsoider, interpolerade mellan rutor med id | ett djur går att följa över hundra tick utan hopp |

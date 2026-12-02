@@ -2732,6 +2732,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0304~~ | protokoll 12: WebSocket och sidans filer på samma port, buffertar på 8-byte-gränser, självtestets kontrollsummor; första webbsidan och `webbprov.py` | bilden, P9 A6 | **klart**, se nedan — sidan i Firefox: avkodning OK och samma HUD-tal som pygame; bitprov noll skillnad |
 | ~~0305~~ | klientens skelett: three.js r187 i repot, scen, förstapersonskamera, HUD med konventioner | bilden, P9 B1 | **klart**, se nedan — sidan ritar i Firefox, kameran rör sig, självtestet OK |
 | ~~0306~~ | protokoll 13: solens deklination, solnedgångsvinkel och dygnets strålning i bildrutan, ur `klimat.py` | bilden, P9 A7 | **klart**, se nedan — strålningen tal för tal som förut; bitprov noll skillnad på två scenarier |
+| ~~0307~~ | terrängen i webbläsaren: höjdkartan som textur, nio nivåer kring kameran, solen ur bildrutan | bilden, P9 B2 | **klart**, se nedan — inga hål vid horisonten och ingen söm vid torusranden; att kasta pixlar falsifierat |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2862,7 +2863,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), nästa steg B2 |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), nästa steg B3 |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 
@@ -2947,6 +2948,43 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Terrängen i webbläsaren (0307)
+
+*Klientpatch, P9 B2 (`docs/bilden.md` 11.1 och 18).*
+
+- **Höjden** (`web/js/terrang.js`) ligger som flyttal i meter i en textur, en
+  texel per cell. Ytan mellan cellcentrum är Catmull-Rom längs varje rad i
+  radens egen kolumnkoordinat och sedan mellan fyra rader, i hörnskuggaren
+  och i JavaScript. Kameran går på samma yta 1,7 m upp.
+- **Nätet** är nio nivåer om 128² rutor, steget 2 m till 512 m, med
+  geomorfning vid varje nivås kant (indexet morfas, så att hörnen får samma
+  bitar som grannnivåns). Den grövre nivåns hörn inom den finares område
+  trycks ned under ytan.
+- **Solen** (`web/js/sol.js`) räknas ur 0306:s latitud och deklination vid en
+  klocka som är konvention. `[` och `]` ändrar klockan, och solhöjden,
+  dagslängden och solskenet står i HUD:en. Norr är −z.
+- **Markens färg** tas ur markfukt, förna och anspråk, och luften är
+  Koschmieder vid 30 km sikt. Båda är konventioner och står i HUD:en.
+- **Rutorna** begärs efter avstånd från kameran, nivå 0 inom 1,5 km, och
+  begäran förnyas varje halv sekund.
+
+**Falsifierat:** att kasta den grövre nivåns pixlar där den finare nivån
+ligger, efter var strålen träffar. I flyktig vinkel passerade strålen under
+den grövre ytan där den finare låg lägre, och det gav korta streck av himmel
+vid horisonten. De syntes mot röd himmel utan dis och fanns kvar med de
+grövre nivåerna tryckta bakåt i djupled. Nedtryckningen av hörnen tog bort
+dem.
+
+**Prövat** i Firefox utan fönster mot `f6-256-utan-fauna-jamvikt`:
+självtestet OK och inga konsolfel. Noll bakgrundspixlar under horisonten i
+tre vyer (ögonhöjd, 30 m och 200 m), mätt i sidan genom att rita samma bild
+mot två bakgrundsfärger. Rakt ned över torusens hörn syns ingen söm. Bilder:
+`runs/bild3d/b2-terrang.png`, `b2-ogonhojd.png` och `b2-torusranden.png`.
+**Ej mätt:** bildtakten på riktigt grafikkort, eftersom Firefox utan fönster
+ritar i mjukvara. Provet med en dold nivå visade att räkningen bara fångar
+genomsikt till bakgrunden, inte fel yta: en saknad nivå syns som en grop,
+inte som ett hål.
 
 ### Solen i bildrutan (0306)
 

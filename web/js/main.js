@@ -11,6 +11,8 @@ import { Anslutning } from "./anslutning.js";
 import { extentM } from "./geometri.js";
 import { Kamera } from "./kamera.js";
 import { tileGrid } from "./protokoll.js";
+import { solen } from "./sol.js";
+import { Terrang } from "./terrang.js";
 import { Varld } from "./varld.js";
 
 const WET_LAND = 0, WET_CHANNEL = 1, WET_LAKE = 2, WET_SEA = 3;
@@ -23,6 +25,9 @@ const state = {
   status: "",
   konventioner: new Map(),   // namn -> kort text, visas i HUD:en
   ritade: 0,                 // antal ritade bilder, för prov
+  klocka: 10.0,              // soltid; konvention, modellens minsta steg är dygnet
+  terrang: null,
+  sol: null,
 };
 window.nep = state;
 
@@ -36,7 +41,9 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDraw
 renderer.setPixelRatio(window.devicePixelRatio || 1);
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x8fa9c4);
+// Himlen och luften i fjärran har samma färg tills B4 räknar himlen.
+const LUFT = new THREE.Color(0.62, 0.70, 0.80);
+scene.background = LUFT;
 const kamera = new Kamera(canvas, window.innerWidth / window.innerHeight);
 state.kamera = kamera;
 state.scene = scene;
@@ -46,6 +53,7 @@ state.renderer = renderer;
 // Konvention: en linje per kilometer.
 let rutnat = null;
 function byggRutnat(wM, hM) {
+  if (state.terrang) return;
   if (rutnat) scene.remove(rutnat);
   const size = Math.max(wM, hM);
   rutnat = new THREE.GridHelper(size, Math.round(size / 1000), 0x335577, 0x557799);
@@ -76,23 +84,65 @@ conn = new Anslutning({
     state.varld = new Varld(m);
     const [wM, hM] = extentM(state.varld.width, state.varld.height);
     kamera.setExtent(wM, hM);
-    if (ny) {
-      kamera.set({ x: wM / 2, z: hM / 2, y: 400, yaw: 0, pitch: -0.35 });
+    if (state.terrang) {
+      for (const n of state.terrang.nivaer) scene.remove(n);
+      state.terrang = null;
+    }
+    if (state.varld.hasTerrain) {
+      if (rutnat) { scene.remove(rutnat); rutnat = null; state.konventioner.delete("rutnät"); }
+      state.terrang = new Terrang(scene, state.varld);
+      state.terrang.uLuft.copy(LUFT);
+      kamera.ground = (x, z) => state.terrang.hojdM(x, z);
+      state.konventioner.set("yta", "ytan mellan cellcentrum (Catmull-Rom)");
+      state.konventioner.set("mark", "markens färg ur fukt, förna och täckning");
+      state.konventioner.set("norr", "norr = −z");
+    } else {
+      kamera.ground = () => 0;
       byggRutnat(wM, hM);
     }
-    const [ntx, nty] = tileGrid(state.varld.width, state.varld.height);
-    conn.requestTiles([[0, 0, ntx, nty, 0]]);
+    if (ny) kamera.set({ x: wM / 2, z: hM / 2, y: 400, yaw: 0, pitch: -0.35 });
+    begarRutor(true);
   },
   onTiles: (m) => {
     noteSelftest(m);
-    if (state.varld) state.varld.applyTiles(m);
+    if (state.varld) { state.varld.applyTiles(m); state.nyaRutor = true; }
   },
   onFrame: (m) => {
     noteSelftest(m);
     state.frame = m;
+    if ("sol_deklination" in m.scalars) {
+      state.sol = solen(m.scalars, state.klocka);
+      if (state.terrang) state.terrang.satLjus(state.sol);
+    }
   },
 });
 state.conn = conn;
+
+// Rutorna efter avståndet från kameran; utan terräng hela världen i full
+// upplösning, som självtestets sida.
+let rutT = 0;
+function begarRutor(nu = false) {
+  const v = state.varld;
+  if (!v) return;
+  const t = performance.now();
+  if (!nu && t - rutT < 500) return;
+  rutT = t;
+  if (state.terrang) conn.requestTiles(state.terrang.rutforfragan(kamera.pos));
+  else {
+    const [ntx, nty] = tileGrid(v.width, v.height);
+    conn.requestTiles([[0, 0, ntx, nty, 0]]);
+  }
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.code === "BracketLeft" || e.code === "BracketRight") {
+    state.klocka = (state.klocka + (e.code === "BracketLeft" ? -0.5 : 0.5) + 24) % 24;
+    if (state.frame) {
+      state.sol = solen(state.frame.scalars, state.klocka);
+      if (state.terrang) state.terrang.satLjus(state.sol);
+    }
+  }
+});
 
 const f = (x, n) => x.toFixed(n);
 const pad = (s, n) => String(s).padStart(n);
@@ -147,9 +197,12 @@ let hudT = 0;
 function hud(now) {
   const k = kamera.state;
   const kam = `kamera x=${f(k.x, 0)} z=${f(k.z, 0)} y=${f(k.y, 0)} m  ${k.fly ? "flyger" : "går"}`
-    + `  fart ${f(k.speed, 0)} m/s   [klick: mus  WASD  mellanslag/C  G  hjul]`;
+    + `  fart ${f(k.speed, 0)} m/s   [klick: mus  WASD  mellanslag/C  G  hjul  [ ] klockan]`;
+  const s = state.sol;
+  const solrad = s ? `sol kl ${f(state.klocka, 1)} (konvention): höjd ${f(s.hojd * 180 / Math.PI, 1)}°  `
+    + `dagslängd ${f(s.dagslangd, 1)} h  solsken ${f(100 * s.nN, 0)} %` : "";
   if (now - hudT > 400) { state.hud = hudLines(); hudT = now; }
-  hudEl.textContent = [state.status, ...state.hud, kam].join("\n");
+  hudEl.textContent = [state.status, ...state.hud, kam, solrad].join("\n");
   konvEl.textContent = state.konventioner.size
     ? "konvention: " + [...state.konventioner.values()].join(" · ") : "";
   const st = state.selftest;
@@ -176,6 +229,11 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   kamera.update(dt);
+  if (state.terrang) {
+    state.terrang.update(kamera.pos, state.nyaRutor);
+    state.nyaRutor = false;
+  }
+  begarRutor();
   for (const u of state.uppdaterare) u(dt, now);
   renderer.render(scene, kamera.cam);
   state.ritade++;
