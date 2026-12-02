@@ -4,8 +4,11 @@ Bildruteserver — simuleringen sänder, viewers lyssnar.
 Servern har ett enda ansvar: att aldrig låta en tittare bromsa
 simuleringen. Det styr hela konstruktionen.
 
-  * `publish()` packar bildrutan en gång och lägger den i ett fack. Den
-    väntar aldrig på nätet, och den packar inte alls om ingen är ansluten.
+  * `publish()` lägger bildrutan i ett fack och återvänder. Packningen sker
+    i serverns egen packartråd (0299), en gång per ruta oavsett antalet
+    tittare, och inte alls om ingen är ansluten. Kommer en ny ruta innan
+    den förra packats ersätter den den förra: den senaste vinner, som i
+    sändningen.
   * Varje klient har en egen tråd som skickar den *senaste* bildrutan, inte
     nästa i en kö. En långsam klient hoppar över bildrutor i stället för att
     släpa efter. Det är rätt beteende för en visning: en gammal bild är
@@ -93,6 +96,11 @@ class ViewerServer:
 
         self._latest: bytes | None = None
         self._latest_frame: ViewFrame | None = None
+        # Facket mellan simuleringens tråd och packartråden. Rutan som ligger
+        # här är redan en kopia (`frame_from_pop` bygger nya arrayer), så
+        # simuleringen kan gå vidare medan den packas.
+        self._pending: ViewFrame | None = None
+        self._pack_wake = threading.Event()
         # Den statiska posten packas vid första bildrutan och skickas till
         # varje klient efter handskakningen. Se `_static_blob`.
         self._static: bytes | None = None
@@ -110,6 +118,8 @@ class ViewerServer:
 
         self._acceptor = threading.Thread(target=self._accept_loop, daemon=True)
         self._acceptor.start()
+        self._packer = threading.Thread(target=self._pack_loop, daemon=True)
+        self._packer.start()
         self._log(
             f"lyssnar på {self.host}:{self.port} (protokoll {PROTOCOL_VERSION}, "
             f"styrning {'på' if self.control else 'av'})"
@@ -174,26 +184,50 @@ class ViewerServer:
 
     def publish(self, frame: ViewFrame) -> bool:
         """
-        Erbjud en bildruta. Returnerar True om den faktiskt packades.
+        Erbjud en bildruta. Returnerar True om den togs emot för packning.
 
         Kontrollerar samma villkor som `wants_frame` en gång till, så att ett
-        anrop utan föregående fråga inte kan slå ut kadensen.
+        anrop utan föregående fråga inte kan slå ut kadensen. Packningen och
+        sändningen sker i packartråden; simuleringens tråd betalar bara för
+        att lägga rutan i facket.
         """
         if not self.wants_frame():
             return False
         self._last_publish = time.monotonic()
-
-        blob = self._stamp_and_pack(frame)
         with self._lock:
-            self._latest_frame = frame
-            self._latest = blob
-            clients = list(self._clients)
-        for c in clients:
-            if not c.wake.is_set():
-                c.wake.set()
-            else:
-                c.dropped += 1
+            self._pending = frame
+        self._pack_wake.set()
         return True
+
+    def _pack_loop(self) -> None:
+        """
+        Packa den senast erbjudna rutan och väck klienterna.
+
+        En enda packartråd, så att stämpling och packning av samma ruta aldrig
+        sker samtidigt — `_republish` går också hit.
+        """
+        while self._running:
+            if not self._pack_wake.wait(timeout=0.5):
+                continue
+            self._pack_wake.clear()
+            with self._lock:
+                frame, self._pending = self._pending, None
+            if frame is None:
+                continue
+            try:
+                blob = self._stamp_and_pack(frame)
+            except Exception as exc:
+                self._log(f"packningen misslyckades: {exc}")
+                continue
+            with self._lock:
+                self._latest_frame = frame
+                self._latest = blob
+                clients = list(self._clients)
+            for c in clients:
+                if not c.wake.is_set():
+                    c.wake.set()
+                else:
+                    c.dropped += 1
 
     def wait_while_paused(self) -> float:
         """
@@ -234,6 +268,7 @@ class ViewerServer:
 
     def close(self) -> None:
         self._running = False
+        self._pack_wake.set()
         try:
             self._srv.close()
         except OSError:
@@ -261,17 +296,16 @@ class ViewerServer:
         Under paus ändras inte världen, så ingen ny bildruta produceras.
         Utan omstämpling skulle klienten fortsätta visa `paused=False` tills
         någon återupptog körningen — alltså precis tvärtom mot vad som gäller.
+
+        Omstämplingen går genom packartråden. En väntande nyare ruta har
+        företräde; den stämplas ändå med det aktuella läget.
         """
         with self._lock:
-            frame = self._latest_frame
-        if frame is None:
-            return
-        blob = self._stamp_and_pack(frame)
-        with self._lock:
-            self._latest = blob
-            clients = list(self._clients)
-        for c in clients:
-            c.wake.set()
+            if self._pending is None:
+                self._pending = self._latest_frame
+            if self._pending is None:
+                return
+        self._pack_wake.set()
 
     def _log(self, msg: str) -> None:
         if self.verbose:
