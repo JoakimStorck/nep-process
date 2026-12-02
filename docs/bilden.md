@@ -462,7 +462,7 @@ hela fältet; en kamera i mitten (nivå 0 nära, 2 och 4 längre bort) 0,20 MB.
 | cellens vegetation: λ, höjd (medel, högsta), kronradie, Λ, bladandel, struktur | ~8 byte per cell, rutor | florans takt |
 | plantor i mellanbandet: id, plats i cellen, höjd, krona, bladandel, struktur | ~8 byte per planta, rutor | florans takt |
 | plantor i närbandet: som ovan med full precision plus rot och underskott för klickningen | ~20 byte per planta, cirkel kring kameran | florans takt |
-| djur: **id**, position, riktning, massa, anspråk, kanaler | som i dag plus id | per tick |
+| djur: **id**, position, riktning, massa, anspråk, kanaler | som i dag plus id; våt massa i kg (`fauna_massa_kg`, *byggt i 0311*) | per tick |
 
 **Plantans geometri flyttas till `viewframe.py`** och får en ägare.
 `platsbild.vaxtgeometri` anropar den. Höjden är Niklas & Enquist tills steg

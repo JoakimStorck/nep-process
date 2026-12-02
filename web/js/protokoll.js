@@ -11,7 +11,7 @@
 // texturer, och en värld på 2048² celler ryms då i några tiotal MB.
 // `dequant` ger float32 med exakt samma avrundning som `viewframe.unpack`.
 
-export const PROTOCOL_VERSION = 14;
+export const PROTOCOL_VERSION = 15;
 export const HEADER_SIZE = 9;
 export const TILE = 64;
 export const TILE_LEVELS = 7;

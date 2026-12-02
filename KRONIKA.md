@@ -2736,6 +2736,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0308~~ | protokoll 14: vattenytans höjd per cell i rutorna, för vattnet i webbläsaren | bilden, P9 B3 | **klart**, se nedan — ytan i stället för djupet: 6 kB per tick i stället för 34 kB i demovärlden; bitprov noll skillnad |
 | ~~0309~~ | vattnet i webbläsaren: ytan på vattnets egen nivå, stranden där terrängen möter den, botten genom vattnet, Fresnel | bilden, P9 B3 | **klart**, se nedan — havets stränder mjuka; bilden visade två fel i modellens vatten (nedan) |
 | ~~0310~~ | himlen och luften i webbläsaren: Hillaires atmosfär, sikt 30 km, luftperspektiv per pixel, automatisk exponering, ACES | bilden, P9 B4 | **klart**, se nedan — kontrasten på 1, 2 och 5 km inom 0,7 % av Koschmieder |
+| ~~0311~~ | protokoll 15: djurets våta massa i kg i bildrutan, för kroppens storlek i webbläsaren | bilden, P9 B5 | **klart**, se nedan — samma tal som `Body.M_wet`; bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2953,6 +2954,22 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Djurens massa på tråden (0311)
+
+*Instrumentpatch, förarbete till P9 B5 (`docs/bilden.md` 10.3 och 13),
+protokoll 15.*
+
+Bildrutan bär `fauna_massa_kg`, djurets våta massa utan foster
+(`Body.M_wet`) i float32. Det är samma storhet som stillbilden ritar kroppen
+efter (`0,33 · M^(1/3)` m). Tidigare fanns bara `fauna_mass_frac`, som är
+torrmassan delad med modellens `M0`, och den kan klienten inte räkna om utan
+modellens parametrar. Det kostar fyra byte per djur.
+
+**Prövat:** i `f6-256` efter 30 tick är massan lika med `M_wet` för alla 42
+djur och lika efter tråden. Den är 0,27–5,28 kg med median 1,60 kg, vilket
+ger kroppslängden 0,39 m. Webbsidans självtest OK. Bitprov `liten6` 400
+tick: noll skillnad, invariantsviten godkänd.
 
 ### Himlen och luften (0310)
 

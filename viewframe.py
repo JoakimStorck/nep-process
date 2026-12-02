@@ -99,7 +99,9 @@ import numpy as np
 # 14: vattenytans höjd per cell (`vattenyta01`) i rutgruppen `mark` (P9 B3),
 # så att klienten kan lägga vattnet på havets, sjöns och fårans egen nivå i
 # stället för att gissa den ur klassen.
-PROTOCOL_VERSION = 14
+# 15: djurets våta massa i kg (`fauna_massa_kg`, P9 B5), så att klienten kan
+# rita kroppen i storlekskonventionen 0,33 · M^(1/3) m utan modellens M0.
+PROTOCOL_VERSION = 15
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -289,6 +291,9 @@ class ViewFrame:
     fauna_energy_frac: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     fauna_damage_frac: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     fauna_mass_frac: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    # Våt massa utan foster (`Body.M_wet`), kg; samma storhet som stillbilden
+    # (`platsbild.py`) ritar kroppen efter.
+    fauna_massa_kg: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     fauna_predation: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     fauna_gest_frac: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     fauna_ready: np.ndarray = field(default_factory=lambda: np.zeros(0, np.bool_))
@@ -516,7 +521,8 @@ def _fauna_table(pop) -> dict[str, np.ndarray]:
     n = len(agents)
     out = {
         k: np.zeros(n, dtype=np.float32)
-        for k in ("x", "y", "heading", "energy_frac", "damage_frac", "mass_frac", "predation", "gest_frac")
+        for k in ("x", "y", "heading", "energy_frac", "damage_frac", "mass_frac", "massa_kg",
+                  "predation", "gest_frac")
     }
     out["ready"] = np.zeros(n, dtype=np.bool_)
     out["id"] = np.full(n, -1, dtype=np.int64)
@@ -557,6 +563,8 @@ def _fauna_table(pop) -> dict[str, np.ndarray]:
                 pass
             out["damage_frac"][i] = min(1.0, float(getattr(b, "D", 0.0)) / max(D_max, 1e-12))
             out["mass_frac"][i] = float(getattr(b, "M", 0.0)) / max(M0, 1e-12)
+            if hasattr(b, "M_wet"):
+                out["massa_kg"][i] = float(b.M_wet())
             if bool(getattr(b, "gestating", False)):
                 tgt = max(1e-12, float(getattr(b, "gest_M_target", 1e-9)))
                 out["gest_frac"][i] = min(1.0, float(getattr(b, "gest_M", 0.0)) / tgt)
@@ -668,6 +676,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         fauna_energy_frac=fa["energy_frac"],
         fauna_damage_frac=fa["damage_frac"],
         fauna_mass_frac=fa["mass_frac"],
+        fauna_massa_kg=fa["massa_kg"],
         fauna_predation=fa["predation"],
         fauna_dir_food=fa["dir_food"],
         fauna_claim=fa["claim"],
