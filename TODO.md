@@ -329,9 +329,9 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
 2. **A2–A7, servern:** *A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), A7 klar (0306).* djurens id och höjden i 16 bitar, plantans geometri
    i `viewframe.py`, packningen i serverns tråd, rutorna, WebSocket, solen.
    Alla är instrumentpatchar med bitprov.
-3. **B1–B5, klienten:** *B1 klar (0305), B2 klar (0307), B3 klar (0308–0309),
-   B4 klar (0310).* Skelett, terräng, vatten, himmel och luft, djur. Nästa:
-   B5, djuren.
+3. **B1–B5, klienten:** *Klara: B1 (0305), B2 (0307), B3 (0308–0309), B4 (0310),
+   B5 (0311–0312).* Skelett, terräng, vatten, himmel och luft, djur. Nästa:
+   C1, närbandet.
 4. **C1–C5, floran:** närbandet, cellstatistiken, fjärranbandet,
    mellanbandet, skuggorna.
 5. **D1–D4, instrumentet:** klickningen, de draperade fälten,

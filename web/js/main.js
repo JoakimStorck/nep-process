@@ -9,6 +9,7 @@
 import * as THREE from "three";
 import { Anslutning } from "./anslutning.js";
 import { Atmosfar, SIKT_KM } from "./atmosfar.js";
+import { Djur } from "./djur.js";
 import { extentM } from "./geometri.js";
 import { Kamera } from "./kamera.js";
 import { koschmieder } from "./prov.js";
@@ -54,6 +55,9 @@ state.atm = atm;
 state.prov = { koschmieder: (d) => koschmieder(state, d) };
 state.konventioner.set("himmel", `klar himmel (molnen modelleras inte), sikt ${SIKT_KM} km, automatisk exponering`);
 const kamera = new Kamera(canvas, window.innerWidth / window.innerHeight);
+const djur = new Djur(scene, atm, kamera);
+state.djur = djur;
+state.konventioner.set("djur", "djuren som ellipsoider 0,33·M^(1/3) m, ritade en och en halv bildruta bakåt i modellens tid");
 state.kamera = kamera;
 state.scene = scene;
 state.renderer = renderer;
@@ -111,6 +115,8 @@ conn = new Anslutning({
       kamera.ground = () => 0;
       byggRutnat(wM, hM);
     }
+    djur.setVarld(state.varld.width, state.varld.height,
+      state.terrang ? (x, z) => state.terrang.hojdM(x, z) : () => 0);
     if (ny) kamera.set({ x: wM / 2, z: hM / 2, y: 400, yaw: 0, pitch: -0.35 });
     begarRutor(true);
   },
@@ -121,6 +127,7 @@ conn = new Anslutning({
   onFrame: (m) => {
     noteSelftest(m);
     state.frame = m;
+    djur.ruta(m, performance.now());
     if ("sol_deklination" in m.scalars) {
       state.sol = solen(m.scalars, state.klocka);
       atm.setSol(state.sol.riktning);
@@ -246,6 +253,7 @@ function loop(now) {
     state.nyaRutor = false;
   }
   begarRutor();
+  djur.update(now);
   for (const u of state.uppdaterare) u(dt, now);
   renderer.render(scene, kamera.cam);
   state.ritade++;

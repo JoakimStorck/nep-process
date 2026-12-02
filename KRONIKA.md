@@ -2737,6 +2737,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0309~~ | vattnet i webbläsaren: ytan på vattnets egen nivå, stranden där terrängen möter den, botten genom vattnet, Fresnel | bilden, P9 B3 | **klart**, se nedan — havets stränder mjuka; bilden visade två fel i modellens vatten (nedan) |
 | ~~0310~~ | himlen och luften i webbläsaren: Hillaires atmosfär, sikt 30 km, luftperspektiv per pixel, automatisk exponering, ACES | bilden, P9 B4 | **klart**, se nedan — kontrasten på 1, 2 och 5 km inom 0,7 % av Koschmieder |
 | ~~0311~~ | protokoll 15: djurets våta massa i kg i bildrutan, för kroppens storlek i webbläsaren | bilden, P9 B5 | **klart**, se nedan — samma tal som `Body.M_wet`; bitprov noll skillnad |
+| ~~0312~~ | djuren i webbläsaren: ellipsoider efter massan, uppspelade på en klocka i tick och interpolerade per id | bilden, P9 B5 | **klart**, se nedan — största steget 19 m per bild mot rutornas 229 m; att spela upp efter ankomsttid falsifierat |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2867,7 +2868,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), B4 klar (0310), nästa steg B5 |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), B4 klar (0310), B5 klar (0311–0312), nästa steg C1 |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 | — | sjönivåns restvolym räknas i mm men läggs till höjden i längdenheter: `hydro.lake_levels` ger `z + (V − vol)/k` med V och vol i mm·celler sedan 0275 | vattnet, P2 | **öppen** — funnen med bilden i 0309: 428 av 435 sjöar står över bräddpunkten i `f6-256-utan-fauna-jamvikt`, nivåer upp till 76 längdenheter i en värld som är 3,4 hög; vattendjupet läses av faunan, etableringen och markpasset; beslut väntar |
 | — | fåratröskeln `q_min` följer dagens regn, så en torr dag efter regn gör all avrinning till fåra | vattnet, P2 | **öppen** — mätt i 0309 över 3 000 dygn: oftast 0 % fåra, men 28–60 % av cellerna vissa torra dagar, med 1–4 cm djup |
@@ -2954,6 +2955,43 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Djuren i webbläsaren (0312)
+
+*Klientpatch, P9 B5 (`docs/bilden.md` 13.1 och 18).*
+
+- **Kroppen** (`web/js/djur.js`) är en ellipsoid med längden `0,33 · M^(1/3)` m
+  ur den våta massan (0311). Bredden är 0,45 och höjden 0,55 av längden, och
+  färgen är stillbildens brunt (konvention). Den ritas i ett instansat nät
+  med markens ljus och luft och står på terrängens yta.
+- **Uppspelningen** går på en egen klocka i tick. Klockan följer tickfarten
+  över de åtta senaste rutorna och styrs mot den senaste ticken minus en och
+  en halv ruta, eller ända fram när servern är pausad. Djuren interpoleras
+  per organism-id mellan de rutor som omger klockan, längs torusens
+  kortaste väg, och ritas i den kopia av världen som ligger närmast
+  kameran. Ett djur som föds ritas där det först syns, och ett som dör
+  försvinner.
+
+**Falsifierat:** uppspelning efter rutornas ankomsttid, med en fördröjning
+på en och en halv gång medelavståndet. Rutorna kommer i skurar när sidan
+avkodar flera i taget, och då tog ett djur ett helt rutsteg på en bild:
+112 m mot medianen 1,8 m, över 122 tick.
+
+**Mätt** i `f6-256` (Firefox utan fönster, serverns 5 bildrutor per sekund,
+3–14 tick per sekund): ett djur följdes över 183 tick i 1 870 bilder.
+
+| | största | p99 | median |
+|---|---|---|---|
+| ritat steg per bild | 19,1 m | 9,2 m | 1,0 m |
+| rutornas steg | 229 m | — | 58 m |
+
+En kortare inspelning jämfördes punkt för punkt. Den ritade banan avviker
+0,0 m från den räta linjen mellan rutorna, klockan gick aldrig bakåt, och
+vägen per rutsegment är densamma (245 mot 256 m, 96 mot 99 m, 164 mot
+160 m, där skillnaden är segmentets ofullständiga ände). Bild:
+`runs/bild3d/b5-djur.png`, från 3,5 m med servern pausad. Självtestet är
+OK. Faunan i `f6-256` dör ut kring tick 5 000, vilket är modellens eget
+förlopp.
 
 ### Djurens massa på tråden (0311)
 

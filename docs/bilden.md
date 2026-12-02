@@ -631,6 +631,30 @@ ta sekunder (P8 räknar med 4–8 s utan åtgärder), så interpolationen bär
 nästan all rörelse i bilden. Paus och en ny takt-kontroll (tick per sekund,
 bara väggklocka) låter tittaren hinna med.
 
+### 13.1 Djuren som de byggdes — *Byggt* (0311, 0312)
+
+`web/js/djur.js`. Kroppen är en ellipsoid med längden `0,33 · M^(1/3)` m,
+där M är den våta massan i kg ur bildrutan (protokoll 15, 0311). Bredden är
+0,45 och höjden 0,55 av längden, och färgen är stillbildens brunt. Allt det
+är konvention. Kropparna ritas i ett instansat nät med samma ljus och luft
+som marken.
+
+**Rörelsen** spelas upp på en egen klocka i modellens tick. Klockan går med
+den uppskattade tickfarten, mätt över de åtta senaste rutorna, och styrs
+mjukt mot den senaste ticken minus en och en halv ruta. Ett djur ritas linjärt
+mellan de två rutor som omger klockans tick, per organism-id och längs
+torusens kortaste väg. När servern är pausad går klockan fram till den
+pausade ticken. Att spela upp efter rutornas ankomsttid är *Falsifierat*
+(0312): rutorna kommer i skurar, och ett djur tog då 112 m på en enda bild.
+
+**Mätt** (krav i 18): ett djur följdes över 183 tick i `f6-256`, i 1 870
+bilder. Största steget per bild var 19 m, 99:e percentilen 9,2 m och medianen
+1,0 m, medan rutornas steg var upp till 229 m (median 58 m). Den ritade banan
+är rutornas räta linjer: i en kortare inspelning skiljer den sig från
+interpolationen med 0,0 m, och klockan gick aldrig bakåt. En tick är ett
+dygn, så djuren glider fort. Takten i bilden är serverns takt, och takt-
+kontrollen kommer i D4.
+
 ## 14. Instrumentet — *Beslutat* (2 december)
 
 Bilden är ett mätinstrument, och vyn i realtid ska vara ett bättre sådant:
@@ -738,7 +762,7 @@ servern.
 | B2 | terrängen: höjdkarta som textur, clipmap, hexförskjutning, mjuka normaler, torus; höjden cachad i webbläsaren | fast kamera i demovärlden; inga sömmar vid torusranden — *klart i 0307* |
 | B3 | vattnet: ytan på vattenytans höjd, klippt vid noll djup, ton ur djupet, Fresnel | sjöarna i stillbilden 5.2 känns igen, med mjuka stränder — *byggt i 0309*; havets stränder är mjuka, men sjöarna står som platåer så länge modellens sjönivåer står över bräddpunkten (11.2) |
 | B4 | himmel och luft: sol ur A7, förberäknad atmosfär (Hillaire 2020), sikt 30 km, tonmappning | kontrasten på 1 och 2 km stämmer med Koschmieder inom 5 % — *klart i 0310*: inom 0,4 % (12.1) |
-| B5 | djuren: ellipsoider, interpolerade mellan rutor med id | ett djur går att följa över hundra tick utan hopp |
+| B5 | djuren: ellipsoider, interpolerade mellan rutor med id | ett djur går att följa över hundra tick utan hopp — *klart i 0312* (13.1) |
 
 ### Etapp C — floran
 
