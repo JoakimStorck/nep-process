@@ -217,8 +217,14 @@ djur, packad med dagens `pack()`:
 
 Upprepningen komprimeras orealistiskt väl, eftersom samma 256 celler
 återkommer inom zlibs fönster; en verklig värld ligger mellan raderna.
-Packningen sker i simuleringens tråd (`publish` i tickloopen), så vid tio
-rutor i sekunden skulle den ta 3–5 sekunder per sekund. `claim_starts` är
+
+*Mätt i verklig skala (0296):* vid 1024² är rutan 2,08 MB komprimerad (10,5
+okomprimerad), `frame_from_pop` 15 ms och `pack` 58 ms, mot 2,8–3,8 s per
+tick. Det pekar på omkring 8 MB vid 2048². 2048² gick inte att starta
+(cykel i avrinningsnätet, öppen punkt i KRONIKA).
+Packningen sker i simuleringens tråd (`publish` i tickloopen). Servern
+bygger dock högst en ruta per tick, och vid 1024² är det 2–3 % av ticken
+(0296). `claim_starts` är
 16,8 MB även när den är tom. Den gamla viewern har alltså samma problem vid
 2048², oberoende av 3D-vyn.
 
@@ -637,8 +643,9 @@ servern.
 
 ### Ordningen
 
-A1 först, eftersom allt annat förutsätter siffror i verklig skala. A2–A3 och
-B1 kan gå parallellt efter A1. Etapp C väntar på A5, eftersom plantraderna
+A1 först, eftersom allt annat förutsätter siffror i verklig skala. A2–A5
+följer i ordning. B1 kräver A6, eftersom klienten behöver WebSocket-delen för
+att få data. Etapp C väntar på A5, eftersom plantraderna
 ska gå i rutorna från början. Stillbilden (`platsbild.py`) står kvar som
 referens: varje steg i B och C jämförs mot den från samma underlag och samma
 kamera.

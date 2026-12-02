@@ -2721,6 +2721,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0293~~ | kolets inkomst och respirationen ur MOD17: GPP = 0,86 g C/MJ · f(TMIN) · f(VPD), underhållsrespiration för blad och fina rötter med Q10, NPP = 0,8 · (GPP − Rm) | floran, H12 | **klart**, se nedan — produktionen får facits årstid (387/175/126/57 per kvartal från vårdagjämningen); produktion 234–237 → 171–186, ovan jord oförändrad, rotandel 0,57 → 0,45, ljusbundna 0,18 → 0,52 |
 | ~~0294~~ | svälten: när respirationen överstiger bruttoproduktionen betalas underskottet med vävnad, och vävnadens kväve går till reserven | floran, H12/H14 | **klart**, se nedan — liten verkan i medel (produktion 176–181); vägen för att avveckla `ESTABLISH_CROWD` och livslängden som klocka |
 | ~~0295~~ | röterisken ersätter livslängden som klocka: konstant risk 0,5 % per år för ved (Lines 2010), skalad med vävnadens nedbrytbarhet och förnans klimat | floran, H14 steg 2 | **klart**, se nedan — produktion 176–181 → 231–233, bladarealindex 1,0 → 1,85, döden från ålder till svält; spridningen blev dyrare (31 → 67 ms/tick) |
+| ~~0296~~ | skalmätningen för bilden (P9 A1): bildrutan, kopian och packningen vid 256² och 1024²; scenarier `f6-1024-` och `f6-2048-utan-fauna-jamvikt`, `bildmatning.py` | bilden, P9 | **klart** för 256² och 1024², se nedan — rutan är 2–3 % av ticken; ticken kostar 3,6 gånger mer per cell vid 1024²; 2048² stoppas av en cykel i avrinningsnätet |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2851,7 +2852,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; nästa steg A1, mätning i verklig skala |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), nästa steg A2 |
+| — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 
 ### Vad mätningarna ändrade i planen
 
@@ -2934,6 +2936,57 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Skalmätningen för bilden (0296)
+
+*Mätning, P9 A1 (`docs/bilden.md` 18). Inget i simuleringen ändras.*
+
+`bildmatning.py` bygger en population ur ett scenario, kör 7 tick och mäter
+sedan utanför ticken: uppstarten, minnet, tiden per tick (medel över 14
+tick, eftersom floran går i veckotakt), `frame_from_pop` med cellfälten men
+inga plantrader, kopian av de cellfält en ögonblicksbild skulle ta, `pack`,
+och samma 14 tick med en tråd som packar oavbrutet respektive två gånger i
+sekunden. Scenarierna `f6-1024-` och `f6-2048-utan-fauna-jamvikt` är
+`f6-256-utan-fauna-jamvikt` med större rutnät; terrängens våglängder är
+andelar av världen. Frö 1, `runs/bildmatning/`.
+
+```
+                              256²          1024²
+uppstart                      9,1 s         124 s
+plantor vid start             245 587       2 993 051
+minne efter uppstart / högst  0,31 / 0,75   2,0 / 7,4 GB
+tid per tick                  49 → 61 ms    2 837 → 3 792 ms
+frame_from_pop                1,2 ms        15,4 ms
+kopian av cellfälten          0,2 ms        3,0 ms
+pack                          3,4 ms        57,7 ms
+rutan komprimerad             0,15 MB       2,08 MB
+rutan okomprimerad            0,66 MB       10,5 MB
+```
+
+- **Bildrutan kostar 2–3 % av ticken** i båda storlekarna, eftersom servern
+  bygger en ruta högst en gång per tick. Packningen i serverns tråd (A4) är
+  fortfarande rätt, men den är inte bråttom.
+- **Trådens inverkan gick inte att mäta.** Ticken steg under hela mätningen
+  (floran ställer in sig efter jämviktsstarten), och driften är större än
+  effekten. A4 mäts i stället med två körningar efter varandra från samma
+  tillstånd.
+- **Ticken kostar 3,6 gånger mer per cell vid 1024² än vid 256²**
+  (2,7 mot 0,75 µs). Det är ett fynd för P8 steg 1, och profilen av ticken
+  vid 1024² ska visa var.
+- **Uppstarten skalar ungefär linjärt** (×13,6 för 16 gånger fler celler).
+- **Den syntetiska rutan i `docs/bilden.md` 8.2 överskattade:** den verkliga
+  rutan vid 1024² är 2,08 MB komprimerad, vilket pekar på omkring 8 MB vid
+  2048², nära den nedre ändan av intervallet 1,7–22,4 MB.
+- **2048² gick inte att starta.** Avrinningsnätet fick en cykel på 9 celler
+  i två sjöar. En cell som ligger en float32-ULP (4,8·10⁻⁷) under sjöns
+  bräddnivå räknas inte som sjö, eftersom `LAKE_EPS` är 1e-6, men
+  prioritetsflodens träd går genom den: från sjön, ut i cellen och in i
+  sjön igen. Sjöns utlopp väljs bland celler som pekar ut ur sjön och hamnar
+  på den vägen. Fler celler ger fler sådana jämnhöjder. Öppen punkt, egen
+  rättelse.
+
+Förbehåll: underlaget efter 0295 kördes samtidigt i bakgrunden, så tiderna
+kan vara något för höga.
 
 ### Röterisken ersätter livslängden som klocka (0295)
 

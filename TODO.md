@@ -271,6 +271,11 @@ artbildning. *Cellstorleken behålls* (100 m², 10 m, användarens beslut 30
 november). Utan åtgärder kostar 2048² omkring 64 gånger mer, 4–8 s per tick,
 och omkring 25 miljoner plantor.
 
+0. **Avrinningsnätet får en cykel vid 2048²** (funnen i 0296): en cell en
+   float32-ULP under sjöns bräddnivå räknas inte som sjö, och sjöns utlopp
+   väljs på en väg som leder tillbaka in. Blockerar alla 2048²-körningar.
+   Mätt samtidigt: ticken kostar 3,6 gånger mer per cell vid 1024² än vid
+   256², och uppstarten är 124 s.
 1. **Profil vid 1024²** utan fauna: var tiden går (världens pass, florans
    kärna, spatialindex, anspråk, spridning) och minnet. Inget optimeras
    före profilen.
@@ -314,8 +319,9 @@ på servern och ritningen i en webbklient (WebGL2, three.js i repot), för
 världar upp till 2048². Världen skickas i rutor med nivåer, och floran ritas
 i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
 
-1. **A1, mätning i verklig skala:** scenarier `f6-1024` och `f6-2048`
-   (delas med P8 steg 1); uppstart, minne, bildrutans och packningens kostnad.
+1. **A1, mätning i verklig skala:** *klar för 256² och 1024² (0296):*
+   bildrutan är 2–3 % av ticken och 2,08 MB vid 1024². 2048² väntar på
+   rättelsen av avrinningscykeln (P8).
 2. **A2–A7, servern:** djurens id och höjden i 16 bitar, plantans geometri
    i `viewframe.py`, packningen i serverns tråd, rutorna, WebSocket, solen.
    Alla är instrumentpatchar med bitprov.
