@@ -62,8 +62,10 @@ def available_backends() -> tuple[str, ...]:
 
 
 from phenotype import (
-    FLORA_LIFESPAN_MAX,
-    FLORA_LIFESPAN_MIN,
+    ROT_RISK_VED_PER_AR,
+    ROT_S_VED,
+    DECAY_SCALE_LABILE,
+    DECAY_SCALE_STRUCT,
     FLORA_TURNOVER_LABILE,
     FLORA_TURNOVER_STRUCT,
     NUTRIENT_PER_KG_LABILE,
@@ -73,7 +75,7 @@ from phenotype import (
 # Hjälpfunktionerna är enkla uttryck över strukturandelen och inlinas som
 # njit-funktioner. Konstanterna hämtas från phenotype.py, som äger
 # traitsemantiken — de dupliceras inte här.
-_LIFESPAN_RATIO = float(FLORA_LIFESPAN_MAX) / float(FLORA_LIFESPAN_MIN)
+_ROT_VED_DEK = (DECAY_SCALE_LABILE * (1.0 - ROT_S_VED) + DECAY_SCALE_STRUCT * ROT_S_VED)
 
 
 @_njit(cache=True, nogil=True, inline="always")
@@ -90,8 +92,12 @@ def _turnover_rate(s: float) -> float:
 
 @_njit(cache=True, nogil=True, inline="always")
 def _lifespan(s: float) -> float:
-    """`phenotype.flora_lifespan`, skalärt."""
-    return FLORA_LIFESPAN_MIN * _LIFESPAN_RATIO ** s
+    """`phenotype.flora_lifespan`, skalärt (0295)."""
+    dek = DECAY_SCALE_LABILE * (1.0 - s) + DECAY_SCALE_STRUCT * s
+    risk = ROT_RISK_VED_PER_AR * dek / _ROT_VED_DEK
+    if risk < 1e-12:
+        risk = 1e-12
+    return 12.0 / risk
 
 
 def lifespan_of_stored(structure32) -> float:
@@ -136,7 +142,7 @@ def _growth_kernel_impl(
     temp_opt, temp_width, uptake_cap, repro_alloc, repro_cap, root_alloc,
     reserve, pool, carbon, lifespan,
     # --- per planta, i `fl`-ordning ---------------------------------------
-    cells, temp, draws,
+    cells, temp, draws, rot_klimat,
     # --- värld -----------------------------------------------------------
     nutrient, neighbor_idx, soil_water,
     # --- skalärer --------------------------------------------------------
@@ -287,7 +293,9 @@ def _growth_kernel_impl(
         a_root[i] = 0.0
         leaf[i] = 0.0
         height[i] = 0.0
-        if draws[i] < dt / ls:
+        # Röterisken (0295): referensrisken gånger klimatfaktorn i plantans
+        # cell, samma som förnans nedbrytning.
+        if draws[i] < dt / ls * rot_klimat[i]:
             dying_out[i] = 1          # åldrande
         elif left <= floor:
             dying_out[i] = 2          # svält

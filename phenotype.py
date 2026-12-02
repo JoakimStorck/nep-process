@@ -1232,12 +1232,25 @@ UPTAKE_INIT = (0.05, 0.95)
 FLORA_TURNOVER_LABILE = 0.083    # ren labil vävnad, uppehållstid ~12 månader
 FLORA_TURNOVER_STRUCT = 0.0083   # ren struktur, uppehållstid ~120 månader
 
-# Livslängd i månader, log-linjär i strukturandelen. Med structure i
-# [0,05, 0,85] blir spannet omkring 7 månader till 11 år — örter till björkar.
-# Ekänden ryms inte i ett fönster på 120 månader och ska inte finnas som en
-# parameter som aldrig får verka.
-FLORA_LIFESPAN_MIN = 6.0
-FLORA_LIFESPAN_MAX = 240.0
+# Röterisken (0295, docs/vaxternas-livscykel.md 10.9). Ersätter livslängden
+# som klocka, `6 · 40^s` månader, som saknade källa.
+#
+# Plantan dör av röta och skada med en konstant risk per tid, utan åldrande,
+# vilket är formen för växter med obestämd tillväxt (Jones m.fl. 2014,
+# refs/jones-2014.pdf, manus s. 6). Risken följer vävnadens nedbrytbarhet,
+# samma som förnans: `(1 − s) · DECAY_SCALE_LABILE + s · DECAY_SCALE_STRUCT`.
+# Lignin och försvarsämnen som bromsar nedbrytarna i förnan bromsar dem i den
+# levande plantan (Loehle 1988, refs/loehle-1988.pdf, s. 209). Klimatet
+# skalar risken som nedbrytningen (World._nedbrytningens_klimat).
+#
+# Nivån: 0,5 % per år för en vedartad planta (s = 0,85), medianen av 21
+# trädarters årliga dödlighet vid 20 cm stamdiameter i artens eget klimat
+# (Lines m.fl. 2010, refs/lines-2010.pdf, tabell 1 s. 7; spann 0,05–4 % per
+# år). Det ger 1,7 % per år för ren labil vävnad (s = 0,05). Förbehåll: Lines
+# mäter träd, och storleksberoendet (den stigande änden av U-formen, s. 6)
+# saknar källa för lutningen och finns inte med.
+ROT_RISK_VED_PER_AR = 0.005
+ROT_S_VED = 0.85
 
 
 def flora_turnover_rate(structure):
@@ -1246,10 +1259,19 @@ def flora_turnover_rate(structure):
     return FLORA_TURNOVER_LABILE * (1.0 - s) + FLORA_TURNOVER_STRUCT * s
 
 
-def flora_lifespan(structure):
-    """Förväntad livslängd i månader. Skalär eller array."""
+def flora_nedbrytbarhet(structure):
+    """Vävnadens nedbrytbarhet relativt ren labil vävnad (som förnans)."""
     s = np.clip(structure, 0.0, 1.0)
-    return FLORA_LIFESPAN_MIN * (FLORA_LIFESPAN_MAX / FLORA_LIFESPAN_MIN) ** s
+    return DECAY_SCALE_LABILE * (1.0 - s) + DECAY_SCALE_STRUCT * s
+
+
+def flora_lifespan(structure):
+    """
+    Förväntad livslängd i månader vid referensklimatet (10 °C, fuktig mark),
+    alltså inversen av röterisken (0295). Skalär eller array.
+    """
+    risk_ar = ROT_RISK_VED_PER_AR * flora_nedbrytbarhet(structure) / flora_nedbrytbarhet(ROT_S_VED)
+    return 12.0 / np.maximum(1e-12, risk_ar)
 
 
 # ---------------------------------------------------------------------------

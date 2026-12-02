@@ -2926,7 +2926,9 @@ class Population:
         m = stored_left64
 
         # --- 2. åldrande och svält -------------------------------------------
-        hazard = dt / np.maximum(1e-6, flora_lifespan(struct))
+        # Röterisken (0295): referensrisken gånger klimatet i plantans cell.
+        hazard = (dt / np.maximum(1e-6, flora_lifespan(struct))
+                  * self._rot_klimat(cells))
         draws = self.rng.random(fl.size)
         m_floor = np.maximum(
             m_floor_abs,
@@ -3327,6 +3329,15 @@ class Population:
         return (eps_ts * par * (float(dt) / float(DYGN))
                 * cell_m2 / 1000.0)
 
+    def _rot_klimat(self, cells: np.ndarray) -> np.ndarray:
+        """Röteriskens klimatfaktor per planta (0295): förnans f(T) · f(W)."""
+        c = np.asarray(cells, dtype=np.int64)
+        ut = np.ones(c.shape, dtype=np.float64)
+        ok = c >= 0
+        if np.any(ok):
+            ut[ok] = self.world._nedbrytningens_klimat(c[ok])
+        return ut
+
     def _respiration(self, blad: np.ndarray, rot_lab: np.ndarray, T: np.ndarray,
                      dt: float) -> np.ndarray:
         """
@@ -3490,7 +3501,7 @@ class Population:
             store.repro_capacity, store.flora_root_alloc,
             store.flora_reserve, store.flora_repro_pool,
             store.flora_carbon_pool, store.flora_lifespan,
-            cells, temp, draws,
+            cells, temp, draws, self._rot_klimat(cells),
             world.nutrient, self.grid.neighbor_idx, world.soil_water,
             dt, BK,
             float(self.WP.uptake_rate_max),

@@ -1686,7 +1686,7 @@ omkring 17 m² per kg TS mot modellens 20. Gräsmarken har ingen levande ved
 2. **Svälten** (punkt 4) i samma ändring eller som en egen. Mitt förslag är
    en egen, eftersom den rör döden.
 
-### 10.9 Livslängden: döden ur kolet, storleken och försvaret — *Förslag* (2 december)
+### 10.9 Livslängden: döden ur kolet, storleken och försvaret — steg 1–2 *Byggda i 0294–0295*, steg 3 *Förslag* (2 december)
 
 *Användarens fråga 2 december: finns det en genetisk klocka för åldrandet,
 och varför dör björkar unga av röta medan tallar och ekar lever mycket

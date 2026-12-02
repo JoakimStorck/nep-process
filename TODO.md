@@ -296,7 +296,10 @@ och omkring 25 miljoner plantor.
    kantutbyte för spridning, anspråk och djur. Parallelliseringen 0117 föll på
    Amdahl vid 256². De seriella delarna måste bort först, och det ska räknas
    igenom innan något byggs.
-4. **Färre slots:** kloner för gräs och örter och kohorter för groddplantor
+4. **Spridningens kostnad** (0295): fler mogna plantor sätter fler frön, och
+   varje frö får landningscell och etableringschans. Sålla fröna före
+   landningen (dynamikändring, slumptalens ordning ändras).
+5. **Färre slots:** kloner för gräs och örter och kohorter för groddplantor
    (P6, `docs/vaxternas-livscykel.md` 10.4).
 
 *Förväntan:* i storleksordningen hundra gånger tillsammans (kadensen 3–5,

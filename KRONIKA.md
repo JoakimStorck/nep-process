@@ -2720,6 +2720,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0292~~ | nedbrytningens klimat: förnans takt gånger f(T) (Lloyd & Taylor) och f(W) (Bauer, i Sierra 2015) | P4 steg 3, H9 delvis | **klart**, se nedan — förna 1 413 → 2 200 g/m², fritt kväve 10,6–11,1 → 9,4, produktion 264 → 234–237 g/m²·år |
 | ~~0293~~ | kolets inkomst och respirationen ur MOD17: GPP = 0,86 g C/MJ · f(TMIN) · f(VPD), underhållsrespiration för blad och fina rötter med Q10, NPP = 0,8 · (GPP − Rm) | floran, H12 | **klart**, se nedan — produktionen får facits årstid (387/175/126/57 per kvartal från vårdagjämningen); produktion 234–237 → 171–186, ovan jord oförändrad, rotandel 0,57 → 0,45, ljusbundna 0,18 → 0,52 |
 | ~~0294~~ | svälten: när respirationen överstiger bruttoproduktionen betalas underskottet med vävnad, och vävnadens kväve går till reserven | floran, H12/H14 | **klart**, se nedan — liten verkan i medel (produktion 176–181); vägen för att avveckla `ESTABLISH_CROWD` och livslängden som klocka |
+| ~~0295~~ | röterisken ersätter livslängden som klocka: konstant risk 0,5 % per år för ved (Lines 2010), skalad med vävnadens nedbrytbarhet och förnans klimat | floran, H14 steg 2 | **klart**, se nedan — produktion 176–181 → 231–233, bladarealindex 1,0 → 1,85, döden från ålder till svält; spridningen blev dyrare (31 → 67 ms/tick) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2932,6 +2933,62 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Röterisken ersätter livslängden som klocka (0295)
+
+*Dynamik, H14 steg 2 (`docs/vaxternas-livscykel.md` 10.9), användarens
+beslut 2 december.*
+
+Livslängden `6 · 40^s` månader (0,6–11 år, utan källa) ersätts med en
+röterisk utan åldrande, vilket är formen för växter med obestämd tillväxt
+(Jones m.fl. 2014):
+
+- **Nivån** är 0,5 % per år för vedartad vävnad (s = 0,85), medianen av 21
+  trädarters dödlighet (Lines m.fl. 2010, `refs/lines-2010.pdf`, tabell 1).
+- **Risken skalas med vävnadens nedbrytbarhet**, samma som förnans (Loehle
+  1988: försvar och rötresistens ger lång livslängd). Den blir 1,7 % per år
+  för ren labil vävnad.
+- **Klimatet** skalar risken som förnans nedbrytning
+  (`Population._rot_klimat`).
+- **Livslängden vid 10 °C** blir 58–200 år, och `store.flora_lifespan` bär
+  den.
+- Storleksberoendet (den stigande änden av Lines U-kurva) saknar källa för
+  lutningen och finns inte med.
+
+Båda vägarna är byggda: `--verify-flora-growth` ger exakt `alive` och
+massa. Rökprovet är godkänt.
+
+**Mätt** (`runs/p0295`, två frön, 100 år, veckotakt, mot 0294), år 90–100:
+
+```
+                              0294          0295
+produktion g/m²·år            176–181       231–233
+ovan jord                     97–99         123–125
+stående g/m²                  295–313       448–451
+bladarealindex                1,03          1,83–1,86
+vattenbundna / ljusbundna     0,26 / 0,52   0,11 / 0,48
+strukturandel                 0,64–0,66     0,54
+kväve på land g/m²            19,6          25,1–26,2
+transpiration / markavd. mm   144–160 / 382–391   242–258 / 281–286
+döda per post: ålder/röta     1 320         52
+               svält          167           378
+etablerade per post           236           75
+per kvartal (frö 1)           380/168/122/55   443/226/168/85
+```
+
+- **Döden har flyttat** från klockan till svälten och skuggan, som avsett.
+- **Floran blir tätare och täcker marken,** så transpirationen tar över
+  från markavdunstningen.
+- **Strukturandelen sjunker,** eftersom lite struktur inte längre kostar
+  livslängd. Det enda skälet för struktur är nu rötskyddet och kvävet.
+- **Färre men större plantor, och fler mogna** (34 % mot 26 %).
+
+**Kostnad:** tiden per tick blev 67 ms mot 31. Profilen (`runs/prof/p0295.prof`)
+visar att spridningen dominerar (0,3 s per florapass), eftersom fler mogna
+plantor sätter fler frön, och varje frö får landningscell och
+etableringschans. Det är en öppen punkt för P8: frön som inte etablerar sig
+bör sållas innan landningen räknas, vilket ändrar slumptalens ordning och
+alltså är en dynamikändring som ska mätas.
 
 ### Svälten (0294)
 
