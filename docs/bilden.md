@@ -9,8 +9,8 @@ kamera.
 Del I (avsnitt 1–6) är stillbilden, byggd och mätt. Del II (avsnitt 7–17)
 är ett whitepaper om landskapet i realtid: en vy man rör sig igenom i
 förstaperson, med simuleringen på en server och ritningen i en klient, för
-världar upp till 2048² celler. Del II är *Förslag* i sin helhet; ingenting i
-den är byggt.
+världar upp till 2048² celler. Del II är *Beslutad* (2 december) och
+byggs enligt avsnitt 18; ingenting i den är byggt än.
 
 Status per avsnitt: *Byggt*, *Mätt*, *Beslutat*, *Förslag*, *Falsifierat*.
 
@@ -32,10 +32,10 @@ sig i en medelvärdesrad.
 det från en eller flera kameror. Det läser simuleringen men skriver inget i
 den: banan är bitidentisk med och utan bilden.
 
-**Senare: in i en vy i realtid.** *Omprövat 2 december, se del II
-(Förslag).* Beslutet den 28 november var att vänta med realtid tills
-stillbilden visat vad den kan mäta. Användaren vill nu kunna röra sig genom
-världen i förstaperson, och del II beskriver hur. Det som återanvänds är
+**In i en vy i realtid.** *Beslutat 2 december, se del II.* Beslutet den 28
+november var att vänta med realtid tills stillbilden visat vad den kan mäta.
+Användaren vill kunna röra sig genom världen i förstaperson, och del II
+beskriver hur och i vilken ordning det byggs. Det som återanvänds är
 plantans geometri (avsnitt 3), som därför hålls som en egen funktion.
 
 ---
@@ -172,10 +172,12 @@ tiondel av en gräsmarks massa, och det är näringen som håller den där.
 
 # Del II — Landskapet i realtid (whitepaper)
 
-*Status för hela delen: Förslag, 2 december 2026. Ingenting är byggt.
-Bygginstruktionen skrivs efter att whitepapret granskats.*
+*Status: skriven som förslag 2 december 2026 och beslutad samma dag av
+användaren ("vi genomför dem"). Bygginstruktionen är avsnitt 18 och
+arbetspaketet P9 i TODO.md. Ingenting är byggt; ett avsnitt blir* Byggt
+*eller* Mätt *först när dess patch finns i KRONIKA.md.*
 
-## 7. Sammanfattning — *Förslag*
+## 7. Sammanfattning — *Beslutat* (2 december)
 
 Vi föreslår en vy i förstaperson där man går, klättrar eller flyger genom
 den simulerade världen medan simuleringen kör på en server. Klienten är en
@@ -233,7 +235,11 @@ Plantor kring en kamera i demovärlden (201 135 plantor, månad 150 efter
 inom 1 km. Vid toppen på 12,5 plantor per cell blir det omkring fyra gånger
 fler. P8 räknar med omkring 25 miljoner plantor vid 2048².
 
-## 9. Landskapet på avstånd — *Förslag*
+## 9. Landskapet på avstånd — *Beslutat* (2 december)
+
+Formen är beslutad. Talen i 9.1 och 9.3 är egna räkningar; påståendena i
+9.2 och reflektanserna väntar på källorna i avsnitt 17 och märks när de
+belagts.
 
 ### 9.1 Vad som syns: geometrin
 
@@ -387,10 +393,10 @@ nära.
 mark, där låg sol ger mjuka ljusgradienter. Det kräver interpolerade normaler
 (avsnitt 11) och solen ur modellen. **Vind i gräset finns inte i modellen**,
 som räknar med en fast vind på 2 m/s i ET₀. Vågor som rör sig över ett fält
-vore en konvention utan storhet bakom, och det är användarens beslut om den
-ska finnas (avsnitt 16).
+vore en konvention utan storhet bakom, och den ritas därför inte (avsnitt
+16).
 
-### 9.9 Vad bilden kommer att visa i dag
+### 9.9 Vad bilden kommer att visa i dag — *ska mätas om efter 0295*
 
 Med floran efter P2–P4 (bladarealindex 0,5, 275–314 g/m², 76–79 % av ljuset
 till marken) visar bilden en gles stäpp: grönt mot horisonten, brunt under
@@ -398,7 +404,7 @@ fötterna, enstaka buskar i profil. **Skog uppstår i bilden när modellen
 bygger skog**, alltså när P6 ger kronor och stjälkar som når höjd. Bilden
 ska inte ligga före dynamiken.
 
-## 10. Arkitekturen — *Förslag*
+## 10. Arkitekturen — *Beslutat* (2 december)
 
 ### 10.1 Rollerna
 
@@ -462,9 +468,9 @@ En webbsida med WebGL2. Webbläsaren ger muslåsning för förstapersonsvy,
 fungerar på vilken dator som helst och kräver ingen installation.
 Alternativet, pygame med moderngl, behåller Python men lägger ett beroende
 och OpenGL 3.3 på varje klient. Valet mellan three.js (sparad i repot) och
-rå WebGL2 väntar på beslut (avsnitt 16).
+rå WebGL2 är avgjort: three.js, sparad i repot (avsnitt 16).
 
-## 11. Terrängen och vattnet — *Förslag*
+## 11. Terrängen och vattnet — *Beslutat* (2 december)
 
 - **Höjdkarta som textur**, 2048² × 16 bitar = 8 MB på grafikkortet.
   Terrängen ritas som ett fast nät kring kameran (clipmap), tätt nära och
@@ -482,7 +488,7 @@ rå WebGL2 väntar på beslut (avsnitt 16).
   om när solhöjden ändras med årstiden. Nära kameran används skuggkartor i
   flera nivåer för plantor och djur.
 
-## 12. Ljus, luft och färg — *Förslag*
+## 12. Ljus, luft och färg — *Beslutat* (2 december)
 
 - **Solen** ur modellens latitud, deklination och årstid. Ljusstyrkan ur
   instrålningen modellen redan räknar.
@@ -494,7 +500,7 @@ rå WebGL2 väntar på beslut (avsnitt 16).
 - **Tonmappning** av ACES-typ och korrekt sRGB-hantering.
 - **Molnskuggor** valfritt: andelen ur CRU-månaden, formen konvention.
 
-## 13. Djuren — *Förslag*
+## 13. Djuren — *Beslutat* (2 december)
 
 Ellipsoider med dagens storlekskonvention (`0,33 · M^(1/3)` m), riktning ur
 bildrutan, rörelse interpolerad över en ticks längd. Vid 2048² kan en tick
@@ -502,7 +508,7 @@ ta sekunder (P8 räknar med 4–8 s utan åtgärder), så interpolationen bär
 nästan all rörelse i bilden. Paus och en ny takt-kontroll (tick per sekund,
 bara väggklocka) låter tittaren hinna med.
 
-## 14. Instrumentet — *Förslag*
+## 14. Instrumentet — *Beslutat* (2 december)
 
 Bilden är ett mätinstrument, och vyn i realtid ska vara ett bättre sådant:
 
@@ -514,7 +520,7 @@ Bilden är ett mätinstrument, och vyn i realtid ska vara ett bättre sådant:
   uppehållsfördelningen (protokoll 9) ritas som dekaler i landskapet.
 - **Bildtexten** räknar upp de konventioner som gäller, som i stillbilden.
 
-## 15. Konventioner — *Förslag*
+## 15. Konventioner — *Beslutat* (2 december)
 
 Tillägg till tabellen i avsnitt 2:
 
@@ -528,20 +534,24 @@ Tillägg till tabellen i avsnitt 2:
 | stranden mellan cellcentrum | interpolerat djup | **konvention** |
 | molnens form | — | **konvention**, andelen modellens |
 | skott i en klon eller kohort | utströdda ur slotens id | **konvention** |
-| vind i gräset | — | **ej beslutad** (avsnitt 9.8) |
+| vind i gräset | — | **ritas inte** (avsnitt 16) |
 
 ## 16. Risker, öppna frågor och beslut
 
-**Beslut som väntar på användaren:**
+**Beslutat 2 december** (användaren antog förslagen):
 
-1. Realtid nu i stället för senare (avsnitt 1). Detta whitepaper förutsätter
-   ja.
-2. Webbläsare (WebGL2) eller pygame med moderngl. Förslaget: webbläsare.
-3. three.js sparad i repot eller rå WebGL2. Terrängen och kronskiktet skrivs
-   ändå själva; three.js ger kamera, instansiering och skuggkartor.
-4. Vind i gräset: ingen, eller en uttalad konvention.
+1. **Realtid nu**, inte efter stillbilden (avsnitt 1).
+2. **Webbläsaren med WebGL2** som klient. pygame-viewern ovanifrån står
+   kvar och flyttas till rutorna.
+3. **three.js sparad i repot**, med fast version och licensfilen bredvid,
+   som ES-moduler utan byggsteg. Terrängen, vattnet och kronskiktet skrivs
+   som egna skuggare.
+4. **Ingen vind i gräset.** Förslaget var tyst på den punkten, och regeln mot
+   försköning (avsnitt 6) avgör då: modellen har ingen vind. Den omprövas om
+   modellen får ett vindfält, eller om användaren vill ha den som uttalad
+   konvention.
 
-**Risker som ska mätas före bygget:**
+**Risker som mäts före respektive steg (avsnitt 18):**
 
 - Kopian i simuleringens tråd och packningen i serverns tråd vid 2048²:
   tid, och hur mycket GIL:en låter dem gå parallellt.
@@ -559,3 +569,77 @@ beslutat; sikten som konvention eller ur modellens fukt när den finns.
 Listade i `refs/README.md` avsnitt 9. Ingen finns ännu i `refs/`; talen i
 avsnitt 9 som inte är egna räkningar ska beläggas där innan de förs in som
 *Mätt* eller *Beslutat*.
+
+## 18. Bygginstruktion — *Beslutat* (2 december)
+
+Arbetspaketet är P9 i TODO.md. Varje steg är en patch med eget nummer (en
+ändring per commit, CLAUDE.md princip 3), och KRONIKA.md får rad och sektion
+i samma commit. Tre slag av steg:
+
+- **Mätning**: ingen kod i simuleringen, bara ett utfall i krönikan.
+- **Instrumentpatch** (server och protokoll): **bitprov** krävs, alltså
+  rökprovet på ren HEAD och på arbetsträdet med tidtagningen bortfiltrerad,
+  noll skillnad. Bildrutan får ändras; banan får det inte.
+- **Klientpatch** (`web/`): rör inte simuleringen. Prövas med
+  självtest i sidan (nedan) och med en bild ur en fast kamera, sparad under
+  `runs/bild3d/`.
+
+**Självtestet.** Servern kan med en flagga skicka en kontrollsumma per array
+i rutans huvud, räknad i Python. Klienten räknar samma summa efter
+avkodningen och visar *avkodning OK* eller vilket fält som skiljer. Det
+ersätter en JavaScript-testsvit, eftersom maskinen saknar node och en
+webbläsare under automatisk styrning.
+
+**Protokollet** stegas en version per patch som ändrar det, och pygame-viewern
+följer med i samma patch så att den aldrig står på ett annat protokoll än
+servern.
+
+### Etapp A — grunden på servern
+
+| steg | slag | innehåll | klart när |
+|---|---|---|---|
+| A1 | mätning | scenarier `f6-1024` och `f6-2048` (samma terrängform, delas med P8 steg 1); mät uppstart, minne, `frame_from_pop`, kopian av cellfälten och `pack` i verklig skala, och hur mycket packning i en annan tråd bromsar ticken | talen står i KRONIKA och i avsnitt 8 |
+| A2 | instrument | protokoll 10: djurens id i bildrutan; höjden i 16 bitar i statiken | bitprov; pygame-viewern ritar som förut |
+| A3 | instrument | plantans geometri flyttas från `platsbild.py` till `viewframe.py` med en ägare; formen som tal | bitprov; stillbilden ur samma underlag är byte för byte lika |
+| A4 | instrument | ögonblicksbilden: simuleringens tråd kopierar, serverns tråd packar | bitprov; ms/tick med ansluten viewer mätt före och efter vid 256² och 1024² |
+| A5 | instrument | protokoll 11, rutorna: 64×64 celler, nivåer, versioner, `tiles`-förfrågan; pygame-viewern flyttas till dem | bitprov; trafik och packning vid 1024² mätta mot A1 |
+| A6 | instrument | WebSocket och statiska filer i `viewer_server.py`, standardbiblioteket; buffertarna på 4-byte-gränser; självtestets kontrollsummor | bitprov; en tom sida i webbläsaren visar *avkodning OK* och samma HUD-tal som pygame |
+| A7 | instrument | solens läge (höjd och riktning) och instrålningen som skalärer i bildrutan, räknade ur `klimat.py`, så att klienten inte bär en egen solmodell | bitprov |
+
+### Etapp B — klienten, landskapet
+
+| steg | innehåll | klart när |
+|---|---|---|
+| B1 | skelettet i `web/`: three.js (fast version, licens), anslutning, avkodare, kamera (WASD och mus; gå på marken eller flyg), HUD med konventionerna | självtestet går; kameran rör sig i en tom värld |
+| B2 | terrängen: höjdkarta som textur, clipmap, hexförskjutning, mjuka normaler, torus; höjden cachad i webbläsaren | fast kamera i demovärlden; inga sömmar vid torusranden |
+| B3 | vattnet: ytan på vattenytans höjd, klippt vid noll djup, ton ur djupet, Fresnel | sjöarna i stillbilden 5.2 känns igen, med mjuka stränder |
+| B4 | himmel och luft: sol ur A7, förberäknad atmosfär (Hillaire 2020), sikt 30 km, tonmappning | kontrasten på 1 och 2 km stämmer med Koschmieder inom 5 % |
+| B5 | djuren: ellipsoider, interpolerade mellan rutor med id | ett djur går att följa över hundra tick utan hopp |
+
+### Etapp C — floran
+
+| steg | slag | innehåll | klart när |
+|---|---|---|---|
+| C1 | instrument + klient | närbandet: `view3d` med en cirkel kring kameran; formbiblioteket; instansiering | bitprov på servern; 40 000 plantor i 60 bilder/s på arbetsstationen |
+| C2 | mätning, sedan instrument | cellstatistiken i `viewframe.py`: λ, höjd (medel, högsta), krona, Λ, bladandel, struktur; kostnaden mätt vid 1024² innan den byggs in | bitprov; kostnad per florasteg i KRONIKA |
+| C3 | klient | fjärranbandet: kronskiktet med Li & Strahlers fyra komponenter och siluetten; källorna i `refs/` först | uppifrån ger bilden albedo inom litteraturens intervall för samma täckning |
+| C4 | instrument + klient | mellanbandet: plantrader i rutor (~8 byte per planta), oktaedriska impostorer ur närbandets modeller, övergångar med dithering | övergångstestet: medelluminansen per cell lika i båda banden inom tröskeln |
+| C5 | klient | skuggorna: terrängens egen ur höjdkartan, skuggkartor i nivåer nära | låg sol gör reliefen läsbar; ingen skuggstrimma vid bandgränserna |
+
+### Etapp D — instrumentet
+
+| steg | slag | innehåll |
+|---|---|---|
+| D1 | instrument + klient | klicka på planta eller djur och se talen (servern svarar på en förfrågan med id) |
+| D2 | klient | draperade fält och höjdkurvor på terrängen |
+| D3 | klient | perceptionens kanaler och uppehållsfördelningen som dekaler på marken |
+| D4 | instrument | takt-kontrollen: tick per sekund som väggklocka, bakom `--serve-control` som pausen |
+
+### Ordningen
+
+A1 först, eftersom allt annat förutsätter siffror i verklig skala. A2–A3 och
+B1 kan gå parallellt efter A1. Etapp C väntar på A5, eftersom plantraderna
+ska gå i rutorna från början. Stillbilden (`platsbild.py`) står kvar som
+referens: varje steg i B och C jämförs mot den från samma underlag och samma
+kamera.
+

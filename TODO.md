@@ -307,6 +307,26 @@ rutorna 8–15 på 24 kärnor, färre slots 2–5), så att 2048² går ungefär
 256² gör i dag. Steg 2 prövas tidigt, eftersom det också kortar varje
 långkörning.
 
+### P9. Bilden i realtid (`docs/bilden.md` del II)
+
+*Beslutat 2 december.* En vy i förstaperson genom världen, med simuleringen
+på servern och ritningen i en webbklient (WebGL2, three.js i repot), för
+världar upp till 2048². Världen skickas i rutor med nivåer, och floran ritas
+i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
+
+1. **A1, mätning i verklig skala:** scenarier `f6-1024` och `f6-2048`
+   (delas med P8 steg 1); uppstart, minne, bildrutans och packningens kostnad.
+2. **A2–A7, servern:** djurens id och höjden i 16 bitar, plantans geometri
+   i `viewframe.py`, packningen i serverns tråd, rutorna, WebSocket, solen.
+   Alla är instrumentpatchar med bitprov.
+3. **B1–B5, klienten:** skelett, terräng, vatten, himmel och luft, djur.
+4. **C1–C5, floran:** närbandet, cellstatistiken, fjärranbandet,
+   mellanbandet, skuggorna.
+5. **D1–D4, instrumentet:** klickningen, de draperade fälten,
+   perceptionen på marken, takten.
+
+Bilden ska inte ligga före dynamiken: skog ritas när modellen har skog.
+
 ---
 
 ## 4. Beslut som väntar på användaren
