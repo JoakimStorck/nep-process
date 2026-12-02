@@ -31,6 +31,10 @@ commitmeddelanden och dokument skrivs på svenska.
   `ÅÅÅÅ-MM-DD-ämne.md`. En rapport beskriver ett försök och dess utfall och
   kan föreslå åtgärder, men den är inte gällande sanning. Det som håller
   förs in i grunddokumentet och åtgärderna i TODO.md.
+- `ideer/` har idédokument: tankar som inte är beslutade att genomföras.
+  De är varken plan eller sanning och får ingen rad i TODO.md eller
+  KRONIKA.md. Det som beslutas flyttas in i grunddokumentet för sitt område
+  och arbetet in i TODO.md.
 - `patches/` är arkivet med de gamla patch- och difffilerna. Den ignoreras
   av git; historiken finns i git-loggen.
 - `docs/` har **ett grunddokument per område**, och det är den gällande
