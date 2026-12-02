@@ -2727,6 +2727,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0299~~ | bildrutan packas i serverns egen packartråd i stället för i simuleringens | bilden, P9 A4 | **klart**, se nedan — 256²: 51,1 mot 51,9 ms/tick; 1024²: inte mätbart; bitprov noll skillnad |
 | ~~0300~~ | jämviktssådden som arrayer: slumptalen i samma ordning, fenotypen och slotarna i block | skalan, P8 | **klart**, se nedan — store, slumptal och id bit för bit lika vid 256² och 1024²; uppstarten 9,2 → 2,2 s och 120 → 48 s |
 | ~~0301~~ | jämviktsskattningens värld kopierar terrängen och dräneringsnätet ur simuleringens värld i stället för att generera om dem | skalan, P8 | **klart**, se nedan — bit för bit samma drivare och store; uppstarten vid 1024² 36,7 → 28,0 s |
+| ~~0302~~ | `ViewFrame.tick` var alltid 0: populationen får en läsbar `tick` | bilden | **klart**, se nedan — rutan bär ticken; bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2858,7 +2859,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
 | — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), nästa steg A5 |
-| — | `ViewFrame.tick` är alltid 0: `frame_from_pop` läser `pop.tick`, men populationen räknar i `_tick` | bilden | **öppen** — funnen i 0299; klienten behöver ticken för interpolationen (B5) |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 
 ### Vad mätningarna ändrade i planen
@@ -2942,6 +2942,20 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Bildrutan får ticken (0302)
+
+*Instrumentpatch, bilden (funnen i 0299).*
+
+`frame_from_pop` läste `getattr(pop, "tick", 0)`, men populationen räknar
+ticken i `_tick` och har inget `tick`; rutan bar därför alltid 0. Rutornas
+versioner (A5) och klientens interpolation av djuren (B5) behöver ett tick
+som stämmer. `Population.tick` är nu en egenskap som läser `_tick`; `step`
+är fortfarande dess enda skrivare. Ingen annan kod läste `pop.tick`.
+
+**Prövat:** efter fem tick på `liten6` bär rutan `tick` 5, också efter
+`pack`/`unpack`. Bitprov 400 tick på `liten6`: noll skillnad. Rökprovet
+godkänt.
 
 ### Jämviktsskattningen återanvänder terrängen (0301)
 

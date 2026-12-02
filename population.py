@@ -535,6 +535,14 @@ class Population:
 
     world_log_with_percentiles: bool = True
 
+    @property
+    def tick(self) -> int:
+        """
+        Antal fullbordade tick. Läsning av `_tick`, som `step` äger och räknar
+        upp sist i ticken (0302: bildrutan läste `tick` och fick alltid 0).
+        """
+        return self._tick
+
     def __post_init__(self) -> None:
         random.seed(self.seed)
         self.rng = np.random.default_rng(self.seed)
