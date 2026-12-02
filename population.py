@@ -3152,8 +3152,17 @@ class Population:
             w_cap = np.maximum(0.0, w_avail) / w_per_kg
         else:
             w_cap = np.full(fl.size, np.inf, dtype=np.float64)
-        vatten_satte = w_cap < light
-        kol_in = np.minimum(light, w_cap)
+        # Nettoproduktionen (0293): bruttoproduktionen minus
+        # underhållsrespirationen, gånger 1/(1 + tillväxtrespirationen). Ett
+        # underskott ger noll; svälten är en egen ändring. Vattnets pris (WP*)
+        # avser biomassa och begränsar alltså nettot.
+        blad_m = np.maximum(0.0, shoot * (1.0 - struct)
+                            - store.flora_leaf_deficit[fl].astype(np.float64, copy=False))
+        resp = np.where(holds, self._respiration(blad_m, root * (1.0 - struct), T, dt), 0.0)
+        netto = np.maximum(0.0, light - resp) / (1.0 + float(self.WP.tillvaxtresp_andel))
+        self._last_flora_resp = float(resp.sum())
+        vatten_satte = w_cap < netto
+        kol_in = np.minimum(netto, w_cap)
 
         c_cap = self._fro_tak() * store.flora_seed_mass[fl].astype(
             np.float64, copy=False
@@ -3281,8 +3290,25 @@ class Population:
         cell_m2 = float(_ph.LENGTH_UNIT_M) ** 2
         par = par_dygn(float(WP.latitud), float(WP.kontinentalitet),
                        float(self.t), float(WP.year_len))
-        return (float(WP.light_use_efficiency) * par * (float(dt) / float(DYGN))
+        # Bruttoproduktionen vid full fångst (0293, MOD17): εmax i g C per MJ
+        # gånger dämpningen, omräknad till vävnad med kolandelen.
+        eps_ts = (float(WP.gpp_epsilon_max_gC_MJ) / max(1e-9, float(WP.kolandel_ts))
+                  * float(getattr(self.world, "gpp_faktor", 1.0)))
+        return (eps_ts * par * (float(dt) / float(DYGN))
                 * cell_m2 / 1000.0)
+
+    def _respiration(self, blad: np.ndarray, rot_lab: np.ndarray, T: np.ndarray,
+                     dt: float) -> np.ndarray:
+        """
+        Underhållsrespirationen per planta under ticken, kg vävnad (0293,
+        MOD17 ekv. 1.6–1.7, 1.11): bladen med Q10 = 3,22 − 0,046 T, de fina
+        rötterna med Q10 2,0, båda vid 20 °C som bas. Samma uttryck som kärnan.
+        """
+        WP = self.WP
+        dygn = float(dt) / float(DYGN)
+        q_l = np.maximum(1.0, 3.22 - 0.046 * T)
+        return (blad * float(WP.rm_blad_20) * q_l ** ((T - 20.0) / 10.0)
+                + rot_lab * float(WP.rm_rot_20) * float(WP.rm_rot_q10) ** ((T - 20.0) / 10.0)) * dygn
 
     def _skugga_monteith(self, lam: np.ndarray, produced: float, dt: float) -> None:
         """
@@ -3443,6 +3469,10 @@ class Population:
             self._ljus_full_cell(dt),
             self._water_per_kg_effective(),
             *self._transpiration_skalarer(dt),
+            float(self.WP.rm_blad_20) * float(dt) / float(DYGN),
+            float(self.WP.rm_rot_20) * float(dt) / float(DYGN),
+            float(self.WP.rm_rot_q10),
+            1.0 / (1.0 + float(self.WP.tillvaxtresp_andel)),
             float(self.PP.flora_min_mass_frac) * BK,
             float(self.PP.flora_seedling_floor),
             self._fro_tak(),

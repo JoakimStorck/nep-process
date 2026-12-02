@@ -1605,7 +1605,7 @@ lägst tidigt på våren), och facittabellen.
 Den gaussiska grinden på näringsupptaget står kvar tills vidare. Den saknar
 också källa, och dess bredd är fri (10.6a, TODO under P6).
 
-### 10.8 Respirationen och bruttoproduktionen — *Förslag* (2 december)
+### 10.8 Respirationen och bruttoproduktionen — *Byggt i 0293–0294* (2 december)
 
 *Användarens beslut 2 december: skissa respirationen och leta en källa för
 bruttoproduktionen (granskningens H12).*

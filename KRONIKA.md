@@ -2718,6 +2718,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0290~~ | växtvävnadens labila kväve 2,0 % (Vergutz 2012) i stället för 3,3 % | P4 steg 2, H7 | **klart**, se nedan — produktion 209–211 → 257 g/m²·år, ovan jord +45 %, rotandel 0,63 → 0,55–0,57 |
 | ~~0291~~ | kväveåtertagning vid bladens förnafall: 62,1 % av bladens labila kväve till reserven (Vergutz 2012), inte vid rötternas | P4 steg 2, H8 | **klart**, se nedan — produktion 257 → 264–265 g/m²·år |
 | ~~0292~~ | nedbrytningens klimat: förnans takt gånger f(T) (Lloyd & Taylor) och f(W) (Bauer, i Sierra 2015) | P4 steg 3, H9 delvis | **klart**, se nedan — förna 1 413 → 2 200 g/m², fritt kväve 10,6–11,1 → 9,4, produktion 264 → 234–237 g/m²·år |
+| ~~0293~~ | kolets inkomst och respirationen ur MOD17: GPP = 0,86 g C/MJ · f(TMIN) · f(VPD), underhållsrespiration för blad och fina rötter med Q10, NPP = 0,8 · (GPP − Rm) | floran, H12 | **klart**, se nedan — produktionen får facits årstid (387/175/126/57 per kvartal från vårdagjämningen); produktion 234–237 → 171–186, ovan jord oförändrad, rotandel 0,57 → 0,45, ljusbundna 0,18 → 0,52 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2930,6 +2931,55 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kolets inkomst och respirationen ur MOD17 (0293)
+
+*Dynamik, H12 (`docs/vaxternas-livscykel.md` 10.8), användarens beslut 2
+december: MOD17 som helhet.*
+
+Ljusutnyttjandet ε = 2,4 g TS/MJ (Ruimy 1995) var dagtida nettoutbyte, och
+plantorna hade ingen respiration. Nu gäller MOD17 för gräsmark (Running &
+Zhao 2015, `refs/running-2015.pdf`, tabell 2.2 och ekv. 1.1–1.13):
+
+- **Bruttoproduktionen** är 0,86 g C per MJ APAR, omräknad till vävnad med
+  kolandelen 0,44 (Vergutz tabell 2), gånger `World.gpp_faktor` =
+  f(TMIN) · f(VPD). f(TMIN) är linjär från −8 till 12,02 °C i dygnets
+  minimitemperatur (ur `klimat.dygnsspann`), och f(VPD) linjär från 650 till
+  5 300 Pa, ur fuktigheten (0284) på dygnsmedlets mättnadstryck.
+- **Underhållsrespirationen** per planta: bladen (skottets labila del minus
+  bladunderskottet) med 0,0098 per dygn vid 20 °C och Q10 = 3,22 − 0,046 T,
+  och de fina rötterna (rotens labila del) med 0,00819 och Q10 2,0.
+  Strukturen andas inte.
+- **Nettot** `(GPP − Rm) / 1,25` (tillväxtrespirationen 25 %, Ryan 1991)
+  begränsas sedan av vattnet, eftersom WP* avser biomassa. Ett underskott
+  ger noll i den här ändringen; svälten är 0294.
+- `light_use_efficiency` är borta.
+
+Båda vägarna är byggda, och `--verify-flora-growth` ger massan exakt och
+markvattnet 9e-16. Rökprovet är godkänt.
+
+**Mätt** (`runs/p0293`, två frön, 100 år, veckotakt, mot 0292), år 90–100:
+
+```
+                              0292          0293
+produktion g/m²·år            234–237       171–186
+ovan jord                     99–102        92–103
+stående g/m²                  402–417       291–314
+rotandel                      0,57          0,45–0,46
+ljusbundna / vattenbundna     0,18 / 0,19   0,52 / 0,26
+fritt kväve g/m²              9,4–9,5       10,9–11,8
+förna g/m²                    2 200         1 530–1 560
+per kvartal (frö 1)           322/177/221/227   387/175/126/57
+```
+
+- **Produktionen får facits årstid** (Wingler & Hennessy 2016): högst på
+  våren och försommaren, lägre på sommaren och nästan noll på vintern, där
+  kylan dämpar bruttoproduktionen och respirationen tar resten. Det är
+  första gången sedan 500-årsförsöket.
+- **Rötterna blir dyra att hålla**, så rotandelen sjunker till 0,45, och
+  ljuset binder hälften av de växande plantorna.
+- **Ovan jord står produktionen kvar.** Den totala faller, eftersom
+  respirationen är en verklig kostnad som dagens ε inte bar.
 
 ### Nedbrytningens klimat (0292)
 

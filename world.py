@@ -22,6 +22,8 @@ from klimat import (
     faseftersläpning,
     et0_dygn,
     _VARDAGJAMNING_J,
+    _mattnadstryck,
+    dygnsspann,
     VIND_10M_TILL_2M,
     halvklotstecken,
 )
@@ -489,27 +491,36 @@ class WorldParams:
     # på ungefär ett år.
     uptake_rate_per_area: float = 0.03
 
-    # --- Ljus som andra begränsande resurs ---------------------------------
+    # --- Kolets inkomst och plantornas respiration: MOD17 (0293) -------------
     #
-    # Ljusutnyttjandet ε i Monteiths samband (0267): kg vävnad per cell och
-    # tick = ε · PAR · dygn · cellarea · (1 − exp(−k Λ)), där PAR ur läget och
-    # årstiden ägs av `klimat.par_dygn` (0266). Enhet: g torrsubstans per MJ
-    # absorberad PAR; modellens kg vävnad läses som torrsubstans.
-    #
-    # 2,4 ur Ruimy m.fl. 1995 (`refs/ruimy-1995.pdf`, tabell 2.2): dagliga
-    # CO2-flöden över slutna bestånd är linjära i fotonflödet med lutningen
-    # 0,020 mol CO2 per mol fotoner; med 4,57 mol fotoner per MJ PAR (McCree,
-    # enligt `refs/noriegagardea-2021.pdf`) blir det 1,1 g kol per MJ, och 2,4 g
-    # torrsubstans vid 45 % kol (kolandelen saknar källa). Förbehåll: flödet är
-    # mest ekosystemets nettoutbyte dagtid, inte nettoprimärproduktion.
-    # Monteith 1977:s 3,0 för grödor (Ruimy s. 17) är en övre gräns; naturlig
-    # vegetation ligger lägre. Användarens beslut 28 november
-    # (docs/vaxternas-livscykel.md 10.2).
-    #
-    # Ersätter `light_input` (1,5 kg vävnad per cell och månad, ett tak som
-    # delades efter bladarea och var kalibrerat mot jämvikten): taket var
-    # konstant över året och motsvarade 180 g/m² och år.
-    light_use_efficiency: float = 2.4
+    # Running & Zhao 2015, MOD17 User's Guide C6 (refs/running-2015.pdf),
+    # gräsmark (tabell 2.2, s. 12; ekv. 1.1–1.13). Bruttoproduktionen är
+    # `GPP = εmax · f(TMIN) · f(VPD) · APAR`; underhållsrespirationen per kg
+    # labil vävnad med Q10; nettoproduktionen `0,8 · (GPP − Rm)` eftersom
+    # tillväxtrespirationen är 25 % av NPP (Ryan 1991, Cannell 2000, s. 9).
+    # Ersätter `light_use_efficiency` = 2,4 g TS/MJ (Ruimy 1995), som var
+    # dagtida nettoutbyte och inte gick att kombinera med en respiration
+    # (docs/vaxternas-livscykel.md 10.8). Taget som helhet, eftersom MOD17:s
+    # ε är kalibrerat ihop med dess respiration.
+    gpp_epsilon_max_gC_MJ: float = 0.86
+    # Kolets andel av torrsubstansen: gröna blad 44,0 % (Vergutz m.fl. 2012,
+    # refs/vergutz-2012.pdf tabell 2 s. 210). Omräknar GPP i kol till vävnad.
+    kolandel_ts: float = 0.44
+    # f(TMIN): linjär från 0 vid −8 °C till 1 vid 12,02 °C, dygnets
+    # minimitemperatur. f(VPD): linjär från 1 vid 650 Pa till 0 vid 5 300 Pa.
+    gpp_tmin_min: float = -8.0
+    gpp_tmin_max: float = 12.02
+    gpp_vpd_min: float = 650.0
+    gpp_vpd_max: float = 5300.0
+    # Underhållsrespiration vid 20 °C, kg C per kg C och dygn (samma kvot per
+    # kg torrsubstans): bladen 0,0098 med Q10 = 3,22 − 0,046 T (Tjoelker 2001,
+    # ekv. 1.11), de fina rötterna 0,00819 med Q10 2,0. Strukturen andas inte
+    # (gräsmarkens `livewood_mr_base` är 0).
+    rm_blad_20: float = 0.0098
+    rm_rot_20: float = 0.00819
+    rm_rot_q10: float = 2.0
+    # Tillväxtrespirationens andel av nettoproduktionen.
+    tillvaxtresp_andel: float = 0.25
 
     # --- Kvävet ur luften (0269) ---------------------------------------------
     #
@@ -964,6 +975,19 @@ class World:
         # Avdunstningsbehovet (0278): referensavdunstningen ET₀, mm per dygn,
         # för världen som helhet ur läget, tiden och luftens temperatur.
         # Världen äger fältet; markpasset och floran läser det.
+        # Bruttoproduktionens dämpning (0293, MOD17 ekv. 1.1): dygnets
+        # minimitemperatur ur spannet och ångtrycksbristen ur fuktigheten.
+        # VPD räknas på dygnsmedlets mättnadstryck; MOD17 använder dagsljusets
+        # medel, som är högre.
+        _rh = self._manadsvarde(WP.luftfuktighet_manad, float(self.t))
+        _dtr = dygnsspann(float(WP.latitud), float(WP.kontinentalitet), float(self.t), year_len)
+        _T = float(self.T_air)
+        _tmin = _T - 0.5 * _dtr
+        _es = 0.5 * (_mattnadstryck(_T + 0.5 * _dtr) + _mattnadstryck(_tmin))
+        _vpd = 1000.0 * _es * (1.0 - max(0.0, min(100.0, _rh)) / 100.0)
+        _ft = (_tmin - float(WP.gpp_tmin_min)) / max(1e-9, float(WP.gpp_tmin_max) - float(WP.gpp_tmin_min))
+        _fv = (float(WP.gpp_vpd_max) - _vpd) / max(1e-9, float(WP.gpp_vpd_max) - float(WP.gpp_vpd_min))
+        self.gpp_faktor = min(1.0, max(0.0, _ft)) * min(1.0, max(0.0, _fv))
         self.et0_mm_dygn = et0_dygn(
             float(WP.latitud), float(WP.kontinentalitet), float(self.t), float(self.T_air),
             year_len=year_len,

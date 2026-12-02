@@ -141,7 +141,7 @@ def _growth_kernel_impl(
     nutrient, neighbor_idx, soil_water,
     # --- skalärer --------------------------------------------------------
     dt, BK, u_area, sra, sla, k_ext, h_ref, L_cell,
-    w_per_kg, tr_full, ks_taw,
+    w_per_kg, tr_full, ks_taw, rm_blad_dt, rm_rot_dt, rm_rot_q10, npp_frac,
     m_floor_abs, seedling_floor, seed_cap_mult, e_labile, root_dieback,
     resorb,
     # --- utdata per planta, i `fl`-ordning -------------------------------
@@ -193,6 +193,7 @@ def _growth_kernel_impl(
     height = np.empty(n, np.float64)
     access = np.zeros(n, np.float64)
     w_avail = np.zeros(n, np.float64)
+    resp = np.zeros(n, np.float64)
     take = np.empty(n, np.float64)
     eff = np.empty(n, np.float64)
     # Kolet som gick till kolpoolen per planta, för transpirationens summa (0270).
@@ -304,6 +305,17 @@ def _growth_kernel_impl(
                 shoot = left - rm
                 if shoot < 0.0:
                     shoot = 0.0
+                # Underhållsrespirationen (0293, MOD17): bladen och de fina
+                # rötterna, med var sin Q10. Samma uttryck som numpy-vägen.
+                bm = shoot * (1.0 - su) - np.float64(leaf_deficit[sl])
+                if bm < 0.0:
+                    bm = 0.0
+                Ti = np.float64(temp[i])
+                ql = 3.22 - 0.046 * Ti
+                if ql < 1.0:
+                    ql = 1.0
+                resp[i] = (bm * rm_blad_dt * ql ** ((Ti - 20.0) / 10.0)
+                           + rm * (1.0 - su) * rm_rot_dt * rm_rot_q10 ** ((Ti - 20.0) / 10.0))
                 a_root[i] = sra * rm * (1.0 - su) / BK
                 lf = (sla * shoot * (1.0 - su) / BK
                       - sla * np.float64(leaf_deficit[sl]) / BK)
@@ -552,8 +564,14 @@ def _growth_kernel_impl(
                 wc_out[i] = wa
         else:
             w_cap = 1e300
-        vatten_satte = w_cap < light
-        kol_in = w_cap if vatten_satte else light
+        # Nettoproduktionen (0293): brutto minus underhållsrespirationen,
+        # gånger 1/(1 + tillväxtrespirationen). Samma uttryck som numpy-vägen.
+        netto = light - resp[i]
+        if netto < 0.0:
+            netto = 0.0
+        netto = netto * npp_frac
+        vatten_satte = w_cap < netto
+        kol_in = w_cap if vatten_satte else netto
 
         c_cap = seed_cap_mult * np.float64(seed_mass[sl])
         head_c = c_cap - carbon[sl]
