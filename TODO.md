@@ -275,7 +275,9 @@ och omkring 25 miljoner plantor.
    float32-ULP under sjöns bräddnivå räknas inte som sjö, och sjöns utlopp
    väljs på en väg som leder tillbaka in. Blockerar alla 2048²-körningar.
    Mätt samtidigt: ticken kostar 3,6 gånger mer per cell vid 1024² än vid
-   256², och uppstarten är 124 s.
+   256², och uppstarten är 124 s, varav omkring 93 % är sådden, plant för
+   plant i Python (`docs/varldens-skala.md` 9.1). Sådden som arrayer, med
+   samma slumptal i samma ordning, är en bitidentisk prestandapatch.
 1. **Profil vid 1024²** utan fauna: var tiden går (världens pass, florans
    kärna, spatialindex, anspråk, spridning) och minnet. Inget optimeras
    före profilen.

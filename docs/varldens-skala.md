@@ -461,4 +461,33 @@ inte en ombyggnad.
 | rumslig temperatursignal | märkbar för floran | **nej**, 0,2 °C (968a195) |
 | fält utan läsare i `Grid` | inga | `cell_lat`, `band_lat` läses bara av viewern och `calibrate.py` |
 | körning med `dt ≠ 0,02` | utvärderad | gjord i 0250: utfallet är **inte** tidsstegsinvariant |
-| hela modellen över 256x256 | körd | **aldrig gjord** |
+| hela modellen över 256x256 | körd | 1024² startad och körd 21 tick utan fauna (0296, 9.1); **2048² startar inte** (cykel i avrinningsnätet) |
+| uppstart vid 1024² | — | 124 s, varav omkring 93 % sådden plantvis (9.1) |
+
+### 9.1 Större världar — *Mätt* (2 december)
+
+**Ticken** (0296, `f6-1024-utan-fauna-jamvikt` frö 1, mitt i transienten
+efter jämviktsstarten): 2,8–3,8 s per tick vid 1024² mot 49–61 ms vid 256²,
+alltså 3,6 gånger mer per cell. Minnet når 7,4 GB. Var tiden går är P8 steg
+1.
+
+**Uppstarten** (cProfile runt `build_population`, `runs/prof/uppstart-1024.*`;
+200 s under profilen mot 124 s utan, så andelarna är det som gäller):
+
+| del | tid under profilen | andel |
+|---|---|---|
+| `_seed_flora_jamvikt`, varav | 186 s | 93 % |
+| — `_init_flora_slot`, 3 milj. anrop | 103 s | |
+| — `genetics.init_organism_traits`, 3 milj. anrop | 43 s (i föregående) | |
+| — fenotypens skalärfunktioner (`trait_unit` 39 milj. anrop, `buoyancy_from_structure`, `flora_*`) | merparten av resten | |
+| `jamvikt.drivare` (markvattnet utan växter, 730 hydropass) | 22 s | 11 % |
+| terrängen (`generate_elevation`, två gånger) | 13 s | 6 % |
+| avrinningsnätet (`drainage.build`, två gånger) | 9 s | 4 % |
+
+(Delarna överlappar: `drivare` och terrängen ligger delvis inne i sådden.)
+Sådden initierar plantorna **en och en i Python**, med arvsmassa och
+fenotyp per planta. Det är den enda delen som växer med antalet plantor
+snarare än cellerna. Att sätta upp plantorna som arrayer i ett svep, med
+samma slumptal i samma ordning, skulle ta bort det mesta. Terrängen och
+avrinningen byggs två gånger, eftersom jämviktsskattningen bygger en egen
+värld för markvattnet utan växter.
