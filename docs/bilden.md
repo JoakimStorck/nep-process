@@ -6,9 +6,17 @@ floran från en vald kameraposition. Viewerns karta ovanifrån
 "ögat"; det här dokumentet gäller bilden från marken och från godtycklig
 kamera.
 
+Del I (avsnitt 1–6) är stillbilden, byggd och mätt. Del II (avsnitt 7–17)
+är ett whitepaper om landskapet i realtid: en vy man rör sig igenom i
+förstaperson, med simuleringen på en server och ritningen i en klient, för
+världar upp till 2048² celler. Del II är *Förslag* i sin helhet; ingenting i
+den är byggt.
+
 Status per avsnitt: *Byggt*, *Mätt*, *Beslutat*, *Förslag*, *Falsifierat*.
 
 ---
+
+# Del I — Stillbilden
 
 ## 1. Syfte — *Beslutat* (28 november)
 
@@ -24,11 +32,11 @@ sig i en medelvärdesrad.
 det från en eller flera kameror. Det läser simuleringen men skriver inget i
 den: banan är bitidentisk med och utan bilden.
 
-**Senare, inte nu: in i viewern.** Ett perspektiv i realtid kräver nytt
-protokoll i `viewframe.py`, plantrader över tråden och en ritare som klarar
-femton bildrutor i sekunden. Det är inte värt kraften förrän bilden har visat
-vad den kan mäta. Det som ska återanvändas då är plantans geometri (avsnitt
-3), och den hålls därför som en egen funktion.
+**Senare: in i en vy i realtid.** *Omprövat 2 december, se del II
+(Förslag).* Beslutet den 28 november var att vänta med realtid tills
+stillbilden visat vad den kan mäta. Användaren vill nu kunna röra sig genom
+världen i förstaperson, och del II beskriver hur. Det som återanvänds är
+plantans geometri (avsnitt 3), som därför hålls som en egen funktion.
 
 ---
 
@@ -150,9 +158,404 @@ tiondel av en gräsmarks massa, och det är näringen som håller den där.
 
 ## 6. Vad som inte görs
 
-- **Realtid och integrering i viewern**, tills stillbilden har visat sitt
-  värde (avsnitt 1).
+- ~~Realtid och integrering i viewern~~ — omprövat, se del II.
 - **Nya fält i världen eller i store:n för bildens skull.** Bilden läser det
   som finns; det som saknas ritas som konvention eller byggs i dynamiken av
-  egna skäl.
+  egna skäl. Del II håller regeln: sammandrag per cell räknas i `viewframe.py`
+  ur befintliga fält och skrivs aldrig tillbaka.
 - **Försköning.** Ingen textur, inget gräs eller löv som modellen inte har.
+  Del II preciserar gränsen i avsnitt 9: modellens *statistik* får ritas med
+  en *placering* som är konvention, men ingenting får ritas som modellen inte
+  har en storhet för.
+
+---
+
+# Del II — Landskapet i realtid (whitepaper)
+
+*Status för hela delen: Förslag, 2 december 2026. Ingenting är byggt.
+Bygginstruktionen skrivs efter att whitepapret granskats.*
+
+## 7. Sammanfattning — *Förslag*
+
+Vi föreslår en vy i förstaperson där man går, klättrar eller flyger genom
+den simulerade världen medan simuleringen kör på en server. Klienten är en
+webbsida med WebGL2, serverad av simuleringen själv, och kameran rör sig
+helt lokalt. Servern skickar världens tillstånd i **rutor** i flera
+upplösningar, och klienten hämtar bara det den ser. Trafiken och ritningen
+beror då på vad som syns, inte på världens storlek, och samma konstruktion
+bär 256² och 2048² celler.
+
+Bilden förblir ett mätinstrument. Varje sak som ritas är antingen en storhet
+i modellen eller en uttalad konvention (avsnitt 15). Det som gör landskapet
+vackert ska komma ur ljuset, luften och modellens egen variation, inte ur
+tillägg. Den svåraste delen, och den som avgör om bilden ser ut som ett
+landskap, är mellanavståndet 300 m – 2 km. Avsnitt 9 beskriver hur ett
+landskap faktiskt ser ut där och hur vi fångar det.
+
+## 8. Problemet — *Mätt* (2 december)
+
+### 8.1 Dagens två ritare räcker inte
+
+- **Viewern ovanifrån** ritar en karta pixel för pixel med numpy på
+  processorn. Bildrutan är ett JSON-huvud och råa arrayer, kvantiserade och
+  zlib-komprimerade; höjden skickas en gång per anslutning.
+- **Stillbilden** (del I) ritar på processorn med PIL, i målarordning utan
+  djupbuffert. En bild tar sekunder. Den visar hexagonfacetter, sågtandade
+  stränder och plantor som platta klickar.
+
+### 8.2 Dagens bildruta skalar med världen
+
+Syntetisk bildruta med 2048² celler, cellfälten men inga plantrader eller
+djur, packad med dagens `pack()`:
+
+| | okomprimerad | komprimerad | packning | uppackning |
+|---|---|---|---|---|
+| demovärldens fält upprepade 8×8 | 41,9 MB | 1,7 MB | 325 ms | 79 ms |
+| slumpbrus (övre gräns) | 41,9 MB | 22,4 MB | 552 ms | 69 ms |
+
+Upprepningen komprimeras orealistiskt väl, eftersom samma 256 celler
+återkommer inom zlibs fönster; en verklig värld ligger mellan raderna.
+Packningen sker i simuleringens tråd (`publish` i tickloopen), så vid tio
+rutor i sekunden skulle den ta 3–5 sekunder per sekund. `claim_starts` är
+16,8 MB även när den är tom. Den gamla viewern har alltså samma problem vid
+2048², oberoende av 3D-vyn.
+
+### 8.3 Höjden kvantiseras till 8 bitar
+
+Höjdspannet i demovärlden (`f6-s1-t4566-0268.npz`) är 34 m, alltså 0,13 m
+per steg. En värld med berg och hav kan ha 1–2 km spann, och då blir stegen
+4–8 m: terrasser. Höjden skickas en gång, så 16 bitar kostar nästan inget.
+
+### 8.4 Det som syns kring kameran skalar med tätheten, inte med världen
+
+Plantor kring en kamera i demovärlden (201 135 plantor, månad 150 efter
+0268): 3 172 inom 160 m, 11 252 inom 300 m, 27 237 inom 500 m och 92 861
+inom 1 km. Vid toppen på 12,5 plantor per cell blir det omkring fyra gånger
+fler. P8 räknar med omkring 25 miljoner plantor vid 2048².
+
+## 9. Landskapet på avstånd — *Förslag*
+
+### 9.1 Vad som syns: geometrin
+
+En skärm på 1 920 pixlar med 90° bildvinkel har 8,2·10⁻⁴ rad per pixel,
+omkring tre gånger grövre än ögats upplösning på en bågminut. Skärmen är
+alltså gränsen. En pixel täcker på marken:
+
+| ögonhöjd | avstånd | bredd per pixel | djup per pixel |
+|---|---|---|---|
+| 1,7 m | 300 m | 0,25 m | 43 m |
+| 1,7 m | 1 km | 0,82 m | 480 m |
+| 1,7 m | 2 km | 1,6 m | 1,9 km |
+| 50 m | 1 km | 0,82 m | 16 m |
+| 50 m | 2 km | 1,6 m | 65 m |
+| 300 m | 1 km | 0,82 m | 2,7 m |
+| 300 m | 2 km | 1,6 m | 11 m |
+
+Tre följder bestämmer karaktären:
+
+1. **Från marken klappar markplanet ihop.** På 1 km från ögonhöjd täcker en
+   pixelrad 480 m mark i djupled, alltså ett femtiotal celler. Markens yta
+   syns inte längre. Det man ser är det som **står upp**: ett träd på 15 m är
+   18 pixlar högt på 1 km och 9 på 2 km, en buske på 1 m en pixel på 1 km och
+   ett grässtrå på 0,3 m en pixel på 300 m. Landskapet blir en följd av
+   **profiler**: skogsbryn, åsar, enstaka träd mot himlen. Fälten blir smala
+   vågräta band. Markens färg betyder nästan ingenting bortom några hundra
+   meter.
+2. **Vegetationen sluter sig mot horisonten.** En siktlinje från 1,7 m som
+   når marken på avståndet D går genom ett vegetationsskikt av höjden h
+   under de sista h·D/H metrarna. Med λ plantor per m², kronradie r och den
+   sträckan blir chansen att se bar mark ungefär exp(−λ·2r·h·D/H). Det är en
+   geometrisk uppskattning, och formen ska tas ur Li & Strahler 1992 vid
+   bygget. Med demovärldens tal (0,03 plantor per m², r ≈ 0,5 m, h ≈ 0,5 m)
+   blir den omkring 7 % på 300 m och 10⁻⁴ på 1 km. **Även en gles stäpp ser
+   sluten ut på avstånd.** Det är därför ett glest gräsland ser grönt eller
+   gyllene ut mot horisonten men brunt under fötterna. Det är modellens egen
+   täthet som avgör var övergången sker.
+3. **Uppifrån öppnar sig mosaiken.** Från 50 m höjd täcker en pixel 16 m i
+   djupled på 1 km, alltså ungefär en cell, och från 300 m upplöses enskilda
+   kronor. Där syns landskapets **mönster**: fläckar av skog och öppen mark,
+   skarpa bryn, stråk längs fåror och sjökanter, och skillnader mellan dal
+   och höjd.
+
+### 9.2 Vad som syns: ljuset
+
+- **Skog är mörk.** En krontäckning fångar ljuset i sina egna skuggor och
+  luckor, så skog reflekterar ungefär hälften så mycket som gräsmark. Det är
+  storleksordningen i litteraturen och ska beläggas med källa (avsnitt 17).
+  Mörkret kommer ur strukturen, inte ur bladens färg.
+- **Riktningen mot solen avgör mer än något annat.** Med solen i ryggen göms
+  skuggorna bakom det som kastar dem, och vegetationen lyser upp i en
+  **hotspot** kring ens egen skuggas riktning; färgerna blir ljusa och
+  platta. Mot solen är samma landskap mörka siluetter med ljusa kanter. En
+  kronas reflektans beror starkt på vinkeln (BRDF), och det är den som ger
+  landskapet djup. MODIS använder en etablerad modell för det, Ross-Thick
+  och Li-Sparse (Wanner m.fl. 1995, Lucht m.fl. 2000), och dess parametrar är
+  kronans höjd, form och täthet, alltså storheter modellen har.
+- **Låg sol ger relief.** Långa skuggor gör böljande terräng läsbar. Solens
+  höjd följer modellens latitud och årstid (`klimat.py`), så den är modellens
+  och inte en konvention.
+
+### 9.3 Vad som syns: luften
+
+Kontrasten mot horisonten avtar som `C = C₀ · exp(−σ d)`, och sikten är
+`V = 3,912/σ` (Koschmieder 1924). Vid 30 km sikt finns 88 % av kontrasten
+kvar på 1 km, 77 % på 2 km och 52 % på 5 km. Vid 10 km sikt, ungefär
+stillbildens dis på 2,5 km, är det 68, 46 och 14 %. Ljuset som sprids in
+längs siktlinjen är blått (Rayleigh) och vitt (aerosol). Därför blir
+avlägsen skog blågrå och avlägsna fält bleka, och kulisserna skiljs åt av
+luften mellan dem. I en värld på 22 km avgör sikten hur mycket av världen
+som syns från en topp.
+
+### 9.4 Vad som syns: årstiden
+
+Bladens tillstånd ändrar landskapets färg mer än något annat över året:
+grönt i tillväxten, gult och brunt när bladen dras in, blek och fuktmörk jord
+där det är glest. Modellen har bladandelen, bladunderskottet, markfukten och
+förnan per cell. Molnigheten per månad finns ur CRU, och den kan bära
+molnskuggor (formen är konvention, andelen modellens).
+
+### 9.5 Vad det betyder för bilden
+
+Mellanavståndet kan inte ritas som "en planta per cell" och inte heller som
+en målad markyta. Det som ska bäras är:
+
+- **profilen:** vegetationens höjd och dess skarpa övre kant mot himlen och
+  mot nästa kuliss;
+- **slutningen:** att vegetationen blir tät mot horisonten i den takt
+  modellens täthet ger;
+- **strukturens ljus:** mörk skog, ljusa fält, hotspot och motljus ur
+  kronornas form och täthet;
+- **mosaiken** sett uppifrån: fläckar, bryn och stråk ur modellens fält;
+- **luften:** kontrast och färg mot avståndet;
+- **årstiden:** bladens och markens tillstånd.
+
+### 9.6 Tre band, en sanning
+
+Alla tre banden ritas ur samma plantor och samma geometri (avsnitt 3), så
+att medelvärdet över en cell blir detsamma oavsett band.
+
+| band | avstånd (riktvärde) | ritas som | data |
+|---|---|---|---|
+| nära | 0–300 m | varje planta som en egen modell med skugga | plantrader i en cirkel kring kameran |
+| mellan | 300 m – ~1,5 km | **varje planta som en impostor**: en bild av samma modell, sedd från rätt håll, på plantans plats, skalad och färgad efter dess tal | plantrader i rutor, ~8 byte per planta, uppdaterade i florans takt |
+| fjärran | bortom ~1,5 km, och uppifrån där en planta är under en pixel | **kronskiktet**: terrängen höjd med vegetationens höjd, färgad med en geometrisk-optisk modell ur cellens statistik | sammandrag per cell, ~8 byte |
+
+**Mellanbandet ritar de verkliga plantorna, förenklade.** I en ring mellan
+300 m och 1,2 km ligger omkring 42 000 celler, med 6,5 plantor per cell
+(M0:s jämvikt) omkring 275 000 plantor. Som impostorer är det två trianglar
+var, vilket är lätt för grafikkortet. Över tråden blir det 2–4 MB första
+gången rutorna hämtas och sedan bara ändringar, eftersom floran ändras i
+dygns- eller veckotakt. Fördelen är avgörande: det är **samma** planta man
+närmar sig, så ett träd i fältet på 1 km står kvar på samma plats när man
+går fram till det.
+
+Impostorerna förberäknas en gång i klienten ur närbandets modeller, i ett
+litet bibliotek av former (avsnitt 10.3) och från flera vinklar
+(oktaedriska impostorer). De skuggas med kronans BRDF och med en
+skuggningsterm ur cellens täthet, så att ett bestånd blir mörkare inuti än i
+brynet.
+
+**Fjärranbandet ritar statistiken.** Per cell: plantor per m² (λ),
+medelhöjd och högsta höjd, medelkronradie, bladarealindex (Λ), bladandel och
+medelstruktur. Ur dem räknas:
+
+- **profilen:** terrängens siluett höjs med vegetationens höjd, så att en
+  skog på en ås bryter horisonten och ett skogsbryn blir en vägg;
+- **ljuset:** andelen solbelyst krona, skuggad krona, solbelyst mark och
+  skuggad mark, som funktion av sol, siktlinje och kronornas täthet, höjd och
+  form (Li & Strahler 1992; fyra komponenter). Pixelns färg är summan av
+  komponenternas reflektans, och hotspot och motljus följer av geometrin;
+- **slutningen:** markens andel faller längs siktlinjen enligt 9.1 punkt 2.
+
+**Övergångarna** tonas över 100–200 m med dithering, inte med genomskinlighet.
+Kravet är mätbart: för varje cell i övergången ska medelluminansen vara
+densamma ritad i båda banden, inom ett fastlagt tröskelvärde. Det är ett
+test som går att köra automatiskt.
+
+### 9.7 Kloner och kohorter
+
+P8 föreslår kloner för gräs och örter och kohorter för groddplantor, så att
+en slot bär många skott. A8 (TODO 1) väntar på beslutet om vad en modellplanta
+motsvarar. Bilden måste klara båda: en slot med en yta och ett antal skott
+ritas som en fläck av skott, utströdda med samma konvention som platsen i
+cellen. Det är samma statistiska maskineri som fjärranbandet, tillämpat
+nära.
+
+### 9.8 Böljande fält
+
+"Böljande" bärs i första hand av terrängen: släta fält över mjukt kuperad
+mark, där låg sol ger mjuka ljusgradienter. Det kräver interpolerade normaler
+(avsnitt 11) och solen ur modellen. **Vind i gräset finns inte i modellen**,
+som räknar med en fast vind på 2 m/s i ET₀. Vågor som rör sig över ett fält
+vore en konvention utan storhet bakom, och det är användarens beslut om den
+ska finnas (avsnitt 16).
+
+### 9.9 Vad bilden kommer att visa i dag
+
+Med floran efter P2–P4 (bladarealindex 0,5, 275–314 g/m², 76–79 % av ljuset
+till marken) visar bilden en gles stäpp: grönt mot horisonten, brunt under
+fötterna, enstaka buskar i profil. **Skog uppstår i bilden när modellen
+bygger skog**, alltså när P6 ger kronor och stjälkar som når höjd. Bilden
+ska inte ligga före dynamiken.
+
+## 10. Arkitekturen — *Förslag*
+
+### 10.1 Rollerna
+
+- **Simuleringens tråd** kopierar en gång per tick de fält som visas, efter
+  att passen skrivit klart. Inget annat. Kopian är några tiotal MB vid 2048²
+  och tar millisekunder (ska mätas).
+- **Serverns tråd** bygger rutor och nivåer, kvantiserar och komprimerar.
+  numpy och zlib släpper GIL:en för stora buffertar, men hur väl det håller
+  ska mätas innan något byggs.
+- **Klienten** bestämmer allt som rör bilden: kamera, band, lägen, färger.
+  Kameran rör sig utan rundtur.
+
+Principen från dagens server står kvar: en tittare bromsar aldrig
+simuleringen, och en långsam klient hoppar över i stället för att köa.
+
+### 10.2 Rutorna
+
+Världen delas i rutor om 64×64 celler, 1 024 stycken vid 2048². Varje ruta
+finns i nivåer (full, halv, fjärdedel …), nedskalade med medel för
+kontinuerliga fält och med den vanligaste klassen för `wet_kind`. Varje ruta
+och fält har ett versionsnummer. Klienten ber om rutor och nivåer efter
+avståndet, och servern skickar bara det som ändrats sedan klienten fick det.
+Fälten har olika takt: höjden aldrig, vattnet och markfukten per tick,
+floran i sin egen takt.
+
+Viewern ovanifrån flyttas till samma rutor; utzoomad hämtar den en grov nivå.
+
+### 10.3 Vad som skickas
+
+| data | form | takt |
+|---|---|---|
+| höjd | 16 bitar över världens spann, rutor och nivåer; klienten sparar den mellan anslutningar med scenario och frö som nyckel | en gång |
+| vattenytans höjd, markfukt, förna, temperatur | 8–16 bitar per cell, rutor | per tick, eller glesare långt bort |
+| cellens vegetation: λ, höjd (medel, högsta), kronradie, Λ, bladandel, struktur | ~8 byte per cell, rutor | florans takt |
+| plantor i mellanbandet: id, plats i cellen, höjd, krona, bladandel, struktur | ~8 byte per planta, rutor | florans takt |
+| plantor i närbandet: som ovan med full precision plus rot och underskott för klickningen | ~20 byte per planta, cirkel kring kameran | florans takt |
+| djur: **id**, position, riktning, massa, anspråk, kanaler | som i dag plus id | per tick |
+
+**Plantans geometri flyttas till `viewframe.py`** och får en ägare.
+`platsbild.vaxtgeometri` anropar den. Höjden är Niklas & Enquist tills steg
+4 ger en höjd i `phenotype.py`, och då byts källan utan protokollbyte.
+**Formen skickas som tal, inte som klass**: höjd, krona, struktur och
+bladandel, så att klienten väljer form steglöst ur formbiblioteket (en tuva
+vid låg struktur, en buske i mitten, en krona på stam vid hög struktur och
+höjd). Den gamla klassningen `s ≥ 0,5` försvinner.
+
+**Djuren får id i bildrutan**, eftersom de ska interpoleras mellan rutor och
+slotindex återanvänds (CLAUDE.md, princip 5).
+
+### 10.4 Transporten
+
+Servern får en WebSocket- och HTTP-del i standardbiblioteket: handskakningen
+är en SHA-1 och några rader, och de statiska filerna serveras från repot.
+SSH-tunneln står kvar som säkerhetsposition. Formatet är dagens, med
+buffertarna på jämna 4-byte-gränser så att JavaScript kan läsa dem som
+`Float32Array`, och zlib packas upp med `DecompressionStream("deflate")`.
+
+### 10.5 Klienten
+
+En webbsida med WebGL2. Webbläsaren ger muslåsning för förstapersonsvy,
+fungerar på vilken dator som helst och kräver ingen installation.
+Alternativet, pygame med moderngl, behåller Python men lägger ett beroende
+och OpenGL 3.3 på varje klient. Valet mellan three.js (sparad i repot) och
+rå WebGL2 väntar på beslut (avsnitt 16).
+
+## 11. Terrängen och vattnet — *Förslag*
+
+- **Höjdkarta som textur**, 2048² × 16 bitar = 8 MB på grafikkortet.
+  Terrängen ritas som ett fast nät kring kameran (clipmap), tätt nära och
+  glest långt bort, och nätets hörn hämtar höjden ur texturen. Antalet
+  trianglar är omkring en halv miljon oavsett världens storlek.
+- **Torusen** fås gratis med en textur som upprepas.
+- **Hexförskjutningen** räknas i hörnskuggaren ur rad och kolumn; ingen
+  triangulering.
+- **Mjuka normaler** ur grannarnas höjd. Hexfacetterna försvinner.
+- **Vattnet** är en egen yta på vattenytans höjd, klippt där det
+  interpolerade djupet blir noll. Det ger mjuka stränder. Tonen tas ur
+  djupet, och himlen speglas med Fresnel. Var stranden går mellan två
+  cellcentrum är konvention.
+- **Terrängens egen skugga** räknas ur höjdkartan på grafikkortet och räknas
+  om när solhöjden ändras med årstiden. Nära kameran används skuggkartor i
+  flera nivåer för plantor och djur.
+
+## 12. Ljus, luft och färg — *Förslag*
+
+- **Solen** ur modellens latitud, deklination och årstid. Ljusstyrkan ur
+  instrålningen modellen redan räknar.
+- **Atmosfären** fysiskt, med förberäknade tabeller för ljusspridning
+  (Bruneton & Neyret 2008, Hillaire 2020). Rayleighdelen är fast; aerosolen
+  och därmed sikten är konvention, förval 30 km.
+- **Reflektansen** för blad, vissnade blad, jord (torr och fuktig), förna och
+  vatten ur en liten tabell med källa (avsnitt 17).
+- **Tonmappning** av ACES-typ och korrekt sRGB-hantering.
+- **Molnskuggor** valfritt: andelen ur CRU-månaden, formen konvention.
+
+## 13. Djuren — *Förslag*
+
+Ellipsoider med dagens storlekskonvention (`0,33 · M^(1/3)` m), riktning ur
+bildrutan, rörelse interpolerad över en ticks längd. Vid 2048² kan en tick
+ta sekunder (P8 räknar med 4–8 s utan åtgärder), så interpolationen bär
+nästan all rörelse i bilden. Paus och en ny takt-kontroll (tick per sekund,
+bara väggklocka) låter tittaren hinna med.
+
+## 14. Instrumentet — *Förslag*
+
+Bilden är ett mätinstrument, och vyn i realtid ska vara ett bättre sådant:
+
+- **Klicka** på en planta eller ett djur och se dess tal (id, massa, rot,
+  struktur, bladunderskott; för djur energi, skada, anspråk).
+- **Draperade fält**: markfukt, temperatur, förna, täckning, kväve, lagda
+  över terrängen. Höjdkurvor ritas av fragmentskuggaren.
+- **Perceptionen på marken**: djurets sektorkanaler och
+  uppehållsfördelningen (protokoll 9) ritas som dekaler i landskapet.
+- **Bildtexten** räknar upp de konventioner som gäller, som i stillbilden.
+
+## 15. Konventioner — *Förslag*
+
+Tillägg till tabellen i avsnitt 2:
+
+| det som ritas | källa | status |
+|---|---|---|
+| plantans form ur höjd, krona och struktur | formbiblioteket | **konvention** |
+| impostorns bild | förberäknad ur närbandets modell | **konvention** |
+| kronskiktets ljus | Li & Strahler 1992, ur cellens λ, höjd, krona, Λ | modellens statistik, ritad med en optisk modell |
+| solens läge | modellens latitud och årstid | modellens |
+| sikten | 30 km | **konvention** |
+| stranden mellan cellcentrum | interpolerat djup | **konvention** |
+| molnens form | — | **konvention**, andelen modellens |
+| skott i en klon eller kohort | utströdda ur slotens id | **konvention** |
+| vind i gräset | — | **ej beslutad** (avsnitt 9.8) |
+
+## 16. Risker, öppna frågor och beslut
+
+**Beslut som väntar på användaren:**
+
+1. Realtid nu i stället för senare (avsnitt 1). Detta whitepaper förutsätter
+   ja.
+2. Webbläsare (WebGL2) eller pygame med moderngl. Förslaget: webbläsare.
+3. three.js sparad i repot eller rå WebGL2. Terrängen och kronskiktet skrivs
+   ändå själva; three.js ger kamera, instansiering och skuggkartor.
+4. Vind i gräset: ingen, eller en uttalad konvention.
+
+**Risker som ska mätas före bygget:**
+
+- Kopian i simuleringens tråd och packningen i serverns tråd vid 2048²:
+  tid, och hur mycket GIL:en låter dem gå parallellt.
+- Cellstatistiken (högsta höjd per cell kräver ett maximum över tiotals
+  miljoner plantor) och dess kostnad per florasteg.
+- Trafiken i verklig skala. Det finns inget scenario större än 256²; ett
+  1024²- eller 2048²-scenario behövs först.
+- Om impostorerna i mellanbandet ger rätt medelljus mot närbandet (9.6).
+
+**Öppet:** formbibliotekets former före steg 4; hur en klon ritas innan A8 är
+beslutat; sikten som konvention eller ur modellens fukt när den finns.
+
+## 17. Källor — *Förslag*
+
+Listade i `refs/README.md` avsnitt 9. Ingen finns ännu i `refs/`; talen i
+avsnitt 9 som inte är egna räkningar ska beläggas där innan de förs in som
+*Mätt* eller *Beslutat*.

@@ -142,3 +142,17 @@ kontrollerat.
 | `loehle-1988.pdf` | Loehle C (1988). Tree life history strategies: the role of defenses. *Can. J. For. Res.* 18: 209–222 (inskannad; text via OCR i `runs/refs-text/loehle-1988.txt`) | 159 nordamerikanska trädarter: lång livslängd kräver investering i försvar (tjock bark, försvarskemi), som saktar tillväxten; snabb tillväxt kan ersätta försvaret men ger snabb nedgång vid mognaden; hos lövträd följer livslängden vedens volymetriska energiinnehåll (försvarsämnen), hos barrträd vedens rötresistens; tillväxttakt och livslängd negativt korrelerade; tidig mognad följer kort liv (sammanfattningen, s. 209; bilaga 1) | **finns** |
 | `difilippo-2015.pdf` | Di Filippo A, Pederson N, Baliva M, Brunetti M, Dinella A, Kitamura K, Knapp HD, Schirone B, Piovesan G (2015). The longevity of broadleaf deciduous trees in Northern Hemisphere temperate forests: insights from tree-ring series. *Front. Ecol. Evol.* 3: 46 | lövträdens högsta ålder 300–400 år i tempererad gammelskog; långsam tillväxt ger längre liv, och storleken snarare än åldern begränsar livslängden; de äldsta träden levde mest i underordnad ställning (sammanfattningen, s. 1); kärnröta ökar med åldern (s. 2) | **finns** |
 | — | Thomas H (2013). Senescence, ageing and death of the whole plant. *New Phytol.* 197: 696–711 | helplantans åldrande, monokarpi | ska hämtas |
+
+### 9. Bilden i realtid (`docs/bilden.md` del II)
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| — | Li X, Strahler AH (1992). Geometric-optical bidirectional reflectance modeling of the discrete crown vegetation canopy: effect of crown shape and mutual shadowing. *IEEE Trans. Geosci. Remote Sens.* 30: 276–292 | kronskiktets fyra komponenter (solbelyst och skuggad krona och mark) ur kronornas täthet, höjd och form; gapet mellan kronor mot siktvinkeln (9.1, 9.6) | saknas |
+| — | Wanner W, Li X, Strahler AH (1995). On the derivation of kernels for kernel-driven models of bidirectional reflectance. *J. Geophys. Res.* 100: 21077–21089 | Ross-Thick och Li-Sparse, hotspot och motljus (9.2) | saknas |
+| — | Lucht W, Schaaf CB, Strahler AH (2000). An algorithm for the retrieval of albedo from space using semiempirical BRDF models. *IEEE Trans. Geosci. Remote Sens.* 38: 977–998 | MODIS BRDF/albedo, kärnornas parametrar (9.2) | saknas |
+| — | Nilson T (1971). A theoretical analysis of the frequency of gaps in plant stands. *Agric. Meteorol.* 8: 25–38 | luckfrekvensen mot siktvinkeln (9.1) | saknas |
+| — | Koschmieder H (1924). Theorie der horizontalen Sichtweite. *Beitr. Phys. freien Atmos.* 12: 33–53, 171–181 | kontrastens avtagande och sikten `V = 3,912/σ` (9.3) | saknas |
+| — | Bruneton E, Neyret F (2008). Precomputed atmospheric scattering. *Comput. Graph. Forum* 27: 1079–1086 | atmosfärens ljusspridning i realtid (12) | saknas (fri) |
+| — | Hillaire S (2020). A scalable and production ready sky and atmosphere rendering technique. *Comput. Graph. Forum* 39: 13–22 | samma, billigare (12) | saknas (fri) |
+| — | Jacquemoud S, Baret F (1990). PROSPECT: a model of leaf optical properties spectra. *Remote Sens. Environ.* 34: 75–91 | bladens reflektans, gröna och vissnade (12) | saknas |
+| — | albedo per marktäcke (skog, gräsmark, bar jord torr och fuktig), till exempel Oke TR (1987) *Boundary Layer Climates*, tabell 1.1 | skogen mörkare än gräsmark (9.2), reflektanstabellen (12) | ska letas fram |
