@@ -1050,6 +1050,9 @@ def parse_args() -> argparse.Namespace:
                     help="låt anslutna viewers pausa körningen")
     ap.add_argument("--serve-fps", type=float, default=10.0,
                     help="högsta antal bildrutor per sekund att packa")
+    ap.add_argument("--serve-selftest", action="store_true",
+                    help="skicka en Adler-32 per array och rutblock, så att klienten "
+                         "kan visa att avkodningen stämmer (docs/bilden.md 18)")
     ap.add_argument("--snapshot-every", type=int, default=0,
                     help="skriv en PNG av världen var N:te tick (0 = av)")
     ap.add_argument("--snapshot-dir", type=str, default="snapshots",
@@ -1807,6 +1810,7 @@ def _run_loop(a: argparse.Namespace, seed: int, pop: Population,
             port=int(a.serve),
             fps=float(a.serve_fps),
             control=bool(a.serve_control),
+            selftest=bool(a.serve_selftest),
         )
 
     snapshot_every = max(0, int(a.snapshot_every))

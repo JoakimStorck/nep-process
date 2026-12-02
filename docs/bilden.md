@@ -483,6 +483,11 @@ SSH-tunneln står kvar som säkerhetsposition. Formatet är dagens, med
 buffertarna på jämna 4-byte-gränser så att JavaScript kan läsa dem som
 `Float32Array`, och zlib packas upp med `DecompressionStream("deflate")`.
 
+*Byggt i 0304 (protokoll 12).* WebSocket och filerna i `web/` delar port
+med pygame-klientens TCP: servern läser första raden och känner igen
+`GET`. Buffertarna ligger på 8-byte-gränser. `webbprov.py` styr Firefox utan
+fönster över WebDriver BiDi, så att sidan kan prövas på maskinen.
+
 ### 10.5 Klienten
 
 En webbsida med WebGL2. Webbläsaren ger muslåsning för förstapersonsvy,
@@ -608,8 +613,9 @@ i samma commit. Tre slag av steg:
 **Självtestet.** Servern kan med en flagga skicka en kontrollsumma per array
 i rutans huvud, räknad i Python. Klienten räknar samma summa efter
 avkodningen och visar *avkodning OK* eller vilket fält som skiljer. Det
-ersätter en JavaScript-testsvit, eftersom maskinen saknar node och en
-webbläsare under automatisk styrning.
+ersätter en JavaScript-testsvit, eftersom maskinen saknar node. Sedan 0304
+styr `webbprov.py` Firefox utan fönster (WebDriver BiDi), så självtestets
+utfall, HUD:ens tal och bilden ur den fasta kameran läses av här.
 
 **Protokollet** stegas en version per patch som ändrar det, och pygame-viewern
 följer med i samma patch så att den aldrig står på ett annat protokoll än
@@ -624,7 +630,7 @@ servern.
 | A3 | instrument | plantans geometri flyttas från `platsbild.py` till `viewframe.py` med en ägare; formen som tal | bitprov; stillbilden ur samma underlag är byte för byte lika |
 | A4 | instrument | ögonblicksbilden: simuleringens tråd kopierar, serverns tråd packar | bitprov; ms/tick med ansluten viewer mätt före och efter vid 256² och 1024² |
 | A5 | instrument | protokoll 11, rutorna: 64×64 celler, nivåer, versioner, `tiles`-förfrågan; pygame-viewern flyttas till dem | bitprov; trafik och packning vid 1024² mätta mot A1 — *klart i 0303* (10.2) |
-| A6 | instrument | WebSocket och statiska filer i `viewer_server.py`, standardbiblioteket; buffertarna på 4-byte-gränser; självtestets kontrollsummor | bitprov; en tom sida i webbläsaren visar *avkodning OK* och samma HUD-tal som pygame |
+| A6 | instrument | WebSocket och statiska filer i `viewer_server.py`, standardbiblioteket; buffertarna på 4-byte-gränser; självtestets kontrollsummor | bitprov; en tom sida i webbläsaren visar *avkodning OK* och samma HUD-tal som pygame — *klart i 0304* (8-byte-gränser) |
 | A7 | instrument | solens läge (höjd och riktning) och instrålningen som skalärer i bildrutan, räknade ur `klimat.py`, så att klienten inte bär en egen solmodell | bitprov |
 
 ### Etapp B — klienten, landskapet

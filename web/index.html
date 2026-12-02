@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>nep-process — bilden</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0e1216; color: #d2dce6;
+               font: 14px/1.45 Menlo, "DejaVu Sans Mono", monospace; }
+  #hud { position: fixed; left: 12px; top: 10px; white-space: pre; pointer-events: none;
+         text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  #selftest { position: fixed; right: 12px; top: 10px; padding: 2px 8px; border-radius: 3px;
+              background: #222a; }
+  #selftest.ok { background: #1d5a2b; color: #e8ffe8; }
+  #selftest.fel { background: #7a1d1d; color: #ffe8e8; }
+</style>
+</head>
+<body>
+<pre id="hud">laddar</pre>
+<div id="selftest"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

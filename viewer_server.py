@@ -19,6 +19,13 @@ simuleringen. Det styr hela konstruktionen.
 Att flera klienter kan titta samtidigt följer av att packningen sker en
 gång och delas. Kostnaden per extra tittare är en socketskrivning.
 
+Samma port tar två slags klienter (0304, P9 A6). pygame-klienten skickar en
+rad JSON och får råa meddelanden över TCP. En webbläsare skickar en
+HTTP-förfrågan: `GET /ws?protocol=N` uppgraderas till en WebSocket, där varje
+meddelande går som ett binärt WebSocket-meddelande och kommandona som text, och
+varje annan `GET` serveras som en fil ur `web/`. Allt med standardbiblioteket:
+handskakningen är en SHA-1 och några rader.
+
 Servern binder till 127.0.0.1 som förval. Det är inte en begränsning utan
 en säkerhetsposition: nå den utifrån med en SSH-tunnel
 
@@ -32,10 +39,15 @@ kan se världen.
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
+import os
 import socket
+import struct
 import threading
 import time
+from urllib.parse import parse_qs, urlsplit
 
 from viewframe import (PROTOCOL_VERSION, TileGeneration, ViewFrame, pack,
                        pack_static, pack_tiles, static_from_frame, tiles_from_rects)
@@ -46,11 +58,15 @@ class _Client:
     # tilldelas i `__init__` ger AttributeError vid första anslutningen — och
     # felet dyker upp i accept-tråden, alltså efter att servern rapporterat att
     # den lyssnar och utan att körningen avbryts.
-    __slots__ = ("sock", "addr", "wake", "thread", "reader", "alive", "sent",
+    __slots__ = ("ws", "send_lock", "sock", "addr", "wake", "thread", "reader", "alive", "sent",
                  "dropped", "view", "sent_static", "tile_rects", "tile_seq", "want", "want_key",
                  "have", "tile_bytes")
 
-    def __init__(self, sock: socket.socket, addr) -> None:
+    def __init__(self, sock: socket.socket, addr, ws: bool = False) -> None:
+        # En WebSocket ramar in varje meddelande; skrivningar från sändar- och
+        # läsartråden (svar på ping) får inte flätas in i varandra.
+        self.ws = bool(ws)
+        self.send_lock = threading.Lock()
         self.sock = sock
         self.addr = addr
         self.wake = threading.Event()
@@ -78,7 +94,37 @@ class _Client:
 
     @property
     def name(self) -> str:
-        return f"{self.addr[0]}:{self.addr[1]}"
+        return f"{self.addr[0]}:{self.addr[1]}" + (" (webb)" if self.ws else "")
+
+    def send(self, data: bytes, opcode: int = 2) -> None:
+        """Ett meddelande till klienten: rått över TCP, en binär ram över WebSocket."""
+        with self.send_lock:
+            if self.ws:
+                self.sock.sendall(_ws_header(opcode, len(data)) + data)
+            else:
+                self.sock.sendall(data)
+
+
+# WebSocket, RFC 6455: GUID:en som handskakningens nyckel hashas med.
+_WS_GUID = b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+
+# Filtyper för det som serveras ur `web/`. JavaScript-moduler måste ha en
+# JavaScript-typ, annars vägrar webbläsaren köra dem.
+_MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+         ".css": "text/css; charset=utf-8", ".png": "image/png", ".txt": "text/plain; charset=utf-8",
+         "": "text/plain; charset=utf-8"}
+
+WEB_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
+
+
+def _ws_header(opcode: int, n: int) -> bytes:
+    """Ramhuvud från servern: FIN, opkod, längd, ingen mask."""
+    b0 = 0x80 | int(opcode)
+    if n < 126:
+        return struct.pack("!BB", b0, n)
+    if n < 65536:
+        return struct.pack("!BBH", b0, 126, n)
+    return struct.pack("!BBQ", b0, 127, n)
 
 
 class ViewerServer:
@@ -90,6 +136,8 @@ class ViewerServer:
         compress: bool = True,
         verbose: bool = True,
         control: bool = False,
+        selftest: bool = False,
+        web_root: str = WEB_ROOT,
     ) -> None:
         self.host = str(host)
         self.port = int(port)
@@ -98,6 +146,9 @@ class ViewerServer:
         self.verbose = bool(verbose)
 
         self.control = bool(control)
+        # Självtestet: Adler-32 per array och rutblock i varje meddelande.
+        self.selftest = bool(selftest)
+        self.web_root = os.path.realpath(web_root)
         self.paused = False
         self.paused_by = ""
         self.paused_seconds = 0.0
@@ -135,7 +186,9 @@ class ViewerServer:
         self._packer.start()
         self._log(
             f"lyssnar på {self.host}:{self.port} (protokoll {PROTOCOL_VERSION}, "
-            f"styrning {'på' if self.control else 'av'})"
+            f"styrning {'på' if self.control else 'av'}"
+            f"{', självtest' if self.selftest else ''}); "
+            f"webbläsaren: http://{self.host}:{self.port}/"
         )
 
     # ---------- publikt ----------
@@ -304,7 +357,7 @@ class ViewerServer:
         frame.paused_by = self.paused_by
         frame.control_enabled = self.control
         self.frames_packed += 1
-        return pack(frame, compress=self.compress)
+        return pack(frame, compress=self.compress, selftest=self.selftest)
 
     def _republish(self) -> None:
         """
@@ -329,6 +382,8 @@ class ViewerServer:
             print(f"[viewer-server] {msg}", flush=True)
 
     def _accept_loop(self) -> None:
+        # Handskakningen går i en egen tråd per anslutning, så att en
+        # webbläsare som hämtar tio filer inte håller upp nästa anslutning.
         while self._running:
             try:
                 sock, addr = self._srv.accept()
@@ -336,82 +391,208 @@ class ViewerServer:
                 continue
             except OSError:
                 break
+            threading.Thread(target=self._handshake, args=(sock, addr), daemon=True).start()
 
+    def _handshake(self, sock: socket.socket, addr) -> None:
+        try:
+            sock.settimeout(5.0)
+            first, rest = self._read_until(sock, b"\n")
+            if first.startswith(b"GET "):
+                head, rest = self._read_until(sock, b"\r\n\r\n", first + b"\n" + rest)
+                self._http(sock, addr, head.decode("latin-1"), rest)
+                return
+            got = int(json.loads(first.decode("utf-8")).get("protocol", -1))
+            if got != PROTOCOL_VERSION:
+                reply = {
+                    "ok": False,
+                    "error": (
+                        f"klienten talar protokoll {got}, servern "
+                        f"{PROTOCOL_VERSION} — kör samma commit i båda ändar"
+                    ),
+                }
+                sock.sendall((json.dumps(reply) + "\n").encode("utf-8"))
+                sock.close()
+                self._log(f"avvisade {addr}: protokoll {got}")
+                return
+            sock.sendall((json.dumps({"ok": True}) + "\n").encode("utf-8"))
+            self._register(_Client(sock, addr))
+        except Exception as exc:
+            self._log(f"handskakning misslyckades mot {addr}: {exc}")
             try:
-                sock.settimeout(5.0)
-                hello = self._read_line(sock)
-                got = int(json.loads(hello).get("protocol", -1))
-                if got != PROTOCOL_VERSION:
-                    reply = {
-                        "ok": False,
-                        "error": (
-                            f"klienten talar protokoll {got}, servern "
-                            f"{PROTOCOL_VERSION} — kör samma commit i båda ändar"
-                        ),
-                    }
-                    sock.sendall((json.dumps(reply) + "\n").encode("utf-8"))
-                    sock.close()
-                    self._log(f"avvisade {addr}: protokoll {got}")
-                    continue
-                sock.sendall((json.dumps({"ok": True}) + "\n").encode("utf-8"))
-                sock.settimeout(10.0)
-                # Statiken före första bildrutan. Finns ingen ännu — ingen
-                # bildruta har publicerats — skickas den när den byggs, av
-                # sändarslingan. Klienten ritar utan terräng tills dess i
-                # stället för att blockera.
-                with self._lock:
-                    frame0 = self._latest_frame
-                if frame0 is not None:
-                    sock.sendall(self._static_blob(frame0))
-                    sent_static = True
-                else:
-                    sent_static = False
-            except Exception as exc:
-                self._log(f"handskakning misslyckades mot {addr}: {exc}")
-                try:
-                    sock.close()
-                except OSError:
-                    pass
-                continue
+                sock.close()
+            except OSError:
+                pass
 
-            c = _Client(sock, addr)
-            c.sent_static = sent_static
-            c.thread = threading.Thread(target=self._send_loop, args=(c,), daemon=True)
-            c.reader = threading.Thread(target=self._recv_loop, args=(c,), daemon=True)
-            with self._lock:
-                self._clients.append(c)
-                has_frame = self._latest is not None
-                has_stale = self._latest_frame is not None
-            c.thread.start()
-            c.reader.start()
+    def _http(self, sock: socket.socket, addr, head: str, rest: bytes) -> None:
+        """En HTTP-förfrågan: uppgradering till WebSocket, eller en fil ur `web/`."""
+        lines = head.split("\r\n")
+        parts = lines[0].split(" ")
+        target = parts[1] if len(parts) > 1 else "/"
+        hdr = {}
+        for ln in lines[1:]:
+            if ":" in ln:
+                k, v = ln.split(":", 1)
+                hdr[k.strip().lower()] = v.strip()
+        url = urlsplit(target)
+        if url.path == "/ws":
+            key = hdr.get("sec-websocket-key", "")
+            if "websocket" not in hdr.get("upgrade", "").lower() or not key:
+                self._http_reply(sock, 400, b"WebSocket-uppgradering saknas\n")
+                return
+            acc = base64.b64encode(hashlib.sha1(key.encode("ascii") + _WS_GUID).digest())
+            sock.sendall(b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n"
+                         b"Connection: Upgrade\r\nSec-WebSocket-Accept: " + acc + b"\r\n\r\n")
+            c = _Client(sock, addr, ws=True)
+            try:
+                got = int(parse_qs(url.query).get("protocol", ["-1"])[0])
+            except ValueError:
+                got = -1
+            if got != PROTOCOL_VERSION:
+                err = (f"sidan talar protokoll {got}, servern {PROTOCOL_VERSION} — "
+                       f"ladda om sidan från samma server")
+                c.send(json.dumps({"ok": False, "error": err}).encode("utf-8"), opcode=1)
+                c.send(struct.pack("!H", 1008), opcode=8)
+                sock.close()
+                self._log(f"avvisade {addr} (webb): protokoll {got}")
+                return
+            c.send(json.dumps({"ok": True, "protocol": PROTOCOL_VERSION,
+                               "selftest": self.selftest}).encode("utf-8"), opcode=1)
+            self._register(c, rest)
+            return
+        self._serve_file(sock, url.path)
 
-            # Väck den nya klienten om det redan finns en bildruta. Utan det
-            # får den vänta till nästa publicering — och står körningen still,
-            # pausad eller slut, kommer den aldrig. En ansluten klient som
-            # visar tom skärm ser ut som ett fel i klienten.
-            if has_frame:
-                c.wake.set()
-            elif has_stale:
-                # Det finns en bildruta men ingen packad — den byggdes medan
-                # ingen var ansluten, eller körningen har tagit slut. Packa om
-                # den så att den första klienten får se världen ändå.
-                self._republish()
-
-            self._log(f"klient ansluten: {c.name}  (totalt {len(self._clients)})")
+    def _serve_file(self, sock: socket.socket, path: str) -> None:
+        rel = path.lstrip("/") or "index.html"
+        full = os.path.realpath(os.path.join(self.web_root, rel))
+        # Bara filer under `web/`; `..` och symlänkar ut ur katalogen nekas.
+        if (os.path.commonpath([full, self.web_root]) != self.web_root
+                or not os.path.isfile(full)):
+            self._http_reply(sock, 404, b"finns inte\n")
+            return
+        with open(full, "rb") as fh:
+            body = fh.read()
+        mime = _MIME.get(os.path.splitext(full)[1].lower(), "application/octet-stream")
+        self._http_reply(sock, 200, body, mime)
 
     @staticmethod
-    def _read_line(sock: socket.socket, limit: int = 4096) -> str:
-        buf = b""
-        while b"\n" not in buf:
-            chunk = sock.recv(256)
+    def _http_reply(sock: socket.socket, status: int, body: bytes,
+                    mime: str = "text/plain; charset=utf-8") -> None:
+        reason = {200: "OK", 400: "Bad Request", 404: "Not Found"}.get(status, "")
+        try:
+            sock.sendall(
+                f"HTTP/1.1 {status} {reason}\r\nContent-Type: {mime}\r\n"
+                f"Content-Length: {len(body)}\r\nCache-Control: no-cache\r\n"
+                f"Connection: close\r\n\r\n".encode("latin-1") + body)
+        finally:
+            sock.close()
+
+    def _register(self, c: _Client, rest: bytes = b"") -> None:
+        """
+        Lägg till en klient som klarat handskakningen och starta dess trådar.
+        `rest` är det som redan lästs efter handskakningen; läsartråden börjar
+        med det.
+        """
+        c.sock.settimeout(10.0)
+        # Statiken före första bildrutan. Finns ingen ännu — ingen
+        # bildruta har publicerats — skickas den när den byggs, av
+        # sändarslingan. Klienten ritar utan terräng tills dess i
+        # stället för att blockera.
+        with self._lock:
+            frame0 = self._latest_frame
+        if frame0 is not None:
+            c.send(self._static_blob(frame0))
+            c.sent_static = True
+        c.thread = threading.Thread(target=self._send_loop, args=(c,), daemon=True)
+        c.reader = threading.Thread(target=self._ws_recv_loop if c.ws else self._recv_loop,
+                                    args=(c, rest), daemon=True)
+        with self._lock:
+            self._clients.append(c)
+            has_frame = self._latest is not None
+            has_stale = self._latest_frame is not None
+        c.thread.start()
+        c.reader.start()
+
+        # Väck den nya klienten om det redan finns en bildruta. Utan det
+        # får den vänta till nästa publicering — och står körningen still,
+        # pausad eller slut, kommer den aldrig. En ansluten klient som
+        # visar tom skärm ser ut som ett fel i klienten.
+        if has_frame:
+            c.wake.set()
+        elif has_stale:
+            # Det finns en bildruta men ingen packad — den byggdes medan
+            # ingen var ansluten, eller körningen har tagit slut. Packa om
+            # den så att den första klienten får se världen ändå.
+            self._republish()
+
+        self._log(f"klient ansluten: {c.name}  (totalt {len(self._clients)})")
+
+    @staticmethod
+    def _read_until(sock: socket.socket, sep: bytes, buf: bytes = b"",
+                    limit: int = 16384) -> tuple[bytes, bytes]:
+        """Läs till och med `sep`; returnera det före och det som lästs efter."""
+        while sep not in buf:
+            chunk = sock.recv(4096)
             if not chunk:
                 raise ConnectionError("klienten stängde under handskakning")
             buf += chunk
             if len(buf) > limit:
                 raise ValueError("handskakningen är för lång")
-        return buf.split(b"\n", 1)[0].decode("utf-8")
+        before, after = buf.split(sep, 1)
+        return before, after
 
-    def _recv_loop(self, c: _Client) -> None:
+    def _ws_recv_loop(self, c: _Client, rest: bytes = b"") -> None:
+        """
+        Ta emot från en webbläsare: textramar är kommandon, en rad JSON var,
+        som över TCP. Ramar från klienten är maskerade (RFC 6455 5.3). Ping
+        besvaras, stängning avslutar.
+        """
+        buf = bytearray(rest)
+
+        def need(n: int) -> bytes:
+            while len(buf) < n:
+                if not (self._running and c.alive):
+                    raise ConnectionError("stängd")
+                try:
+                    chunk = c.sock.recv(65536)
+                except socket.timeout:
+                    continue
+                if not chunk:
+                    raise ConnectionError("klienten stängde")
+                buf.extend(chunk)
+            out = bytes(buf[:n])
+            del buf[:n]
+            return out
+
+        msg = b""
+        try:
+            while self._running and c.alive:
+                b0, b1 = need(2)
+                op, n = b0 & 0x0F, b1 & 0x7F
+                if n == 126:
+                    (n,) = struct.unpack("!H", need(2))
+                elif n == 127:
+                    (n,) = struct.unpack("!Q", need(8))
+                if n > (1 << 20):
+                    raise ValueError("för stort meddelande från klienten")
+                mask = need(4) if b1 & 0x80 else b"\0\0\0\0"
+                data = bytes(x ^ mask[i & 3] for i, x in enumerate(need(n)))
+                if op == 8:
+                    break
+                if op == 9:
+                    c.send(data, opcode=10)
+                    continue
+                if op in (0, 1):
+                    msg += data
+                    if b0 & 0x80:
+                        line, msg = msg.decode("utf-8", "replace"), b""
+                        if line.strip():
+                            self._handle_command(c, line)
+        except Exception:
+            pass
+        c.alive = False
+        c.wake.set()
+
+    def _recv_loop(self, c: _Client, rest: bytes = b"") -> None:
         """
         Ta emot kommandon från en klient. En rad JSON per kommando.
 
@@ -425,7 +606,7 @@ class ViewerServer:
         vem som gjorde vad följer med i bildrutan, så att en paus aldrig ser
         ut som en hängning för den andra tittaren.
         """
-        buf = b""
+        buf = rest
         try:
             while self._running and c.alive:
                 try:
@@ -507,7 +688,7 @@ class ViewerServer:
                 # ingen statik. Den måste komma före rutan, annars ritar
                 # viewern en bild utan terräng och rättar den först nästa gång.
                 if not c.sent_static and frame0 is not None:
-                    c.sock.sendall(self._static_blob(frame0))
+                    c.send(self._static_blob(frame0))
                     c.sent_static = True
                 # Rutorna före bildrutan, så att bildrutan visar sitt eget tick.
                 if tiles is not None:
@@ -515,12 +696,12 @@ class ViewerServer:
                     if key != c.want_key:
                         c.want = tiles_from_rects(tiles.width, tiles.height, c.tile_rects)
                         c.want_key = key
-                    msg, ny = pack_tiles(tiles, c.want, c.have)
+                    msg, ny = pack_tiles(tiles, c.want, c.have, selftest=self.selftest)
                     if msg is not None:
-                        c.sock.sendall(msg)
+                        c.send(msg)
                         c.have.update(ny)
                         c.tile_bytes += len(msg)
-                c.sock.sendall(blob)
+                c.send(blob)
                 c.sent += 1
             except Exception:
                 break

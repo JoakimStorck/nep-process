@@ -85,7 +85,20 @@ import numpy as np
 # har. Höjden lämnar den statiska posten och blir en rutgrupp som aldrig byter
 # version. `claim_starts` (n_cells + 1 heltal, 16,8 MB vid 2048² även tom)
 # skickas som de celler som har rader och deras antal.
-PROTOCOL_VERSION = 11
+# 12: buffertarna ligger på 8-byte-gränser (P9 A6), så att en webbläsare kan
+# läsa dem direkt som `Float32Array` eller `BigInt64Array` utan kopia. Varje
+# array i bildrutan bär sin plats (`o`) i nyttolasten, och i ett rutblock
+# fylls varje fält ut till en multipel av åtta. Med självtestet på bär varje
+# array och block sin Adler-32 (`k`) över byten på tråden, så att en mottagare
+# kan visa att avkodningen gav samma byte som servern packade.
+PROTOCOL_VERSION = 12
+
+# Buffertarnas gräns på tråden.
+_ALIGN = 8
+
+
+def _pad8(n: int) -> int:
+    return (-int(n)) % _ALIGN
 
 # Vattnets topologi per cell. Ordningen är bindande — den är värdet i
 # `ViewFrame.wet_kind`.
@@ -785,7 +798,7 @@ def _dequantize(raw: np.ndarray, q) -> np.ndarray:
 
 
 def pack(frame: ViewFrame, compress: bool = True, *, magic: bytes = _MAGIC,
-         skip: frozenset[str] | None = None) -> bytes:
+         skip: frozenset[str] | None = None, selftest: bool = False) -> bytes:
     """
     Serialisera en bildruta eller en statisk post. Returnerar ett komplett
     ramat meddelande.
@@ -807,8 +820,12 @@ def pack(frame: ViewFrame, compress: bool = True, *, magic: bytes = _MAGIC,
     bufs: list[bytes] = []
 
     def _add(name: str, a: np.ndarray, q) -> None:
-        arrays.append({"n": name, "d": a.dtype.str, "s": list(a.shape), "q": q})
-        bufs.append(np.ascontiguousarray(a).tobytes())
+        b = np.ascontiguousarray(a).tobytes()
+        spec = {"n": name, "d": a.dtype.str, "s": list(a.shape), "q": q}
+        if selftest:
+            spec["k"] = zlib.adler32(b)
+        arrays.append(spec)
+        bufs.append(b)
 
     for f in _fields(frame):
         if f.name in skip:
@@ -828,12 +845,33 @@ def pack(frame: ViewFrame, compress: bool = True, *, magic: bytes = _MAGIC,
         else:
             scalars[f.name] = v
 
-    header = json.dumps(
-        {"protocol": PROTOCOL_VERSION, "scalars": scalars, "arrays": arrays},
-        separators=(",", ":"),
-    ).encode("utf-8")
-
-    payload = struct.pack("<I", len(header)) + header + b"".join(bufs)
+    # Platserna: huvudet fylls ut med blanksteg (giltig JSON) så att första
+    # bufferten börjar på en 8-byte-gräns, och varje buffert fylls ut med nollor.
+    # Platsen beror på huvudets längd, som beror på platserna; två varv räcker,
+    # eftersom ett tal som växer en siffra bara flyttar allt med en jämn gräns.
+    for _varv in range(10):
+        header = json.dumps(
+            {"protocol": PROTOCOL_VERSION, "scalars": scalars, "arrays": arrays},
+            separators=(",", ":"),
+        ).encode("utf-8")
+        start = 4 + len(header)
+        start += _pad8(start)
+        off, moved = start, False
+        for spec, b in zip(arrays, bufs):
+            if spec.get("o") != off:
+                spec["o"] = off
+                moved = True
+            off += len(b) + _pad8(len(b))
+        if not moved:
+            break
+    else:
+        raise RuntimeError("buffertarnas platser i bildrutan konvergerade inte")
+    header += b" " * (start - 4 - len(header))
+    parts = [struct.pack("<I", len(header)), header]
+    for b in bufs:
+        parts.append(b)
+        parts.append(b"\0" * _pad8(len(b)))
+    payload = b"".join(parts)
     flags = 0
     if compress:
         payload = zlib.compress(payload, 1)
@@ -844,6 +882,26 @@ def pack(frame: ViewFrame, compress: bool = True, *, magic: bytes = _MAGIC,
 def pack_static(static: WorldStatic, compress: bool = True) -> bytes:
     """Serialisera den statiska posten."""
     return pack(static, compress, magic=_MAGIC_STATIC, skip=frozenset())
+
+
+def check_frame(head: bytes, payload: bytes) -> list[str]:
+    """
+    Självtestet i Python: de arrayer vars byte inte stämmer med sin Adler-32.
+    Tom lista om allt stämmer eller om rutan saknar kontrollsummor.
+    """
+    flags, _n = struct.unpack("<BI", head[4:HEADER_SIZE])
+    if flags & 1:
+        payload = zlib.decompress(payload)
+    (hlen,) = struct.unpack("<I", payload[:4])
+    header = json.loads(payload[4:4 + hlen].decode("utf-8"))
+    bad = []
+    for spec in header["arrays"]:
+        if "k" not in spec:
+            continue
+        n = int(np.prod(spec["s"])) * np.dtype(spec["d"]).itemsize if spec["s"] else 0
+        if zlib.adler32(payload[spec["o"]:spec["o"] + n]) != spec["k"]:
+            bad.append(spec["n"])
+    return bad
 
 
 HEADER_SIZE = len(_MAGIC) + 5
@@ -897,8 +955,8 @@ def unpack(head: bytes, payload: bytes, cls=ViewFrame):
         dt = np.dtype(spec["d"])
         shape = tuple(spec["s"])
         n = int(np.prod(shape)) if shape else 0
+        off = int(spec["o"])
         raw = np.frombuffer(payload, dtype=dt, count=n, offset=off).reshape(shape)
-        off += n * dt.itemsize
         raw = _dequantize(raw, spec["q"])
         if spec["n"] in ("claim_rows_cell", "claim_rows_n"):
             rows[spec["n"]] = raw
@@ -1072,8 +1130,12 @@ class TileGeneration:
                 if g in self.versions and int(self.versions[g][tid]) == v:
                     self._cache[k] = b
 
-    def block(self, g: str, tid: int, level: int) -> bytes:
-        """Gruppens fält i en ruta och nivå, efter varandra, zlib-komprimerade."""
+    def block(self, g: str, tid: int, level: int) -> tuple[bytes, int]:
+        """
+        Gruppens fält i en ruta och nivå, efter varandra och vart och ett
+        utfyllt till en multipel av åtta byte, zlib-komprimerade; och Adler-32
+        över det okomprimerade blocket.
+        """
         v = int(self.versions[g][tid])
         key = (g, int(tid), int(level), v)
         b = self._cache.get(key)
@@ -1083,14 +1145,18 @@ class TileGeneration:
         parts = []
         for n in self.fields[g]:
             sub = self.q[n][r0:r0 + TILE, c0:c0 + TILE]
-            parts.append(_downsample(sub, w, h, level, _TILE_CLASSES.get(n, 0)).tobytes())
-        b = zlib.compress(b"".join(parts), 1)
+            raw = _downsample(sub, w, h, level, _TILE_CLASSES.get(n, 0)).tobytes()
+            parts.append(raw)
+            parts.append(b"\0" * _pad8(len(raw)))
+        raw = b"".join(parts)
+        b = (zlib.compress(raw, 1), zlib.adler32(raw))
         self._cache[key] = b
         return b
 
 
 def pack_tiles(gen: TileGeneration, want: dict[int, int],
-               have: dict[tuple[str, int], tuple[int, int]]) -> tuple[bytes | None, dict]:
+               have: dict[tuple[str, int], tuple[int, int]],
+               selftest: bool = False) -> tuple[bytes | None, dict]:
     """
     Rutmeddelandet till en klient: varje grupp och ruta den vill ha (`want`,
     ruta -> nivå) vars nivå eller version skiljer från det den har (`have`,
@@ -1105,8 +1171,8 @@ def pack_tiles(gen: TileGeneration, want: dict[int, int],
             v = int(ver[tid])
             if have.get((g, tid)) == (L, v):
                 continue
-            b = gen.block(g, tid, L)
-            blocks.append([g, int(tid), int(L), v, len(b)])
+            b, k = gen.block(g, tid, L)
+            blocks.append([g, int(tid), int(L), v, len(b)] + ([k] if selftest else []))
             bufs.append(b)
             ny[(g, tid)] = (L, v)
     if not blocks:
@@ -1117,6 +1183,8 @@ def pack_tiles(gen: TileGeneration, want: dict[int, int],
          "blocks": blocks},
         separators=(",", ":"),
     ).encode("utf-8")
+    # Blocken är komprimerade och packas upp var för sig, så deras plats i
+    # meddelandet behöver ingen gräns; gränserna gäller inuti varje block.
     payload = struct.pack("<I", len(header)) + header + b"".join(bufs)
     return _MAGIC_TILES + struct.pack("<BI", 0, len(payload)) + payload, ny
 
@@ -1144,9 +1212,12 @@ class TileAssembler:
             raise ValueError("rutornas värld har andra mått än den statiska posten")
         specs = header["fields"]
         off = 4 + hlen
-        for g, tid, L, _v, clen in header["blocks"]:
+        for blk in header["blocks"]:
+            g, tid, L, _v, clen = blk[:5]
             raw = zlib.decompress(payload[off:off + clen])
             off += clen
+            if len(blk) > 5 and zlib.adler32(raw) != blk[5]:
+                raise ValueError(f"självtest: rutblock {g} {tid} nivå {L} stämmer inte")
             c0, r0, w, h = tile_extent(W, H, tid)
             wl, hl = _level_shape(w, h, L)
             f = 1 << int(L)
@@ -1155,6 +1226,7 @@ class TileAssembler:
                 dt = np.dtype(d)
                 a = np.frombuffer(raw, dtype=dt, count=wl * hl, offset=p).reshape(hl, wl)
                 p += wl * hl * dt.itemsize
+                p += _pad8(p)
                 a = _dequantize(a, q)
                 if f > 1:
                     a = np.repeat(np.repeat(a, f, axis=0), f, axis=1)[:h, :w]

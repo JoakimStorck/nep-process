@@ -2729,6 +2729,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0301~~ | jämviktsskattningens värld kopierar terrängen och dräneringsnätet ur simuleringens värld i stället för att generera om dem | skalan, P8 | **klart**, se nedan — bit för bit samma drivare och store; uppstarten vid 1024² 36,7 → 28,0 s |
 | ~~0302~~ | `ViewFrame.tick` var alltid 0: populationen får en läsbar `tick` | bilden | **klart**, se nedan — rutan bär ticken; bitprov noll skillnad |
 | ~~0303~~ | protokoll 11: cellfälten i rutor om 64×64 celler med nivåer och versioner; bildrutan utan cellfält; pygame-klienten flyttad till rutorna | bilden, P9 A5 | **klart**, se nedan — nivå 0 bit för bit som protokoll 10; 1024²: bildrutan 0,8 ms mot 58, en kamera 0,20 MB; bitprov noll skillnad |
+| ~~0304~~ | protokoll 12: WebSocket och sidans filer på samma port, buffertar på 8-byte-gränser, självtestets kontrollsummor; första webbsidan och `webbprov.py` | bilden, P9 A6 | **klart**, se nedan — sidan i Firefox: avkodning OK och samma HUD-tal som pygame; bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2859,7 +2860,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), nästa steg A6 |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), nästa steg B1 |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 
@@ -2944,6 +2945,46 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### WebSocket och första sidan (0304)
+
+*Instrumentpatch, P9 A6 (`docs/bilden.md` 10.4 och 18), protokoll 12.*
+
+- **Samma port, två slags klienter.** Servern läser första raden: JSON är
+  pygame-klienten som förut; `GET /ws?protocol=N` uppgraderas till en
+  WebSocket (RFC 6455, handskakningen är en SHA-1), där varje meddelande går
+  som en binär ram och kommandona som text; varje annan `GET` serveras som en
+  fil ur `web/` (bara under katalogen). Handskakningen går i en tråd per
+  anslutning. SSH-tunneln är oförändrad.
+- **Protokoll 12.** Buffertarna i bildrutan ligger på 8-byte-gränser och bär
+  sin plats (`o`); huvudet fylls ut med blanksteg. I ett rutblock fylls varje
+  fält ut till en multipel av åtta. En webbläsare läser då varje buffert som
+  en typad array utan kopia.
+- **Självtestet** (`--serve-selftest`): varje array och rutblock bär sin
+  Adler-32 över byten på tråden. `viewframe.check_frame` och
+  `TileAssembler` prövar dem i Python, sidan i JavaScript.
+- **Sidan** (`web/index.html`, `web/js/`): avkodaren (`protokoll.js`, med
+  `DecompressionStream("deflate")` för zlib), världen ur rutorna som de
+  heltal som kom på tråden (`varld.js`), anslutningen med återanslutning och
+  omskickad rutförfrågan (`anslutning.js`), och HUD:en med pygame-viewerns
+  rader (`main.js`).
+- **`webbprov.py`** styr Firefox utan fönster över WebDriver BiDi, skriven
+  med standardbiblioteket: laddar en sida, väntar in ett villkor, läser
+  uttryck och konsolen och sparar en bild. Maskinen har Firefox 156 och
+  WebGL2 i det fönsterlösa läget, så klientens steg kan prövas här och inte
+  bara med självtestet.
+
+**Prövat** (`f6-256-utan-fauna-jamvikt`, servern i `run_headless --serve`):
+
+- Sidan i Firefox: **avkodning OK**, 338 arrayer och block med rätt
+  Adler-32, inga fel i konsolen.
+- Med körningen pausad från en Python-klient, så att båda ser samma
+  bildruta: sidans fyra HUD-rader är **tecken för tecken** desamma som
+  pygame-viewerns formler ger (tid, tick, djur, temperatur, flora, bar mark,
+  slutna celler, höjd, hav, sjö, fåra, markfukt).
+- pygame-klienten mot protokoll 12: 25 s utan fel. Rutprovet (nivå 0 bit för
+  bit som protokoll 10, nivåerna, torus, en värld 100×70) godkänt.
+- Bitprov 400 tick på `liten6`: noll skillnad. Rökprovet godkänt.
 
 ### Rutorna (0303)
 
