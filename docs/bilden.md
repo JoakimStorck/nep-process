@@ -458,7 +458,7 @@ hela fältet; en kamera i mitten (nivå 0 nära, 2 och 4 längre bort) 0,20 MB.
 | data | form | takt |
 |---|---|---|
 | höjd | 16 bitar över världens spann, rutor och nivåer; klienten sparar den mellan anslutningar med scenario och frö som nyckel | en gång |
-| vattenytans höjd, markfukt, förna, temperatur | 8–16 bitar per cell, rutor | per tick, eller glesare långt bort |
+| vattenytans höjd, markfukt, förna, temperatur | 8–16 bitar per cell, rutor; vattenytan i 16 bitar i höjdens skala, noll där inget vatten står (*byggt i 0308*) | per tick, eller glesare långt bort |
 | cellens vegetation: λ, höjd (medel, högsta), kronradie, Λ, bladandel, struktur | ~8 byte per cell, rutor | florans takt |
 | plantor i mellanbandet: id, plats i cellen, höjd, krona, bladandel, struktur | ~8 byte per planta, rutor | florans takt |
 | plantor i närbandet: som ovan med full precision plus rot och underskott för klickningen | ~20 byte per planta, cirkel kring kameran | florans takt |

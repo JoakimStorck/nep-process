@@ -96,7 +96,10 @@ import numpy as np
 # atmosfärens topp och vid marken, ur `klimat.py`. Klienten ritar solen ur dem
 # och bär ingen egen solmodell; bara tiden på dygnet är dess konvention,
 # eftersom modellens minsta steg är dygnet.
-PROTOCOL_VERSION = 13
+# 14: vattenytans höjd per cell (`vattenyta01`) i rutgruppen `mark` (P9 B3),
+# så att klienten kan lägga vattnet på havets, sjöns och fårans egen nivå i
+# stället för att gissa den ur klassen.
+PROTOCOL_VERSION = 14
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -246,6 +249,15 @@ class ViewFrame:
     elevation01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     wet_kind: np.ndarray = field(default_factory=lambda: np.zeros(0, np.uint8))
     soil01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    # `vattenyta01` är vattenytans höjd, marken plus det stående vattendjupet
+    # (`world.water`, härlett i hydro.derive_water), i samma skala som
+    # `elevation01`. Där inget vatten står (samma tröskel som `wet_kind`) är den
+    # noll. Havet står vid sin nivå, sjön vid magasinets nivå och fåran vid sitt
+    # Manningdjup. Ytan och inte djupet går på tråden: en sjö har en enda nivå,
+    # och ett fält där alla sjöns celler bär samma tal packas till nästan
+    # ingenting när nivån ändras. Uppmätt i demovärlden 256²: djupet lade 34 kB
+    # på varje tick i rutorna, ytan 6 kB.
+    vattenyta01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     has_terrain: bool = False
     elev_min: float = 0.0
     elev_max: float = 0.0
@@ -363,6 +375,16 @@ def _terrain_fields(world, n_cells: int):
                      0.0, 1.0).astype(np.float32, copy=False)
 
     return elev01, wet, soil01, lo, hi, True
+
+
+def _vattenyta01(world, lo: float, hi: float, has_terrain: bool) -> np.ndarray:
+    """Vattenytan i höjdspannets skala, noll där inget vatten står; tomt i en platt värld."""
+    if not has_terrain:
+        return np.zeros(0, np.float32)
+    w = np.asarray(world.water, dtype=np.float64)
+    thr = float(getattr(world.WP, "submerged_threshold", 1e-6))
+    yta = _norm(np.asarray(world.elevation, dtype=np.float64) + w, lo, hi)
+    return np.where(w > thr, yta, 0.0).astype(np.float32)
 
 
 def _flora_slots(store) -> np.ndarray:
@@ -630,6 +652,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         elevation01=elev01,
         wet_kind=wet,
         soil01=soil01,
+        vattenyta01=_vattenyta01(world, e_lo, e_hi, has_terr),
         has_terrain=has_terr,
         elev_min=e_lo,
         elev_max=e_hi,
@@ -794,6 +817,10 @@ _WIRE_U8: dict[str, tuple[float, float]] = {
 # synliga terrasser (protokoll 10); den skickas en gång och tål kostnaden.
 _WIRE_U16: dict[str, tuple[float, float]] = {
     "elevation01": (0.0, 1.0),
+    # Fårornas djup är centimeter mot ett höjdspann på tiotals meter; 8 bitar
+    # gav steg om 13 cm i demovärlden, 16 bitar ger 0,5 mm. Nollan (torr cell)
+    # är exakt, och en våt yta rundas aldrig till noll (se `_quantize`).
+    "vattenyta01": (0.0, 1.0),
 }
 
 # Fält som byter till en smalare heltalstyp utan att tappa något.
@@ -1029,7 +1056,7 @@ TILE_LEVELS = 7          # 64, 32, 16, 8, 4, 2, 1 celler per sida
 
 TILE_GROUPS: dict[str, tuple[str, ...]] = {
     "hojd": ("elevation01",),
-    "mark": ("wet_kind", "soil01", "temperature", "detritus01"),
+    "mark": ("wet_kind", "soil01", "temperature", "detritus01", "vattenyta01"),
     "flora": ("flora_shoot01", "claimed"),
 }
 TILED_FIELDS: frozenset[str] = frozenset(n for g in TILE_GROUPS.values() for n in g)

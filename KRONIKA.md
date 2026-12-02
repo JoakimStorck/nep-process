@@ -2733,6 +2733,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0305~~ | klientens skelett: three.js r187 i repot, scen, förstapersonskamera, HUD med konventioner | bilden, P9 B1 | **klart**, se nedan — sidan ritar i Firefox, kameran rör sig, självtestet OK |
 | ~~0306~~ | protokoll 13: solens deklination, solnedgångsvinkel och dygnets strålning i bildrutan, ur `klimat.py` | bilden, P9 A7 | **klart**, se nedan — strålningen tal för tal som förut; bitprov noll skillnad på två scenarier |
 | ~~0307~~ | terrängen i webbläsaren: höjdkartan som textur, nio nivåer kring kameran, solen ur bildrutan | bilden, P9 B2 | **klart**, se nedan — inga hål vid horisonten och ingen söm vid torusranden; att kasta pixlar falsifierat |
+| ~~0308~~ | protokoll 14: vattenytans höjd per cell i rutorna, för vattnet i webbläsaren | bilden, P9 B3 | **klart**, se nedan — ytan i stället för djupet: 6 kB per tick i stället för 34 kB i demovärlden; bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2948,6 +2949,37 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Vattenytan på tråden (0308)
+
+*Instrumentpatch, förarbete till P9 B3 (`docs/bilden.md` 10.3 och 11),
+protokoll 14.*
+
+Rutgruppen `mark` bär nu `vattenyta01`: marken plus det stående vattendjupet
+(`world.water`, härlett i `hydro.derive_water`), i samma skala som
+`elevation01` och i 16 bitar. Där inget vatten står, under samma tröskel som
+`wet_kind`, är den noll. Havet står vid sin nivå, sjön vid magasinets nivå
+och fåran vid sitt Manningdjup. Klienten behöver inte gissa någon nivå ur
+klassen.
+
+**Ytan, inte djupet, går på tråden.** Mätt med `rutprov` i
+`f6-256-utan-fauna-jamvikt`, första tre tick, hela världen på nivå 0:
+
+| fält | rutor nivå 0 | andra ticket |
+|---|---|---|
+| utan (0307) | 266,1 kB | 37,8 kB |
+| djupet | 301,6 kB | 72,2 kB |
+| ytan | 273,2 kB | 43,5 kB |
+
+Sjöns nivå ändras varje dygn, och då ändras djupet i varje sjöcell. Ytan är
+ett och samma tal över hela sjön och packas till nästan ingenting.
+
+**Prövat:** våta celler enligt ytan och enligt `wet_kind` är desamma
+(15 757, ingen skillnad). Efter tråden har havet en enda yta och sjöarna 31.
+Fårornas djup är 0,19–0,46 m, och det minsta överlever kvantiseringen
+(0,1904 m). Sjöarna är 0,7–25,5 m djupa. `rutprov` och `natprov` är
+godkända, och webbsidans självtest OK (515 arrayer och block). Bitprov på
+`liten6`, 400 tick: noll skillnad, invariantsviten godkänd.
 
 ### Terrängen i webbläsaren (0307)
 
