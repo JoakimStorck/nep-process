@@ -3159,6 +3159,36 @@ class Population:
         blad_m = np.maximum(0.0, shoot * (1.0 - struct)
                             - store.flora_leaf_deficit[fl].astype(np.float64, copy=False))
         resp = np.where(holds, self._respiration(blad_m, root * (1.0 - struct), T, dt), 0.0)
+        # Svälten (0294): ett underskott betalas med vävnad. Plantan krymper
+        # proportionellt i alla fack, strukturandelen står kvar, och den
+        # förbrukade vävnadens kväve går till reserven. Samma uttryck som
+        # kärnan.
+        under = holds & (light < resp) & (m > 0.0)
+        self._last_flora_svalt = 0.0
+        if np.any(under):
+            ui = np.flatnonzero(under)
+            m_u = m[ui]
+            ny = np.maximum(0.0, m_u + (light[ui] - resp[ui]))
+            ny32 = ny.astype(np.float32)
+            upp = ny32.astype(np.float64) > ny
+            if np.any(upp):
+                ny32[upp] = np.nextafter(ny32[upp], np.float32(0.0))
+            ny64 = ny32.astype(np.float64)
+            f = (m_u - ny64) / m_u
+            sl_u = fl[ui]
+            Dk = store.flora_leaf_deficit[sl_u].astype(np.float64)
+            n_vav = np.maximum(0.0, m_u * cost[ui] - Dk * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT))
+            # Reserven ligger i den lokala `reserve` tills passet skriver
+            # tillbaka den.
+            reserve[ui] += f * n_vav
+            store.flora_root_mass[sl_u] = (store.flora_root_mass[sl_u].astype(np.float64) * (1.0 - f)).astype(np.float32)
+            store.flora_leaf_deficit[sl_u] = (Dk * (1.0 - f)).astype(np.float32)
+            store.mass[sl_u] = ny32
+            store.energy[sl_u] = (ny64 * float(self.WP.E_labile_J_per_kg)
+                                  * (1.0 - struct[ui])).astype(np.float32)
+            self._last_flora_svalt = float((m_u - ny64).sum())
+            m = m.copy()
+            m[ui] = ny64
         netto = np.maximum(0.0, light - resp) / (1.0 + float(self.WP.tillvaxtresp_andel))
         self._last_flora_resp = float(resp.sum())
         vatten_satte = w_cap < netto
@@ -3444,6 +3474,8 @@ class Population:
         dshed_out = np.zeros(n, dtype=np.float64)
         # Det kväve plantan återtog vid förnafallet (0291).
         resorb_out = np.zeros(n, dtype=np.float64)
+        # Vävnad som andades bort i svälten (0294).
+        svalt_out = np.zeros(n, dtype=np.float64)
         claimed, lam, hsum, cellacc = self._flora_cell_buffers(n_cells)
 
         (shed_total, n_age, n_starve, produced, taken, died, light_lim,
@@ -3479,7 +3511,7 @@ class Population:
             float(self.WP.E_labile_J_per_kg),
             float(self.PP.flora_root_dieback),
             float(self.PP.flora_kvave_atertagning),
-            shed_out, dying_out, dm_out, grow_out, dshed_out, resorb_out,
+            shed_out, dying_out, dm_out, grow_out, dshed_out, resorb_out, svalt_out,
             claimed, lam, hsum, cellacc,
         )
 

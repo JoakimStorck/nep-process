@@ -145,7 +145,7 @@ def _growth_kernel_impl(
     m_floor_abs, seedling_floor, seed_cap_mult, e_labile, root_dieback,
     resorb,
     # --- utdata per planta, i `fl`-ordning -------------------------------
-    shed_out, dying_out, dm_out, grow_out, dshed_out, resorb_out,
+    shed_out, dying_out, dm_out, grow_out, dshed_out, resorb_out, svalt_out,
     # --- skrivbuffertar med längd n_cells --------------------------------
     claimed, lam, hsum, cellacc,
 ):
@@ -568,6 +568,25 @@ def _growth_kernel_impl(
         # gånger 1/(1 + tillväxtrespirationen). Samma uttryck som numpy-vägen.
         netto = light - resp[i]
         if netto < 0.0:
+            # Svälten (0294): underskottet betalas med vävnad. Plantan krymper
+            # proportionellt i alla fack, strukturandelen står kvar, och den
+            # förbrukade vävnadens kväve går till reserven. Samma uttryck som
+            # numpy-vägen.
+            m_i = m[i]
+            if m_i > 0.0:
+                ny = _store_down(m_i + netto if m_i + netto > 0.0 else 0.0)
+                f = (m_i - ny) / m_i
+                Dk = np.float64(leaf_deficit[sl])
+                n_vav = m_i * cost[i] - Dk * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT)
+                if n_vav < 0.0:
+                    n_vav = 0.0
+                reserve[sl] = reserve[sl] + f * n_vav
+                root_mass[sl] = np.float32(np.float64(root_mass[sl]) * (1.0 - f))
+                leaf_deficit[sl] = np.float32(Dk * (1.0 - f))
+                mass[sl] = np.float32(ny)
+                energy[sl] = np.float32(ny * e_labile * (1.0 - np.float64(structure[sl])))
+                svalt_out[i] = m_i - ny
+                m[i] = ny
             netto = 0.0
         netto = netto * npp_frac
         vatten_satte = w_cap < netto

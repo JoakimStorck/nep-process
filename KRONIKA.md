@@ -2719,6 +2719,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0291~~ | kväveåtertagning vid bladens förnafall: 62,1 % av bladens labila kväve till reserven (Vergutz 2012), inte vid rötternas | P4 steg 2, H8 | **klart**, se nedan — produktion 257 → 264–265 g/m²·år |
 | ~~0292~~ | nedbrytningens klimat: förnans takt gånger f(T) (Lloyd & Taylor) och f(W) (Bauer, i Sierra 2015) | P4 steg 3, H9 delvis | **klart**, se nedan — förna 1 413 → 2 200 g/m², fritt kväve 10,6–11,1 → 9,4, produktion 264 → 234–237 g/m²·år |
 | ~~0293~~ | kolets inkomst och respirationen ur MOD17: GPP = 0,86 g C/MJ · f(TMIN) · f(VPD), underhållsrespiration för blad och fina rötter med Q10, NPP = 0,8 · (GPP − Rm) | floran, H12 | **klart**, se nedan — produktionen får facits årstid (387/175/126/57 per kvartal från vårdagjämningen); produktion 234–237 → 171–186, ovan jord oförändrad, rotandel 0,57 → 0,45, ljusbundna 0,18 → 0,52 |
+| ~~0294~~ | svälten: när respirationen överstiger bruttoproduktionen betalas underskottet med vävnad, och vävnadens kväve går till reserven | floran, H12/H14 | **klart**, se nedan — liten verkan i medel (produktion 176–181); vägen för att avveckla `ESTABLISH_CROWD` och livslängden som klocka |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2931,6 +2932,25 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Svälten (0294)
+
+*Dynamik, 10.8 punkt 4.*
+
+När underhållsrespirationen överstiger bruttoproduktionen betalar plantan
+underskottet med vävnad: den krymper proportionellt i alla fack (massa, rot
+och bladunderskott), strukturandelen står kvar, och den förbrukade
+vävnadens kväve går till reserven, eftersom kvävet inte andas bort. En
+planta som krymper under svältgränsen dör genom den befintliga regeln. Båda
+vägarna är byggda, och `--verify-flora-growth` ger reserven 2e-16 och
+massan exakt. Rökprovet är godkänt.
+
+**Mätt** (`runs/p0294`, två frön, 100 år, mot 0293), år 90–100: produktionen
+176–181 g/m²·år mot 171–186, och resten är inom frönas spridning (rotandel
+0,45, ljusbundna 0,52, kväve 19,6). Få plantor går med underskott i
+medel; vinterns korta underskott betalas med lite vävnad. Mekanismen är
+nu på plats för att avveckla `ESTABLISH_CROWD` (H16) och livslängden som
+klocka (H14), var för sig och sist (CLAUDE.md).
 
 ### Kolets inkomst och respirationen ur MOD17 (0293)
 
