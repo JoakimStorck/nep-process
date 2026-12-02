@@ -1686,6 +1686,71 @@ omkring 17 m² per kg TS mot modellens 20. Gräsmarken har ingen levande ved
 2. **Svälten** (punkt 4) i samma ändring eller som en egen. Mitt förslag är
    en egen, eftersom den rör döden.
 
+### 10.9 Livslängden: döden ur kolet, storleken och försvaret — *Förslag* (2 december)
+
+*Användarens fråga 2 december: finns det en genetisk klocka för åldrandet,
+och varför dör björkar unga av röta medan tallar och ekar lever mycket
+längre? Ersättningen för livslängden som klocka (granskningens H14).*
+
+**I dag.** Varje planta dör med den konstanta risken `dt / livslängd`, och
+livslängden `6 · 40^s` månader följer strukturandelen (`FLORA_LIFESPAN_*`).
+Formen är dödlighet utan åldrande. Det stämmer med växter i allmänhet, men
+talen saknar källa, och risken är inte kopplad till något plantan gör.
+Åldern dominerar dödsfallen, och ingen planta når sin vuxenmassa (7.4).
+
+**Vad källorna säger:**
+- **Det finns ingen allmän klocka för hela plantan.** Arter med obestämd
+  tillväxt, som växer vidare efter mognaden, har ungefär konstant eller
+  något sjunkande dödlighet med åldern (Jones m.fl. 2014,
+  `refs/jones-2014.pdf`, manus s. 6). Organen har däremot program: bladen
+  åldras och fälls, och deras livslängd följer LMA (Wright 2004). Det är
+  modellens omsättning av vävnad.
+- **Livslängden är en livshistorisk avvägning, inte ett försvagat
+  immunförsvar** (Loehle 1988, `refs/loehle-1988.pdf`, s. 209):
+  - Lång livslängd kräver försvar, som tjock bark, försvarskemi och
+    rötresistent kärnved, och försvaret kostar tillväxt.
+  - Snabb tillväxt kan ersätta försvaret, men ger snabb nedgång vid mognaden.
+  - Hos lövträd följer livslängden vedens energiinnehåll, alltså mängden
+    försvarsämnen. Hos barrträd följer den vedens rötresistens.
+  - Tillväxttakt och livslängd är negativt korrelerade, och tidig mognad går
+    med kort liv.
+
+  Björken är pionjären: snabb tillväxt, tidig fröproduktion och ved med lite
+  försvarsämnen, som lätt angrips av röta. Tallen försvarar sig med kåda och
+  kådrik kärnved, och eken med garvämnen i en mycket rötresistent kärnved.
+- **Storleken, inte åldern, begränsar livet** (Di Filippo m.fl. 2015,
+  `refs/difilippo-2015.pdf`, s. 1–2). Långsamt växande träd lever längst, de
+  äldsta har levt mest i skugga, och kärnrötan ökar med storleken och
+  åldern.
+
+**Förslaget, i tre steg, ett per commit:**
+1. **Döden ur kolet** finns sedan 0294. En planta som inte bär sin
+   respiration krymper och svälter.
+2. **Risken ur röta och skada, som växer med storleken och dämpas av
+   försvaret.** Strukturandelen `s` är redan modellens lignin: den gör
+   vävnaden billig i kväve, och förnan av den bryts ned långsamt
+   (`DECAY_SCALE_STRUCT` 0,15). Samma egenskap som skyddar förnan mot
+   nedbrytare bör skydda den levande plantan mot röta. Risken per tick blir
+   `h0 · (m / m_ref)^a · nedbrytbarhet(s) · f(T) · f(W)`. Nedbrytbarheten
+   och klimatet är desamma som förnans (0292), så rötan går fortare i varmt
+   och fuktigt. Den ersätter `6 · 40^s`. Det som saknar källa är `h0`, `a`
+   och `m_ref`. Kandidater är bakgrundsdödligheten i gammelskog (en till
+   två procent per år) och Loehles samband mellan tillväxt och livslängd
+   (bilaga 1, per art). Avvägningen uppstår av sig själv: hög `s` ger långsam
+   tillväxt men lång livstid, låg `s` det omvända.
+3. **Monokarpin som ärftlig axel** (senare, P6): en planta som satsar allt på
+   en fröproduktion dör efter den. Den knyts till `repro_alloc`, och då kan
+   skillnaden mellan ettåriga och fleråriga uppstå. Thomas 2013 behövs först.
+
+**Förväntat:** dödligheten flyttas från ålder till storlek och klimat. Små
+plantor dör av svält och skugga, stora av röta, och de med mycket struktur
+lever längst. Ingen klocka.
+
+**Öppet:** formen för storleksberoendet (`a`) och skalan `h0`. Förslaget är
+att `h0` sätts så att bakgrundsdödligheten för en planta vid `m_ref` blir
+gammelskogens 1–2 % per år, med källa, och att `a` hämtas ur Loehle eller Di
+Filippo om de ger en lutning. Annars märks den okällad.
+
 ## 11. Vad som inte görs
 
 - **Artgränser.** Ettårig och flerårig, ört och träd, faller ut ur
