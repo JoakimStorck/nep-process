@@ -69,7 +69,14 @@ import numpy as np
 # ingredienser: steglängd, medelriktning före brusdraget, och brusets vidd.
 # Fördelningen över celler räknas i viewern och inte här — den är geometri, och
 # geometrin ägs av `Grid` i mottagaränden lika mycket som i sändaränden.
-PROTOCOL_VERSION = 9
+# 10: djurens organism-id (`fauna_id`) och höjden i 16 bitar. Id:t behövs för
+# att följa ett djur mellan två bildrutor och interpolera dess rörelse;
+# radordningen duger inte, eftersom den följer slotarna och slotindex
+# återanvänds (CLAUDE.md princip 5). Höjden i 8 bitar gav 0,13 m per steg i
+# demovärlden men 4–8 m vid ett spann på 1–2 km, och en vy från marken ser
+# det som terrasser (docs/bilden.md 8.3). Höjden skickas en gång per
+# anslutning, så de 16 bitarna kostar 65 kB extra vid 256² och 4 MB vid 2048².
+PROTOCOL_VERSION = 10
 
 # Vattnets topologi per cell. Ordningen är bindande — den är värdet i
 # `ViewFrame.wet_kind`.
@@ -184,6 +191,8 @@ class ViewFrame:
     claim_dir: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
     # --- fauna, en post per levande djur ---
+    # Organism-id, inte slot: det enda som följer ett djur över tid.
+    fauna_id: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
     fauna_x: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     fauna_y: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     fauna_heading: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
@@ -402,6 +411,7 @@ def _fauna_table(pop) -> dict[str, np.ndarray]:
         for k in ("x", "y", "heading", "energy_frac", "damage_frac", "mass_frac", "predation", "gest_frac")
     }
     out["ready"] = np.zeros(n, dtype=np.bool_)
+    out["id"] = np.full(n, -1, dtype=np.int64)
     out["claim"] = np.zeros(n, dtype=np.uint8)
     out["sense_r"] = np.zeros(n, dtype=np.float32)
 
@@ -426,6 +436,7 @@ def _fauna_table(pop) -> dict[str, np.ndarray]:
 
     for i, a in enumerate(agents):
         b = getattr(a, "body", None)
+        out["id"][i] = int(getattr(a, "id", -1))
         out["x"][i] = float(getattr(b, "x", getattr(a, "x", 0.0)))
         out["y"][i] = float(getattr(b, "y", getattr(a, "y", 0.0)))
         out["heading"][i] = float(getattr(b, "heading", getattr(a, "heading", 0.0)))
@@ -540,6 +551,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         claim_fill=fill,
         claim_trait=trait,
         claim_dir=cdir,
+        fauna_id=fa["id"],
         fauna_x=fa["x"],
         fauna_y=fa["y"],
         fauna_heading=fa["heading"],
@@ -666,12 +678,17 @@ _WIRE_U8: dict[str, tuple[float, float]] = {
     # för sex grannriktningar.
     "claim_dir": (-1.0, 1.0),
     "temperature": TEMP_RANGE,
-    "elevation01": (0.0, 1.0),
     "soil01": (0.0, 1.0),
     # Sex byte per djur i stället för tjugofyra. Profilen ritas som opacitet,
     # och ögat skiljer inte tvåhundrafemtiosex steg i en genomskinlig kil.
     "fauna_dir_food": (0.0, 1.0),
     "fauna_dir_temp": (0.0, 1.0),
+}
+
+# Fält som kvantiseras till uint16. Höjden ritas från marken, där 8 bitar ger
+# synliga terrasser (protokoll 10); den skickas en gång och tål kostnaden.
+_WIRE_U16: dict[str, tuple[float, float]] = {
+    "elevation01": (0.0, 1.0),
 }
 
 # Fält som byter till en smalare heltalstyp utan att tappa något.
@@ -700,14 +717,16 @@ def pack(frame: ViewFrame, compress: bool = True, *, magic: bytes = _MAGIC,
         v = getattr(frame, f.name)
         if isinstance(v, np.ndarray):
             q = None
-            if f.name in _WIRE_U8:
-                lo, hi = _WIRE_U8[f.name]
+            if f.name in _WIRE_U8 or f.name in _WIRE_U16:
+                u8 = f.name in _WIRE_U8
+                lo, hi = _WIRE_U8[f.name] if u8 else _WIRE_U16[f.name]
+                top = 255.0 if u8 else 65535.0
                 a = np.clip((v.astype(np.float64) - lo) / max(hi - lo, 1e-12), 0.0, 1.0)
                 # Ett positivt värde får aldrig rundas till noll: nollan
                 # betyder frånvaro i ritkoden, och en groddplanta som
                 # försvinner ur bilden är inte avrundning utan en utplåning.
-                a = np.where(v > 0, np.maximum(1.0, np.rint(a * 255.0)), np.rint(a * 255.0))
-                a = a.astype(np.uint8)
+                a = np.where(v > 0, np.maximum(1.0, np.rint(a * top)), np.rint(a * top))
+                a = a.astype(np.uint8 if u8 else np.uint16)
                 q = [float(lo), float(hi)]
             elif f.name in _WIRE_CAST:
                 a = v.astype(_WIRE_CAST[f.name], copy=False)
@@ -790,7 +809,9 @@ def unpack(head: bytes, payload: bytes, cls=ViewFrame):
         off += n * dt.itemsize
         q = spec["q"]
         if q is not None:
+            # Skalan följer typen: uint8 delas med 255, uint16 med 65535.
             lo, hi = float(q[0]), float(q[1])
-            raw = (raw.astype(np.float32) / np.float32(255.0)) * np.float32(hi - lo) + np.float32(lo)
+            top = np.float32(np.iinfo(dt).max)
+            raw = (raw.astype(np.float32) / top) * np.float32(hi - lo) + np.float32(lo)
         setattr(frame, spec["n"], np.array(raw, copy=True))
     return frame

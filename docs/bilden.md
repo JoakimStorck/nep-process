@@ -228,7 +228,7 @@ bygger dock högst en ruta per tick, och vid 1024² är det 2–3 % av ticken
 16,8 MB även när den är tom. Den gamla viewern har alltså samma problem vid
 2048², oberoende av 3D-vyn.
 
-### 8.3 Höjden kvantiseras till 8 bitar
+### 8.3 Höjden kvantiseras till 8 bitar — *rättat i 0297*
 
 Höjdspannet i demovärlden (`f6-s1-t4566-0268.npz`) är 34 m, alltså 0,13 m
 per steg. En värld med berg och hav kan ha 1–2 km spann, och då blir stegen

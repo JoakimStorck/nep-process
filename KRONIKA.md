@@ -2722,6 +2722,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0294~~ | svälten: när respirationen överstiger bruttoproduktionen betalas underskottet med vävnad, och vävnadens kväve går till reserven | floran, H12/H14 | **klart**, se nedan — liten verkan i medel (produktion 176–181); vägen för att avveckla `ESTABLISH_CROWD` och livslängden som klocka |
 | ~~0295~~ | röterisken ersätter livslängden som klocka: konstant risk 0,5 % per år för ved (Lines 2010), skalad med vävnadens nedbrytbarhet och förnans klimat | floran, H14 steg 2 | **klart**, se nedan — produktion 176–181 → 231–233, bladarealindex 1,0 → 1,85, döden från ålder till svält; spridningen blev dyrare (31 → 67 ms/tick) |
 | ~~0296~~ | skalmätningen för bilden (P9 A1): bildrutan, kopian och packningen vid 256² och 1024²; scenarier `f6-1024-` och `f6-2048-utan-fauna-jamvikt`, `bildmatning.py` | bilden, P9 | **klart** för 256² och 1024², se nedan — rutan är 2–3 % av ticken; ticken kostar 3,6 gånger mer per cell vid 1024²; 2048² stoppas av en cykel i avrinningsnätet |
+| ~~0297~~ | protokoll 10: djurens organism-id i bildrutan och höjden i 16 bitar | bilden, P9 A2 | **klart**, se nedan — bitprov noll skillnad; höjdfelet 0,1 mm mot 2,8 cm i liten6 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2852,7 +2853,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), nästa steg A2 |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), nästa steg A3 |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 
 ### Vad mätningarna ändrade i planen
@@ -2936,6 +2937,28 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Djurens id och höjden i 16 bitar (0297)
+
+*Instrumentpatch, P9 A2 (`docs/bilden.md` 18). Protokoll 10.*
+
+- **`fauna_id`** bär varje djurs organism-id (`Agent.id`, samma som
+  `store.id[slot]`). Klienten behöver det för att följa ett djur mellan två
+  bildrutor och interpolera rörelsen; radordningen följer slotarna, och
+  slotindex återanvänds.
+- **Höjden kvantiseras till uint16** i stället för uint8 (`_WIRE_U16`).
+  Uppackningen skalar efter typen, 255 eller 65535. Höjden går i den
+  statiska posten, en gång per anslutning: 65 kB extra vid 256², 4 MB vid
+  2048².
+
+**Prövat:**
+
+- Bitprov på `liten6` (400 tick, frö 1): noll skillnad.
+- Rundtur genom `pack` och `unpack`: största höjdfel 7,6·10⁻⁶ av spannet,
+  0,1 mm, mot 2,8 cm med 8 bitar. Id:na är unika och stämmer mot store:n.
+- Över nätet (`--serve`, `FrameReceiver`): protokoll 10, 3 943 olika
+  höjdnivåer på 4 096 celler.
+- pygame-viewern ritar FLORA, CB och TEMP ur den mottagna rutan utan fel.
 
 ### Skalmätningen för bilden (0296)
 
