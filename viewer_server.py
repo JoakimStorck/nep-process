@@ -37,8 +37,8 @@ import socket
 import threading
 import time
 
-from viewframe import (PROTOCOL_VERSION, ViewFrame, pack, pack_static,
-                       static_from_frame)
+from viewframe import (PROTOCOL_VERSION, TileGeneration, ViewFrame, pack,
+                       pack_static, pack_tiles, static_from_frame, tiles_from_rects)
 
 
 class _Client:
@@ -47,7 +47,8 @@ class _Client:
     # felet dyker upp i accept-tråden, alltså efter att servern rapporterat att
     # den lyssnar och utan att körningen avbryts.
     __slots__ = ("sock", "addr", "wake", "thread", "reader", "alive", "sent",
-                 "dropped", "view", "sent_static")
+                 "dropped", "view", "sent_static", "tile_rects", "tile_seq", "want", "want_key",
+                 "have", "tile_bytes")
 
     def __init__(self, sock: socket.socket, addr) -> None:
         self.sock = sock
@@ -65,6 +66,15 @@ class _Client:
         # bildruta att härleda den ur. Annars tar sändarslingan den vid första
         # rutan.
         self.sent_static = False
+        # Rutorna (protokoll 11): de rektanglar klienten senast bett om, vad de
+        # blir som ruta -> nivå för världens mått, och vad klienten redan har,
+        # (grupp, ruta) -> (nivå, version). Inga rutor förrän klienten frågat.
+        self.tile_rects: list = []
+        self.tile_seq = 0
+        self.want: dict[int, int] = {}
+        self.want_key = None
+        self.have: dict[tuple[str, int], tuple[int, int]] = {}
+        self.tile_bytes = 0
 
     @property
     def name(self) -> str:
@@ -96,6 +106,9 @@ class ViewerServer:
 
         self._latest: bytes | None = None
         self._latest_frame: ViewFrame | None = None
+        # Rutorna ur den senaste bildrutan (protokoll 11). Byggs i packartråden
+        # tillsammans med rutan och byts ut som ett par.
+        self._latest_tiles: TileGeneration | None = None
         # Facket mellan simuleringens tråd och packartråden. Rutan som ligger
         # här är redan en kopia (`frame_from_pop` bygger nya arrayer), så
         # simuleringen kan gå vidare medan den packas.
@@ -216,12 +229,16 @@ class ViewerServer:
                 continue
             try:
                 blob = self._stamp_and_pack(frame)
+                with self._lock:
+                    prev = self._latest_tiles
+                tiles = TileGeneration(frame, prev)
             except Exception as exc:
                 self._log(f"packningen misslyckades: {exc}")
                 continue
             with self._lock:
                 self._latest_frame = frame
                 self._latest = blob
+                self._latest_tiles = tiles
                 clients = list(self._clients)
             for c in clients:
                 if not c.wake.is_set():
@@ -448,6 +465,19 @@ class ViewerServer:
                 c.view = None
             return
 
+        # Rutorna klienten vill ha, som rektanglar i rutor med nivå. Inte
+        # styrning heller. Klienten väcks, så att en förfrågan under paus får
+        # svar utan att vänta på en ny bildruta.
+        if cmd == "tiles":
+            try:
+                rects = [[int(x) for x in r[:5]] for r in msg.get("rects", [])]
+            except Exception:
+                rects = []
+            c.tile_rects = rects
+            c.tile_seq += 1
+            c.wake.set()
+            return
+
         if not self.control:
             self._log(f"{c.name} bad om {cmd!r} men styrning är avslagen (--serve-control)")
             return
@@ -469,6 +499,7 @@ class ViewerServer:
             with self._lock:
                 blob = self._latest
                 frame0 = self._latest_frame
+                tiles = self._latest_tiles
             if blob is None:
                 continue
             try:
@@ -478,6 +509,17 @@ class ViewerServer:
                 if not c.sent_static and frame0 is not None:
                     c.sock.sendall(self._static_blob(frame0))
                     c.sent_static = True
+                # Rutorna före bildrutan, så att bildrutan visar sitt eget tick.
+                if tiles is not None:
+                    key = (c.tile_seq, tiles.width, tiles.height)
+                    if key != c.want_key:
+                        c.want = tiles_from_rects(tiles.width, tiles.height, c.tile_rects)
+                        c.want_key = key
+                    msg, ny = pack_tiles(tiles, c.want, c.have)
+                    if msg is not None:
+                        c.sock.sendall(msg)
+                        c.have.update(ny)
+                        c.tile_bytes += len(msg)
                 c.sock.sendall(blob)
                 c.sent += 1
             except Exception:
@@ -493,5 +535,5 @@ class ViewerServer:
             pass
         self._log(
             f"klient bortkopplad: {c.name}  (skickade {c.sent}, hoppade över "
-            f"{c.dropped}, kvar {len(self._clients)})"
+            f"{c.dropped}, rutor {c.tile_bytes / 1e6:.1f} MB, kvar {len(self._clients)})"
         )

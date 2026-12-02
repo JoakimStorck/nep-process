@@ -375,6 +375,40 @@ class WorldViewer:
             "hh": 0.6 * wh / float(self._ppu_view),
         }
 
+    def tile_request(self, grid) -> dict:
+        """
+        Rutorna att be servern om (protokoll 11, docs/bilden.md 10.2).
+
+        Hela världen i den nivå där en grov cell blir minst en pixel när hela
+        världen ryms i fönstret, och det synliga utsnittet, med en rutas
+        marginal, i den nivå zoomen upplöser. Utan utsnitt (ögonblicksbilder)
+        hela världen i full upplösning.
+        """
+        from viewframe import TILE, TILE_LEVELS, tile_grid
+
+        ntx, nty = tile_grid(int(grid.width), int(grid.height))
+        cs, rs = float(grid.COL_SPACING), float(grid.ROW_SPACING)
+
+        def niva(ppu: float) -> int:
+            ppc = max(1e-9, float(ppu) * cs)
+            return int(min(TILE_LEVELS - 1, max(0, math.floor(math.log2(1.0 / ppc)))))
+
+        if not self._viewport or self._ppu_view is None:
+            return {"cmd": "tiles", "rects": [[0, 0, ntx, nty, 0]]}
+        ww, wh = self._win_size
+        hel = niva(min(ww / float(grid.extent_x), wh / float(grid.extent_y)))
+        rects = [[0, 0, ntx, nty, hel]]
+        nara = niva(self._ppu_view)
+        if nara < hel:
+            hw = 0.5 * ww / float(self._ppu_view)
+            hh = 0.5 * wh / float(self._ppu_view)
+            tx0 = math.floor((self._view_cx - hw) / cs / TILE) - 1
+            tx1 = math.floor((self._view_cx + hw) / cs / TILE) + 2
+            ty0 = math.floor((self._view_cy - hh) / rs / TILE) - 1
+            ty1 = math.floor((self._view_cy + hh) / rs / TILE) + 2
+            rects.append([tx0, ty0, tx1, ty1, nara])
+        return {"cmd": "tiles", "rects": rects}
+
     def _px_to_world(self, px: int, py: int) -> tuple[float, float]:
         ww, wh = self._win_size
         return (

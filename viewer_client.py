@@ -41,8 +41,9 @@ import time
 
 import numpy as np
 
-from viewframe import (HEADER_SIZE, PROTOCOL_VERSION, ViewFrame, apply_static,
-                       message_kind, payload_size, unpack, unpack_static)
+from viewframe import (HEADER_SIZE, PROTOCOL_VERSION, TileAssembler, ViewFrame,
+                       apply_static, message_kind, payload_size, unpack,
+                       unpack_static)
 
 
 class FrameReceiver:
@@ -66,6 +67,11 @@ class FrameReceiver:
         self.connected = False
         self.frames = 0
         self.bytes_in = 0
+        self.tile_bytes_in = 0
+        # Räknas upp vid varje lyckad handskakning. Servern glömmer klientens
+        # rutförfrågan när anslutningen bryts, så huvudtråden skickar den igen
+        # när talet ändrats.
+        self.connections = 0
         self.last_frame_at = 0.0
         self._thread = threading.Thread(target=self._loop, daemon=True)
         self._thread.start()
@@ -137,7 +143,9 @@ class FrameReceiver:
             # Statiken gäller per anslutning: servern kan ha startats om med
             # en annan värld sedan sist.
             static = None
+            tiles: TileAssembler | None = None
             self.connected = True
+            self.connections += 1
             with self._send_lock:
                 self._sock = sock
             self.status = f"ansluten till {self.host}:{self.port}"
@@ -147,10 +155,20 @@ class FrameReceiver:
                     head = self._recv_exact(sock, HEADER_SIZE)
                     payload = self._recv_exact(sock, payload_size(head))
                     self.bytes_in += HEADER_SIZE + len(payload)
-                    if message_kind(head) == "static":
+                    kind = message_kind(head)
+                    if kind == "static":
                         static = unpack_static(head, payload)
+                        tiles = TileAssembler(static.grid_width, static.grid_height)
+                        continue
+                    if kind == "tiles":
+                        if tiles is not None:
+                            tiles.apply(payload)
+                        self.tile_bytes_in += HEADER_SIZE + len(payload)
                         continue
                     frame = apply_static(unpack(head, payload), static)
+                    if tiles is None:
+                        tiles = TileAssembler(frame.grid_width, frame.grid_height)
+                    frame = _with_cells(frame, tiles, static)
                     with self._lock:
                         self._frame = frame
                     self.frames += 1
@@ -194,6 +212,23 @@ class FrameReceiver:
             if len(buf) > limit:
                 raise ValueError("svaret är för långt")
         return buf.split(b"\n", 1)[0].decode("utf-8")
+
+
+def _with_cells(frame: ViewFrame, tiles: TileAssembler, static) -> ViewFrame:
+    """
+    Bildrutan med cellfälten ur rutorna. Fält som alltid finns får nollor tills
+    deras rutor kommit, så att viewern inte ser en tom array; terrängens fält
+    bara när världen har terräng, som förut.
+    """
+    tiles.fill(frame)
+    n = int(frame.grid_width) * int(frame.grid_height)
+    always = ["detritus01", "flora_shoot01", "temperature", "claimed"]
+    if static is not None and bool(static.has_terrain):
+        always += ["elevation01", "wet_kind", "soil01"]
+    for name in always:
+        if np.asarray(getattr(frame, name)).shape != (n,):
+            setattr(frame, name, np.zeros(n, dtype=np.uint8 if name == "wet_kind" else np.float32))
+    return frame
 
 
 def _window_size(pg, grid, explicit: str, frac: float) -> tuple[int, int]:
@@ -272,6 +307,8 @@ def main() -> int:
     running = True
     seen = 0
     last_view: dict | None = None
+    last_tiles: dict | None = None
+    tiles_conn = -1
     try:
         while running:
             frame = rx.latest()
@@ -326,6 +363,14 @@ def main() -> int:
                 if rx.send_msg(req):
                     last_view = req
 
+            # Rutorna (protokoll 11): cellfälten kommer bara för det klienten
+            # bett om. Skickas när förfrågan ändrats eller anslutningen är ny.
+            treq = viewer.tile_request(_g)
+            if treq != last_tiles or rx.connections != tiles_conn:
+                if rx.send_msg(treq):
+                    last_tiles = treq
+                    tiles_conn = rx.connections
+
             seen = rx.frames
             clock.tick(int(a.fps))
     except KeyboardInterrupt:
@@ -334,7 +379,8 @@ def main() -> int:
         rx.close()
         viewer.close()
         mb = rx.bytes_in / 1e6
-        print(f"tog emot {seen} bildrutor, {mb:.1f} MB")
+        print(f"tog emot {seen} bildrutor, {mb:.1f} MB, varav rutor "
+              f"{rx.tile_bytes_in / 1e6:.1f} MB")
     return 0
 
 

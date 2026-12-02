@@ -2728,6 +2728,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0300~~ | jämviktssådden som arrayer: slumptalen i samma ordning, fenotypen och slotarna i block | skalan, P8 | **klart**, se nedan — store, slumptal och id bit för bit lika vid 256² och 1024²; uppstarten 9,2 → 2,2 s och 120 → 48 s |
 | ~~0301~~ | jämviktsskattningens värld kopierar terrängen och dräneringsnätet ur simuleringens värld i stället för att generera om dem | skalan, P8 | **klart**, se nedan — bit för bit samma drivare och store; uppstarten vid 1024² 36,7 → 28,0 s |
 | ~~0302~~ | `ViewFrame.tick` var alltid 0: populationen får en läsbar `tick` | bilden | **klart**, se nedan — rutan bär ticken; bitprov noll skillnad |
+| ~~0303~~ | protokoll 11: cellfälten i rutor om 64×64 celler med nivåer och versioner; bildrutan utan cellfält; pygame-klienten flyttad till rutorna | bilden, P9 A5 | **klart**, se nedan — nivå 0 bit för bit som protokoll 10; 1024²: bildrutan 0,8 ms mot 58, en kamera 0,20 MB; bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2858,8 +2859,9 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), nästa steg A5 |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), nästa steg A6 |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
+| — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 
 ### Vad mätningarna ändrade i planen
 
@@ -2942,6 +2944,73 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Rutorna (0303)
+
+*Instrumentpatch, P9 A5 (`docs/bilden.md` 10.2 och 18), protokoll 11.*
+
+Cellfälten går i rutor om 64×64 celler i stället för i bildrutan.
+
+- **Grupper efter takt:** `hojd` (höjden, 16 bitar, versionen står still),
+  `mark` (`wet_kind`, markfukt, temperatur, förna) och `flora`
+  (skottmassa, anspråk). Varje grupp och ruta har en version som stiger när
+  rutans kvantiserade nivå 0 ändras; jämförelsen är vektoriserad över hela
+  världen.
+- **Nivåer 0–6** (64 till 1 cell per sida): medel för kontinuerliga fält,
+  vanligaste klassen för `wet_kind` (lika många: land före vatten). Nivåerna
+  räknas ur nivå 0:s kvantiserade byte, så att en ruta som inte ändrats har
+  samma byte på varje nivå och dess packade block kan återanvändas.
+- **Förfrågan:** klienten skickar `{"cmd": "tiles", "rects": [[tx0, ty0, tx1,
+  ty1, nivå], …]}`, halvöppna rektanglar i rutor som får gå över randen;
+  finaste nivån vinner. Servern skickar före varje bildruta de block vars
+  nivå eller version skiljer från det klienten har. Inga rutor förrän
+  klienten frågat, och en förfrågan under paus besvaras direkt.
+- **Packningen:** generationen (kvantisering och versioner) byggs i
+  packartråden tillsammans med bildrutan; blocken packas när en klient ber om
+  dem och cachas, så en andra klient kostar en socketskrivning.
+- **Bildrutan** bär inga cellfält längre. `claim_starts` skickas som de
+  celler som har rader och deras antal (den var n_cells + 1 heltal, 16,8 MB
+  vid 2048² även tom). Den statiska posten bär bara mått och höjdspann.
+- **pygame-klienten** sätter ihop rutorna till hela världens fält
+  (`TileAssembler`) och ger viewern samma bildruta som förut; den ber om hela
+  världen i den nivå där en grov cell blir en pixel, och utsnittet i den nivå
+  zoomen upplöser. Förfrågan skickas om vid ny anslutning.
+
+**Prövat:**
+
+- På nivå 0 är varje cellfält efter rutorna **bit för bit** detsamma som
+  efter protokoll 10:s kvantisering, i `liten6` och vid 256². Nivåerna 1–6
+  går att lägga in. En värld som inte är en multipel av 64 (100×70) ger
+  exakt nivå 0. Torusranden och regeln om finaste nivån fungerar.
+- Över nätet (256², servern i `run_headless --serve`): inga cellfält före
+  förfrågan, sedan hela världen; nivå 0 1,8 MB första gången, därefter bara
+  det som ändrats; nivå 3 39 kB; inga rutor efter en tom förfrågan.
+  pygame-klienten körde 40 s mot servern utan fel.
+- Bitprov 400 tick på `liten6`: noll skillnad. Rökprovet godkänt.
+
+**Mätt vid 1024²** (`bildmatning.py`, `runs/bildmatning/a5-1024.log`), mot A1
+(0296):
+
+| | A1 (protokoll 10) | A5 (protokoll 11) |
+|---|---|---|
+| bildrutans packning | 58 ms | 0,8 ms (inga cellfält) |
+| bildrutans storlek | 2,08 MB | 0,00 MB (inga djur, inga anspråk) |
+| rutornas generation i packartråden | — | 20 ms |
+| hela världen på nivå 0, första gången | — | 4,42 MB, 57 ms (höjden ingår) |
+| hela världen på nivå 0, en vecka senare | 2,08 MB per ruta | 2,47 MB, 37 ms (256 mark- och 254 flora-rutor nya) |
+| kamera i mitten (nivå 0 3×3, nivå 2 7×7, nivå 4 resten), kall | — | 0,20 MB, 50 ms |
+
+Hela världen på nivå 0 är **19 % större** per uppdatering än den gamla
+bildrutan: zlib över ett block om 16 kB komprimerar sämre än över hela
+fältet. Det är priset för att kunna skicka delar; en vy som inte ser hela
+världen i full upplösning (den i 3D, och pygame vid 2048²) betalar en bråkdel.
+Måttet `packning oavbrutet` i A1 betyder inte längre något: bildrutan packas
+nu på under en millisekund, och tråden snurrar och tar GIL:en (2 175
+packningar/s). Tiderna per tick drev från 1,9 till 3,0 s under körningen,
+alltså delad maskin; ingen slutsats om ticken dras.
+
+Funnet på vägen: pygame-klienten skickar inte om anspråksutsnittet efter en
+ny anslutning (öppen punkt).
 
 ### Bildrutan får ticken (0302)
 

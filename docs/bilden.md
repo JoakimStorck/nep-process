@@ -440,6 +440,19 @@ floran i sin egen takt.
 
 Viewern ovanifrån flyttas till samma rutor; utzoomad hämtar den en grov nivå.
 
+*Byggt i 0303 (protokoll 11).* Tre grupper efter takt: `hojd` (16 bitar,
+versionen står still), `mark` (`wet_kind`, markfukt, temperatur, förna) och
+`flora` (skottmassa, anspråk); en version per grupp och ruta. Nivåerna 0–6
+(64 till 1 cell per sida) räknas ur nivå 0:s kvantiserade byte; lika många
+klasser ger den lägsta, land före vatten. Förfrågan är halvöppna rektanglar
+i rutor med nivå, `{"cmd": "tiles", "rects": [[tx0, ty0, tx1, ty1, L], …]}`,
+som får gå över randen; den finaste nivån vinner. Bildrutan bär inga
+cellfält, och anspråksraderna går som celler med rader och deras antal.
+**Mätt vid 1024²:** bildrutan 0,8 ms mot 58; rutornas generation 20 ms per
+bildruta i packartråden; hela världen på nivå 0 2,47 MB per vecka, 19 % mer
+än den gamla bildrutan, eftersom zlib över 16 kB komprimerar sämre än över
+hela fältet; en kamera i mitten (nivå 0 nära, 2 och 4 längre bort) 0,20 MB.
+
 ### 10.3 Vad som skickas
 
 | data | form | takt |
@@ -610,7 +623,7 @@ servern.
 | A2 | instrument | protokoll 10: djurens id i bildrutan; höjden i 16 bitar i statiken | bitprov; pygame-viewern ritar som förut |
 | A3 | instrument | plantans geometri flyttas från `platsbild.py` till `viewframe.py` med en ägare; formen som tal | bitprov; stillbilden ur samma underlag är byte för byte lika |
 | A4 | instrument | ögonblicksbilden: simuleringens tråd kopierar, serverns tråd packar | bitprov; ms/tick med ansluten viewer mätt före och efter vid 256² och 1024² |
-| A5 | instrument | protokoll 11, rutorna: 64×64 celler, nivåer, versioner, `tiles`-förfrågan; pygame-viewern flyttas till dem | bitprov; trafik och packning vid 1024² mätta mot A1 |
+| A5 | instrument | protokoll 11, rutorna: 64×64 celler, nivåer, versioner, `tiles`-förfrågan; pygame-viewern flyttas till dem | bitprov; trafik och packning vid 1024² mätta mot A1 — *klart i 0303* (10.2) |
 | A6 | instrument | WebSocket och statiska filer i `viewer_server.py`, standardbiblioteket; buffertarna på 4-byte-gränser; självtestets kontrollsummor | bitprov; en tom sida i webbläsaren visar *avkodning OK* och samma HUD-tal som pygame |
 | A7 | instrument | solens läge (höjd och riktning) och instrålningen som skalärer i bildrutan, räknade ur `klimat.py`, så att klienten inte bär en egen solmodell | bitprov |
 

@@ -11,7 +11,10 @@ kör några tick och mäter sedan, utanför ticken,
   * `pack` med och utan komprimering, och storleken;
   * hur mycket packning i en annan tråd bromsar ticken: samma antal tick
     utan tråd, med en tråd som packar oavbrutet (värsta fallet) och med en
-    som packar två gånger i sekunden (A4:s tänkta takt).
+    som packar två gånger i sekunden (A4:s tänkta takt);
+  * rutorna (protokoll 11, A5): generationen ur en bildruta, hela världen på
+    nivå 0 första gången och en vecka senare, och en förfrågan som en kamera
+    i världens mitt skulle göra (nivå 0 nära, grövre längre bort).
 
     python bildmatning.py --scenario scenarios/f6-1024-utan-fauna-jamvikt.yaml \\
         --seed 1 --varm 7 --matt 14
@@ -135,6 +138,34 @@ def main() -> int:
 
     # Utan tråd igen, så att en drift i ticken under mätningen syns.
     r["ms_per_tick_efter"] = round(1000 * float(np.mean(_tick(pop, a.matt))), 1)
+
+    # Rutorna (A5). Generationen byggs i packartråden, blocken när en klient
+    # ber om dem; ett block som inte ändrats packas inte om.
+    from viewframe import TileGeneration, pack_tiles, tile_grid, tiles_from_rects
+
+    W, H = int(pop.grid.width), int(pop.grid.height)
+    ntx, nty = tile_grid(W, H)
+    hel = tiles_from_rects(W, H, [[0, 0, ntx, nty, 0]])
+    fr0 = frame_from_pop(pop)
+    t = time.perf_counter(); g0 = TileGeneration(fr0); r["rutor_generation_kall_ms"] = round(1000 * (time.perf_counter() - t), 1)
+    t = time.perf_counter(); m0, have = pack_tiles(g0, hel, {}); r["rutor_hela_niva0_ms"] = round(1000 * (time.perf_counter() - t), 1)
+    r["rutor_hela_niva0_mb"] = round(len(m0) / 1e6, 2)
+    _tick(pop, 7)
+    fr1 = frame_from_pop(pop)
+    t = time.perf_counter(); g1 = TileGeneration(fr1, g0); r["rutor_generation_ms"] = round(1000 * (time.perf_counter() - t), 1)
+    r["rutor_nya_vecka"] = {g: int((g1.versions[g] > g0.versions[g]).sum()) for g in g1.versions}
+    t = time.perf_counter(); m1, _ = pack_tiles(g1, hel, have); r["rutor_hela_vecka_ms"] = round(1000 * (time.perf_counter() - t), 1)
+    r["rutor_hela_vecka_mb"] = round((len(m1) if m1 else 0) / 1e6, 2)
+    # Kamera i mitten: nivå 0 i rutan och grannarna, nivå 2 ut till tre rutor,
+    # nivå 4 resten. Kall, som när en klient ansluter.
+    cx, cy = ntx // 2, nty // 2
+    kam = tiles_from_rects(W, H, [[0, 0, ntx, nty, 4], [cx - 3, cy - 3, cx + 4, cy + 4, 2],
+                                  [cx - 1, cy - 1, cx + 2, cy + 2, 0]])
+    gk = TileGeneration(fr1)
+    t = time.perf_counter(); mk, _ = pack_tiles(gk, kam, {})
+    r["rutor_kamera_ms"] = round(1000 * (time.perf_counter() - t), 1)
+    r["rutor_kamera_mb"] = round(len(mk) / 1e6, 3)
+    print({k: v for k, v in r.items() if k.startswith("rutor")}, flush=True)
     r["rss_max_gb"] = round(_rss_gb(), 2)
     print("RESULTAT " + json.dumps(r, ensure_ascii=False), flush=True)
     return 0

@@ -78,7 +78,14 @@ import numpy as np
 # demovärlden men 4–8 m vid ett spann på 1–2 km, och en vy från marken ser
 # det som terrasser (docs/bilden.md 8.3). Höjden skickas en gång per
 # anslutning, så de 16 bitarna kostar 65 kB extra vid 256² och 4 MB vid 2048².
-PROTOCOL_VERSION = 10
+# 11: cellfälten går i rutor om 64×64 celler (docs/bilden.md 10.2, P9 A5).
+# Bildrutan bär inga cellfält längre, bara skalärer, djur och anspråksrader;
+# cellfälten skickas som rutor i tre grupper efter takt (`TILE_GROUPS`), i den
+# nivå klienten bett om och bara när rutans version är nyare än den klienten
+# har. Höjden lämnar den statiska posten och blir en rutgrupp som aldrig byter
+# version. `claim_starts` (n_cells + 1 heltal, 16,8 MB vid 2048² även tom)
+# skickas som de celler som har rader och deras antal.
+PROTOCOL_VERSION = 11
 
 # Vattnets topologi per cell. Ordningen är bindande — den är värdet i
 # `ViewFrame.wet_kind`.
@@ -679,12 +686,12 @@ class WorldStatic:
     has_terrain: bool = False
     elev_min: float = 0.0
     elev_max: float = 0.0
-    elevation01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
 
 # Fält i ViewFrame som bärs av WorldStatic i stället och därför hoppas över vid
-# packning. Mottagaren fyller dem ur den statiska posten.
-_WIRE_STATIC: frozenset[str] = frozenset({"elevation01", "elev_min", "elev_max"})
+# packning. Mottagaren fyller dem ur den statiska posten. Höjden själv går i
+# rutor sedan protokoll 11 (`TILE_GROUPS["hojd"]`).
+_WIRE_STATIC: frozenset[str] = frozenset({"elev_min", "elev_max"})
 
 
 def static_from_frame(frame: ViewFrame) -> WorldStatic:
@@ -695,7 +702,6 @@ def static_from_frame(frame: ViewFrame) -> WorldStatic:
         has_terrain=bool(frame.has_terrain),
         elev_min=float(frame.elev_min),
         elev_max=float(frame.elev_max),
-        elevation01=np.asarray(frame.elevation01, dtype=np.float32).copy(),
     )
 
 
@@ -709,7 +715,6 @@ def apply_static(frame: ViewFrame, static: "WorldStatic | None") -> ViewFrame:
     """
     if static is None:
         return frame
-    frame.elevation01 = np.asarray(static.elevation01, dtype=np.float32)
     frame.elev_min = float(static.elev_min)
     frame.elev_max = float(static.elev_max)
     if not bool(static.has_terrain):
@@ -745,48 +750,79 @@ _WIRE_U16: dict[str, tuple[float, float]] = {
 }
 
 # Fält som byter till en smalare heltalstyp utan att tappa något.
-_WIRE_CAST: dict[str, str] = {"claim_starts": "int32"}
+_WIRE_CAST: dict[str, str] = {}
+
+
+def _quantize(name: str, v: np.ndarray) -> tuple[np.ndarray, list[float] | None]:
+    """
+    Ett fälts form på tråden: kvantiserat till uint8 eller uint16 över sitt
+    intervall, smalare heltal, eller orört. Returnerar arrayen och intervallet
+    (None om den inte är kvantiserad). Används av bildrutan och av rutorna, så
+    att samma fält blir samma byte vilken väg det än går.
+    """
+    if name in _WIRE_U8 or name in _WIRE_U16:
+        u8 = name in _WIRE_U8
+        lo, hi = _WIRE_U8[name] if u8 else _WIRE_U16[name]
+        top = 255.0 if u8 else 65535.0
+        a = np.clip((v.astype(np.float64) - lo) / max(hi - lo, 1e-12), 0.0, 1.0)
+        # Ett positivt värde får aldrig rundas till noll: nollan
+        # betyder frånvaro i ritkoden, och en groddplanta som
+        # försvinner ur bilden är inte avrundning utan en utplåning.
+        a = np.where(v > 0, np.maximum(1.0, np.rint(a * top)), np.rint(a * top))
+        return a.astype(np.uint8 if u8 else np.uint16), [float(lo), float(hi)]
+    if name in _WIRE_CAST:
+        return v.astype(_WIRE_CAST[name], copy=False), None
+    return np.ascontiguousarray(v), None
+
+
+def _dequantize(raw: np.ndarray, q) -> np.ndarray:
+    """Tillbaka till float32. Skalan följer typen: uint8 delas med 255, uint16 med 65535."""
+    if q is None:
+        return raw
+    lo, hi = float(q[0]), float(q[1])
+    top = np.float32(np.iinfo(raw.dtype).max)
+    return (raw.astype(np.float32) / top) * np.float32(hi - lo) + np.float32(lo)
 
 
 def pack(frame: ViewFrame, compress: bool = True, *, magic: bytes = _MAGIC,
-         skip: frozenset[str] = _WIRE_STATIC) -> bytes:
+         skip: frozenset[str] | None = None) -> bytes:
     """
     Serialisera en bildruta eller en statisk post. Returnerar ett komplett
     ramat meddelande.
 
     Rutinen itererar över dataklassens fält och är därmed oberoende av vilken
     klass den får. `magic` skiljer de två meddelandetyperna åt på tråden, och
-    `skip` utelämnar de fält som bärs av den andra.
+    `skip` utelämnar de fält som bärs av den andra; förvalet för en bildruta
+    är de statiska fälten och cellfälten, som går i rutor.
+
+    `claim_starts` skickas som cellerna med rader (`claim_rows_cell`) och
+    deras antal (`claim_rows_n`), och `unpack` bygger upp den igen.
     """
     from dataclasses import fields as _fields
 
+    if skip is None:
+        skip = _WIRE_STATIC | TILED_FIELDS
     scalars: dict[str, object] = {}
     arrays: list[dict] = []
     bufs: list[bytes] = []
+
+    def _add(name: str, a: np.ndarray, q) -> None:
+        arrays.append({"n": name, "d": a.dtype.str, "s": list(a.shape), "q": q})
+        bufs.append(np.ascontiguousarray(a).tobytes())
 
     for f in _fields(frame):
         if f.name in skip:
             continue
         v = getattr(frame, f.name)
         if isinstance(v, np.ndarray):
-            q = None
-            if f.name in _WIRE_U8 or f.name in _WIRE_U16:
-                u8 = f.name in _WIRE_U8
-                lo, hi = _WIRE_U8[f.name] if u8 else _WIRE_U16[f.name]
-                top = 255.0 if u8 else 65535.0
-                a = np.clip((v.astype(np.float64) - lo) / max(hi - lo, 1e-12), 0.0, 1.0)
-                # Ett positivt värde får aldrig rundas till noll: nollan
-                # betyder frånvaro i ritkoden, och en groddplanta som
-                # försvinner ur bilden är inte avrundning utan en utplåning.
-                a = np.where(v > 0, np.maximum(1.0, np.rint(a * top)), np.rint(a * top))
-                a = a.astype(np.uint8 if u8 else np.uint16)
-                q = [float(lo), float(hi)]
-            elif f.name in _WIRE_CAST:
-                a = v.astype(_WIRE_CAST[f.name], copy=False)
-            else:
-                a = np.ascontiguousarray(v)
-            arrays.append({"n": f.name, "d": a.dtype.str, "s": list(a.shape), "q": q})
-            bufs.append(np.ascontiguousarray(a).tobytes())
+            if f.name == "claim_starts":
+                n = np.diff(np.asarray(v, dtype=np.int64))
+                c = np.flatnonzero(n)
+                _add("claim_rows_cell", c.astype(np.int32), None)
+                _add("claim_rows_n", n[c].astype(np.int32), None)
+                continue
+            a, q = _quantize(f.name, v)
+            _add(f.name, a, q)
         elif isinstance(v, dict):
             scalars[f.name] = {str(k): float(x) for k, x in v.items()}
         else:
@@ -814,13 +850,15 @@ HEADER_SIZE = len(_MAGIC) + 5
 
 
 def message_kind(head: bytes) -> str:
-    """"frame" eller "static" ur meddelandets första byten."""
+    """"frame", "static" eller "tiles" ur meddelandets första byten."""
     if len(head) < HEADER_SIZE:
         raise ValueError("för kort huvud")
     if head[:4] == _MAGIC:
         return "frame"
     if head[:4] == _MAGIC_STATIC:
         return "static"
+    if head[:4] == _MAGIC_TILES:
+        return "tiles"
     raise ValueError("okänt magiskt tal på tråden")
 
 
@@ -854,17 +892,281 @@ def unpack(head: bytes, payload: bytes, cls=ViewFrame):
 
     frame = cls(**header["scalars"])
     off = 4 + hlen
+    rows: dict[str, np.ndarray] = {}
     for spec in header["arrays"]:
         dt = np.dtype(spec["d"])
         shape = tuple(spec["s"])
         n = int(np.prod(shape)) if shape else 0
         raw = np.frombuffer(payload, dtype=dt, count=n, offset=off).reshape(shape)
         off += n * dt.itemsize
-        q = spec["q"]
-        if q is not None:
-            # Skalan följer typen: uint8 delas med 255, uint16 med 65535.
-            lo, hi = float(q[0]), float(q[1])
-            top = np.float32(np.iinfo(dt).max)
-            raw = (raw.astype(np.float32) / top) * np.float32(hi - lo) + np.float32(lo)
+        raw = _dequantize(raw, spec["q"])
+        if spec["n"] in ("claim_rows_cell", "claim_rows_n"):
+            rows[spec["n"]] = raw
+            continue
         setattr(frame, spec["n"], np.array(raw, copy=True))
+    if rows:
+        n_cells = int(frame.grid_width) * int(frame.grid_height)
+        per = np.zeros(n_cells, dtype=np.int64)
+        per[rows["claim_rows_cell"].astype(np.int64)] = rows["claim_rows_n"]
+        starts = np.zeros(n_cells + 1, dtype=np.int64)
+        np.cumsum(per, out=starts[1:])
+        frame.claim_starts = starts
     return frame
+
+
+# ---------------------------------------------------------------------------
+# Rutorna (protokoll 11, docs/bilden.md 10.2)
+# ---------------------------------------------------------------------------
+#
+# Världen delas i rutor om TILE × TILE celler i rad- och kolumnled; ruta
+# (tx, ty) täcker kolumnerna [64 tx, 64 tx + 64) och raderna [64 ty, 64 ty + 64),
+# och dess nummer är ty · ntx + tx. En ruta i världens kant kan vara smalare.
+# Varje ruta finns i nivåerna 0 … TILE_LEVELS − 1, där nivå L har en cell per
+# 2^L × 2^L celler: medelvärdet för kontinuerliga fält och den vanligaste
+# klassen för `wet_kind` (lika många: den lägsta klassen, alltså land före
+# vatten). Nivåerna räknas ur nivå 0:s kvantiserade värden, så att en ruta vars
+# nivå 0 inte ändrats har samma byte i varje nivå. Hexförskjutningen gör en
+# grov cell till en konvention, inte en geometri; nivå 0 är exakt.
+#
+# Fälten delas i grupper efter takt, och varje grupp och ruta har ett
+# versionsnummer som stiger när rutans kvantiserade nivå 0 ändras. Höjden
+# ändras aldrig, vattnet och markfukten per tick, floran i sin egen takt.
+
+TILE = 64
+TILE_LEVELS = 7          # 64, 32, 16, 8, 4, 2, 1 celler per sida
+
+TILE_GROUPS: dict[str, tuple[str, ...]] = {
+    "hojd": ("elevation01",),
+    "mark": ("wet_kind", "soil01", "temperature", "detritus01"),
+    "flora": ("flora_shoot01", "claimed"),
+}
+TILED_FIELDS: frozenset[str] = frozenset(n for g in TILE_GROUPS.values() for n in g)
+# Klassfält: nedskalas med den vanligaste klassen, och antalet klasser.
+_TILE_CLASSES: dict[str, int] = {"wet_kind": 4}
+# Grupper vars innehåll inte ändras under en körning.
+_TILE_STATIC = frozenset({"hojd"})
+
+_MAGIC_TILES = b"NEPT"
+
+
+def tile_grid(width: int, height: int) -> tuple[int, int]:
+    """Antalet rutor i kolumn- och radled."""
+    return -(-int(width) // TILE), -(-int(height) // TILE)
+
+
+def tile_extent(width: int, height: int, tid: int) -> tuple[int, int, int, int]:
+    """Rutans första kolumn och rad, och dess bredd och höjd i celler på nivå 0."""
+    ntx, _nty = tile_grid(width, height)
+    ty, tx = divmod(int(tid), ntx)
+    c0, r0 = tx * TILE, ty * TILE
+    return c0, r0, min(TILE, int(width) - c0), min(TILE, int(height) - r0)
+
+
+def tiles_from_rects(width: int, height: int, rects) -> dict[int, int]:
+    """
+    Rutorna en förfrågan täcker, med nivå: ruta -> nivå.
+
+    Varje rektangel är `[tx0, ty0, tx1, ty1, nivå]` i rutor, halvöppen, och får
+    gå över världens rand (torus): rutnumren tas modulo. Täcks en ruta av flera
+    rektanglar gäller den finaste nivån.
+    """
+    ntx, nty = tile_grid(width, height)
+    want: dict[int, int] = {}
+    for r in rects or ():
+        tx0, ty0, tx1, ty1, L = (int(x) for x in r[:5])
+        L = min(max(L, 0), TILE_LEVELS - 1)
+        xs = range(tx0, tx0 + min(max(tx1 - tx0, 0), ntx))
+        ys = range(ty0, ty0 + min(max(ty1 - ty0, 0), nty))
+        for ty in ys:
+            for tx in xs:
+                tid = (ty % nty) * ntx + (tx % ntx)
+                if tid not in want or L < want[tid]:
+                    want[tid] = L
+    return want
+
+
+def _level_shape(w: int, h: int, level: int) -> tuple[int, int]:
+    f = 1 << int(level)
+    return -(-w // f), -(-h // f)
+
+
+def _downsample(sub: np.ndarray, w: int, h: int, level: int, classes: int) -> np.ndarray:
+    """
+    En rutas fält på nivå `level` ur dess kvantiserade nivå 0, (TILE, TILE)
+    med giltiga celler i [:h, :w]. Celler utanför världen räknas inte.
+    """
+    if level == 0:
+        return np.ascontiguousarray(sub[:h, :w])
+    f = 1 << int(level)
+    m = TILE // f
+    valid = np.zeros((TILE, TILE), dtype=bool)
+    valid[:h, :w] = True
+    wl, hl = _level_shape(w, h, level)
+    if classes:
+        cnt = np.stack([((sub == k) & valid).reshape(m, f, m, f).sum(axis=(1, 3))
+                        for k in range(classes)])
+        out = np.argmax(cnt, axis=0).astype(sub.dtype)
+    else:
+        s = np.where(valid, sub, 0).astype(np.float64).reshape(m, f, m, f).sum(axis=(1, 3))
+        n = valid.reshape(m, f, m, f).sum(axis=(1, 3))
+        mean = s / np.maximum(n, 1)
+        # Samma regel som kvantiseringen: ett positivt medel blir minst ett steg.
+        out = np.where(s > 0, np.maximum(1.0, np.rint(mean)), np.rint(mean)).astype(sub.dtype)
+    return np.ascontiguousarray(out[:hl, :wl])
+
+
+class TileGeneration:
+    """
+    Rutorna ur en bildruta: varje fälts kvantiserade nivå 0, utfylld till hela
+    rutor, och versionen per grupp och ruta räknad mot föregående generation.
+
+    Generationen ändras inte efter bygget; packade block cachas i den och förs
+    vidare till nästa generation så länge rutans version står still.
+    """
+
+    def __init__(self, frame: ViewFrame, prev: "TileGeneration | None" = None) -> None:
+        W, H = int(frame.grid_width), int(frame.grid_height)
+        self.width, self.height = W, H
+        self.ntx, self.nty = tile_grid(W, H)
+        self.tick = int(frame.tick)
+        n_cells = W * H
+        same = prev is not None and (prev.width, prev.height) == (W, H)
+        self.q: dict[str, np.ndarray] = {}
+        self.spec: dict[str, list] = {}      # fält -> [dtype, intervall]
+        self.fields: dict[str, tuple[str, ...]] = {}
+        self.versions: dict[str, np.ndarray] = {}
+        nt = self.ntx * self.nty
+        for g, names in TILE_GROUPS.items():
+            if same and g in _TILE_STATIC and g in prev.fields:
+                self.fields[g] = prev.fields[g]
+                for n in prev.fields[g]:
+                    self.q[n] = prev.q[n]
+                    self.spec[n] = prev.spec[n]
+                self.versions[g] = prev.versions[g]
+                continue
+            present = tuple(n for n in names
+                            if np.asarray(getattr(frame, n)).shape == (n_cells,))
+            if not present:
+                continue
+            changed = np.zeros(nt, dtype=bool)
+            for n in present:
+                a, qr = _quantize(n, np.asarray(getattr(frame, n)))
+                pad = np.zeros((self.nty * TILE, self.ntx * TILE), dtype=a.dtype)
+                pad[:H, :W] = a.reshape(H, W)
+                self.q[n] = pad
+                self.spec[n] = [pad.dtype.str, qr]
+                if same and n in prev.q and prev.q[n].dtype == pad.dtype:
+                    changed |= (pad != prev.q[n]).reshape(
+                        self.nty, TILE, self.ntx, TILE).any(axis=(1, 3)).ravel()
+                else:
+                    changed[:] = True
+            self.fields[g] = present
+            if same and g in prev.versions and prev.fields.get(g) == present:
+                self.versions[g] = prev.versions[g] + changed
+            else:
+                self.versions[g] = np.ones(nt, dtype=np.int64)
+        self._cache: dict[tuple, bytes] = {}
+        if same:
+            for k, b in prev._cache.items():
+                g, tid, _L, v = k
+                if g in self.versions and int(self.versions[g][tid]) == v:
+                    self._cache[k] = b
+
+    def block(self, g: str, tid: int, level: int) -> bytes:
+        """Gruppens fält i en ruta och nivå, efter varandra, zlib-komprimerade."""
+        v = int(self.versions[g][tid])
+        key = (g, int(tid), int(level), v)
+        b = self._cache.get(key)
+        if b is not None:
+            return b
+        c0, r0, w, h = tile_extent(self.width, self.height, tid)
+        parts = []
+        for n in self.fields[g]:
+            sub = self.q[n][r0:r0 + TILE, c0:c0 + TILE]
+            parts.append(_downsample(sub, w, h, level, _TILE_CLASSES.get(n, 0)).tobytes())
+        b = zlib.compress(b"".join(parts), 1)
+        self._cache[key] = b
+        return b
+
+
+def pack_tiles(gen: TileGeneration, want: dict[int, int],
+               have: dict[tuple[str, int], tuple[int, int]]) -> tuple[bytes | None, dict]:
+    """
+    Rutmeddelandet till en klient: varje grupp och ruta den vill ha (`want`,
+    ruta -> nivå) vars nivå eller version skiljer från det den har (`have`,
+    (grupp, ruta) -> (nivå, version)). Returnerar meddelandet, eller None om
+    inget är nytt, och de poster som ska föras in i `have` när det skickats.
+    """
+    blocks, bufs, ny = [], [], {}
+    for g, ver in gen.versions.items():
+        for tid, L in want.items():
+            if tid >= ver.shape[0]:
+                continue
+            v = int(ver[tid])
+            if have.get((g, tid)) == (L, v):
+                continue
+            b = gen.block(g, tid, L)
+            blocks.append([g, int(tid), int(L), v, len(b)])
+            bufs.append(b)
+            ny[(g, tid)] = (L, v)
+    if not blocks:
+        return None, {}
+    header = json.dumps(
+        {"protocol": PROTOCOL_VERSION, "tick": gen.tick, "w": gen.width, "h": gen.height,
+         "fields": {g: [[n] + gen.spec[n] for n in gen.fields[g]] for g in gen.fields},
+         "blocks": blocks},
+        separators=(",", ":"),
+    ).encode("utf-8")
+    payload = struct.pack("<I", len(header)) + header + b"".join(bufs)
+    return _MAGIC_TILES + struct.pack("<BI", 0, len(payload)) + payload, ny
+
+
+class TileAssembler:
+    """
+    Mottagarens bild av cellfälten: rutorna läggs in i hela världens arrayer på
+    nivå 0, en grov nivå upprepad över sina celler. Fält som ingen ruta burit
+    finns inte, och bildrutan får då en tom array, som en platt värld.
+    """
+
+    def __init__(self, width: int, height: int) -> None:
+        self.width, self.height = int(width), int(height)
+        self.fields: dict[str, np.ndarray] = {}
+        self.blocks = 0
+
+    def apply(self, payload: bytes) -> None:
+        (hlen,) = struct.unpack("<I", payload[:4])
+        header = json.loads(payload[4:4 + hlen].decode("utf-8"))
+        got = int(header.get("protocol", -1))
+        if got != PROTOCOL_VERSION:
+            raise ValueError(f"rutor med protokoll {got}, klienten talar {PROTOCOL_VERSION}")
+        W, H = int(header["w"]), int(header["h"])
+        if (W, H) != (self.width, self.height):
+            raise ValueError("rutornas värld har andra mått än den statiska posten")
+        specs = header["fields"]
+        off = 4 + hlen
+        for g, tid, L, _v, clen in header["blocks"]:
+            raw = zlib.decompress(payload[off:off + clen])
+            off += clen
+            c0, r0, w, h = tile_extent(W, H, tid)
+            wl, hl = _level_shape(w, h, L)
+            f = 1 << int(L)
+            p = 0
+            for n, d, q in specs[g]:
+                dt = np.dtype(d)
+                a = np.frombuffer(raw, dtype=dt, count=wl * hl, offset=p).reshape(hl, wl)
+                p += wl * hl * dt.itemsize
+                a = _dequantize(a, q)
+                if f > 1:
+                    a = np.repeat(np.repeat(a, f, axis=0), f, axis=1)[:h, :w]
+                dst = self.fields.get(n)
+                if dst is None:
+                    dst = np.zeros(W * H, dtype=a.dtype)
+                    self.fields[n] = dst
+                dst.reshape(H, W)[r0:r0 + h, c0:c0 + w] = a
+            self.blocks += 1
+
+    def fill(self, frame: ViewFrame) -> ViewFrame:
+        """Sätt bildrutans cellfält till kopior av det som tagits emot."""
+        for n, a in self.fields.items():
+            setattr(frame, n, a.copy())
+        return frame
