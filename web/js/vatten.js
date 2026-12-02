@@ -20,8 +20,9 @@
 //   och blått minst. Grumlighet modelleras inte.
 // - Det som sprids i vattenkroppen ger volymfärgen · (1 − T), konvention.
 // - Reflexen är Fresnel med Schlicks form, F0 = ((1,33 − 1)/(1,33 + 1))² ≈ 0,020,
-//   mot luftens färg tills himlen finns (B4), och solens glitter som en
-//   smal topp (konvention: ytans råhet modelleras inte).
+//   mot himlen i den speglade riktningen (atmosfar.js), och solens glitter
+//   som en normerad smal topp (konvention: ytans råhet modelleras inte, och
+//   toppens skärpa är vald).
 
 import * as THREE from "three";
 import { GLSL_BAS, GLSL_HOJD, GLSL_LJUS, GLSL_MARK, GLSL_NIVA, NIVAER, TORR, nivaGeometri } from "./terrang.js";
@@ -93,12 +94,16 @@ void main() {
   float sinT = sqrt(1.0 - mu * mu) / ${N_VATTEN.toFixed(2)};
   float cosT = sqrt(1.0 - sinT * sinT);
   vec3 T = exp(-uKappa * d * (1.0 + 1.0 / cosT));
-  float ljus = ljusAv(vec3(0.0, 1.0, 0.0));
+  vec3 ljus = ljusAv(vec3(0.0, 1.0, 0.0), vW);
   vec3 under = markAlbedo(vP) * ljus * T + uVolym * ljus * (1.0 - T);
   float F = ${F0.toFixed(4)} + ${(1 - F0).toFixed(4)} * pow(1.0 - mu, 5.0);
+  vec3 refl = himmelRad(reflect(-V, vec3(0.0, 1.0, 0.0)));
   vec3 H = normalize(uSol + V);
-  vec3 glitter = vec3(uDirekt * pow(max(H.y, 0.0), 800.0) * 4.0);
-  vec3 col = mix(under, uLuft, F) + F * glitter;
+  float Fs = ${F0.toFixed(4)} + ${(1 - F0).toFixed(4)} * pow(1.0 - clamp(dot(V, H), 0.0, 1.0), 5.0);
+  const float SKARPA = 800.0;
+  vec3 glitter = transSol(atmPunkt(vW), uSol) * Fs * (SKARPA + 2.0) / (8.0 * PI)
+               * pow(max(H.y, 0.0), SKARPA);
+  vec3 col = mix(under, refl, F) + glitter;
   gl_FragColor = vec4(iLuft(col, vW), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

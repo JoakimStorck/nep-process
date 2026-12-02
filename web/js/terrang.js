@@ -24,17 +24,18 @@
 // Markens färg är en konvention tills kronskiktet (C3) och plantorna (C1)
 // finns: bar jord mörknar med markfukten, förnan drar mot brunt och
 // täckningen (anspråket) mot grönt. Ljuset är solen ur bildrutan (A7) med en
-// tid på dygnet som konvention, och luften Koschmieders utsläckning vid 30 km
-// sikt (avsnitt 9.3); himlen och ljusets färg kommer i B4.
+// tid på dygnet som konvention, genom atmosfären (atmosfar.js, B4): solens
+// direkta ljus dämpat längs vägen genom luften, himlens ljus över ytan och
+// luftperspektivet mellan ytan och kameran.
 
 import * as THREE from "three";
+import { GLSL_ATM, GLSL_HIMMEL } from "./atmosfar.js";
 import { CELL_DX, CELL_DZ, extentM } from "./geometri.js";
 import { TILE } from "./protokoll.js";
 
 export const NIVAER = 9;
 export const N = 128;          // rutor per sida och nivå
 export const STEG0 = 2.0;      // m mellan hörnen i den finaste nivån
-export const SIKT_M = 30000;   // meteorologisk sikt, konvention (avsnitt 9.3)
 export const TORR = -1e6;      // vattenytan i en cell där inget vatten står
 
 // GLSL-delarna delas med vattnet (vatten.js): gittret, höjden, nivåns
@@ -117,17 +118,33 @@ vec3 markAlbedo(vec2 p) {
 `;
 
 export const GLSL_LJUS = /* glsl */ `
-uniform vec3 uSol;               // riktning mot solen
-uniform float uDirekt, uDiffus;  // ljusets två delar, relativa
-uniform vec3 uLuft;              // luftens färg i fjärran
-uniform float uBeta;             // utsläckning, 1/m
+${GLSL_ATM}
+${GLSL_HIMMEL}
 uniform vec3 uKamera;
-float ljusAv(vec3 n) {
-  return uDirekt * max(0.0, dot(n, uSol)) + uDiffus * (0.55 + 0.45 * n.y);
+// En punkt i världen (m) som punkt i atmosfären (km): planetens centrum under
+// kameran, och världens plana yta lagd på sfären, så att avlägsen mark ligger
+// lika lågt mot horisonten som i himlens tabell.
+vec3 atmPunkt(vec3 w) {
+  vec2 d = (w.xz - uKamera.xz) / 1000.0;
+  float h = max(w.y / 1000.0, 0.0005);
+  return normalize(vec3(d.x, RP, d.y)) * (RP + h);
 }
-// Avståndet per pixel: interpolerat över en stor triangel blir det för långt.
+// Utstrålningen per albedo från en lambertsk yta med normalen n: solen genom
+// luften och himlens instrålning, med himlen som en jämn kupol över ytan.
+vec3 ljusAv(vec3 n, vec3 w) {
+  vec3 Ts = transSol(atmPunkt(w), uSol);
+  vec3 Eh = texture(uIrr, vec2(0.5)).rgb;
+  return (Ts * max(0.0, dot(n, uSol)) + Eh * (0.5 + 0.5 * n.y)) / PI;
+}
+// Luftperspektivet: ytans ljus dämpat längs siktlinjen och luftens eget ljus
+// lagt till, per pixel; sedan exponeringen.
 vec3 iLuft(vec3 col, vec3 w) {
-  return mix(uLuft, col, exp(-uBeta * distance(w, uKamera)));
+  vec3 ro = atmPunkt(uKamera), pw = atmPunkt(w);
+  vec3 rd = pw - ro;
+  float t = length(rd);
+  vec3 T = vec3(1.0), L = vec3(0.0);
+  if (t > 1e-6) L = luftIntegral(ro, rd / t, t, 8, uSol, T);
+  return (col * T + L) * exponering();
 }
 `;
 
@@ -160,7 +177,7 @@ varying vec2 vP;
 varying vec3 vN;
 varying vec3 vW;
 void main() {
-  vec3 col = markAlbedo(vP) * ljusAv(normalize(vN));
+  vec3 col = markAlbedo(vP) * ljusAv(normalize(vN), vW);
   gl_FragColor = vec4(iLuft(col, vW), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -186,7 +203,7 @@ export function nivaGeometri() {
 }
 
 export class Terrang {
-  constructor(scene, varld) {
+  constructor(scene, varld, atm) {
     this.varld = varld;
     const W = varld.width, H = varld.height;
     this.W = W; this.H = H;
@@ -200,8 +217,6 @@ export class Terrang {
     this.vattenData = new Float32Array(W * H).fill(TORR);
     this.vattenTex = new THREE.DataTexture(this.vattenData, W, H, THREE.RedFormat, THREE.FloatType);
     this.vattenTex.minFilter = this.vattenTex.magFilter = THREE.NearestFilter;
-    this.uSol = new THREE.Vector3(0, 1, 0);
-    this.uLuft = new THREE.Color(0.62, 0.70, 0.80);
     const geo = nivaGeometri();
     this.nivaer = [];
     for (let L = 0; L < NIVAER; L++) {
@@ -213,8 +228,7 @@ export class Terrang {
           uCentrum: { value: new THREE.Vector2() }, uSteg: { value: STEG0 * 2 ** L },
           uKamera: { value: new THREE.Vector3() },
           uInreC: { value: new THREE.Vector2() }, uInreR: { value: 0 },
-          uSol: { value: this.uSol }, uDirekt: { value: 1.0 }, uDiffus: { value: 0.4 },
-          uLuft: { value: this.uLuft }, uBeta: { value: 3.912 / SIKT_M },
+          ...atm.uniforms,
         },
       });
       // Där två nivåer överlappar vid den finares kant ska den finare synas:
@@ -279,15 +293,6 @@ export class Terrang {
       const lo = v.elevMin, span = v.elevMax - v.elevMin, d = this.vattenData;
       for (let i = 0; i < n; i++) d[i] = y[i] > 0 ? (lo + (y[i] / 65535) * span) * 10 : TORR;
       this.vattenTex.needsUpdate = true;
-    }
-  }
-
-  // Ljuset: riktning mot solen och dess två delar (se sol.js).
-  satLjus(sol) {
-    this.uSol.copy(sol.riktning);
-    for (const m of this.nivaer) {
-      m.material.uniforms.uDirekt.value = sol.direkt;
-      m.material.uniforms.uDiffus.value = sol.diffus;
     }
   }
 

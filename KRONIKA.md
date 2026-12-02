@@ -2735,6 +2735,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0307~~ | terrängen i webbläsaren: höjdkartan som textur, nio nivåer kring kameran, solen ur bildrutan | bilden, P9 B2 | **klart**, se nedan — inga hål vid horisonten och ingen söm vid torusranden; att kasta pixlar falsifierat |
 | ~~0308~~ | protokoll 14: vattenytans höjd per cell i rutorna, för vattnet i webbläsaren | bilden, P9 B3 | **klart**, se nedan — ytan i stället för djupet: 6 kB per tick i stället för 34 kB i demovärlden; bitprov noll skillnad |
 | ~~0309~~ | vattnet i webbläsaren: ytan på vattnets egen nivå, stranden där terrängen möter den, botten genom vattnet, Fresnel | bilden, P9 B3 | **klart**, se nedan — havets stränder mjuka; bilden visade två fel i modellens vatten (nedan) |
+| ~~0310~~ | himlen och luften i webbläsaren: Hillaires atmosfär, sikt 30 km, luftperspektiv per pixel, automatisk exponering, ACES | bilden, P9 B4 | **klart**, se nedan — kontrasten på 1, 2 och 5 km inom 0,7 % av Koschmieder |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2865,7 +2866,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), nästa steg B4 |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), B4 klar (0310), nästa steg B5 |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 | — | sjönivåns restvolym räknas i mm men läggs till höjden i längdenheter: `hydro.lake_levels` ger `z + (V − vol)/k` med V och vol i mm·celler sedan 0275 | vattnet, P2 | **öppen** — funnen med bilden i 0309: 428 av 435 sjöar står över bräddpunkten i `f6-256-utan-fauna-jamvikt`, nivåer upp till 76 längdenheter i en värld som är 3,4 hög; vattendjupet läses av faunan, etableringen och markpasset; beslut väntar |
 | — | fåratröskeln `q_min` följer dagens regn, så en torr dag efter regn gör all avrinning till fåra | vattnet, P2 | **öppen** — mätt i 0309 över 3 000 dygn: oftast 0 % fåra, men 28–60 % av cellerna vissa torra dagar, med 1–4 cm djup |
@@ -2952,6 +2953,44 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Himlen och luften (0310)
+
+*Klientpatch, P9 B4 (`docs/bilden.md` 12.1 och 18).*
+
+- **Atmosfären** (`web/js/atmosfar.js`) är Hillaires (2020): luft, aerosol
+  och ozon över en sfärisk planet. Transmissionen och flerspridningen
+  räknas en gång. Himlens tabell och markens instrålning från himlen räknas
+  varje bild. Aerosolens täthet vid marken är satt så att sikten blir 30 km
+  enligt Koschmieder, vilket är en konvention. Talen för luft och ozon är
+  skrivna ur minnet av Hillaires och Brunetons kod och inte kontrollerade mot
+  artikeln, som saknas i `refs/`.
+- **Luftperspektivet** räknas per pixel längs siktlinjen i 8 steg som tätnar
+  mot kameran, med källan integrerad analytiskt per steg. Det ersätter
+  0307:s utsläckning mot en fast färg.
+- **Ljuset på mark och vatten** är solen dämpad genom luften och himlens
+  instrålning. Vattnet speglar himlen. Exponeringen är automatisk ur markens
+  instrålning, och tonmappningen är ACES. Himlen är klar, eftersom molnen
+  inte modelleras, så solskenskvoten visas men används inte. `sol.js` räknar
+  nu bara riktningen.
+- `web/js/prov.js`: `koschmieder()` ställer svarta tavlor på givna avstånd,
+  med samma luftperspektiv som marken, döljer terrängen (horisonten i en
+  torusvärld är alltid land) och läser kontrasten linjärt mot himlen bakom.
+
+**Mätt** i Firefox utan fönster mot `f6-256-utan-fauna-jamvikt`, med
+kontrasten i grön kanal (550 nm):
+
+| solhöjd | 1 km | 2 km | 5 km |
+|---|---|---|---|
+| 21,5° | 0,881 | 0,771 | 0,524 |
+| 5,8° | 0,876 | 0,772 | 0,525 |
+| Koschmieder, V = 30 km | 0,878 | 0,770 | 0,521 |
+
+Avvikelsen är högst 0,7 %, mot kravet 5 % (`docs/bilden.md` 18). Luminansen
+ger samma sak inom 0,2 %. Bilder: `runs/bild3d/b4-middag.png`,
+`b4-morgon-ogonhojd.png` och `b4-skymning.png` (solen 6° under horisonten).
+Självtestet är OK och konsolen utan fel. **Ej mätt:** bildtakten på riktigt
+grafikkort. Luftperspektivet kostar 8 steg med två tabelluppslag per pixel.
 
 ### Vattnet i webbläsaren (0309)
 

@@ -8,8 +8,10 @@
 
 import * as THREE from "three";
 import { Anslutning } from "./anslutning.js";
+import { Atmosfar, SIKT_KM } from "./atmosfar.js";
 import { extentM } from "./geometri.js";
 import { Kamera } from "./kamera.js";
+import { koschmieder } from "./prov.js";
 import { tileGrid } from "./protokoll.js";
 import { solen } from "./sol.js";
 import { Terrang } from "./terrang.js";
@@ -42,10 +44,15 @@ const canvas = document.getElementById("vy");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(window.devicePixelRatio || 1);
 renderer.setSize(window.innerWidth, window.innerHeight, false);
+// Ljuset räknas i fysiska enheter och mappas till skärmen av ACES-typ
+// (docs/bilden.md 12); exponeringen sätts i skuggarna (atmosfar.js).
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene();
-// Himlen och luften i fjärran har samma färg tills B4 räknar himlen.
-const LUFT = new THREE.Color(0.62, 0.70, 0.80);
-scene.background = LUFT;
+const atm = new Atmosfar(renderer, scene);
+state.atm = atm;
+// Proven i sidan, för webbprov.py.
+state.prov = { koschmieder: (d) => koschmieder(state, d) };
+state.konventioner.set("himmel", `klar himmel (molnen modelleras inte), sikt ${SIKT_KM} km, automatisk exponering`);
 const kamera = new Kamera(canvas, window.innerWidth / window.innerHeight);
 state.kamera = kamera;
 state.scene = scene;
@@ -93,8 +100,7 @@ conn = new Anslutning({
     if (state.vatten) { state.vatten.taBort(scene); state.vatten = null; }
     if (state.varld.hasTerrain) {
       if (rutnat) { scene.remove(rutnat); rutnat = null; state.konventioner.delete("rutnät"); }
-      state.terrang = new Terrang(scene, state.varld);
-      state.terrang.uLuft.copy(LUFT);
+      state.terrang = new Terrang(scene, state.varld, atm);
       state.vatten = new Vatten(scene, state.terrang);
       kamera.ground = (x, z) => state.terrang.hojdM(x, z);
       state.konventioner.set("yta", "ytan mellan cellcentrum (Catmull-Rom)");
@@ -117,7 +123,7 @@ conn = new Anslutning({
     state.frame = m;
     if ("sol_deklination" in m.scalars) {
       state.sol = solen(m.scalars, state.klocka);
-      if (state.terrang) state.terrang.satLjus(state.sol);
+      atm.setSol(state.sol.riktning);
     }
   },
 });
@@ -144,7 +150,7 @@ document.addEventListener("keydown", (e) => {
     state.klocka = (state.klocka + (e.code === "BracketLeft" ? -0.5 : 0.5) + 24) % 24;
     if (state.frame) {
       state.sol = solen(state.frame.scalars, state.klocka);
-      if (state.terrang) state.terrang.satLjus(state.sol);
+      atm.setSol(state.sol.riktning);
     }
   }
 });
@@ -205,7 +211,7 @@ function hud(now) {
     + `  fart ${f(k.speed, 0)} m/s   [klick: mus  WASD  mellanslag/C  G  hjul  [ ] klockan]`;
   const s = state.sol;
   const solrad = s ? `sol kl ${f(state.klocka, 1)} (konvention): höjd ${f(s.hojd * 180 / Math.PI, 1)}°  `
-    + `dagslängd ${f(s.dagslangd, 1)} h  solsken ${f(100 * s.nN, 0)} %` : "";
+    + `dagslängd ${f(s.dagslangd, 1)} h  solsken ${f(100 * s.nN, 0)} % (visas, används inte)` : "";
   if (now - hudT > 400) { state.hud = hudLines(); hudT = now; }
   hudEl.textContent = [state.status, ...state.hud, kam, solrad].join("\n");
   konvEl.textContent = state.konventioner.size
@@ -234,6 +240,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   kamera.update(dt);
+  atm.update(kamera.pos);
   if (state.terrang) {
     state.terrang.update(kamera.pos, state.nyaRutor);
     state.nyaRutor = false;

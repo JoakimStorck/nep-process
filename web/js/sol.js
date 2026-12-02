@@ -7,9 +7,9 @@
 // i soltid. Världen har ingen väderstreckskonvention i modellen; här är norr
 // −z och öster +x, också en konvention.
 //
-// Ljusets delning i direkt och diffust tas ur solskenskvoten n/N: en
-// mulen dag har inget direkt ljus. Talen är ritkonventioner tills himlen i B4
-// räknar ljuset ur atmosfären.
+// Ljuset själv räknas ur atmosfären (atmosfar.js) under en klar himmel.
+// Solskenskvoten n/N följer med för HUD:en men används inte: molnen
+// modelleras inte.
 
 import * as THREE from "three";
 
@@ -23,11 +23,6 @@ export function solen(scalars, klocka) {
   const riktning = new THREE.Vector3(ost, upp, -norr).normalize();
   const hojd = Math.asin(Math.max(-1, Math.min(1, upp)));
   const nN = scalars.solskenskvot ?? 0.5;
-  // Över horisonten: direkt ljus i proportion till solskenet. Under: skymning
-  // som avtar till sex grader under horisonten (borgerlig skymning).
-  const dag = Math.max(0, Math.min(1, (hojd + 0.105) / 0.105));
-  const direkt = hojd > 0 ? 1.7 * nN : 0;
-  const diffus = (0.30 + 0.30 * (1 - nN)) * dag + 0.02;
-  return { riktning, hojd, direkt, diffus, nN,
+  return { riktning, hojd, nN,
            dagslangd: (24 * scalars.sol_ws) / Math.PI };
 }

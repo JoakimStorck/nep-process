@@ -588,6 +588,41 @@ rå WebGL2 är avgjort: three.js, sparad i repot (avsnitt 16).
 - **Tonmappning** av ACES-typ och korrekt sRGB-hantering.
 - **Molnskuggor** valfritt: andelen ur CRU-månaden, formen konvention.
 
+### 12.1 Himlen och luften som de byggdes — *Byggt* (0310)
+
+`web/js/atmosfar.js`. Avvikelserna från planen ovan och skälen till dem:
+
+- **Tabellerna.** Hillaires transmission (256 × 64) och flerspridning
+  Ψ_ms = L₂/(1 − f_ms) (32 × 32, 64 riktningar) räknas en gång. Himlens
+  tabell (192 × 108, tät vid horisonten och mot solen) och markens
+  instrålning från himlen räknas varje bild för kamerans höjd. Luftperspektivet
+  räknas per pixel längs siktlinjen i 8 steg som tätnar mot kameran, i
+  stället för Hillaires volym i skikt. Skälet är att avstånden i en värld på
+  högst 22 km är korta, och att integralen då blir exakt i en homogen luft,
+  vilket provet nedan kräver.
+- **Talen** för luft och ozon är Hillaires referensatmosfär, skrivna ur minnet
+  av hans och Brunetons kod. De är inte kontrollerade mot artikeln, som
+  saknas i `refs/`. Aerosolens täthet vid marken är konvention, satt så att
+  σ(550 nm) = 3,912/30 km. Skalhöjden (1,2 km), albedot (0,91) och
+  asymmetrin (0,8) är Hillaires.
+- **Ljusstyrkan tas inte ur modellens instrålning.** Modellens Rs är en
+  dygnssumma med moln, men himlen här är klar, eftersom molnen inte
+  modelleras. Exponeringen är automatisk: markens instrålning från sol och
+  himmel ger den, ned till en gräns i mörker. Solskenskvoten står i HUD:en,
+  märkt som oanvänd. Molnskuggor är inte byggda.
+- **Världen på sfären.** Den plana världen läggs på planetens sfär kring
+  kameran när luften räknas, så att avlägsen mark ligger lika lågt mot
+  horisonten som i himlens tabell.
+- **Mark och vatten** får solens ljus dämpat genom luften och himlens
+  instrålning som en jämn kupol, (1 + n_y)/2. Vattnet speglar himlens tabell
+  i den speglade riktningen, och glittret är en normerad topp.
+- **Tonmappningen** är three.js ACES Filmic med sRGB-utdata.
+- **Mätt:** kontrasten hos svarta tavlor mot himlen vid horisonten bakom
+  dem, i grön kanal och linjärt (`prov.koschmieder`). Vid solhöjd 21,5°:
+  0,881 på 1 km, 0,771 på 2 km och 0,524 på 5 km. Vid 5,8°: 0,876, 0,772 och
+  0,525. Koschmieder ger 0,878, 0,770 och 0,521. Avvikelsen är högst 0,7 %,
+  mot kravet 5 %.
+
 ## 13. Djuren — *Beslutat* (2 december)
 
 Ellipsoider med dagens storlekskonvention (`0,33 · M^(1/3)` m), riktning ur
@@ -702,7 +737,7 @@ servern.
 | B1 | skelettet i `web/`: three.js (fast version, licens), anslutning, avkodare, kamera (WASD och mus; gå på marken eller flyg), HUD med konventionerna | självtestet går; kameran rör sig i en tom värld — *klart i 0305* |
 | B2 | terrängen: höjdkarta som textur, clipmap, hexförskjutning, mjuka normaler, torus; höjden cachad i webbläsaren | fast kamera i demovärlden; inga sömmar vid torusranden — *klart i 0307* |
 | B3 | vattnet: ytan på vattenytans höjd, klippt vid noll djup, ton ur djupet, Fresnel | sjöarna i stillbilden 5.2 känns igen, med mjuka stränder — *byggt i 0309*; havets stränder är mjuka, men sjöarna står som platåer så länge modellens sjönivåer står över bräddpunkten (11.2) |
-| B4 | himmel och luft: sol ur A7, förberäknad atmosfär (Hillaire 2020), sikt 30 km, tonmappning | kontrasten på 1 och 2 km stämmer med Koschmieder inom 5 % |
+| B4 | himmel och luft: sol ur A7, förberäknad atmosfär (Hillaire 2020), sikt 30 km, tonmappning | kontrasten på 1 och 2 km stämmer med Koschmieder inom 5 % — *klart i 0310*: inom 0,4 % (12.1) |
 | B5 | djuren: ellipsoider, interpolerade mellan rutor med id | ett djur går att följa över hundra tick utan hopp |
 
 ### Etapp C — floran
