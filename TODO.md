@@ -347,6 +347,52 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
 
 Bilden ska inte ligga före dynamiken: skog ritas när modellen har skog.
 
+### P10. Den öppna världen: torusen och skålen bort (`docs/varldens-skala.md` 5.3, geologin 2.1)
+
+*Beslutat 3 december, nästa paket.* Världen är ett utsnitt ur ett landskap
+som fortsätter. Uppmätt (varldens-skala 5.2): standardterrängens bassäng gör
+sömmen till en vattendelare, och torusen bär en sluten massbalans, ett
+genflöde som går runt i sig självt och ett hav som skalar med världen.
+Användarens val: en spökring som randvillkor, terrängen som fält över
+planet, absolut havsnivå, och spegel för det som sprids slumpmässigt.
+
+Den öppna randen byggs bakom `varld.rand: torus | oppen` med torus som
+förval. Varje steg bitprovas på torusen och körs kort på den öppna regionen
+med invarianterna. En ändring per commit.
+
+1. **`Grid` med spökring.** Regionen och ringen; `neighbor_idx` pekar in i
+   ringen; avstånd, `cells_within` och `cell_of_many` utan wrap och klippta
+   vid regionen; invarianten `grid_reference` för båda. Först en mätning av
+   vilka fält som läses genom grannmatrisen: de får ringens längd, och
+   ordningen (regionen först, så att `[:n]` är regionen) avgörs av den.
+2. **Terrängen som fält över planet.** Fria vågvektorer, bandet i
+   längdenheter, absolut havsnivå med landskapets medelhöjd och fönstrets
+   läge i scenariot, ingen standardbassäng; ringen får höjd ur fältet.
+   Mätt: relief, hav- och sjöandel, och att 256² är ett fönster i 1024²
+   (samma höjd i samma punkt).
+3. **Avrinningen och vattnet.** Nätet rotat i hav och rand; havet är det
+   som ligger under noll och hänger ihop med randen; hydro, urlakning och
+   sediment bokför det som når randen. Mätt: hur mycket som går ut, och hur
+   ofta en sjö dämms mot randen. P8 0 (cykeln vid 2048²) rättas först, som
+   egen patch, eftersom samma kod skrivs om.
+4. **Näringens diffusion och massbalansen.** Nollgradient mot randen;
+   invarianten får kontona ut och in.
+5. **Floran vid randen.** Anspråkens överskott och fröna, som speglas;
+   ringen är aldrig livsmiljö.
+6. **Faunan vid randen.** Rörelse, synfält, parning och strid utan wrap;
+   utvandring och invandring. Takten, platsen och arvsmassans form avgörs
+   här av användaren.
+7. **Bilden.** `viewer_pygame`, `viewframe`, `platsbild` och webben utan
+   wrap; `band_lat` och `cell_lat` går, eftersom bara viewern läser dem. Vad
+   som syns bortom randen, där terrängfältet finns men ingen biologi, avgörs
+   här.
+8. **Bytet.** Förval öppen; scenarierna skrivs om (bort `hav_andel`,
+   `hav_lutning`, `lambda_max_frac`; in fönster och medelhöjd); körning till
+   milstolpe med rapport. Därefter tas torusen och nyckeln bort.
+
+Därefter, när användaren avgjort det: omlandet (varldens-skala 6), med
+inflöde uppströms och havet utanför, konkret eller statistiskt.
+
 ---
 
 ## 4. Beslut som väntar på användaren
@@ -357,6 +403,9 @@ Bilden ska inte ligga före dynamiken: skog ritas när modellen har skog.
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
+| havet och omlandet utanför regionen: konkret eller statistiskt | P10, därefter | varldens-skala 6 |
+| invandringens takt, plats och arvsmassa | P10 steg 6 | varldens-skala 5.3 |
+| vad bilden visar bortom randen | P10 steg 7 | bilden 11.3 |
 
 ---
 

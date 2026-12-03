@@ -656,8 +656,9 @@ samma yta som 256²-världen har radien 720 m. Horisonten låg då 50 m bort
 från ögonhöjd, och marken sjönk 62 m på 300 m. Vid 1024² vore radien 2,9 km
 och horisonten 100 m bort; jordens horisont ligger 4,7 km bort. Ett klot kan
 dessutom inte täckas med bara sexhörningar. Världen är ett utsnitt av ett
-landskap, och det som ska ersätta torusen är omlandet
-(`docs/varldens-skala.md` 6).
+landskap, och torusen ersätts av en öppen region med terrängen som ett fält
+över planet (`docs/varldens-skala.md` 5.3, beslutat 3 december). Då finns
+terrängen också bortom randen, och vad bilden ska visa där avgörs i P10.
 
 **Byggt:** torusen har ingen ny plats längre bort än halva världens minsta
 utsträckning (`R`, 1,19 km vid 256²) från kameran, bara samma platser igen.

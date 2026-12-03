@@ -1,7 +1,7 @@
 # Världen: skala, tid och rand
 
-*Reviderad 25 september 2026. **Det här dokumentet är den gällande sanningen
-om världen som ram:** cellens storlek och längdenheten, tidssteget och
+*Reviderad 25 september 2026; randen 3 december. **Det här dokumentet är
+den gällande sanningen om världen som ram:** cellens storlek och längdenheten, tidssteget och
 årstiden, världens position på planeten, världsfältens kadensklasser, randen
 och förslaget om ett omland. Där ett annat dokument säger något annat gäller
 det här. Terrängen, jorden, vattnet och näringens fysiska väg ägs av
@@ -323,7 +323,14 @@ realistisk skala visar att hydro binder.
 
 ---
 
-## 5. Randen: hexagonal torus — *Byggt*
+## 5. Randen: från torus till öppen region
+
+**Världen är ett utsnitt ur ett landskap som fortsätter** (användarens
+beslut 3 december). Torusen och skålen ska bort, och hav kan ligga utanför
+regionen. Hur bygget ska gå till står i 5.3. Tills det är klart beskriver
+5.1 koden som den är, och 5.2 varför den inte räcker.
+
+### 5.1 Hexagonal torus — *Byggt, avvecklas*
 
 `grid.py`: spetsiga hexagoner med radoffset (odd-r), udda rader en halv
 cellbredd åt höger. Världen wrappar i båda led; antalet rader måste vara jämnt,
@@ -338,7 +345,7 @@ hård rand vore sämre — en vägg utan andra sida. Havet ligger som världens
 basnivå i en bred bassäng mitt i kartan (`terrain._default_shapes`), vilket
 gör att dräneringen terminerar inuti världen trots torusen.
 
-### 5.1 Sömmen är en vattendelare — *Mätt* (3 december)
+### 5.2 Sömmen är en vattendelare — *Mätt* (3 december)
 
 Torusens motivering ovan förutsätter att randen är en plats som alla andra.
 Standardterrängen gör den till något annat. Havsbassängen
@@ -369,12 +376,74 @@ den **slutna massbalansen** (havet är enda sänkan, ingenting kommer in), ett
 i väster i samma population) och ett **hav som skalar med världen** (vid
 2048² ett innanhav på kilometerskala, inte en basnivå utanför regionen).
 
+### 5.3 Den öppna regionen — *Beslutat* (3 december)
+
+Användarens val 3 december, efter 5.2. Formen ligger fast. Hur omlandet ser
+ut på andra sidan randen (§6) avgörs senare, och i synnerhet om havet utanför
+ska finnas konkret eller bara statistiskt. Besluten här är gjorda så att båda
+svaren passar.
+
+**1. Randen är en spökring.** Regionen omges av en ring av randceller, en
+cell bred. De ligger i grannmatrisen och i de fält som läses genom den, men
+de simuleras inte: ingen planta, inget djur, inget markvatten. De bär
+randvillkoret, alltså höjd ur terrängfältet, halter och flöden in och ut.
+De heta passen förblir fria från masker, eftersom varje cell i regionen
+fortfarande har sex grannar. Randcellen är också gränssnittet mot omlandet,
+cell för cell, oavsett om omlandet blir konkret eller statistiskt.
+Rumsliga frågor (`cells_within`, synfältet, spridningens landning)
+klipps vid regionen, eftersom randen inte är livsmiljö.
+
+**2–4. Terrängen, havet och det som rinner** ägs av geologin och står i
+`docs/geologin-och-vattnet.md` 2.1. I korthet: terrängen är ett fält över
+planet och regionen ett fönster i det, havsnivån är absolut, och vatten,
+urlakning och sediment går ut över randen där terrängen faller utåt.
+
+**5. Det som sprider sig slumpmässigt möter en spegel.** Omlandet är i
+första steget statistiskt likt regionens randband. Det som sprids
+slumpmässigt har därför nollflöde över randen i förväntan:
+
+- **Näringens diffusion** har nollgradient mot randen (Neumann).
+- **Fröna** som landar utanför speglas tillbaka över randen. För frön är
+  det samma sak som ett inflöde från ett omland där randbandets plantor
+  står spegelvända, eftersom ett frö inte har någon identitet förrän det
+  landat.
+- **Djuren** behåller sin identitet, och för dem är spegeln ett utbyte och
+  inte en reflektion. Ett djur som lämnar regionen är en **utvandrare**: det
+  lämnar modellen och bokförs, men det dör inte. **Invandrare** kommer in
+  över randen i samma takt, som nya individer med nya id, med arvsmassa ur
+  randbandets fördelning. Takten, platsen och arvsmassans form avgörs när
+  faunans steg byggs.
+
+En hård rand, en vägg som djuren studsar mot, görs inte (§8).
+
+**6. Massbalansen blir öppen med konton.** Den hårda invarianten (näringen
+inom 1e-9) fortsätter att gälla, med två nya termer: det som lämnar över
+randen och det som kommer in (invandrarnas kroppar). Kontona byggs i samma
+steg som det första flödet över randen (§6.3).
+
+**7. Geometrin behåller radoffset.** Utan wrap faller kravet på ett jämnt
+antal rader, och invändningen mot romben i `grid.py` likaså (§6.6). Romben
+är därmed bara en prestandafråga och hör inte till det här paketet.
+Avstånd blir vanliga euklidiska och hexavstånd, utan torusens nio
+translationer.
+
+**8. Latituden lämnar `Grid`.** `cell_lat` och `band_lat` är en planet på
+torusen som ingen modellkod läser (§9). Klimatet läser latituden som skalär
+ur scenariot (§3).
+
+**Ordningen** står i `TODO.md` P10. Den öppna randen byggs bakom en
+scenarionyckel (`varld.rand: torus | oppen`, förval torus), så att varje
+steg kan bitprovas på torusen. Torusen tas bort först när den öppna
+regionen är byggd i alla pass och mätt.
+
 ---
 
 ## 6. Regionen och omlandet — *Förslag*
 
-*Inget är byggt. 7016 och 7017 var dokumentpatchar. Formen och konstanterna
-avgörs av användaren.*
+*Inget är byggt. 7016 och 7017 var dokumentpatchar. Första nivån, randen
+mot omlandet, är beslutad i 5.3: spökringen, terrängfältet över planet och
+spegeln. Resten av formen och konstanterna avgörs av användaren, däribland
+om havet utanför regionen ska finnas konkret eller bara statistiskt.*
 
 ### 6.1 Idén
 
@@ -435,27 +504,29 @@ snabbhet är inte mätt.** Se den öppna motsägelsen i §6.6.
 
 ### 6.5 Ordningen, om det byggs
 
+0. **Den öppna regionen** (5.3, beslutad): spökringen som randvillkor,
+   terrängen som fält över planet, mynning ut och spegel för det som sprids.
+   Torusen faller här.
 1. **Statiskt omland, envägs**: höjd, latitud, nederbörd, temperatur.
-   Levererar inflöde vid randceller och dräneringsriktning ut. Torusen faller
-   här — med en mottagare på andra sidan, inte en vägg.
+   Levererar inflöde vid randceller och dräneringsriktning ut. Terrängfältet
+   över planet ger höjden utanför regionen gratis; det som kostar är
+   avrinningen över omlandet, i grövre upplösning.
 2. **Konton** för vatten och näring i omlandet, så att balansen sluter sig på
    systemnivå.
 3. **Migration** med genpool från grannregionerna.
 4. **Tvåvägs**, bara om en mätning kräver det.
 
-Havet är redan byggt som *en form bland andra* (`former` i `TerrainParams`,
-standardformen är en bassäng) och inte inbakat i dräneringskoden. Med ett
-omland ligger basnivån utanför regionen, och flytten ska då kosta en parameter,
-inte en ombyggnad.
+Havet är inte inbakat i dräneringskoden. Med 5.3 är havsnivån absolut och
+kan ligga utanför regionen, och avrinningsnätet rotas i randen.
 
 ### 6.6 Öppet
 
 - **Rombens förenlighet med kontinuerlig rörelse.** `grid.py`s docstring
   förkastar romben för den detaljerade världen: *att gå rakt uppåt och wrappa
   skulle förflytta en i sidled — en osynlig drift utan biologisk motsvarighet*.
-  Invändningen gäller wrap på torus. Utan torus (nivå 1) faller den kanske,
-  men det är inte prövat. Användaren avgör om romben gäller bara omlandet eller
-  också regionen.
+  Invändningen gäller wrap på torus och faller med 5.3. Romben är därmed en
+  ren prestandafråga för regionen (`neighbor_idx` slipper läsas), och
+  påståendet om snabbhet är inte mätt. Den hör inte till P10.
 - **Regionstorleken** blir med ett omland en modelleringsfråga — var gränsen
   mellan upplöst och aggregerad ekologi går — och inte bara vad maskinen orkar.
 
@@ -469,14 +540,19 @@ inte en ombyggnad.
 3. **Världen ligger på en breddgrad.** Latitud och kontinentalitet är skalärer i
    scenariot; klimatet härleds en gång ur dem.
 4. **Varje världsfält har en kadensklass**, och pass skrivs mot den.
-5. **Torusen behålls** tills ett omland finns att ta emot det som lämnar.
+5. **Världen är ett utsnitt** (3 december): en öppen region med spökring,
+   terrängen ett fält över planet, havsnivån absolut (5.3). Torusen och
+   skålen avvecklas i P10.
 
 ## 8. Vad som inte görs
 
 - **Latitud som cellfält**, i någon form (§3.1).
 - **Glesning av hydro** utan mätning som kräver den (§4.1).
 - **Longitud.** Ger ingenting utan en karta över planeten.
-- **En hård rand** i stället för torusen. Ett sämre provisorium än det som finns.
+- **En hård rand**, en vägg som djuren studsar mot. Randen är mynning och
+  spegel (5.3).
+- **Torusen**, när P10 är klar. Den bär en sluten massbalans, ett genflöde som
+  går runt i sig självt och ett hav som skalar med världen (5.2).
 - **Evolverande grovregioner** i ett omland (§6.3).
 
 ## 9. Mätpunkter

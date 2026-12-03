@@ -90,6 +90,48 @@ flackt landskap; en placerad rygg på några hundra meter är det enda sättet a
 få en höjdgradient i temperaturen. Sjön kan inte beställas i hektar — planen
 att hitta en sänka och höja dess tröskel är inte byggd.
 
+### 2.1 Terrängen i en öppen region — *Beslutat* (3 december)
+
+*Torusen och skålen ska bort (`docs/varldens-skala.md` 5). Uppmätt i
+varldens-skala 5.2: standardformens bassäng gör sömmen till en vattendelare
+och världen till ett slutet avrinningsområde. Avsnitt 2 ovan beskriver
+koden tills P10 är byggd.*
+
+**Terrängen är ett fält över planet, och regionen är ett fönster i
+det.** Spektralsyntesen får fria vågvektorer i stället för heltaliga vågtal
+över världens utsträckning, så höjden är definierad överallt och inte
+periodisk. Bandets övre ände anges i längdenheter som en egenskap hos
+landskapet, inte som en andel av världen (`lambda_max_frac` går), och den
+får vara längre än regionen. De långa vågorna syns då i fönstret som en
+lutning, och lutningen mot basnivån kommer ur spektret i stället för ur en
+placerad bassäng. `_default_shapes`, `hav_lutning` och `_wrapped_delta`
+går. Placerade former finns kvar som tektonik, med absoluta mått.
+
+En följd som ska prövas: med samma frö och samma landskap är en region på
+256² ett fönster i en på 1024², eftersom fältet inte beror på
+fönstrets storlek. Reliefen blir därmed en egenskap hos landskapet och
+inte hos kartan (jämför P7: 53 m i scenariot mot landets 20–29 m).
+
+**Havsnivån är absolut.** Den är noll i fältet, och scenariot anger var
+regionen ligger: landskapets medelhöjd över havet och fönstrets läge i
+fältet. Hav i regionen finns där höjden går under noll och området hänger
+ihop med randen. En sänka under havsnivån utan förbindelse med randen är en
+sjö, som i dag (`drainage._ocean_mask`, Kaspiska havet). `hav_andel` går:
+andelen hav är en egenskap hos fönstret, inte hos landskapet.
+
+**Det som rinner följer terrängen ut.** Vatten, urlakning och sediment
+går ut över randen där terrängen faller utåt. Avrinningsnätet rotas i havet
+och i randcellerna, och det som når en randcell lämnar regionen och
+bokförs. Inflöde uppströms från omlandet hör till `docs/varldens-skala.md`
+6. Tills dess är randen bara mynning, och felet i 9 (en flod kan inte bli
+större än regionens egen nederbörd) står kvar.
+
+Randcellen är mynning på sin egen höjd ur fältet. Var den ligger högre än
+cellerna innanför fyller avrinningen sänkan upp till randen, och det blir
+en sjö mot randen som i landskapet kanske hade runnit vidare utanför. Hur
+ofta det händer mäts i P10:s avrinningssteg. Botemedlet är omlandets
+avrinning, inte en regel vid randen.
+
 ---
 
 ## 3. Klimatet — *Byggt*
@@ -865,7 +907,10 @@ kväveargument.
    produktionsväg.
 2. **Terrängen och allt som bara beror på den är statiskt** och räknas en
    gång. Det gäller också ett jorddjup: ingen erosion under körningen.
-3. **Havet är basnivån**, placerat som bassäng. Det som når det är begravt.
+3. **Havet och randen är basnivån.** Havsnivån är absolut, och havet ligger
+   där fältet går under den och hänger ihop med randen (2.1, beslutat 3
+   december; ersätter bassängen). Det som når havet är begravt, och det som
+   når randen lämnar regionen och bokförs.
 4. **Höjdgradienten följer jordens lapse rate** och får verkan genom relief,
    inte genom ett större tal.
 5. **Varje nytt fält har en läsare i samma patchserie.**
@@ -875,8 +920,9 @@ kväveargument.
 - **Erosion och geomorfologi under körningen.** Gör `flow_order` dynamisk.
 - **Transienta översvämningar.** Följer av beslut 1.
 - **Uppströms inflöde från ett omland.** Verkligt fel — en region kan inte ha
-  en flod större än sin egen nederbörd — men det hör till
-  `docs/arkiv/regionen-och-omlandet.md`.
+  en flod större än sin egen nederbörd — men det hör till omlandet
+  (`docs/varldens-skala.md` 6). Terrängfältet över planet (2.1) gör det
+  beräkningsbart.
 - **Kalluftsdränering och sluttningsriktning.** Verkliga på den här skalan,
   men egna mekanismer som väntar tills platsen äger något annat först.
 
