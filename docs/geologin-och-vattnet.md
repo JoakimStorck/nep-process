@@ -107,10 +107,32 @@ lutning, och lutningen mot basnivån kommer ur spektret i stället för ur en
 placerad bassäng. `_default_shapes`, `hav_lutning` och `_wrapped_delta`
 går. Placerade former finns kvar som tektonik, med absoluta mått.
 
-En följd som ska prövas: med samma frö och samma landskap är en region på
-256² ett fönster i en på 1024², eftersom fältet inte beror på
-fönstrets storlek. Reliefen blir därmed en egenskap hos landskapet och
-inte hos kartan (jämför P7: 53 m i scenariot mot landets 20–29 m).
+**Ett frö är ett landskap** (bekräftat av användaren 3 december).
+Terrängfröet (`terrang.seed`) bestämmer höjden överallt på planet, och
+regionen väljer bara var och hur stort man tittar. Två regioner med samma
+frö visar samma topografi genom olika fönster, och ett annat frö är en
+annan värld. Körningens frö (`--seed`) är skilt från det: terrängfröet är
+landskapet, körningens frö är historien i det.
+
+Därför får ingenting i terrängen bero på fönstret:
+
+- **Bandets båda ändar** anges i längdenheter (`lambda_min` är det redan;
+  `lambda_max_frac` går).
+- **Höjdskalan** är landskapets. `amp_scale`, som räknar om amplituden
+  efter fönstrets band, går, och reliefen blir en egenskap hos landskapet
+  och inte hos kartan (jämför P7: 53 m i scenariot mot landets 20–29 m).
+- **De placerade formerna** får absoluta koordinater i landskapet, i
+  längdenheter, i stället för andel av världens utsträckning. Annars
+  flyttar en rygg med fönstret.
+- **Fönstrets läge** ligger på cellgittret: hela celler i sidled och ett
+  jämnt antal rader, så att radförskjutningen stämmer. Två överlappande
+  fönster samplar då samma punkter, och höjden är bit för bit densamma där
+  de överlappar. Det är provet när terrängen byggs (P10 steg 2): en region
+  på 256² ur en på 1024² med samma frö.
+
+Det som räknas *ur* topografin beror däremot på fönstret tills omlandet
+finns: avrinningen ser bara det som regnar inne i fönstret, så samma
+dalgång får en mindre flod i ett litet fönster än i ett stort.
 
 **Havsnivån är absolut.** Den är noll i fältet, och scenariot anger var
 regionen ligger: landskapets medelhöjd över havet och fönstrets läge i
