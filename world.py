@@ -1374,7 +1374,11 @@ class World:
         self._update_lake_levels()
         # Fåra eller sluttning: tröskeln uttrycks i cellers medelavrinning, så
         # att den betyder samma sak oavsett nederbörd och världsstorlek.
-        q_min = float(WP.channel_min_upslope) * added / max(1.0, float(self._n_land))
+        # Medlet är årets nederbörd per landcell och tick, inte dagens: med
+        # regn i skurar (0277) blev dagens tal noll de torra dagarna, och då
+        # blev varje cell med grundvattenflöde en fåra (rättat i 0314).
+        yl = float(WP.year_len) if float(WP.year_len) > 1e-9 else 12.0
+        q_min = float(WP.channel_min_upslope) * float(WP.nederbord_mm_ar) * dt / yl
         hydro_derive_water(
             np.asarray(self.elevation, dtype=np.float32), dr.sea, dr.lake_id,
             self._lake_level, self.discharge, dr.slope,

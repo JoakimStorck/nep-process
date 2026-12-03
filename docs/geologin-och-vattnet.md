@@ -129,7 +129,9 @@ näringsupptaget, och markavdunstningen drivs sedan 0278 av ET₀.
 2. sjöar              avdunstning ur magasinet
 3. routing            q längs flow_order; sjön fångar och spiller; varje cell
                       återinfiltrerar upp till reinfiltration_max · dt
-4. härledda fält      nivåer, fåra eller sluttning
+4. härledda fält      nivåer, fåra eller sluttning: fåra där genomflödet
+                      överstiger 20 cellers medelnederbörd per tick, räknad
+                      ur årets nederbörd (0314)
 ```
 
 Parametrar sedan 0275, i mm (7.1b):
@@ -152,6 +154,13 @@ Parametrar sedan 0275, i mm (7.1b):
   över tröskeln: 428 av 435 sjöar över bräddpunkten, medeldjup 70 m. Efter
   rättelsen är medeldjupet 8 cm och det största 1,05 m i `f6-256`, och ingen
   sjö står över brädden (0313).
+- Gränsen mellan fåra och sluttning, `q_min = 20 · nederbord_mm_ar · dt / år`
+  i mm · celler per tick. Den räknades ur dagens regn till 0314. Sedan regnet
+  faller i skurar (0277) blev den noll de torra dagarna, och då blev varje
+  cell med grundvattenflöde fåra: hela landet vissa dagar. Med årets medel
+  är fårorna under 18 % av landet alla dagar i tio år, och de flesta dagar
+  bär bara dalarna vatten. Fårnätet växer efter blöta perioder och krymper
+  under torra, men det ligger i dalarna (0314).
 
 Vid start står marken på kapaciteten och sjöarna är fulla. Havet och dränkta
 sjöceller har inget markvatten.

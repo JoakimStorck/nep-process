@@ -571,9 +571,9 @@ rå WebGL2 är avgjort: three.js, sparad i repot (avsnitt 16).
 - **Vad bilden visade om modellen** (öppna punkter i krönikan):
   sjönivåerna stod över sina bräddpunkter, i 428 av 435 sjöar i demovärlden.
   Restvolymen räknades i mm men lades till en höjd i längdenheter, sedan 0275.
-  Sjöarna ritades därför som platåer. Rättat i 0313. Fåratröskeln följer dagens regn, så en torr dag efter regn
-  gör upp till 60 % av cellerna till fåra med 1–4 cm djup. Det syns som en
-  glans i flack vinkel.
+  Sjöarna ritades därför som platåer. Rättat i 0313. Fåratröskeln följde dagens regn, så en
+  torr dag efter regn kunde göra hela landet till fåra med några cm djup.
+  Det syntes som en översvämning som kom och gick. Rättat i 0314.
 
 ## 12. Ljus, luft och färg — *Beslutat* (2 december)
 

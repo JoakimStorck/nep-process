@@ -2739,6 +2739,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0311~~ | protokoll 15: djurets våta massa i kg i bildrutan, för kroppens storlek i webbläsaren | bilden, P9 B5 | **klart**, se nedan — samma tal som `Body.M_wet`; bitprov noll skillnad |
 | ~~0312~~ | djuren i webbläsaren: ellipsoider efter massan, uppspelade på en klocka i tick och interpolerade per id | bilden, P9 B5 | **klart**, se nedan — största steget 19 m per bild mot rutornas 229 m; att spela upp efter ankomsttid falsifierat |
 | ~~0313~~ | sjönivåns restvolym räknas om från mm till längdenheter innan den läggs till höjden (fel sedan 0275, funnet med bilden i 0309) | vattnet, P2 | **klart**, se nedan — sjöarnas medeldjup 70 m → 8 cm, ingen sjö över brädden; i `f6-256` överlever faunan tio år (4 876 djur) i stället för att dö ut inom fem |
+| ~~0314~~ | fåratröskeln räknas ur årets medelnederbörd, inte dagens regn (fel sedan regnet föll i skurar, 0277) | vattnet, P2 | **klart**, se nedan — största fårandelen av landet 100 % → 18 %; småceller med under 20 celler uppströms 53 % → 2 % av fårorna |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2871,7 +2872,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
 | — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), B4 klar (0310), B5 klar (0311–0312), nästa steg C1 |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
-| — | fåratröskeln `q_min` följer dagens regn, så en torr dag efter regn gör all avrinning till fåra | vattnet, P2 | **öppen** — mätt i 0309 över 3 000 dygn: oftast 0 % fåra, men 28–60 % av cellerna vissa torra dagar, med 1–4 cm djup |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 
 ### Vad mätningarna ändrade i planen
@@ -2955,6 +2955,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fåratröskeln ur årets nederbörd (0314)
+
+*Dynamikändring, P2. Användaren såg i webbläsaren att ett regn översvämmade
+hela landskapet och att vattnet sedan snabbt försvann.*
+
+Gränsen mellan fåra och sluttning är `q_min = 20 ·` cellernas
+medelnederbörd per tick. Den räknades ur dagens tillskott av regn, vilket
+var medlet så länge regnet föll jämnt varje dag. Sedan 0277 faller regnet
+på 134 slumpade dagar per år. Då blev tröskeln noll de torra dagarna, så
+varje cell med något grundvattenflöde räknades som fåra med några cm
+vatten. Regndagarna blev tröskeln 2,7 gånger för hög. Nu räknas den ur
+`nederbord_mm_ar · dt / year_len`, alltså årets medel per landcell och
+tick, som tröskelns dokumenterade avsikt ("cellers medelavrinning") säger.
+
+**Mätt**, frö 1, 3 653 tick, varje dygn, 0313 mot rättelsen:
+
+| | före | efter |
+|---|---|---|
+| `f6-256-utan-fauna-jamvikt`: fåra, största andel av landet | 100 % | 18,1 % |
+| dygn med mer än 10 % / 30 % av landet som fåra | 7,0 % / 3,0 % | 1,8 % / 0 % |
+| fåror med under 20 celler uppströms | 53 % | 2 % |
+| fårans djup, median | 2,7 cm | 21 cm |
+| största dagliga språng i fårandel, p99 | 58 procentenheter | 8,6 |
+| markfukt, flora vid slutet | 0,455, 5,16e5 kg | 0,455, 5,16e5 kg |
+| `f6-256`: fåra, största andel av landet | 100 % | 18,7 % |
+| fåror med under 20 celler uppströms | 48 % | 1 % |
+| fauna lägsta / vid slutet | 14 / 4 876 | 3 / 8 192 (taket) |
+| flora vid slutet | 5,38e5 kg | 4,74e5 kg |
+
+Fårorna ligger nu i dalarna, och djupet är fårornas eget i stället för en
+tunn hinna över sluttningarna. Fårnätet växer efter blöta perioder (upp
+till 18 % av landet) och krymper under torra. Markfukten och floran utan
+fauna är oförändrade, eftersom fårans djup bara läses av faunan och
+etableringen. Med fauna slår populationen i taket `max_antal` 8 192 och
+floran blir 12 % lägre. Det är det kända regleringsproblemet (boom utan
+tak), och taket mäter inte regleringen. Ett frö.
+
+Rökprovet på `liten6` är godkänt.
 
 ### Sjönivån i rätt enhet (0313)
 

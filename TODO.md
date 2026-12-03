@@ -375,8 +375,6 @@ finns i krönikan.
 
 - P1: världen skapas överfull, och transienten är 200–300 månader; sådden
   skapar plantor som inte bär sig; `flora.plantmassa` saknar läsare.
-- P2: fåratröskeln följer dagens regn, så en torr dag efter regn gör upp till 60 %
-  av cellerna till fåra (mätt i 0309).
 - P2–P3: *klara (0275–0279).* Produktionen saknar fortfarande årstid, och
   orsaken är kolets saknade temperaturgrind under P6 (mätt i 0279). ET₀ ur
   modellens klimat blir 865 mm mot 736–779 med CRU:s, eftersom modellens
