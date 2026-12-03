@@ -11,7 +11,7 @@
 // texturer, och en värld på 2048² celler ryms då i några tiotal MB.
 // `dequant` ger float32 med exakt samma avrundning som `viewframe.unpack`.
 
-export const PROTOCOL_VERSION = 16;
+export const PROTOCOL_VERSION = 17;
 export const HEADER_SIZE = 9;
 export const TILE = 64;
 export const TILE_LEVELS = 7;
@@ -143,6 +143,21 @@ async function decodeTiles(ab) {
       if (adler32(raw) !== blk[5]) bad.push(`${g}:${tid}:${L}`);
     }
     const [c0, r0, w, hh] = tileExtent(h.w, h.h, tid);
+    if (g === "plantor") {
+      // Mellanbandets plantor (protokoll 17): antalet, sedan fälten, vart och
+      // ett utfyllt till åtta byte; platsen från rutans första kolumn och rad.
+      const n = new DataView(raw.buffer, raw.byteOffset, 4).getUint32(0, true);
+      const fields = {};
+      let o = 8;
+      for (const [name, dtype, qr] of h.fields[g]) {
+        const a = typed(raw.buffer, o, dtype, n);
+        o += a.byteLength;
+        o += pad8(o);
+        fields[name] = { raw: a, q: qr };
+      }
+      blocks.push({ g, tid, L, v, c0, r0, n, fields });
+      continue;
+    }
     const [wl, hl] = levelShape(w, hh, L);
     const fields = {};
     let o = 0;

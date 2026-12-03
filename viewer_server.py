@@ -60,7 +60,7 @@ class _Client:
     # den lyssnar och utan att körningen avbryts.
     __slots__ = ("ws", "send_lock", "sock", "addr", "wake", "thread", "reader", "alive", "sent",
                  "dropped", "view", "nara", "sent_static", "tile_rects", "tile_seq", "want", "want_key",
-                 "have", "tile_bytes")
+                 "have", "tile_bytes", "plant_rects", "plant_want")
 
     def __init__(self, sock: socket.socket, addr, ws: bool = False) -> None:
         # En WebSocket ramar in varje meddelande; skrivningar från sändar- och
@@ -92,6 +92,10 @@ class _Client:
         self.want_key = None
         self.have: dict[tuple[str, int], tuple[int, int]] = {}
         self.tile_bytes = 0
+        # Mellanbandets plantrutor (protokoll 17): rektanglarna i rutor och
+        # vad de blir för världens mått.
+        self.plant_rects: list = []
+        self.plant_want: tuple = ()
 
     @property
     def name(self) -> str:
@@ -118,6 +122,11 @@ _MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
 # Närbandets största radie, längdenheter (1 km). Plantorna skickas i varje
 # bildruta; vid 4 plantor per cell är 1 km omkring 125 000 plantor och 2,8 MB.
 NARA_MAX_R = 100.0
+
+# Mellanbandets plantor: en ny ögonblicksbild högst så här ofta, sekunder
+# väggklocka. En planta växer inte synbart på några sekunder; vid 4 plantor
+# per cell är en bild av en 256²-värld omkring 3 MB.
+PLANTOR_VAR_S = 4.0
 
 WEB_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 
@@ -176,6 +185,8 @@ class ViewerServer:
         self._lock = threading.Lock()
         self._clients: list[_Client] = []
         self._running = True
+        self._plant_t = 0.0            # senaste plantbildens tid
+        self._plant_tids: set = set()   # och rutorna den täckte
         self._last_publish = 0.0
         self.frames_packed = 0
 
@@ -239,6 +250,36 @@ class ViewerServer:
         import numpy as _np
         out = [grid.cells_in_circle(*v) for v in cirklar]
         return _np.unique(_np.concatenate(out)) if len(out) > 1 else out[0]
+
+    def plantor_cells(self, grid) -> object:
+        """
+        Mellanbandets ögonblicksbild om en är på tur: `(celler, rutor)` för
+        rutorna klienterna bett om med `plantrutor`, annars None.
+
+        På tur är den när `PLANTOR_VAR_S` sekunder gått sedan förra, eller
+        genast när en klient bett om en ruta som förra bilden inte täckte.
+        Fråga efter `wants_frame`; tiden räknas från frågan.
+        """
+        from viewframe import TILE, tile_extent, tiles_from_rects
+        with self._lock:
+            rects = [r for c in self._clients for r in (getattr(c, "plant_rects", None) or [])]
+        if not rects:
+            return None
+        W, H = int(grid.width), int(grid.height)
+        tids = sorted(tiles_from_rects(W, H, [list(r[:4]) + [0] for r in rects]))
+        nu = time.monotonic()
+        nya = not set(tids) <= self._plant_tids
+        if not nya and nu - self._plant_t < PLANTOR_VAR_S:
+            return None
+        self._plant_t = nu
+        self._plant_tids = set(tids)
+        import numpy as _np
+        cells = []
+        for tid in tids:
+            c0, r0, w, h = tile_extent(W, H, tid)
+            rr, cc = _np.meshgrid(_np.arange(r0, r0 + h), _np.arange(c0, c0 + w), indexing="ij")
+            cells.append((rr * W + cc).ravel())
+        return _np.concatenate(cells), _np.asarray(tids, dtype=_np.int32)
 
     def wants_frame(self) -> bool:
         """
@@ -677,6 +718,17 @@ class ViewerServer:
                 c.nara = None
             return
 
+        # Mellanbandets plantrutor, som rektanglar i rutor (protokoll 17). Inte
+        # styrning. Klienten väcks, så att en ny ruta får svar.
+        if cmd == "plantrutor":
+            try:
+                c.plant_rects = [[int(x) for x in r[:4]] for r in msg.get("rects", [])]
+            except Exception:
+                c.plant_rects = []
+            c.tile_seq += 1
+            c.wake.set()
+            return
+
         # Rutorna klienten vill ha, som rektanglar i rutor med nivå. Inte
         # styrning heller. Klienten väcks, så att en förfrågan under paus får
         # svar utan att vänta på en ny bildruta.
@@ -726,8 +778,12 @@ class ViewerServer:
                     key = (c.tile_seq, tiles.width, tiles.height)
                     if key != c.want_key:
                         c.want = tiles_from_rects(tiles.width, tiles.height, c.tile_rects)
+                        c.plant_want = tuple(tiles_from_rects(
+                            tiles.width, tiles.height,
+                            [list(r[:4]) + [0] for r in c.plant_rects]))
                         c.want_key = key
-                    msg, ny = pack_tiles(tiles, c.want, c.have, selftest=self.selftest)
+                    msg, ny = pack_tiles(tiles, c.want, c.have, selftest=self.selftest,
+                                         plant_want=c.plant_want)
                     if msg is not None:
                         c.send(msg)
                         c.have.update(ny)

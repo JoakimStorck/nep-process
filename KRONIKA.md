@@ -2743,6 +2743,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0315~~ | närbandets plantor i bildrutan: id, plats, höjd, krona, bladandel och struktur per planta i en cirkel kring kameran (protokoll 16) | bilden, P9 C1 | **klart**, se nedan — bitprov noll skillnad; raderna lika stillbildens geometri utan avvikelse; 13 425 plantor inom 300 m, 221 kB per bildruta, 2 ms |
 | ~~0316~~ | `_Client.__slots__` saknade `nara`, så varje anslutning föll vid handskakningen efter 0315 | bilden, P9 C1 | **klart**, se nedan — följdrättelse; sidan ansluter och självtestet är OK |
 | ~~0317~~ | närbandet i webbläsaren: varje planta inom 300 m som instans, kronan ur höjd och kronradie, stam vid hög struktur, färg ur bladandel | bilden, P9 C1 | **klart**, se nedan — 6 000–15 000 plantor; ombyggnaden 0,9 ms per bildruta vid 6 077; bildtakten på arbetsstationen inte mätt |
+| ~~0318~~ | mellanbandets plantor i rutor: rutgruppen `plantor` med eget blockformat, begärd med `plantrutor`, ny bild högst var 4:e sekund (protokoll 17) | bilden, P9 C4 | **klart**, se nedan — hela 256²-världen 235 897 plantor i 2,0 MB; platsfel under 6 mm; 21 ms per bild i simuleringens tråd; bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2873,7 +2874,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), B4 klar (0310), B5 klar (0311–0312), C1 klar (0315–0317), nästa steg C2 |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), B4 klar (0310), B5 klar (0311–0312), C1 klar (0315–0317), C4 servern klar (0318), nästa steg C4 klienten |
 | — | växter i dränkta celler svälter av torka (markvattnet är noll), fast det som saknas i vatten är syre till rötterna; plantor gror på torrlagda sjöbottnar och tynar när vattnet kommer | floran, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.10 — rötternas syre och porositeten som ärftligt drag; sett i bilden (P9 C1), 2,5 % av plantorna i sjöceller efter två år |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
@@ -2959,6 +2960,38 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Mellanbandets plantor i rutor (0318)
+
+*Instrumentpatch, P9 C4 (`docs/bilden.md` 9.6, 10.3).* Användaren ville se
+varje planta också bortom närbandet, förenklad på avstånd, i stället för
+en slät grön matta bortom 300 m. Det är planens mellanband, och det tas
+därför före cellstatistiken (C2) och fjärranbandet (C3).
+
+Plantraderna går i rutorna om 64×64 celler, i en egen grupp `plantor` med
+eget blockformat: antalet plantor och, per planta, plats räknad från
+rutans första kolumn och rad, höjd och kronradie i 16 bitar och bladandel
+och struktur i 8 (`PLANT_SPEC`). Raderna tas med samma funktion som
+närbandets (`_nara_flora`). Sidan begär rutorna med `plantrutor`. Servern
+tar en ny ögonblicksbild av plantorna i de begärda rutorna högst var 4:e
+sekund (`PLANTOR_VAR_S`), och genast när en ny ruta begärs. Varje täckt
+ruta får då en ny version, och en klient får bara block vars version den
+inte har. pygame-viewerns rutsammansättare hoppar över gruppen, och sidan
+avkodar den (`protokoll.js`) men ritar den ännu inte.
+
+**Mätt** i `f6-256-utan-fauna-jamvikt` vid tick 10, alla 16 rutor:
+
+- 235 897 plantor i 1,97 MB, 8,4 byte per planta.
+- Största fel efter avkodning: platsen 5,5 mm, höjden och
+  kronradien under 0,5 mm, strukturen 0,002.
+- Ögonblicksbilden kostar 21 ms i simuleringens tråd (mot 1 ms för en
+  bildruta utan den), alltså omkring 5 ms per sekund vid en bild var 4:e
+  sekund. Rutgenerationen 6 ms och packningen 32 ms i packartråden.
+- En generation utan ny bild skickar ingenting nytt.
+
+Provat med en ansluten sida, vilket 0315 saknade: plantblocken kommer fram
+och självtestet är OK över 1 966 arrayer och block. Bitprov på `liten6`:
+noll skillnad, invariantsviten godkänd.
 
 ### Närbandet i webbläsaren (0317)
 

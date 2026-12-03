@@ -1932,6 +1932,7 @@ def _run_loop(a: argparse.Namespace, seed: int, pop: Population,
                     deaths_total=int(pop._deaths_total),
                     claim_cells=server.claim_cells(pop.grid),
                     nara_cells=server.nara_cells(pop.grid),
+                    plantor=server.plantor_cells(pop.grid),
                 )
             )
 

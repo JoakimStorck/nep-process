@@ -27,6 +27,7 @@ export class Varld {
 
   applyTiles(msg) {
     for (const b of msg.blocks) {
+      if (b.g === "plantor") continue;   // mellanbandets plantor, inget cellfält
       if (!this.level[b.g]) {
         this.level[b.g] = new Int8Array(this.ntx * this.nty).fill(-1);
         this.dirty[b.g] = new Set();

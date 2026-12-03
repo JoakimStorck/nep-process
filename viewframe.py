@@ -104,7 +104,12 @@ import numpy as np
 # 16: närbandets plantor (P9 C1): id, plats, höjd, kronradie, bladandel och
 # struktur per planta i de celler en klient bett om med kommandot `nara`
 # (en cirkel kring kameran). 22 byte per planta; tomt när ingen frågar.
-PROTOCOL_VERSION = 16
+# 17: mellanbandets plantor (P9 C4) i rutgruppen `plantor`, med eget
+# blockformat: antalet plantor och, per planta, plats i rutan, höjd och
+# kronradie i 16 bitar och bladandel och struktur i 8 (`PLANT_SPEC`). Klienten
+# ber om rutorna med `plantrutor`; servern tar en ny ögonblicksbild högst var
+# `PLANTOR_VAR_S` sekund, och genast när en ny ruta begärs.
+PROTOCOL_VERSION = 17
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -229,14 +234,15 @@ def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
     ligger i `nara_cells`, med plats, höjd, kronradie, bladandel och struktur.
 
     Urvalet tar hela celler, så cellens täckning i `vaxtgeometri` räknas över
-    alla cellens plantor. `None` ger inga rader.
+    alla cellens plantor. `None` ger inga rader. Mellanbandets rader
+    (`plantor_*`, 0318) tas med samma funktion.
     """
     store, grid = pop.store, pop.grid
     nc = int(grid.n_cells)
     tom = {"id": np.zeros(0, np.int64), "x": np.zeros(0, np.float32),
            "y": np.zeros(0, np.float32), "hojd": np.zeros(0, np.float32),
            "krona": np.zeros(0, np.float32), "blad": np.zeros(0, np.float32),
-           "struktur": np.zeros(0, np.float32)}
+           "struktur": np.zeros(0, np.float32), "cell": np.zeros(0, np.int32)}
     if nara_cells is None:
         return tom
     keep = np.asarray(nara_cells, dtype=np.int64)
@@ -262,7 +268,8 @@ def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
     return {"id": ids, "x": x.astype(np.float32), "y": y.astype(np.float32),
             "hojd": L.astype(np.float32), "krona": r.astype(np.float32),
             "blad": bladfrac.astype(np.float32),
-            "struktur": np.asarray(store.structure[s], dtype=np.float32)}
+            "struktur": np.asarray(store.structure[s], dtype=np.float32),
+            "cell": cell.astype(np.int32)}
 
 
 def _norm(x: np.ndarray, lo: float, hi: float) -> np.ndarray:
@@ -408,6 +415,20 @@ class ViewFrame:
     flora_nara_krona: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     flora_nara_blad: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     flora_nara_struktur: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+
+    # --- mellanbandets plantor (protokoll 17): samma rader för plantorna i de
+    # rutor klienterna bett om med `plantrutor`, med cellen. Går i rutgruppen
+    # `plantor`, inte i bildrutan, och är bara ifyllda när servern tagit en ny
+    # ögonblicksbild (`plantor_ny`); `plantor_rutor` är rutorna den täcker. ---
+    plantor_ny: bool = False
+    plantor_rutor: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int32))
+    plantor_cell: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int32))
+    plantor_x: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    plantor_y: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    plantor_hojd: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    plantor_krona: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    plantor_blad: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    plantor_struktur: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
     # --- HUD ---
     T_band: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
@@ -690,7 +711,7 @@ def _fauna_table(pop) -> dict[str, np.ndarray]:
 
 
 def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
-                   claim_cells=None, nara_cells=None) -> ViewFrame:
+                   claim_cells=None, nara_cells=None, plantor=None) -> ViewFrame:
     """
     Bygg en bildruta ur ett levande `Population`.
 
@@ -704,6 +725,9 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
 
     `nara_cells` är cellerna i närbandets cirklar (`ViewerServer.nara_cells`);
     deras plantor skickas en och en. `None` ger inga.
+
+    `plantor` är `(celler, rutor)` för mellanbandets ögonblicksbild
+    (`ViewerServer.plantor_cells`), eller None när ingen är på tur.
     """
     store = pop.store
     world = pop.world
@@ -716,6 +740,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
     starts, share, fill, trait, cdir = _claim_table(pop, claim_cells)
     fa = _fauna_table(pop)
     nf = _nara_flora(pop, nara_cells)
+    mf = _nara_flora(pop, plantor[0]) if plantor is not None else None
 
     fl = _flora_slots(store)
     flora_mass = float(np.sum(store.mass[fl], dtype=np.float64)) if fl.size else 0.0
@@ -785,6 +810,16 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         flora_nara_krona=nf["krona"],
         flora_nara_blad=nf["blad"],
         flora_nara_struktur=nf["struktur"],
+        plantor_ny=mf is not None,
+        plantor_rutor=(np.asarray(plantor[1], dtype=np.int32) if plantor is not None
+                       else np.zeros(0, np.int32)),
+        plantor_cell=mf["cell"] if mf is not None else np.zeros(0, np.int32),
+        plantor_x=mf["x"] if mf is not None else np.zeros(0, np.float32),
+        plantor_y=mf["y"] if mf is not None else np.zeros(0, np.float32),
+        plantor_hojd=mf["hojd"] if mf is not None else np.zeros(0, np.float32),
+        plantor_krona=mf["krona"] if mf is not None else np.zeros(0, np.float32),
+        plantor_blad=mf["blad"] if mf is not None else np.zeros(0, np.float32),
+        plantor_struktur=mf["struktur"] if mf is not None else np.zeros(0, np.float32),
         # Klimatet är en skalär sedan latituden föll. Fältet behålls som en
         # array av längd ett tills viewerns HUD skrivs om — protokollet är
         # oförändrat, och profilen har bara krympt till sin sanna längd.
@@ -983,7 +1018,7 @@ def pack(frame: ViewFrame, compress: bool = True, *, magic: bytes = _MAGIC,
     from dataclasses import fields as _fields
 
     if skip is None:
-        skip = _WIRE_STATIC | TILED_FIELDS
+        skip = _WIRE_STATIC | TILED_FIELDS | PLANTOR_FIELDS
     scalars: dict[str, object] = {}
     arrays: list[dict] = []
     bufs: list[bytes] = []
@@ -1175,6 +1210,45 @@ _TILE_STATIC = frozenset({"hojd"})
 
 _MAGIC_TILES = b"NEPT"
 
+# Mellanbandets plantor per ruta (protokoll 17). Platsen räknas från rutans
+# första kolumn och rad i längdenheter, `c0 · COL` och `r0 · ROW`, med en
+# cells marginal åt båda håll (plantan står upp till 0,53 cellbredder från
+# sitt centrum); höjd och kronradie i meter.
+_COL = math.sqrt(2.0 / math.sqrt(3.0))       # = Grid.COL_SPACING
+_ROW = _COL * math.sqrt(3.0) / 2.0          # = Grid.ROW_SPACING
+PLANT_SPEC: tuple[tuple[str, str, tuple[float, float]], ...] = (
+    ("x", "<u2", (-1.0, (TILE + 2) * _COL)),
+    ("y", "<u2", (-1.0, (TILE + 2) * _ROW)),
+    ("hojd", "<u2", (0.0, 64.0)),
+    ("krona", "<u2", (0.0, 32.0)),
+    ("blad", "|u1", (0.0, 1.0)),
+    ("struktur", "|u1", (0.0, 1.0)),
+)
+PLANTOR_FIELDS: frozenset[str] = frozenset(
+    {"plantor_ny", "plantor_rutor", "plantor_cell", "plantor_x", "plantor_y", "plantor_hojd",
+     "plantor_krona", "plantor_blad", "plantor_struktur"})
+
+
+def _plant_block(width: int, tid: int, rows: dict[str, np.ndarray]) -> bytes:
+    """En rutas plantrader som block: antalet (uint32, utfyllt till 8) och fälten."""
+    ntx, _ = tile_grid(width, 1)
+    ty, tx = divmod(int(tid), ntx)
+    x0, y0 = tx * TILE * _COL, ty * TILE * _ROW
+    n = int(rows["x"].shape[0])
+    parts = [struct.pack("<II", n, 0)]
+    for name, dt, (lo, hi) in PLANT_SPEC:
+        v = rows[name].astype(np.float64)
+        if name == "x":
+            v = v - x0
+        elif name == "y":
+            v = v - y0
+        top = float(np.iinfo(np.dtype(dt)).max)
+        a = np.rint(np.clip((v - lo) / (hi - lo), 0.0, 1.0) * top).astype(dt)
+        raw = a.tobytes()
+        parts.append(raw)
+        parts.append(b"\0" * _pad8(len(raw)))
+    return b"".join(parts)
+
 
 def tile_grid(width: int, height: int) -> tuple[int, int]:
     """Antalet rutor i kolumn- och radled."""
@@ -1292,12 +1366,44 @@ class TileGeneration:
                 self.versions[g] = prev.versions[g] + changed
             else:
                 self.versions[g] = np.ones(nt, dtype=np.int64)
+        # Mellanbandets plantor: rutorna ur den senaste ögonblicksbilden förs
+        # vidare tills en ny tas, och en täckt ruta får ny version.
+        self.plant_raw: dict[int, bytes] = dict(prev.plant_raw) if same else {}
+        self.plant_versions = (prev.plant_versions.copy() if same
+                               else np.zeros(nt, dtype=np.int64))
+        if bool(getattr(frame, "plantor_ny", False)):
+            cell = np.asarray(frame.plantor_cell, dtype=np.int64)
+            rt = (cell // W) // TILE * self.ntx + (cell % W) // TILE
+            order = np.argsort(rt, kind="stable")
+            rt = rt[order]
+            cols = {n: np.asarray(getattr(frame, "plantor_" + n))[order]
+                    for n, _d, _q in PLANT_SPEC}
+            for tid in np.asarray(frame.plantor_rutor, dtype=np.int64):
+                a, b = np.searchsorted(rt, [tid, tid + 1])
+                self.plant_raw[int(tid)] = _plant_block(
+                    W, int(tid), {n: c[a:b] for n, c in cols.items()})
+                self.plant_versions[tid] += 1
         self._cache: dict[tuple, bytes] = {}
         if same:
             for k, b in prev._cache.items():
                 g, tid, _L, v = k
                 if g in self.versions and int(self.versions[g][tid]) == v:
                     self._cache[k] = b
+                elif g == "plantor" and int(self.plant_versions[tid]) == v:
+                    self._cache[k] = b
+
+    def plant_block(self, tid: int) -> tuple[bytes, int] | None:
+        """Rutans plantblock komprimerat och dess Adler-32, eller None om rutan saknar bild."""
+        raw = self.plant_raw.get(int(tid))
+        if raw is None:
+            return None
+        v = int(self.plant_versions[tid])
+        key = ("plantor", int(tid), 0, v)
+        b = self._cache.get(key)
+        if b is None:
+            b = (zlib.compress(raw, 1), zlib.adler32(raw))
+            self._cache[key] = b
+        return b
 
     def block(self, g: str, tid: int, level: int) -> tuple[bytes, int]:
         """
@@ -1325,14 +1431,31 @@ class TileGeneration:
 
 def pack_tiles(gen: TileGeneration, want: dict[int, int],
                have: dict[tuple[str, int], tuple[int, int]],
-               selftest: bool = False) -> tuple[bytes | None, dict]:
+               selftest: bool = False, plant_want=()) -> tuple[bytes | None, dict]:
     """
     Rutmeddelandet till en klient: varje grupp och ruta den vill ha (`want`,
     ruta -> nivå) vars nivå eller version skiljer från det den har (`have`,
     (grupp, ruta) -> (nivå, version)). Returnerar meddelandet, eller None om
     inget är nytt, och de poster som ska föras in i `have` när det skickats.
+
+    `plant_want` är rutorna klienten vill ha mellanbandets plantor i; de går
+    som gruppen `plantor` på nivå 0, med eget blockformat (`PLANT_SPEC`).
     """
     blocks, bufs, ny = [], [], {}
+    for tid in plant_want:
+        tid = int(tid)
+        if tid >= gen.plant_versions.shape[0]:
+            continue
+        v = int(gen.plant_versions[tid])
+        if v == 0 or have.get(("plantor", tid)) == (0, v):
+            continue
+        pb = gen.plant_block(tid)
+        if pb is None:
+            continue
+        b, k = pb
+        blocks.append(["plantor", tid, 0, v, len(b)] + ([k] if selftest else []))
+        bufs.append(b)
+        ny[("plantor", tid)] = (0, v)
     for g, ver in gen.versions.items():
         for tid, L in want.items():
             if tid >= ver.shape[0]:
@@ -1348,7 +1471,8 @@ def pack_tiles(gen: TileGeneration, want: dict[int, int],
         return None, {}
     header = json.dumps(
         {"protocol": PROTOCOL_VERSION, "tick": gen.tick, "w": gen.width, "h": gen.height,
-         "fields": {g: [[n] + gen.spec[n] for n in gen.fields[g]] for g in gen.fields},
+         "fields": {**{g: [[n] + gen.spec[n] for n in gen.fields[g]] for g in gen.fields},
+                    "plantor": [[n, d, list(q)] for n, d, q in PLANT_SPEC]},
          "blocks": blocks},
         separators=(",", ":"),
     ).encode("utf-8")
@@ -1387,6 +1511,9 @@ class TileAssembler:
             off += clen
             if len(blk) > 5 and zlib.adler32(raw) != blk[5]:
                 raise ValueError(f"självtest: rutblock {g} {tid} nivå {L} stämmer inte")
+            if g == "plantor":      # mellanbandets plantor; inget cellfält
+                self.blocks += 1
+                continue
             c0, r0, w, h = tile_extent(W, H, tid)
             wl, hl = _level_shape(w, h, L)
             f = 1 << int(L)

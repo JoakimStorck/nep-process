@@ -498,6 +498,7 @@ hela fältet; en kamera i mitten (nivå 0 nära, 2 och 4 längre bort) 0,20 MB.
 | plantor i mellanbandet: id, plats i cellen, höjd, krona, bladandel, struktur | ~8 byte per planta, rutor | florans takt |
 | plantor i närbandet: som ovan med full precision plus rot och underskott för klickningen | ~20 byte per planta, cirkel kring kameran | florans takt |
 | *byggt i 0315 (protokoll 16):* `flora_nara_*` — id, plats i längdenheter (`viewframe.plats_i_cellen`), höjd och kronradie i m, bladandel och struktur i 8 bitar; rot och underskott följer med klickningen (D1) | 16 byte per planta komprimerat; cirkeln sätts med `{"cmd": "nara", "x", "y", "r"}` i längdenheter, högst 1 km | varje bildruta |
+| *byggt i 0318 (protokoll 17):* mellanbandets plantor i rutgruppen `plantor`: per planta plats i rutan, höjd och kronradie i 16 bitar, bladandel och struktur i 8 (`PLANT_SPEC`); rutorna begärs med `{"cmd": "plantrutor", "rects": [[tx0, ty0, tx1, ty1], …]}` | 8,4 byte per planta komprimerat; hela 256²-världen 2,0 MB | ny ögonblicksbild högst var 4:e sekund (`PLANTOR_VAR_S`), genast för en nybegärd ruta |
 | djur: **id**, position, riktning, massa, anspråk, kanaler | som i dag plus id; våt massa i kg (`fauna_massa_kg`, *byggt i 0311*) | per tick |
 
 **Plantans geometri flyttas till `viewframe.py`** och får en ägare.
