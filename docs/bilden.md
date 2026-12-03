@@ -515,10 +515,11 @@ ger delarna men inga mått.
 - **Fötterna** sprids över 0,75 r i en R2-följd, så att varje början av
   följden täcker fläcken jämnt.
 - **Antalet ritade skott** är alla upp till ett tak som faller med
-  avståndet: 128 inom 8 m, 32 till 35 m, 8 bortom 60 m och 3 i
-  mellanbandet, med 6, 5, 4 respektive 3 blad per skott. Ritas färre skott
+  avståndet (0353): 1 024 inom 6 m, 256 till 25 m, 64 till 90 m, 16 bortom
+  120 m och 4 i mellanbandet, med 6, 4, 3, 3 respektive 2 blad per skott.
+  Taket glesnar steglöst inom varje nivå mot nästa nivås. Ritas färre skott
   än plantan har, breddas bladen med n/K, högst 6 gånger (16 i
-  mellanbandet).
+  mellanbandet). I 0351 var taken 128, 32, 8 och 3.
 - **Höjden** varierar ±10 % mellan skotten.
 
 **Mätt** i `oppen6`, frö 1, i Firefox utan fönster (0351):
@@ -539,6 +540,18 @@ inte alla blad.
 
 Bilder: `runs/bild3d/skott-ogon.png`, `skott-tva.png`, `skott-tio.png` och
 `skott-hogt.png`.
+
+**Taken höjda (0353).** Användaren: "Vi är fria att ändra antal skott som
+ritas ut på olika avstånd." Mätt i `oppen6` på RTX 5060 Ti:
+
+| | taken 0351 | taken 0353 |
+|---|---|---|
+| ritad andel av bladytan, nivå för nivå | 18 / 8 / 3 / 3 % | 79–83 / 55–58 / 18 / 6 / 4 % |
+| grafikkortets tid per bild | 1,4–1,7 ms | 1,8–2,4 ms |
+| trianglar per bild | 2,8–3,4 miljoner | 3,9–5,0 miljoner |
+| bildtakt i sidan | 60/s | 60/s (16,7 ms) |
+
+Bilder: `runs/bild3d/tak-*.png`. På AMD är taken inte mätta.
 
 **Markens ton under plantorna (0352).** Före 0352 var marken jord där
 plantorna ritas en och en, eftersom plantorna skulle bära täckningen själva.

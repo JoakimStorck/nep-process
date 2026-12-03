@@ -40,8 +40,9 @@
 // - skottens fötter sprids över plantans fläck (radien 0,75 r) i en R2-följd,
 //   så att de första K av dem täcker fläcken jämnt hur många som än ritas;
 // - plantan ritas med alla sina skott upp till ett tak som faller med
-//   avståndet: 128 inom 8 m, 32 till 35 m, 8 bortom 60 m och 3 i
-//   mellanbandet, med 6, 5, 4 respektive 3 blad per skott. Ritas färre skott
+//   avståndet: 1 024 inom 6 m, 256 till 25 m, 64 till 90 m, 16 bortom 120 m
+//   och 4 i mellanbandet, med 6, 4, 3, 3 respektive 2 blad per skott (0353).
+//   Taket glesnar steglöst inom varje nivå mot nästa nivås. Ritas färre skott
 //   än plantan har, breddas bladen med n/K, högst 6 gånger (16 i
 //   mellanbandet), så att den ritade bladytan blir modellens; det som inte
 //   ryms saknas i bilden;
@@ -71,11 +72,12 @@ const TONING_MELLAN_M = 200;
 // blad L per skott, segment S per blad, glesningen (från, till m, K i nästa
 // nivå), bladens största breddning och bitarnas sida i meter.
 const NIVAER = [
-  { tillM: 15, K: 128, L: 6, S: 4, lod: [8, 15, 32], bredMax: 6, bitM: 20 },
-  { tillM: 60, K: 32, L: 5, S: 3, lod: [35, 60, 8], bredMax: 6, bitM: 40 },
-  { tillM: Infinity, K: 8, L: 4, S: 2, lod: [0, 1, 8], bredMax: 6, bitM: 75 },
+  { tillM: 12, K: 1024, L: 6, S: 4, lod: [6, 12, 256], bredMax: 6, bitM: 16 },
+  { tillM: 40, K: 256, L: 4, S: 3, lod: [25, 40, 64], bredMax: 6, bitM: 30 },
+  { tillM: 120, K: 64, L: 3, S: 2, lod: [90, 120, 16], bredMax: 6, bitM: 50 },
+  { tillM: Infinity, K: 16, L: 3, S: 1, lod: [0, 1, 16], bredMax: 6, bitM: 75 },
 ];
-const MELLAN = { K: 3, L: 3, S: 1, lod: [0, 1, 3], bredMax: 16, bitM: 250 };
+const MELLAN = { K: 4, L: 2, S: 1, lod: [0, 1, 4], bredMax: 16, bitM: 250 };
 // Bladytan och diametern i närbandets 8-bitarsfält (viewframe `_WIRE_U8`).
 const YTA_Q = [-24, 4], D_Q = [-16, -2];
 

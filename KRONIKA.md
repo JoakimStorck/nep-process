@@ -2778,6 +2778,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0350~~ | skottets bladyta och stjälkens diameter på tråden (protokoll 22), så att bilden kan rita varje skott i sin storlek | bilden, P9 | **klart**, se nedan — bladyta 79/268/1 541 cm², diameter 1,2/2,3/6,0 mm (p5/p50/p95) i `oppen6`; bitprov noll skillnad |
 | ~~0351~~ | varje skott ritas i sin storlek: stjälk med modellens diameter och blad med modellens yta, omväxlande i två rader eller i spiral efter styvheten; upp till 128 skott per planta nära | bilden, P9 | **klart**, se nedan — 1,4–1,7 ms per bild på RTX 5060 Ti; bara 3–18 % av bladytan ritas, marken syns bar |
 | ~~0352~~ | marken bär täckningens gröna ton även där plantorna ritas en och en; de ritade skotten är ett stickprov | bilden, P9 | **klart**, se nedan — landskapet grönt där cellerna är slutna |
+| ~~0353~~ | taken för ritade skott per planta höjs: 1 024, 256, 64, 16 och 4 efter avståndet | bilden, P9 | **klart**, se nedan — 79–83 % av bladytan ritas inom 12 m och 55–58 % till 40 m; 1,8–2,4 ms per bild på RTX 5060 Ti, 60 bilder/s |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2998,6 +2999,33 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fler skott per planta (0353)
+
+*Klientpatch, P9 (`docs/bilden.md` 9.12).* Med 0351:s tak (128, 32, 8 och 3
+skott per planta) bar de ritade skotten 3–18 % av bladytan. Floran kostade
+ändå bara cirka 1 ms av bildens 16,7 på RTX 5060 Ti, och användaren gav
+fritt fram att ändra taken. Nu är nivåerna:
+
+| nivå | skott | blad per skott | segment per blad |
+|---|---|---|---|
+| till 12 m | 1 024, mot 256 från 6 m | 6 | 4 |
+| till 40 m | 256, mot 64 från 25 m | 4 | 3 |
+| till 120 m | 64, mot 16 från 90 m | 3 | 2 |
+| till 300 m | 16 | 3 | 1 |
+| mellanbandet | 4 | 2 | 1 |
+
+**Mätt** i `oppen6` från fyra kamerahöjder, med `runs/c1/ritad-yta.js` och
+`runs/c1/matning6.js`:
+- ritad andel av bladytan nivå för nivå: 79–83 %, 55–58 %, 18 %, 6 % och
+  4 %;
+- grafikkortet 1,8–2,4 ms per bild, mot 1,4–1,7 ms;
+- 3,9–5,0 miljoner trianglar och 70–74 ritanrop;
+- bildtakten 16,7 ms (60/s), både före och efter, enligt loopens tidtagning;
+- självtestet OK.
+
+HUD:ens bildtid visade 19–21 ms strax efter laddningen, eftersom det
+glidande medlet ännu bar uppstarten. På AMD är taken inte mätta.
 
 ### Täckningen i marken under plantorna (0352)
 
