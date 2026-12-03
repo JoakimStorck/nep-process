@@ -2087,11 +2087,8 @@ Givnishs ekv. 5 mellan 5 och 80 cm innan något byggs. Följer kurvan linjen
 inom ±0,1 är mekaniken förankrad. Avviker den kraftigt saknas något,
 troligen nerverna och bladskaften (Givnishs V).
 
-**Öppen fråga, användarens beslut:** ska `s` försvinna som locus och följa
-av höjden, som i Givnishs modell (en axel i stället för två), eller stå kvar
-som säkerhetsmarginal över mekanikens krav? Rekommendation: följa av höjden,
-eftersom `s` i dag inte skiljer formerna (10.11a) och höjden är det som ska
-göra det.
+**Beslutat 3 december (användaren):** `s` följer av höjden. Kontrollen mot
+Givnish står i 10.11c.
 
 **Ordning:**
 
@@ -2107,6 +2104,75 @@ störningen (Westoby) eller etableringen.
 
 **Källa som saknas:** Iwasa m.fl. 1985 (`refs/README.md` avsnitt 11), den
 modell Falster & Westoby pekar ut som grunden.
+
+#### 10.11c Kontrollen mot Givnish: mekaniken har formen men inte nivån — *Mätt* (3 december)
+
+**Beslut 3 december (användaren):** `s` följer av skottets höjd. Användarens
+utgångspunkt är att det spontana för en växt är att växa lågt och brett, och
+högt bara om höjden lönar sig. Referenserna ska följas.
+
+**Uppställningen** (`runs/c2/givnish_kontroll.py`):
+- Data: Givnishs 18 försommarörter, avläst ur fig. 3. Höjd och bladandel `f`
+  ur högra panelen och bladmassa per skott ur vänstra. Avläsningen ger
+  medelavvikelsen 0,001 mot ekv. 5. Den uppmätta stjälkmassan per skott är
+  0,01–1,7 g.
+- Mekaniken är Givnishs bilaga A (ekv. A8), med exakta koefficienter. Bladen
+  är last i toppen (Euler, π²/4) och stjälken bär sin egen vikt (Greenhill,
+  7,837), linjärt kombinerade som i A8. Säkerhetsfaktorn ligger på längden,
+  som i `stjalk_hojd`.
+- Styvheten följer Niklas 1995, `E/ρg = 10^3,67 · VF^0,98` med `VF = 100 s`.
+  Den färska densiteten är 1 206 kg/m³.
+- Ur A8 härlett blir koefficienten i A9 τ och inte τ² som i trycket. Med τ
+  stämmer A9 utan bladlast med Greenhill inom 12 %.
+
+**Formen stämmer.** Stjälkmassan per skott följer
+`S ∝ h^1,27±0,12 · P^0,65±0,07` (r² 0,987, 18 arter). Mekaniken ger på samma
+skott `h^1,87 · P^0,53`:
+- Bladlastens exponent stämmer inom felet.
+- Kostnaden per blad växer mer än linjärt med höjden, alltså den
+  accelererande kostnad som Iwasa och Falster & Westoby kräver (10.11b).
+- Förvedningen stiger med höjden även hos Niklas örter (`VF ∝ H^0,88`,
+  korrelation 0,78), som modellens koppling `VF = 100 s` förutsätter.
+
+**Nivån stämmer inte med modellens konstanter.** Med `STJALK_SAKERHET` 4 och
+`STJALK_TORRDENSITET` 500 kg/m³ kräver mekaniken 2,7 gånger mer stjälk än
+örterna har (median). Bladandelen blir i medel 0,22 för låg, och linjen blir
+`0,719 − 0,0126 h` mot Givnishs `0,832 − 0,0082 h`. Kriteriet ±0,1 i 10.11b
+är inte uppfyllt. Avvikelsen har två delar.
+
+1. **Torrdensiteten.** 500 kg/m³ är ett vedtal. Räknade utan bladlast har
+   Givnishs örter säkerhetsfaktorn 2,8 med 500, 3,6 med 250 och 3,8 med 200
+   kg/m³. Niklas trend ger 4,1 vid samma höjd (0,24 m). Med en torrdensitet
+   omkring 200–250 kg/m³ är de två källorna samstämmiga. Det motsvarar en
+   torrhalt omkring 0,2 av Niklas färska 1 206. Den torrhalten är ett
+   överslag och har ingen källa.
+2. **Säkerhetsfaktorn är inte konstant hos örterna.** Den faller med
+   höjden, och båda källorna ger samma exponent:
+   - Niklas 1995 (76 arter, egenvikt): `fs ∝ H^−0,34`, korrelation −0,64.
+     Median 6,5 under 15 cm, 4,4 vid 15–30 cm och 3,5 vid 30–60 cm. De låga
+     örterna är överbyggda: stjälkens diameter är 2,1 mm i median under 15
+     cm och 5,2 mm vid 30–60 cm (`D ∝ H^0,58`, mot Greenhills 1,5).
+   - Givnish (med bladlasten): `fs ∝ h^−0,34`, och med modellens konstanter
+     `fs = 1,02 · (h/1 m)^−0,34`.
+
+   **Trenden kan inte förlängas till träd.** Niklas trend ger 1,5 vid 5 m
+   och 0,9 vid 20 m, medan uppmätta träd håller omkring 4 (McMahon 1973,
+   Niklas 1992 kap. 8). Något annat än höjden sätter marginalen.
+   Förslag utan källa: stjälkens livslängd. En stam som står i årtionden
+   möter sällsyntare och större laster än ett skott som byggs om varje år.
+   Det knyter an till slutsatsen i 10.11a om varaktigheten.
+
+**Slutsats.** Mekaniken bär förslaget i 10.11b:
+- stödvävnaden följer bladlasten och höjden med en kostnad som accelererar;
+- `s` stiger med höjden hos riktiga örter.
+
+Två tal hindrar nivån: stjälkens torrdensitet för örter och vad som sätter
+säkerhetsmarginalen. Användarens beslut (TODO 4).
+
+**Källor som behövs:**
+- örtstjälkarnas torrhalt eller torrdensitet;
+- säkerhetsfaktorn mot stjälkens livslängd eller mot sällsynta laster (vind,
+  snö), till exempel Niklas 1992 kap. 8 eller King 1987.
 
 ## 11. Vad som inte görs
 
