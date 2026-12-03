@@ -2748,6 +2748,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0320~~ | mellanbandet i webbläsaren: varje planta till 1,5 km med färre trianglar, tuvan som ny form, dithering mellan banden | bilden, P9 C4 | **klart**, se nedan — 440 000–460 000 plantor; ombyggnaden 2 ms, uppackningen i kö högst 4 ms per bild; bildtakten på arbetsstationen inte mätt |
 | ~~0321~~ | Koschmieder-provet i sidan döljer allt utom himlen; sedan 0320 skymde plantorna tavlorna och kontrasten blev 0 | bilden, P9 B4 | **klart**, se nedan — 0,8776–0,8778 på 1 km och 0,7753–0,7755 på 2 km mot 0,8777 och 0,7704 |
 | ~~0322~~ | världen ritas en gång: bortom halva världens minsta utsträckning ersätts ytan av himlen vid horisonten, så att torusen inte upprepar sig från höjden; ett klot övervägt och förkastat | bilden, P9 | **klart**, se nedan — gränsen 1,19 km vid 256²; Koschmieder oförändrat; bilder före och efter |
+| ~~0323~~ | `Grid` med spökring: den öppna regionen som alternativ till torusen, randcellerna i grannmatrisen men utan egna rader, `-1` för det som ligger utanför regionen | världen, P10 | **klart**, se nedan — torusen bit för bit oförändrad; invarianten prövar båda |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2884,7 +2885,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
-| — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); nästa steg `Grid` med spökring bakom `varld.rand` |
+| — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), nästa steg 2, terrängen som fält över planet |
 
 ### Vad mätningarna ändrade i planen
 
@@ -2967,6 +2968,57 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### `Grid` med spökring (0323)
+
+*Strukturpatch, P10 steg 1 (`docs/varldens-skala.md` 5.3).* `Grid` får
+parametern `rand`, `"torus"` (förval, som förut) eller `"oppen"`. Den öppna
+regionen omges av en ring av randceller, en cell bred, numrerade efter
+regionens celler (`n_cells` till `n_total`), med centrum i `ring_center_x/y`.
+Ringen är 2(W + H) + 2 celler, 1 026 vid 256².
+
+**Mätningen före bygget:** vilka fält läses genom grannmatrisen? Fyra pass:
+höjden (gradienten i `world.py` och avrinningen i `drainage.py`), näringen
+(diffusionen i `world.transport_pass`), avrinningens egna arrayer, och
+florans anspråk, vars överskott skrivs till grannceller (`flora_growth.py`
+och numpyvägen i `population.py`). Inget annat. Därför behåller
+`neighbor_idx` formen `(n_cells, 6)`: randcellerna har inga egna rader, men
+regionens rader pekar in i ringen. De fält som läses genom grannmatrisen får
+längden `n_total` när deras pass görs om (steg 2–5); alla andra behåller
+`n_cells`.
+
+**Utanför regionen** är `-1`: `cell_of`, `cell_of_many`, `cell_from_rowcol`
+och `cells_within_many` (som behåller sin form). `cells_within` klipps vid
+regionen i samma ordning, och dess offset tas fram ur en sökning i
+axialrummet med grannmatrisens ordning. Ingenting wrappar: `wrap_pos` lämnar
+positionen orörd, `torus_delta_pos` är den raka skillnaden och `distance`
+den direkta hexvägen. `random_position` drar om tills punkten ligger i
+regionen, eftersom de halva cellerna vid vänster och höger kant hör till
+ringen. Kravet på jämnt radantal gäller bara torusen.
+
+**Inte kopplat ännu:** världen bygger fortfarande sin `Grid` utan `rand`, och
+scenarionyckeln `varld.rand` kommer först när världen kan köras på den öppna
+regionen (steg 2–3). Ingen konsument använder alltså den öppna regionen i
+dag. `cells_within_many` med `-1` måste sållas av anroparen, eftersom ett
+negativt index tyst läser den sista cellen; det gäller faunans och florans
+steg.
+
+**Invarianten** `check_grid_reference` prövar nu båda randerna: grannens
+centrum ligger ett grannavstånd bort i den riktning `neighbor_dx/dy` anger
+(också till randcellerna), varje randcell är någon regioncells granne och
+inget randcentrum är en position i regionen, grafavståndet genom regionens
+celler är hexavståndet, och `cells_within_many` ger samma celler i samma
+ordning som `cells_within` vid hörn och kanter. Den anropas ingenstans i
+körningen (så var det före 0323 också) och kördes för hand: noll brott för
+torus 64×256, 256², 7×6 och 33×10 och för den öppna regionen i samma
+storlekar plus 5×7, 12×9 och 1×4.
+
+**Bitprov:** alla 116 utdata från `Grid` på torusen (grannar, centrum,
+`cell_of` och `cell_of_many` på 20 000 punkter inom tre världsbredder,
+`cells_within` och `cells_within_many` till radie 15, avstånd, wrap,
+rektangel, cirkel, slumpade positioner, rad och kolumn) är bit för bit
+desamma före och efter, i fyra storlekar. Rökprovet `liten6` 400 tick frö 1
+mot ren HEAD: noll skillnad utom tidtagningen, invariantsviten godkänd.
 
 ### Världen ritas en gång (0322)
 

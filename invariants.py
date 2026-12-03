@@ -930,13 +930,55 @@ def check_grid_reference(grid, sample_stride: int = 1) -> list[Violation]:
     geometri kan valideras innan den kopplas in. Grafavståndet från
     bredden-först-sökning är facit; en sluten avståndsformel måste stämma med
     det, inte tvärtom.
+
+    Gäller torusen och den öppna regionen. På den öppna regionen är facit
+    grafen genom regionens celler, och randcellerna prövas för sig: de ska
+    ligga på en grannes avstånd, höra till minst en regioncell och inte vara
+    en position i regionen.
     """
     from collections import deque
 
     out: list[Violation] = []
     n = int(grid.n_cells)
+    n_tot = int(getattr(grid, "n_total", n))
     k = int(grid.neighbor_count)
     idx = np.asarray(grid.neighbor_idx)
+
+    if idx.shape != (n, k):
+        out.append(Violation("grid_reference", f"neighbor_idx har formen {idx.shape}, förväntat {(n, k)}"))
+        return out
+    if int(idx.min()) < 0 or int(idx.max()) >= n_tot:
+        out.append(Violation("grid_reference", f"neighbor_idx utanför [0, {n_tot})"))
+        return out
+
+    # Grannens centrum ligger ett grannavstånd bort, i den riktning
+    # `neighbor_dx/dy` anger. Randcellernas centrum står efter regionens.
+    cx_all = np.concatenate((np.asarray(grid.cell_center_x, dtype=np.float64),
+                             np.asarray(getattr(grid, "ring_center_x", np.zeros(0)), dtype=np.float64)))
+    cy_all = np.concatenate((np.asarray(grid.cell_center_y, dtype=np.float64),
+                             np.asarray(getattr(grid, "ring_center_y", np.zeros(0)), dtype=np.float64)))
+    ddx = cx_all[idx] - cx_all[:n, None]
+    ddy = cy_all[idx] - cy_all[:n, None]
+    if bool(getattr(grid, "torus", True)):
+        ex, ey = float(grid.extent_x), float(grid.extent_y)
+        ddx = (ddx + 0.5 * ex) % ex - 0.5 * ex
+        ddy = (ddy + 0.5 * ey) % ey - 0.5 * ey
+    nd = np.asarray(grid.neighbor_dist, dtype=np.float64)[None, :]
+    fel = (np.abs(ddx - np.asarray(grid.neighbor_dx, dtype=np.float64)[None, :] * nd) > 1e-4) | \
+          (np.abs(ddy - np.asarray(grid.neighbor_dy, dtype=np.float64)[None, :] * nd) > 1e-4)
+    if bool(fel.any()):
+        c_fel = np.flatnonzero(fel.any(axis=1))
+        out.append(Violation("grid_reference", f"grannens centrum ligger fel för {c_fel.size} celler, t.ex. {c_fel[:MAX_EXAMPLES].tolist()}"))
+
+    if n_tot > n:
+        anvand = np.zeros(n_tot - n, dtype=np.bool_)
+        ring_ref = idx[idx >= n] - n
+        anvand[ring_ref] = True
+        if not bool(anvand.all()):
+            out.append(Violation("grid_reference", f"{int((~anvand).sum())} randceller är ingen regioncells granne"))
+        rc = np.asarray(grid.cell_of_many(cx_all[n:], cy_all[n:]), dtype=np.int64)
+        if bool((rc != -1).any()):
+            out.append(Violation("grid_reference", f"cell_of ger en regioncell för {int((rc != -1).sum())} randcellers centrum"))
 
     cells = range(0, n, max(1, int(sample_stride)))
 
@@ -949,6 +991,8 @@ def check_grid_reference(grid, sample_stride: int = 1) -> list[Violation]:
             out.append(Violation("grid_reference", f"cell {c} är sin egen granne"))
             break
         for nb in nbs:
+            if nb >= n:
+                continue
             if c not in [int(v) for v in idx[nb]]:
                 out.append(Violation("grid_reference", f"grannrelation {c}->{nb} är inte ömsesidig"))
                 break
@@ -971,6 +1015,8 @@ def check_grid_reference(grid, sample_stride: int = 1) -> list[Violation]:
         c = q.popleft()
         for nb in idx[c]:
             nb = int(nb)
+            if nb >= n:
+                continue
             if dist[nb] < 0:
                 dist[nb] = dist[c] + 1
                 q.append(nb)
@@ -992,6 +1038,22 @@ def check_grid_reference(grid, sample_stride: int = 1) -> list[Violation]:
         if want != got:
             out.append(Violation("grid_reference", f"cells_within(r={r}) ger {len(got)} celler, avstånd ger {len(want)}"))
             break
+
+    # Den vektoriserade formen ska ge samma celler i samma ordning, också vid
+    # randen: hörnen och kanterna, plus ett stickprov.
+    W, H = int(grid.width), int(grid.height)
+    prov = sorted({0, W - 1, n - W, n - 1, W * (H // 2), W * (H // 2) + W - 1, src}
+                  | set(range(0, n, max(1, n // 50))))
+    for r in (1, 3, 7):
+        many = np.asarray(grid.cells_within_many(np.asarray(prov, dtype=np.int64), r))
+        for i, c in enumerate(prov):
+            rad = [int(v) for v in many[i] if v >= 0]
+            if rad != [int(v) for v in grid.cells_within(int(c), r)]:
+                out.append(Violation("grid_reference", f"cells_within_many skiljer från cells_within för cell {c}, r={r}"))
+                break
+        else:
+            continue
+        break
 
     return out
 

@@ -393,6 +393,15 @@ cell för cell, oavsett om omlandet blir konkret eller statistiskt.
 Rumsliga frågor (`cells_within`, synfältet, spridningens landning)
 klipps vid regionen, eftersom randen inte är livsmiljö.
 
+*Byggt i `Grid` (0323), inte kopplat till världen ännu.* `Grid(rand="oppen")`
+numrerar randcellerna efter regionens (`n_cells` till `n_total`, 2(W + H) + 2
+stycken) med centrum i `ring_center_x/y`. `neighbor_idx` behåller en rad per
+regioncell och pekar in i ringen; randcellerna har inga egna rader. Fyra pass
+läser fält genom grannmatrisen (höjden, näringens diffusion, avrinningen och
+florans anspråk), och bara de fälten får längden `n_total`. Det som ligger
+utanför regionen är `-1` i `cell_of`, `cell_of_many`, `cell_from_rowcol` och
+`cells_within_many`, och `cells_within` klipps.
+
 **2–4. Terrängen, havet och det som rinner** ägs av geologin och står i
 `docs/geologin-och-vattnet.md` 2.1. I korthet: terrängen är ett fält över
 planet och regionen ett fönster i det, havsnivån är absolut, och vatten,

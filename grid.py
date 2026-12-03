@@ -12,7 +12,7 @@ import numpy as np
 @dataclass(frozen=True)
 class Grid:
     """
-    Världens geometri: hexagonal torus.
+    Världens geometri: en hexagonal region, med torus eller öppen rand.
 
     Enda plats i systemet där cellform, grannrelationer och kopplingen mellan
     kontinuerlig position och cell-ID är känd. Allt utanför ser bara cell-ID.
@@ -20,12 +20,29 @@ class Grid:
     Utöver de topologiska metoderna exponeras förberäknade tabeller som gör
     topologiska pass vektoriserbara utan Python-loop:
 
-        n_cells         antal celler
-        neighbor_idx    (n_cells, 6) int32 — grannarnas cell-ID
+        n_cells         antal celler i regionen
+        n_ring          antal randceller (0 på torusen)
+        n_total         n_cells + n_ring; randcellerna har index n_cells och uppåt
+        neighbor_idx    (n_cells, 6) int32 — grannarnas cell-ID, randceller inräknade
         neighbor_mask   (n_cells, 6) bool  — vilka grannplatser som är giltiga
         cell_lat        (n_cells,) float32 — normerad latitud i [-1, +1]
         cell_center_x   (n_cells,) float32 — cellcentrums kontinuerliga position
         cell_center_y   (n_cells,) float32
+        ring_center_x   (n_ring,) float32 — randcellernas centrum
+        ring_center_y   (n_ring,) float32
+
+    **Randen** (`rand`, `docs/varldens-skala.md` 5). `"torus"` wrappar i båda
+    led och är den byggda världen. `"oppen"` är regionen som ett utsnitt ur ett
+    landskap som fortsätter (beslutat 3 december, P10): den omges av en
+    **spökring** av randceller, en cell bred, som ligger i grannmatrisen men
+    inte simuleras. Varje cell i regionen har därmed fortfarande sex grannar,
+    och de heta passen behöver ingen mask. Randcellerna har inga egna rader i
+    `neighbor_idx`; ett fält som läses genom grannmatrisen har längden
+    `n_total`, alla andra `n_cells`. En position eller cell utanför regionen
+    är `-1` i `cell_of`, `cell_of_many`, `cell_from_rowcol` och
+    `cells_within_many`, och `cells_within` klipps vid regionen: randen är
+    inte livsmiljö. Ingenting wrappar. Torusen tas bort när den öppna regionen
+    är byggd i alla pass (P10 steg 8).
 
     **Layout.** Spetsig hexagon med radoffset: udda rader förskjutna en halv
     cellbredd åt höger. Alternativet, en romb med axialkoordinater som wrappar
@@ -34,9 +51,11 @@ class Grid:
     Eftersom organismer rör sig i kontinuerligt rum vore det en osynlig drift
     utan biologisk motsvarighet.
 
-    **Villkor.** Antalet rader måste vara jämnt. Halvcellsförskjutningen matchar
-    annars inte vid sömmen, och radparitet — som grannrelationerna beror på —
-    blir inkonsistent över wrap.
+    Invändningen gäller wrap och faller med den öppna randen.
+
+    **Villkor.** På torusen måste antalet rader vara jämnt. Halvcellsförskjutningen
+    matchar annars inte vid sömmen, och radparitet — som grannrelationerna beror
+    på — blir inkonsistent över wrap. Den öppna regionen har ingen söm.
 
     **Skala.** Cellarean är 1, samma som den kvadratiska cellen. Det bevarar
     alla täthetsstorheter: flora per cell, näring per cell, kadaver per cell.
@@ -44,17 +63,23 @@ class Grid:
     `h / w = sqrt(3) / 2`. Världen blir därmed inte kvadratisk i kontinuerliga
     enheter även när cellantalet är det.
 
-    **Avstånd.** `distance()` använder kubkoordinater och prövar torusens nio
-    translationskandidater. `cells_within()` byggs med bredden-först-sökning i
-    grannmatrisen, vilket är korrekt på torus utan specialfall och ger serien
-    1, 7, 19, 37 automatiskt. De två valideras mot varandra i tester.
+    **Avstånd.** `distance()` använder kubkoordinater och prövar på torusen
+    dess nio translationskandidater. `cells_within()` byggs med
+    bredden-först-sökning i grannmatrisen, vilket är korrekt på torus utan
+    specialfall och ger serien 1, 7, 19, 37 automatiskt. De två valideras mot
+    varandra i `invariants.check_grid_reference`.
     """
 
     size: int = 0
     width: int = 0
     height: int = 0
+    rand: str = "torus"
 
     n_cells: int = field(init=False, repr=False, compare=False)
+    n_ring: int = field(init=False, repr=False, compare=False)
+    n_total: int = field(init=False, repr=False, compare=False)
+    ring_center_x: np.ndarray = field(init=False, repr=False, compare=False)
+    ring_center_y: np.ndarray = field(init=False, repr=False, compare=False)
     neighbor_idx: np.ndarray = field(init=False, repr=False, compare=False)
     neighbor_mask: np.ndarray = field(init=False, repr=False, compare=False)
     cell_lat: np.ndarray = field(init=False, repr=False, compare=False)
@@ -76,7 +101,11 @@ class Grid:
         h = int(self.height) if int(self.height) > 0 else int(self.size)
         if w <= 0 or h <= 0:
             raise ValueError("Grid kräver size, eller width och height")
-        if h % 2 != 0:
+        rand = str(self.rand)
+        if rand not in ("torus", "oppen"):
+            raise ValueError(f"Grid: rand måste vara 'torus' eller 'oppen', fick {rand!r}")
+        torus = rand == "torus"
+        if torus and h % 2 != 0:
             raise ValueError(
                 f"Grid kräver jämnt radantal, fick height={h}. "
                 "Udda radantal gör halvcellsförskjutningen inkonsistent över sömmen."
@@ -95,17 +124,44 @@ class Grid:
         # odd-r offset: udda rader förskjutna åt höger.
         #   jämn rad: NW=(r-1,c-1) NE=(r-1,c) SW=(r+1,c-1) SE=(r+1,c)
         #   udda rad: NW=(r-1,c)   NE=(r-1,c+1) SW=(r+1,c) SE=(r+1,c+1)
-        def cid(rr, cc):
-            return (rr % h) * w + (cc % w)
+        grann_rc = (
+            (row, col - 1),               # väst
+            (row, col + 1),               # öst
+            (row - 1, col - 1 + odd),     # nordväst
+            (row - 1, col + odd),         # nordost
+            (row + 1, col - 1 + odd),     # sydväst
+            (row + 1, col + odd),         # sydost
+        )
+        if torus:
+            def cid(rr, cc):
+                return (rr % h) * w + (cc % w)
 
-        west = cid(row, col - 1)
-        east = cid(row, col + 1)
-        nw = cid(row - 1, col - 1 + odd)
-        ne = cid(row - 1, col + odd)
-        sw = cid(row + 1, col - 1 + odd)
-        se = cid(row + 1, col + odd)
+            neighbor_idx = np.stack([cid(rr, cc) for rr, cc in grann_rc],
+                                    axis=1).astype(np.int32, copy=False)
+            ring_r = np.zeros(0, dtype=np.int64)
+            ring_c = np.zeros(0, dtype=np.int64)
+        else:
+            # Spökringen: varje grannplats utanför regionen är en randcell. En
+            # granne skiljer sig högst en rad och en kolumn, så alla ligger i
+            # ramen rad -1..h, kolumn -1..w. Randcellerna numreras radvis i
+            # ramen, efter regionens celler.
+            fw = w + 2
+            utanfor = np.zeros((h + 2) * fw, dtype=np.bool_)
+            for rr, cc in grann_rc:
+                ute = (rr < 0) | (rr >= h) | (cc < 0) | (cc >= w)
+                utanfor[(rr[ute] + 1) * fw + (cc[ute] + 1)] = True
+            ram = np.flatnonzero(utanfor)
+            ring_r = ram // fw - 1
+            ring_c = ram % fw - 1
+            ram_id = np.full((h + 2) * fw, -1, dtype=np.int64)
+            ram_id[ram] = n + np.arange(ram.size, dtype=np.int64)
 
-        neighbor_idx = np.stack((west, east, nw, ne, sw, se), axis=1).astype(np.int32, copy=False)
+            def cid(rr, cc):
+                inne = (rr >= 0) & (rr < h) & (cc >= 0) & (cc < w)
+                return np.where(inne, rr * w + cc, ram_id[(rr + 1) * fw + (cc + 1)])
+
+            neighbor_idx = np.stack([cid(rr, cc) for rr, cc in grann_rc],
+                                    axis=1).astype(np.int32, copy=False)
         neighbor_mask = np.ones(neighbor_idx.shape, dtype=np.bool_)
 
         # Latitud är en bandegenskap: alla celler i samma band delar den. Bandet
@@ -154,8 +210,18 @@ class Grid:
 
         cx = ((col.astype(np.float64) + 0.5 + 0.5 * odd) * self.COL_SPACING).astype(np.float32)
         cy = ((row.astype(np.float64) + 0.5) * self.ROW_SPACING).astype(np.float32)
+        # Rad -1 är udda (`-1 & 1 == 1`), precis som raden före rad 0 på en
+        # torus med jämnt radantal.
+        ring_odd = (ring_r & 1).astype(np.float64)
+        rcx = ((ring_c.astype(np.float64) + 0.5 + 0.5 * ring_odd) * self.COL_SPACING).astype(np.float32)
+        rcy = ((ring_r.astype(np.float64) + 0.5) * self.ROW_SPACING).astype(np.float32)
 
+        object.__setattr__(self, "rand", rand)
         object.__setattr__(self, "n_cells", int(n))
+        object.__setattr__(self, "n_ring", int(ring_r.size))
+        object.__setattr__(self, "n_total", int(n + ring_r.size))
+        object.__setattr__(self, "ring_center_x", rcx)
+        object.__setattr__(self, "ring_center_y", rcy)
         object.__setattr__(self, "neighbor_idx", neighbor_idx)
         object.__setattr__(self, "neighbor_mask", neighbor_mask)
         object.__setattr__(self, "cell_lat", lat)
@@ -165,6 +231,10 @@ class Grid:
         object.__setattr__(self, "_within_cache", {})
 
     # -- form och utsträckning -------------------------------------------
+
+    @property
+    def torus(self) -> bool:
+        return self.rand == "torus"
 
     @property
     def shape(self) -> tuple[int, int]:
@@ -204,22 +274,40 @@ class Grid:
         return (c // np.int64(self.width)).astype(np.int32, copy=False)
 
     def random_position(self, rng) -> tuple[float, float]:
-        return (float(rng.uniform(0.0, self.extent_x)),
-                float(rng.uniform(0.0, self.extent_y)))
+        while True:
+            x = float(rng.uniform(0.0, self.extent_x))
+            y = float(rng.uniform(0.0, self.extent_y))
+            # Regionens hexagoner fyller inte rektangeln exakt: vid den vänstra
+            # och högra kanten ligger halva celler i ringen. Torusen har ingen
+            # sådan kant, och där dras punkten precis som förut.
+            if self.torus or self.cell_of(x, y) >= 0:
+                return x, y
 
     # -- wrap -------------------------------------------------------------
 
+    # På den öppna regionen wrappar ingenting: positionen lämnas orörd, och den
+    # som flyttar något över randen ser det som `cell_of(...) == -1`.
+
     def wrap_pos(self, x: float, y: float) -> tuple[float, float]:
+        if not self.torus:
+            return x, y
         return x % self.extent_x, y % self.extent_y
 
     def wrap_pos_inplace(self, xs: np.ndarray, ys: np.ndarray) -> None:
+        if not self.torus:
+            return
         np.mod(xs, np.float32(self.extent_x), out=xs)
         np.mod(ys, np.float32(self.extent_y), out=ys)
 
     def wrap_cell(self, cell: int) -> int:
+        if not self.torus:
+            return int(cell)
         return int(cell) % int(self.n_cells)
 
     def torus_delta_pos(self, x1: float, y1: float, x2: float, y2: float) -> tuple[float, float]:
+        """Vektorn från punkt 1 till punkt 2; på torusen den kortaste vägen."""
+        if not self.torus:
+            return x2 - x1, y2 - y1
         ex, ey = self.extent_x, self.extent_y
         dx = (x2 - x1) % ex
         dy = (y2 - y1) % ey
@@ -248,14 +336,19 @@ class Grid:
         # Cellcentrum ligger en halv cell in från origo, så att hela världen
         # ryms i [0, extent). Axialformeln utgår från centrum i origo, därför
         # dras förskjutningen av före konverteringen.
-        xs = (np.asarray(xs, dtype=np.float64) - 0.5 * self.COL_SPACING) % self.extent_x
-        ys = (np.asarray(ys, dtype=np.float64) - 0.5 * self.ROW_SPACING) % self.extent_y
+        xs = np.asarray(xs, dtype=np.float64) - 0.5 * self.COL_SPACING
+        ys = np.asarray(ys, dtype=np.float64) - 0.5 * self.ROW_SPACING
+        if self.torus:
+            xs = xs % self.extent_x
+            ys = ys % self.extent_y
         R = self.COL_SPACING / math.sqrt(3.0)          # omkretsradie
         qf = (math.sqrt(3.0) / 3.0 * xs - ys / 3.0) / R
         rf = (2.0 / 3.0 * ys) / R
         q, r = self._axial_round(qf, rf)
         # axial -> odd-r offset
         col = q + ((r - (r & 1)) // 2)
+        if not self.torus:
+            return r, col
         return r % int(self.height), col % int(self.width)
 
     def cell_of(self, x: float, y: float) -> int:
@@ -272,8 +365,12 @@ class Grid:
         cw = self.COL_SPACING
         rh = self.ROW_SPACING
 
-        xs = (float(x) - 0.5 * cw) % (W * cw)
-        ys = (float(y) - 0.5 * rh) % (H * rh)
+        xs = float(x) - 0.5 * cw
+        ys = float(y) - 0.5 * rh
+        torus = self.rand == "torus"
+        if torus:
+            xs = xs % (W * cw)
+            ys = ys % (H * rh)
 
         R = cw / _SQRT3
         qf = (_SQRT3 / 3.0 * xs - ys / 3.0) / R
@@ -294,25 +391,42 @@ class Grid:
         q = int(rx)
         r = int(rz)
         col = q + ((r - (r & 1)) // 2)
+        if not torus:
+            if 0 <= r < H and 0 <= col < W:
+                return r * W + col
+            return -1
         return (r % H) * W + (col % W)
 
     def cell_of_many(self, xs: object, ys: object) -> np.ndarray:
         r, c = self._pos_to_rowcol(xs, ys)
-        return (r * np.int64(self.width) + c).astype(np.int32, copy=False)
+        cells = r * np.int64(self.width) + c
+        if not self.torus:
+            inne = (r >= 0) & (r < int(self.height)) & (c >= 0) & (c < int(self.width))
+            cells = np.where(inne, cells, -1)
+        return cells.astype(np.int32, copy=False)
 
     def rowcol_of(self, cell: int) -> tuple[int, int]:
         w = int(self.width)
-        cell = int(cell) % int(self.n_cells)
+        cell = int(cell)
+        if self.torus:
+            cell = cell % int(self.n_cells)
+        elif not 0 <= cell < int(self.n_cells):
+            raise ValueError(f"rowcol_of: cell {cell} ligger inte i regionen")
         return divmod(cell, w)
 
     def cell_from_rowcol(self, row: int, col: int) -> int:
         w = int(self.width)
+        if not self.torus:
+            if 0 <= int(row) < int(self.height) and 0 <= int(col) < w:
+                return int(row) * w + int(col)
+            return -1
         return (int(row) % int(self.height)) * w + (int(col) % w)
 
     # -- topologi ----------------------------------------------------------
 
     def neighbors(self, cell: int) -> tuple[int, ...]:
-        return tuple(int(v) for v in self.neighbor_idx[int(cell) % int(self.n_cells)])
+        c = int(cell) % int(self.n_cells) if self.torus else int(cell)
+        return tuple(int(v) for v in self.neighbor_idx[c])
 
     def _cube(self, cell: int):
         r, c = self.rowcol_of(cell)
@@ -322,16 +436,19 @@ class Grid:
 
     def distance(self, cell_a: int, cell_b: int) -> int:
         """
-        Hexavstånd på torus. Prövar de nio translationskandidaterna som
+        Hexavstånd. På torusen prövas de nio translationskandidaterna som
         genereras av världens wrap: W kolumner ger kubvektorn (W, -W, 0), och
         H rader ger (-H/2, -H/2, H) eftersom radoffseten förskjuter x med H/2
-        över ett helt varv. Att H är jämnt är vad som gör det heltaligt.
+        över ett helt varv. Att H är jämnt är vad som gör det heltaligt. Den
+        öppna regionen har bara den direkta vägen.
         """
         W = int(self.width)
         H = int(self.height)
         ax, ay, az = self._cube(cell_a)
         bx, by, bz = self._cube(cell_b)
         dx0, dy0, dz0 = bx - ax, by - ay, bz - az
+        if not self.torus:
+            return int((abs(dx0) + abs(dy0) + abs(dz0)) // 2)
 
         best = None
         for i in (-1, 0, 1):
@@ -345,7 +462,7 @@ class Grid:
         return int(best)
 
     def distance_pos(self, x1: float, y1: float, x2: float, y2: float) -> float:
-        """Euklidiskt avstånd i kontinuerligt rum under toroidal wrap."""
+        """Euklidiskt avstånd i kontinuerligt rum; på torusen kortaste vägen."""
         dx, dy = self.torus_delta_pos(x1, y1, x2, y2)
         return math.hypot(dx, dy)
 
@@ -355,8 +472,14 @@ class Grid:
         return dx * dx + dy * dy
 
     def _bfs_within(self, cell: int, r: int) -> list[int]:
-        """Bredden-först-sökning i grannmatrisen. Definitionen av ordningen."""
-        start = int(cell) % int(self.n_cells)
+        """
+        Bredden-först-sökning i grannmatrisen. Definitionen av ordningen.
+
+        På den öppna regionen går sökningen bara genom regionens celler:
+        randcellerna har inga rader i grannmatrisen och är inte livsmiljö.
+        """
+        n = int(self.n_cells)
+        start = int(cell) % n if self.torus else int(cell)
         seen = {start}
         frontier = [start]
         out = [start]
@@ -365,6 +488,8 @@ class Grid:
             for c in frontier:
                 for nb in self.neighbor_idx[c]:
                     nb = int(nb)
+                    if nb >= n:
+                        continue
                     if nb not in seen:
                         seen.add(nb)
                         nxt.append(nb)
@@ -391,6 +516,34 @@ class Grid:
         rr = int(r)
         cached = self._within_cache.get(rr)
         if cached is not None:
+            return cached
+
+        if not self.torus:
+            # Utan wrap och utan rand i vägen: sökningen görs direkt i
+            # axialrummet, med grannarna i grannmatrisens ordning (väst, öst,
+            # nordväst, nordost, sydväst, sydost). Ordningen blir densamma som
+            # torusens så länge torusens sökning inte når runt världen.
+            steg = ((-1, 0), (1, 0), (0, -1), (1, -1), (-1, 1), (0, 1))
+            seen = {(0, 0)}
+            frontier = [(0, 0)]
+            dq_l = [0]
+            dr_l = [0]
+            for _ in range(rr):
+                nxt = []
+                for q0, r0 in frontier:
+                    for sq, sr in steg:
+                        p = (q0 + sq, r0 + sr)
+                        if p not in seen:
+                            seen.add(p)
+                            nxt.append(p)
+                            dq_l.append(p[0])
+                            dr_l.append(p[1])
+                frontier = nxt
+            cached = (
+                np.asarray(dq_l, dtype=np.int64),
+                np.asarray(dr_l, dtype=np.int64),
+            )
+            self._within_cache[rr] = cached
             return cached
 
         W = int(self.width)
@@ -420,7 +573,8 @@ class Grid:
         """
         Cellerna inom en rektangel i kontinuerligt rum, centrerad i (cx, cy).
 
-        Rektangeln får wrappa; punkterna vикas av `cell_of_many`. Rutnätet
+        Rektangeln får wrappa på torusen; punkterna viks av `cell_of_many`.
+        På den öppna regionen faller punkter utanför regionen bort. Rutnätet
         samplas med `step` cellbredder, alltså tätare än en cell, så inget
         hål uppstår mellan sampelpunkterna. Approximationen ligger i kanten:
         en cell som bara nuddas kan missas, vilket är ofarligt för en viewer
@@ -435,8 +589,11 @@ class Grid:
         xs = np.linspace(cx - hw, cx + hw, nx)
         ys = np.linspace(cy - hh, cy + hh, ny)
         gx, gy = np.meshgrid(xs, ys, indexing="xy")
-        cells = self.cell_of_many(gx.ravel(), gy.ravel())
-        return np.unique(np.asarray(cells, dtype=np.int64))
+        cells = np.unique(np.asarray(self.cell_of_many(gx.ravel(), gy.ravel()),
+                                     dtype=np.int64))
+        if not self.torus:
+            cells = cells[cells >= 0]
+        return cells
 
     def cells_in_circle(self, cx: float, cy: float, r: float) -> np.ndarray:
         """
@@ -445,9 +602,12 @@ class Grid:
         centrums avstånd.
         """
         c = self.cells_in_rect(cx, cy, r, r)
-        ex, ey = float(self.extent_x), float(self.extent_y)
-        dx = (np.asarray(self.cell_center_x)[c] - cx + 0.5 * ex) % ex - 0.5 * ex
-        dy = (np.asarray(self.cell_center_y)[c] - cy + 0.5 * ey) % ey - 0.5 * ey
+        dx = np.asarray(self.cell_center_x)[c] - cx
+        dy = np.asarray(self.cell_center_y)[c] - cy
+        if self.torus:
+            ex, ey = float(self.extent_x), float(self.extent_y)
+            dx = (dx + 0.5 * ex) % ex - 0.5 * ex
+            dy = (dy + 0.5 * ey) % ey - 0.5 * ey
         return c[dx * dx + dy * dy <= float(r) * float(r)]
 
     def cells_within_many(self, cells: object, r: int) -> np.ndarray:
@@ -457,13 +617,19 @@ class Grid:
         `cells` med form `(n,)` ger `(n, K)` med samma cellordning per rad som
         `cells_within()`. Skalär `cells` ger `(K,)`.
 
+        På den öppna regionen är en plats utanför regionen `-1`, så att formen
+        består. **Anroparen måste sålla bort dem**: ett negativt index läser
+        tyst den sista cellen i en numpyarray.
+
         Det är den vektoriserade formen av samma topologi — inte en annan
         geometri. Geometrin bor fortfarande bara här.
         """
         rr = int(r)
         c = np.asarray(cells, dtype=np.int64)
         scalar = c.ndim == 0
-        c = np.atleast_1d(c) % np.int64(self.n_cells)
+        c = np.atleast_1d(c)
+        if self.torus:
+            c = c % np.int64(self.n_cells)
         if rr < 0:
             out = np.zeros((c.size, 0), dtype=np.int32)
             return out[0] if scalar else out
@@ -483,6 +649,11 @@ class Grid:
         # vid sömmen — osynligt när (H/2) % W == 0, vilket 64x256 råkar uppfylla.
         row2 = row[:, None] + dr[None, :]
         q2 = q[:, None] + dq[None, :]
+        if not self.torus:
+            col2 = q2 + ((row2 - (row2 & 1)) // 2)
+            inne = (row2 >= 0) & (row2 < H) & (col2 >= 0) & (col2 < W)
+            out = np.where(inne, row2 * W + col2, -1).astype(np.int32, copy=False)
+            return out[0] if scalar else out
         c2 = (q2 + ((row2 - (row2 & 1)) // 2)) % W
         out = ((row2 % H) * W + c2).astype(np.int32, copy=False)
         return out[0] if scalar else out
@@ -490,7 +661,8 @@ class Grid:
     def cells_within(self, cell: int, r: int) -> tuple[int, ...]:
         """
         Alla celler inom topologiskt avstånd <= r. Ger 1, 7, 19, 37 … celler
-        och är korrekt på torus utan specialfall vid sömmarna.
+        och är korrekt på torus utan specialfall vid sömmarna. På den öppna
+        regionen klipps grannskapet vid randen, i samma ordning.
 
         Byggs numera ur den cachade offsettabellen i stället för en sökning per
         anrop. Ordningen är oförändrad: tabellen härleds ur `_bfs_within()`.
@@ -507,6 +679,17 @@ class Grid:
 
         W = int(self.width)
         H = int(self.height)
+        if not self.torus:
+            c = int(cell)
+            row = c // W
+            q = (c % W) - ((row - (row & 1)) // 2)
+            out = []
+            for ddq, ddr in pairs:
+                row2 = row + ddr
+                col2 = q + ddq + ((row2 - (row2 & 1)) // 2)
+                if 0 <= row2 < H and 0 <= col2 < W:
+                    out.append(row2 * W + col2)
+            return tuple(out)
         c = int(cell) % int(self.n_cells)
         row = c // W
         q = (c % W) - ((row - (row & 1)) // 2)

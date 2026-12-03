@@ -360,11 +360,10 @@ Den öppna randen byggs bakom `varld.rand: torus | oppen` med torus som
 förval. Varje steg bitprovas på torusen och körs kort på den öppna regionen
 med invarianterna. En ändring per commit.
 
-1. **`Grid` med spökring.** Regionen och ringen; `neighbor_idx` pekar in i
-   ringen; avstånd, `cells_within` och `cell_of_many` utan wrap och klippta
-   vid regionen; invarianten `grid_reference` för båda. Först en mätning av
-   vilka fält som läses genom grannmatrisen: de får ringens längd, och
-   ordningen (regionen först, så att `[:n]` är regionen) avgörs av den.
+1. *`Grid` med spökring: klar (0323).* Randcellerna har inga egna rader i
+   `neighbor_idx`; höjden, näringen, avrinningen och florans anspråk läses
+   genom den och får längden `n_total` i sina steg. Scenarionyckeln
+   `varld.rand` kommer när världen kan köras på den öppna regionen.
 2. **Terrängen som fält över planet.** Fria vågvektorer, bandet i
    längdenheter, absolut havsnivå med landskapets medelhöjd och fönstrets
    läge i scenariot, ingen standardbassäng; ringen får höjd ur fältet.
