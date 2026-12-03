@@ -399,6 +399,24 @@ med invarianterna. En ändring per commit.
      och 1,4 över); amplituden som ett eget, långsamt varierande fält
      (spännvidd ~20 gånger mellan landskap, variationskoefficient ~0,7 inom
      ett). Prov: slutna sänkor mot 3,8 % (0,3–12 %).
+   - *Fältet på klotet: klart (0329).* Spektrumet ur 0328, regionen i
+     tangentplanet vid `varld.latitud`/`varld.longitud`, normerat i bandet
+     200 m – 1 km. Spektrum och relief träffar landskapets median, och fönstren
+     är bitvis lika. Sjöandelen är fortfarande ~40 % och sänkorna 32 %.
+   - **Del-stegen som återstår**, i ordning:
+     1. **Skorpan**: ett långvågigt fält på klotet med tröskel och avbildning
+        till höjd, kalibrerad mot den hypsografiska kurvan (`eakins-2012`,
+        tabell 1; ETOPO 2022). Den ersätter `medelhojd`. Prov: hav och land
+        beror inte på fönstret; sjöandel och sänkor mot 0328.
+     2. **Atlasverktyget**: fröets planet som bild och platsförslag efter
+        latitudband, avstånd till kust och höjd.
+     3. **Amplitudfältet**: ett långsamt varierande fält som modulerar
+        amplituden, med spännvidd ~20 gånger mellan landskap och
+        variationskoefficient ~0,7 inom ett.
+     4. **Omlandets upplösningsnivåer** och kostnaden: omlandet 512 runt
+        1024² tar 67 s; de långa moderna på grövre gitter.
+     5. **Provet**: sjöar och sänkor efter skorpan. Hydrologisk
+        konditionering bara efter beslut, om provet inte klaras.
    - **Kvar av analysen:** kontroll mot en markmodell utan skog (FABDEM)
      för några rutor, och planetens skala ur ETOPO 2022 för skorpans
      kalibrering.

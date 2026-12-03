@@ -389,30 +389,39 @@ def kor_slump(N: int, fro: int = 1):
         json.dump(res, f)
 
 
-def kor_modell():
-    """Modellens fält över planet, samplat var tredje cell (30 m) i 2048²."""
+def kor_modell(variant: str = "klot"):
+    """
+    Modellens fält på klotet, samplat var tredje cell (30 m) i 2048² kring
+    tangentpunkten. `klot` är 3c:s spektrum ur 0328; `0327` är fältet som det
+    mättes i 0326–0327 (bandet till 5 km, beta 2,4 över 240 m, 1,4 under,
+    med samma normering i bandet 200 m – 1 km som Hurstkurvan gav).
+    """
     sys.path.insert(0, ".")
-    from terrain import TerrainParams, _modes_plan, _synth_plan
-    from world import LENGTH_UNIT_M
-    tp = TerrainParams(seed=1, lambda_min=3.0, beta=2.4, lambda_max=500.0, medelhojd=0.0)
-    rng = np.random.default_rng(int(tp.seed))
-    kx, ky, amp, phase = _modes_plan(tp, rng)
-    from terrain import amp_scale
+    from terrain import TerrainParams, hojd_klot
+    from phenotype import LENGTH_UNIT_M
+    if variant == "klot":
+        tp = TerrainParams(seed=1, lambda_min=3.0, lambda_max=100_000.0, beta=1.4,
+                           beta_kort=1.85, lambda_bryt=100.0, max_modes=8192,
+                           sd_ref=0.443, latitud=60.0, longitud=15.0)
+        text = ("fältet på klotet: 30 m – 1000 km, beta 1,4 över 1 km och 1,85 under, "
+                "sd 4,4 m i 200 m – 1 km")
+    else:
+        tp = TerrainParams(seed=1, lambda_min=3.0, lambda_max=500.0, beta=2.4,
+                           sd_ref=0.045, latitud=60.0, longitud=15.0)
+        text = "som 0327: 30 m – 5 km, beta 2,4 över 240 m och 1,4 under"
     n = 2048
     steg = 3.0                                     # längdenheter (10 m) mellan punkterna
     yy, xx = np.mgrid[0:n, 0:n]
-    x = (xx * steg).ravel().astype(np.float64)
-    y = (yy * steg).ravel().astype(np.float64)
-    out = np.empty(x.size)
-    _synth_plan(x, y, kx, ky, amp, phase, out)
-    # Samma normering som generate_elevation_plan.
-    s = float(tp.noise_sd) * amp_scale(tp, float(tp.lambda_max)) / math.sqrt(float((amp ** 2).sum()) / 2.0)
-    z = out.reshape(n, n) * s * float(LENGTH_UNIT_M)
+    x = (xx * steg).ravel().astype(np.float64) - n * steg / 2
+    y = (yy * steg).ravel().astype(np.float64) - n * steg / 2
+    t0 = time.time()
+    z = hojd_klot(x, y, tp).reshape(n, n) * float(LENGTH_UNIT_M)
+    t = time.time() - t0
     w = np.zeros(z.shape, dtype=np.uint8)
     d = steg * float(LENGTH_UNIT_M)
     r = matt(z, w, d, d)
-    print(rad(f"modellen, lambda_max 5 km, beta 2,4 / beta_kort 1,4 under 240 m, {n}² à {d:.0f} m", r))
-    with open(os.path.join(KATALOG, "modell.json"), "w") as f:
+    print(rad(f"modellen, {text}, {n}² à {d:.0f} m ({t:.0f} s)", r))
+    with open(os.path.join(KATALOG, f"modell-{variant}.json"), "w") as f:
         json.dump(r, f)
 
 
@@ -425,4 +434,4 @@ if __name__ == "__main__":
         kor_slump(int(sys.argv[2]) if len(sys.argv) > 2 else 40,
                   int(sys.argv[3]) if len(sys.argv) > 3 else 1)
     elif vad == "modell":
-        kor_modell()
+        kor_modell(sys.argv[2] if len(sys.argv) > 2 else "klot")

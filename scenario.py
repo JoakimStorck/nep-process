@@ -73,6 +73,10 @@ class VarldSpec:
     # termiska tröghet — samma breddgrad kan bära Dublin och Irkutsk.
     latitud: float = 48.0
     kontinentalitet: float = 0.55
+    # Longituden i grader. Läses bara på den öppna regionen, där latitud och
+    # longitud är regionens position på planeten och terrängfältets
+    # tangentpunkt (`docs/varldens-skala.md` 5.4). Klimatet läser den inte.
+    longitud: float = 0.0
     # Terrängen. Utelämnad eller None ger en platt värld, vilket är vad varje
     # scenario före Steg 7 antog — de behöver därför inte ändras. Nycklarna är
     # fälten i terrain.TerrainParams; okända nycklar är fel, inte tystnad.
@@ -200,19 +204,28 @@ class Scenario:
         # Nycklar som bara den ena randen läser är fel i den andra, inte
         # tystnad (`docs/geologin-och-vattnet.md` 2.1).
         rand = str(self.varld.rand)
-        bara_torus = {"hav_andel", "hav_lutning", "lambda_max_frac"}
-        bara_plan = {"lambda_max", "medelhojd", "fonster_rad", "fonster_kol", "omland"}
+        bara_torus = {"hav_andel", "hav_lutning", "lambda_max_frac",
+                      "hurst", "noise_sd", "lambda_ref"}
+        bara_plan = {"lambda_max", "medelhojd", "fonster_rad", "fonster_kol", "omland",
+                     "sd_ref", "sd_lam_lo", "sd_lam_hi"}
+        if {"latitud", "longitud"} & set(raw):
+            raise ValueError("varld.terrang: positionen anges som varld.latitud och varld.longitud")
         if rand == "torus":
             fel = set(raw) & bara_plan
         elif rand == "oppen":
             fel = set(raw) & bara_torus
-            if "lambda_max" not in raw:
-                raise ValueError("varld.terrang.lambda_max krävs på den öppna regionen")
+            for nyckel in ("lambda_max", "sd_ref"):
+                if nyckel not in raw:
+                    raise ValueError(f"varld.terrang.{nyckel} krävs på den öppna regionen")
         else:
             raise ValueError(f"varld.rand måste vara torus eller oppen, fick {rand!r}")
         if fel:
             raise ValueError(f"varld.terrang: {sorted(fel)} gäller inte randen {rand!r}")
         tp = TerrainParams(**raw)
+        if rand == "oppen":
+            import dataclasses
+            tp = dataclasses.replace(tp, latitud=float(self.varld.latitud),
+                                     longitud=float(self.varld.longitud))
         if tp.former is not None and not isinstance(tp.former, list):
             raise ValueError("varld.terrang.former måste vara en lista av former")
         return tp

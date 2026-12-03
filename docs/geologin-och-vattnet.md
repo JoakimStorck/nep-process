@@ -160,7 +160,10 @@ dränerar dem på randcellens höjd, som ligger under deras verkliga
 bräddpunkt. Botemedlet är fortfarande omlandets avrinning, inte en regel
 vid randen.
 
-#### Fältet som det är byggt — *Byggt* (0324), inte kopplat till världen
+#### Fältet som det byggdes i 0324 — *Ersatt* av fältet på klotet (0329, 2.2)
+
+*Fältet över planet är ersatt. Avsnittet står kvar för mätningarna, som
+gjordes med det.*
 
 `terrain.generate_elevation_plan`, vald av `generate_elevation` när
 `Grid` är öppen. Höjden räknas för regionens celler och randcellerna
@@ -458,6 +461,52 @@ modellens fält med samma mått:
 Förbehåll: Copernicus är en ytmodell med skogens kronor, som ger kortvågig
 ojämnhet och falska sänkor. Det långa bandet är begränsat till rutan.
 Planetens skala är inte mätt. Följderna för fältet står i TODO P10 3c.
+
+#### Fältet på klotet — *Byggt* (0329) och *Mätt*
+
+`terrain.generate_elevation_klot`, som `generate_elevation` väljer när
+`Grid` är öppen. Moderna har vågvektorer i rummet, med riktningen likformig
+och våglängden log-likformig i bandet. Varje mod väger `a(λ) · k` som i
+planet, och då behåller ytans spektrum potenslagen (`_modes_klot`).
+Regionens celler ligger i tangentplanet vid positionen (`latitud`,
+`longitud`, ur scenariots `varld`) och projiceras centralt på klotet
+(`klot_punkter`), med radien `KLOTETS_RADIE` = 637 100 längdenheter.
+Amplituden normeras så att standardavvikelsen mellan `sd_lam_lo` och
+`sd_lam_hi` (200 m och 1 km) är `sd_ref`. Hurstkurvan läses inte här:
+spektrumets form ger resten. `hojd_klot(x, y, tp)` är kärnan och används också
+av analysskriptet, så att modellen mäts med samma kod.
+
+**Mätt** (`topografi_analys.py modell klot`, `runs/oppen-vatten/klot.py`),
+med konstanterna ur 0328: `lambda_max` 100 000 (1 000 km), `beta` 1,4 över
+`lambda_bryt` 100 (1 km), `beta_kort` 1,85 under, `sd_ref` 0,443 (4,4 m),
+8 192 moder, frö 1, position 60° N 15° Ö:
+
+| mått | fältet | landskapets median (0328) | fältet i 0327 |
+|---|---|---|---|
+| γ 0,1–1 / 1–10 / 10–50 km | 3,76 / 2,89 / 2,62 | 3,70 / 2,79 / 2,72 | 4,15 / — / — |
+| relief 1 / 10 / 30 km | 5 / 16 / 26 m | 5,3 / 18,3 / — m | 2 / 8 / 8 m |
+| H ur relief | 0,56 | 0,66 | 0,67 |
+| variationskoeff., 1 km | 0,20 | 0,74 | 0,30 |
+| slutna sänkor > 1 m | 32 % | 3,8 % | 35 % |
+
+- **Spektrumet och reliefen träffar landskapet.** Variationen inom ett
+  landskap gör det inte, eftersom amplitudfältet saknas.
+- **Sänkorna gör det inte heller, som väntat** (0328): ett gaussiskt fält
+  leder inget vatten. Med medelhöjden 500 m och omlandet 512 är 256² mitt i
+  regionen 37,5 % sjö, och omlandet har konvergerat (37,6 % vid 1 024).
+  Skorpans lutning mot kusten är nästa del-steg.
+- **Fönstren är bit för bit lika:** tre 256²-fönster mot 1024²-fönstret med
+  samma position, höjden bitvis lika och sjöarna olika i högst 71 celler.
+- **De långa vågorna förskjuter höjden** omkring 100 m vid den här
+  positionen (spann −175 till −41 m utan medelhöjd i 1024²). Utan skorpan
+  avgör det slumpen om regionen är land eller hav. Det är väntat, och
+  skorpan ska ta det.
+- **Kostnaden** är 14 s för höjden i 1024², och omlandet 512 runt den
+  (2048²) tar 67 s, varav det mesta är höjden. Det är för dyrt för
+  uppstarten. Omlandet längre ut behöver de långa moderna på ett grövre
+  gitter, vilket är omlandets upplösningsnivåer nedan.
+
+Med skorpan försvinner `medelhojd` och fönstret ur scenariot (5.4).
 
 **Öppet:** omlandets upplösningsnivåer mellan regionens tio meter och
 klotets grova karta, med 0327:s full upplösning som facit. Och om

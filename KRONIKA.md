@@ -2754,6 +2754,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0326~~ | avrinningen och vattnet på den öppna regionen: floden startar i randen, mynningar för det som rinner ut, havet hänger ihop med randen, bokföringen av vatten och näring över randen; `varld.rand` i scenariot | geologin, P10 | **klart**, se nedan — torusen oförändrad; randen dränerar bassänger, så sjöarna beror på fönstret (15 % mot 50 % i samma celler) |
 | ~~0327~~ | omlandets avrinning: prioritetsfloden över ett större fönster i samma fält ger randcellerna deras bräddhöjd och regionen dess hav | geologin, P10 3b | **klart**, se nedan — samma celler ger samma sjöar i två fönster; fältet fylls till halva ytan sjö och har inget hav |
 | ~~0328~~ | topografins statistik ur Copernicus: analysskriptet `topografi_analys.py` och rapporten; fyra typlandskap, sextio slumpvisa rutor och modellens fält | geologin 2.2, P10 3c | **klart**, se nedan — H 0,66 håller; spektrumet fortsätter förbi 5 km; modellens knäck är omvänd; sänkor 3,8 % mot modellens 35 % |
+| ~~0329~~ | terrängen som fält på klotet: vågvektorer i rummet, regionen i tangentplanet vid sin position, spektrumet ur 0328 och normering i bandet 200 m – 1 km | geologin 2.2, P10 3c | **klart**, se nedan — spektrum och relief som landskapets median; sänkorna 32 % som väntat |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2889,7 +2890,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | frön gror i havsceller och plantorna står kvar och svälter; havet torkar aldrig ut | floran, P6 | **öppen** — sett i bilden (0320): 0,76 % av plantorna i havet efter 300 dygn i `f6-256-utan-fauna-jamvikt`, median 39 g, andelen växer; floran 10.10 |
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
-| — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), nästa steg 3c |
+| — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), nästa skorpan |
 
 ### Vad mätningarna ändrade i planen
 
@@ -2972,6 +2973,39 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Terrängen som fält på klotet (0329)
+
+*Strukturpatch, P10 3c del-steg 1 (`docs/geologin-och-vattnet.md` 2.2). Rör
+bara den öppna regionen.*
+
+**Byggt:** `terrain._modes_klot`, `_synth_klot`, `klot_punkter`, `hojd_klot`
+och `generate_elevation_klot` ersätter fältet över planet (0324). Moderna
+har vågvektorer i rummet med likformig riktning. Regionens celler ligger i
+tangentplanet vid `latitud`/`longitud` och projiceras centralt på klotet,
+med jordens radie. Amplituden normeras så att standardavvikelsen i bandet
+200 m – 1 km är `sd_ref`, och Hurstkurvan läses inte. Scenariot: positionen
+är `varld.latitud` och den nya `varld.longitud`. Under den öppna regionen
+krävs `lambda_max` och `sd_ref`, och `hurst`, `noise_sd` och `lambda_ref` är
+fel. `topografi_analys.py modell` mäter fältet genom `hojd_klot`.
+
+**Mätt** (tabell i geologin 2.2), konstanterna ur 0328: γ 3,76 / 2,89 /
+2,62 i banden 0,1–1 / 1–10 / 10–50 km, mot landskapets 3,70 / 2,79 / 2,72.
+Relief 5 / 16 m på 1 / 10 km, mot 5,3 / 18,3. Variationskoefficienten är 0,20
+mot 0,74, eftersom amplitudfältet saknas. Slutna sänkor 32 % mot 3,8 %, som
+0328 förutsade. Tre 256²-fönster är bitvis lika med 1024² vid samma
+position. Med medelhöjd 500 m och omland 512 är 256² 37,5 % sjö, och omlandet
+har konvergerat (37,6 % vid 1 024). Inga brott mot `check_drainage`, och
+vattnet ett år går ihop på 2·10⁻¹⁴. Kostnaden är 14 s för höjden i 1024²,
+och 67 s för omlandet 512 runt den.
+
+**Förbehåll:** utan skorpan förskjuter de långa vågorna höjden omkring
+100 m, och regionen hamnade under havet tills medelhöjden lyftes. Omlandets
+kostnad är för hög för uppstarten.
+
+**Bitprov:** avrinningsnäten bit för bit oförändrade i fyra scenarier på
+torusen. Rökprovet `liten6` 400 tick frö 1 ger noll skillnad mot 0328, och
+invariantsviten är godkänd.
 
 ### Topografins statistik ur Copernicus (0328)
 

@@ -45,15 +45,17 @@ ett berg blir inte högre för att kartan blir större.
 Havsnivån är noll per definition. Enheten är godtycklig men delas med `water`,
 eftersom fri yta är `elevation + water`.
 
-**Fältet över planet** (`docs/geologin-och-vattnet.md` 2.1, P10). Allt ovan
+**Fältet på klotet** (`docs/geologin-och-vattnet.md` 2.1–2.2, P10). Allt ovan
 gäller torusen. På den öppna regionen (`Grid(rand="oppen")`) är terrängen ett
-fält över planet och regionen ett fönster i det: **ett frö är ett landskap.**
-Vågvektorerna är fria i stället för heltaliga över världens utsträckning,
-bandets båda ändar är i längdenheter (`lambda_max`), havsnivån är absolut
-(`medelhojd`), formernas positioner är i längdenheter i fältet, och fönstret
-ligger på cellgittret (`fonster_rad`, `fonster_kol`). Ingen standardbassäng.
-Ingenting i höjden beror på fönstret, så två överlappande fönster ger bit för
-bit samma höjd. Höjden räknas också för randcellerna.
+fält på klotet, och regionen ligger i tangentplanet vid sin position (`latitud`,
+`longitud`): **ett frö är en planet.** Vågvektorerna är fria i rummet i stället
+för heltaliga över världens utsträckning, bandets båda ändar är i längdenheter
+(`lambda_max`), amplituden normeras i ett band ur uppmätt topografi (`sd_ref`),
+havsnivån är absolut (`medelhojd`, tills skorpan är byggd), formernas positioner
+är i längdenheter i tangentplanet, och fönstret ligger på cellgittret
+(`fonster_rad`, `fonster_kol`). Ingen standardbassäng. Ingenting i höjden beror
+på fönstret, så två överlappande fönster med samma position ger bit för bit
+samma höjd. Höjden räknas också för randcellerna.
 """
 
 from __future__ import annotations
@@ -267,15 +269,36 @@ class TerrainParams:
     # Se `_shapes` för formtyperna.
     former: list | None = None
 
-    # --- Fältet över planet, bara på den öppna regionen (P10) -----------------
+    # --- Fältet på klotet, bara på den öppna regionen (P10 3c) ----------------
     #
-    # Bandets övre ände i längdenheter: landskapets största landform, och
-    # därmed en egenskap hos landskapet och inte hos kartan. Den får vara
-    # längre än regionen; de långa vågorna syns då i fönstret som en lutning.
-    # Spridningen över planet följer Hurstkurvan ovan,
-    # `noise_sd · (lambda_max / lambda_ref)^hurst`. Måste anges (> 0) på den
-    # öppna regionen. 192 ger samma spridning som bruset i 256²-torusen.
+    # Världen är en planet (`docs/varldens-skala.md` 5.4): fältet är definierat
+    # på klotet, och regionen ligger i tangentplanet vid sin position. Där
+    # läses `beta`, `beta_kort`, `lambda_bryt`, `lambda_min` och `max_modes`
+    # som på torusen; `hurst`, `noise_sd` och `lambda_ref` läses inte, eftersom
+    # amplituden normeras i ett band (`sd_ref`) i stället för ur Hurstkurvan.
+    #
+    # Bandets övre ände i längdenheter: landskapets största landform. Den får
+    # vara mycket längre än regionen; de långa vågorna syns då i fönstret som en
+    # lutning. Verklig topografi skalar utan brott till minst 50–100 km (0328)
+    # och enligt Gagnon m.fl. 2006 till planetens skala. Högst en halv
+    # omkrets. Måste anges (> 0) på den öppna regionen.
     lambda_max: float = 0.0
+
+    # Regionens position på klotet i grader: tangentpunkten, alltså fältets
+    # origo (0, 0). Sätts ur scenariots `varld.latitud` och `varld.longitud`
+    # och anges inte i terrängen.
+    latitud: float = 0.0
+    longitud: float = 0.0
+
+    # Amplitudens normering: fältets standardavvikelse i våglängderna mellan
+    # `sd_lam_lo` och `sd_lam_hi`, i längdenheter. Uppmätt (0328, sextio
+    # slumpvisa landrutor ur Copernicus): 4,4 m i median mellan 200 m och 1 km,
+    # 0,9–25 m mellan tionde och nittionde percentilen. Bandet ligger där
+    # höjdmodellen är säkrast; spektrumets form ger resten. Måste anges (> 0)
+    # på den öppna regionen.
+    sd_ref: float = 0.0
+    sd_lam_lo: float = 20.0
+    sd_lam_hi: float = 100.0
 
     # Landskapets medelhöjd över havet, i längdenheter (10 m). Havsnivån är noll,
     # och havet ligger där fältet går under `-medelhojd`.
@@ -309,21 +332,28 @@ def _synth(x, y, kx, ky, amp, phase, inv_Lx, inv_Ly, out):
         out[i] = s
 
 
+# Klotets radie i längdenheter (10 m): jordens medelradie, 6 371 km
+# (`docs/varldens-skala.md` 5.4; klimatformeln är anpassad till jorden).
+KLOTETS_RADIE = 637_100.0
+
+
 @_njit(cache=True, fastmath=False, parallel=True)
-def _synth_plan(x, y, kx, ky, amp, phase, out):
+def _synth_klot(px, py, pz, kx, ky, kz, amp, phase, out):
     """
-    Fältet över planet i punkterna `(x, y)`. Vågvektorerna är i radianer per
-    längdenhet. Utan fastmath: summan över moderna tas i samma ordning för
-    varje punkt, så samma punkt ger samma bitar i varje fönster.
+    Fältet på klotet i punkterna `(px, py, pz)`, längdenheter från klotets
+    medelpunkt. Vågvektorerna är i radianer per längdenhet. Utan fastmath:
+    summan över moderna tas i samma ordning för varje punkt, så samma punkt
+    ger samma bitar i varje fönster.
     """
-    n = x.shape[0]
+    n = px.shape[0]
     m = kx.shape[0]
     for i in _prange(n):
         s = 0.0
-        xi = x[i]
-        yi = y[i]
+        xi = px[i]
+        yi = py[i]
+        zi = pz[i]
         for j in range(m):
-            s += amp[j] * math.cos(kx[j] * xi + ky[j] * yi + phase[j])
+            s += amp[j] * math.cos(kx[j] * xi + ky[j] * yi + kz[j] * zi + phase[j])
         out[i] = s
 
 
@@ -417,25 +447,30 @@ def _modes(tp: TerrainParams, Lx: float, Ly: float, lam_max: float, rng):
     return kx, ky, amp, phase
 
 
-def _modes_plan(tp: TerrainParams, rng):
+def _modes_klot(tp: TerrainParams, rng):
     """
-    Moderna för fältet över planet: våglängden log-likformig i bandet,
-    riktningen och fasen likformiga. Ingenting beror på fönstret.
+    Moderna för fältet på klotet: våglängden log-likformig i bandet,
+    riktningen likformig i rummet och fasen likformig. Ingenting beror på
+    fönstret eller på positionen.
 
-    Spektralformen är densamma som torusens: på torusens gitter har varje mod
-    amplituden `a(λ)` (knäckt potenslag vid `lambda_bryt`), och gittret har
-    likformig täthet i vågtalsplanet. Ett urval som är log-likformigt i |k|
-    har tätheten `1 / (2π k² ln(kmax/kmin))` per ytenhet, så varje mod får
-    vikten `a(λ) · k` för att summan ska ha samma spektrum. Konstanterna faller
-    i normeringen.
+    Varje mod har vikten `a(λ) · k`, som i planet. Det ger rätt spektrum även
+    sett på klotets yta: en mod med vågtalet k syns i tangentplanet med
+    vågtalet k·sin θ, där θ är vinkeln mot normalen. Fördelningen av sin θ
+    beror inte på k, så en potenslag förblir samma potenslag (effekten per
+    logaritmiskt vågtal ∝ k^(2 − 2·beta), alltså P(k) ∝ k^(−2·beta) i två
+    dimensioner). Nära bandets ändar smetas spektrumet något mot längre
+    våglängder.
+
+    Returnerar också varje mods våglängd, för normeringen.
     """
     lam_min = float(tp.lambda_min)
     lam_max = float(tp.lambda_max)
     m = int(tp.max_modes)
     if m <= 0:
-        raise ValueError("max_modes måste vara positivt i fältet över planet")
+        raise ValueError("max_modes måste vara positivt på klotet")
     u = rng.uniform(0.0, 1.0, size=m)
-    theta = rng.uniform(0.0, 2.0 * math.pi, size=m)
+    mu = rng.uniform(-1.0, 1.0, size=m)            # cos θ, likformig i rummet
+    az = rng.uniform(0.0, 2.0 * math.pi, size=m)
     phase = rng.uniform(0.0, 2.0 * math.pi, size=m)
 
     k = np.exp(-math.log(lam_max) + u * math.log(lam_max / lam_min))   # cykler per längdenhet
@@ -445,17 +480,20 @@ def _modes_plan(tp: TerrainParams, rng):
                  lam ** float(tp.beta),
                  (lb ** float(tp.beta)) * (lam / lb) ** float(tp.beta_kort))
     amp = a * k
-    kx = 2.0 * math.pi * k * np.cos(theta)
-    ky = 2.0 * math.pi * k * np.sin(theta)
-    return kx, ky, amp, phase
+    st = np.sqrt(1.0 - mu * mu)
+    w = 2.0 * math.pi * k
+    kx = w * st * np.cos(az)
+    ky = w * st * np.sin(az)
+    kz = w * mu
+    return kx, ky, kz, amp, phase, lam
 
 
 def plan_xy(grid, tp: TerrainParams) -> tuple[np.ndarray, np.ndarray]:
     """
-    Fältkoordinaterna för regionens celler och därefter randcellernas, i
-    längdenheter. De räknas ur cellens heltaliga rad och kolumn i fältet och
-    inte ur `cell_center_x`, som är float32: samma cell ska ge samma punkt i
-    varje fönster, bit för bit.
+    Tangentplanets koordinater för regionens celler och därefter randcellernas,
+    i längdenheter: x österut, y söderut (radindexets riktning). De räknas ur
+    cellens heltaliga rad och kolumn i fältet och inte ur `cell_center_x`, som
+    är float32: samma cell ska ge samma punkt i varje fönster, bit för bit.
     """
     W = int(grid.width)
     n = int(grid.n_cells)
@@ -470,37 +508,68 @@ def plan_xy(grid, tp: TerrainParams) -> tuple[np.ndarray, np.ndarray]:
     return x, y
 
 
-def generate_elevation_plan(grid, tp: TerrainParams) -> np.ndarray:
+def klot_punkter(x: np.ndarray, y: np.ndarray, tp: TerrainParams):
     """
-    Höjd för regionens celler och randcellerna (`n_total`), float32, ur
-    fältet över planet. Havsnivån är noll.
+    Tangentplanets punkter (x österut, y söderut, längdenheter) på klotet,
+    genom centralprojektion från tangentpunkten (`latitud`, `longitud`).
+    Höjden räknas mot havsnivån, så projektionen påverkar inte avrinningen;
+    avståndens förvrängning är av storleksordningen (d/R)², 10⁻⁴ på 100 km.
+    """
+    R = KLOTETS_RADIE
+    fi = math.radians(float(tp.latitud))
+    la = math.radians(float(tp.longitud))
+    upp = (math.cos(fi) * math.cos(la), math.cos(fi) * math.sin(la), math.sin(fi))
+    ost = (-math.sin(la), math.cos(la), 0.0)
+    nord = (-math.sin(fi) * math.cos(la), -math.sin(fi) * math.sin(la), math.cos(fi))
+    X = R * upp[0] + x * ost[0] - y * nord[0]
+    Y = R * upp[1] + x * ost[1] - y * nord[1]
+    Z = R * upp[2] + x * ost[2] - y * nord[2]
+    f = R / np.sqrt(X * X + Y * Y + Z * Z)
+    return X * f, Y * f, Z * f
 
-    Spridningen över planet är `noise_sd · (lambda_max / lambda_ref)^hurst`:
-    Hurstkurvan, med landskapets band i stället för fönstrets.
+
+def hojd_klot(x: np.ndarray, y: np.ndarray, tp: TerrainParams) -> np.ndarray:
+    """
+    Det fraktala fältet i tangentplanets punkter, float64, i längdenheter, utan
+    medelhöjd, former och `relief`. Normerat så att standardavvikelsen i
+    bandet `sd_lam_lo`–`sd_lam_hi` är `sd_ref`.
     """
     if float(tp.lambda_max) <= 0.0:
-        raise ValueError("terrängen över planet kräver lambda_max > 0 (längdenheter)")
+        raise ValueError("terrängen på klotet kräver lambda_max > 0 (längdenheter)")
     if float(tp.lambda_max) < float(tp.lambda_min):
         raise ValueError("lambda_max är kortare än lambda_min")
-    if int(tp.fonster_rad) % 2 != 0:
-        raise ValueError("fonster_rad måste vara jämnt: radförskjutningen följer radens paritet")
-
-    x, y = plan_xy(grid, tp)
+    if float(tp.lambda_max) > math.pi * KLOTETS_RADIE:
+        raise ValueError("lambda_max är längre än en halv omkrets")
+    if float(tp.sd_ref) <= 0.0:
+        raise ValueError("terrängen på klotet kräver sd_ref > 0 (längdenheter)")
+    px, py, pz = klot_punkter(np.asarray(x, dtype=np.float64),
+                              np.asarray(y, dtype=np.float64), tp)
     rng = np.random.default_rng(int(tp.seed))
-    kx, ky, amp, phase = _modes_plan(tp, rng)
+    kx, ky, kz, amp, phase, lam = _modes_klot(tp, rng)
+    band = (lam >= float(tp.sd_lam_lo)) & (lam <= float(tp.sd_lam_hi))
+    if not band.any():
+        raise ValueError("normeringens band innehåller inga moder")
+    sd_band = math.sqrt(float((amp[band] ** 2).sum()) * 0.5)
 
-    out = np.empty(x.shape[0], dtype=np.float64)
+    out = np.empty(px.shape[0], dtype=np.float64)
     if HAVE_NUMBA:
-        _synth_plan(x, y, kx, ky, amp, phase, out)
+        _synth_klot(px, py, pz, kx, ky, kz, amp, phase, out)
     else:  # pragma: no cover - endast utan numba
         out[:] = 0.0
         for j in range(amp.shape[0]):
-            out += amp[j] * np.cos(kx[j] * x + ky[j] * y + phase[j])
+            out += amp[j] * np.cos(kx[j] * px + ky[j] * py + kz[j] * pz + phase[j])
+    return out * (float(tp.sd_ref) / sd_band)
 
-    sd = math.sqrt(float((amp ** 2).sum()) * 0.5)
-    skala = amp_scale(tp, float(tp.lambda_max))
-    land = (out / sd) * (float(tp.noise_sd) * skala)
 
+def generate_elevation_klot(grid, tp: TerrainParams) -> np.ndarray:
+    """
+    Höjd för regionens celler och randcellerna (`n_total`), float32, ur
+    fältet på klotet. Havsnivån är noll.
+    """
+    if int(tp.fonster_rad) % 2 != 0:
+        raise ValueError("fonster_rad måste vara jämnt: radförskjutningen följer radens paritet")
+    x, y = plan_xy(grid, tp)
+    land = hojd_klot(x, y, tp)
     forms = getattr(tp, "former", None)
     struct = _shapes_at(x, y, forms, 1.0, 1.0, wrap=False) if forms else 0.0
     z = float(tp.medelhojd) + land + struct
@@ -664,11 +733,11 @@ def generate_elevation(grid, tp: TerrainParams) -> np.ndarray:
 
     Deterministisk i `tp.seed`: samma frö och samma geometri ger samma värld.
 
-    På den öppna regionen är det fältet över planet (`generate_elevation_plan`),
+    På den öppna regionen är det fältet på klotet (`generate_elevation_klot`),
     med längden `n_total`.
     """
     if not bool(getattr(grid, "torus", True)):
-        return generate_elevation_plan(grid, tp)
+        return generate_elevation_klot(grid, tp)
     x = np.asarray(grid.cell_center_x, dtype=np.float64)
     y = np.asarray(grid.cell_center_y, dtype=np.float64)
     Lx = float(grid.extent_x)
