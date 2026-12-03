@@ -393,7 +393,8 @@ cell för cell, oavsett om omlandet blir konkret eller statistiskt.
 Rumsliga frågor (`cells_within`, synfältet, spridningens landning)
 klipps vid regionen, eftersom randen inte är livsmiljö.
 
-*Byggt i `Grid` (0323), inte kopplat till världen ännu.* `Grid(rand="oppen")`
+*Byggt i `Grid` (0323); kopplat till världen och vattnet i 0326
+(`varld.rand: oppen`), inte till populationen.* `Grid(rand="oppen")`
 numrerar randcellerna efter regionens (`n_cells` till `n_total`, 2(W + H) + 2
 stycken) med centrum i `ring_center_x/y`. `neighbor_idx` behåller en rad per
 regioncell och pekar in i ringen; randcellerna har inga egna rader. Fyra pass

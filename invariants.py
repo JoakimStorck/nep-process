@@ -801,7 +801,19 @@ def check_drainage(pop) -> list[Violation]:
     # fallet ingen riktning alls, 37 av 37 sjöar blev ändstationer, och 88
     # procent av all avrinning strandade utan att synas i något annat mått än
     # vattenbalansen.
-    stranded = np.flatnonzero((dr.flow_to < 0) & (~dr.sea))
+    # En mynning (den öppna regionen, P10) är ingen ändstation: vattnet lämnar
+    # regionen över randen och bokförs. Den är land, pekar inte nedströms
+    # inom regionen och finns inte på torusen.
+    mynning = getattr(dr, "mynning", None)
+    if mynning is None:
+        mynning = np.zeros(n, dtype=bool)
+    if bool(getattr(pop.grid, "torus", True)) and bool(mynning.any()):
+        out.append(Violation("drainage", f"torusen har {int(mynning.sum())} mynningar"))
+    if bool((mynning & dr.sea).any()):
+        out.append(Violation("drainage", "en havscell är mynning"))
+    if bool((dr.flow_to[mynning] >= 0).any()):
+        out.append(Violation("drainage", "en mynning pekar nedströms inom regionen"))
+    stranded = np.flatnonzero((dr.flow_to < 0) & (~dr.sea) & (~mynning))
     if stranded.size:
         out.append(Violation(
             "drainage",
@@ -1193,6 +1205,7 @@ def nutrient_balance(pop) -> dict[str, float]:
         "lost_dissolved": float(getattr(world, "_nutrient_lost_dissolved", 0.0)),
         "lost_sediment": float(getattr(world, "_nutrient_lost_sediment", 0.0)),
         "lost_mineral": float(getattr(world, "_nutrient_lost_mineral", 0.0)),
+        "ut_rand": float(getattr(world, "_nutrient_ut_rand", 0.0)),
         "unaccounted": total - (added - lost),
     }
 

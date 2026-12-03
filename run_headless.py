@@ -1166,6 +1166,8 @@ def build_population(a: argparse.Namespace, seed: int, hub=None) -> Population:
     _sc_terr = getattr(a, "_scenario", None)
     if _sc_terr is not None and _sc_terr.terrain is not None:
         wp_over["terrain"] = _sc_terr.terrain
+    if _sc_terr is not None and str(_sc_terr.varld.rand) != "torus":
+        wp_over["rand"] = str(_sc_terr.varld.rand)
 
     # Världens position. Den hör till scenariot av samma skäl som terrängen:
     # den beskriver vilken värld som körs, inte hur den körs. Två tal, och de

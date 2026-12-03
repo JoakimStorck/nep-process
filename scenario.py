@@ -77,6 +77,10 @@ class VarldSpec:
     # scenario före Steg 7 antog — de behöver därför inte ändras. Nycklarna är
     # fälten i terrain.TerrainParams; okända nycklar är fel, inte tystnad.
     terrang: dict | None = None
+    # Randen (`docs/varldens-skala.md` 5): "torus" eller "oppen", regionen som
+    # ett utsnitt med en spökring (P10). Den öppna regionen är byggd för
+    # världen och vattnet men inte än för populationen (P10 steg 4–6).
+    rand: str = "torus"
 
 
 @dataclass
@@ -174,6 +178,10 @@ class Scenario:
         luft = (float(wp.kvave_ur_luften) * float(LENGTH_UNIT_M) ** 2 / 1000.0
                 / float(wp.year_len))                         # kg per cell och månad
         tp = self.terrain
+        if str(self.varld.rand) != "torus":
+            # Havets andel är fönstrets och känd först när nätet är byggt.
+            raise NotImplementedError(
+                "jämviktsfaktorn på den öppna regionen är inte byggd (P10)")
         ej_hav = 1.0 - float(tp.hav_andel) if tp is not None else 1.0
         return 1.0 + luft * ej_hav / vitt
 
@@ -189,6 +197,21 @@ class Scenario:
         okänt = set(raw) - known
         if okänt:
             raise ValueError(f"okända fält i varld.terrang: {sorted(okänt)}")
+        # Nycklar som bara den ena randen läser är fel i den andra, inte
+        # tystnad (`docs/geologin-och-vattnet.md` 2.1).
+        rand = str(self.varld.rand)
+        bara_torus = {"hav_andel", "hav_lutning", "lambda_max_frac"}
+        bara_plan = {"lambda_max", "medelhojd", "fonster_rad", "fonster_kol"}
+        if rand == "torus":
+            fel = set(raw) & bara_plan
+        elif rand == "oppen":
+            fel = set(raw) & bara_torus
+            if "lambda_max" not in raw:
+                raise ValueError("varld.terrang.lambda_max krävs på den öppna regionen")
+        else:
+            raise ValueError(f"varld.rand måste vara torus eller oppen, fick {rand!r}")
+        if fel:
+            raise ValueError(f"varld.terrang: {sorted(fel)} gäller inte randen {rand!r}")
         tp = TerrainParams(**raw)
         if tp.former is not None and not isinstance(tp.former, list):
             raise ValueError("varld.terrang.former måste vara en lista av former")
@@ -274,6 +297,11 @@ class Scenario:
         terr = (
             "platt värld"
             if tp is None
+            else (
+                f"terräng frö {tp.seed} relief {tp.relief:g} öppen region, "
+                f"band {tp.lambda_min:g}–{tp.lambda_max:g} β{tp.beta:g} H{tp.hurst:g} "
+                f"medelhöjd {tp.medelhojd:g} fönster ({tp.fonster_rad}, {tp.fonster_kol})"
+            ) if str(self.varld.rand) != "torus"
             else (
                 f"terräng frö {tp.seed} relief {tp.relief:g} "
                 f"band {tp.lambda_min:g}–{tp.lambda_max_frac:g}x celler β{tp.beta:g} H{tp.hurst:g} "

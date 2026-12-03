@@ -185,6 +185,11 @@ class WorldParams:
     # Havsnivån är noll per definition, så en cell med negativ höjd ligger under
     # havet. Enheten delas med `water`, eftersom fri yta är summan av de två.
     terrain: TerrainParams | None = None
+    # Världens rand (`docs/varldens-skala.md` 5): "torus" wrappar i båda led;
+    # "oppen" är regionen som ett utsnitt med en spökring av randceller (P10).
+    # Den öppna regionen kräver terräng och är byggd för världen och vattnet,
+    # inte än för näringens diffusion, floran eller faunan (P10 steg 4–6).
+    rand: str = "torus"
     # Sådden av näring, fördelad som vid jämvikt.
     #
     # `nutrient_init` är den **fria**, växttillgängliga poolen — inte näring
@@ -651,12 +656,15 @@ class World:
         src = self.terrang_fran
         self.terrang_fran = None   # ingen referens kvar till den andra världen
         if src is not None:
-            for namn in ("width", "height", "size", "terrain", "sea_level"):
+            for namn in ("width", "height", "size", "terrain", "sea_level", "rand"):
                 if getattr(src.WP, namn) != getattr(self.WP, namn):
                     raise ValueError(f"terrang_fran: {namn} skiljer mellan världarna")
         self.grid = Grid(size=int(self.WP.size),
                          width=int(self.WP.width),
-                         height=int(self.WP.height))
+                         height=int(self.WP.height),
+                         rand=str(self.WP.rand))
+        if not self.grid.torus and self.WP.terrain is None:
+            raise ValueError("den öppna regionen kräver terräng: randen får sin höjd ur fältet")
 
         self.sample_flora_local_hook = None
         self.sample_flora_rays_hook = None        
@@ -681,10 +689,23 @@ class World:
         # Promoveringen skalär -> array är en engångshändelse som fältet självt
         # hanterar; anropare behöver inte veta vilken form det har.
         # `check_world_field_domains` prövar båda formerna.
+        #
+        # På den öppna regionen bär randcellerna höjd ur samma fält, i
+        # `elevation_rand`. Den läses bara där grannmatrisen läser höjden:
+        # avrinningen och gradienten.
+        self.elevation_rand = None
         if self.WP.terrain is not None and src is not None:
             self.elevation = np.array(src.elevation, copy=True)
+            if src.elevation_rand is not None:
+                self.elevation_rand = np.array(src.elevation_rand, copy=True)
         elif self.WP.terrain is not None:
-            self.elevation = generate_elevation(self.grid, self.WP.terrain)
+            z = generate_elevation(self.grid, self.WP.terrain)
+            if self.grid.torus:
+                self.elevation = z
+            else:
+                nc0 = int(self.grid.n_cells)
+                self.elevation = np.ascontiguousarray(z[:nc0])
+                self.elevation_rand = np.ascontiguousarray(z[nc0:])
         else:
             self.elevation = float(self.WP.elevation_init)
 
@@ -695,7 +716,8 @@ class World:
         if self.WP.terrain is not None and src is not None:
             self.drainage = copy.deepcopy(src.drainage)
         elif self.WP.terrain is not None:
-            self.drainage = build_drainage(self.grid, self.elevation, float(self.WP.sea_level))
+            self.drainage = build_drainage(self.grid, self.elevation, float(self.WP.sea_level),
+                                           elevation_rand=self.elevation_rand)
         else:
             self.drainage = None
         # Höjdens statiska temperaturmodifierare. Byggs före hydrolagren,
@@ -791,6 +813,9 @@ class World:
         self._nutrient_lost_dissolved = 0.0
         self._nutrient_lost_sediment = 0.0
         self._nutrient_lost_mineral = 0.0
+        # Det som lämnar den öppna regionen över randen, löst och som förna
+        # (P10). Ingår i `_nutrient_lost_total`; noll på torusen.
+        self._nutrient_ut_rand = 0.0
 
         # Aktiveringar och avaktiveringar samlas och slås ihop en gång per tick.
         # Att göra dem direkt mot arrayen kostade O(n) per händelse, vilket dög
@@ -841,7 +866,7 @@ class World:
         # den, och vattenbalansen ska kunna påstås på 1e-6.
         self.discharge = np.zeros(nc, dtype=np.float64)
         self._runoff = np.zeros(nc, dtype=np.float64)
-        self._hydro_acc = np.zeros(2, dtype=np.float64)
+        self._hydro_acc = np.zeros(3, dtype=np.float64)
         if self.drainage is not None:
             dr = self.drainage
             nl = int(dr.n_lakes)
@@ -888,9 +913,11 @@ class World:
         # vilket följer av jämviktsantagandet.
         self._water_added_total = 0.0
         self._water_lost_total = 0.0
+        # Av det förlorade: det som rann ut över randen (P10; noll på torusen).
+        self._water_ut_rand = 0.0
         self._water_stock_init = self.water_stock()
-        self._leach_acc = np.zeros(2, dtype=np.float64)
-        self._sed_acc = np.zeros(4, dtype=np.float64)
+        self._leach_acc = np.zeros(3, dtype=np.float64)
+        self._sed_acc = np.zeros(7, dtype=np.float64)
         self._sed_in_nlab = np.zeros(nc, dtype=np.float64)
         self._sed_in_lab = np.zeros(nc, dtype=np.float64)
         self._sed_in_str = np.zeros(nc, dtype=np.float64)
@@ -1363,12 +1390,16 @@ class World:
             self.lake_storage, self._lake_cap_mm, dr.sea,
             self.soil_water, float(WP.soil_capacity),
             float(WP.reinfiltration_max) * dt,
-            self.discharge, self._hydro_acc,
+            self.discharge, self._hydro_acc, dr.mynning,
         )
         # Det som når havet lämnar landvattenbudgeten. Havet är en absorberande
         # rand och ackumulerar inget tryck mot omgivningen — manifestets
-        # hydrologiska randregim.
+        # hydrologiska randregim. Det som når en mynning lämnar regionen.
         removed += float(self._hydro_acc[0])
+        ut_rand = float(self._hydro_acc[2])
+        if ut_rand > 0.0:
+            removed += ut_rand
+            self._water_ut_rand += ut_rand
 
         # 4. Nivåer och härledda fält.
         self._update_lake_levels()
@@ -1448,16 +1479,22 @@ class World:
         if self.WP.terrain is None:
             return 0.0, 0.0
         z = np.asarray(self.elevation, dtype=np.float64)
+        if self.elevation_rand is not None:
+            # Den öppna regionen: randcellernas höjd ur fältet, så att
+            # gradienten vid randen är landskapets och inte en kant.
+            z = np.concatenate((z, np.asarray(self.elevation_rand, dtype=np.float64)))
         idx = np.asarray(self.grid.neighbor_idx, dtype=np.int64)
         dx = np.asarray(self.grid.neighbor_dx, dtype=np.float64)
         dy = np.asarray(self.grid.neighbor_dy, dtype=np.float64)
         dist = np.asarray(self.grid.neighbor_dist, dtype=np.float64)
         k = idx.shape[1]
+        n = idx.shape[0]
+        zc = z[:n]
 
-        gx = np.zeros(z.shape[0], dtype=np.float64)
-        gy = np.zeros(z.shape[0], dtype=np.float64)
+        gx = np.zeros(n, dtype=np.float64)
+        gy = np.zeros(n, dtype=np.float64)
         for j in range(k):
-            dz = (z[idx[:, j]] - z) / dist[j]
+            dz = (z[idx[:, j]] - zc) / dist[j]
             gx += dz * dx[j]
             gy += dz * dy[j]
         # Minsta-kvadratlösningen för en plan yta över en isotrop grannring är
@@ -1567,6 +1604,7 @@ class World:
             float(_DETRITUS_EPS),
             self._sed_in_lab, self._sed_in_str, self._sed_acc,
             self.detritus_n, self._sed_in_nlab, float(NUTRIENT_PER_KG_STRUCT),
+            dr.mynning,
         )
         hydro_deposit(self.detritus, self.detritus_structure,
                       self._sed_in_lab, self._sed_in_str,
@@ -1594,6 +1632,10 @@ class World:
             lost = float(self._sed_acc[3])
             self._nutrient_lost_total += lost
             self._nutrient_lost_sediment += lost
+        if float(self._sed_acc[4]) > 0.0:
+            ut = float(self._sed_acc[6])
+            self._nutrient_lost_total += ut
+            self._nutrient_ut_rand += ut
         return to_sea, float(self._sed_acc[2])
 
     def leaching_pass(self) -> tuple[float, float]:
@@ -1608,11 +1650,15 @@ class World:
         hydro_leach(
             self.nutrient, self.soil_water, self._runoff,
             dr.flow_to, dr.flow_order, dr.lake_id, dr.sea,
-            float(self.WP.leach_efficiency), self._leach_acc,
+            float(self.WP.leach_efficiency), self._leach_acc, dr.mynning,
         )
         lost = float(self._leach_acc[0])
         self._nutrient_lost_total += lost
         self._nutrient_lost_dissolved += lost
+        ut = float(self._leach_acc[2])
+        if ut > 0.0:
+            self._nutrient_lost_total += ut
+            self._nutrient_ut_rand += ut
         return lost, float(self._leach_acc[1])
 
     def add_nutrient(self, cell: int, amount: float) -> float:
@@ -1697,6 +1743,9 @@ class World:
         dt = float(self.WP.dt)
         if D <= 0.0 or dt <= 0.0:
             return 0.0
+        if not self.grid.torus:
+            raise NotImplementedError(
+                "näringens diffusion på den öppna regionen är P10 steg 4 och inte byggd")
 
         n = self.nutrient
         idx = self.grid.neighbor_idx

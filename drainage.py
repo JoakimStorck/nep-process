@@ -25,6 +25,14 @@ kumulativ volym. Det gör sjönivån till en funktion av magasinet som slås upp
 `searchsorted` — och därmed sjöar som är exakt bevarande och exakt stabila, utan
 per-cell-tillstånd som kan darra.
 
+**Den öppna regionen** (P10, `docs/geologin-och-vattnet.md` 2.1). När
+`Grid` är öppen bär randcellerna höjd ur terrängfältet, och prioritetsfloden
+startar i havet *och* i randcellerna. En cell vars väg går in i ringen är en
+**mynning**: `flow_to` är -1, `mynning` är sann, och det som når den lämnar
+regionen och bokförs. Havet är det som ligger under havsnivån och hänger ihop
+med en randcell under havsnivån. Fälten har regionens längd; ringen finns
+bara under bygget.
+
 **Vad som inte finns här.** Ingen erosion. Terrängen är statisk, och att låta
 vattnet forma höjden skulle göra `flow_order` dynamisk och riva hela
 kostnadsargumentet.
@@ -62,8 +70,8 @@ class Drainage:
     Terrängens statiska hydrologiska struktur.
 
     filled       f32[n]   fylld höjd; över `elevation` inne i en sänka
-    flow_to      i32[n]   granne nedströms; -1 bara i havet och i en sänka utan
-                          utlopp
+    flow_to      i32[n]   granne nedströms; -1 i havet, i en mynning och i en
+                          sänka utan utlopp
     slope        f32[n]   **gradient** mot flow_to: höjdfall genom grannavstånd,
                           alltså dimensionslös. 0,05 betyder fem procents lutning
     flow_order   i32[n]   topologisk ordning, källa -> mynning
@@ -76,6 +84,8 @@ class Drainage:
     lake_cap     f64[]    volym vid brädden; däröver spiller sjön
     lake_outlet  i32[]    utloppscell per sjö; dit spillet går
     upslope      f32[n]   uppströms cellantal vid enhetsavrinning
+    mynning      bool[n]  vattnet lämnar regionen över randen härifrån (bara
+                          på den öppna regionen; tom på torusen)
     """
 
     filled: np.ndarray
@@ -91,6 +101,7 @@ class Drainage:
     lake_cap: np.ndarray
     lake_outlet: np.ndarray
     upslope: np.ndarray
+    mynning: np.ndarray | None = None
 
     @property
     def n_lakes(self) -> int:
@@ -135,6 +146,8 @@ def _ocean_mask(below: np.ndarray, neighbor_idx: np.ndarray) -> np.ndarray:
             row = neighbor_idx[c]
             for j in range(k):
                 nb = int(row[j])
+                if nb >= n:
+                    continue
                 if below[nb] and lab[nb] < 0:
                     lab[nb] = nlab
                     stack.append(nb)
@@ -221,7 +234,7 @@ def _flow_dirs(filled, neighbor_idx, sea, parent, nb_dist):
     acyklisk: den fyllda höjden avtar aldrig längs en väg, och de plana
     partierna följer ett träd rotat i havet.
     """
-    n = filled.shape[0]
+    n = neighbor_idx.shape[0]
     k = neighbor_idx.shape[1]
     to = np.full(n, -1, dtype=np.int32)
     slope = np.zeros(n, dtype=np.float32)
@@ -319,6 +332,8 @@ def _label_lakes(filled, elev, neighbor_idx, sea):
             row = neighbor_idx[a]
             for j in range(k):
                 nb = int(row[j])
+                if nb >= n:
+                    continue
                 if lake_id[nb] >= 0 or not is_lake[nb]:
                     continue
                 if abs(float(filled[nb]) - level) > LAKE_EPS:
@@ -330,21 +345,88 @@ def _label_lakes(filled, elev, neighbor_idx, sea):
     return lake_id, groups
 
 
-def build(grid, elevation: np.ndarray, sea_level: float = 0.0) -> Drainage:
+# Motsatt grannplats i grannmatrisens ordning (väst, öst, nordväst, nordost,
+# sydväst, sydost): grannen i riktning j har mig i riktning _MOTSATT[j].
+_MOTSATT = (1, 0, 5, 4, 3, 2)
+
+
+def _ring_rader(idx: np.ndarray, n: int, n_tot: int) -> np.ndarray:
+    """
+    Grannmatrisen utvidgad med en rad per randcell, för floden. En randcell
+    har sina grannar i regionen på motsatt plats; övriga platser pekar på
+    randcellen själv, som floden redan sett. Grannar i ringen behövs inte:
+    floden startar i varje randcell.
+    """
+    k = int(idx.shape[1])
+    ring = np.repeat(np.arange(n, n_tot, dtype=np.int32)[:, None], k, axis=1)
+    c, j = np.nonzero(idx >= n)
+    ring[idx[c, j] - n, np.asarray(_MOTSATT)[j]] = c
+    return np.concatenate((idx, ring), axis=0)
+
+
+def _ocean_mask_open(below: np.ndarray, below_ring: np.ndarray,
+                     idx: np.ndarray) -> np.ndarray:
+    """
+    Havet på den öppna regionen: celler under havsnivån som hänger ihop med en
+    randcell under havsnivån, alltså med havet utanför. En sänka under
+    havsnivån utan den förbindelsen är en sjö, som Kaspiska havet.
+    """
+    n = int(below.shape[0])
+    sea = np.zeros(n, dtype=bool)
+    rader, platser = np.nonzero(idx >= n)
+    start = rader[below[rader] & below_ring[idx[rader, platser] - n]]
+    stack = [int(c) for c in np.unique(start)]
+    for c in stack:
+        sea[c] = True
+    while stack:
+        c = stack.pop()
+        for nb in idx[c]:
+            nb = int(nb)
+            if nb < n and below[nb] and not sea[nb]:
+                sea[nb] = True
+                stack.append(nb)
+    return sea
+
+
+def build(grid, elevation: np.ndarray, sea_level: float = 0.0,
+          elevation_rand: np.ndarray | None = None) -> Drainage:
     """
     Bygg hela nätet. O(n log n) en gång; se `docs/geologin-och-vattnet.md` för
     uppmätta tider.
+
+    På den öppna regionen krävs randcellernas höjd, `elevation_rand`.
     """
     elev = np.asarray(elevation, dtype=np.float64).ravel()
     n = int(elev.shape[0])
     if n != int(grid.n_cells):
         raise ValueError(f"elevation har längd {n}, förväntat {int(grid.n_cells)}")
     idx = np.ascontiguousarray(grid.neighbor_idx, dtype=np.int32)
+    oppen = not bool(getattr(grid, "torus", True))
 
-    sea = _ocean_mask(elev < float(sea_level), idx)
-    filled, parent = _priority_flood(elev, idx, sea)
-    to, slope = _flow_dirs(filled, idx, sea, parent,
-                           float(np.asarray(grid.neighbor_dist)[0]))
+    if oppen:
+        if elevation_rand is None:
+            raise ValueError("den öppna regionen kräver randcellernas höjd (elevation_rand)")
+        er = np.asarray(elevation_rand, dtype=np.float64).ravel()
+        n_tot = int(grid.n_total)
+        if er.shape[0] != n_tot - n:
+            raise ValueError(f"elevation_rand har längd {er.shape[0]}, förväntat {n_tot - n}")
+        sea = _ocean_mask_open(elev < float(sea_level), er < float(sea_level), idx)
+        elev_all = np.concatenate((elev, er))
+        fro = np.concatenate((sea, np.ones(n_tot - n, dtype=bool)))
+        filled_all, parent = _priority_flood(elev_all, _ring_rader(idx, n, n_tot), fro)
+        to, slope = _flow_dirs(filled_all, idx, sea, parent,
+                               float(np.asarray(grid.neighbor_dist)[0]))
+        mynning = to >= n
+        to[mynning] = -1
+        filled = filled_all[:n]
+    else:
+        if elevation_rand is not None:
+            raise ValueError("torusen har ingen rand att ge höjd")
+        sea = _ocean_mask(elev < float(sea_level), idx)
+        filled, parent = _priority_flood(elev, idx, sea)
+        to, slope = _flow_dirs(filled, idx, sea, parent,
+                               float(np.asarray(grid.neighbor_dist)[0]))
+        mynning = np.zeros(n, dtype=bool)
 
     lake_id, groups = _label_lakes(filled, elev, idx, sea)
 
@@ -381,7 +463,7 @@ def build(grid, elevation: np.ndarray, sea_level: float = 0.0) -> Drainage:
         mem = np.asarray(members, dtype=np.int32)
         niva = float(filled[int(mem[0])])
         ut = [int(c) for c in mem
-              if int(to[c]) >= 0 and lake_id[int(to[c])] != gid]
+              if mynning[c] or (int(to[c]) >= 0 and lake_id[int(to[c])] != gid)]
         outs = [c for c in ut if _lamnar_sjon(c, gid, niva)]
         if ut and not outs:
             raise RuntimeError(
@@ -417,6 +499,7 @@ def build(grid, elevation: np.ndarray, sea_level: float = 0.0) -> Drainage:
                     seen_l.add(nb)
                     to[nb] = a
                     slope[nb] = 0.0
+                    mynning[nb] = False
                     queue.append(nb)
         if len(seen_l) != mem.size:
             raise RuntimeError(
@@ -470,6 +553,7 @@ def build(grid, elevation: np.ndarray, sea_level: float = 0.0) -> Drainage:
         lake_cap=lake_cap,
         lake_outlet=lake_outlet,
         upslope=upslope.astype(np.float32, copy=False),
+        mynning=mynning,
     )
 
 
@@ -486,4 +570,5 @@ def describe(dr: Drainage) -> dict:
         "largest_lake": (int(np.bincount(dr.lake_id[lake]).max()) if lake.any() else 0),
         "max_upslope": float(dr.upslope.max()),
         "upslope_p99": float(np.quantile(dr.upslope[land], 0.99)) if land.any() else 0.0,
+        "n_mynning": int(dr.mynning.sum()) if dr.mynning is not None else 0,
     }

@@ -149,11 +149,14 @@ bokförs. Inflöde uppströms från omlandet hör till `docs/varldens-skala.md`
 6. Tills dess är randen bara mynning, och felet i 9 (en flod kan inte bli
 större än regionens egen nederbörd) står kvar.
 
-Randcellen är mynning på sin egen höjd ur fältet. Var den ligger högre än
-cellerna innanför fyller avrinningen sänkan upp till randen, och det blir
-en sjö mot randen som i landskapet kanske hade runnit vidare utanför. Hur
-ofta det händer mäts i P10:s avrinningssteg. Botemedlet är omlandets
-avrinning, inte en regel vid randen.
+Randcellen är mynning på sin egen höjd ur fältet. Förutsägelsen var att
+randen skulle dämma upp sjöar som i landskapet hade runnit vidare utanför.
+**Mätningen sa det motsatta** (0326, nedan): ingen sjöcell i ett 256²-fönster
+saknas i 1024²-fönstret runt det, men 1024²-fönstret har upp till tre
+gånger så mycket sjö i samma celler. Randen skär genom bassänger och
+dränerar dem på randcellens höjd, som ligger under deras verkliga
+bräddpunkt. Botemedlet är fortfarande omlandets avrinning, inte en regel
+vid randen.
 
 #### Fältet som det är byggt — *Byggt* (0324), inte kopplat till världen
 
@@ -220,6 +223,67 @@ ingen källa än; en spektralanalys av svensk topografi kan ge det, se
 **Konstanterna som återstår:** `medelhojd` och fönstrets läge i
 scenarierna, och om `beta` ska följa Hurstkurvan över knäcken. Sjöandelen
 och dräneringens organisation mäts i P10 steg 3 med `lambda_max` 5 km.
+
+#### Avrinningen på den öppna regionen — *Byggt* (0326) och *Mätt*
+
+`drainage.build` tar randcellernas höjd (`elevation_rand`). Prioritetsfloden
+startar i havet och i varje randcell; grannmatrisen får för floden en rad
+per randcell med dess grannar i regionen (`_ring_rader`). En regioncell vars
+väg går in i ringen är en **mynning**: `flow_to` −1 och `mynning` sann. En
+sjö vars bräddpunkt är en mynning spiller ut över randen. Havet är det som
+ligger under noll och hänger ihop med en randcell under noll
+(`_ocean_mask_open`). Fälten har regionens längd; ringen finns bara under
+bygget och i gradienten, där randcellernas höjd läses ur
+`World.elevation_rand`.
+
+Kärnorna (`route_reservoirs`, `leach_pass`, `sediment_pass`) får grenen för
+mynningen bredvid havets. Det som rinner ut bokförs som förlust:
+vattnet i `_water_lost_total` och `_water_ut_rand`, näringen i
+`_nutrient_lost_total` och `_nutrient_ut_rand`. `check_drainage` godtar en
+mynning som ändstation och kräver att den är land, saknar riktning inom
+regionen och inte finns på torusen.
+
+**Mätt** (`runs/oppen-vatten/`, världen ensam utan växter och utan
+diffusion, fem år, `lambda_max` 5 km, frö 1):
+
+| fönster | medelhöjd | hav | sjö | största sjö | ut över randen, andel av regnet |
+|---|---|---|---|---|---|
+| 256² vid (0, 0) | 6 m | 34,4 % | 2,1 % | 67 | 2,6 % |
+| 256² vid (384, 384) | 6 m | 7,1 % | 14,6 % | 5 728 | 3,4 % |
+| 256² vid (768, 768) | 6 m | 17,1 % | 3,9 % | 155 | 2,7 % |
+| 256² vid (0, 0) | 30 m | 0 | 16,9 % | 8 522 | 2,8 % |
+| 256² vid (384, 384) | 30 m | 0 | 14,7 % | 5 728 | 7,4 % |
+| 256² vid (768, 768) | 30 m | 0 | 4,6 % | 155 | 13,9 % |
+| 1024² vid (0, 0) | 6 m | 12,6 % | 19,8 % | 136 055 | 1,2 % |
+
+Nätet bryter inte mot `check_drainage` i något fönster, och vattenbalansens
+rest är högst 3·10⁻¹⁴ av regnet. Resten av regnet avdunstar eller når
+havet; i 1024² avdunstar de stora sjöarna mer än det regnar under de fem
+åren, eftersom magasinen börjar fulla.
+
+**Fönstret avgör sjöarna** (`sjoar_i_fonster.py`): fyra 256²-fönster jämförda
+med samma celler i 1024²-fönstret runt dem. Ingen sjöcell finns bara i det
+lilla fönstret. Men i två av dem är samma celler 50–52 % sjö i 1024² mot
+15–16 % i 256², och med medelhöjden 30 m är de övriga två 31 % mot 16 %.
+Randen skär genom bassänger som i landskapet är slutna och dränerar dem på
+randcellens höjd. Förutsägelsen om sjöar dämda mot randen föll: de som har
+sin bräddpunkt i randen (upp till 77 % av sjöytan i ett fönster) är sjöar
+också i det större landskapet, bara större där.
+
+**Därmed beror sjöarna, och allt som räknas ur avrinningen, på fönstrets
+storlek och läge**, vilket strider mot att ett frö är ett landskap. Det som
+saknas är omlandets avrinning: en prioritetsflod över en marginal runt
+regionen ger randcellerna sin verkliga bräddhöjd. Fältet finns där, så det
+är beräkningsbart (`docs/varldens-skala.md` 6.5 steg 1). Om det ska byggas
+nu, och hur bred marginalen ska vara, avgör användaren.
+
+**Sjöandelen i det större fönstret är hög:** 19,8 % av 1024² och en sjö på
+13,6 km². Det svenska landskapet har omkring 9 % sjö. Utan skålen finns
+ingen regional lutning som samlar dräneringen, och fältets slutna
+bassänger på kilometerskala fylls till sjöar. Det hänger på konstanterna
+(`beta`, `lambda_max`) och på en mekanism modellen saknar: erosionen, som i
+ett verkligt landskap skär ut bassängernas trösklar. Det är en fråga för
+analysen av svensk topografi.
 
 ---
 

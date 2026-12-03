@@ -544,6 +544,11 @@ class Population:
         return self._tick
 
     def __post_init__(self) -> None:
+        if str(getattr(self.WP, "rand", "torus")) != "torus":
+            # Floran och faunan räknar ännu med torusen: frön, anspråk och djur
+            # som når randen skulle tyst läsa cell -1 (P10 steg 5–6).
+            raise NotImplementedError(
+                "populationen på den öppna regionen är P10 steg 5–6 och inte byggd")
         random.seed(self.seed)
         self.rng = np.random.default_rng(self.seed)
         # Vädret får ett eget frö ur populationens (0277).

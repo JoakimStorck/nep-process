@@ -369,11 +369,15 @@ med invarianterna. En ändring per commit.
    flackare lokalt fall, eftersom `beta` 2,4 och Hurstkurvan drar åt olika
    håll. `lambda_max` är 5 km (beslutat 3 december, ur bilden); 10 km kan
    passa större världar. Övriga konstanter väljs efter steg 3.
-3. **Avrinningen och vattnet.** Nätet rotat i hav och rand; havet är det
-   som ligger under noll och hänger ihop med randen; hydro, urlakning och
-   sediment bokför det som når randen. Mätt: hur mycket som går ut, och hur
-   ofta en sjö dämms mot randen. *P8 0 (cykeln vid 2048²) rättad först, i
-   0325.*
+3. *Avrinningen och vattnet: klar (0326).* `varld.rand` finns i scenariot;
+   populationen säger ifrån på den öppna regionen tills steg 5–6. Mätt:
+   randen dränerar bassänger som är slutna i det större landskapet, så
+   sjöarna beror på fönstret (samma celler 15 % sjö i 256² och 50 % i
+   1024²). 1024² har 19,8 % sjö. *P8 0 rättad först, i 0325.*
+3b. **Omlandets avrinning** (`docs/varldens-skala.md` 6.5 steg 1), om
+   användaren beslutar det: en prioritetsflod över en marginal runt
+   regionen, i grövre upplösning, ger randcellerna deras verkliga
+   bräddhöjd. Prov: samma celler ger samma sjöar i 256² och 1024².
 4. **Näringens diffusion och massbalansen.** Nollgradient mot randen;
    invarianten får kontona ut och in.
 5. **Floran vid randen.** Anspråkens överskott och fröna, som speglas;
@@ -405,6 +409,7 @@ inflöde uppströms och havet utanför, konkret eller statistiskt.
 | havet och omlandet utanför regionen: konkret eller statistiskt | P10, därefter | varldens-skala 6 |
 | invandringens takt, plats och arvsmassa | P10 steg 6 | varldens-skala 5.3 |
 | vad bilden visar bortom randen | P10 steg 7 | bilden 11.3 |
+| omlandets avrinning nu (P10 3b), och marginalens bredd och upplösning | P10 | geologin 2.1, varldens-skala 6.5 |
 | terrängens konstanter i fältet: `medelhojd`, fönstret, och om `beta` ska följa Hurstkurvan över knäcken (`lambda_max` 5 km beslutat 3 december) | P10, efter steg 3 | geologin 2.1 |
 
 ---

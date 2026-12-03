@@ -180,7 +180,7 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, capacity, gw_frac, sea,
 @_njit(cache=True, fastmath=True)
 def route_reservoirs(supply, flow_to, flow_order, outlet_lake, lake_id,
                      storage, capacity, sea, soil, soil_cap, reinf_max,
-                     discharge, acc):
+                     discharge, acc, mynning):
     """
     Ett svep nedströms med sjöarna som magasin och marken som mottagare.
 
@@ -205,13 +205,15 @@ def route_reservoirs(supply, flow_to, flow_order, outlet_lake, lake_id,
     med försumbar förlust, vilket också är hur efemära vattendrag faktiskt
     beter sig.
 
-    acc[0] = summa som nådde havet, acc[1] = summa som återinfiltrerade.
+    acc[0] = summa som nådde havet, acc[1] = summa som återinfiltrerade,
+    acc[2] = summa som lämnade regionen genom en mynning (P10; noll på torusen).
     """
     n = discharge.shape[0]
     for i in range(n):
         discharge[i] = supply[i]
 
     out_sea = 0.0
+    out_rand = 0.0
     reinf = 0.0
     for m in range(flow_order.shape[0]):
         c = flow_order[m]
@@ -243,13 +245,16 @@ def route_reservoirs(supply, flow_to, flow_order, outlet_lake, lake_id,
             # räknats när cellen nås, så summan kan tas här i stället för i ett
             # andra svep över hela världen.
             out_sea += discharge[c]
+        elif mynning[c]:
+            out_rand += discharge[c]
     acc[0] = out_sea
     acc[1] = reinf
+    acc[2] = out_rand
 
 
 @_njit(cache=True, fastmath=True)
 def leach_pass(nutrient, soil, runoff, flow_to, flow_order, lake_id, sea,
-               efficiency, acc):
+               efficiency, acc, mynning):
     """
     Urlakning: löst näring följer vattnet ett steg nedströms per tick.
 
@@ -274,10 +279,12 @@ def leach_pass(nutrient, soil, runoff, flow_to, flow_order, lake_id, sea,
     Budgeten är vittring in mot urlakning ut, vilket är hur en landekologi
     faktiskt hushållar.
 
-    acc[0] = summa som nådde havet, acc[1] = summa som flyttades.
+    acc[0] = summa som nådde havet, acc[1] = summa som flyttades,
+    acc[2] = summa som lämnade regionen genom en mynning (P10).
     """
     n = nutrient.shape[0]
     out_sea = 0.0
+    out_rand = 0.0
     moved = 0.0
 
     # Havet töms först. Näring når det inte bara genom urlakning: diffusionen i
@@ -312,22 +319,26 @@ def leach_pass(nutrient, soil, runoff, flow_to, flow_order, lake_id, sea,
         moved += take
         t = flow_to[c]
         if t < 0:
-            # Ändstation utan väg ut — lägg tillbaka hellre än att tappa den
-            # tyst. Kan bara inträffa i en sänka utan utlopp.
-            nutrient[c] = avail
-            moved -= take
+            if mynning[c]:
+                out_rand += take
+            else:
+                # Ändstation utan väg ut — lägg tillbaka hellre än att tappa
+                # den tyst. Kan bara inträffa i en sänka utan utlopp.
+                nutrient[c] = avail
+                moved -= take
         elif sea[t]:
             out_sea += take
         else:
             nutrient[t] += take
     acc[0] = out_sea
     acc[1] = moved
+    acc[2] = out_rand
 
 
 @_njit(cache=True, fastmath=True)
 def sediment_pass(detritus, structure, slope, flow_to, flow_order,
                   sea, rate, slope_ref, struct_mobility, eps,
-                  in_lab, in_str, acc, dn, in_nlab, n_struct):
+                  in_lab, in_str, acc, dn, in_nlab, n_struct, mynning):
     """
     Partikulär transport: förna följer vattnet nedströms och avsätts där
     flödet saktar.
@@ -360,7 +371,8 @@ def sediment_pass(detritus, structure, slope, flow_to, flow_order,
     Havet är sänka: det som når det lämnar modellen och bokförs som förlust.
 
     acc[0] = massa till havet, acc[1] = strukturmassa till havet,
-    acc[2] = flyttad massa, acc[3] = kväve till havet.
+    acc[2] = flyttad massa, acc[3] = kväve till havet; acc[4], acc[5] och
+    acc[6] samma tre för det som lämnade regionen genom en mynning (P10).
 
     **Kvävet** (0289): `dn` är cellens kväve. Strukturfraktionen har den fasta
     halten `n_struct`, den labila resten; det flyttade bär sin fraktions
@@ -375,6 +387,9 @@ def sediment_pass(detritus, structure, slope, flow_to, flow_order,
     to_sea = 0.0
     to_sea_str = 0.0
     to_sea_n = 0.0
+    to_rand = 0.0
+    to_rand_str = 0.0
+    to_rand_n = 0.0
     moved = 0.0
     for m in range(flow_order.shape[0]):
         c = flow_order[m]
@@ -424,11 +439,16 @@ def sediment_pass(detritus, structure, slope, flow_to, flow_order,
 
         t = flow_to[c]
         if t < 0:
-            # Ändstation utan väg ut: lägg tillbaka hellre än att tappa tyst.
-            detritus[c] = d
-            structure[c] = st
-            dn[c] = n0
-            moved -= d_lab + d_str
+            if mynning[c]:
+                to_rand += d_lab + d_str
+                to_rand_str += d_str
+                to_rand_n += dn_mov
+            else:
+                # Ändstation utan väg ut: lägg tillbaka hellre än att tappa tyst.
+                detritus[c] = d
+                structure[c] = st
+                dn[c] = n0
+                moved -= d_lab + d_str
         elif sea[t]:
             to_sea += d_lab + d_str
             to_sea_str += d_str
@@ -442,6 +462,9 @@ def sediment_pass(detritus, structure, slope, flow_to, flow_order,
     acc[1] = to_sea_str
     acc[2] = moved
     acc[3] = to_sea_n
+    acc[4] = to_rand
+    acc[5] = to_rand_str
+    acc[6] = to_rand_n
 
 
 @_njit(cache=True, fastmath=True)
