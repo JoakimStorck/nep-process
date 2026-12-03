@@ -95,7 +95,7 @@ bool iInre(vec2 p) {
 
 export const GLSL_MARK = /* glsl */ `
 uniform highp sampler2D uMark;   // R markfukt, G förna, B anspråk/4, A våt klass/3
-uniform vec3 uNara;              // närbandets centrum (x, z) och radie, m; radie 0 = inget band
+uniform vec4 uNara;              // plantornas band: centrum (x, z), radie och toning, m; radie 0 = inget
 vec4 mc(int r, int c) {
   return texelFetch(uMark, ivec2(wrapi(c, uCeller.x), wrapi(r, uCeller.y)), 0);
 }
@@ -111,9 +111,9 @@ vec3 markAlbedo(vec2 p) {
   int r = int(fr);
   vec4 m = mix(radM(r, p.x), radM(r + 1, p.x), v - fr);
   float fukt = m.r, forna = m.g, tack = clamp(m.b * 4.0, 0.0, 1.0), vat = m.a * 3.0;
-  // Inom närbandet bär plantorna själva täckningen (flora.js), och marken
-  // mellan dem är jord; tonas över samma 60 m som plantorna.
-  if (uNara.z > 0.0) tack *= smoothstep(uNara.z - 60.0, uNara.z, length(p - uNara.xy));
+  // Där plantorna ritas en och en bär de själva täckningen (flora.js), och
+  // marken mellan dem är jord; tonas över samma sträcka som plantorna.
+  if (uNara.z > 0.0) tack *= smoothstep(uNara.z - uNara.w, uNara.z, length(p - uNara.xy));
   vec3 jord = mix(vec3(0.42, 0.34, 0.25), vec3(0.20, 0.155, 0.11), fukt);
   vec3 alb = mix(jord, vec3(0.24, 0.17, 0.10), 0.6 * forna);
   alb = mix(alb, vec3(0.10, 0.19, 0.06), tack);
@@ -222,7 +222,7 @@ export class Terrang {
     this.vattenTex = new THREE.DataTexture(this.vattenData, W, H, THREE.RedFormat, THREE.FloatType);
     this.vattenTex.minFilter = this.vattenTex.magFilter = THREE.NearestFilter;
     const geo = nivaGeometri();
-    this.uNara = { value: new THREE.Vector3(0, 0, 0) };   // delas av alla nivåer och vattnet
+    this.uNara = { value: new THREE.Vector4(0, 0, 0, 0) };   // delas av alla nivåer och vattnet
     this.nivaer = [];
     for (let L = 0; L < NIVAER; L++) {
       const mat = new THREE.ShaderMaterial({

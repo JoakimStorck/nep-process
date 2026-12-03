@@ -333,8 +333,8 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    i `viewframe.py`, packningen i serverns tråd, rutorna, WebSocket, solen.
    Alla är instrumentpatchar med bitprov.
 3. **B1–B5, klienten:** *Klara: B1 (0305), B2 (0307), B3 (0308–0309), B4 (0310),
-   B5 (0311–0312), C1 (0315–0317); C4 servern (0318).* Skelett, terräng, vatten, himmel och luft, djur. Nästa:
-   C2, cellstatistiken.
+   B5 (0311–0312), C1 (0315–0317), C4 (0318–0320).* Skelett, terräng, vatten, himmel och luft, djur. Nästa:
+   C2, cellstatistiken, och C3, fjärranbandet, för världar större än 256².
 4. **C1–C5, floran:** närbandet, cellstatistiken, fjärranbandet,
    mellanbandet, skuggorna.
 5. **D1–D4, instrumentet:** klickningen, de draperade fälten,
@@ -394,6 +394,8 @@ finns i krönikan.
   ticken som en rak linje mellan två ändpunkter; bete i varje tick.
 - P6: plantor i sjöar svälter av torka i stället för att kvävas; 2,5 % av
   plantorna står i sjöceller efter två år (förslag i floran 10.10).
+- P6: frön gror i havsceller; 0,76 % av plantorna står i havet efter 300
+  dygn, och andelen växer (sett i bilden, 0320; floran 10.10).
 - P6: olika växtstrategier uppstår inte; ingen planta når sin vuxenmassa;
   miljön varierar mest i cellskala.
 - P6: fotosyntesens temperaturkurva. Att lägga upptagets gaussiska grind på

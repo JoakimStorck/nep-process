@@ -1803,6 +1803,11 @@ kostnad, en ändring per körning.
 vatten tillräckligt ofta, eller om porositeten sprider sig också på torr
 mark (då är kostnaden fel).
 
+**Havet.** Bilden visade också plantor i havet (0320): frön gror i
+havsceller och står kvar och svälter, och efter 300 dygn är det 0,76 % av
+plantorna. Havsvatten är salt, och där ska ingen landväxt gro alls. Det hör
+till samma paket men är en egen fråga: etableringen i salt vatten.
+
 **Källor som behövs** (`refs/README.md` avsnitt 10): Armstrong 1979, Justin
 & Armstrong 1987, Colmer 2003, Bailey-Serres & Voesenek 2008, Voesenek &
 Bailey-Serres 2015. Inga tal förs in förrän de står där.

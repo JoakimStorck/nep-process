@@ -447,6 +447,37 @@ Slutenheten är anspråket på yta (rötterna), medan kronan är bladens
 täckning `1 − exp(−k Λ)`. Utan skuggor (C5) är den bara marken ljus under
 kronorna.
 
+### 9.11 Mellanbandet som det byggdes — *Byggt* (0318–0320)
+
+Användaren såg en skog av plantor inom 300 m och en slät grön matta bortom,
+och ville se varje planta också längre bort, med lägre detaljrikedom.
+Mellanbandet togs därför före cellstatistiken (C2) och fjärranbandet (C3).
+
+- **Data:** plantraderna i rutor (0318), med tonen ur id (0319). Sidan ber
+  om de rutor som ligger inom 1,5 km, och servern förnyar dem högst var 4:e
+  sekund. I demovärlden är det hela världen, 440 000–460 000 plantor.
+- **Formerna är närbandets**, med färre trianglar: kronan som ikosaeder (20
+  trianglar mot 80), tuvan med 3 strån mot 7, och ingen stam, som är under en
+  bildpunkt bortom 300 m.
+- **Tuvan** är ny i båda banden. En planta ritas som krona med sannolikheten
+  `s_styv` och annars som tuva, valt ur tonen, så att samma planta alltid får
+  samma form och andelen kronor följer styvheten. Tuvan är strån som böjer sig
+  utåt från basen, med höjden `L · (0,35 + 0,65 · bladandel)` och vidden
+  kronradien, minst en tiondel av höjden (konvention).
+- **Övergångarna** görs med dithering: över 240–300 m ritas varje pixel av
+  precis ett av banden, och mellanbandet tonas ut över 1,3–1,5 km. Marken
+  bär inte täckningens gröna ton där plantorna ritas.
+- **Sidans arbete:** rutorna packas upp ur en kö, högst 4 ms per bild,
+  eftersom markhöjden under 460 000 plantor tar 46 ms på en gång. Att bygga
+  om instanserna tar 2 ms.
+
+Bildtakten på arbetsstationen är inte mätt. Mellanbandet är omkring 11
+miljoner hörn per bild. Bilder: `runs/bild3d/c4-*.png`.
+
+**Vad bilden visade om modellen:** plantor står i havet. Frön gror i
+havsceller, och efter 300 dygn står 0,76 % av plantorna där (2 300 stycken,
+median 39 g), en andel som växer. Se öppna punkter och floran 10.10.
+
 ## 10. Arkitekturen — *Beslutat* (2 december)
 
 ### 10.1 Rollerna
@@ -808,7 +839,7 @@ servern.
 | C1 | instrument + klient | närbandet: `view3d` med en cirkel kring kameran; formbiblioteket; instansiering | bitprov på servern; 40 000 plantor i 60 bilder/s på arbetsstationen — *byggt i 0315–0317* (9.10); bildtakten på arbetsstationen är inte mätt |
 | C2 | mätning, sedan instrument | cellstatistiken i `viewframe.py`: λ, höjd (medel, högsta), krona, Λ, bladandel, struktur; kostnaden mätt vid 1024² innan den byggs in | bitprov; kostnad per florasteg i KRONIKA |
 | C3 | klient | fjärranbandet: kronskiktet med Li & Strahlers fyra komponenter och siluetten; källorna i `refs/` först | uppifrån ger bilden albedo inom litteraturens intervall för samma täckning |
-| C4 | instrument + klient | mellanbandet: plantrader i rutor (~8 byte per planta), oktaedriska impostorer ur närbandets modeller, övergångar med dithering | övergångstestet: medelluminansen per cell lika i båda banden inom tröskeln |
+| C4 | instrument + klient | mellanbandet: plantrader i rutor (~8 byte per planta), oktaedriska impostorer ur närbandets modeller, övergångar med dithering | övergångstestet: medelluminansen per cell lika i båda banden inom tröskeln — *byggt i 0318–0320* (9.11), utan impostorer: samma former med färre trianglar; övergångstestet är inte gjort |
 | C5 | klient | skuggorna: terrängens egen ur höjdkartan, skuggkartor i nivåer nära | låg sol gör reliefen läsbar; ingen skuggstrimma vid bandgränserna |
 
 ### Etapp D — instrumentet
