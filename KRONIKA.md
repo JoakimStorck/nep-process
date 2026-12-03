@@ -2781,6 +2781,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0353~~ | taken för ritade skott per planta höjs: 1 024, 256, 64, 16 och 4 efter avståndet | bilden, P9 | **klart**, se nedan — 79–83 % av bladytan ritas inom 12 m och 55–58 % till 40 m; 1,8–2,4 ms per bild på RTX 5060 Ti, 60 bilder/s |
 | ~~0354~~ | terrängens egen skugga: en skuggtextur ur höjdkartan på grafikkortet, läst av ljusfunktionen som alla ytor delar (C5, första delen) | bilden, P9 | **klart**, se nedan — 1,0 ms per omräkning på RTX 5060 Ti, 18,6 ms på AMD; 9,5 % i skugga vid 3,8° sol |
 | ~~0355~~ | plantornas skuggor: en skuggkarta från solen ±50 m kring kameran, där närbandets nivåer till 120 m ritas in; alla ytor läser den | bilden, P9 | **klart**, se nedan — skuggpasset 1,6 ms på RTX 5060 Ti, 12,5 ms på AMD; bildtakten på AMD 12/s |
+| ~~0356~~ | kronskiktet per cell på tråden: Λ och bladviktad medelhöjd i florans rutor (C2, protokoll 23) | bilden, P9 | **klart**, se nedan — 1,5 ms per bildruta i `oppen6`; Λ median 0,39, höjd median 0,50 m; bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3001,6 +3002,30 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kronskiktet per cell på tråden (0356)
+
+*Instrumentpatch, P9 C2 (`docs/bilden.md` 10.3).* För att kunna lyfta marken
+mot vegetationens höjd behöver bilden två tal per cell, som
+`viewframe.kronskikt` räknar med samma formler som `vaxtgeometri`:
+- **bladarealindex Λ:** summan av cellens plantors bladyta
+  `sla · blad / B_K` i cellareor, som ljuspasset räknar den;
+- **den bladviktade medelhöjden:** plantornas höjd ur skottets mekanik,
+  vägd med deras bladyta.
+
+Båda går i rutgruppen `flora`, Λ i steg om 1/16 och höjden som log2 i steg
+om 4 %.
+
+**Mätt** i `oppen6-utan-fauna` efter två år (`runs/c1/kron_prov.py`):
+- 1,5 ms per anrop;
+- 3 767 av 3 997 celler har blad;
+- Λ har median 0,39, 95:e percentilen 1,85 och största värde 5,5;
+- höjden har median 0,50 m och 95:e percentilen 1,07 m;
+- kvantiseringsfelet är högst 0,031 i Λ och 0,027 i log2 höjd.
+
+I sidan med `oppen6`: Λ 0,52 och höjd 0,58 m i medel över cellerna med
+blad, självtestet OK. Bitprov på `liten6`: noll skillnad, invariantsviten
+godkänd.
 
 ### Plantornas skuggor (0355)
 

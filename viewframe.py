@@ -121,7 +121,11 @@ from phenotype import NERV_OMEGA, STJALK_TORRDENSITET, skott_hojd, skott_stod, s
 # blad kvar och stjälkens diameter, båda som log2 i 8 bitar, i båda banden
 # (`flora_nara_skott_yta`, `flora_nara_skott_d`; `skott_yta`, `skott_d` i
 # plantblocket), så att mottagaren kan rita varje skott i sin storlek (0350).
-PROTOCOL_VERSION = 22
+# 23: kronskiktet per cell (C2, `kronskikt`): bladarealindex Λ och den
+# bladviktade medelhöjden som log2 i rutgruppen `flora` (`kron_lai`,
+# `kron_hojd`), så att mottagaren kan lyfta marken mot vegetationens höjd
+# där de ritade skotten inte bär bladen (0356).
+PROTOCOL_VERSION = 23
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -252,6 +256,38 @@ def skott_antal(shoot_mass, hojd):
     return np.maximum(1.0, np.asarray(shoot_mass, dtype=np.float64) / M)
 
 
+def kronskikt(pop) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Kronskiktet per cell (docs/bilden.md 9.6, C2): bladarealindex Λ och den
+    bladviktade medelhöjden (m) som log2. Plantans blad och höjd räknas som i
+    `vaxtgeometri`: bladytan i cellareor `sla · blad / B_K`, som ljuspasset,
+    och höjden ur skottets mekanik (`phenotype.skott_hojd`). Λ är summan över
+    cellens plantor, och höjden medlet av plantornas höjd vägt med deras
+    bladyta. En cell utan blad har höjden 2⁻⁸ m.
+    """
+    store, grid = pop.store, pop.grid
+    nc = int(grid.n_cells)
+    lai = np.zeros(nc, dtype=np.float64)
+    h = np.full(nc, -8.0, dtype=np.float64)
+    fl = _flora_slots(store)
+    if fl.size == 0:
+        return lai.astype(np.float32), h.astype(np.float32)
+    WP = pop.world.WP
+    m = np.maximum(1e-9, np.asarray(store.mass[fl], dtype=np.float64))
+    struct = np.asarray(store.structure[fl], dtype=np.float64)
+    shoot = np.maximum(0.0, m - np.asarray(store.flora_root_mass[fl], dtype=np.float64))
+    blad = np.maximum(0.0, shoot * (1.0 - struct)
+                      - np.asarray(store.flora_leaf_deficit[fl], dtype=np.float64))
+    lam = float(WP.leaf_area_per_kg) * blad / float(WP.B_K)
+    L = skott_hojd(shoot, struct)
+    cell = np.asarray(store.cell_idx[fl], dtype=np.int64)
+    lai = np.bincount(cell, weights=lam, minlength=nc)
+    lh = np.bincount(cell, weights=lam * L, minlength=nc)
+    har = lai > 0
+    h[har] = np.log2(np.maximum(2.0 ** -8, lh[har] / lai[har]))
+    return lai.astype(np.float32), h.astype(np.float32)
+
+
 _SKOTT_FORM = None
 
 
@@ -366,6 +402,10 @@ class ViewFrame:
     # rita rätt. Temperaturen skickas rå eftersom HUD:en visar den i grader.
     detritus01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     flora_shoot01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    # Kronskiktet per cell (protokoll 23, `kronskikt`): Λ och den bladviktade
+    # medelhöjden som log2 (m).
+    kron_lai: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    kron_hojd: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     temperature: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     claimed: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
@@ -871,6 +911,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
     fa = _fauna_table(pop)
     nf = _nara_flora(pop, nara_cells)
     mf = _nara_flora(pop, plantor[0]) if plantor is not None else None
+    kron = kronskikt(pop)
 
     fl = _flora_slots(store)
     flora_mass = float(np.sum(store.mass[fl], dtype=np.float64)) if fl.size else 0.0
@@ -931,6 +972,8 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         flora_shoot01=ut(_norm(store.flora_cell_mass, 0.0, BK).astype(np.float32)),
         temperature=ut(temp.copy()),
         claimed=ut(np.asarray(store.flora_cell_claimed, dtype=np.float32).copy()),
+        kron_lai=ut(kron[0]),
+        kron_hojd=ut(kron[1], fyll=-8.0),
         elevation01=ut(elev01),
         wet_kind=ut(wet),
         soil01=ut(soil01),
@@ -1151,6 +1194,10 @@ _WIRE_U8: dict[str, tuple[float, float]] = {
     # Anspråket kan överstiga 1 — det är hela poängen med det. Taket 4 rymmer
     # den uppmätta spridningen med marginal; över det är cellen ändå mättad.
     "claimed": (0.0, 4.0),
+    # Kronskiktet: Λ i steg om 1/16, och höjden som log2 från 4 mm till 64 m
+    # i steg om 4 %.
+    "kron_lai": (0.0, 16.0),
+    "kron_hojd": (-8.0, 6.0),
     # -1 betyder "egen cell". Intervallet rymmer sentinelvärdet och ger
     # riktningen 1/128 varv, alltså knappt 3 grader — gott om upplösning
     # för sex grannriktningar.
@@ -1419,7 +1466,7 @@ TILE_LEVELS = 7          # 64, 32, 16, 8, 4, 2, 1 celler per sida
 TILE_GROUPS: dict[str, tuple[str, ...]] = {
     "hojd": ("elevation01",),
     "mark": ("wet_kind", "soil01", "temperature", "detritus01", "vattenyta01"),
-    "flora": ("flora_shoot01", "claimed"),
+    "flora": ("flora_shoot01", "claimed", "kron_lai", "kron_hojd"),
 }
 TILED_FIELDS: frozenset[str] = frozenset(n for g in TILE_GROUPS.values() for n in g)
 # Klassfält: nedskalas med den vanligaste klassen, och antalet klasser.
