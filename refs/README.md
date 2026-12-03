@@ -143,6 +143,18 @@ kontrollerat.
 | `difilippo-2015.pdf` | Di Filippo A, Pederson N, Baliva M, Brunetti M, Dinella A, Kitamura K, Knapp HD, Schirone B, Piovesan G (2015). The longevity of broadleaf deciduous trees in Northern Hemisphere temperate forests: insights from tree-ring series. *Front. Ecol. Evol.* 3: 46 | lövträdens högsta ålder 300–400 år i tempererad gammelskog; långsam tillväxt ger längre liv, och storleken snarare än åldern begränsar livslängden; de äldsta träden levde mest i underordnad ställning (sammanfattningen, s. 1); kärnröta ökar med åldern (s. 2) | **finns** |
 | — | Thomas H (2013). Senescence, ageing and death of the whole plant. *New Phytol.* 197: 696–711 | helplantans åldrande, monokarpi | ska hämtas |
 
+### 11. Gräs, buske och träd: stjälkens mekanik (`docs/vaxternas-livscykel.md` 10.11)
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| — | Greenhill AG (1881). Determination of the greatest height consistent with stability that a vertical pole or mast can be made, and of the greatest height to which a tree of given proportions can grow. *Proc. Camb. Phil. Soc.* 4: 65–73 | den kritiska längden för en stjälk som bär sin egen vikt | saknas — formen citeras i `niklas-1992` kap. 8 |
+| — | McMahon TA (1973). Size and shape in biology. *Science* 179: 1201–1204 | elastisk likformighet, höjden mot diametern | saknas |
+| — | Niklas KJ (1995). Plant height and the properties of some herbaceous stems. *Ann. Bot.* 75: 133–142 | örtstjälkarnas styvhet och höjd mot den kritiska | saknas — uppgifterna kontrolleras när den hämtas |
+| — | Chave J, Coomes D, Jansen S, Lewis SL, Swenson NG, Zanne AE (2009). Towards a worldwide wood economics spectrum. *Ecol. Lett.* 12: 351–366 | vedens densitet och styvhet som ekonomisk axel | saknas |
+| — | Givnish TJ (1982). On the adaptive significance of leaf height in forest herbs. *Am. Nat.* 120: 353–381 | höjden som kapprustning om ljuset | saknas |
+| — | Falster DS, Westoby M (2003). Plant height and evolutionary games. *Trends Ecol. Evol.* 18: 337–343 | samma, som evolutionärt spel | saknas |
+| — | Westoby M (1998). A leaf-height-seed (LHS) plant ecology strategy scheme. *Plant Soil* 199: 213–227 | livsformerna som punkter längs bladens, höjdens och fröets axlar | saknas |
+
 ### 10. Växter i vatten (`docs/vaxternas-livscykel.md` 10.10)
 
 | fil | referens | förankrar | status |

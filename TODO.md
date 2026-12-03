@@ -255,6 +255,11 @@ I ordning:
 4. **Växter i vatten** (10.10): rötternas syre i stället för torka i dränkta
    celler, och rötternas porositet som ärftligt drag med kostnad. Hänger på
    höjden (punkt 2) och på källorna i `refs/README.md` avsnitt 10.
+5. **Gräs, buske och träd** (10.11): höjden ur stjälkens mekanik,
+   `L ∝ (E(s) · s · m_skott)^(1/4)`, först i bilden och sedan i modellen.
+   Öppet: om `s` räcker som styvhet eller om vedens ekonomi behövs som
+   andra axel. Börjar med källorna i `refs/README.md` avsnitt 11 och en
+   mätning av höjden på dagens plantor.
 
 Skuggans nisch kan inte uppstå förrän beståndet sluter sig. Därför kommer
 paketet efter P2–P4.
@@ -396,6 +401,9 @@ finns i krönikan.
   plantorna står i sjöceller efter två år (förslag i floran 10.10).
 - P6: frön gror i havsceller; 0,76 % av plantorna står i havet efter 300
   dygn, och andelen växer (sett i bilden, 0320; floran 10.10).
+- P6: bilden ritar varje planta som om den vore lika styv: böjliga plantor
+  på 23 kg blir strån på 6 m, och strukturen hänger inte ihop med storleken
+  (korrelation 0,03); förslag i floran 10.11.
 - P6: olika växtstrategier uppstår inte; ingen planta når sin vuxenmassa;
   miljön varierar mest i cellskala.
 - P6: fotosyntesens temperaturkurva. Att lägga upptagets gaussiska grind på

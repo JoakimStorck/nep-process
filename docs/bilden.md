@@ -54,7 +54,7 @@ bildens textrad räknar upp de konventioner som gällde.
 | plantorna en och en | massa, rotmassa, strukturandel, bladunderskott | modellens |
 | täckningen | `1 − exp(−k Λ)` per cell ur ljuspassets `Λ` och `k` | modellens |
 | djuren | position och kroppsmassa | modellens |
-| plantans höjd | Niklas & Enquist 2001 | **konvention** tills steg 4 |
+| plantans höjd | Niklas & Enquist 2001 | **konvention** tills steg 4; förslag att ta den ur stjälkens mekanik, floran 10.11 |
 | kronans bas | noll: allt är buske eller tuva | **konvention** tills kronan |
 | buske eller tuva | `s ≥ 0,5` | **konvention**, styr bara ritningen |
 | plats inom cellen | utströdd ur organismens id | **konvention**; modellen har ingen |

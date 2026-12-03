@@ -1812,6 +1812,108 @@ till samma paket men är en egen fråga: etableringen i salt vatten.
 & Armstrong 1987, Colmer 2003, Bailey-Serres & Voesenek 2008, Voesenek &
 Bailey-Serres 2015. Inga tal förs in förrän de står där.
 
+### 10.11 Gräs, buske och träd: höjden ur stjälkens mekanik — *Förslag* (3 december)
+
+**Vad bilden visade.** I webbläsaren (P9 C4) växer alla plantor sig stora.
+En del ritas som tuvor, men tuvorna blir lika höga som träden, och marken
+mellan plantorna är tom. Det finns ingen matta av gräs och örter och inga
+buskar mellan träden (användarens observation).
+
+**Mätt** i `f6-256-utan-fauna-jamvikt`, frö 1, efter tio simulerade år
+(`runs/c1/livsformer.py`):
+
+- 425 000 plantor, sju per bevuxen cell i median (16 i 95:e percentilen).
+- Massan: median 0,57 kg, 95:e percentilen 27 kg. Den största plantan i en
+  cell väger 23 kg i median.
+- Strukturandelen: 0,35–0,78 mellan 5:e och 95:e percentilen.
+- **Strukturen och storleken hänger inte ihop:** korrelationen mellan
+  log massa och strukturandel är 0,03, och massans fördelning är densamma i
+  varje strukturklass.
+- Biomassan är 0,43 kg/m², alltså gräsmarkens storleksordning och inte
+  skogens.
+
+Felet ligger i två lager.
+
+1. **Bilden.** Höjden ritas ur plantans massa med Niklas & Enquists
+   samband för alla växter (`docs/bilden.md` 2–3), oberoende av strukturen.
+   En böjlig planta på 23 kg blir därför ett strå på 6 m. Gräsmarkens
+   biomassa klumpas ihop till ett träd per cell. Tuvans strån täcker
+   dessutom bara en liten del av den yta som modellens täckning säger att
+   bladen skuggar.
+2. **Modellen.** Floran har en strategi (7.4, 10.5), och höjden finns inte i
+   modellen (10.3, steg 4).
+
+**Förslaget, del 1: höjden i bilden ur stjälkens mekanik.** Konventionen
+byts mot den mekanik som 10.3 redan har ur Niklas 1992
+(`refs/niklas-1992.txt`):
+
+- En stjälk som bär sin egen vikt har en kritisk längd
+  `L_krit ∝ (E/ρ)^(1/3) · R^(2/3)` (Greenhill 1881; Niklas kap. 8, ekv.
+  8.10), med en säkerhetsfaktor omkring 4 i uppmätta träd.
+- Stjälkens volym är `V = π R² L`, och den ges av plantans strukturmassa,
+  `V = s · m_skott / ρ`. Insatt blir höjden vid gränsen
+  `L ∝ (E · V)^(1/4)`, alltså `L ∝ (E(s) · s · m_skott)^(1/4)`.
+- **Kontroll, inte anpassning:** exponenten ¼ på massan ligger nära Niklas &
+  Enquists 0,264 (`refs/niklas-2001.pdf`). Sambandet bilden använder i dag
+  är alltså vad mekaniken ger vid konstant vävnadsstyvhet. Det nya är att
+  `E(s)` och `s` kommer in.
+- **Bladytan breder ut sig.** En planta som inte kan bära höjd får sin
+  bladyta i en matta eller tuva nära marken, med samma yta som i dag
+  (modellens täckning). Plantorna ska i bilden täcka precis den andel av
+  marken som `1 − exp(−k Λ)` säger, och det mäts i bilden som andelen
+  bildpunkter där marken syns.
+
+Del 1 ändrar ingen dynamik och kan byggas före steg 4. Bilden läser modellens
+höjd i stället när steg 4 bygger den, och samma formel kan då flyttas in i
+`phenotype.py`.
+
+**Den öppna frågan, som avgör om del 1 räcker: vad `s` betyder mekaniskt.**
+10.3 blandar styvheten som `E(s) ≈ s · E_hård + (1 − s) · E_mjuk`
+(Voigt, Niklas kap. 7, ekv. 7.18). Med populationens `s` i 0,35–0,80 ger
+den blandningen `E` inom en faktor 2,3 (den mjuka vävnadens del är
+försumbar). Med `s` också i volymen ändras höjden vid samma massa då bara
+med en faktor 1,5 (`(2,3 · 2,3)^(1/4)`). Alla plantor blir styva, och bilden blir
+densamma som i dag. Reuss undre gräns (ekv. 7.19) ger motsatsen: `E` nära
+den mjuka vävnadens tills `s` närmar sig 1, och då blir alla plantor
+böjliga. Ingen av gränserna gör `s` till den strömbrytare mellan gräs och
+träd som 10.3 antar. Det som skiljer ett örtstrå från en vedstam är nog
+inte bara hur mycket stödvävnad plantan har, utan också **hur styv och dyr**
+den är (förvedningen, vedens densitet). I så fall behövs en andra axel,
+vedens ekonomi, bredvid bladens (P6 punkt 1). Det är ett nytt locus och
+användarens beslut. Talen för örtstjälkar och ved ska läsas ur källorna
+innan något av detta byggs.
+
+**Förslaget, del 2: livsformerna i modellen.** Med höjden ur mekaniken
+blir höjd en kostnad som bara styva stjälkar kan bära, och ljuset (10.3,
+kronan ur ljuset) gör den till en kapprustning: den som är högre skuggar
+de andra (Givnish 1982, Falster & Westoby 2003). En böjlig planta kan då inte
+vinna ljuset på höjd och måste vinna på annat: snabb omsättning, låg
+kostnad per bladyta och spridning i sidled (klonal tillväxt, P6 punkt 3).
+Det är så gräs, buske och träd kan uppstå utan artgräns (11), som punkter
+längs axlarna höjd, bladekonomi och fröstorlek (Westobys LHS-schema 1998).
+Bilden visar sedan livsformen som ett utfall av dragen.
+
+**Ordning:**
+
+1. Läs talen ur källorna: `E` för örtstjälkar och ved, och säkerhetsfaktorn.
+2. Mät höjden ur mekaniken på dagens plantor, med båda gränserna (Voigt och
+   Reuss): hur fördelar sig höjden och den böjliga andelen? Ingen kod
+   ändras.
+3. Bilden: höjden ur mekaniken och mattan som täcker modellens yta
+   (instrumentpatch i `viewframe.vaxtgeometri`; bitprov).
+4. Beslut om vedens ekonomi som andra axel, om mätningen i punkt 2 visar
+   att `s` inte skiljer formerna.
+5. Modellen: höjden i `phenotype.py` (steg 4), sedan kronan ur ljuset,
+   en ändring per körning.
+
+**Falsifierat om** höjden ur mekaniken inte skiljer plantorna åt med någon
+rimlig tolkning av `s` och `E` (då saknas axeln), eller om plantorna med
+låg höjd inte uppstår ens med höjden och ljusets kapprustning i modellen.
+
+**Källor som behövs** (`refs/README.md` avsnitt 11): Greenhill 1881,
+McMahon 1973, Niklas 1995, Chave 2009, Givnish 1982, Falster & Westoby
+2003, Westoby 1998. Inga tal förs in förrän de står där.
+
 ## 11. Vad som inte görs
 
 - **Artgränser.** Ettårig och flerårig, ört och träd, faller ut ur
