@@ -432,8 +432,38 @@ analysen efter skala:
   egenskap hos platsen.
 - Rapporten skrivs i `rapporter/`.
 
+**Analysen gjord, första omgången — *Mätt* (0328).**
+`rapporter/2026-12-03-topografins-statistik.md`, `topografi_analys.py`. Fyra
+typlandskap i 30 m och sextio slumpvisa landrutor i 90 m ur Copernicus, och
+modellens fält med samma mått:
+
+- **H är 0,66** i median ur relief mot skala (10–90 %: 0,43–0,82), som
+  Gagnons kontinenter och nära `hurst` 0,64. Exponenten håller.
+- **Spektrumet fortsätter förbi 5 km** som potenslag till rutans storlek
+  (50–100 km) utan brott. Modellens relief planar ut vid 8 m över 5 km, mot
+  17–364 m på 30 km i typlandskapen.
+- **Knäcken är omvänd i modellen.** Landskapet: γ 3,7 under 1 km (`beta`
+  1,85) och 2,8 över (`beta` 1,4), där P ∝ k^−γ och `beta` = γ/2. Modellen:
+  `beta` 2,4 över 240 m och 1,4 under. Det förklarar spänningen mellan
+  `beta` och `hurst` (2.1).
+- **Formen är fast, amplituden varierar.** Reliefen på 10 km spänner 22
+  gånger mellan tionde och nittionde percentilen, och variationskoefficienten
+  för reliefen på 1 km inom en ruta är 0,74 (modellen 0,30). Lutningen 1–10 km
+  är okorrelerad med amplituden (r = 0,03). Multifraktaliteten i
+  strukturfunktionerna är svag (ξ(1) − ξ(3)/3 = 0,05).
+- **Slutna sänkor djupare än 1 m** täcker 3,8 % i median (0,3–12 %), mot 35 %
+  i modellens fält. Sjöandelen ur Copernicus vattenmask är 2,9 % i medel,
+  9,6 % i Bergslagen.
+
+Förbehåll: Copernicus är en ytmodell med skogens kronor, som ger kortvågig
+ojämnhet och falska sänkor. Det långa bandet är begränsat till rutan.
+Planetens skala är inte mätt. Följderna för fältet står i TODO P10 3c.
+
 **Öppet:** omlandets upplösningsnivåer mellan regionens tio meter och
-klotets grova karta, med 0327:s full upplösning som facit.
+klotets grova karta, med 0327:s full upplösning som facit. Och om
+terrängen ska konditioneras hydrologiskt: ett gaussiskt fält har slutna
+sänkor överallt även med rätt spektrum, eftersom inget i det leder vatten.
+Det avgörs efter provet när planeten är byggd.
 
 ---
 

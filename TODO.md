@@ -392,10 +392,16 @@ med invarianterna. En ändring per commit.
    sjöandelen mäts mot landskapstypens (2–4 % utan istid, Sverige 9 %), och
    samma punkt ger samma höjd ur olika regioner. Föreslås före steg 4–8,
    eftersom floran och faunan annars prövas i ett landskap som är halvt sjö.
-   - **Analysen av topografin** (geologin 2.2, förslag): planetens skala
-     globalt, landskapets skala i fyra typlandskap (nedisat urberg, aktivt
-     bergsområde, nednött bergland, sedimentslätt). Prövar om typerna skiljer
-     sig i spektral form eller bara i amplitud. Rapport i `rapporter/`.
+   - *Analysen av landskapets skala: klar (0328),*
+     `rapporter/2026-12-03-topografins-statistik.md`. Följderna för fältet,
+     att föra in när planeten byggs: potenslag utan klipp vid 5 km upp till
+     skorpans skala; H 0,65; knäcken vänd (`beta` omkring 1,85 under ~1 km
+     och 1,4 över); amplituden som ett eget, långsamt varierande fält
+     (spännvidd ~20 gånger mellan landskap, variationskoefficient ~0,7 inom
+     ett). Prov: slutna sänkor mot 3,8 % (0,3–12 %).
+   - **Kvar av analysen:** kontroll mot en markmodell utan skog (FABDEM)
+     för några rutor, och planetens skala ur ETOPO 2022 för skorpans
+     kalibrering.
      Copernicus 30 m finns fritt på AWS, så analysen kan också dra många
      slumpvis valda landskap; sjöandelen ur HydroLAKES.
    - **Källorna** (`refs/README.md` 12) finns alla: Eakins 2012, Gagnon

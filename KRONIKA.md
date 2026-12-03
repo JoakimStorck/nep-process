@@ -2753,6 +2753,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0325~~ | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin, P8 | **klart**, se nedan — ett utlopp vars väg leder tillbaka in i sjön underkänns; nätet byggs vid 2048², alla mindre nät bit för bit oförändrade |
 | ~~0326~~ | avrinningen och vattnet på den öppna regionen: floden startar i randen, mynningar för det som rinner ut, havet hänger ihop med randen, bokföringen av vatten och näring över randen; `varld.rand` i scenariot | geologin, P10 | **klart**, se nedan — torusen oförändrad; randen dränerar bassänger, så sjöarna beror på fönstret (15 % mot 50 % i samma celler) |
 | ~~0327~~ | omlandets avrinning: prioritetsfloden över ett större fönster i samma fält ger randcellerna deras bräddhöjd och regionen dess hav | geologin, P10 3b | **klart**, se nedan — samma celler ger samma sjöar i två fönster; fältet fylls till halva ytan sjö och har inget hav |
+| ~~0328~~ | topografins statistik ur Copernicus: analysskriptet `topografi_analys.py` och rapporten; fyra typlandskap, sextio slumpvisa rutor och modellens fält | geologin 2.2, P10 3c | **klart**, se nedan — H 0,66 håller; spektrumet fortsätter förbi 5 km; modellens knäck är omvänd; sänkor 3,8 % mot modellens 35 % |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2888,7 +2889,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | frön gror i havsceller och plantorna står kvar och svälter; havet torkar aldrig ut | floran, P6 | **öppen** — sett i bilden (0320): 0,76 % av plantorna i havet efter 300 dygn i `f6-256-utan-fauna-jamvikt`, median 39 g, andelen växer; floran 10.10 |
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
-| — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2), nästa steg 3c |
+| — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), nästa steg 3c |
 
 ### Vad mätningarna ändrade i planen
 
@@ -2971,6 +2972,33 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Topografins statistik ur Copernicus (0328)
+
+*Analys, P10 3c (geologin 2.2). Rör ingen simuleringskod.*
+
+**Byggt:** `topografi_analys.py` hämtar Copernicus DEM i rutor om 1°×1° från
+AWS med vattenmasken och mäter spektrum (Perron m.fl. 2008), relief mot
+skala, strukturfunktioner, sjöandel och slutna sänkor. Samma mått körs på
+modellens fält över planet.
+
+**Mätt** (`rapporter/2026-12-03-topografins-statistik.md`): fyra
+typlandskap i 30 m (Bergslagen, Alperna, Appalacherna, Kansas) och sextio
+slumpvisa landrutor i 90 m. H ur relief mot skala är 0,66 i median, som
+Gagnon m.fl. 2006, och modellens `hurst` 0,64 håller. Spektrumet fortsätter
+som potenslag till rutans storlek utan brott vid 5 km. Landskapets knäck går
+åt andra hållet än modellens: γ 3,7 under 1 km och 2,8 över, mot modellens
+`beta` 2,4 över 240 m och 1,4 under. Amplituden spänner 22 gånger mellan
+landskap, och formen är okorrelerad med den. Slutna sänkor täcker 3,8 % i
+median mot 35 % i modellens fält.
+
+**Förbehåll:** Copernicus är en ytmodell med skogens kronor. Det långa
+bandet är begränsat till rutan, och planetens skala är inte mätt. Läsningen
+med PIL prövades: 30 m och 90 m för samma ruta korrelerar 0,9995.
+
+**Felsökning under arbetet:** den första slumpkörningen tolkade alla
+rutnamn som 0°, 0° (fel index i namnet) och prövade tusentals tomma
+hämtningar. Rättat före körningen som rapporten bygger på.
 
 ### Omlandets avrinning (0327)
 
