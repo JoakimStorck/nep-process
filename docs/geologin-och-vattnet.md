@@ -211,10 +211,15 @@ avrinning, inte en regel vid randen.
   `beta` 2,4 kalibrerades för att samla dräneringen i en liten torusvärld
   och har ingen källa på landskapsskala.
 
-**Konstanterna väntar på användaren:** `lambda_max`, `medelhojd` och
-fönstrets läge i scenarierna, och om `beta` ska följa Hurstkurvan över
-knäcken. Sjöandelen och dräneringens organisation mäts i P10 steg 3, och
-det är dem valet hänger på.
+**`lambda_max` är 500 längdenheter, 5 km** (användarens beslut 3
+december, efter bilden): 1,9 km ger ett för plottrigt landskap. När
+världarna blir större kan 10 km passa bättre. Talet är valt ur bilden och har
+ingen källa än; en spektralanalys av svensk topografi kan ge det, se
+`TODO.md` P10.
+
+**Konstanterna som återstår:** `medelhojd` och fönstrets läge i
+scenarierna, och om `beta` ska följa Hurstkurvan över knäcken. Sjöandelen
+och dräneringens organisation mäts i P10 steg 3 med `lambda_max` 5 km.
 
 ---
 
