@@ -425,6 +425,48 @@ def kor_modell(variant: str = "klot"):
         json.dump(r, f)
 
 
+def kor_hypsometri():
+    """
+    Jordens hypsografiska kurva ur ETOPO 2022 (60 bågsekunder, ytan med
+    isarna), med cellernas area (∝ cos latitud) som vikt. Skriver
+    `data/hypsometri-etopo2022.csv`: andel av ytan under höjden, höjden i m,
+    vid 2 001 jämnt fördelade andelar. Det är tabellen skorpan avbildas på
+    (`terrain.skorpans_hojd`).
+    """
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    fil = os.path.join(KATALOG, "etopo", "ETOPO_2022_v1_60s_surface.tif")
+    z = np.asarray(Image.open(fil), dtype=np.float32)
+    ny, nx = z.shape
+    lat = 90.0 - (np.arange(ny) + 0.5) * 180.0 / ny
+    w_rad = np.cos(np.radians(lat))
+    # Sortera höjderna och ackumulera arean.
+    zs = z.ravel()
+    w = np.repeat(w_rad, nx)
+    ordn = np.argsort(zs, kind="stable")
+    zs = zs[ordn].astype(np.float64)
+    cw = np.cumsum(w[ordn])
+    cw /= cw[-1]
+    q = np.linspace(0.0, 1.0, 2001)
+    zq = np.interp(q, cw, zs)
+    zq[0], zq[-1] = zs[0], zs[-1]
+    land = float(1.0 - np.interp(0.0, zs, cw))
+    medel_land = float((zs[zs > 0] * np.diff(np.concatenate(([0.0], cw)))[zs > 0]).sum()
+                       / max(1e-12, np.diff(np.concatenate(([0.0], cw)))[zs > 0].sum()))
+    os.makedirs("data", exist_ok=True)
+    with open(os.path.join("data", "hypsometri-etopo2022.csv"), "w") as f:
+        f.write("# Jordens hypsografiska kurva ur ETOPO 2022, 60 bågsekunder, ytan med isarna\n"
+                "# (NOAA NCEI; Eakins & Sharman 2012 för metoden, refs/eakins-2012.pdf).\n"
+                "# Cellernas area ∝ cos(latitud). Skapad av topografi_analys.py hypsometri.\n"
+                f"# {ny}x{nx} celler; land {land*100:.2f} % av ytan; landets medelhöjd {medel_land:.0f} m.\n"
+                "# andel_under,hojd_m\n")
+        for a, b in zip(q, zq):
+            f.write(f"{a:.5f},{b:.1f}\n")
+    print(f"ETOPO 2022 {ny}x{nx}: land {land*100:.2f} %, landets medelhöjd {medel_land:.0f} m, "
+          f"median {np.interp(0.5, cw, zs):.0f} m; kvantiler 1/10/50/71/90/99 %: "
+          + " ".join(f"{np.interp(p, cw, zs):.0f}" for p in (0.01, 0.1, 0.5, 0.71, 0.9, 0.99)))
+
+
 if __name__ == "__main__":
     os.makedirs(KATALOG, exist_ok=True)
     vad = sys.argv[1] if len(sys.argv) > 1 else "typ"
@@ -433,5 +475,7 @@ if __name__ == "__main__":
     elif vad == "slump":
         kor_slump(int(sys.argv[2]) if len(sys.argv) > 2 else 40,
                   int(sys.argv[3]) if len(sys.argv) > 3 else 1)
+    elif vad == "hypsometri":
+        kor_hypsometri()
     elif vad == "modell":
         kor_modell(sys.argv[2] if len(sys.argv) > 2 else "klot")

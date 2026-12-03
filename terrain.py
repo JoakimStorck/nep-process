@@ -51,7 +51,7 @@ fält på klotet, och regionen ligger i tangentplanet vid sin position (`latitud
 `longitud`): **ett frö är en planet.** Vågvektorerna är fria i rummet i stället
 för heltaliga över världens utsträckning, bandets båda ändar är i längdenheter
 (`lambda_max`), amplituden normeras i ett band ur uppmätt topografi (`sd_ref`),
-havsnivån är absolut (`medelhojd`, tills skorpan är byggd), formernas positioner
+havsnivån är absolut och skorpan avgör kontinent och ocean, formernas positioner
 är i längdenheter i tangentplanet, och fönstret ligger på cellgittret
 (`fonster_rad`, `fonster_kol`). Ingen standardbassäng. Ingenting i höjden beror
 på fönstret, så två överlappande fönster med samma position ger bit för bit
@@ -60,7 +60,9 @@ samma höjd. Höjden räknas också för randcellerna.
 
 from __future__ import annotations
 
+import functools
 import math
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -300,13 +302,26 @@ class TerrainParams:
     sd_lam_lo: float = 20.0
     sd_lam_hi: float = 100.0
 
-    # Landskapets medelhöjd över havet, i längdenheter (10 m). Havsnivån är noll,
-    # och havet ligger där fältet går under `-medelhojd`.
-    medelhojd: float = 0.0
+    # Skorpan (P10 3c, geologin 2.2): ett långvågigt fält på klotet som avgör
+    # kontinent och ocean. Fältets fördelning över klotets yta avbildas
+    # kvantil för kvantil på jordens hypsografiska kurva (`HYPSOMETRI_FIL`), så
+    # att varje planet får jordens höjdfördelning: andelen land, sockeln,
+    # sluttningen och djuphavet. Formen, alltså var kontinenterna ligger, ges av
+    # fröet. Bandet i längdenheter, högst en halv omkrets. Konstanterna är valda,
+    # inte uppmätta: kontinenter av jordens storlek (tusentals km) med de
+    # största vågorna dominerande. De prövas med atlasverktyget.
+    skorpa_lam_min: float = 300_000.0      # 3 000 km
+    skorpa_lam_max: float = 2_000_000.0    # 20 000 km, en halv omkrets
+    skorpa_beta: float = 2.0
+    skorpa_moder: int = 512
+    # Punkter på klotet (Fibonaccigitter) för skorpfältets ytfördelning.
+    skorpa_prov: int = 200_000
 
-    # Fönstrets läge i fältet: regionens cell (0, 0) är fältets cell
-    # (`fonster_rad`, `fonster_kol`). Raden måste vara jämn, annars stämmer inte
-    # radförskjutningen, och två fönster samplar då olika punkter.
+    # Fönstrets läge i tangentplanet: regionens cell (0, 0) är tangentplanets
+    # cell (`fonster_rad`, `fonster_kol`) räknat från tangentpunkten. Raden måste
+    # vara jämn, annars stämmer inte radförskjutningen, och två fönster samplar
+    # då olika punkter. Scenariot sätter det så att positionen är regionens
+    # mitt; omlandet flyttar det.
     fonster_rad: int = 0
     fonster_kol: int = 0
 
@@ -561,18 +576,112 @@ def hojd_klot(x: np.ndarray, y: np.ndarray, tp: TerrainParams) -> np.ndarray:
     return out * (float(tp.sd_ref) / sd_band)
 
 
+# Jordens hypsografiska kurva: höjden i meter vid varje andel av ytan, räknad
+# ur ETOPO 2022 (60 bågsekunder, ytan med isarna) med cellernas area som vikt.
+# Skapas av `topografi_analys.py hypsometri`; källan är Eakins & Sharman 2012
+# (`refs/eakins-2012.pdf`) och ETOPO 2022 (`refs/README.md` 12).
+HYPSOMETRI_FIL = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                              "data", "hypsometri-etopo2022.csv")
+
+
+@functools.lru_cache(maxsize=1)
+def _hypsometri() -> tuple[np.ndarray, np.ndarray]:
+    """(andel av ytan under höjden, höjden i längdenheter), stigande."""
+    d = np.loadtxt(HYPSOMETRI_FIL, delimiter=",", comments="#")
+    return d[:, 0].copy(), d[:, 1] / 10.0
+
+
+def _fibonacci_klot(n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """n punkter jämnt fördelade över klotets yta, längdenheter."""
+    i = np.arange(n, dtype=np.float64) + 0.5
+    z = 1.0 - 2.0 * i / n
+    r = np.sqrt(1.0 - z * z)
+    fi = i * math.pi * (3.0 - math.sqrt(5.0))
+    R = KLOTETS_RADIE
+    return R * r * np.cos(fi), R * r * np.sin(fi), R * z
+
+
+def _skorpans_moder(tp: TerrainParams):
+    """
+    Skorpfältets moder, med en egen slumpföljd ur fröet så att det fraktala
+    fältet inte ändras av skorpans konstanter. Amplituden går som λ^beta
+    per mod, vägd med k som i `_modes_klot`.
+    """
+    lam_min = float(tp.skorpa_lam_min)
+    lam_max = float(tp.skorpa_lam_max)
+    if not (0.0 < lam_min <= lam_max <= math.pi * KLOTETS_RADIE):
+        raise ValueError("skorpans band måste ligga mellan noll och en halv omkrets")
+    rng = np.random.default_rng([int(tp.seed), 1])
+    m = int(tp.skorpa_moder)
+    u = rng.uniform(0.0, 1.0, size=m)
+    mu = rng.uniform(-1.0, 1.0, size=m)
+    az = rng.uniform(0.0, 2.0 * math.pi, size=m)
+    phase = rng.uniform(0.0, 2.0 * math.pi, size=m)
+    k = np.exp(-math.log(lam_max) + u * math.log(lam_max / lam_min))
+    amp = (1.0 / k) ** float(tp.skorpa_beta) * k
+    st = np.sqrt(1.0 - mu * mu)
+    w = 2.0 * math.pi * k
+    return w * st * np.cos(az), w * st * np.sin(az), w * mu, amp, phase
+
+
+def _skorpfalt(px, py, pz, moder) -> np.ndarray:
+    kx, ky, kz, amp, phase = moder
+    out = np.empty(np.asarray(px).shape[0], dtype=np.float64)
+    if HAVE_NUMBA:
+        _synth_klot(np.ascontiguousarray(px, dtype=np.float64),
+                    np.ascontiguousarray(py, dtype=np.float64),
+                    np.ascontiguousarray(pz, dtype=np.float64),
+                    kx, ky, kz, amp, phase, out)
+    else:  # pragma: no cover
+        out[:] = 0.0
+        for j in range(amp.shape[0]):
+            out += amp[j] * np.cos(kx[j] * px + ky[j] * py + kz[j] * pz + phase[j])
+    return out
+
+
+_SKORPANS_FORDELNING: dict = {}
+
+
+def _skorpans_fordelning(tp: TerrainParams) -> np.ndarray:
+    """Skorpfältets värden i Fibonaccipunkterna, sorterade; cachade per planet."""
+    nyckel = (int(tp.seed), float(tp.skorpa_lam_min), float(tp.skorpa_lam_max),
+              float(tp.skorpa_beta), int(tp.skorpa_moder), int(tp.skorpa_prov))
+    if nyckel not in _SKORPANS_FORDELNING:
+        px, py, pz = _fibonacci_klot(int(tp.skorpa_prov))
+        _SKORPANS_FORDELNING.clear()
+        _SKORPANS_FORDELNING[nyckel] = np.sort(_skorpfalt(px, py, pz, _skorpans_moder(tp)))
+    return _SKORPANS_FORDELNING[nyckel]
+
+
+def skorpans_hojd(px, py, pz, tp: TerrainParams) -> np.ndarray:
+    """
+    Skorpans nivå i punkterna på klotet, längdenheter. Skorpfältets andel av
+    ytan under punktens värde slås upp på jordens hypsografiska kurva: den
+    punkt som har 71 % av klotets yta under sig ligger där 71 % av jordens yta
+    ligger under, alltså vid kusten.
+    """
+    c = _skorpfalt(px, py, pz, _skorpans_moder(tp))
+    sorterad = _skorpans_fordelning(tp)
+    n = sorterad.shape[0]
+    andel = np.interp(c, sorterad, (np.arange(n, dtype=np.float64) + 0.5) / n)
+    q, z = _hypsometri()
+    return np.interp(andel, q, z)
+
+
 def generate_elevation_klot(grid, tp: TerrainParams) -> np.ndarray:
     """
     Höjd för regionens celler och randcellerna (`n_total`), float32, ur
-    fältet på klotet. Havsnivån är noll.
+    skorpan och det fraktala fältet på klotet. Havsnivån är noll.
     """
     if int(tp.fonster_rad) % 2 != 0:
         raise ValueError("fonster_rad måste vara jämnt: radförskjutningen följer radens paritet")
     x, y = plan_xy(grid, tp)
     land = hojd_klot(x, y, tp)
+    px, py, pz = klot_punkter(x, y, tp)
+    skorpa = skorpans_hojd(px, py, pz, tp)
     forms = getattr(tp, "former", None)
     struct = _shapes_at(x, y, forms, 1.0, 1.0, wrap=False) if forms else 0.0
-    z = float(tp.medelhojd) + land + struct
+    z = skorpa + land + struct
     return (float(tp.relief) * z).astype(np.float32, copy=False)
 
 

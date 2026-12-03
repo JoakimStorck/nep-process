@@ -206,8 +206,11 @@ class Scenario:
         rand = str(self.varld.rand)
         bara_torus = {"hav_andel", "hav_lutning", "lambda_max_frac",
                       "hurst", "noise_sd", "lambda_ref"}
-        bara_plan = {"lambda_max", "medelhojd", "fonster_rad", "fonster_kol", "omland",
-                     "sd_ref", "sd_lam_lo", "sd_lam_hi"}
+        bara_plan = {"lambda_max", "omland", "sd_ref", "sd_lam_lo", "sd_lam_hi",
+                     "skorpa_lam_min", "skorpa_lam_max", "skorpa_beta", "skorpa_moder",
+                     "skorpa_prov"}
+        if {"fonster_rad", "fonster_kol"} & set(raw):
+            raise ValueError("varld.terrang: fönstret sätts ur positionen; regionens mitt ligger där")
         if {"latitud", "longitud"} & set(raw):
             raise ValueError("varld.terrang: positionen anges som varld.latitud och varld.longitud")
         if rand == "torus":
@@ -224,8 +227,12 @@ class Scenario:
         tp = TerrainParams(**raw)
         if rand == "oppen":
             import dataclasses
+            # Positionen är regionens mitt: tangentpunkten ligger mitt i
+            # fönstret, och raden är jämn så att radförskjutningen stämmer.
+            h2 = (int(self.varld.hojd) // 2) & ~1
             tp = dataclasses.replace(tp, latitud=float(self.varld.latitud),
-                                     longitud=float(self.varld.longitud))
+                                     longitud=float(self.varld.longitud),
+                                     fonster_rad=-h2, fonster_kol=-(int(self.varld.bredd) // 2))
         if tp.former is not None and not isinstance(tp.former, list):
             raise ValueError("varld.terrang.former måste vara en lista av former")
         return tp
@@ -313,7 +320,7 @@ class Scenario:
             else (
                 f"terräng frö {tp.seed} relief {tp.relief:g} öppen region, "
                 f"band {tp.lambda_min:g}–{tp.lambda_max:g} β{tp.beta:g} H{tp.hurst:g} "
-                f"medelhöjd {tp.medelhojd:g} fönster ({tp.fonster_rad}, {tp.fonster_kol})"
+                f"position {tp.latitud:g}°, {tp.longitud:g}°"
             ) if str(self.varld.rand) != "torus"
             else (
                 f"terräng frö {tp.seed} relief {tp.relief:g} "

@@ -506,7 +506,45 @@ med konstanterna ur 0328: `lambda_max` 100 000 (1 000 km), `beta` 1,4 över
   uppstarten. Omlandet längre ut behöver de långa moderna på ett grövre
   gitter, vilket är omlandets upplösningsnivåer nedan.
 
-Med skorpan försvinner `medelhojd` och fönstret ur scenariot (5.4).
+#### Skorpan — *Byggt* (0330) och *Mätt*
+
+`terrain.skorpans_hojd`: ett eget fält på klotet (`_skorpans_moder`, egen
+slumpföljd ur fröet) med våglängder mellan `skorpa_lam_min` och
+`skorpa_lam_max` (3 000 och 20 000 km), där amplituden per mod går som
+λ^`skorpa_beta` (2). Fältets fördelning över klotets yta räknas i 200 000
+Fibonaccipunkter. Varje punkts andel av ytan under sig slås upp på jordens
+hypsografiska kurva (`data/hypsometri-etopo2022.csv`). Varje planet får därmed
+jordens höjdfördelning, och fröet bestämmer var kontinenterna ligger. Bandet
+och lutningen är valda och inte uppmätta. Höjden är skorpan plus det fraktala
+fältet. `medelhojd` är borta, och fönstret sätts av scenariot så att positionen
+är regionens mitt.
+
+**Kurvan** räknades ur ETOPO 2022 (60 bågsekunder, ytan med isarna, area ∝
+cos latitud; `topografi_analys.py hypsometri`): land 29,09 % av ytan (Eakins
+& Sharman 2012: 29,05 %), landets medelhöjd 794 m, median −3 305 m.
+
+**Mätt**, frö 1 (`runs/oppen-vatten/skorpa.py`, kartan `planet-1.png`):
+
+- **Planeten:** fem kontinenter med socklar och djuphav, 28,6 % land med
+  fältet (29,1 % skorpan ensam). Kurvans översta procent, där Antarktis och
+  Grönlands is ingår, blir en högplatå i den största kontinentens inre. Det
+  var väntat: mekanismen lägger den tjockaste skorpan längst in, medan
+  jordens bergskedjor ligger vid plattgränserna (plattorna kommer senare).
+- **Tre platser**, 256² med omland 512 och 61 km i 30 m:
+
+  | plats | från kusten | höjd | regional lutning | sjö i 256² | slutna sänkor > 1 m |
+  |---|---|---|---|---|---|
+  | kust | 56 km | 69 m | 0,44 m/km | 28,1 % | 20,5 % |
+  | inland | 284 km | 294 m | 1,47 m/km | 17,6 % | 32,7 % |
+  | kontinentens inre | 947 km | 527 m | 2,24 m/km | 38,4 % | 27,2 % |
+
+- **Provet klaras inte.** Sänkorna är 20–33 % mot landskapets 3,8 % (0,3–12 %),
+  och sjöarna 18–38 %. Skorpans lutning mot kusten (0,4–2,2 m/km) är för svag
+  mot fältets bassänger, som har 5 m relief på 1 km och 16 m på 10 km.
+  Det som saknas är det 0328 pekade ut: verkliga landskap är utskurna av
+  vattnet.
+- Världen går att bygga vid positionen. Inga brott mot `check_drainage`, och
+  vattnet ett år går ihop på 4·10⁻¹⁴.
 
 **Öppet:** omlandets upplösningsnivåer mellan regionens tio meter och
 klotets grova karta, med 0327:s full upplösning som facit. Och om

@@ -403,11 +403,11 @@ med invarianterna. En ändring per commit.
      tangentplanet vid `varld.latitud`/`varld.longitud`, normerat i bandet
      200 m – 1 km. Spektrum och relief träffar landskapets median, och fönstren
      är bitvis lika. Sjöandelen är fortfarande ~40 % och sänkorna 32 %.
+   - *Skorpan: klar (0330).* Fältet avbildat på jordens hypsografiska kurva
+     ur ETOPO 2022, och planeten får 28,6 % land. **Provet klaras inte:**
+     sänkorna är 20–33 % och sjöarna 18–38 %, mot landskapets 3,8 %. Det
+     väntar på användarens beslut (tabellen nedan).
    - **Del-stegen som återstår**, i ordning:
-     1. **Skorpan**: ett långvågigt fält på klotet med tröskel och avbildning
-        till höjd, kalibrerad mot den hypsografiska kurvan (`eakins-2012`,
-        tabell 1; ETOPO 2022). Den ersätter `medelhojd`. Prov: hav och land
-        beror inte på fönstret; sjöandel och sänkor mot 0328.
      2. **Atlasverktyget**: fröets planet som bild och platsförslag efter
         latitudband, avstånd till kust och höjd.
      3. **Amplitudfältet**: ett långsamt varierande fält som modulerar
@@ -415,8 +415,7 @@ med invarianterna. En ändring per commit.
         variationskoefficient ~0,7 inom ett.
      4. **Omlandets upplösningsnivåer** och kostnaden: omlandet 512 runt
         1024² tar 67 s; de långa moderna på grövre gitter.
-     5. **Provet**: sjöar och sänkor efter skorpan. Hydrologisk
-        konditionering bara efter beslut, om provet inte klaras.
+     5. **Provet**: sjöar och sänkor, efter beslutet om erosionen.
    - **Kvar av analysen:** kontroll mot en markmodell utan skog (FABDEM)
      för några rutor, och planetens skala ur ETOPO 2022 för skorpans
      kalibrering.
@@ -454,7 +453,7 @@ inflöde uppströms, konton och migration. Havet utanför är planetens (5.4).
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | invandringens takt, plats och arvsmassa | P10 steg 6 | varldens-skala 5.3 |
 | vad bilden visar bortom randen | P10 steg 7 | bilden 11.3 |
-| analysens upplägg: planetens skala globalt och fyra typlandskap (förslag 3 december) | P10 steg 3c | geologin 2.2 |
+| landskapet är inte utskuret av vattnet: sänkorna är 20–33 % mot 3,8 % även med skorpan (0330). Ska terrängen formas av en erosionshistoria vid världens tillkomst (strömkraftslagen, engångs och statisk), konditioneras på annat sätt, eller får sjöarna stå? | P10 steg 3c | geologin 2.2 (0330) |
 | omlandets upplösningsnivåer | P10 steg 3c | varldens-skala 5.4, geologin 2.2 |
 | det fraktala fältets band på klotet, ur analysen: om spektret fortsätter förbi `lambda_max` (5 km tills vidare) och om `beta` ska följa Hurstkurvan över knäcken | P10 steg 3c, efter analysen | geologin 2.1–2.2 |
 
