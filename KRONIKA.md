@@ -2765,6 +2765,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0337~~ | bilden på den öppna regionen: omlandet bortom randen, kanten tonad, randen som svag linje (protokoll 19) | bilden 11.3, P10 steg 7 | **klart**, se nedan — självtestet OK på öppen region och torus |
 | ~~0338~~ | `Agent._perform_feeding` returnerar tio värden även i den tidiga returen (`allow_eat <= 0,20`) | kroppen | **klart**, se nedan — bitidentiskt på `liten6`; `oppen6` går 3 000 tick |
 | ~~0339~~ | den öppna regionen är en sexhörning: raka sidor i gittrets radriktningar, glidspegling, bildens ruta | varldens-skala 5.3 punkt 1b, bilden 11.3, P10 | **klart**, se nedan — sidorna 0,97–1,03, hörncellerna 0,92; torusen bitidentisk |
+| ~~0340~~ | `oppen6` och `oppen6-utan-fauna` startar ur jämviktsmodellen i stället för `liten6`:s sådd, som gav 108 plantor per cell och 1,5 kg/m² | scenarierna, P10 | **klart**, se nedan — 16 000 plantor vid start, 26 000 efter fyra år; faunan 40 → 20 som förut; jämviktsmodellen utanför sin träning vid 30° N |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2902,6 +2903,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
 
+
 ### Vad mätningarna ändrade i planen
 
 **7008 blev något annat än planen sa.** Dränkning som mekanism visade sig onödig: markvattnet är noll i vatten, så en planta som hamnar där växer inte och svälter — uppmätt 14 individer i havets 3 275 celler av 30 917 totalt. Ingen regel behövdes. Och strandzonen rör sig knappt: 69 celler av 16 384 pendlar mellan blött och torrt över ett år, alltså 0,4 procent av världen. En mortalitetsregel för dem vore kod utan ekologi.
@@ -2983,6 +2985,43 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Den öppna regionen startar ur jämvikten (0340)
+
+*Scenarioändring, P10.* Användaren såg att `oppen6` bär 434 000 plantor
+på 3 997 celler, 108 per cell, och att närbandet i webbläsaren därför får
+359 000 plantor per bildruta. Orsaken är sådden: `oppen6` ärvde
+`sadd: bordighet` från `liten6`, den överfulla sådden från före P1, som ger
+71–112 plantor per cell och 1,0–1,5 kg/m². `f6-256-utan-fauna-jamvikt`
+startar ur jämviktsmodellen (0272) och har 4–8. Användaren föreslog att
+skala sådden till jämviktsvärldens täthet. Jämviktsstarten är den
+mekanismen, så scenarierna byter till den i stället för en måltäthet.
+
+Jämviktsstarten fungerar på den öppna regionen: dess värld för markvattnet
+utan växter byggs med regionens parametrar, alltså också öppen.
+
+**Mätt**, frö 1, 1 460 tick (fyra år):
+
+| | `bordighet` (förut) | `jamvikt` |
+|---|---|---|
+| plantor vid start → år 4 | 449 728 → 406 236 | 16 163 → 26 426 |
+| florans massa vid start → år 1–4 | 591 → 448–307 t | 33 → 46, 48, 44, 43 t |
+| plantor per cell vid start (`oppen6-utan-fauna`) | 112 | 4,0 (6,1 efter två år) |
+| faunan vid start → år 4 | 40 → 19 (16,0 kg) | 40 → 20 (6,7 kg) |
+| vattenbundna plantor år 4 | 0,11 | 0,88 |
+| ms/tick | 34 | 17 |
+
+Invariantsviten godkänns i båda. Den gamla sådden var en transient som
+föll mot hälften på fyra år. Jämviktsstarten står nära sin nivå i massa,
+men antalet plantor stiger.
+
+**Förbehåll:** jämviktsmodellen varnar för att markvattnet utan växter
+(W, median 1,38) ligger utanför träningens 0,41–0,55 i alla landceller vid
+30° N, och skattningen klämmer W. Starten är alltså nära jämvikten men
+inte skattad inom modellens giltighet. Det är P1 punkt 5, att bredda
+träningen över latitud. Djuren blir mindre (0,33 kg mot 0,84 i medel) med
+en tiondel så mycket flora; om faunans nivå håller är inte mätt längre än
+fyra år.
 
 ### Den öppna regionen är en sexhörning (0339)
 

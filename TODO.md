@@ -165,6 +165,10 @@ inga vikter per cell.
      många plantor och 2,6 gånger för mycket fri näring);
    - låt modellen skatta kvävet och egenskaperna;
    - bredda träningen över latitud, bördighet, kväve och terräng.
+     *Mätt i 0340:* i `oppen6` vid 30° N ligger markvattnet utan växter
+     (W, median 1,38) utanför träningens 0,41–0,55 i alla landceller, och
+     skattningen klämmer det. Floran växer från 33 till 43–48 t på fyra
+     år.
 
    Görs efter P2–P3, eftersom de flyttar jämvikten.
 
@@ -433,7 +437,8 @@ klart, före beslutet om erosionen.
    och `platsbild` utan vikning, och `band_lat`/`cell_lat` bort. Det görs
    när torusen tas bort i steg 8. *Regionen är en sexhörning (0339,
    beslutat 3 december):* `varld.radie`, varldens-skala 5.3 punkt 1b.
-8. **Bytet.** Förval öppen; scenarierna skrivs om (bort `hav_andel`,
+8. **Bytet.** *`oppen6` och `oppen6-utan-fauna` startar ur jämvikten
+   sedan 0340.* Förval öppen; scenarierna skrivs om (bort `hav_andel`,
    `hav_lutning`, `lambda_max_frac`, `bredd` och `hojd`; in regionens
    position på planeten och `radie`); körning till
    milstolpe med rapport. Därefter tas torusen och nyckeln bort.

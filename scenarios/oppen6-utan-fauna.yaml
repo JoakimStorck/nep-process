@@ -24,7 +24,7 @@ varld:
     sd_ref: 0.443
     omland: 128
 flora:
-  sadd: bordighet
+  sadd: jamvikt      # starten ur jämviktsmodellen (0272), inte liten6:s överfulla sådd (0340)
   plantmassa: 1.32
 fauna:
   antal: 0
