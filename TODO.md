@@ -267,7 +267,16 @@ I ordning:
    95 %. Vedens densitet köper överlevnad och inte höjd (E/ρ konstant), så
    den axeln skiljer inte formerna. Det som skiljer ört från träd är
    storleken och varaktigheten: örtens massa sitter i kortlivade skott med
-   bestämd tillväxt. Beslut väntar (avsnitt 4).
+   bestämd tillväxt. *Beslut 3 december (användaren):* mekanismerna som
+   litteraturen pekar på byggs in, utan någon ny axel för vedens densitet.
+   I ordning, en patch i taget:
+   1. Höjden i meter i `phenotype.stjalk_hojd`, med bilden som läsare.
+      *Klar i 0341.*
+   2. Ljuset delas efter höjden i meter. Varje planta får det ljus som
+      bladen ovanför släpper igenom (Beer, Monsi & Saeki), i stället för
+      den relativa rangen med `light_height_ref`. Kort mätning med två
+      frön.
+   3. Kronans bas ur kompensationspunkten (10.3).
 
 Skuggans nisch kan inte uppstå förrän beståndet sluter sig. Därför kommer
 paketet efter P2–P4.
@@ -497,7 +506,6 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
-| gräs, buske och träd: styvheten skiljer inte formerna (10.11a). Vilken väg tas: (a) `s` som förvedning och ingen ny axel, och nästa steg mäter varför låga `s` når samma massa; (b) vedens densitet som locus, vilket källorna inte stöder för höjden; eller (c) modulariteten, där en ört är många kortlivade skott med bestämd höjd (P6 punkt 3)? | P6 | floran 10.11a |
 
 ---
 

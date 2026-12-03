@@ -2766,6 +2766,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0338~~ | `Agent._perform_feeding` returnerar tio värden även i den tidiga returen (`allow_eat <= 0,20`) | kroppen | **klart**, se nedan — bitidentiskt på `liten6`; `oppen6` går 3 000 tick |
 | ~~0339~~ | den öppna regionen är en sexhörning: raka sidor i gittrets radriktningar, glidspegling, bildens ruta | varldens-skala 5.3 punkt 1b, bilden 11.3, P10 | **klart**, se nedan — sidorna 0,97–1,03, hörncellerna 0,92; torusen bitidentisk |
 | ~~0340~~ | `oppen6` och `oppen6-utan-fauna` startar ur jämviktsmodellen i stället för `liten6`:s sådd, som gav 108 plantor per cell och 1,5 kg/m² | scenarierna, P10 | **klart**, se nedan — 16 000 plantor vid start, 26 000 efter fyra år; faunan 40 → 20 som förut; jämviktsmodellen utanför sin träning vid 30° N |
+| ~~0341~~ | höjden i meter ur stjälkens mekanik i `phenotype.stjalk_hojd` (Greenhill, Niklas 1995:s styvhet ur `s`); bilden läser den i stället för Niklas & Enquist | floran 10.11a, bilden 3 | **klart**, se nedan — bitidentiskt på `liten6`; medianhöjden i f6-256 0,90 m (förut 2,22) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2985,6 +2986,38 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Höjden ur stjälkens mekanik (0341)
+
+*Instrumentpatch, P6 punkt 5.* Användaren beslutade 3 december att bygga
+in de mekanismer litteraturen pekar på (floran 10.11a), utan någon ny axel
+för vedens densitet. Första steget är höjden i meter som modellens egen
+formel i `phenotype.py`, med bilden som enda läsare. Dynamiken läser den
+inte förrän ljuset delas efter höjd, vilket är nästa patch.
+
+`stjalk_hojd(skott, s)` ger `L = [4 C³ (E/ρg) · s · skott / (π f³ ρ_d)]^(1/4)`,
+alltså Greenhills likformiga pelare löst för en given stjälkmassa:
+
+- C = 0,79 med diametern (Niklas 1995 eqn 1);
+- `E/ρg = 10^3,67 · (100 s)^0,98` m, styvheten ur förvedningen (Niklas 1995
+  tabell 2);
+- säkerhetsfaktorn f = 4 (Niklas 1992 kap. 8, McMahon 1973);
+- torrdensiteten ρ_d = 500 kg/m³ (Chave 2009 tabell 2).
+
+`viewframe.vaxtgeometri` läser den i stället för `2,58 · M^0,264`.
+`NIKLAS_A` och `NIKLAS_B` utgick.
+
+**Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med
+tidtagningsraderna bortfiltrerade. Noll skillnad, och invariantsviten
+godkänns. Simuleringen anropar inte funktionen.
+
+**Mätt** på de sparade plantorna från 10.11a (f6-256-utan-fauna-jamvikt,
+frö 1, tio år): höjden p5–p95 är 0,35 / 0,59 / 0,90 / 1,63 / 2,52 m, mot
+0,87 / 1,47 / 2,22 / 4,22 / 6,16 m med Niklas & Enquist.
+
+**Förbehåll:** stjälken bär bara sin egen vikt, inte kronans. Örtstjälkens
+torrdensitet saknas i källorna. Klassningen buske eller tuva (`s ≥ 0,5`) är
+fortfarande bildens konvention.
 
 ### Den öppna regionen startar ur jämvikten (0340)
 

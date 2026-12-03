@@ -1274,6 +1274,56 @@ def flora_lifespan(structure):
     return 12.0 / np.maximum(1e-12, risk_ar)
 
 
+# Stjälkens höjd ur mekaniken (0341, docs/vaxternas-livscykel.md 10.11a).
+#
+# En stjälk som bär sin egen vikt knäcks vid Greenhills kritiska längd, för en
+# likformig pelare `L_cr = C · (E/ρg)^(1/3) · D^(2/3)` med C = 0,79 och D som
+# diameter (Niklas 1995, refs/niklas-1995.pdf, eqn 1; Greenhills
+# `L³ = 7,837 · EI/w`). Plantan står på `L = L_cr / f`. Stjälkens torrmassa är
+# `m = ρ_d · π D²/4 · L`, och D löst ur de två ger
+#
+#     L = [4 C³ (E/ρg) m / (π f³ ρ_d)]^(1/4)                       m
+#
+# Styvheten per vikt följer förvedningen isometriskt,
+# `E/ρg = 10^3,67 · VF%^0,98` m (Niklas 1995 tabell 2, 76 örtstjälkar,
+# r² 0,89). Strukturandelen läses som förvedningen, VF = s. Linjen förlängd
+# till VF = 100 % ger 4·10⁵ m, och grön ved ger 7·10⁵ m (Niklas 1992 tabell
+# 6.5), så samma linje bär från ört till ved inom en faktor två.
+#
+# Stjälkens massa är skottets strukturdel `s · skott`, samma storhet som
+# ljuspasset kallar höjd (3.6).
+#
+# Säkerhetsfaktorn är 4, uppmätt för 576 nordamerikanska träd (Niklas 1992
+# kap. 8, McMahon 1973). Örtstjälkarna i Niklas 1995 har 5,6 i medel (s. 139),
+# vilket ger 22 % lägre höjd. Torrdensiteten 500 kg/m³ är tempererad veds medel
+# (Chave 2009, refs/chave-2009.pdf, tabell 2). Örtstjälkens torrdensitet saknas
+# i källorna, men höjden går som `ρ_d^(−1/4)`, så 100–500 kg/m³ ändrar den med
+# högst en faktor 1,5 (10.11a).
+STJALK_GREENHILL_C = 0.79
+STJALK_STYVHET_LOG_BETA = 3.67    # log10 E/ρg i m vid VF = 1 %
+STJALK_STYVHET_EXP = 0.98
+STJALK_SAKERHET = 4.0
+STJALK_TORRDENSITET = 500.0       # kg/m³
+
+
+def stjalk_styvhet(structure):
+    """E/ρg i meter ur förvedningen VF = s (Niklas 1995 tabell 2)."""
+    s = np.clip(np.asarray(structure, dtype=np.float64), 1e-6, 1.0)
+    return 10.0 ** STJALK_STYVHET_LOG_BETA * (100.0 * s) ** STJALK_STYVHET_EXP
+
+
+def stjalk_hojd(shoot_mass, structure):
+    """
+    Plantans höjd i meter ur stjälkens mekanik, med skottets massa i kg och
+    strukturandelen. Skalär eller array.
+    """
+    s = np.clip(np.asarray(structure, dtype=np.float64), 0.0, 1.0)
+    m = np.maximum(0.0, np.asarray(shoot_mass, dtype=np.float64)) * s
+    C, f = STJALK_GREENHILL_C, STJALK_SAKERHET
+    return (4.0 * C ** 3 * stjalk_styvhet(s) * m
+            / (math.pi * f ** 3 * STJALK_TORRDENSITET)) ** 0.25
+
+
 # ---------------------------------------------------------------------------
 # Rörelsens riktningspersistens — härledd ur `mobility`
 # ---------------------------------------------------------------------------

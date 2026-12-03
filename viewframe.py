@@ -37,6 +37,8 @@ import math
 
 import numpy as np
 
+from phenotype import stjalk_hojd
+
 # 4: klienten förhandlar sitt synliga utsnitt med `cmd: "view"`, och servern
 # packar anspråksrader bara för de cellerna. Frame-formatet är oförändrat —
 # radarrayerna kunde alltid vara tomma — men förvalet är nu *inga* rader tills
@@ -160,10 +162,10 @@ TEMP_RANGE = (-10.0, 40.0)
 # varje bild som ritar en planta ritar samma planta. Modellen har i dag ingen
 # höjd i meter, ingen krona och ingen plats inom cellen. Det som ritas är:
 #
-#   höjd     L = 2,58 · M^0,264 m, Niklas & Enquist 2001 (refs/niklas-2001.pdf,
-#            alla växter), med M = plantans massa i kg. Konvention: modellens
-#            egen höjd (m · s, ljuspasset) har ingen längdenhet. När steg 4
-#            bygger höjden i `phenotype.py` läses den i stället.
+#   höjd     stjälkens höjd ur mekaniken, `phenotype.stjalk_hojd` (0341):
+#            Greenhills kritiska längd med styvheten ur förvedningen (Niklas
+#            1995) och skottets strukturmassa. Ersätter Niklas & Enquists
+#            `2,58 · M^0,264`, som gav varje planta samma styvhet.
 #   täckning cellens täckta yta är 1 − exp(−k Λ) av cellen, med Λ och k ur
 #            modellens ljuspass; varje planta får sin bladandel av den. Det är
 #            modellens egen storhet: andelen ljus som inte når marken.
@@ -176,8 +178,6 @@ TEMP_RANGE = (-10.0, 40.0)
 # Längdenheten är 10 m och cellarean 100 m² (docs/varldens-skala.md 1).
 METER_PER_ENHET = 10.0
 CELLAREA_M2 = 100.0
-NIKLAS_A = 2.58
-NIKLAS_B = 0.264
 
 
 def vaxtgeometri(mass, root, struct, deficit, cell, n_cells, sla, B_K, k):
@@ -196,7 +196,7 @@ def vaxtgeometri(mass, root, struct, deficit, cell, n_cells, sla, B_K, k):
     tack_c = 1.0 - np.exp(-k * lam_c)
     andel = np.where(lam_c[cell] > 0, lam_p / np.maximum(lam_c[cell], 1e-30), 0.0)
     yta = tack_c[cell] * andel * CELLAREA_M2
-    L = NIKLAS_A * m ** NIKLAS_B
+    L = stjalk_hojd(shoot, struct)
     r = np.sqrt(yta / math.pi)
     full = shoot * (1.0 - struct)
     bladfrac = np.where(full > 0, blad / np.maximum(full, 1e-30), 0.0)

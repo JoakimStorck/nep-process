@@ -54,7 +54,7 @@ bildens textrad räknar upp de konventioner som gällde.
 | plantorna en och en | massa, rotmassa, strukturandel, bladunderskott | modellens |
 | täckningen | `1 − exp(−k Λ)` per cell ur ljuspassets `Λ` och `k` | modellens |
 | djuren | position och kroppsmassa | modellens |
-| plantans höjd | Niklas & Enquist 2001 | **konvention** tills steg 4; förslag att ta den ur stjälkens mekanik, floran 10.11 |
+| plantans höjd | stjälkens mekanik, `phenotype.stjalk_hojd` (0341): Greenhill med Niklas 1995:s styvhet ur `s` och skottets strukturmassa | **modellens formel**; dynamiken läser den inte förrän ljuset delas efter höjd (floran 10.11) |
 | kronans bas | noll: allt är buske eller tuva | **konvention** tills kronan |
 | buske eller tuva | `s ≥ 0,5` | **konvention**, styr bara ritningen |
 | plats inom cellen | utströdd ur organismens id | **konvention**; modellen har ingen |
@@ -69,10 +69,13 @@ bildens textrad räknar upp de konventioner som gällde.
 `platsbild.py` till 0298, flyttad så att stillbilden och vyn i realtid har
 samma ägare):
 
-- **Höjden** `L = 2,58 · M^0,264` m (Niklas & Enquist 2001,
-  `refs/niklas-2001.pdf`, alla växter), med `M` plantans massa i kg.
-  Modellens egen höjd i ljuspasset, `m · s`, har ingen längdenhet. När steg 4
-  bygger höjden i `phenotype.py` läser bilden den i stället.
+- **Höjden** är stjälkens höjd ur mekaniken, `phenotype.stjalk_hojd` (0341;
+  floran 10.11a):
+  `L = [4 C³ (E/ρg) · s · skott / (π f³ ρ_d)]^(1/4)`. Här är C = 0,79,
+  `E/ρg = 10^3,67 · (100 s)^0,98` m (Niklas 1995), f = 4 och ρ_d = 500
+  kg/m³. Den ersätter Niklas & Enquists `2,58 · M^0,264`, som gav alla
+  plantor samma styvhet. Medianhöjden i f6-256 efter tio år faller därmed
+  från 2,2 m till omkring 0,9 m.
 - **Kronans yta** är plantans bladandel av cellens täckta yta:
   `A = (1 − exp(−k Λ_cell)) · 100 m² · Λ_p / Λ_cell`, med `Λ` i cellareor som
   i ljuspasset. Det är modellens egen storhet — andelen ljus som inte når
