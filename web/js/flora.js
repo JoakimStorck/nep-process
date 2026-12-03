@@ -54,14 +54,15 @@
 //   självskugga.
 // Ljuset är markens (sol och himmel, terrang.js) plus återkastet från marken
 // på de ytor som vänder sig nedåt, med markens albedo 0,2 (konvention).
-// Plantorna står på terrängens yta under sin plats. Marken under dem bär
-// täckningens gröna ton (terrang.js), eftersom de ritade skotten bara är ett
-// stickprov av bladen (0352).
+// Plantorna står på terrängens yta under sin plats. De ritade skotten är ett
+// stickprov av bladen; den del av cellens bladyta som inte ritas bär
+// kronskiktet (terrang.js, 0359), och den ritade andelen räknas här per cell
+// (`_ritad`).
 
 import * as THREE from "three";
-import { COL_SPACING, METER_PER_ENHET, ROW_SPACING, periodM } from "./geometri.js";
+import { COL_SPACING, METER_PER_ENHET, ROW_SPACING, cellAtM, cellCenterM, periodM } from "./geometri.js";
 import { TILE } from "./protokoll.js";
-import { GLSL_LJUS } from "./terrang.js";
+import { BLADFARG, GLSL_LJUS } from "./terrang.js";
 
 export const NARA_M = 300;        // närbandets radie, m (docs/bilden.md 9.6)
 export const MELLAN_M = 1500;     // mellanbandets
@@ -84,6 +85,15 @@ const SKUGGA_R = 50, SKUGGA_N = 4096, SKUGGA_NIVAER = 3;
 const SKUGGA_DJUP_FRAG = /* glsl */ `void main() { gl_FragColor = vec4(1.0); }`;
 // Bladytan och diametern i närbandets 8-bitarsfält (viewframe `_WIRE_U8`).
 const YTA_Q = [-24, 4], D_Q = [-16, -2];
+
+// Den andel av en plantas bladyta som ritas: mallens K skott, avtonade mot
+// lod-nivåns tak med avståndet som i SKOTT_VERT, med bladen breddade högst
+// bredMax gånger. Samma uttryck som hörnskuggaren.
+function ritadAndel(nv, n, d) {
+  const t = Math.min(1, Math.max(0, (d - nv.lod[0]) / Math.max(1e-6, nv.lod[1] - nv.lod[0])));
+  const K = Math.floor(nv.K + (nv.lod[2] - nv.K) * t * t * (3 - 2 * t) + 0.5);
+  return Math.min(1, K * nv.bredMax / n);
+}
 
 const lin = (c) => ((c / 255 + 0.055) / 1.055) ** 2.4;
 const rgb = (a) => new THREE.Vector3(...a.map(lin));
@@ -393,9 +403,9 @@ export class Flora {
       ...atm.uniforms,
       uKamera: { value: kamera.pos },
       uVarld: { value: new THREE.Vector2(1, 1) },
-      uStyv: { value: rgb([52, 96, 38]) },
-      uBojlig: { value: rgb([112, 150, 60]) },
-      uBrun: { value: rgb([150, 130, 80]) },
+      uStyv: { value: rgb(BLADFARG.styv) },
+      uBojlig: { value: rgb(BLADFARG.bojlig) },
+      uBrun: { value: rgb(BLADFARG.brun) },
       uStam: { value: rgb([96, 74, 50]) },   // stjälkarna
       uNaraR: { value: NARA_M },
       uToning: { value: TONING_M },
@@ -432,6 +442,30 @@ export class Flora {
     for (const nv of this.nivaer) nv.klar(0);
     this.mellan.klar(0);
     this.antal = this.antalMellan = 0;
+    // Bladytan per cell i modellen och ritad, i närbandet och mellanbandet.
+    const nc = varld.width * varld.height;
+    this.ritad = { modN: new Float32Array(nc), ritN: new Float32Array(nc), modM: new Float32Array(nc),
+                   ritM: new Float32Array(nc), andel: new Float32Array(nc), naraCeller: [] };
+  }
+
+  // Den ritade andelen per cell till terrängen: närbandets där cellen ligger
+  // inom bandets mitt, annars mellanbandets, och noll där inget ritas.
+  _ritadUt() {
+    const R = this.ritad, v = this.varld;
+    if (!R || !this.terrang) return;
+    const k = this.kamera.pos, [pw, ph] = periodM(v), rN = NARA_M - TONING_M / 2;
+    const W = v.width;
+    for (let c = 0; c < R.andel.length; c++) {
+      let a = R.modM[c] > 0 ? R.ritM[c] / R.modM[c] : 0;
+      if (R.modN[c] > 0) {
+        const [x, z] = cellCenterM(Math.floor(c / W), c % W);
+        let dx = Math.abs(x - k.x) % pw, dz = Math.abs(z - k.z) % ph;
+        dx = Math.min(dx, pw - dx); dz = Math.min(dz, ph - dz);
+        if (Math.hypot(dx, dz) < rN) a = R.ritN[c] / R.modN[c];
+      }
+      R.andel[c] = a;
+    }
+    this.terrang.satRitad(R.andel);
   }
 
   // Be om närcirkeln när kameran flyttat sig, och om mellanbandets rutor när
@@ -475,6 +509,11 @@ export class Flora {
     const k = this.kamera.pos, [pw, ph] = [this.uniforms.uVarld.value.x, this.uniforms.uVarld.value.y];
     const NV = this.nivaer, nn = NV.map(() => 0);
     for (const nv of NV) nv.reserv(n);
+    const RD = this.ritad;
+    if (RD) {
+      for (const c of RD.naraCeller) RD.modN[c] = RD.ritN[c] = 0;
+      RD.naraCeller = [];
+    }
     for (let i = 0; i < n; i++) {
       const x = X[i] * METER_PER_ENHET, z = Y[i] * METER_PER_ENHET;
       let dx = Math.abs(x - k.x) % pw, dz = Math.abs(z - k.z) % ph;
@@ -483,6 +522,14 @@ export class Flora {
       let v = 0;
       while (d >= NIVAER[v].tillM) v++;
       const B0 = NV[v], j = nn[v]++;
+      if (RD) {
+        const ns = Math.max(1, SK ? 2 ** (SK[i] / 255 * 16) : 1);
+        const a = SY ? 2 ** (YTA_Q[0] + SY[i] / 255 * (YTA_Q[1] - YTA_Q[0])) : 0.01;
+        const c = cellAtM(x, z, this.varld.width, this.varld.height), w = ns * a * BL[i] / 255;
+        if (RD.modN[c] === 0) RD.naraCeller.push(c);
+        RD.modN[c] += w;
+        RD.ritN[c] += w * ritadAndel(NIVAER[v], ns, d);
+      }
       B0.A[4 * j] = x;
       B0.A[4 * j + 1] = this.ground(x, z);
       B0.A[4 * j + 2] = z;
@@ -499,6 +546,7 @@ export class Flora {
     NV.forEach((nv, v) => nv.klar(nn[v], k, pw, ph));
     this.antal = n;
     this.antalNiva = nn;
+    this._ritadUt();
   }
 
   // Skuggkartan för den här bilden: kameran står 1 km mot solen från en punkt
@@ -579,11 +627,18 @@ export class Flora {
     this.smutsig = false;
     let n = 0;
     for (const d of this.rutor.values()) n += d.length / 11;
-    const M = this.mellan;
+    const M = this.mellan, R = this.ritad, v = this.varld;
     M.reserv(n);
+    if (R) { R.modM.fill(0); R.ritM.fill(0); }
     let o = 0;
     for (const d of this.rutor.values()) {
       for (let i = 0; i < d.length; i += 11) {
+        if (R) {
+          const ns = Math.max(1, 2 ** d[i + 8]), w = ns * d[i + 9] * d[i + 5];
+          const c = cellAtM(d[i], d[i + 2], v.width, v.height);
+          R.modM[c] += w;
+          R.ritM[c] += w * ritadAndel(MELLAN, ns, Infinity);
+        }
         M.A[o] = d[i]; M.A[o + 1] = d[i + 1]; M.A[o + 2] = d[i + 2]; M.A[o + 3] = d[i + 3];
         M.B[o] = d[i + 4]; M.B[o + 1] = d[i + 5]; M.B[o + 2] = d[i + 6]; M.B[o + 3] = d[i + 7];
         M.C[o] = d[i + 8]; M.C[o + 1] = d[i + 9]; M.C[o + 2] = d[i + 10]; M.C[o + 3] = 0;
@@ -594,5 +649,6 @@ export class Flora {
     M.klar(n, k, u.x, u.y);
     this.mellanMitt = [k.x, k.z];
     this.antalMellan = n;
+    this._ritadUt();
   }
 }

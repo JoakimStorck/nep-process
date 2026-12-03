@@ -95,7 +95,7 @@ void main() {
   float cosT = sqrt(1.0 - sinT * sinT);
   vec3 T = exp(-uKappa * d * (1.0 + 1.0 / cosT));
   vec3 ljus = ljusAv(vec3(0.0, 1.0, 0.0), vW);
-  vec3 under = markAlbedo(vP) * ljus * T + uVolym * ljus * (1.0 - T);
+  vec3 under = markAlbedo(vP, 0.0) * ljus * T + uVolym * ljus * (1.0 - T);
   float F = ${F0.toFixed(4)} + ${(1 - F0).toFixed(4)} * pow(1.0 - mu, 5.0);
   vec3 refl = himmelRad(reflect(-V, vec3(0.0, 1.0, 0.0)));
   vec3 H = normalize(uSol + V);

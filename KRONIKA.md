@@ -2784,6 +2784,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0356~~ | kronskiktet per cell på tråden: Λ och bladviktad medelhöjd i florans rutor (C2, protokoll 23) | bilden, P9 | **klart**, se nedan — 1,5 ms per bildruta i `oppen6`; Λ median 0,39, höjd median 0,50 m; bitprov noll skillnad |
 | ~~0357~~ | kronskiktets höjd: marken lyfts bortom 15 m mot cellens bladhöjd gånger täckningen (C3, första delen) | bilden, P9 | **klart**, se nedan — lyftet 0,27 m i medel, högst 0,82 m; synligt men litet i en gles värld; kostnaden inom bruset |
 | ~~0358~~ | kronornas form och färg per cell på tråden: ytviktad kronradie, struktur och bladandel (C3, protokoll 24) | bilden, P9 | **klart**, se nedan — 1,8 ms per anrop; kronorna är platta, höjd/diameter median 0,2; bitprov noll skillnad |
+| ~~0359~~ | kronskiktets ljus: Li & Strahlers fyra andelar, och kronskiktet bär den bladyta som inte ritas, i stället för anspråkets gröna ton | bilden, P9 | **klart**, se nedan — hotspot och täckning enligt modellen; albedoprovet inte avgjort; kostnaden inom bruset |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3004,6 +3005,41 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kronskiktets ljus (0359)
+
+*Klientpatch, P9 C3 (`docs/bilden.md` 9.16).* Användaren bad om C3:s ljus
+med Li & Strahler. Det byggdes i två delar.
+
+**Kronskiktet bär den bladyta som inte ritas.** Första provet tog ljuset
+bortom 120 m, och då syntes en grön skiva kring kameran. Marken nära bar
+anspråkets ton (0352), som mättas vid anspråket 0,25, medan bladens
+täckning ur Λ har median 0,18. Nu räknar klienten per cell den ritade
+andelen av bladytan med hörnskuggarens uttryck, `min(1, K · bredMax / n)`
+vägt med plantans bladyta. Kronskiktets täthet är `kΛ · (1 − andelen)`.
+Det ersätter anspråkets ton på land och 0357:s övertoning mellan 15 och
+120 m.
+
+**Ljuset:** Li & Strahler (1992), fallet med slumpvis höjd:
+- solbelyst mark ur ekv. 3, solbelyst krona ur ekv. 12–13, skuggad krona
+  och skuggad mark som resten;
+- kronornas b/R kommer ur 0358;
+- de skuggade andelarna får bara himlens ljus.
+
+**Mätt:**
+- rakt uppifrån med sol 30° från zenit faller reflektansen från 0,161 på bar
+  fuktig jord till 0,091 vid Λ 5,5 med styva blad;
+- hotspotten syns i huvudplanet: 0,044 till 0,116 vid b/R 1;
+- kostnaden mättes A/B i samma session: inom bruset på RTX 5060 Ti, och
+  +0,6 ms av 74 på AMD;
+- självtestet OK.
+
+**Förbehåll:**
+- albedoprovet är inte avgjort. Okes 0,18–0,25 är kortvågsalbedo, och en
+  källa för synligt albedo saknas;
+- skålformen och övergångstestet är inte gjorda;
+- landskapet ser glesare ut än före 0359, eftersom anspråkets ton
+  överskattade bladens täckning.
 
 ### Kronornas form och färg på tråden (0358)
 

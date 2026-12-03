@@ -558,8 +558,13 @@ plantorna ritas en och en, eftersom plantorna skulle bära täckningen själva.
 Nu bär marken täckningens gröna ton även där, med samma konvention som
 bortom banden: anspråket gånger 4, mot (0,10; 0,19; 0,06). De ritade skotten
 står ovanpå som ett stickprov. Marken är platt, så tonen ligger på marknivå
-fast bladen sitter upp till h. Sedan 0357 lyfts marken bortom 15 m mot
-kronskiktets höjd (9.15).
+fast bladen sitter upp till h. Sedan 0357 lyfts marken mot kronskiktets
+höjd (9.15).
+
+*Ersatt i 0359:* på land bär kronskiktet (9.16) den bladyta som inte ritas,
+med bladens täckning ur Λ i stället för anspråket gånger 4. Tonen finns kvar
+bara på botten under vatten. Anspråket överskattade täckningen: det mättas
+vid 0,25, medan bladens täckning i `oppen6` har median 0,18.
 Bilder: `runs/bild3d/mark-*.png`.
 
 *Ersatt:* 0346 ritade plantan som upp till 8 element, vart och ett n/K skott
@@ -691,9 +696,10 @@ i sidan, läggs i en egen textur och interpoleras bilinjärt mellan
 cellcentrum i terrängens hörnskuggare. Normalen räknas på den lyfta ytan.
 
 Nära kameran bär de ritade skotten det mesta av bladen (0353), så där ligger
-marken kvar. Lyftet tonas in mellan 15 och 120 m (konvention). Där bortom
-står plantorna med 16 skott kvar på marken, och den nedre delen av dem döljs
-av ytan.
+marken kvar. I 0357 tonades lyftet in mellan 15 och 120 m (konvention).
+Sedan 0359 räknas täckningen bara på den bladyta som inte ritas (9.16), och
+övertoningen är borta. Plantorna står kvar på marken, och den nedre delen av
+dem döljs av ytan.
 
 **Mätt** i `oppen6`:
 - lyftet är 0,27 m i medel och högst 0,82 m;
@@ -710,8 +716,88 @@ av ytan.
   djurens nedre del där det växer tätt;
 - terrängskuggan räknas på marken utan lyftet.
 
-Kronskiktets ljus, Li & Strahlers fyra komponenter (solbelyst och skuggad
-krona och mark), är inte byggt. Det är den del som ska ge albedot uppifrån.
+### 9.16 Kronskiktets ljus — *Byggt* (0359, C3)
+
+**Kronskiktet bär den bladyta som inte ritas.** Klienten räknar per cell hur
+stor del av bladytan som plantorna ritar (`flora.js`, `ritadAndel`), med
+samma uttryck som hörnskuggaren:
+- en planta med n skott ritas med mallens K skott, avtonade med avståndet,
+  och bladen breddade högst `bredMax` gånger. Den ritade andelen är alltså
+  `min(1, K · bredMax / n)`;
+- andelen vägs med plantans bladyta `n · a · bladandel`;
+- en cell inom närbandets mitt (270 m) får närbandets andel, annars
+  mellanbandets (K = 4, bredMax 16), och noll där inget ritas.
+
+Kronskiktets täthet är `kΛ · (1 − ritad andel)`. Den ersätter anspråkets
+gröna ton (0352) och 0357:s övertoning mellan 15 och 120 m.
+
+**Ljuset** är Li & Strahlers geometrisk-optiska modell (Li X, Strahler AH
+(1992). Geometric-optical bidirectional reflectance modeling of the
+discrete crown vegetation canopy: effect of crown shape and mutual
+shadowing. *IEEE Trans. Geosci. Remote Sens.* 30: 276–292,
+`refs/li-1992.pdf`). Pixeln delas i fyra andelar:
+
+| andel | uttryck | källa |
+|---|---|---|
+| solbelyst mark Kg | `exp(−λπR² [sec θi' + sec θv' − O])` | ekv. 3 |
+| solbelyst krona Kc | `F · (1 − Kg)`, `F = ½(1 + ⟨i',v'⟩) sec θv' / (sec θi' + sec θv' − O)` | ekv. 12–13, fallet med slumpvis höjd (f = F) |
+| skuggad krona Kt | `(1 − exp(−λπR² sec θv')) − Kc` | |
+| skuggad mark Kz | resten | |
+
+- `θ' = atan(b/R · tan θ)`, med b/R ur cellen (0358);
+- överlappet O följer ekv. 4 med h/b = 1, eftersom tuvan står på marken.
+  Det interpoleras linjärt i azimuten upp till gränsen i ekv. 7;
+- tätheten λπR² är kronskiktets täthet ovan. Rakt uppifrån syns marken då
+  med `e^(−kΛ)`, som ljuspasset räknar;
+- de solbelysta andelarna får solen och himlen, de skuggade bara himlen.
+  Markens skuggor (0354–0355) dämpar solen i båda;
+- markens albedo G är jorden utan grön ton. Kronans albedo C är plantornas
+  bladfärg (`BLADFARG`, delad med `flora.js`) ur cellens struktur och
+  bladandel, med tonen i medel.
+
+Fallet med slumpvis höjd valdes eftersom kronornas höjder sprider sig mer
+än kronorna är höga (ekv. 23 ger β nära 0). Därmed saknas skålformen, den
+ömsesidiga skuggningen som ljusnar bilden mot horisonten.
+
+**Mätt** (`runs/c1/li_prov.py`: samma formler som skuggaren, sol 30° från
+zenit, rakt uppifrån, b/R 0,2, luminans):
+
+| Λ | täckning | Kg | Kc | styv krona, fuktig jord | böjlig krona, torr jord |
+|---|---|---|---|---|---|
+| 0 | 0 | 1 | 0 | 0,161 | 0,351 |
+| 0,39 | 0,18 | 0,81 | 0,18 | 0,147 | 0,330 |
+| 1,85 | 0,60 | 0,38 | 0,59 | 0,115 | 0,282 |
+| 5,5 | 0,94 | 0,05 | 0,89 | 0,091 | 0,246 |
+
+- **Hotspotten:** i huvudplanet med Λ 1,85 och b/R 1 stiger reflektansen
+  från 0,044 vid 60° på skuggsidan till 0,116 där sikten sammanfaller med
+  solen. Vid b/R 0,2 är kronorna så platta att toppen bara är 0,101–0,120.
+- **Albedot:** provet "uppifrån ger bilden albedo inom litteraturens
+  intervall" är inte avgjort. Oke (1987, `refs/oke-1987.pdf`, s. 131–132 och
+  tabell 1.1) ger 0,18–0,25 för grön vegetation under 1 m med full
+  täckning, men det är kortvågsalbedot med det nära infraröda. Bildens
+  synliga reflektans för full täckning, 0,09 för styva och 0,25 för böjliga
+  blad, går inte att jämföra med det. En källa för synligt albedo saknas i
+  `refs/`. Reflektansen rakt uppifrån faller mot låg sol (0,117 vid 70° och
+  0,032 vid 5°), medan Okes albedo stiger (fig. 4.14). Det ena är riktat och
+  det andra halvsfäriskt, så inte heller det går att jämföra.
+- **Kostnaden** mättes A/B i samma session, med ljuset utbytt mot bar mark i
+  skuggaren: 4,45–4,6 mot 4,35–4,55 ms på RTX 5060 Ti, och 74,2–74,6 mot
+  73,5–74,0 ms på AMD. Den ritade andelen per cell tar 0,1–0,15 ms för 5 329
+  celler.
+- **Bilder** (`oppen6`, sol 25° respektive 12°, kronskiktet överst och utan
+  underst): `runs/bild3d/c3ljus-lag.png`, `c3ljus-hog.png`, `c3ljus-mot.png`.
+  Landskapet är glesare än före 0359: marken mellan plantorna är bar nära
+  kameran, och längre bort ger kronskiktet grönt efter bladens täckning.
+
+**Förbehåll:**
+- plantorna sprids 0,53 cellbredder från cellens centrum, och den ritade
+  andelen förs till den cell där plantan står, inte den cell den hör till;
+- kronans albedo är en färgkonvention (bladfärgen), inte en uppmätt
+  reflektans;
+- skålformen (Li & Strahlers fall med lika höjd) är inte byggd;
+- övergångstestet (medelluminansen per cell lika i båda banden) är inte
+  gjort.
 
 ## 10. Arkitekturen — *Beslutat* (2 december)
 
@@ -846,9 +932,10 @@ rå WebGL2 är avgjort: three.js, sparad i repot (avsnitt 16).
   steg vid kanten, trycks ned under ytan, och den grövre ligger en aning
   bakom i djupled. Att i stället kasta den grövre nivåns pixlar gav hål vid
   horisonten (*Falsifierat* i 0307).
-- **Markens färg** är en konvention tills kronskiktet (C3) och plantorna (C1)
-  finns: bar jord mörknar med markfukten, förnan drar mot brunt och
-  anspråket mot grönt, och botten under sjö och hav är ljus sand.
+- **Markens färg** är en konvention: bar jord mörknar med markfukten,
+  förnan drar mot brunt, och botten under sjö och hav är ljus sand. Det
+  gröna på land är kronskiktet (9.16, 0359); anspråkets gröna ton finns kvar
+  bara under vatten.
 - **Ljuset** är solen ur bildrutan (12, A7) vid en klocka som är konvention
   (`[` och `]` ändrar den), med direkt ljus i proportion till solskenskvoten
   och diffust efter himlens ljushet. Luften är Koschmieders utsläckning vid
@@ -1150,7 +1237,7 @@ servern.
 |---|---|---|---|
 | C1 | instrument + klient | närbandet: `view3d` med en cirkel kring kameran; formbiblioteket; instansiering | bitprov på servern; 40 000 plantor i 60 bilder/s på arbetsstationen — *byggt i 0315–0317* (9.10); bildtakten på arbetsstationen är inte mätt |
 | C2 | mätning, sedan instrument | cellstatistiken i `viewframe.py`: λ, höjd (medel, högsta), krona, Λ, bladandel, struktur; kostnaden mätt vid 1024² innan den byggs in | bitprov; kostnad per florasteg i KRONIKA |
-| C3 | klient | fjärranbandet: kronskiktet med Li & Strahlers fyra komponenter och siluetten; källorna i `refs/` först | uppifrån ger bilden albedo inom litteraturens intervall för samma täckning — *höjden byggd i 0357* (9.15); de fyra komponenterna och albedot är inte gjorda |
+| C3 | klient | fjärranbandet: kronskiktet med Li & Strahlers fyra komponenter och siluetten; källorna i `refs/` först | uppifrån ger bilden albedo inom litteraturens intervall för samma täckning — *byggt i 0357–0359* (9.15–9.16); albedoprovet är inte avgjort: Oke ger kortvågsalbedo, en källa för synligt saknas |
 | C4 | instrument + klient | mellanbandet: plantrader i rutor (~8 byte per planta), oktaedriska impostorer ur närbandets modeller, övergångar med dithering | övergångstestet: medelluminansen per cell lika i båda banden inom tröskeln — *byggt i 0318–0320* (9.11), utan impostorer: samma former med färre trianglar; övergångstestet är inte gjort |
 | C5 | klient | skuggorna: terrängens egen ur höjdkartan, skuggkartor i nivåer nära | låg sol gör reliefen läsbar; ingen skuggstrimma vid bandgränserna — *byggt i 0354–0355* (9.14); strimmor vid bandgränserna är inte prövade |
 

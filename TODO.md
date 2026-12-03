@@ -372,8 +372,8 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    B5 (0311–0312), C1 (0315–0317), C4 (0318–0320), världen ritad en gång (0322), plantan som
    sina skott i sin storlek (0345–0351) på markens täckning (0352), bildens
    kostnad mätt och gallringen (0347), C5 skuggorna (0354–0355), C2
-   kronskiktet per cell (0356), C3:s höjd (0357).* Skelett, terräng, vatten, himmel och luft, djur. Nästa:
-   C3:s ljus (Li & Strahler, albedot uppifrån).
+   kronskiktet per cell (0356), C3 kronskiktet (0357–0359).* Skelett, terräng, vatten, himmel och luft, djur. Öppet:
+   C3:s albedoprov (en källa för synligt albedo), övergångstestet.
 4. **C1–C5, floran:** närbandet, cellstatistiken, fjärranbandet,
    mellanbandet, skuggorna.
 5. **D1–D4, instrumentet:** klickningen, de draperade fälten,

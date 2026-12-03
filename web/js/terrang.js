@@ -45,6 +45,10 @@ export const NIVAER = 9;
 export const N = 128;          // rutor per sida och nivå
 export const STEG0 = 2.0;      // m mellan hörnen i den finaste nivån
 export const TORR = -1e6;      // vattenytan i en cell där inget vatten står
+// Bladens färger i sRGB, delade av plantorna (flora.js) och kronskiktet
+// (0359): styv och böjlig grön, och brunt mot låg bladandel.
+export const BLADFARG = { styv: [52, 96, 38], bojlig: [112, 150, 60], brun: [150, 130, 80] };
+const lin = (c) => ((c / 255 + 0.055) / 1.055) ** 2.4;
 // Ljusets utsläckningskoefficient k, världens `light_extinction` (world.py,
 // 0,5); täckningen 1 − e^(−kΛ) som i `vaxtgeometri`. Står här tills den går
 // på tråden.
@@ -88,29 +92,32 @@ float hojd(vec2 p) {
 }
 `;
 
-// Kronskiktet (C3, 0357): marken lyfts med medelhöjden av den yta man ser
-// uppifrån, cellens bladviktade höjd gånger dess täckning 1 − e^(−kΛ)
-// (protokoll 23), interpolerad mellan cellcentrum. Nära kameran, där de
-// ritade skotten bär det mesta av bladen (0353), ligger marken kvar: lyftet
-// tonas in mellan 15 och 120 m (konvention).
+// Kronskiktet (C3, 0357 och 0359) bär den bladyta som inte ritas som skott:
+// tätheten är kΛ gånger den andel av cellens bladyta som plantorna inte
+// ritar (flora.js räknar den ritade andelen per cell, `satRitad`). Marken
+// lyfts med medelhöjden av den yta man ser uppifrån, cellens bladviktade
+// höjd gånger täckningen 1 − e^(−täthet), interpolerad mellan cellcentrum.
 export const GLSL_KRON = /* glsl */ `
-uniform highp sampler2D uKron;
-uniform vec3 uKamera;
-float kc(int r, int c) { return texelFetch(uKron, texel(r, c), 0).r; }
-float radK(int r, float x) {
+uniform highp sampler2D uKron;      // R höjden m, G kΛ, B kronans b/R (0359)
+uniform highp sampler2D uKronFarg;  // kronans albedo, linjärt RGB (0359)
+uniform highp sampler2D uRitad;     // den ritade andelen av bladytan (0359)
+vec4 radK(highp sampler2D t, int r, float x) {
   float u = x / DX - 0.5 - 0.5 * float(wrapi(r, 2));
   float fc = floor(u);
   int c = int(fc);
-  return mix(kc(r, c), kc(r, c + 1), u - fc);
+  return mix(texelFetch(t, texel(r, c), 0), texelFetch(t, texel(r, c + 1), 0), u - fc);
 }
-float kronLyft(vec2 p) {
+vec4 kronCell(highp sampler2D t, vec2 p) {
   float v = p.y / DZ - 0.5;
   float fr = floor(v);
   int r = int(fr);
-  float l = mix(radK(r, p.x), radK(r + 1, p.x), v - fr);
-  return l * smoothstep(15.0, 120.0, length(p - uKamera.xz));
+  return mix(radK(t, r, p.x), radK(t, r + 1, p.x), v - fr);
 }
-float ytan(vec2 p) { return hojd(p) + kronLyft(p); }
+float kronTathet(vec2 p, vec4 k) { return k.g * (1.0 - clamp(kronCell(uRitad, p).r, 0.0, 1.0)); }
+float kronLyft(vec2 p) {
+  vec4 k = kronCell(uKron, p);
+  return k.r * (1.0 - exp(-kronTathet(p, k)));
+}
 `;
 
 // Nivåns hörnpunkt i meter ur hörnets heltalsindex, med geomorfningen, och
@@ -149,7 +156,7 @@ vec4 radM(int r, float x) {
   int c = int(fc);
   return mix(mc(r, c), mc(r, c + 1), u - fc);
 }
-vec3 markAlbedo(vec2 p) {
+vec3 markAlbedo(vec2 p, float utanTon) {
   float v = p.y / DZ - 0.5;
   float fr = floor(v);
   int r = int(fr);
@@ -160,7 +167,7 @@ vec3 markAlbedo(vec2 p) {
   // täckningen står under dem som markens gröna ton (0352).
   vec3 jord = mix(vec3(0.42, 0.34, 0.25), vec3(0.20, 0.155, 0.11), fukt);
   vec3 alb = mix(jord, vec3(0.24, 0.17, 0.10), 0.6 * forna);
-  alb = mix(alb, vec3(0.10, 0.19, 0.06), tack);
+  alb = mix(alb, vec3(0.10, 0.19, 0.06), tack * (1.0 - utanTon));
   return mix(alb, vec3(0.40, 0.37, 0.28), smoothstep(1.5, 2.5, vat));   // botten under sjö och hav
 }
 // Randen som en svag ljus linje, omkring en pixel bred på alla avstånd
@@ -224,6 +231,10 @@ vec3 ljusAv(vec3 n, vec3 w) {
   vec3 Eh = texture(uIrr, vec2(0.5)).rgb;
   return (Ts * solSynlig(w) * max(0.0, dot(n, uSol)) + Eh * (0.5 + 0.5 * n.y)) / PI;
 }
+// Bara himlens ljus, för det som solen inte når (kronskiktets skuggade delar).
+vec3 himmelAv(vec3 n) {
+  return texture(uIrr, vec2(0.5)).rgb * (0.5 + 0.5 * n.y) / PI;
+}
 // Luftperspektivet: ytans ljus dämpat längs siktlinjen och luftens eget ljus
 // lagt till, per pixel; sedan exponeringen.
 //
@@ -263,7 +274,9 @@ vec3 iLuft(vec3 col, vec3 w) {
 const VERT = /* glsl */ `
 ${GLSL_BAS}
 ${GLSL_HOJD}
+uniform vec3 uKamera;
 ${GLSL_KRON}
+float ytan(vec2 p) { return hojd(p) + kronLyft(p); }
 ${GLSL_NIVA}
 varying vec2 vP;
 varying vec3 vN;
@@ -282,15 +295,58 @@ void main() {
 }
 `;
 
+// Kronskiktets ljus (C3, 0359): Li & Strahler (1992, refs/li-1992.pdf),
+// fallet med slumpvis höjd (f = F, ekv. 13 och 15 med ΣΔ/nΓc = M). Kronorna är
+// ellipsoider med b/R ur cellen och centrum på h = b (tuvan står på marken);
+// tätheten λπR² är kΛ, så att marken syns med e^(−kΛ) rakt uppifrån, som
+// ljuspasset räknar. Andelarna av pixeln:
+//   Kg solbelyst mark    e^(−λπR²[sec θi' + sec θv' − O])      ekv. 3
+//   Kc solbelyst krona   F · (1 − Kg)                          ekv. 12–13
+//   Kt skuggad krona     (1 − e^(−λπR² sec θv')) − Kc
+//   Kz skuggad mark      resten
+// med θ' = atan(b/R · tan θ), överlappet O ur ekv. 4 (h/b = 1) och azimutens
+// gräns ekv. 7. De solbelysta delarna får solen och himlen, de skuggade bara
+// himlen.
+const GLSL_LI = /* glsl */ `
+vec4 liStrahler(float m, float q, vec3 w) {
+  vec3 v = normalize(uKamera - w);
+  float ci = max(uSol.y, 0.02), cv = max(v.y, 0.02);
+  float ti = sqrt(1.0 - ci * ci) / ci, tv = sqrt(1.0 - cv * cv) / cv;
+  float tip = q * ti, tvp = q * tv;
+  float sip = sqrt(1.0 + tip * tip), svp = sqrt(1.0 + tvp * tvp);
+  vec2 ai = uSol.xz, av = v.xz;
+  float cphi = (length(ai) > 1e-4 && length(av) > 1e-4) ? dot(normalize(ai), normalize(av)) : 1.0;
+  float phi = acos(clamp(cphi, -1.0, 1.0));
+  float omax = min(sip, svp);
+  float o0 = clamp(0.5 * (sip + svp - abs(tip - tvp)), 0.0, omax);
+  float opi = clamp(0.5 * (sip + svp - (tip + tvp)), 0.0, omax);
+  float grans = min(4.0 / max(q * (ti + tv), 1e-4), PI);
+  float O = mix(o0, opi, clamp(phi / grans, 0.0, 1.0));
+  float G = sip + svp - O;
+  float Kg = exp(-m * G);
+  float civ = (1.0 + tip * tvp * cphi) / (sip * svp);
+  float F = 0.5 * (1.0 + civ) * svp / G;
+  float Vc = 1.0 - exp(-m * svp);
+  float Kc = min(F * (1.0 - Kg), Vc);
+  return vec4(Kg, Kc, Vc - Kc, max(0.0, 1.0 - Kg - Vc));
+}
+`;
+
 const FRAG = /* glsl */ `
 ${GLSL_BAS}
 ${GLSL_MARK}
 ${GLSL_LJUS}
+${GLSL_KRON}
+${GLSL_LI}
 varying vec2 vP;
 varying vec3 vN;
 varying vec3 vW;
 void main() {
-  vec3 col = medRand(markAlbedo(vP), vP) * ljusAv(normalize(vN), vW);
+  vec3 n = normalize(vN), L = ljusAv(n, vW), H = himmelAv(n);
+  vec4 k = kronCell(uKron, vP);
+  vec4 K = liStrahler(kronTathet(vP, k), max(k.b, 0.02), vW);
+  vec3 G = medRand(markAlbedo(vP, 1.0), vP), C = kronCell(uKronFarg, vP).rgb;
+  vec3 col = (K.x * G + K.y * C) * L + (K.w * G + K.z * C) * H;
   gl_FragColor = vec4(iLuft(col, vW), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -377,10 +433,17 @@ export class Terrang {
     this.vattenData = new Float32Array(TW * TH).fill(TORR);
     this.vattenTex = new THREE.DataTexture(this.vattenData, TW, TH, THREE.RedFormat, THREE.FloatType);
     this.vattenTex.minFilter = this.vattenTex.magFilter = THREE.NearestFilter;
-    // Kronskiktets lyft i meter per cell (0357), noll utanför regionen.
-    this.kronData = new Float32Array(TW * TH);
-    this.kronTex = new THREE.DataTexture(this.kronData, TW, TH, THREE.RedFormat, THREE.FloatType);
+    // Kronskiktet per cell, noll utanför regionen: lyftet i meter (0357), kΛ
+    // och kronans b/R, och kronans albedo (0359).
+    this.kronData = new Float32Array(4 * TW * TH);
+    this.kronTex = new THREE.DataTexture(this.kronData, TW, TH, THREE.RGBAFormat, THREE.FloatType);
     this.kronTex.minFilter = this.kronTex.magFilter = THREE.NearestFilter;
+    this.kronFargData = new Float32Array(4 * TW * TH);
+    this.kronFargTex = new THREE.DataTexture(this.kronFargData, TW, TH, THREE.RGBAFormat, THREE.FloatType);
+    this.kronFargTex.minFilter = this.kronFargTex.magFilter = THREE.NearestFilter;
+    this.ritadData = new Float32Array(TW * TH);
+    this.ritadTex = new THREE.DataTexture(this.ritadData, TW, TH, THREE.RedFormat, THREE.FloatType);
+    this.ritadTex.minFilter = this.ritadTex.magFilter = THREE.NearestFilter;
     const geo = nivaGeometri();
     this.uNara = { value: new THREE.Vector4(0, 0, 0, 0) };   // delas av alla nivåer och vattnet
     this.nivaer = [];
@@ -388,7 +451,7 @@ export class Terrang {
       const mat = new THREE.ShaderMaterial({
         vertexShader: VERT, fragmentShader: FRAG,
         uniforms: {
-          uHojd: { value: this.hojdTex }, uMark: { value: this.markTex }, uKron: { value: this.kronTex },
+          uHojd: { value: this.hojdTex }, uMark: { value: this.markTex }, uKron: { value: this.kronTex }, uKronFarg: { value: this.kronFargTex }, uRitad: { value: this.ritadTex },
           uCeller: { value: new THREE.Vector2(TW, TH) },
           uOff: { value: new THREE.Vector2(m, m) },
           uTorus: { value: this.oppen ? 0 : 1 },
@@ -464,6 +527,13 @@ export class Terrang {
   }
 
   // Regionens cell i texturen.
+  // Den ritade andelen av varje cells bladyta (flora.js), per regionens cell.
+  satRitad(a) {
+    const mk = this.mask, d = this.ritadData;
+    for (let i = 0; i < a.length; i++) if (!mk || mk[i]) d[this._tx(i)] = a[i];
+    this.ritadTex.needsUpdate = true;
+  }
+
   _tx(i) {
     if (this.m === 0) return i;
     const r = Math.floor(i / this.W), c = i - r * this.W;
@@ -542,13 +612,24 @@ export class Terrang {
       for (let j = 0; j < ut.length; j++) if (ut[j]) o[4 * j] = medel;
     }
     this.markTex.needsUpdate = true;
-    const L = v.value("kron_lai"), Hk = v.value("kron_hojd");
-    if (L && Hk) {
+    const L = v.value("kron_lai"), Hk = v.value("kron_hojd"), Rk = v.value("kron_radie");
+    const Sk = v.value("kron_struktur"), Bk = v.value("kron_bladandel");
+    if (L && Hk && Rk && Sk && Bk) {
+      const kd = this.kronData, fd = this.kronFargData;
+      const styv = BLADFARG.styv.map(lin), boj = BLADFARG.bojlig.map(lin), brun = BLADFARG.brun.map(lin);
       for (let i = 0; i < n; i++) {
         if (mk && !mk[i]) continue;
-        this.kronData[this._tx(i)] = L[i] > 0 ? 2 ** Hk[i] * (1 - Math.exp(-LJUS_K * L[i])) : 0;
+        const j = 4 * this._tx(i);
+        if (!(L[i] > 0)) { kd[j] = kd[j + 1] = kd[j + 2] = 0; continue; }
+        kd[j] = 2 ** Hk[i];
+        kd[j + 1] = LJUS_K * L[i];
+        kd[j + 2] = kd[j] / (2 * 2 ** Rk[i]);
+        // Kronans färg som bladfarg() i flora.js, med tonen i medel (1).
+        const t = Math.min(1, Math.max(0, (Sk[i] - 0.35) / 0.3)), st = t * t * (3 - 2 * t);
+        for (let c = 0; c < 3; c++) fd[j + c] = brun[c] + (boj[c] + (styv[c] - boj[c]) * st - brun[c]) * Bk[i];
       }
       this.kronTex.needsUpdate = true;
+      this.kronFargTex.needsUpdate = true;
     }
     const y = f.vattenyta01;
     if (y) {
