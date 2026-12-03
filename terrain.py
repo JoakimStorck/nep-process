@@ -510,11 +510,10 @@ def plan_xy(grid, tp: TerrainParams) -> tuple[np.ndarray, np.ndarray]:
     cellens heltaliga rad och kolumn i fältet och inte ur `cell_center_x`, som
     är float32: samma cell ska ge samma punkt i varje fönster, bit för bit.
     """
-    W = int(grid.width)
-    n = int(grid.n_cells)
-    c = np.arange(n, dtype=np.int64)
-    rows = np.concatenate((c // W, np.asarray(grid.ring_row, dtype=np.int64)))
-    cols = np.concatenate((c % W, np.asarray(grid.ring_col, dtype=np.int64)))
+    rows = np.concatenate((np.asarray(grid.cell_row, dtype=np.int64),
+                           np.asarray(grid.ring_row, dtype=np.int64)))
+    cols = np.concatenate((np.asarray(grid.cell_col, dtype=np.int64),
+                           np.asarray(grid.ring_col, dtype=np.int64)))
     rf = rows + int(tp.fonster_rad)
     cf = cols + int(tp.fonster_kol)
     odd = (rf & 1).astype(np.float64)

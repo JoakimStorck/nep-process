@@ -279,7 +279,11 @@ class ViewerServer:
             c0, r0, w, h = tile_extent(W, H, tid)
             rr, cc = _np.meshgrid(_np.arange(r0, r0 + h), _np.arange(c0, c0 + w), indexing="ij")
             cells.append((rr * W + cc).ravel())
-        return _np.concatenate(cells), _np.asarray(tids, dtype=_np.int32)
+        # Rutornas platser är bildens ruta; regionens celler bland dem tas ur
+        # `rc_cell`, så att en sexhörnig region ger sina egna cell-ID.
+        alla = _np.concatenate(cells)
+        rc = _np.asarray(grid.rc_cell)[alla]
+        return rc[rc >= 0].astype(_np.int64), _np.asarray(tids, dtype=_np.int32)
 
     def wants_frame(self) -> bool:
         """

@@ -25,6 +25,12 @@ export class Varld {
     this.omland = this.omlandM > 0 ? {
       hojd: st.arrays.omland_hojd01, yta: st.arrays.omland_yta01, vat: st.arrays.omland_vat,
     } : null;
+    // Den sexhörniga regionen (protokoll 20, 0339): cellfälten kommer i den
+    // omslutande rutan, och masken säger vilka platser som är regionens
+    // celler. Tom för torusen och rektangeln, där varje plats är en cell.
+    this.radie = st.scalars.radie || 0;
+    const mk = st.arrays.region_mask;
+    this.mask = mk && mk.length === this.nCells ? mk : null;
     this.fields = {};      // namn -> heltalsarray, nivå 0
     this.q = {};           // namn -> intervall eller null
     this.level = {};       // grupp -> Int8Array per ruta, −1 = ingen

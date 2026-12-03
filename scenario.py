@@ -85,6 +85,11 @@ class VarldSpec:
     # ett utsnitt med en spökring (P10). Den öppna regionen är byggd för
     # världen och vattnet men inte än för populationen (P10 steg 4–6).
     rand: str = "torus"
+    # Den öppna regionens radie i celler (beslutat 3 december,
+    # `docs/varldens-skala.md` 5.3): regionen är en sexhörning om
+    # 3R² + 3R + 1 celler. Krävs på den öppna regionen, där `bredd` och
+    # `hojd` inte gäller; R = 36 ger 3 997 celler, nära 64².
+    radie: int = 0
 
 
 @dataclass
@@ -187,7 +192,7 @@ class Scenario:
             # av cellerna (`terrain.havsandel_klot`).
             from grid import Grid
             from terrain import havsandel_klot
-            g = Grid(width=int(self.varld.bredd), height=int(self.varld.hojd), rand="oppen")
+            g = Grid(radie=int(self.varld.radie), rand="oppen")
             ej_hav = 1.0 - havsandel_klot(g, tp)
         else:
             ej_hav = 1.0 - float(tp.hav_andel) if tp is not None else 1.0
@@ -233,10 +238,11 @@ class Scenario:
             import dataclasses
             # Positionen är regionens mitt: tangentpunkten ligger mitt i
             # fönstret, och raden är jämn så att radförskjutningen stämmer.
-            h2 = (int(self.varld.hojd) // 2) & ~1
+            # Mittcellen är (R, R) i sexhörningens ruta.
+            R = int(self.varld.radie)
             tp = dataclasses.replace(tp, latitud=float(self.varld.latitud),
                                      longitud=float(self.varld.longitud),
-                                     fonster_rad=-h2, fonster_kol=-(int(self.varld.bredd) // 2))
+                                     fonster_rad=-(R & ~1), fonster_kol=-R)
         if tp.former is not None and not isinstance(tp.former, list):
             raise ValueError("varld.terrang.former måste vara en lista av former")
         return tp
@@ -294,6 +300,14 @@ class Scenario:
         okänt = set(d) - known_top
         if okänt:
             raise ValueError(f"okända fält i scenariot: {sorted(okänt)}")
+        rv = dict(d.get("varld") or {})
+        if str(rv.get("rand", "torus")) == "oppen":
+            if {"bredd", "hojd"} & set(rv):
+                raise ValueError("varld: den öppna regionen är en sexhörning; ange radie, inte bredd och hojd")
+            if int(rv.get("radie", 0)) <= 0:
+                raise ValueError("varld.radie krävs på den öppna regionen")
+        elif "radie" in rv:
+            raise ValueError("varld.radie gäller bara den öppna regionen")
         return Scenario(
             namn=str(d.get("namn", "namnlöst")),
             varld=sub(VarldSpec, "varld"),
@@ -335,8 +349,9 @@ class Scenario:
         )
         return (
             f"scenario '{self.namn}': {terr}, "
-            f"{self.varld.bredd}x{self.varld.hojd}, "
-            f"bördighet {self.varld.bordighet:g} "
+            + (f"sexhörning radie {self.varld.radie} ({3 * self.varld.radie ** 2 + 3 * self.varld.radie + 1} celler), "
+               if str(self.varld.rand) != "torus" else f"{self.varld.bredd}x{self.varld.hojd}, ")
+            + f"bördighet {self.varld.bordighet:g} "
             f"(nutrient_input {self.nutrient_input:.3e}), "
             f"flora {'bördighetens tak' if self.flora_seed_kg is None else f'{self.flora_seed_kg:g} kg'} "
             f"a {self.flora.plantmassa:g} kg, "

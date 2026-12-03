@@ -445,16 +445,18 @@ def omland(grid, tp, sea_level: float = 0.0,
         raise ValueError(f"omlandet måste vara positivt och jämnt, fick {m}")
     W, H = int(grid.width), int(grid.height)
     Wb, Hb = W + 2 * m, H + 2 * m
-    stor = Grid(size=int(grid.size), width=Wb, height=Hb, rand="oppen")
+    stor = Grid(width=Wb, height=Hb, rand="oppen")
     tpb = dataclasses.replace(tp, fonster_rad=int(tp.fonster_rad) - m,
                               fonster_kol=int(tp.fonster_kol) - m)
     zb = np.asarray(generate_elevation(stor, tpb), dtype=np.float64)
     N = int(stor.n_cells)
     n = int(grid.n_cells)
 
-    # Regionens celler och randceller i det större fönstret.
-    r = np.arange(n) // W
-    c = np.arange(n) % W
+    # Regionens celler och randceller i det större fönstret. Fönstret är en
+    # rektangel också kring en sexhörnig region: dess hörn utanför
+    # sexhörningen är omland som allt annat bortom randen.
+    r = np.asarray(grid.cell_row, dtype=np.int64)
+    c = np.asarray(grid.cell_col, dtype=np.int64)
     i_reg = (r + m) * Wb + (c + m)
     i_rand = (np.asarray(grid.ring_row, dtype=np.int64) + m) * Wb + (
         np.asarray(grid.ring_col, dtype=np.int64) + m)

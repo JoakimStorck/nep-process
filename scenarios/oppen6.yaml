@@ -6,8 +6,7 @@
 #
 namn: oppen6
 varld:
-  bredd: 64
-  hojd: 64
+  radie: 36          # sexhörning om 3 997 celler, nära 64² (0339)
   rand: oppen
   dt: 0.03285488408386209   # ett dygn, 1/30,436875 månad (0250)
   bordighet: 4.0

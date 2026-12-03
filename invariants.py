@@ -1053,8 +1053,10 @@ def check_grid_reference(grid, sample_stride: int = 1) -> list[Violation]:
 
     # Den vektoriserade formen ska ge samma celler i samma ordning, också vid
     # randen: hörnen och kanterna, plus ett stickprov.
-    W, H = int(grid.width), int(grid.height)
-    prov = sorted({0, W - 1, n - W, n - 1, W * (H // 2), W * (H // 2) + W - 1, src}
+    # Cellerna vid randen tas ur grannmatrisen, så att provet gäller både
+    # rektangelns och sexhörningens hörn och sidor.
+    vid_randen = np.flatnonzero((np.asarray(grid.neighbor_idx) >= n).any(axis=1))
+    prov = sorted({0, n - 1, src} | set(int(v) for v in vid_randen[::max(1, vid_randen.size // 24)])
                   | set(range(0, n, max(1, n // 50))))
     for r in (1, 3, 7):
         many = np.asarray(grid.cells_within_many(np.asarray(prov, dtype=np.int64), r))

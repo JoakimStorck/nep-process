@@ -209,21 +209,31 @@ function hudLines() {
   let line = `flora_n=${pad(s.flora_n, 5)}  flora_mass=${f(s.flora_mass, 4)} kg`;
   const claimed = v && v.value("claimed");
   if (claimed) {
-    let bare = 0, closed = 0;
-    for (const c of claimed) { bare += Math.min(1, Math.max(0, 1 - c)); closed += c >= 1 ? 1 : 0; }
-    line += `  mark: bar=${pad(f(100 * bare / claimed.length, 1), 4)}%  slutna celler=${pad(f(100 * closed / claimed.length, 1), 4)}%`;
+    // Bara regionens celler: den sexhörniga regionens ruta har utfyllnad (0339).
+    let bare = 0, closed = 0, nc = 0;
+    const mk = v.mask;
+    for (let i = 0; i < claimed.length; i++) {
+      if (mk && !mk[i]) continue;
+      const c = claimed[i];
+      bare += Math.min(1, Math.max(0, 1 - c)); closed += c >= 1 ? 1 : 0; nc++;
+    }
+    nc = Math.max(1, nc);
+    line += `  mark: bar=${pad(f(100 * bare / nc, 1), 4)}%  slutna celler=${pad(f(100 * closed / nc, 1), 4)}%`;
   }
   out.push(line);
   if (v && v.hasTerrain && v.fields.wet_kind) {
     const wet = v.fields.wet_kind, soil = v.value("soil01");
-    const n = Math.max(1, wet.length);
-    let sea = 0, lake = 0, ch = 0;
+    const mk = v.mask;
+    let sea = 0, lake = 0, ch = 0, nc = 0;
     const land = [];
     for (let i = 0; i < wet.length; i++) {
+      if (mk && !mk[i]) continue;
+      nc++;
       const k = wet[i];
       if (k === WET_SEA) sea++; else if (k === WET_LAKE) lake++; else if (k === WET_CHANNEL) ch++;
       if (k === WET_LAND && soil) land.push(soil[i]);
     }
+    const n = Math.max(1, nc);
     land.sort((a, b) => a - b);
     // numpy:s median: medel av de två mittersta vid jämnt antal.
     const m = land.length === 0 ? 0 : land.length % 2

@@ -696,7 +696,14 @@ som stänger av gränsen, ger fortfarande 0,8776 på 1 km och 0,7755 på 2 km
   fjärdedelen av omlandets bredd (`uKant`, `uKantTon`), på samma sätt som
   torusens gräns.
 - **Randen** är en svag ljus linje i marken, ungefär en pixel bred på alla
-  avstånd. Den följer rektangeln mitt i randradernas sicksack.
+  avstånd. Sedan 0339 följer den sexhörningen, mellan randraden och ringen
+  (inradien R + ½ radavstånd).
+- **Den sexhörniga regionen** (0339, protokoll 20) fyller inte sin
+  omslutande ruta. Bildrutans cellfält sprids därför ut i rutan, och
+  anspråkens tabell och plantornas celler räknas om till rutans platser
+  (`frame_from_pop`). Den statiska posten bär `radie` och `region_mask`.
+  Klienten skriver bara regionens platser över omlandet, och HUD:ens andelar
+  räknas över regionens celler.
 
 **Mätt:** bilderna i `runs/bild-oppen/`, med `oppen6` (64², omland 128). Från
 1,8 km rakt ovanför (`b-ovanfran.png`) syns regionen som en skogsruta i ett

@@ -22,9 +22,11 @@
 //
 // Texturerna. På den öppna regionen (P10 steg 7) täcker texturerna regionen
 // och dess omland, (W + 2m) × (H + 2m) celler, och regionens cell (r, c) är
-// texeln (c + m, r + m). Bortom randen ritas omlandets höjd och vatten men
-// ingen biologi; utanför omlandet klampas uppslaget, och ytan tonas där till
-// himlen vid horisonten (`iLuft`). Randen själv är en svag linje i marken.
+// texeln (c + m, r + m). Regionen är en sexhörning i sin ruta (0339), och
+// rutans platser utanför den hör till omlandet. Bortom randen ritas omlandets
+// höjd och vatten men ingen biologi; utanför omlandet klampas uppslaget, och
+// ytan tonas där till himlen vid horisonten (`iLuft`). Randen själv är en
+// svag linje i marken.
 // På torusen tas positionen modulo världen i uppslaget.
 //
 // Markens färg är en konvention tills kronskiktet (C3) och plantorna (C1)
@@ -108,7 +110,7 @@ bool iInre(vec2 p) {
 export const GLSL_MARK = /* glsl */ `
 uniform highp sampler2D uMark;   // R markfukt, G förna, B anspråk/4, A våt klass/3
 uniform vec4 uNara;              // plantornas band: centrum (x, z), radie och toning, m; radie 0 = inget
-uniform vec4 uRand;              // den öppna regionens rand (x0, z0, x1, z1), m; x1 <= x0 = ingen
+uniform vec4 uRand;              // den sexhörniga randen: mitt (x, z), inradie m, på (w > 0)
 vec4 mc(int r, int c) {
   return texelFetch(uMark, texel(r, c), 0);
 }
@@ -133,13 +135,13 @@ vec3 markAlbedo(vec2 p) {
   return mix(alb, vec3(0.40, 0.37, 0.28), smoothstep(1.5, 2.5, vat));   // botten under sjö och hav
 }
 // Randen som en svag ljus linje, omkring en pixel bred på alla avstånd
-// (konvention, docs/bilden.md 11.3). Rektangeln går mitt i randradernas
-// sicksack.
+// (konvention, docs/bilden.md 11.3). Sexhörningens sidor följer gittrets
+// rader, så linjen går mellan randraden och ringen: inradien är R + ½
+// radavstånd, med plana sidor upptill och nedtill.
 vec3 medRand(vec3 alb, vec2 p) {
-  if (uRand.z <= uRand.x) return alb;
-  vec2 c = 0.5 * (uRand.xy + uRand.zw), hb = 0.5 * (uRand.zw - uRand.xy);
-  vec2 q = abs(p - c) - hb;
-  float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+  if (uRand.w <= 0.0) return alb;
+  vec2 q = abs(p - uRand.xy);
+  float sd = max(q.y, dot(q, vec2(0.8660254, 0.5))) - uRand.z;
   float linje = 1.0 - smoothstep(0.75, 1.5, abs(sd) / max(fwidth(sd), 1e-4));
   return mix(alb, vec3(0.85, 0.80, 0.62), 0.35 * linje);
 }
@@ -263,6 +265,14 @@ export class Terrang {
     const TW = W + 2 * m, TH = H + 2 * m;
     this.TW = TW; this.TH = TH;
     this.oppen = varld.oppen;
+    // Texlar som inte är regionens celler: omlandet runt rutan och rutans
+    // platser utanför sexhörningen. Där står omlandets höjd och vatten kvar.
+    this.mask = varld.mask;
+    this.utanfor = null;
+    if (m > 0) {
+      this.utanfor = new Uint8Array(TW * TH).fill(1);
+      for (let i = 0; i < W * H; i++) if (!this.mask || this.mask[i]) this.utanfor[this._tx(i)] = 0;
+    }
     this.hojdData = new Float32Array(TW * TH);
     this.hojdTex = new THREE.DataTexture(this.hojdData, TW, TH, THREE.RedFormat, THREE.FloatType);
     this.hojdTex.minFilter = this.hojdTex.magFilter = THREE.NearestFilter;
@@ -284,8 +294,9 @@ export class Terrang {
           uCeller: { value: new THREE.Vector2(TW, TH) },
           uOff: { value: new THREE.Vector2(m, m) },
           uTorus: { value: this.oppen ? 0 : 1 },
-          uRand: { value: this.oppen
-            ? new THREE.Vector4(0.25 * CELL_DX, 0, (W + 0.25) * CELL_DX, H * CELL_DZ)
+          uRand: { value: varld.radie > 0
+            ? new THREE.Vector4((varld.radie + 0.5 + 0.5 * (varld.radie & 1)) * CELL_DX,
+                (varld.radie + 0.5) * CELL_DZ, (varld.radie + 0.5) * CELL_DZ, 1)
             : new THREE.Vector4(0, 0, 0, 0) },
           uCentrum: { value: new THREE.Vector2() }, uSteg: { value: STEG0 * 2 ** L },
           uKamera: { value: new THREE.Vector3() },
@@ -359,7 +370,11 @@ export class Terrang {
     const dirty = v.takeDirty("hojd");
     if (!alltid && dirty.length === 0) return;
     const lo = v.elevMin, span = v.elevMax - v.elevMin;
-    for (let i = 0; i < z.length; i++) this.hojdData[this._tx(i)] = (lo + (z[i] / 65535) * span) * 10;
+    const mk = this.mask;
+    for (let i = 0; i < z.length; i++) {
+      if (mk && !mk[i]) continue;
+      this.hojdData[this._tx(i)] = (lo + (z[i] / 65535) * span) * 10;
+    }
     this.hojdTex.needsUpdate = true;
   }
 
@@ -370,7 +385,9 @@ export class Terrang {
     const f = v.fields, n = v.nCells, o = this.markData;
     const soil = f.soil01, det = f.detritus01, cl = f.claimed, wet = f.wet_kind;
     let fuktSum = 0, fuktN = 0;
+    const mk = this.mask;
     for (let i = 0; i < n; i++) {
+      if (mk && !mk[i]) continue;
       const j = this._tx(i);
       o[4 * j] = soil ? soil[i] : 0;
       o[4 * j + 1] = det ? det[i] : 0;
@@ -381,22 +398,19 @@ export class Terrang {
     // Bortom randen finns ingen markfukt i modellen; marken där får
     // regionens medelfukt på land, så att randen inte syns som en
     // fuktgräns (konvention). Förnan och täckningen är noll: ingen biologi.
-    if (this.m > 0) {
-      const medel = fuktN > 0 ? Math.round(fuktSum / fuktN) : 0, m = this.m;
-      for (let r = 0; r < this.TH; r++) {
-        const inne = r >= m && r < m + this.H;
-        for (let c = 0; c < this.TW; c++) {
-          if (inne && c >= m && c < m + this.W) continue;
-          o[4 * (r * this.TW + c)] = medel;
-        }
-      }
+    if (this.utanfor) {
+      const medel = fuktN > 0 ? Math.round(fuktSum / fuktN) : 0, ut = this.utanfor;
+      for (let j = 0; j < ut.length; j++) if (ut[j]) o[4 * j] = medel;
     }
     this.markTex.needsUpdate = true;
     const y = f.vattenyta01;
     if (y) {
       // Samma skala som höjden: vattenytan är kvantiserad som elevation01.
       const lo = v.elevMin, span = v.elevMax - v.elevMin, d = this.vattenData;
-      for (let i = 0; i < n; i++) d[this._tx(i)] = y[i] > 0 ? (lo + (y[i] / 65535) * span) * 10 : TORR;
+      for (let i = 0; i < n; i++) {
+        if (mk && !mk[i]) continue;
+        d[this._tx(i)] = y[i] > 0 ? (lo + (y[i] / 65535) * span) * 10 : TORR;
+      }
       this.vattenTex.needsUpdate = true;
     }
   }

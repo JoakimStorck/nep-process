@@ -431,9 +431,11 @@ klart, före beslutet om erosionen.
    är en svag linje (bilden 11.3). **Nästa: användaren tittar på landskapet
    i webbklienten** och avgör sedan erosionen (P11). Kvar: `viewer_pygame`
    och `platsbild` utan vikning, och `band_lat`/`cell_lat` bort. Det görs
-   när torusen tas bort i steg 8.
+   när torusen tas bort i steg 8. *Regionen är en sexhörning (0339,
+   beslutat 3 december):* `varld.radie`, varldens-skala 5.3 punkt 1b.
 8. **Bytet.** Förval öppen; scenarierna skrivs om (bort `hav_andel`,
-   `hav_lutning`, `lambda_max_frac`; in regionens position på planeten); körning till
+   `hav_lutning`, `lambda_max_frac`, `bredd` och `hojd`; in regionens
+   position på planeten och `radie`); körning till
    milstolpe med rapport. Därefter tas torusen och nyckeln bort.
 
 Därefter, när användaren avgjort det: omlandet (varldens-skala 6), med

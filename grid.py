@@ -32,6 +32,21 @@ class Grid:
         ring_center_y   (n_ring,) float32
         ring_row        (n_ring,) int32 — randcellernas rad och kolumn, -1 till
         ring_col        (n_ring,) int32   height respektive width
+        cell_row        (n_cells,) int32 — cellens rad och kolumn i rutan
+        cell_col        (n_cells,) int32
+        rc_cell         (height·width,) int32 — rutans plats r·width + c till
+                        cell-ID, -1 utanför regionen
+        region_mask     (height·width,) bool — rutans platser i regionen
+
+    **Formen** (beslutat 3 december, `docs/varldens-skala.md` 5.3). Den öppna
+    regionen är en **sexhörning**: cellerna inom hexavståndet `radie` R från
+    mittcellen, 3R² + 3R + 1 celler, i en omslutande ruta om (2R + 1)² platser.
+    Dess sex sidor följer gittrets tre radriktningar, så en spegling över
+    vilken sida som helst avbildar cell på cell. Rektangelns sidor möttes i
+    sicksack, där speglingen lämnade ±9 % (0334). Utan `radie` är regionen
+    rutan själv, och det är fallet för torusen och för omlandets fönster
+    (`drainage.omland`). Cell-ID räknas radvis genom regionens celler, så
+    ordningen följer rutans; `rc_cell` och `cell_row`/`cell_col` översätter.
 
     **Randen** (`rand`, `docs/varldens-skala.md` 5). `"torus"` wrappar i båda
     led och är den byggda världen. `"oppen"` är regionen som ett utsnitt ur ett
@@ -76,6 +91,7 @@ class Grid:
     width: int = 0
     height: int = 0
     rand: str = "torus"
+    radie: int = 0
 
     n_cells: int = field(init=False, repr=False, compare=False)
     n_ring: int = field(init=False, repr=False, compare=False)
@@ -84,6 +100,11 @@ class Grid:
     ring_center_y: np.ndarray = field(init=False, repr=False, compare=False)
     ring_row: np.ndarray = field(init=False, repr=False, compare=False)
     ring_col: np.ndarray = field(init=False, repr=False, compare=False)
+    cell_row: np.ndarray = field(init=False, repr=False, compare=False)
+    cell_col: np.ndarray = field(init=False, repr=False, compare=False)
+    rc_cell: np.ndarray = field(init=False, repr=False, compare=False)
+    region_mask: np.ndarray = field(init=False, repr=False, compare=False)
+    _mitt_xz: tuple = field(init=False, repr=False, compare=False)
     neighbor_idx: np.ndarray = field(init=False, repr=False, compare=False)
     neighbor_idx_spegel: np.ndarray = field(init=False, repr=False, compare=False)
     neighbor_mask: np.ndarray = field(init=False, repr=False, compare=False)
@@ -102,11 +123,17 @@ class Grid:
     ROW_SPACING: ClassVar[float] = math.sqrt(2.0 / math.sqrt(3.0)) * math.sqrt(3.0) / 2.0
 
     def __post_init__(self) -> None:
+        R = int(self.radie)
+        rand = str(self.rand)
+        if R > 0:
+            if rand != "oppen":
+                raise ValueError("Grid: en sexhörnig region (radie) kräver rand='oppen'")
+            object.__setattr__(self, "width", 2 * R + 1)
+            object.__setattr__(self, "height", 2 * R + 1)
         w = int(self.width) if int(self.width) > 0 else int(self.size)
         h = int(self.height) if int(self.height) > 0 else int(self.size)
         if w <= 0 or h <= 0:
-            raise ValueError("Grid kräver size, eller width och height")
-        rand = str(self.rand)
+            raise ValueError("Grid kräver size, width och height, eller radie")
         if rand not in ("torus", "oppen"):
             raise ValueError(f"Grid: rand måste vara 'torus' eller 'oppen', fick {rand!r}")
         torus = rand == "torus"
@@ -120,10 +147,25 @@ class Grid:
         object.__setattr__(self, "height", h)
         object.__setattr__(self, "size", w if w == h else 0)
 
-        n = w * h
-        cells = np.arange(n, dtype=np.int64)
-        row = cells // w
-        col = cells % w
+        # Rutans platser och regionens celler bland dem. Sexhörningen är
+        # cellerna inom hexavståndet R från mittcellen (R, R), i kubkoordinater
+        # (`_cube`). Utan radie är hela rutan regionen.
+        plats = np.arange(w * h, dtype=np.int64)
+        prad = plats // w
+        pkol = plats % w
+        xm = R - ((R - (R & 1)) // 2)
+        object.__setattr__(self, "_mitt_xz", (int(xm), int(R)))
+        if R > 0:
+            dx = pkol - ((prad - (prad & 1)) // 2) - xm
+            dz = prad - R
+            medlem = np.maximum(np.maximum(np.abs(dx), np.abs(dz)), np.abs(dx + dz)) <= R
+        else:
+            medlem = np.ones(w * h, dtype=np.bool_)
+        n = int(np.count_nonzero(medlem))
+        rc_cell = np.full(w * h, -1, dtype=np.int64)
+        rc_cell[medlem] = np.arange(n, dtype=np.int64)
+        row = prad[medlem]
+        col = pkol[medlem]
         odd = (row & 1).astype(np.int64)
 
         # odd-r offset: udda rader förskjutna åt höger.
@@ -151,9 +193,15 @@ class Grid:
             # ramen rad -1..h, kolumn -1..w. Randcellerna numreras radvis i
             # ramen, efter regionens celler.
             fw = w + 2
+
+            def i_regionen(rr, cc):
+                i_rutan = (rr >= 0) & (rr < h) & (cc >= 0) & (cc < w)
+                p = np.where(i_rutan, rr * w + cc, 0)
+                return i_rutan & medlem[p], p
+
             utanfor = np.zeros((h + 2) * fw, dtype=np.bool_)
             for rr, cc in grann_rc:
-                ute = (rr < 0) | (rr >= h) | (cc < 0) | (cc >= w)
+                ute = ~i_regionen(rr, cc)[0]
                 utanfor[(rr[ute] + 1) * fw + (cc[ute] + 1)] = True
             ram = np.flatnonzero(utanfor)
             ring_r = ram // fw - 1
@@ -162,8 +210,8 @@ class Grid:
             ram_id[ram] = n + np.arange(ram.size, dtype=np.int64)
 
             def cid(rr, cc):
-                inne = (rr >= 0) & (rr < h) & (cc >= 0) & (cc < w)
-                return np.where(inne, rr * w + cc, ram_id[(rr + 1) * fw + (cc + 1)])
+                inne, p = i_regionen(rr, cc)
+                return np.where(inne, rc_cell[p], ram_id[(rr + 1) * fw + (cc + 1)])
 
             neighbor_idx = np.stack([cid(rr, cc) for rr, cc in grann_rc],
                                     axis=1).astype(np.int32, copy=False)
@@ -229,6 +277,10 @@ class Grid:
         object.__setattr__(self, "ring_center_y", rcy)
         object.__setattr__(self, "ring_row", ring_r.astype(np.int32))
         object.__setattr__(self, "ring_col", ring_c.astype(np.int32))
+        object.__setattr__(self, "cell_row", row.astype(np.int32))
+        object.__setattr__(self, "cell_col", col.astype(np.int32))
+        object.__setattr__(self, "rc_cell", rc_cell.astype(np.int32))
+        object.__setattr__(self, "region_mask", medlem)
         object.__setattr__(self, "neighbor_idx", neighbor_idx)
         # Grannmatrisen med spegel mot randen (P10 steg 5, varldens-skala 5.3
         # punkt 5): en randgranne ersätts av cellen själv. Randcellen är
@@ -285,7 +337,7 @@ class Grid:
 
     def band_of_cell(self, cell: int) -> int:
         """Bandindex för en cell. Skalär, ren Python — anropas i heta vägar."""
-        return (int(cell) % int(self.n_cells)) // int(self.width)
+        return int(self.cell_row[int(cell) % int(self.n_cells)])
 
     def bands_of_cells(self, cells: object) -> np.ndarray:
         """
@@ -293,7 +345,7 @@ class Grid:
         längd n_cells: bandindex räknas ut ur cell-ID vid behov.
         """
         c = np.asarray(cells, dtype=np.int64) % np.int64(self.n_cells)
-        return (c // np.int64(self.width)).astype(np.int32, copy=False)
+        return self.cell_row[c].astype(np.int32, copy=False)
 
     def random_position(self, rng) -> tuple[float, float]:
         while True:
@@ -415,9 +467,71 @@ class Grid:
         col = q + ((r - (r & 1)) // 2)
         if not torus:
             if 0 <= r < H and 0 <= col < W:
-                return r * W + col
+                return int(self.rc_cell[r * W + col])
             return -1
         return (r % H) * W + (col % W)
+
+    def _i_rutan(self, r, c) -> np.ndarray:
+        """Cell-ID för rutans platser (r, c); -1 utanför regionen."""
+        r = np.asarray(r, dtype=np.int64)
+        c = np.asarray(c, dtype=np.int64)
+        W, H = int(self.width), int(self.height)
+        i_rutan = (r >= 0) & (r < H) & (c >= 0) & (c < W)
+        p = np.where(i_rutan, r * W + c, 0)
+        return np.where(i_rutan, self.rc_cell[p], -1)
+
+    def _spegla_rc(self, r, c):
+        """
+        Rad och kolumn speglade in i regionen över randen, cell för cell.
+
+        Rektangeln speglar raden och kolumnen var för sig (`_spegla_index`).
+        Sexhörningen speglar i kubkoordinater kring mittcellen, (x, y, z) med
+        x + y + z = 0 och regionen max(|x|, |y|, |z|) <= R. Sidan x = R
+        speglas med glidspeglingen
+
+            (x, y, z) -> (2R + 1 - x, -z - R - 1, -y - R),
+
+        som avbildar raden x = R + k på raden x = R + 1 - k, cell på cell,
+        precis som rektangelns -1 -> 0: randcellen motsvarar randradens cell
+        och spegelaxeln går mellan raderna. De andra sidorna får samma
+        avbildning med koordinaterna permuterade cykliskt och med ombytt
+        tecken. En punkt utanför ett hörn kan behöva två speglingar; den
+        koordinat som ligger längst ut speglas först.
+
+        Hörnen är 120° och inte 90°, så speglingarna bildar ingen sluten
+        grupp där, som de gör i rektangelns hörn. Hur mycket det ändrar
+        fröregnet nära hörnen är mätt i 0339 (`varldens-skala` 5.3).
+        """
+        r = np.asarray(r, dtype=np.int64)
+        c = np.asarray(c, dtype=np.int64)
+        R = int(self.radie)
+        if R <= 0:
+            return (self._spegla_index(r, int(self.height)),
+                    self._spegla_index(c, int(self.width)))
+        xm, zm = self._mitt_xz
+        x = c - ((r - (r & 1)) // 2) - xm
+        z = r - zm
+        v = [x, -x - z, z]
+        for _ in range(256):
+            a = np.stack([np.abs(v[0]), np.abs(v[1]), np.abs(v[2])])
+            k = np.argmax(a, axis=0)
+            ute = a.max(axis=0) > R
+            if not ute.any():
+                break
+            for kk in range(3):
+                ia, ib, ic = kk, (kk + 1) % 3, (kk + 2) % 3
+                A, B, C = v[ia], v[ib], v[ic]
+                pos = ute & (k == kk) & (A > 0)
+                neg = ute & (k == kk) & (A < 0)
+                v[ia] = np.where(pos, 2 * R + 1 - A, np.where(neg, -2 * R - 1 - A, A))
+                v[ib] = np.where(pos, -C - R - 1, np.where(neg, -C + R + 1, B))
+                v[ic] = np.where(pos, -B - R, np.where(neg, -B + R, C))
+        else:
+            raise RuntimeError("_spegla_rc: speglingen konvergerade inte")
+        z2 = v[2] + zm
+        r2 = z2
+        c2 = v[0] + xm + ((r2 - (r2 & 1)) // 2)
+        return r2, c2
 
     @staticmethod
     def _spegla_index(i, n: int):
@@ -441,9 +555,8 @@ class Grid:
         if self.torus:
             return self.cell_of_many(xs, ys)
         r, c = self._pos_to_rowcol(xs, ys)
-        r = self._spegla_index(np.asarray(r, dtype=np.int64), int(self.height))
-        c = self._spegla_index(np.asarray(c, dtype=np.int64), int(self.width))
-        return (r * np.int64(self.width) + c).astype(np.int32, copy=False)
+        r, c = self._spegla_rc(r, c)
+        return self._i_rutan(r, c).astype(np.int32, copy=False)
 
     def cell_of_spegel(self, x: float, y: float) -> int:
         """`cell_of_many_spegel` för en punkt."""
@@ -460,8 +573,8 @@ class Grid:
         innanför.
 
         Speglingen görs på **cellen** och inte på punkten. Punkten får sin
-        cell i det obegränsade rutnätet, och cellens rad och kolumn speglas
-        över randen (`_spegla_index`). Varje cell utanför motsvarar då exakt
+        cell i det obegränsade rutnätet, och cellen speglas
+        över randen (`_spegla_rc`). Varje cell utanför motsvarar då exakt
         en cell innanför, och ett jämnt bestånd får samma fröregn vid randen
         som inne i regionen. Att spegla punkten i en rektangel gav uppmätt
         1,14 frön per moder i vänsterkantens udda rader och 0,71 i
@@ -472,16 +585,14 @@ class Grid:
             self.wrap_pos_inplace(xs, ys)
             return self.cell_of_many(xs, ys)
         r, c = self._pos_to_rowcol(xs, ys)
-        r = self._spegla_index(np.asarray(r, dtype=np.int64), int(self.height))
-        c = self._spegla_index(np.asarray(c, dtype=np.int64), int(self.width))
-        return (r * np.int64(self.width) + c).astype(np.int32, copy=False)
+        r, c = self._spegla_rc(r, c)
+        return self._i_rutan(r, c).astype(np.int32, copy=False)
 
     def cell_of_many(self, xs: object, ys: object) -> np.ndarray:
         r, c = self._pos_to_rowcol(xs, ys)
-        cells = r * np.int64(self.width) + c
         if not self.torus:
-            inne = (r >= 0) & (r < int(self.height)) & (c >= 0) & (c < int(self.width))
-            cells = np.where(inne, cells, -1)
+            return self._i_rutan(r, c).astype(np.int32, copy=False)
+        cells = r * np.int64(self.width) + c
         return cells.astype(np.int32, copy=False)
 
     def rowcol_of(self, cell: int) -> tuple[int, int]:
@@ -491,14 +602,14 @@ class Grid:
             cell = cell % int(self.n_cells)
         elif not 0 <= cell < int(self.n_cells):
             raise ValueError(f"rowcol_of: cell {cell} ligger inte i regionen")
+        else:
+            return int(self.cell_row[cell]), int(self.cell_col[cell])
         return divmod(cell, w)
 
     def cell_from_rowcol(self, row: int, col: int) -> int:
         w = int(self.width)
         if not self.torus:
-            if 0 <= int(row) < int(self.height) and 0 <= int(col) < w:
-                return int(row) * w + int(col)
-            return -1
+            return int(self._i_rutan(int(row), int(col)))
         return (int(row) % int(self.height)) * w + (int(col) % w)
 
     # -- topologi ----------------------------------------------------------
@@ -718,8 +829,8 @@ class Grid:
         W = np.int64(self.width)
         H = np.int64(self.height)
 
-        row = c // W
-        col = c % W
+        row = self.cell_row[c].astype(np.int64)
+        col = self.cell_col[c].astype(np.int64)
         q = col - ((row - (row & 1)) // 2)
 
         # Raden får inte wrappas före kolumnomvandlingen. Axialrummet är inte
@@ -732,12 +843,10 @@ class Grid:
         if not self.torus:
             col2 = q2 + ((row2 - (row2 & 1)) // 2)
             if spegel:
-                r3 = self._spegla_index(row2, int(H))
-                c3 = self._spegla_index(col2, int(W))
-                out = (r3 * W + c3).astype(np.int32, copy=False)
+                r3, c3 = self._spegla_rc(row2, col2)
+                out = self._i_rutan(r3, c3).astype(np.int32, copy=False)
                 return out[0] if scalar else out
-            inne = (row2 >= 0) & (row2 < H) & (col2 >= 0) & (col2 < W)
-            out = np.where(inne, row2 * W + col2, -1).astype(np.int32, copy=False)
+            out = self._i_rutan(row2, col2).astype(np.int32, copy=False)
             return out[0] if scalar else out
         c2 = (q2 + ((row2 - (row2 & 1)) // 2)) % W
         out = ((row2 % H) * W + c2).astype(np.int32, copy=False)
@@ -766,14 +875,17 @@ class Grid:
         H = int(self.height)
         if not self.torus:
             c = int(cell)
-            row = c // W
-            q = (c % W) - ((row - (row & 1)) // 2)
+            row = int(self.cell_row[c])
+            q = int(self.cell_col[c]) - ((row - (row & 1)) // 2)
+            rc = self.rc_cell
             out = []
             for ddq, ddr in pairs:
                 row2 = row + ddr
                 col2 = q + ddq + ((row2 - (row2 & 1)) // 2)
                 if 0 <= row2 < H and 0 <= col2 < W:
-                    out.append(row2 * W + col2)
+                    i = int(rc[row2 * W + col2])
+                    if i >= 0:
+                        out.append(i)
             return tuple(out)
         c = int(cell) % int(self.n_cells)
         row = c // W

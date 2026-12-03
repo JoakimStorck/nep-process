@@ -78,6 +78,9 @@ class WorldParams:
     # klimatband med 64 rader mellan pol och ekvator — se TODO.md, Steg 2.
     width: int = 64
     height: int = 256
+    # Den öppna regionens radie i celler: regionen är en sexhörning om
+    # 3R² + 3R + 1 celler (`Grid.radie`, varldens-skala 5.3). Noll på torusen.
+    radie: int = 0
     size: int = 0      # bekvämlighet för kvadratiska världar; sätter båda
     dt: float = DYGN   # ett dygn (0250)
 
@@ -656,13 +659,14 @@ class World:
         src = self.terrang_fran
         self.terrang_fran = None   # ingen referens kvar till den andra världen
         if src is not None:
-            for namn in ("width", "height", "size", "terrain", "sea_level", "rand"):
+            for namn in ("width", "height", "size", "radie", "terrain", "sea_level", "rand"):
                 if getattr(src.WP, namn) != getattr(self.WP, namn):
                     raise ValueError(f"terrang_fran: {namn} skiljer mellan världarna")
         self.grid = Grid(size=int(self.WP.size),
                          width=int(self.WP.width),
                          height=int(self.WP.height),
-                         rand=str(self.WP.rand))
+                         rand=str(self.WP.rand),
+                         radie=int(self.WP.radie))
         if not self.grid.torus and self.WP.terrain is None:
             raise ValueError("den öppna regionen kräver terräng: randen får sin höjd ur fältet")
 

@@ -112,7 +112,7 @@ import numpy as np
 # 18: plantans ton (`flora_nara_ton`, och `ton` i plantblocket), ett tal ur id
 # i 8 bitar, så att mottagarens färg och form blir desamma för samma planta i
 # när- och mellanbandet; mellanbandet bär inget id.
-PROTOCOL_VERSION = 19
+PROTOCOL_VERSION = 20
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -362,6 +362,12 @@ class ViewFrame:
     omland_hojd01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     omland_yta01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     omland_vat: np.ndarray = field(default_factory=lambda: np.zeros(0, np.uint8))
+    # Regionens platser i bildens ruta (protokoll 20, 0339): 1 där rutans
+    # plats är en cell i regionen. Den sexhörniga regionen fyller inte sin
+    # omslutande ruta; cellfälten sprids ut i rutan, och platserna utanför
+    # bär utfyllnad. `radie` är sexhörningens radie, 0 för en rektangel.
+    radie: int = 0
+    region_mask: np.ndarray = field(default_factory=lambda: np.zeros(0, np.uint8))
 
     # --- ytfördelningen, CSR över celler ---
     #
@@ -822,6 +828,35 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
     om_rand, om_m, om_h, om_y, om_v = _omland_falt(world, e_lo, e_hi)
     sol = _sol(pop.WP, float(getattr(world, "t", 0.0)))
 
+    # Bildens ruta (0339). En sexhörnig region fyller inte sin omslutande
+    # ruta: cellfälten sprids ut på regionens platser i rutan, och allt som
+    # pekar på en cell (anspråkens CSR, plantornas celler) räknas om till
+    # platser. Rutan är bildens rutnät för rutorna, texturerna och viewern.
+    # För torusen och rektangeln är platsen cellen själv.
+    W_r, H_r = int(grid.width), int(grid.height)
+    helt = n_cells == W_r * H_r
+    plats = (np.asarray(grid.cell_row, dtype=np.int64) * W_r
+             + np.asarray(grid.cell_col, dtype=np.int64))
+
+    def ut(a, fyll=0):
+        a = np.asarray(a)
+        if helt or a.shape[0] != n_cells:
+            return a
+        o = np.full(W_r * H_r, fyll, dtype=a.dtype)
+        o[plats] = a
+        return o
+
+    if not helt:
+        per = np.zeros(W_r * H_r, dtype=np.int64)
+        per[plats] = np.diff(np.asarray(starts, dtype=np.int64))
+        starts = np.zeros(W_r * H_r + 1, dtype=np.int64)
+        np.cumsum(per, out=starts[1:])
+        if mf is not None:
+            mf = dict(mf)
+            mf["cell"] = plats[np.asarray(mf["cell"], dtype=np.int64)].astype(np.int32)
+    mask = (np.asarray(grid.region_mask, dtype=np.uint8) if not helt
+            else np.zeros(0, np.uint8))
+
     return ViewFrame(
         grid_width=int(grid.width),
         grid_height=int(grid.height),
@@ -829,14 +864,14 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         t=float(getattr(pop, "t", getattr(world, "t", 0.0)) or 0.0),
         births_total=int(births_total),
         deaths_total=int(deaths_total),
-        detritus01=np.sqrt(_norm(world.detritus, 0.0, CK)).astype(np.float32),
-        flora_shoot01=_norm(store.flora_cell_mass, 0.0, BK).astype(np.float32),
-        temperature=temp.copy(),
-        claimed=np.asarray(store.flora_cell_claimed, dtype=np.float32).copy(),
-        elevation01=elev01,
-        wet_kind=wet,
-        soil01=soil01,
-        vattenyta01=_vattenyta01(world, e_lo, e_hi, has_terr),
+        detritus01=ut(np.sqrt(_norm(world.detritus, 0.0, CK)).astype(np.float32)),
+        flora_shoot01=ut(_norm(store.flora_cell_mass, 0.0, BK).astype(np.float32)),
+        temperature=ut(temp.copy()),
+        claimed=ut(np.asarray(store.flora_cell_claimed, dtype=np.float32).copy()),
+        elevation01=ut(elev01),
+        wet_kind=ut(wet),
+        soil01=ut(soil01),
+        vattenyta01=ut(_vattenyta01(world, e_lo, e_hi, has_terr)),
         has_terrain=has_terr,
         elev_min=e_lo,
         elev_max=e_hi,
@@ -845,6 +880,8 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         omland_hojd01=om_h,
         omland_yta01=om_y,
         omland_vat=om_v,
+        radie=int(getattr(grid, "radie", 0)),
+        region_mask=mask,
         claim_starts=starts,
         claim_share=share,
         claim_fill=fill,
@@ -979,13 +1016,20 @@ class WorldStatic:
     omland_hojd01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     omland_yta01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     omland_vat: np.ndarray = field(default_factory=lambda: np.zeros(0, np.uint8))
+    # Regionens platser i bildens ruta (protokoll 20, 0339): 1 där rutans
+    # plats är en cell i regionen. Den sexhörniga regionen fyller inte sin
+    # omslutande ruta; cellfälten sprids ut i rutan, och platserna utanför
+    # bär utfyllnad. `radie` är sexhörningens radie, 0 för en rektangel.
+    radie: int = 0
+    region_mask: np.ndarray = field(default_factory=lambda: np.zeros(0, np.uint8))
 
 
 # Fält i ViewFrame som bärs av WorldStatic i stället och därför hoppas över vid
 # packning. Mottagaren fyller dem ur den statiska posten. Höjden själv går i
 # rutor sedan protokoll 11 (`TILE_GROUPS["hojd"]`).
 _WIRE_STATIC: frozenset[str] = frozenset({"elev_min", "elev_max", "rand", "omland_m",
-                                           "omland_hojd01", "omland_yta01", "omland_vat"})
+                                           "omland_hojd01", "omland_yta01", "omland_vat",
+                                           "radie", "region_mask"})
 
 
 def static_from_frame(frame: ViewFrame) -> WorldStatic:
@@ -1001,6 +1045,8 @@ def static_from_frame(frame: ViewFrame) -> WorldStatic:
         omland_hojd01=frame.omland_hojd01,
         omland_yta01=frame.omland_yta01,
         omland_vat=frame.omland_vat,
+        radie=int(frame.radie),
+        region_mask=frame.region_mask,
     )
 
 
@@ -1018,7 +1064,8 @@ def apply_static(frame: ViewFrame, static: "WorldStatic | None") -> ViewFrame:
     frame.elev_max = float(static.elev_max)
     frame.rand = str(getattr(static, "rand", "torus"))
     frame.omland_m = int(getattr(static, "omland_m", 0))
-    for _f in ("omland_hojd01", "omland_yta01", "omland_vat"):
+    frame.radie = int(getattr(static, "radie", 0))
+    for _f in ("omland_hojd01", "omland_yta01", "omland_vat", "region_mask"):
         if hasattr(static, _f):
             setattr(frame, _f, getattr(static, _f))
     if not bool(static.has_terrain):

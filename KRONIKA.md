@@ -2764,6 +2764,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0336~~ | faunan vid randen: invandringen som Poissonprocess i utvandringens glidande medeltakt | varldens-skala 5.3, P10 steg 6 | **klart**, se nedan — `oppen6` håller 40–68 djur |
 | ~~0337~~ | bilden på den öppna regionen: omlandet bortom randen, kanten tonad, randen som svag linje (protokoll 19) | bilden 11.3, P10 steg 7 | **klart**, se nedan — självtestet OK på öppen region och torus |
 | ~~0338~~ | `Agent._perform_feeding` returnerar tio värden även i den tidiga returen (`allow_eat <= 0,20`) | kroppen | **klart**, se nedan — bitidentiskt på `liten6`; `oppen6` går 3 000 tick |
+| ~~0339~~ | den öppna regionen är en sexhörning: raka sidor i gittrets radriktningar, glidspegling, bildens ruta | varldens-skala 5.3 punkt 1b, bilden 11.3, P10 | **klart**, se nedan — sidorna 0,97–1,03, hörncellerna 0,92; torusen bitidentisk |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2982,6 +2983,68 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Den öppna regionen är en sexhörning (0339)
+
+*Användarens beslut 3 december: "Ingen mätning, vi gör förändringen."
+Förslaget och skälen står i varldens-skala 5.3 punkt 1b.*
+
+**Byggt:**
+- **`Grid(radie=R, rand="oppen")`** är cellerna inom hexavståndet R från
+  mittcellen, 3R² + 3R + 1 celler, i en ruta om (2R + 1)² platser.
+- **Cell-ID** räknas radvis genom regionens celler. `cell_row`, `cell_col`,
+  `rc_cell` och `region_mask` översätter mellan cell och plats.
+  `cell_of`, `cell_of_many`, `cell_from_rowcol`, `rowcol_of`,
+  `cells_within(_many)` och banden läser dem.
+- **Speglingen** `_spegla_rc` är på rektangeln som förut. På sexhörningen
+  är den en glidspegling i kubkoordinater, (x, y, z) → (2R + 1 − x,
+  −z − R − 1, −y − R) för sidan x = R, permuterad för de andra sidorna.
+  Ringens rad avbildas på randraden cell för cell.
+- **Terrängen** (`plan_xy`) och **omlandet** (`drainage.omland`, ett
+  rektangulärt fönster kring rutan) läser cellernas rad och kolumn.
+- **Scenariot** anger `varld.radie`. `bredd` och `hojd` är fel på den öppna
+  regionen. `oppen6` och `oppen6-utan-fauna` har R = 36 (3 997 celler).
+- **Invariantsvitens rutnätsprov** tar sina celler vid randen ur
+  grannmatrisen.
+- **Bilden (protokoll 20):** `frame_from_pop` sprider cellfälten i rutan och
+  räknar om anspråkens tabell och plantornas celler till platser. Den
+  statiska posten bär `radie` och `region_mask`. Webbklienten skriver bara
+  regionens platser över omlandet, randlinjen är en sexhörning och HUD:ens
+  andelar räknas över regionen. Mellanbandets rutor räknas om till celler
+  med `rc_cell` (`viewer_server`).
+
+**Mätt:**
+- Geometrin (R = 1, 2, 5, 36):
+  - cellantalet är 3R² + 3R + 1, grannarna är symmetriska och 6R celler
+    ligger på avståndet R;
+  - ringen har 6(R + 1) celler, och var och en speglas på randraden;
+  - `cell_of` på cellcentrum ger cellen;
+  - `cells_within_many` och `cells_within` ger samma celler;
+  - punkter upp till tio radier ut speglas in.
+- Fröregnet (`runs/oppen-vatten/froprov_hex.py`, R = 36, jämnt bestånd):
+
+  | | spridning 1,5 | spridning 4 |
+  |---|---|---|
+  | randen, avstånd 0–5 | 0,998–1,002 | 0,998–1,003 |
+  | sidorna utom hörnen | 0,993–1,008 | 0,973–1,033 |
+  | de sex hörncellerna, medel | 0,92 | 0,87 |
+  | inom två celler från hörnen | 1,000 | 1,001 |
+  | tappade frön vid randen | 0,746 | 0,639 |
+
+  Rektangelns sicksack gav 0,90 och 1,09 radvis längs två hela sidor. Nu är
+  avvikelsen samlad i sex celler. Hörnen är 120°, och där sluter sig
+  speglingarna inte som i 90°-hörnen.
+- `oppen6` 400 tick (frö 1): invariantsviten godkänns, näringsdriften är
+  −4,6·10⁻¹² och faunan står på 25 djur (rektangeln: 63). Ett enda frö säger
+  inte om skillnaden är formens.
+- `oppen6-utan-fauna` 100 tick: invariantsviten godkänns.
+- Torusen `liten6` (400 tick) är bitidentisk mot 0338, och självtestet är
+  OK på torusen (989 arrayer och block).
+- På sexhörningen är självtestet OK (1 064), och bilderna finns i
+  `runs/hex/`.
+
+**Förbehåll:** `viewer_pygame` och `platsbild` får bildrutor i rutan men är
+inte prövade på sexhörningen. De skrivs om när torusen tas bort (steg 8).
 
 ### Ätandets tidiga retur ger tio värden (0338)
 

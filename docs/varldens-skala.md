@@ -396,14 +396,50 @@ Rumsliga frågor klipps vid regionen, eftersom randen inte är livsmiljö
 och synens sektorfält. Omlandet är statistiskt likt randbandet.
 
 *Byggt i `Grid` (0323); kopplat till världen och vattnet i 0326
-(`varld.rand: oppen`), inte till populationen.* `Grid(rand="oppen")`
-numrerar randcellerna efter regionens (`n_cells` till `n_total`, 2(W + H) + 2
-stycken) med centrum i `ring_center_x/y`. `neighbor_idx` behåller en rad per
+(`varld.rand: oppen`) och till populationen i 0333–0336.* `Grid(rand="oppen")`
+numrerar randcellerna efter regionens (`n_cells` till `n_total`; 6(R + 1)
+stycken kring sexhörningen) med centrum i `ring_center_x/y`. `neighbor_idx` behåller en rad per
 regioncell och pekar in i ringen; randcellerna har inga egna rader. Fyra pass
 läser fält genom grannmatrisen (höjden, näringens diffusion, avrinningen och
 florans anspråk), och bara de fälten får längden `n_total`. Det som ligger
 utanför regionen är `-1` i `cell_of`, `cell_of_many`, `cell_from_rowcol` och
 `cells_within_many`, och `cells_within` klipps.
+
+**1b. Regionen är en sexhörning.** *Beslutat 3 december, byggt i 0339.*
+Regionen är cellerna inom hexavståndet `radie` R från mittcellen,
+3R² + 3R + 1 celler (R = 36 ger 3 997, nära 64²). Varför:
+- Dess sex sidor följer gittrets tre radriktningar, så en spegling över
+  vilken sida som helst avbildar cell på cell. Rektangelns sidor möttes i
+  sicksack, där fröspeglingen lämnade ±9 % radvis (0334).
+- Den är en cirkel i gittrets eget avstånd, samma mått som `cells_within`
+  och synens räckvidd. Hörnet ligger 15 % längre från mitten än sidans mitt,
+  i rektangeln 41 %.
+- Omkretsen per yta är 7 % kortare än kvadratens, så utbytet över randen är
+  mindre i förhållande till regionens eget liv.
+- Sexhörningar täcker planet, vilket en atlas av regioner (P11) kan bygga på.
+
+*Byggt:* `Grid(radie=R, rand="oppen")` lägger sexhörningen i en omslutande
+ruta om (2R + 1)² platser, som ger positionerna och bildens rutnät. Cell-ID
+räknas radvis genom regionens celler, och `cell_row`/`cell_col` och
+`rc_cell` översätter mellan cell och plats. Speglingen (`_spegla_rc`) är en
+glidspegling i kubkoordinater, som avbildar ringens rad på randraden cell
+för cell, och en punkt utanför ett hörn speglas två gånger. Omlandets
+fönster (`drainage.omland`) är fortfarande en rektangel kring rutan. Rutans
+hörn utanför sexhörningen är omland som allt annat bortom randen. Scenariot
+anger `varld.radie`, och `bredd` och `hojd` är fel på den öppna regionen.
+
+*Mätt* (`runs/oppen-vatten/froprov_hex.py`, R = 36, jämnt bestånd, 400 frön
+per moder):
+- Med speglingen får randen 0,998–1,002 frön per cell och moder på avstånd
+  0–5 celler, mot 1,000 inne i regionen. Tappade frön gav 0,746.
+- Var och en av de sex sidorna, utom hörnen, ligger på 0,993–1,008 vid
+  spridningslängden 1,5 cellbredder och på 0,973–1,033 vid 4. Cellernas
+  slumpspridning är 0,05.
+- De sex hörncellerna får 0,82–1,04, i medel 0,92 (0,75–1,07 och 0,87 vid
+  4). Hörnen är 120°, och speglingarna sluter sig inte där som i
+  rektangelns 90°-hörn. Inom två celler från hörnen är medlet 1,000.
+- `oppen6` går 400 tick, och invariantsviten godkänns med näringsdrift
+  −4,6·10⁻¹². Torusen `liten6` är bitidentisk mot 0338.
 
 **2–4. Terrängen, havet och det som rinner** ägs av geologin och står i
 `docs/geologin-och-vattnet.md` 2.1. I korthet: terrängen är ett fält över
@@ -425,11 +461,10 @@ slumpmässigt har därför nollflöde över randen i förväntan:
   obegränsade rutnätet och speglar cellens rad och kolumn över randen.
   *Mätt* med ett jämnt bestånd (`runs/oppen-vatten/froprov.py`):
   randcellerna får i medel 0,999 frön per moder mot 1,000 inne i regionen.
-  Tappade frön hade gett 0,746. Över- och underkanten är exakta. Vänster-
-  och högerkanten är sicksackformade, eftersom varannan rad är förskjuten en
-  halv cell, och ingen spegling av hexrutnätet avbildar en sådan kant på
-  sig själv. Där växlar randcellerna radvis mellan 0,90 och 1,09, med rätt
-  medel längs kanten. För frön är
+  Tappade frön hade gett 0,746. I rektangeln var över- och underkanten
+  exakta. Vänster- och högerkanten var sicksackformade, eftersom varannan
+  rad är förskjuten en halv cell, och där växlade randcellerna radvis mellan
+  0,90 och 1,09. Sexhörningen (1b, 0339) har bara raka sidor. För frön är
   det samma sak som ett inflöde från ett omland där randbandets plantor
   står spegelvända, eftersom ett frö inte har någon identitet förrän det
   landat.
