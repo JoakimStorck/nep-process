@@ -143,6 +143,16 @@ kontrollerat.
 | `difilippo-2015.pdf` | Di Filippo A, Pederson N, Baliva M, Brunetti M, Dinella A, Kitamura K, Knapp HD, Schirone B, Piovesan G (2015). The longevity of broadleaf deciduous trees in Northern Hemisphere temperate forests: insights from tree-ring series. *Front. Ecol. Evol.* 3: 46 | lövträdens högsta ålder 300–400 år i tempererad gammelskog; långsam tillväxt ger längre liv, och storleken snarare än åldern begränsar livslängden; de äldsta träden levde mest i underordnad ställning (sammanfattningen, s. 1); kärnröta ökar med åldern (s. 2) | **finns** |
 | — | Thomas H (2013). Senescence, ageing and death of the whole plant. *New Phytol.* 197: 696–711 | helplantans åldrande, monokarpi | ska hämtas |
 
+### 10. Växter i vatten (`docs/vaxternas-livscykel.md` 10.10)
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| — | Armstrong W (1979). Aeration in higher plants. *Adv. Bot. Res.* 7: 225–332 | syrets väg genom plantan till rötterna, och rotens syrebrist i vattenmättad mark | saknas |
+| — | Justin SHFW, Armstrong W (1987). The anatomical characteristics of roots and plant response to soil flooding. *New Phytol.* 106: 465–495 | rötternas porositet hos våtmarks- och landarter, och sambandet med tåligheten mot översvämning | saknas |
+| — | Colmer TD (2003). Long-distance transport of gases in plants: a perspective on internal aeration and radial oxygen loss from roots. *Plant Cell Environ.* 26: 17–36 | aerenkymet som gasväg och dess kostnad | saknas |
+| — | Bailey-Serres J, Voesenek LACJ (2008). Flooding stress: acclimations and genetic diversity. *Annu. Rev. Plant Biol.* 59: 313–339 | översvämningens stress: syrebrist, energikris, och strategierna att fly eller tåla | saknas |
+| — | Voesenek LACJ, Bailey-Serres J (2015). Flood adaptive traits and processes: an overview. *New Phytol.* 206: 57–73 | dragen som skiljer tåliga från känsliga växter | saknas |
+
 ### 9. Bilden i realtid (`docs/bilden.md` del II)
 
 | fil | referens | förankrar | status |

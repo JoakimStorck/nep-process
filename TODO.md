@@ -252,6 +252,9 @@ I ordning:
 2. **Kronan ur ljuset**, med kompensationspunkt ur Monsi & Saeki, och sedan
    stjälkens styvhet (steg 4).
 3. **Symbiotisk fixering och klonal tillväxt.**
+4. **Växter i vatten** (10.10): rötternas syre i stället för torka i dränkta
+   celler, och rötternas porositet som ärftligt drag med kostnad. Hänger på
+   höjden (punkt 2) och på källorna i `refs/README.md` avsnitt 10.
 
 Skuggans nisch kan inte uppstå förrän beståndet sluter sig. Därför kommer
 paketet efter P2–P4.
@@ -389,6 +392,8 @@ finns i krönikan.
   återseende; födan är inte lokalt knapp där djuren strider; faunans tak;
   parningsmisslyckande under ~500 djur; parningsradien mot steget per tick;
   ticken som en rak linje mellan två ändpunkter; bete i varje tick.
+- P6: plantor i sjöar svälter av torka i stället för att kvävas; 2,5 % av
+  plantorna står i sjöceller efter två år (förslag i floran 10.10).
 - P6: olika växtstrategier uppstår inte; ingen planta når sin vuxenmassa;
   miljön varierar mest i cellskala.
 - P6: fotosyntesens temperaturkurva. Att lägga upptagets gaussiska grind på

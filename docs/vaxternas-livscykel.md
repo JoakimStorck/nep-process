@@ -183,7 +183,8 @@ Vattnet begränsar kolets inkomst, inte tillväxten direkt (0270, 10.6).
 Transpirationen `Tr_i` dras ur markvattnet oavsett om plantan växer (FAO-56
 dubbla Kc, 0285). Kcb 0,90 och p 0,60 för betesmark. Bara egen cell. Hav
 och sjöceller har inget markvatten, och det är hela regeln för att växter
-inte står i vatten. I en värld utan terräng är vattnet ingen resurs
+inte står i vatten. Regeln är fel mekanism: i vatten saknas syre, inte vatten
+(förslag i 10.10). I en värld utan terräng är vattnet ingen resurs
 (`_water_per_kg_effective`). Rötterna har ingen roll för vattnet förrän ett
 rotdjup finns.
 
@@ -1750,6 +1751,61 @@ lever längst. Ingen klocka.
 att `h0` sätts så att bakgrundsdödligheten för en planta vid `m_ref` blir
 gammelskogens 1–2 % per år, med källa, och att `a` hämtas ur Loehle eller Di
 Filippo om de ger en lutning. Annars märks den okällad.
+
+### 10.10 Växter i vatten: rötternas syre — *Förslag* (3 december)
+
+**Vad bilden visade.** I webbläsaren står små "träd" ute i sjöarna med kronan
+till hälften under ytan (P9 C1). Mätt i `f6-256-utan-fauna-jamvikt`, frö 1,
+över två år efter sjörättelsen (0313): andelen plantor i sjöceller växer från
+0,5 % till 2,5 % (9 000 plantor). Vattnet där de står är oftast några cm djupt
+och som mest omkring 1 m. Plantorna förblir små, med en medianmassa på
+35–50 g mot 300–400 g på land. Sjöarna torkar ofta ut, plantorna gror på den
+torra botten och tynar sedan när vattnet kommer tillbaka.
+
+**Vad modellen gör.** En dränkt cell har inget markvatten (3.7), och det är
+hela regeln för växter i vatten: plantan svälter av *torka* medan den står i
+en sjö. Mekanismen är fel. I vatten är vattnet ingen brist. Bristen är syre
+till rötterna: gas sprider sig långsamt i vatten, en vattenmättad mark blir
+syrefri, och rötternas andning, som är modellerad sedan 0293, kan inte
+fortgå. En landväxt kvävs alltså, och den torkar inte.
+
+**Förslaget, utan artgräns (11):**
+
+1. **Vattnet räcker** i en dränkt cell. Transpirationen begränsas inte av
+   markvattnet där, för en planta vars blad når över ytan.
+2. **Rötternas syre** begränsar rotandningen när marken står under vatten.
+   Det syre rötterna får kommer då inifrån plantan, genom gasfyllda kanaler
+   från de delar som står i luft. Utan det skadas och dör rötterna, och
+   plantan förlorar sitt upptag; den vägen ut finns redan (svälten, 10.9).
+3. **Ett ärftligt drag, rötternas porositet** (aerenkym): andelen gasfylld
+   volym i roten. Den leder syre ned och skyddar mot syrebristen, men den
+   kostar: mindre vävnad per rotvolym och svagare rot. Kostnaden ska tas ur
+   källorna, inte väljas.
+4. **Djupet mot höjden.** En planta vars blad står under ytan når inte
+   luften. Därför hänger förslaget på höjden (10.3, steg 4): en planta måste
+   nå över ytan för att leda syre ned och för att få ljus och kol.
+   Helt nedsänkta vattenväxter, som tar kol och ljus ur vattnet, är ett
+   senare steg och ingår inte här.
+
+Med det kan våtmarks- och vattenformer *uppstå* där vattnet står ofta: hög
+porositet och mjuk stjälk vid stranden och i grunda sjöar, medan
+landformerna behåller sin fördel på torr mark, där porositeten bara kostar.
+I bilden blir formen ett utfall av dragen: en planta med hög porositet och
+låg struktur ritas som vass och inte som en krona (`docs/bilden.md` 9.10).
+
+**Ordning när paketet byggs:** först en mätning av hur ofta och hur länge
+cellerna står under vatten och vilka plantor som står där; sedan syret som
+begränsning utan draget (väntat: sjöbottnarna koloniseras mellan
+översvämningarna och dör tillbaka när vattnet kommer); sedan draget med sin
+kostnad, en ändring per körning.
+
+**Falsifierat om** inga våtmarksformer uppstår trots att cellerna står under
+vatten tillräckligt ofta, eller om porositeten sprider sig också på torr
+mark (då är kostnaden fel).
+
+**Källor som behövs** (`refs/README.md` avsnitt 10): Armstrong 1979, Justin
+& Armstrong 1987, Colmer 2003, Bailey-Serres & Voesenek 2008, Voesenek &
+Bailey-Serres 2015. Inga tal förs in förrän de står där.
 
 ## 11. Vad som inte görs
 
