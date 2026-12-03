@@ -430,6 +430,27 @@ class Grid:
         m = np.mod(i, 2 * n)
         return np.where(m < n, m, 2 * n - 1 - m)
 
+    def cell_of_many_spegel(self, xs, ys) -> np.ndarray:
+        """
+        Som `cell_of_many`, men en punkt utanför den öppna regionen ger sin
+        spegelcell över randen i stället för −1 (`_spegla_index`). Det är vad
+        ett djur ser bortom randen: omlandet är statistiskt likt randbandet
+        (varldens-skala 5.3 punkt 5). Punkterna ändras inte. På torusen är
+        den `cell_of_many`.
+        """
+        if self.torus:
+            return self.cell_of_many(xs, ys)
+        r, c = self._pos_to_rowcol(xs, ys)
+        r = self._spegla_index(np.asarray(r, dtype=np.int64), int(self.height))
+        c = self._spegla_index(np.asarray(c, dtype=np.int64), int(self.width))
+        return (r * np.int64(self.width) + c).astype(np.int32, copy=False)
+
+    def cell_of_spegel(self, x: float, y: float) -> int:
+        """`cell_of_many_spegel` för en punkt."""
+        if self.torus:
+            return int(self.cell_of(x, y))
+        return int(self.cell_of_many_spegel(np.asarray([float(x)]), np.asarray([float(y)]))[0])
+
     def cell_of_many_speglad(self, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
         """
         Cellen där en slumpvis spridd punkt landar. På torusen viks punkten
@@ -668,7 +689,7 @@ class Grid:
             dy = (dy + 0.5 * ey) % ey - 0.5 * ey
         return c[dx * dx + dy * dy <= float(r) * float(r)]
 
-    def cells_within_many(self, cells: object, r: int) -> np.ndarray:
+    def cells_within_many(self, cells: object, r: int, spegel: bool = False) -> np.ndarray:
         """
         Grannskapen kring många celler på en gång.
 
@@ -677,7 +698,8 @@ class Grid:
 
         På den öppna regionen är en plats utanför regionen `-1`, så att formen
         består. **Anroparen måste sålla bort dem**: ett negativt index läser
-        tyst den sista cellen i en numpyarray.
+        tyst den sista cellen i en numpyarray. Med `spegel` ges i stället
+        spegelcellen över randen (`_spegla_index`), som för synen.
 
         Det är den vektoriserade formen av samma topologi — inte en annan
         geometri. Geometrin bor fortfarande bara här.
@@ -709,6 +731,11 @@ class Grid:
         q2 = q[:, None] + dq[None, :]
         if not self.torus:
             col2 = q2 + ((row2 - (row2 & 1)) // 2)
+            if spegel:
+                r3 = self._spegla_index(row2, int(H))
+                c3 = self._spegla_index(col2, int(W))
+                out = (r3 * W + c3).astype(np.int32, copy=False)
+                return out[0] if scalar else out
             inne = (row2 >= 0) & (row2 < H) & (col2 >= 0) & (col2 < W)
             out = np.where(inne, row2 * W + col2, -1).astype(np.int32, copy=False)
             return out[0] if scalar else out

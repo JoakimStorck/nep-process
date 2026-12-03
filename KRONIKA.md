@@ -2760,6 +2760,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0332~~ | näringens diffusion på den öppna regionen: nollgradient mot randen | varldens-skala 5.3, P10 steg 4 | **klart**, se nedan |
 | ~~0333~~ | floran vid randen: rotanspråk och frön speglas; populationen tar den öppna regionen utan fauna | varldens-skala 5.3, P10 steg 5 | **klart**, se nedan |
 | ~~0334~~ | fröspeglingen speglar cellen och inte punkten: radernas förskjutning gav 1,14 och 0,71 frön per moder vid sidokanterna | varldens-skala 5.3, P10 steg 5 | **klart**, se nedan |
+| ~~0335~~ | faunan vid randen: utvandringen och synen bortom randen | varldens-skala 5.3, P10 steg 6 | **klart**, se nedan — utan invandring töms 64² på 50 tick |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2896,6 +2897,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
+| — | `Agent._perform_feeding` returnerar sex värden i sin tidiga retur (`allow_eat <= 0,20`), men anroparen packar upp tio | kroppen | **öppen** — latent, funnen i 0335 |
 
 ### Vad mätningarna ändrade i planen
 
@@ -2978,6 +2980,47 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Faunan vid randen: utvandringen (0335)
+
+*Dynamikändring på den öppna regionen, P10 steg 6, första delen. Torusens
+väg är oförändrad.*
+
+**Byggt:**
+- **Utvandringen.** Ett djur vars förflyttning slutar utanför regionen
+  (`Agent.execute_action_plan`) står kvar på sin sista plats under resten av
+  ticken, så att allt som läser dess cell läser en riktig cell. Det betar
+  inte. Efter rörelsen lämnar det modellen (`Population._utvandra`): inget
+  kadaver, och kroppens kväve bokförs som förlorat över randen
+  (`World._nutrient_utvandrat`, med invariantsvitens halter). En diande unge
+  följer med sin mor. Delstegen i rörelsen hoppar över vattenprovet utanför
+  regionen.
+- **Synen bortom randen.** Sektorfälten (flora, kadaver, kostnad), strålarna
+  och temperaturen läser spegelcellen (`Grid.cell_of_many_spegel`,
+  `cell_of_spegel`, `cells_within_many(spegel=True)`). Sökningen efter en
+  artfrände att möta är klippt, eftersom en spegelbild inte går att möta.
+  Avstånd och striden (`cKDTree`) tar raka avstånd på den öppna regionen.
+- **Spärren** i `seed_fauna` är borta, och nya djur placeras aldrig utanför
+  regionen (`_ar_vatten` svarar ja där).
+- **Scenariot** `oppen6`, som `oppen6-utan-fauna` men med 40 djur.
+
+**Mätt** (`runs/oppen-vatten/utvandring.py`, `oppen6` frö 1):
+
+| tick | djur | döda | utvandrade |
+|---|---|---|---|
+| 1 | 31 | 0 | 9 |
+| 5 | 14 | 0 | 26 |
+| 20 | 2 | 2 | 36 |
+| 50 | 0 | 2 | 38 |
+
+Regionen är 640 m bred, och djuren går 100–280 m per dygn. Utan invandring
+töms den på ett par veckor, så det är invandringen som ska bära
+populationen. `oppen6` 400 tick godkänns av invariantsviten (näringsdrift
+−9,9·10⁻¹⁴), och rökprovet `liten6` godkänns.
+
+**Funnet:** `Agent._perform_feeding` returnerar sex värden i sin tidiga
+retur, men anroparen packar upp tio. Det är latent och står som en öppen
+punkt. Utvandraren hoppar över betet utan att gå den vägen.
 
 ### Fröspeglingen speglar cellen (0334)
 

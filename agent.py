@@ -3441,7 +3441,7 @@ class RaySensors:
                 if j >= int(ray_depths[i]):
                     continue
     
-                cell = int(self.grid.cell_of(float(self._xs[i, j]), float(self._ys[i, j])))
+                cell = int(self.grid.cell_of_spegel(float(self._xs[i, j]), float(self._ys[i, j])))
                 slots = store.slots_in_cell(cell)
                 if slots.size == 0:
                     continue
@@ -3600,6 +3600,8 @@ class Agent:
     # Strömmens förskjutningsbidrag för innevarande tick, lagt av
     # `_drift_system` och konsumerat av `_integrate_motion`.
     _drift_dx: float = field(init=False, default=0.0, repr=False, compare=False)
+    # Satt när djuret gått ut över den öppna regionens rand (P10 steg 6).
+    utvandrad: bool = field(init=False, default=False, repr=False, compare=False)
     _drift_dy: float = field(init=False, default=0.0, repr=False, compare=False)
     # Sektorperceptet som viewern ritar, dietviktat, i kroppsram. Sektor k
     # pekar `(k + 0,5)` sektorbredder från nosen, som `_acc_dir_ang`. Plus
@@ -4548,7 +4550,7 @@ class Agent:
         _sa = np.sin(_b)[:, None]
         _xs = float(self.x) + R * _frak[None, :] * _ca
         _ys = float(self.y) + R * _frak[None, :] * _sa
-        _c = np.asarray(world.grid.cell_of_many(_xs.ravel(), _ys.ravel()))
+        _c = np.asarray(world.grid.cell_of_many_spegel(_xs.ravel(), _ys.ravel()))
         _d = np.asarray(world.water, dtype=np.float64)[_c].reshape(n, np_prov)
 
         # **Värsta provet, inte medelvärdet.** En väg som slutar i djupt vatten
@@ -4829,8 +4831,9 @@ class Agent:
                                           _cy + _d * math.sin(self.heading))
             if world is not None:
                 _c = int(self.grid.cell_of(_nx, _ny))
-                _djup = float(np.asarray(world.water)[_c])
-                if _djup > _ref_djup:
+                # Utanför den öppna regionen går djuret ut i omlandet; det
+                # blir en utvandrare (`execute_action_plan`).
+                if _c >= 0 and float(np.asarray(world.water)[_c]) > _ref_djup:
                     break
             _cx, _cy = _nx, _ny
             _gick += _d
@@ -5294,9 +5297,10 @@ class Agent:
             mx, my, mh, mage = self._nb_mem
             dxm = mx - self.x
             dym = my - self.y
-            ex, ey = float(self.grid.extent_x), float(self.grid.extent_y)
-            dxm -= ex * round(dxm / ex)
-            dym -= ey * round(dym / ey)
+            if self.grid.torus:
+                ex, ey = float(self.grid.extent_x), float(self.grid.extent_y)
+                dxm -= ex * round(dxm / ex)
+                dym -= ey * round(dym / ey)
             dm = math.hypot(dxm, dym)
             rf = float(self.AP.ray_len_front)
             if dm <= rf:
@@ -5396,6 +5400,7 @@ class Agent:
         Returnerar ett explicit underlag för body_system.
         """
         dt = float(ctx.dt)
+        x0, y0 = float(self.x), float(self.y)
     
         speed, E_move = self._integrate_motion(
             ctx=ctx,
@@ -5404,6 +5409,14 @@ class Agent:
             allow_move=float(plan.allow_move),
             explore_drive=float(plan.explore_drive),
         )
+        # **Utvandring** (P10 steg 6, varldens-skala 5.3 punkt 5). Ett djur
+        # som går ut över den öppna regionens rand lämnar modellen. Det står
+        # kvar på sin sista plats i regionen resten av ticken, så att allt som
+        # läser dess cell läser en riktig cell, och det betar inte.
+        # Populationen tar bort det efter rörelsen (`_step_utvandring`).
+        if not self.grid.torus and int(self.grid.cell_of(float(self.x), float(self.y))) < 0:
+            self.utvandrad = True
+            self.x, self.y = x0, y0
     
         (
             food_bio_kg,
@@ -5416,7 +5429,7 @@ class Agent:
             assim_carcass_J,
             assim_bio_N,
             assim_carcass_N,
-        ) = self._perform_feeding(
+        ) = (0.0,) * 10 if self.utvandrad else self._perform_feeding(
             world=world,
             dt=dt,
             allow_eat=float(plan.allow_eat),

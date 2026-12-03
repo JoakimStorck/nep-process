@@ -421,8 +421,8 @@ klart, före beslutet om erosionen.
    och frön som landar utanför speglas in, så ringen är aldrig livsmiljö.
    Populationen tar den öppna regionen; faunan vägras tills steg 6.
    Scenariot `oppen6-utan-fauna` provar den.
-6. **Faunan vid randen.** Rörelse, synfält, parning och strid utan wrap;
-   utvandring och invandring. Invandringen är en Poissonprocess längs randen
+6. **Faunan vid randen.** *Utvandringen och synen klara (0335).* Kvar:
+   invandringen. Invandringen är en Poissonprocess längs randen
    i utvandringens glidande medeltakt, med arvsmassa ur randbandets
    fördelning (beslutat 3 december).
 7. **Bilden.** `viewer_pygame`, `viewframe`, `platsbild` och webben utan
@@ -544,6 +544,9 @@ finns i krönikan.
 
 ### 6.2 Små rättelser, oberoende av paketen
 
+- `Agent._perform_feeding` returnerar sex värden i sin tidiga retur
+  (`allow_eat <= 0,20`), men anroparen packar upp tio. Vägen har aldrig
+  nåtts, så felet är latent (funnet i 0335).
 - Floran har ingen ålder i `store.age` (rapportens A10).
 - Logga andelen vatten- och ljusbundna som medel över intervallet i stället
   för som ögonblicksbild (A12). Taktstyrningen rättades i 0274.

@@ -390,8 +390,10 @@ randvillkoret, alltså höjd ur terrängfältet, halter och flöden in och ut.
 De heta passen förblir fria från masker, eftersom varje cell i regionen
 fortfarande har sex grannar. Randcellen är också gränssnittet mot omlandet,
 cell för cell, oavsett om omlandet blir konkret eller statistiskt.
-Rumsliga frågor (`cells_within`, synfältet, spridningens landning)
-klipps vid regionen, eftersom randen inte är livsmiljö.
+Rumsliga frågor klipps vid regionen, eftersom randen inte är livsmiljö
+(`cells_within`, och sökningen efter en artfrände att möta). Det som ser ut
+över randen speglas däremot (0333–0335): spridningens landning, rotanspråken
+och synens sektorfält. Omlandet är statistiskt likt randbandet.
 
 *Byggt i `Grid` (0323); kopplat till världen och vattnet i 0326
 (`varld.rand: oppen`), inte till populationen.* `Grid(rand="oppen")`
@@ -439,6 +441,17 @@ slumpmässigt har därför nollflöde över randen i förväntan:
   Poissonprocess längs randen i utvandringens glidande medeltakt, med
   arvsmassa ur randbandets fördelning. Medelvärdets tidsfönster är en
   konstant som väljs när steget byggs.
+
+  *Utvandringen byggd (0335):* ett djur vars förflyttning slutar utanför
+  regionen står kvar på sin sista plats under resten av ticken. Det betar
+  inte, och efter rörelsen lämnar det modellen (`Population._utvandra`).
+  En diande unge följer med sin mor. Kroppens kväve bokförs som förlorat
+  över randen (`World._nutrient_utvandrat`). Synens sektorfält läser
+  spegelcellen bortom randen (`Grid.cell_of_many_spegel`,
+  `cells_within_many(spegel=True)`), medan sökningen efter en artfrände
+  bara ser riktiga djur. *Mätt:* i `oppen6` (64², 640 m) går 9 av 40 djur ut
+  redan första ticken, och efter 50 tick är 38 utvandrade och 2 döda.
+  Regionen är liten mot djurens dagliga sträcka på 100–280 m.
 
 En hård rand, en vägg som djuren studsar mot, görs inte (§8).
 

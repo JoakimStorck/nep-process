@@ -605,7 +605,7 @@ def _mat_riktning(agent) -> None:
             S6 = int(len(f))
             ang = float(agent.heading) + (np.arange(S6, dtype=np.float64) + 0.5) \
                 * (2.0 * math.pi / S6)
-            c = w.grid.cell_of_many(float(agent.x) + 2.0 * np.cos(ang),
+            c = w.grid.cell_of_many_spegel(float(agent.x) + 2.0 * np.cos(ang),
                                     float(agent.y) + 2.0 * np.sin(ang))
             vat = float((np.asarray(w.water, dtype=np.float64)[np.asarray(c)]
                          > float(w.WP.submerged_threshold)).mean())

@@ -588,6 +588,8 @@ class Population:
         # Kumulativt antal dödsfall där ingen dödsorsak sattes. Ska förbli noll;
         # se check_death_cause_set i invariants.py.
         self._deaths_without_cause = 0
+        # Djur som gått ut över den öppna regionens rand (P10 steg 6).
+        self._n_utvandrare = 0
 
         self._flora_summary_cache = None
 
@@ -2194,12 +2196,18 @@ class Population:
         return self._torr_position()
 
     def _ar_vatten(self, x: float, y: float) -> bool:
-        """Står positionen under vatten? Falskt i en värld utan hydrologi."""
+        """
+        Står positionen under vatten? Falskt i en värld utan hydrologi.
+        Utanför den öppna regionen är svaret sant: ingen plats där är
+        beboelig, och den som letar en plats för ett nytt djur försöker igen.
+        """
+        c = int(self.grid.cell_of(float(x), float(y)))
+        if c < 0:
+            return True
         w = self.world
         if getattr(w, "drainage", None) is None:
             return False
-        return bool(float(w.water[self.grid.cell_of(float(x), float(y))])
-                    > float(w.WP.submerged_threshold))
+        return bool(float(w.water[c]) > float(w.WP.submerged_threshold))
 
     def _torr_position(self) -> tuple[float, float]:
         """Lotta tills marken är torr. Ger upp efter `_TORR_FORSOK` försök."""
@@ -2220,11 +2228,6 @@ class Population:
         tjugo djur låg därför över bärkraften just då fastän de legat under
         den i den färdiga världen.
         """
-        if int(n) > 0 and str(getattr(self.WP, "rand", "torus")) != "torus":
-            # Faunan räknar ännu med torusen: rörelse, synfält och djur som
-            # når randen skulle tyst läsa cell -1 (P10 steg 6).
-            raise NotImplementedError(
-                "faunan på den öppna regionen är P10 steg 6 och inte byggd")
         _h_dim = max(0, int(self.PP.h_dim))
         in_dim = int(Agent.OBS_DIM) + _h_dim
         out_dim = int(Agent.OUT_DIM) + _h_dim
@@ -3966,8 +3969,9 @@ class Population:
         
         Detta läser `store.flora_cell_mass`, som byggs om från levande flora i
         OrganismStore. Source of truth för flora ligger fortfarande i store-slotsen.
+        Bortom den öppna regionens rand läses spegelcellen.
         """
-        cell = int(self.grid.cell_of(float(x), float(y)))
+        cell = int(self.grid.cell_of_spegel(float(x), float(y)))
         return float(self.store.flora_cell_mass[cell])
 
     def sample_flora_rays(self, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
@@ -3984,7 +3988,7 @@ class Population:
     
         out = np.empty(xs.shape, dtype=np.float32)
     
-        cells = self.grid.cell_of_many(xs, ys)
+        cells = self.grid.cell_of_many_spegel(xs, ys)
         out[:] = self.store.flora_cell_mass[cells]
     
         return out
@@ -4457,7 +4461,7 @@ class Population:
         xs = np.fromiter((a.x for a in alive), dtype=np.float64, count=n)
         ys = np.fromiter((a.y for a in alive), dtype=np.float64, count=n)
         cell0 = self.grid.cell_of_many(xs, ys).astype(np.int64, copy=False)
-        cells = self.grid.cells_within_many(cell0, r_max).astype(np.int64, copy=False)
+        cells = self.grid.cells_within_many(cell0, r_max, spegel=True).astype(np.int64, copy=False)
 
         Kb = float(getattr(self.WP, "B_sense_K", 0.0))
         Kc = float(getattr(self.WP, "C_sense_K", 0.0))
@@ -4634,9 +4638,12 @@ class Population:
         xs = np.fromiter((a.x for a in sub), dtype=np.float64, count=n)
         ys = np.fromiter((a.y for a in sub), dtype=np.float64, count=n)
         cell0 = self.grid.cell_of_many(xs, ys).astype(np.int64, copy=False)
+        # Klippt och inte speglat: artfränden är en individ som går att möta,
+        # och en spegelbild bortom randen är ingen (P10 steg 6). Sektorfälten
+        # ser däremot omlandet speglat.
         cells = self.grid.cells_within_many(cell0, r_top).astype(np.int64, copy=False)
 
-        occ = counts[cells] > 0
+        occ = (cells >= 0) & (counts[np.maximum(cells, 0)] > 0)
         rows, cols = np.nonzero(occ)
         if rows.size == 0:
             return out
@@ -4661,10 +4668,14 @@ class Population:
         by = st.pos_y[cand_slot].astype(np.float64, copy=False)
         ex = float(self.grid.extent_x)
         ey = float(self.grid.extent_y)
-        dx = (bx - ax) % ex
-        dy = (by - ay) % ey
-        dx = np.where(dx > 0.5 * ex, dx - ex, dx)
-        dy = np.where(dy > 0.5 * ey, dy - ey, dy)
+        if self.grid.torus:
+            dx = (bx - ax) % ex
+            dy = (by - ay) % ey
+            dx = np.where(dx > 0.5 * ex, dx - ex, dx)
+            dy = np.where(dy > 0.5 * ey, dy - ey, dy)
+        else:
+            dx = bx - ax
+            dy = by - ay
         dist = np.sqrt(dx * dx + dy * dy)
 
         heads = np.fromiter((a.heading for a in sub), dtype=np.float64, count=n)
@@ -5095,6 +5106,22 @@ class Population:
         
             body_inputs.append((a, body_in))
             body_slots.append(int(plan_slots[i]))
+
+        # Utvandrarna lämnar modellen efter rörelsen (P10 steg 6). En diande
+        # unge följer med sin mor.
+        if not self.grid.torus:
+            ut = {int(a.id) for a, _ in body_inputs if a.utvandrad}
+            if ut:
+                t_nu = float(ctx.t)
+                for a, _ in body_inputs:
+                    if not a.utvandrad and a.dias(t_nu) and int(a.mother_id) in ut:
+                        a.utvandrad = True
+                keep = [k for k, (a, _) in enumerate(body_inputs) if not a.utvandrad]
+                for a, _ in body_inputs:
+                    if a.utvandrad:
+                        self._utvandra(a)
+                body_inputs = [body_inputs[k] for k in keep]
+                body_slots = [body_slots[k] for k in keep]
         
         return BodyBatch(
             body_inputs=body_inputs,
@@ -5166,12 +5193,14 @@ class Population:
         ex = float(self.grid.extent_x)
         ey = float(self.grid.extent_y)
         pos = np.empty((len(kand), 2), dtype=np.float64)
+        torus = bool(self.grid.torus)
         for k, i in enumerate(kand):
             a = plans[i][0]
-            pos[k, 0] = float(a.x) % ex
-            pos[k, 1] = float(a.y) % ey
+            pos[k, 0] = float(a.x) % ex if torus else float(a.x)
+            pos[k, 1] = float(a.y) % ey if torus else float(a.y)
         rng_ = float(self.AP.attack_range)
-        par = cKDTree(pos, boxsize=[ex, ey]).query_pairs(rng_, output_type="ndarray")
+        par = cKDTree(pos, boxsize=[ex, ey] if torus else None).query_pairs(
+            rng_, output_type="ndarray")
         if par.size == 0:
             return plans, plan_slots
         d = pos[par[:, 0]] - pos[par[:, 1]]
@@ -5298,6 +5327,49 @@ class Population:
 
         ny = np.argsort(nyckel, kind="stable")
         return [plans[int(i)] for i in ny], np.asarray(plan_slots)[ny]
+
+    def _utvandra(self, a: Agent) -> None:
+        """
+        Ett djur som gått ut över den öppna regionens rand lämnar modellen
+        (P10 steg 6, varldens-skala 5.3 punkt 5). Det dör inte, så det lämnar
+        inget kadaver. Kroppens kväve bokförs som förlorat över randen
+        (`World._nutrient_utvandrat`, en del av `_nutrient_lost_total`), med
+        samma halter som invariantsviten räknar en levande kropp med.
+        Utflödena som kroppen samlat under ticken töms först, där djuret
+        stod sist i regionen.
+        """
+        self._flush_body_outputs(a)
+        b = a.body
+        slot = int(a.store_slot)
+        s = float(self.store.structure[slot]) if slot >= 0 else 0.25
+        p = 1.0 - min(1.0, max(0.0, s))
+        N_body = float(b.M) * N_PER_KG_PROTEIN * p
+        N_body += float(getattr(b, "N_pool", 0.0)) * N_PER_KG_PROTEIN
+        if bool(b.gestating):
+            N_body += float(b.gest_M) * N_PER_KG_PROTEIN * p
+        w = self.world
+        w._nutrient_lost_total += N_body
+        w._nutrient_utvandrat += N_body
+        self._efl_add("E_utvandrat", -float(b.E_total()))
+        self._n_utvandrare += 1
+
+        self._banks[a._policy_key].release(a._policy_slot)
+        if slot >= 0:
+            self._write_alive_to_store(slot, False)
+            self._slot_to_agent[slot] = None
+            self.store.release_slot(slot)
+        a.store_slot = -1
+        b.alive = False
+        b.death_cause = "utvandrad"
+        b.M = 0.0
+        b.M_fast = 0.0
+        b.M_slow = 0.0
+        b.gest_M = 0.0
+        b.gestating = False
+        if hasattr(b, "N_pool"):
+            b.N_pool = 0.0
+        self.agents = [x for x in self.agents if x is not a]
+        self._fauna_slots(rebuild=True)
 
     def _flush_body_outputs(self, a: Agent) -> None:
         """
@@ -6058,7 +6130,7 @@ class Population:
             for r, ii in per_r.items():
                 ii = np.asarray(ii, dtype=np.int64)
                 _, _, dist, _, _ = self._sector_tables(r, 6)
-                cells = self.grid.cells_within_many(c0[ii], r).astype(np.int64)
+                cells = self.grid.cells_within_many(c0[ii], r, spegel=True).astype(np.int64)
                 d_m = dist.astype(np.float64)[None, :] * steg_m
                 Mi = M[ii][:, None]
                 Ic = _ph.intagstakt_kg_min(Mi, rho_cell[cells])

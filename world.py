@@ -827,6 +827,11 @@ class World:
         # Det som lämnar den öppna regionen över randen, löst och som förna
         # (P10). Ingår i `_nutrient_lost_total`; noll på torusen.
         self._nutrient_ut_rand = 0.0
+        # Kväve i djurkroppar som lämnat regionen över randen (utvandrare)
+        # respektive kommit in (invandrare), P10 steg 6. Ingår i
+        # `_nutrient_lost_total` respektive `_nutrient_added_total`.
+        self._nutrient_utvandrat = 0.0
+        self._nutrient_invandrat = 0.0
 
         # Aktiveringar och avaktiveringar samlas och slås ihop en gång per tick.
         # Att göra dem direkt mot arrayen kostade O(n) per händelse, vilket dög
@@ -1115,7 +1120,7 @@ class World:
         Anroparen i agent.py bör på sikt slå upp cellen själv; det hör till
         Steg 5b när fauna blir store-first.
         """
-        return self.temperature_of_cell(self.grid.cell_of(float(x), float(y)))
+        return self.temperature_of_cell(self.grid.cell_of_spegel(float(x), float(y)))
 
 
     # -------------------------
@@ -1977,7 +1982,7 @@ class World:
         dött; vad det är värt visar sig när det äter. Att ge kadavret en egen
         sinneskanal vore en större ändring än den här defekten motiverar.
         """
-        c = self.grid.cell_of(float(x), float(y))
+        c = self.grid.cell_of_spegel(float(x), float(y))
         return float(self.detritus[c]) + float(self.carcass[c])
 
     def sample_many_carcass(
@@ -1991,9 +1996,9 @@ class World:
 
         Ingen interpolation: fältet är styckvis konstant per cell, så en
         organism läser cellens värde. `tmp` togs bort med den bilinjära
-        mellanlagringen.
+        mellanlagringen. Bortom den öppna regionens rand läses spegelcellen.
         """
-        cells = self.grid.cell_of_many(xs, ys)
+        cells = self.grid.cell_of_many_spegel(xs, ys)
         if outC is None:
             return (self.detritus[cells] + self.carcass[cells]).astype(
                 np.float32, copy=False)
