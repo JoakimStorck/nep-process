@@ -658,7 +658,10 @@ och horisonten 100 m bort; jordens horisont ligger 4,7 km bort. Ett klot kan
 dessutom inte täckas med bara sexhörningar. Världen är ett utsnitt av ett
 landskap, och torusen ersätts av en öppen region med terrängen som ett fält
 över planet (`docs/varldens-skala.md` 5.3, beslutat 3 december). Då finns
-terrängen också bortom randen, och vad bilden ska visa där avgörs i P10.
+terrängen också bortom randen. **Beslutat 3 december:** bilden ritar
+terrängen bortom randen, med havet och sjöarna ur omlandet men utan plantor
+och djur. Luftperspektivet sätter gränsen för sikten som i dag, och randen
+markeras svagt (P10 steg 7).
 
 **Byggt:** torusen har ingen ny plats längre bort än halva världens minsta
 utsträckning (`R`, 1,19 km vid 256²) från kameran, bara samma platser igen.

@@ -2756,6 +2756,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0328~~ | topografins statistik ur Copernicus: analysskriptet `topografi_analys.py` och rapporten; fyra typlandskap, sextio slumpvisa rutor och modellens fält | geologin 2.2, P10 3c | **klart**, se nedan — H 0,66 håller; spektrumet fortsätter förbi 5 km; modellens knäck är omvänd; sänkor 3,8 % mot modellens 35 % |
 | ~~0329~~ | terrängen som fält på klotet: vågvektorer i rummet, regionen i tangentplanet vid sin position, spektrumet ur 0328 och normering i bandet 200 m – 1 km | geologin 2.2, P10 3c | **klart**, se nedan — spektrum och relief som landskapets median; sänkorna 32 % som väntat |
 | ~~0330~~ | skorpan: ett långvågigt fält på klotet avbildat på jordens hypsografiska kurva ur ETOPO 2022 | geologin 2.2, P10 3c | **klart**, se nedan — 28,6 % land; sänkorna fortfarande 20–33 % mot 3,8 % |
+| ~~0331~~ | erosionsförsöket: strömkraftslagen med fältet som lyftning ger landskapets sänkor, relief och spektrum | geologin 2.2, P11 | **mätt**, se nedan — inte byggt; 3c pausad som P11 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2891,7 +2892,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | frön gror i havsceller och plantorna står kvar och svälter; havet torkar aldrig ut | floran, P6 | **öppen** — sett i bilden (0320): 0,76 % av plantorna i havet efter 300 dygn i `f6-256-utan-fauna-jamvikt`, median 39 g, andelen växer; floran 10.10 |
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
-| — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330); provet klaras inte, beslut om erosionen väntar |
+| — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
 
 ### Vad mätningarna ändrade i planen
 
@@ -2974,6 +2975,39 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Erosionsförsöket (0331)
+
+*Försök vid sidan av modellen; inget i simuleringen ändras.* Tabeller i
+geologin 2.2.
+
+**Fråga:** formar en erosionshistoria planetens landskap så att det blir
+utskuret av vattnet? Efter skorpan (0330) har landskapet 20–33 % slutna
+sänkor, mot verklighetens 3,8 %.
+
+**Försöket:** `erosion_forsok.py` tar planetens höjd vid de tre platserna
+från 0330 (61 km i 30 m). Strömkraftslagen löses implicit (Braun & Willett
+2013) tillsammans med diffusion på sluttningarna, K = 10⁻⁵ per år och D =
+0,005 m²/år.
+
+**Utfall:**
+- Utan lyftning töms sänkorna (kusten 2,3 % vid 1 miljon år), men reliefen
+  blir bara hälften av landskapets.
+- Med fältet som lyftning (styrka 1 per miljon år, 2 miljoner år) blir
+  sänkorna 1,9/11,9/5,3 %, reliefen 5,7–6,9 m på 1 km och 18–22 m på 10 km,
+  och spektrumet 3,8–3,9/2,9–3,0. Landskapet har 3,8 %, 5,3/18,3 m och
+  3,70/2,79.
+- Förbehåll: läget är inte i jämvikt, medelhöjden flyttar sig 40–170 m,
+  konstanterna är valda och bara frö 1 är prövat.
+
+**Två fel rättades i försöket och ska inte göras om:**
+- Tillflöden som skär ned till sjöns botten ger sänkor som växer igen. En
+  sjös yta är basnivån.
+- En fast kant mot ett inre som sjunker (fältets långa vågor) ger
+  jättebassänger. Kanten ska följa tektoniken.
+
+**Beslut:** användaren pausar topografin och erosionen. Fortsättningen
+står som P11, och erosionen avgörs efter att landskapet setts i viewern.
 
 ### Skorpan (0330)
 

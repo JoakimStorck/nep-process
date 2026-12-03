@@ -411,39 +411,62 @@ klart, före beslutet om erosionen.
      ur ETOPO 2022, och planeten får 28,6 % land. **Provet klaras inte:**
      sänkorna är 20–33 % och sjöarna 18–38 %, mot landskapets 3,8 %. Det
      väntar på användarens beslut (tabellen nedan).
-   - **Del-stegen som återstår**, i ordning:
-     2. **Atlasverktyget**: fröets planet som bild och platsförslag efter
-        latitudband, avstånd till kust och höjd.
-     3. **Amplitudfältet**: ett långsamt varierande fält som modulerar
-        amplituden, med spännvidd ~20 gånger mellan landskap och
-        variationskoefficient ~0,7 inom ett.
-     4. **Omlandets upplösningsnivåer** och kostnaden: omlandet 512 runt
-        1024² tar 67 s; de långa moderna på grövre gitter.
-     5. **Provet**: sjöar och sänkor, efter beslutet om erosionen.
-   - **Kvar av analysen:** kontroll mot en markmodell utan skog (FABDEM)
-     för några rutor, och planetens skala ur ETOPO 2022 för skorpans
-     kalibrering.
-     Copernicus 30 m finns fritt på AWS, så analysen kan också dra många
-     slumpvis valda landskap; sjöandelen ur HydroLAKES.
-   - **Källorna** (`refs/README.md` 12) finns alla: Eakins 2012, Gagnon
-     2006, Messager 2016, Verpoorter 2014, Perron 2008 och Amante 2009.
+   - *Erosionsförsöket: mätt (0331), inte byggt.* Fortsättningen av 3c är
+     **pausad** (användaren 3 december) och står som P11.
 4. **Näringens diffusion och massbalansen.** Nollgradient mot randen;
    invarianten får kontona ut och in.
 5. **Floran vid randen.** Anspråkens överskott och fröna, som speglas;
    ringen är aldrig livsmiljö.
 6. **Faunan vid randen.** Rörelse, synfält, parning och strid utan wrap;
-   utvandring och invandring. Takten, platsen och arvsmassans form avgörs
-   här av användaren.
+   utvandring och invandring. Invandringen är en Poissonprocess längs randen
+   i utvandringens glidande medeltakt, med arvsmassa ur randbandets
+   fördelning (beslutat 3 december).
 7. **Bilden.** `viewer_pygame`, `viewframe`, `platsbild` och webben utan
-   wrap; `band_lat` och `cell_lat` går, eftersom bara viewern läser dem. Vad
-   som syns bortom randen, där terrängfältet finns men ingen biologi, avgörs
-   här.
+   wrap; `band_lat` och `cell_lat` går, eftersom bara viewern läser dem.
+   Bortom randen ritas terrängen med hav och sjöar men utan biologi,
+   luftperspektivet som i dag och randen svagt markerad (beslutat 3
+   december).
 8. **Bytet.** Förval öppen; scenarierna skrivs om (bort `hav_andel`,
    `hav_lutning`, `lambda_max_frac`; in regionens position på planeten); körning till
    milstolpe med rapport. Därefter tas torusen och nyckeln bort.
 
 Därefter, när användaren avgjort det: omlandet (varldens-skala 6), med
 inflöde uppströms, konton och migration. Havet utanför är planetens (5.4).
+
+### P11. Planetens landskap: fortsättningen av P10 3c (pausad 3 december)
+
+*Pausad av användaren 3 december: topografin och erosionen har kommit
+tillräckligt långt för nu.* Läget: planeten finns (fältet på klotet 0329,
+skorpan 0330), men regionens landskap har 20–33 % slutna sänkor mot
+verklighetens 3,8 %. Erosionsförsöket (0331, geologin 2.2) visar att
+tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
+
+1. **Beslut om erosionen**, efter att landskapet setts i viewern (P10
+   steg 7): byggs en erosionshistoria in vid världens tillkomst
+   (strömkraftslagen med fältet som lyftning), konditioneras terrängen på
+   annat sätt, eller får sjöarna stå?
+2. **Om erosionen byggs:** konstanterna kalibreras mot 0328 (K, D,
+   lyftningen och tiden; fler frön, längre tid mot jämvikt). Medelhöjdens
+   drift hanteras så att planeten följer jordens kurva, och det korta
+   bandets lutning rättas. Försöket flyttas till hexgittret i modellens
+   upplösning och körs över omlandet.
+3. **Cachen:** samma frö, parametrar, position och kod ger samma landskap,
+   så generering, omland och erosion sparas på disk under en nyckel som
+   täcker allt detta (källkodens och hypsometrins kontrollsummor
+   inräknade). Cachen gäller per region, eller per ruta i ett fast rutnät på
+   planeten om regionerna ska passa ihop (erosionen är inte lokal). Cachen
+   bevisas med bitprov.
+4. **Atlasverktyget**: fröets planet som bild och platsförslag efter
+   latitudband, avstånd till kust och höjd.
+5. **Amplitudfältet**: ett långsamt varierande fält som modulerar
+   amplituden, med spännvidd ~20 gånger mellan landskap och
+   variationskoefficient ~0,7 inom ett.
+6. **Omlandets upplösningsnivåer** och kostnaden: omlandet 512 runt 1024²
+   tar 67 s; de långa moderna på grövre gitter.
+7. **Provet**: sjöar och sänkor mot 0328.
+8. **Kvar av analysen:** kontroll mot en markmodell utan skog (FABDEM) för
+   några rutor; sjöandelen ur HydroLAKES. Plattorna, som relief längs
+   gränserna, kommer efter skorpan.
 
 ---
 
@@ -455,11 +478,8 @@ inflöde uppströms, konton och migration. Havet utanför är planetens (5.4).
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
-| invandringens takt, plats och arvsmassa | P10 steg 6 | varldens-skala 5.3 |
-| vad bilden visar bortom randen | P10 steg 7 | bilden 11.3 |
-| landskapet är inte utskuret av vattnet: sänkorna är 20–33 % mot 3,8 % även med skorpan (0330). Ska terrängen formas av en erosionshistoria vid världens tillkomst (strömkraftslagen, engångs och statisk), konditioneras på annat sätt, eller får sjöarna stå? | P10 steg 3c | geologin 2.2 (0330) |
-| omlandets upplösningsnivåer | P10 steg 3c | varldens-skala 5.4, geologin 2.2 |
-| det fraktala fältets band på klotet, ur analysen: om spektret fortsätter förbi `lambda_max` (5 km tills vidare) och om `beta` ska följa Hurstkurvan över knäcken | P10 steg 3c, efter analysen | geologin 2.1–2.2 |
+| landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
+| omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
 
 ---
 

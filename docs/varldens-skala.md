@@ -421,8 +421,10 @@ slumpmässigt har därför nollflöde över randen i förväntan:
   inte en reflektion. Ett djur som lämnar regionen är en **utvandrare**: det
   lämnar modellen och bokförs, men det dör inte. **Invandrare** kommer in
   över randen i samma takt, som nya individer med nya id, med arvsmassa ur
-  randbandets fördelning. Takten, platsen och arvsmassans form avgörs när
-  faunans steg byggs.
+  randbandets fördelning. **Beslutat 3 december:** invandringen är en
+  Poissonprocess längs randen i utvandringens glidande medeltakt, med
+  arvsmassa ur randbandets fördelning. Medelvärdets tidsfönster är en
+  konstant som väljs när steget byggs.
 
 En hård rand, en vägg som djuren studsar mot, görs inte (§8).
 

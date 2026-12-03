@@ -546,11 +546,60 @@ cos latitud; `topografi_analys.py hypsometri`): land 29,09 % av ytan (Eakins
 - Världen går att bygga vid positionen. Inga brott mot `check_drainage`, och
   vattnet ett år går ihop på 4·10⁻¹⁴.
 
-**Öppet:** omlandets upplösningsnivåer mellan regionens tio meter och
-klotets grova karta, med 0327:s full upplösning som facit. Och om
-terrängen ska konditioneras hydrologiskt: ett gaussiskt fält har slutna
-sänkor överallt även med rätt spektrum, eftersom inget i det leder vatten.
-Det avgörs efter provet när planeten är byggd.
+#### Erosionsförsöket — *Mätt* (3 december, 0331), inte byggt
+
+Ett försök vid sidan av modellen (`erosion_forsok.py`, loggar i
+`runs/erosion/`): planetens höjd vid de tre platserna, 2048² punkter à 30 m
+(61 km), med åtta grannar och inte modellens hexgitter. **Strömkraftslagen**
+dh/dt = −K·A^0,5·S, löst implicit i flödesordningen (Braun & Willett 2013),
+med mottagarna på den fyllda ytan. En sjös yta är basnivå för strömmen som
+rinner ut i den, och under ytan eroderar ingenting. Sluttningarna har
+diffusion, D = 0,005 m²/år. K = 10⁻⁵ per år, och steget är 20 000 år.
+K, D och lyftningen är valda, inte kalibrerade. Bara frö 1.
+
+**Utan lyftning** töms sänkorna men reliefen nöts ned:
+
+| plats | sänkor > 1 m, början → 1 → 2 miljoner år | relief 1/10 km vid 1 miljon år |
+|---|---|---|
+| kust | 20,5 → 2,3 → 0,8 % | 3,2 / 10,6 m |
+| inland | 32,7 → 11,9 → 9,2 % | 2,9 / 9,3 m |
+| kontinentens inre | 27,2 → 5,3 → 2,0 % | 3,1 / 10,6 m |
+
+**Med lyftning**, där det fraktala fältet är tektoniken: höjden börjar
+som skorpan, och fältet lyfts in med styrka 1 per miljon år medan erosionen
+verkar. Bara havet ligger stilla, och utsnittets kant lyfts men eroderas inte.
+Efter 2 miljoner år:
+
+| plats | sänkor > 1 m (hela / inre hälften) | relief 1/10 km | spektrum γ 0,1–1 / 1–10 km |
+|---|---|---|---|
+| kust | 1,9 / 0,5 % | 6,9 / 21,6 m | 3,79 / 3,01 |
+| inland | 11,9 / 13,7 % | 5,7 / 17,9 m | 3,93 / 2,86 |
+| kontinentens inre | 5,3 / 6,9 % | 6,0 / 19,6 m | 3,91 / 2,93 |
+| landskapet (0328) | 3,8 % (0,3–12 %) | 5,3 / 18,3 m | 3,70 / 2,79 |
+
+**Slutsatser:**
+- Tektonik och erosion tillsammans ger samtidigt landskapets sänkor, relief och
+  spektrum. Erosion ensam ger hälften av reliefen.
+- Läget är inte i jämvikt efter 2 miljoner år: reliefen växer och sänkorna
+  minskar fortfarande.
+- Medelhöjden flyttar sig 40–170 m, och planeten följer då inte längre
+  jordens kurva exakt.
+- Det korta bandet blir något för brant, troligen för att diffusionen är för
+  stark.
+- Kostnaden är ~100 s för 2048² och 100 steg.
+- Fel som rättades under försöket: att låta tillflöden skära ned till
+  sjöbotten gav sänkor som växte igen, och en fast kant mot ett sjunkande
+  inre gav jättebassänger.
+
+Om resultatet byggs in blir landskapet beroende av utsnittet, eftersom
+erosionen inte är lokal. Två överlappande regioner får då inte samma
+höjd där de möts. Det kan lösas med en cache per region, eller med rutor i
+ett fast rutnät på planeten som eroderas med överlapp.
+
+**Öppet** (pausat 3 december, `TODO.md` P11): om erosionshistorien ska byggas
+in och med vilka konstanter, och omlandets upplösningsnivåer mellan
+regionens tio meter och klotets grova karta, med 0327:s full upplösning som
+facit.
 
 ---
 
