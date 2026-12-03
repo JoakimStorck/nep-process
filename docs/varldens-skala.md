@@ -453,6 +453,19 @@ slumpmässigt har därför nollflöde över randen i förväntan:
   redan första ticken, och efter 50 tick är 38 utvandrade och 2 döda.
   Regionen är liten mot djurens dagliga sträcka på 100–280 m.
 
+  *Invandringen byggd (0336):* takten är utvandringens glidande medel med
+  fönstret `invandring_fonster_man` = 1 månad (valt), biaskorrigerat
+  eftersom medlet startar från noll. Antalet per tick är Poissonfördelat.
+  Platsen är en randcell vald jämnt längs randen, och en ny om cellen står
+  under vatten. Randbandets fördelning är de djur som nyss gått ut över
+  randen. Invandraren är en spegelbild av en slumpvis vald utvandrare från
+  fönstret: samma ålder, massa, reserv, slitage och skada, och arvsmassan
+  muterad som hos en avkomma. Den får ett nytt id, och könet dras på nytt.
+  Kroppens kväve bokförs som tillfört (`World._nutrient_invandrat`).
+  *Mätt* i `oppen6`: populationen står på 40–68 djur i 400 tick, och
+  ungefär 11 djur per tick går ut och lika många kommer in (4 367 ut,
+  4 455 in).
+
 En hård rand, en vägg som djuren studsar mot, görs inte (§8).
 
 **6. Massbalansen blir öppen med konton.** Den hårda invarianten (näringen

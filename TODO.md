@@ -421,8 +421,9 @@ klart, före beslutet om erosionen.
    och frön som landar utanför speglas in, så ringen är aldrig livsmiljö.
    Populationen tar den öppna regionen; faunan vägras tills steg 6.
    Scenariot `oppen6-utan-fauna` provar den.
-6. **Faunan vid randen.** *Utvandringen och synen klara (0335).* Kvar:
-   invandringen. Invandringen är en Poissonprocess längs randen
+6. *Faunan vid randen: klar (0335–0336).* Utvandringen, synen bortom
+   randen och invandringen. I `oppen6` (64²) byts ungefär 11 djur per tick,
+   och populationen står på 40–68. Invandringen är en Poissonprocess längs randen
    i utvandringens glidande medeltakt, med arvsmassa ur randbandets
    fördelning (beslutat 3 december).
 7. **Bilden.** `viewer_pygame`, `viewframe`, `platsbild` och webben utan

@@ -154,6 +154,13 @@ class PopParams:
     # utspridning över hela världen. Se `_fauna_spawn_pos`.
     fauna_spawn_radius: float = 0.0
     fauna_spawn_patches: int = 1
+    # Invandringen över den öppna regionens rand (P10 steg 6, varldens-skala
+    # 5.3 punkt 5): en Poissonprocess längs randen, i utvandringens glidande
+    # medeltakt med det här tidsfönstret i månader. Valt, inte uppmätt: en
+    # månad är långt över dygnets brus och kort mot årstiden och
+    # populationens förändring. Samma fönster avgör hur länge en utvandrares
+    # arvsmassa och kropp kan stå modell för en invandrare.
+    invandring_fonster_man: float = 1.0
     # Grupperna i traitrymden. `founder_group_sep` är avståndet mellan
     # gruppernas tyngdpunkter i logit-rymden, `founder_group_spread` en skala
     # på spridningen inom gruppen. 0 = alla ur samma fördelning.
@@ -588,8 +595,17 @@ class Population:
         # Kumulativt antal dödsfall där ingen dödsorsak sattes. Ska förbli noll;
         # se check_death_cause_set i invariants.py.
         self._deaths_without_cause = 0
-        # Djur som gått ut över den öppna regionens rand (P10 steg 6).
+        # Djur som gått ut över den öppna regionens rand (P10 steg 6), och
+        # invandringen: den glidande medeltakten (djur per tick), ticken
+        # utvandringar och de senaste utvandrarnas tillstånd som förlagor.
         self._n_utvandrare = 0
+        self._n_invandrare = 0
+        self._utv_tick = 0
+        self._invandring_takt = 0.0
+        self._invandring_rå = 0.0
+        self._invandring_vikt = 0.0
+        self._utv_forlagor: list = []
+        self._randceller = None
 
         self._flora_summary_cache = None
 
@@ -5342,6 +5358,15 @@ class Population:
         b = a.body
         slot = int(a.store_slot)
         s = float(self.store.structure[slot]) if slot >= 0 else 0.25
+        # Förlagan till en invandrare: arvsmassan och kroppens tillstånd när
+        # djuret lämnade (`_step_invandring`).
+        self._utv_forlagor.append(dict(
+            t=float(self.t), genome=a.genome, M=float(b.M), M_fast=float(b.M_fast),
+            M_slow=float(b.M_slow), N_pool=float(getattr(b, "N_pool", 0.0)),
+            W=float(b.W), D=float(b.D),
+            alder=float(self.t) - float(a.birth_t),
+        ))
+        self._utv_tick += 1
         p = 1.0 - min(1.0, max(0.0, s))
         N_body = float(b.M) * N_PER_KG_PROTEIN * p
         N_body += float(getattr(b, "N_pool", 0.0)) * N_PER_KG_PROTEIN
@@ -5369,6 +5394,124 @@ class Population:
         if hasattr(b, "N_pool"):
             b.N_pool = 0.0
         self.agents = [x for x in self.agents if x is not a]
+        self._fauna_slots(rebuild=True)
+
+    def _step_invandring(self, ctx: "StepCtx") -> int:
+        """
+        Invandringen över den öppna regionens rand (P10 steg 6, beslutad 3
+        december, varldens-skala 5.3 punkt 5). Returnerar antalet invandrare.
+
+        **Takten** är utvandringens glidande medelvärde,
+        m ← m + (e − m)·α med α = dt/τ, e utvandrarna den här ticken och τ =
+        `invandring_fonster_man`. Medlet startar från noll och delas därför
+        med vikten 1 − (1 − α)ⁿ efter n tick (biaskorrektion), så att de
+        första tickarnas utvandring inte späds ut av en historia som inte
+        fanns. Utan korrektionen gick 30 av 40 djur ut på fem tick i `oppen6`
+        medan takten bara nådde 0,9 per tick, och utbytet höll sedan 2–9 djur.
+        Antalet är Poissonfördelat med medel λ = m / (1 − (1 − α)ⁿ).
+        Omlandet är statistiskt likt randbandet, så det som går ut ersätts i
+        förväntan av lika mycket som kommer in.
+
+        **Platsen** är en randcell vald jämnt längs randen, och en ny om
+        cellen står under vatten.
+
+        **Arvsmassan och kroppen** tas ur randbandets fördelning, och den
+        fördelningen är de djur som nyss gått ut över randen. Invandraren är
+        en spegelbild av en slumpvis vald utvandrare från tidsfönstret: samma
+        ålder, massa, reserv, slitage och skada, och arvsmassan som hos en
+        avkomma (mutation som vid födsel). Den har ett nytt id och kön
+        dras på nytt. Kroppens kväve bokförs som tillfört över randen
+        (`World._nutrient_invandrat`, en del av `_nutrient_added_total`).
+        """
+        if self.grid.torus:
+            return 0
+        dt = float(ctx.dt)
+        tau = max(dt, float(self.PP.invandring_fonster_man))
+        e = float(self._utv_tick)
+        self._utv_tick = 0
+        alfa = min(1.0, dt / tau)
+        self._invandring_rå += (e - self._invandring_rå) * alfa
+        self._invandring_vikt += (1.0 - self._invandring_vikt) * alfa
+        self._invandring_takt = self._invandring_rå / max(1e-12, self._invandring_vikt)
+        t_nu = float(self.t)
+        self._utv_forlagor = [f for f in self._utv_forlagor if t_nu - f["t"] <= tau]
+        if self._invandring_takt <= 0.0 or not self._utv_forlagor:
+            return 0
+        k = int(self.rng.poisson(self._invandring_takt))
+        if k <= 0:
+            return 0
+        if self._randceller is None:
+            n = int(self.grid.n_cells)
+            self._randceller = np.flatnonzero(
+                (np.asarray(self.grid.neighbor_idx) >= n).any(axis=1)).astype(np.int64)
+        rc = self._randceller
+        made = 0
+        for _ in range(k):
+            if len(self.agents) >= int(self.PP.max_pop):
+                break
+            f = self._utv_forlagor[int(self.rng.integers(len(self._utv_forlagor)))]
+            for _ in range(_TORR_FORSOK):
+                c = int(rc[int(self.rng.integers(rc.size))])
+                x = float(self.grid.cell_center_x[c])
+                y = float(self.grid.cell_center_y[c])
+                if not self._ar_vatten(x, y):
+                    break
+            else:
+                continue
+            self._invandra(f, x, y)
+            made += 1
+        return made
+
+    def _invandra(self, f: dict, x: float, y: float) -> None:
+        """Skapa en invandrare ur förlagan `f` på platsen (x, y)."""
+        g = child_genome_from_parent(f["genome"], rng=self.rng, cfg=self.MC)
+        a = Agent(AP=self.AP, genome=g, x=x, y=y,
+                  heading=float(self.rng.uniform(-math.pi, math.pi)))
+        a.bind_grid(self.grid)
+        a.bind_world(self.world)
+        a.bind_store(self.store)
+        a.bind_wrapper_lookup(self._agent_for_slot)
+        alder = float(f["alder"])
+        a.birth_t = float(self.t) - alder
+        b = a.body
+        b.M = float(f["M"])
+        b.M_fast = float(f["M_fast"])
+        b.M_slow = float(f["M_slow"])
+        b.N_pool = min(float(f["N_pool"]), float(b.N_pool_cap()))
+        b.W = float(f["W"])
+        b.D = float(f["D"])
+        b.clamp_energy_to_cap()
+
+        key = (tuple(g.layer_sizes), str(g.act))
+        bank = self._banks.get(key)
+        if bank is None:
+            bank = ParamBank.create(key[0], key[1], capacity=int(self.PP.max_pop))
+            self._banks[key] = bank
+        pslot = bank.alloc()
+        bank.write_genome(pslot, g)
+        a._policy_key = key
+        a._policy_slot = pslot
+
+        self._ensure_store_capacity(1)
+        s = self.store.alloc_slot()
+        a.store_slot = int(s)
+        self.store.write_agent(s, a, self.grid)
+        self._write_spatial_to_store(s, a.x, a.y)
+        self.store.age[s] = np.float32(alder)
+        a._bearare = bool(float(self.rng.random()) < 0.5)
+        self._slot_to_agent[int(s)] = a
+        self.store.repro_cd[s] = np.float32(float(self.rng.uniform(0.0, self._avsvalning(a))))
+        self._write_gestation_to_store(s, a)
+
+        st = float(self.store.structure[s])
+        p = 1.0 - min(1.0, max(0.0, st))
+        N_body = float(b.M) * N_PER_KG_PROTEIN * p + float(b.N_pool) * N_PER_KG_PROTEIN
+        self.world._nutrient_added_total += N_body
+        self.world._nutrient_invandrat += N_body
+        self._efl_add("E_invandrat", float(b.E_total()))
+        self._emit_birth(self.t, a, parent=None)
+        self.agents.append(a)
+        self._n_invandrare += 1
         self._fauna_slots(rebuild=True)
 
     def _flush_body_outputs(self, a: Agent) -> None:
@@ -6184,6 +6327,7 @@ class Population:
         deaths = self._step_deaths()
         births = self._step_births(ctx)
         self._step_lactation(ctx)
+        self._step_invandring(ctx)
     
         self._births_total += births
         self._deaths_total += deaths

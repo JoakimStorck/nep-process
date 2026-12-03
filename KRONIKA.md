@@ -2761,6 +2761,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0333~~ | floran vid randen: rotanspråk och frön speglas; populationen tar den öppna regionen utan fauna | varldens-skala 5.3, P10 steg 5 | **klart**, se nedan |
 | ~~0334~~ | fröspeglingen speglar cellen och inte punkten: radernas förskjutning gav 1,14 och 0,71 frön per moder vid sidokanterna | varldens-skala 5.3, P10 steg 5 | **klart**, se nedan |
 | ~~0335~~ | faunan vid randen: utvandringen och synen bortom randen | varldens-skala 5.3, P10 steg 6 | **klart**, se nedan — utan invandring töms 64² på 50 tick |
+| ~~0336~~ | faunan vid randen: invandringen som Poissonprocess i utvandringens glidande medeltakt | varldens-skala 5.3, P10 steg 6 | **klart**, se nedan — `oppen6` håller 40–68 djur |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2980,6 +2981,42 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Faunan vid randen: invandringen (0336)
+
+*Dynamikändring på den öppna regionen, P10 steg 6, andra delen.
+Användarens beslut 3 december: invandringen är en Poissonprocess längs
+randen i utvandringens glidande medeltakt, med arvsmassa ur randbandets
+fördelning.*
+
+**Byggt** (`Population._step_invandring`, `_invandra`):
+- **Takten** är utvandringens glidande medel, med fönstret
+  `invandring_fonster_man` = 1 månad (valt). Medlet startar från noll och
+  biaskorrigeras därför, genom att delas med 1 − (1 − α)ⁿ. Antalet per tick
+  är Poissonfördelat.
+- **Platsen** är en randcell vald jämnt längs randen, och en ny om cellen
+  står under vatten.
+- **Förlagan** är randbandets fördelning, alltså de djur som nyss gått ut.
+  Invandraren är en spegelbild av en slumpvis vald utvandrare från
+  fönstret: samma ålder, massa, reserv, slitage och skada, arvsmassan
+  muterad som hos en avkomma, ett nytt id och könet draget på nytt.
+- **Kontot:** kroppens kväve bokförs som tillfört
+  (`World._nutrient_invandrat`, en del av `_nutrient_added_total`).
+
+**Mätt** (`runs/oppen-vatten/utvandring.py`, `oppen6` frö 1):
+- Utan biaskorrektionen gick 30 av 40 djur ut på fem tick medan takten bara
+  nådde 0,9 per tick, och utbytet höll sedan 2–9 djur. Korrektionen är
+  därför med i patchen.
+- Med den står populationen på 40–68 djur i 400 tick. Takten är 10,5–11,5
+  per tick, med 4 367 ut, 4 455 in och 65 döda. Uppehållstiden i regionen
+  är omkring fem tick.
+- `oppen6` 400 tick godkänns av invariantsviten, med näringsdrift
+  −2,8·10⁻¹² (torusens `liten6` med fauna: 1,7·10⁻¹¹). Rökprovet `liten6`
+  godkänns.
+
+**Förbehåll:** i 64² är nästan varje djur en genomresande. Utbytet är så
+stort att populationens egen dynamik, med födslar och selektion, knappt
+syns. Det kräver större regioner.
 
 ### Faunan vid randen: utvandringen (0335)
 
