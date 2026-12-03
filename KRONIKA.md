@@ -2769,6 +2769,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0341~~ | höjden i meter ur stjälkens mekanik i `phenotype.stjalk_hojd` (Greenhill, Niklas 1995:s styvhet ur `s`); bilden läser den i stället för Niklas & Enquist | floran 10.11a, bilden 3 | **klart**, se nedan — bitidentiskt på `liten6`; medianhöjden i f6-256 0,90 m (förut 2,22) |
 | ~~0342~~ | ljuset delas i skikt efter höjden i meter (Beer i bladarean ovanför, bladen från marken till toppen) i stället för den relativa rangen med `light_height_ref` | floran 3.6, P6 punkt 5 | **klart**, se nedan — 50 år, två frön: stående massa +11 %, medianplantan 1,0 → 2,8 kg; strukturen hänger fortfarande inte ihop med storleken (0,05–0,06) |
 | ~~0343~~ | säkerhetsfaktorn i stjälkens höjd blir 1 (den mekaniska gränsen i en värld med bara tyngdkraft); faktorn 4 stod för laster modellen saknar, framför allt vinden | floran 10.11c, P6 punkt 5 | **klart**, se nedan — 50 år, två frön: dynamiken oförändrad (frö 2 bitidentiskt med 0342), eftersom ljuset i skikt bara beror på höjdernas förhållanden; plantorna 2,8 gånger högre i bilden |
+| ~~0344~~ | skottets höjd blir ett ärftligt drag (`_T_SKOTT_HOJD`), och florans strukturandel följer av den: skottet är en stjälk som bär sina blad och nerver (Givnish 1982 bilaga A), med skottets storlek som Givnishs optimum; plantan växer genom fler skott, inte genom att bli högre | floran 10.11b–c, P6 punkt 5 | **klart**, se nedan — 50 år, två frön: höjden lossnar från massan (korrelation 0,98 → 0,18), höjd p50 1,26 → 0,58 m, 15 % av plantorna under 0,3 m; massan +27 %; strukturandelen stiger fortfarande (0,57 → 0,61), ingen jämvikt |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2988,6 +2989,91 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Skottets höjd som drag (0344)
+
+*Dynamikändring, P6 punkt 5 steg 3; användarens beslut 3 december: `s`
+följer av höjden, och säkerhetsfaktorn är 1.* Före 0344 var höjden
+Greenhills pelare av hela plantans strukturmassa (0341). Varje tung planta
+blev därför hög, och höjden förklarades till 98 % av massan. Strukturandelen
+var ett eget locus utan samband med storleken.
+
+**Mekanismen** (floran 10.11b–c, `phenotype.py` vid `skott_tabell`):
+
+- En planta är n skott. Ett skott är en stjälk av höjden h som bär sina
+  blad P i toppen (Euler) och sin egen vikt (Greenhill), linjärt kombinerade
+  som i Givnish 1982 ekv. A8, med säkerhetsfaktorn 1 (0343).
+- Nerverna håller ut bladen, `V = Ω·P^(7/4)` (Givnish ekv. A13).
+- Skottets storlek P* är det som ger störst bladandel (Givnish ekv. 2). Utan
+  nerverna lönar sig ett enda skott, och plantan blir en pelare igen.
+- Stödandelen `s(h) = (S + V)/(P* + S + V)`, med styvheten ur förvedningen
+  `VF = 100 s`, löst som fixpunkt.
+- Höjden är locus `_T_SKOTT_HOJD` (index 45, genomet 46 långt),
+  log-likformigt mellan 1 cm och 10 m, med startintervallet 0,2–1,6 m. Det
+  intervallet ger samma strukturandelar som strukturlocus startade med.
+  Floran bär `_T_STRUCTURE` neutralt.
+- `s(h)` och skottets massa `M(h)` ligger i en tabell som numpy-vägen och
+  kärnan delar. Höjden läses tillbaka ur `s` (monoton), så store:n får inget
+  nytt fält. En planta som väger mindre än ett skott står på `M⁻¹(skott)`.
+- **Ω = 82 kg^(−3/4) är kalibrerad** mot bladmassan per skott hos Givnishs
+  18 försommarörter (fig. 3, avläst ur figur; `runs/c2/skott_optimum.py`). Ur
+  den stödvävnad mekaniken inte förklarar blir den oberoende 65.
+- **Kontroll, inte anpassning:** bladandelen blir `0,874 − 0,0093·h` mot
+  uppmätta `0,832 − 0,0082·h` (h i cm), och P* ∝ h^1,41 mot uppmätta 1,39.
+
+**Kontroller:**
+- Den skalära vägen och batchvägen ger bit för bit samma strukturandel och
+  energi för 20 000 slumpade genom. Höjden räknas som ln h, linjär i locus,
+  utan exponential och logaritm.
+- `--verify-flora-growth 50` på `liten6`: numpy mot numba inom 4·10⁻¹⁶
+  relativt.
+- Rökprovet godkänns, och invariantsviten godkänns i båda långkörningarna.
+
+**Mätt**, f6-256-utan-fauna-jamvikt, frö 1 och 2, 50 år mot 0343, medel
+över de sista tio åren och plantorna vid slutet (`runs/p344`,
+`runs/p344/analys.py`):
+
+| | 0343 | 0344 |
+|---|---|---|
+| florans massa, t | 2 621 / 2 618 | 3 345 / 3 312 |
+| plantor | 267 000 / 264 200 | 344 300 / 346 700 |
+| plantans massa, median, kg | 2,68 / 2,90 | 3,59 / 3,34 |
+| förnafall per månad, t | 24,5 / 24,7 | 27,3 / 27,2 |
+| strukturandel, medel | 0,552 / 0,551 | 0,609 / 0,606 |
+| strukturandel p5–p95 vid slutet | 0,35–0,78 | 0,37–0,83 |
+| höjd p5/p50/p95 vid slutet, m | 1,10 / 3,5 / 7,9 | 0,23 / 0,58 / 1,39 |
+| plantor under 0,3 m | 0 % | 15 % (19 % av bladen) |
+| plantor 0,3–1 m / 1–3 m / över 3 m | 3 / 43 / 53 % | 66 / 19 / 0 % |
+| korrelation log massa mot log höjd | 0,98 | 0,18 |
+| korrelation log massa mot s | 0,05–0,07 | 0,11–0,12 |
+| bladarea per bevuxen cell, median | 2,27–2,29 | 2,19–2,23 |
+| ljusbundna | 0,844 / 0,853 | 0,843 / 0,845 |
+
+(Med 0341:s pelare och säkerheten 4, alltså 0342, var höjden 0,39 / 1,26 /
+2,81 m.)
+
+- **Höjden lossnar från storleken.** En stor planta är många skott och inte
+  en hög stam. Plantor på 30 kg står nu på samma höjder som plantor på
+  100 g, och en sjättedel av beståndet står under 0,3 m.
+- **Massan stiger med 27 %.** Strukturandelen är högre, och struktur
+  omsätts tio gånger långsammare än blad.
+- **Selektionen har inte hunnit verka.** Höjdfördelningen vid slutet är
+  nästan startens (0,22 / 0,56 / 1,44 m). Strukturandelens medel stiger
+  stadigt, från 0,567 vid år 5 till 0,61 vid år 50, alltså mot högre skott,
+  och har inte planat ut. I 0342 låg den still på 0,551. Om de låga
+  strategierna står kvar eller trängs ut går inte att säga efter 50 år.
+- Takten var 161 ms/tick med fyra körningar samtidigt, mot 141–146 för
+  0343. Skillnaden följer de 30 % fler plantorna.
+
+**Förbehåll:**
+- Ω kommer ur örternas nerver, inte ur trädens grenar. Vid 20 m blir
+  bladandelen 0,4 % mot 2–5 % i verkliga träd, så höga skott blir för dyra.
+- Bladens färskvikt per torrvikt antas lika med stjälkens (2,4), och
+  stjälkens torrdensitet är vedens 500 kg/m³. Örtstjälkens saknar källa.
+- En planta under ett skotts massa har den stödandel som höjden kräver,
+  alltså en överbyggd ungplanta.
+- Säkerhetsfaktorn 1 gör höjden billigare än i naturen; vindlasten saknas.
+- Två frön och 50 år visar riktningen, inte jämvikten.
 
 ### Säkerhetsfaktorn blir 1 (0343)
 

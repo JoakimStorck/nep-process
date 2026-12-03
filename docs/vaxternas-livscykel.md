@@ -152,7 +152,7 @@ frön); kol som inte ryms går till kropp.
 
 ```
 bladarea   = SLA · skott · (1 − s) / B_K         SLA = leaf_area_per_kg = 2,2 (20 m²/kg, 0268)
-höjd H     = stjalk_hojd(skott, s), m            Greenhill med Niklas 1995 (0341, 10.11a)
+höjd H     = skott_hojd(skott, s), m             skottets höjd h(s), lägre tills ett skott är fullt (0344, 10.11b)
 Λ(z)       = Σ blad_j · max(0, H_j − z) / H_j    bladen jämnt från marken till H (0342)
 a_i        = ∫₀^H_i k · (blad_i / H_i) · exp(−k · Λ(z)) dz      light_extinction k = 0,5
 I_full     = ε · PAR(läge, t) · dygn · 100 m² / 1000       light_use_efficiency = 2,4
@@ -282,8 +282,9 @@ Traits lagras i logitrymden; fenotypen är `lerp(min, max, sigmoid(x))` i
 
 ```
 locus              fenotyp                 intervall             drar upp / drar ned
-_T_STRUCTURE       strukturandel s         0,05–0,85             liv, billig näring, höjd /
-                                                                 mindre blad och rot per kg
+_T_SKOTT_HOJD      skottets höjd h         1 cm–10 m, log        ljus i skikt / stödandel s(h),
+                   (0344)                                        mindre blad och rot per kg
+                   strukturandel s = s(h)  ur skottets mekanik   liv, billig näring (10.11b–c)
 _T_ROOT_ALLOC      rotandel ρ              0,02–0,98             näring, vatten / ljus
 _T_SEED_MASS       fröets massa            1e-4–0,5 kg, log      etablering / antal
 _T_DISPERSAL       apparatandel            0–0,5                 avstånd / förråd
@@ -2006,7 +2007,7 @@ modulariteten och den klonala tillväxten (P6 punkt 3), inte styvheten.
 Beslutet om axel, punkt 4 i ordningen, gäller därför en annan fråga än den
 10.11 ställde (TODO 4).
 
-#### 10.11b Höjden som val: skottet, bladens last och höjdens kostnad — *Förslag* (3 december)
+#### 10.11b Höjden som val: skottet, bladens last och höjdens kostnad — *Byggt i 0344* (3 december)
 
 **Målet** (användaren, 3 december): lägre växter som täcker marken. Kronans
 bas (10.11, ordningens steg 3, beslut (a) samma dag) ger dem inte. I
@@ -2089,6 +2090,16 @@ troligen nerverna och bladskaften (Givnishs V).
 
 **Beslutat 3 december (användaren):** `s` följer av höjden. Kontrollen mot
 Givnish står i 10.11c.
+
+**Byggt i 0344.** Skottets höjd är locus `_T_SKOTT_HOJD`, log-likformigt
+mellan 1 cm och 10 m, med startintervallet 0,2–1,6 m. Skottets storlek är
+Givnishs optimum (ekv. 2) med nerverna `V = Ω·P^(7/4)` (ekv. A13). Ω = 82
+kg^(−3/4) är kalibrerad mot bladmassan per skott (fig. 3), och bladandelen
+blir då `0,874 − 0,0093·h` mot uppmätta `0,832 − 0,0082·h`. Säkerhetsfaktorn
+är 1 (0343). `s(h)` och skottets massa `M(h)` står i en tabell
+(`phenotype.skott_tabell`) som numpy-vägen och tillväxtkärnan delar. Höjden
+läses tillbaka ur `s`, så inget nytt fält behövs i store:n. En planta som
+väger mindre än ett skott står på `M⁻¹(skott)`. Utfallet står i KRONIKA 0344.
 
 **Ordning:**
 

@@ -28,7 +28,9 @@ import phenotype as _ph
 from phenotype import (
     _T_SOC,
     skada_per_anfall,
-    stjalk_hojd,
+    skott_hojd,
+    skott_tabell,
+    flora_struktur,
     LEAN_DM_FRAC,
     N_PER_KG_PROTEIN,
     MILK_DM_PROTEIN,
@@ -61,8 +63,6 @@ from phenotype import (
     flora_temp_width,
     flora_uptake_capacity,
     buoyancy_from_structure,
-    structure_fraction,
-    energy_density,
     nutrient_content,
     nutrient_content_array,
     diet_efficiency,
@@ -352,7 +352,7 @@ class PopParams:
     store_growth_min_chunk: int = 256
     store_growth_factor: float = 2.0
     
-    n_traits: int = 45   # +1: _T_N_POOL = 44, kväveförrådets storlek
+    n_traits: int = 46   # +1: _T_SKOTT_HOJD = 45, skottets höjd (0344)
 
     spawn_jitter_r: float = 1.5
 
@@ -2098,8 +2098,10 @@ class Population:
         mass: float,
         traits: np.ndarray,
     ) -> None:
-        struct = structure_fraction(traits)
-        e_per_kg = energy_density(traits, float(self.WP.E_labile_J_per_kg))
+        # Strukturandelen följer av skottets höjd (0344), och energin sitter i
+        # den labila delen, som i `flora_fenotyp_batch`.
+        struct = flora_struktur(traits)
+        e_per_kg = float(self.WP.E_labile_J_per_kg) * (1.0 - struct)
 
         r_alloc = np.float32(flora_repro_alloc(traits))
         rho = np.float32(flora_root_alloc(traits))
@@ -3292,12 +3294,12 @@ class Population:
             sla * shoot * (1.0 - struct) / BK
             - sla * store.flora_leaf_deficit[fl].astype(np.float64, copy=False) / BK,
         )
-        # Höjden i meter ur stjälkens mekanik (0341): Greenhill med styvheten
-        # ur förvedningen och skottets strukturmassa. Ljuset delas efter den i
-        # skikt (0342, `_ljus_i_skikt`): varje planta får det som bladen
-        # ovanför släpper igenom. `eff` är plantans andel av cellens ljus, och
-        # summan per cell är fångsten `1 − exp(−k Λ)`.
-        height = stjalk_hojd(shoot, struct)
+        # Höjden i meter ur skottets mekanik (0344, `phenotype.skott_hojd`):
+        # skottets ärvda höjd, eller lägre så länge plantan inte väger ett helt
+        # skott. Ljuset delas efter den i skikt (0342, `_ljus_i_skikt`): varje
+        # planta får det som bladen ovanför släpper igenom. `eff` är plantans
+        # andel av cellens ljus, och summan per cell är fångsten `1 − exp(−k Λ)`.
+        height = skott_hojd(shoot, struct)
 
         lam = np.bincount(cells[vi], weights=leaf[vi], minlength=n_cells)[:n_cells]
         eff = np.zeros(fl.size, dtype=np.float64)
@@ -3698,6 +3700,7 @@ class Population:
         svalt_out = np.zeros(n, dtype=np.float64)
         claimed, lam, cellacc = self._flora_cell_buffers(n_cells)
 
+        skott_ln_h, skott_s, skott_ln_m = skott_tabell()
         (shed_total, n_age, n_starve, produced, taken, died, light_lim,
          water_lim, transpired,
          row_plant, row_cell, row_share) = flora_growth.growth_kernel(
@@ -3732,6 +3735,7 @@ class Population:
             float(self.PP.flora_kvave_atertagning),
             shed_out, dying_out, dm_out, grow_out, dshed_out, resorb_out, svalt_out,
             claimed, lam, cellacc,
+            skott_s, skott_ln_h, skott_ln_m,
         )
 
         # Kärnan har redan dragit transpirationen ur `world.soil_water`, i

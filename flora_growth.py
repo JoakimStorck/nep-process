@@ -35,7 +35,6 @@ Uppmätt relativ avvikelse ligger kring 1e-16 per element.
 
 from __future__ import annotations
 
-import math
 
 import numpy as np
 
@@ -72,21 +71,11 @@ from phenotype import (
     FLORA_TURNOVER_STRUCT,
     NUTRIENT_PER_KG_LABILE,
     NUTRIENT_PER_KG_STRUCT,
-    STJALK_GREENHILL_C,
-    STJALK_STYVHET_LOG_BETA,
-    STJALK_STYVHET_EXP,
-    STJALK_SAKERHET,
-    STJALK_TORRDENSITET,
 )
 
-# Stjälkens höjd (0341), samma uttryck och samma ordning som
-# `phenotype.stjalk_hojd`. Faktorerna räknas i Python som där.
-# Säkerhetsfaktorn är 1 sedan 0343 (skälet står vid `STJALK_SAKERHET` i
-# phenotype.py). Numba-cachen bakar in `_STJ_DEN`: ändras en STJALK-konstant
-# måste den här filen ändras eller cachen rensas (CLAUDE.md).
-_STJ_A = 4.0 * STJALK_GREENHILL_C ** 3
-_STJ_BETA = 10.0 ** STJALK_STYVHET_LOG_BETA
-_STJ_DEN = math.pi * STJALK_SAKERHET ** 3 * STJALK_TORRDENSITET
+# Skottets höjd (0344) läses ur `phenotype.skott_tabell()`, som skalet skickar
+# in som arrayer (`skott_s`, `skott_ln_h`, `skott_ln_m`). Tabellen bär alla
+# konstanter i skottets mekanik, så inget av dem bakas in i numba-cachen.
 # Golv för höjden i ljusets skikt, som `population.LJUS_HOJD_MIN`.
 _LJUS_HOJD_MIN = 1e-9
 
@@ -177,17 +166,12 @@ def _store_down(x: float) -> float:
 
 
 @_njit(cache=True, nogil=True, inline="always")
-def _stjalk_hojd(shoot, su):
-    """Stjälkens höjd i meter (0341), som `phenotype.stjalk_hojd`."""
-    s = su
-    if s < 0.0:
-        s = 0.0
-    elif s > 1.0:
-        s = 1.0
-    st = s if s > 1e-6 else 1e-6
-    e = _STJ_BETA * (100.0 * st) ** STJALK_STYVHET_EXP
-    m = (shoot if shoot > 0.0 else 0.0) * s
-    return (_STJ_A * e * m / _STJ_DEN) ** 0.25
+def _skott_hojd(shoot, su, skott_s, skott_ln_h, skott_ln_m):
+    """Plantans höjd i meter (0344), som `phenotype.skott_hojd`."""
+    m = shoot if shoot > 1e-30 else 1e-30
+    a = np.interp(su, skott_s, skott_ln_h)
+    b = np.interp(np.log(m), skott_ln_m, skott_ln_h)
+    return np.exp(a if a < b else b)
 
 
 def _growth_kernel_impl(
@@ -209,6 +193,8 @@ def _growth_kernel_impl(
     shed_out, dying_out, dm_out, grow_out, dshed_out, resorb_out, svalt_out,
     # --- skrivbuffertar med längd n_cells --------------------------------
     claimed, lam, cellacc,
+    # --- skottets tabell (0344, `phenotype.skott_tabell`) ----------------
+    skott_s, skott_ln_h, skott_ln_m,
 ):
     """
     Florans livscykel per planta: förnafall, död, anspråk, upptag, allokering,
@@ -383,7 +369,7 @@ def _growth_kernel_impl(
                 lf = (sla * shoot * (1.0 - su) / BK
                       - sla * np.float64(leaf_deficit[sl]) / BK)
                 leaf[i] = lf if lf > 0.0 else 0.0
-                height[i] = _stjalk_hojd(shoot, su)
+                height[i] = _skott_hojd(shoot, su, skott_s, skott_ln_h, skott_ln_m)
 
     # Seriellt: räknare, summa och näringen som återförs när en planta dör.
     # Ordningen är stigande slotindex, alltså densamma som numpy-vägens loop

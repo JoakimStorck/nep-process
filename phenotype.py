@@ -310,6 +310,13 @@ _T_RESERVERAD_43   = 43
 # floran som avgör vilken nisch det är, inte en konstant.
 _T_N_POOL          = 44
 
+# Skottets höjd (0344, docs/vaxternas-livscykel.md 10.11b–c). Bara floran
+# uttrycker den: höjden ett skott byggs för, log-likformigt mellan
+# `SKOTT_HOJD_MIN` och `SKOTT_HOJD_MAX`. Florans strukturandel följer av den
+# (`skott_struktur`) och läses inte längre ur `_T_STRUCTURE`, som floran bär
+# neutralt.
+_T_SKOTT_HOJD      = 45
+
 @dataclass(frozen=True)
 class PhenoRanges:
     # maturity
@@ -1199,11 +1206,9 @@ def assimilated_fraction(structure: float, diet_eff: float) -> float:
     return (1.0 - s) * DIGEST_EFF_LABILE * d
 
 
-# Initieringsintervall för strukturlocus, i logit-rymdens enhetsskala.
-# Växtvävnad är till större delen cellulosa och lignin; djurvävnad har mindre
-# bärande material. Skillnaden är en startpunkt, inte en gräns — selektionen
-# kan flytta båda.
-STRUCTURE_INIT_FLORA = (0.35, 0.95)
+# Initieringsintervall för strukturlocus, i logit-rymdens enhetsskala. Bara
+# faunan uttrycker locus sedan 0344; florans strukturandel följer av skottets
+# höjd (`SKOTT_HOJD_INIT_FLORA`).
 STRUCTURE_INIT_FAUNA = (0.05, 0.45)
 
 # Upptagslocus initieras brett, så att selektionen har något att gripa i från
@@ -1274,24 +1279,55 @@ def flora_lifespan(structure):
     return 12.0 / np.maximum(1e-12, risk_ar)
 
 
-# Stjälkens höjd ur mekaniken (0341, docs/vaxternas-livscykel.md 10.11a).
+# Skottets höjd och stödandelen ur den (0344, docs/vaxternas-livscykel.md
+# 10.11b–c). Ersätter 0341:s pelare, där hela plantans strukturmassa blev en
+# enda stjälk som bara bar sig själv.
 #
-# En stjälk som bär sin egen vikt knäcks vid Greenhills kritiska längd, för en
-# likformig pelare `L_cr = C · (E/ρg)^(1/3) · D^(2/3)` med C = 0,79 och D som
-# diameter (Niklas 1995, refs/niklas-1995.pdf, eqn 1; Greenhills
-# `L³ = 7,837 · EI/w`). Plantan står på `L = L_cr / f`. Stjälkens torrmassa är
-# `m = ρ_d · π D²/4 · L`, och D löst ur de två ger
+# **Skottet är den mekaniska enheten** (Givnish 1982, refs/givnish-1982.pdf,
+# ekv. 1 och bilaga A). En planta är n skott. Ett skott är en stjälk av höjden
+# h som bär sina blad P i toppen och de nerver V som håller ut bladen.
+# Plantan växer genom fler skott, inte genom att bli högre. Höjden `h` är ett
+# ärftligt drag (`_T_SKOTT_HOJD`), och strukturandelen `s` följer av den.
 #
-#     L = [4 C³ (E/ρg) m / (π f³ ρ_d)]^(1/4)                       m
+# **Stjälken bär bladen och sig själv.** Givnishs ekv. A8 kombinerar lasterna
+# linjärt: bladen i toppen knäcker en stjälk vid Eulers `π²/4 · EI/L²`,
+# egenvikten vid Greenhills `7,837 · EI/L²` (Niklas 1995, refs/niklas-1995.pdf,
+# eqn 1). Den kritiska längden är `f · h`, med säkerhetsfaktorn `f` = 1
+# (se nedan). Med tvärsnittet A, `I = A²/(4π)` och `E = (E/ρg) · ρ_f · g`:
 #
-# Styvheten per vikt följer förvedningen isometriskt,
-# `E/ρg = 10^3,67 · VF%^0,98` m (Niklas 1995 tabell 2, 76 örtstjälkar,
-# r² 0,89). Strukturandelen läses som förvedningen, VF = s. Linjen förlängd
-# till VF = 100 % ger 4·10⁵ m, och grön ved ger 7·10⁵ m (Niklas 1992 tabell
-# 6.5), så samma linje bär från ört till ved inom en faktor två.
+#     (E/ρg)·ρ_f/(4π) · A² − (f h)³·ρ_f/7,837 · A − φ·P·(f h)²/(π²/4) = 0
 #
-# Stjälkens massa är skottets strukturdel `s · skott`, samma storhet som
-# ljuspasset kallar höjd (3.6).
+# och stjälkens torrmassa är `S = ρ_d · A · h`. Lasten är bladens färskvikt,
+# `φ · P · g`, med `φ = ρ_f/ρ_d` = 2,4: bladen antas ha stjälkens kvot mellan
+# färsk- och torrvikt, eftersom modellen bara har torrvikt. Bladens egen
+# torrhalt saknar källa här.
+#
+# **Nerverna** håller ut bladen. Elastiskt likformiga bladskivor kräver
+# `V = Ω · P^(7/4)` (Givnish ekv. A13, efter McMahon & Kronauer 1976).
+# **Ω = 82 kg^(−3/4) är kalibrerad** mot bladmassan per skott hos Givnishs
+# 18 försommarörter (fig. 3, avläst ur figur; runs/c2/skott_optimum.py).
+# Oberoende skattad ur stödvävnaden som mekaniken inte förklarar blir den 65.
+#
+# **Skottets storlek är ett optimum.** Utan nerverna lönar det sig att samla
+# alla blad på ett skott (stjälken ∝ P^½), och plantan blir en pelare igen.
+# Med nerverna (∝ P^(7/4)) finns ett P* som ger störst bladandel (Givnish ekv.
+# 2). Stödandelen är `s(h) = (S + V)/(P* + S + V)` och skottets massa
+# `M(h) = P*/(1 − s)`. Styvheten följer förvedningen `VF = 100 s` (Niklas
+# 1995, `stjalk_styvhet`), så `s` löses som en fixpunkt.
+#
+# **Kontroll mot Givnish** (inte anpassning; Ω anpassades bara mot
+# bladmassan): bladandelen blir `0,874 − 0,0093·h` mot uppmätta
+# `0,832 − 0,0082·h` (h i cm, ekv. 5), och P* ∝ h^1,41 mot uppmätta 1,39.
+# Exempel: 0,2 m ger s 0,34 och M 0,5 g; 1 m ger s 0,75 och M 17 g; 5 m ger
+# s 0,97 och M 3,3 kg.
+#
+# **Förbehåll för träd.** Ω kommer ur örternas nerver, inte ur trädens grenar.
+# Vid 20 m blir bladandelen 0,4 % mot 2–5 % i verkliga träd, så höga skott
+# blir för dyra. Det drar mot låga plantor.
+#
+# **En planta under ett skotts massa** når inte sin höjd. Den står på den höjd
+# vars skott väger lika mycket som plantans skottmassa:
+# `H = min(h, M⁻¹(skott))`, med stödandelen satt vid födseln.
 #
 # Säkerhetsfaktorn `f` är 1 (0343, docs/vaxternas-livscykel.md 10.11c):
 # plantan står på den kritiska längden. Skälet:
@@ -1308,25 +1344,33 @@ def flora_lifespan(structure):
 #   håller omkring 4. Ett tal som står för en saknad process beter sig så.
 # - Modellens värld har bara tyngdkraften, och där är den mekaniska gränsen
 #   `f` = 1. Ett annat tal vore en kalibrering mot laster som inte finns.
-# - Med `f` = 1 och bladen som last i toppen ger mekaniken Givnishs örter:
-#   bladandelen `0,934 − 0,0086·h` mot uppmätta `0,832 − 0,0082·h` (h i cm),
-#   och stjälken `∝ h^1,55 · P^0,61` mot `h^1,27 · P^0,65`. Med 4 krävdes 2,7
-#   gånger för mycket stjälk (10.11c, runs/c2/givnish_kontroll.py).
+# - Med `f` = 1 och bladen som last i toppen ger mekaniken Givnishs örter;
+#   med 4 krävdes 2,7 gånger för mycket stjälk (10.11c,
+#   runs/c2/givnish_kontroll.py).
 #
 # Förbehåll: höjden blir billigare än i naturen. Örterna har omkring 1,5
 # gånger den stjälk som gränsen kräver. Den marginalen ska komma ur vindlasten
-# när den byggs, inte tillbaka som ett tal här. Höjden går som `f^(−3/4)`, så
-# 4 → 1 gör varje planta 2,8 gånger högre vid samma massa.
+# när den byggs, inte tillbaka som ett tal här.
 #
 # Torrdensiteten 500 kg/m³ är tempererad veds medel (Chave 2009,
 # refs/chave-2009.pdf, tabell 2). Örtstjälkens torrdensitet saknas i
-# källorna, men höjden går som `ρ_d^(−1/4)`, så 100–500 kg/m³ ändrar den med
-# högst en faktor 1,5 (10.11a).
-STJALK_GREENHILL_C = 0.79
-STJALK_STYVHET_LOG_BETA = 3.67    # log10 E/ρg i m vid VF = 1 %
+# källorna; med 200–250 kg/m³ blir Givnish och Niklas samstämmiga (10.11c).
+# Den färska densiteten 1 206 kg/m³ är medianen för Niklas 1995 tabell 1.
+STJALK_EULER_K = math.pi ** 2 / 4.0   # topplast, fast nedtill och fri upptill
+STJALK_GREENHILL_K = 7.837            # egenvikt: L³ = 7,837 · EI/w
+STJALK_STYVHET_LOG_BETA = 3.67        # log10 E/ρg i m vid VF = 1 %
 STJALK_STYVHET_EXP = 0.98
-STJALK_SAKERHET = 1.0             # den mekaniska gränsen; se ovan (0343)
-STJALK_TORRDENSITET = 500.0       # kg/m³
+STJALK_SAKERHET = 1.0                 # den mekaniska gränsen; se ovan (0343)
+STJALK_TORRDENSITET = 500.0           # kg/m³
+STJALK_FARSKDENSITET = 1206.0         # kg/m³
+NERV_OMEGA = 82.0                     # kg^(−3/4), kalibrerad (se ovan)
+
+# Höjdlocus: log-likformigt mellan 1 cm och 10 m.
+SKOTT_HOJD_MIN = 0.01                 # m
+SKOTT_HOJD_MAX = 10.0                 # m
+# Startintervall i u-rymden: 0,20–1,6 m, alltså de höjder vars stödandel
+# täcker strukturandelarna 0,33–0,81 som strukturlocus startade med före 0344.
+SKOTT_HOJD_INIT_FLORA = (0.433, 0.735)
 
 
 def stjalk_styvhet(structure):
@@ -1335,16 +1379,72 @@ def stjalk_styvhet(structure):
     return 10.0 ** STJALK_STYVHET_LOG_BETA * (100.0 * s) ** STJALK_STYVHET_EXP
 
 
-def stjalk_hojd(shoot_mass, structure):
+def skott_stod(h, P, n_iter: int = 80):
     """
-    Plantans höjd i meter ur stjälkens mekanik, med skottets massa i kg och
-    strukturandelen. Skalär eller array.
+    Stödmassan `S + V` (kg) och stödandelen `s` för skott med höjden `h` (m)
+    och bladmassan `P` (kg torr). Arrayer; fixpunkten i `s` dämpas till hälften.
     """
-    s = np.clip(np.asarray(structure, dtype=np.float64), 0.0, 1.0)
-    m = np.maximum(0.0, np.asarray(shoot_mass, dtype=np.float64)) * s
-    C, f = STJALK_GREENHILL_C, STJALK_SAKERHET
-    return (4.0 * C ** 3 * stjalk_styvhet(s) * m
-            / (math.pi * f ** 3 * STJALK_TORRDENSITET)) ** 0.25
+    h = np.asarray(h, dtype=np.float64)
+    P = np.asarray(P, dtype=np.float64)
+    V = NERV_OMEGA * P ** 1.75
+    L = STJALK_SAKERHET * h
+    phi = STJALK_FARSKDENSITET / STJALK_TORRDENSITET
+    b = L ** 3 * STJALK_FARSKDENSITET / STJALK_GREENHILL_K
+    c = phi * P * L ** 2 / STJALK_EULER_K
+    s = np.full(np.broadcast(h, P).shape, 0.5)
+    S = np.zeros_like(s)
+    for _ in range(n_iter):
+        a = stjalk_styvhet(s) * STJALK_FARSKDENSITET / (4.0 * math.pi)
+        A = (b + np.sqrt(b * b + 4.0 * a * c)) / (2.0 * a)
+        S = STJALK_TORRDENSITET * A * h
+        s = 0.5 * s + 0.5 * (S + V) / (S + V + P)
+    return S + V, s
+
+
+_SKOTT_TABELL = None
+
+
+def skott_tabell():
+    """
+    `(ln h, s, ln M)` på ett rutnät i höjden, 1 mm–10 m, med skottets optimum
+    per höjd. Räknas en gång och cachas; både numpy-vägen och tillväxtkärnan
+    läser samma tabell.
+    """
+    global _SKOTT_TABELL
+    if _SKOTT_TABELL is None:
+        ln_h = np.linspace(math.log(1e-3), math.log(SKOTT_HOJD_MAX), 241)
+        ln_P = np.linspace(math.log(1e-12), math.log(1e3), 500)
+        H, LP = np.meshgrid(np.exp(ln_h), ln_P, indexing="ij")
+        _, s = skott_stod(H, np.exp(LP))
+        i = np.clip(np.argmin(s, axis=1), 1, ln_P.size - 2)
+        r = np.arange(ln_h.size)
+        y0, y1, y2 = s[r, i - 1], s[r, i], s[r, i + 1]
+        den = y0 - 2.0 * y1 + y2
+        d = np.where(den > 0.0, 0.5 * (y0 - y2) / np.where(den > 0.0, den, 1.0), 0.0)
+        P = np.exp(ln_P[i] + np.clip(d, -1.0, 1.0) * (ln_P[1] - ln_P[0]))
+        _, s_opt = skott_stod(np.exp(ln_h), P)
+        ln_M = np.log(P / (1.0 - s_opt))
+        assert np.all(np.diff(s_opt) > 0) and np.all(np.diff(ln_M) > 0)
+        _SKOTT_TABELL = (ln_h, s_opt, ln_M)
+    return _SKOTT_TABELL
+
+
+def skott_struktur_ln(ln_hojd):
+    """Stödandelen `s` för skottets höjd, given som ln h (m). Skalär eller array."""
+    ln_h, s_tab, _ = skott_tabell()
+    return np.interp(ln_hojd, ln_h, s_tab)
+
+
+def skott_hojd(shoot_mass, structure):
+    """
+    Plantans höjd i meter: skottets höjd, som läses tillbaka ur stödandelen,
+    eller lägre om plantans skottmassa (kg) inte räcker till ett helt skott.
+    Skalär eller array.
+    """
+    ln_h, s_tab, ln_M = skott_tabell()
+    s = np.asarray(structure, dtype=np.float64)
+    m = np.maximum(1e-30, np.asarray(shoot_mass, dtype=np.float64))
+    return np.exp(np.minimum(np.interp(s, s_tab, ln_h), np.interp(np.log(m), ln_M, ln_h)))
 
 
 # ---------------------------------------------------------------------------
@@ -1568,6 +1668,20 @@ def flora_repro_capacity(traits: np.ndarray | None) -> float:
     return float(max(0.0, 1.0 - sexual))
 
 
+def flora_skott_ln_hojd(traits: np.ndarray | None) -> float:
+    """ln av skottets höjd i meter ur `_T_SKOTT_HOJD` (0344), linjär i locus."""
+    u = trait_unit(traits, _T_SKOTT_HOJD, default=0.5)
+    return math.log(SKOTT_HOJD_MIN) + float(u) * math.log(SKOTT_HOJD_MAX / SKOTT_HOJD_MIN)
+
+
+def flora_struktur(traits: np.ndarray | None) -> float:
+    """
+    Florans strukturandel: skottets stödandel vid den ärvda höjden (0344).
+    Ersätter `structure_fraction` för floran.
+    """
+    return float(skott_struktur_ln(flora_skott_ln_hojd(traits)))
+
+
 def _trait_unit_cols(traits2d: np.ndarray, i: int, default: float) -> np.ndarray:
     """
     `trait_unit` för en kolumn, bit för bit lika den skalära.
@@ -1606,8 +1720,10 @@ def flora_fenotyp_batch(
     uppstarten vid 1024².
     """
     t = np.asarray(traits2d, dtype=np.float32)
-    struct_u = _trait_unit_cols(t, _T_STRUCTURE, 0.5)
-    struct = STRUCTURE_MIN + (STRUCTURE_MAX - STRUCTURE_MIN) * struct_u
+    # Höjden som `flora_skott_ln_hojd`, med samma operationer i samma ordning.
+    ln_hojd = (math.log(SKOTT_HOJD_MIN)
+               + _trait_unit_cols(t, _T_SKOTT_HOJD, 0.5) * math.log(SKOTT_HOJD_MAX / SKOTT_HOJD_MIN))
+    struct = skott_struktur_ln(ln_hojd)
     lo, hi = np.log(SEED_MASS_MIN), np.log(SEED_MASS_MAX)
     seed_u = _trait_unit_cols(t, _T_SEED_MASS, 0.5)
     sexual = _trait_unit_cols(t, _T_SEXUAL_MODE, 0.0)

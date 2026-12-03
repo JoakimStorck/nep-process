@@ -54,7 +54,7 @@ bildens textrad räknar upp de konventioner som gällde.
 | plantorna en och en | massa, rotmassa, strukturandel, bladunderskott | modellens |
 | täckningen | `1 − exp(−k Λ)` per cell ur ljuspassets `Λ` och `k` | modellens |
 | djuren | position och kroppsmassa | modellens |
-| plantans höjd | stjälkens mekanik, `phenotype.stjalk_hojd` (0341): Greenhill med Niklas 1995:s styvhet ur `s` och skottets strukturmassa | **modellens formel**; dynamiken läser den inte förrän ljuset delas efter höjd (floran 10.11) |
+| plantans höjd | skottets mekanik, `phenotype.skott_hojd` (0344): skottets ärvda höjd, lägre tills plantan väger ett helt skott | **modellens storhet**; ljuset delas efter den (0342) |
 | kronans bas | noll: allt är buske eller tuva | **konvention** tills kronan |
 | buske eller tuva | `s ≥ 0,5` | **konvention**, styr bara ritningen |
 | plats inom cellen | utströdd ur organismens id | **konvention**; modellen har ingen |
@@ -69,14 +69,11 @@ bildens textrad räknar upp de konventioner som gällde.
 `platsbild.py` till 0298, flyttad så att stillbilden och vyn i realtid har
 samma ägare):
 
-- **Höjden** är stjälkens höjd ur mekaniken, `phenotype.stjalk_hojd` (0341;
-  floran 10.11a):
-  `L = [4 C³ (E/ρg) · s · skott / (π f³ ρ_d)]^(1/4)`. Här är C = 0,79,
-  `E/ρg = 10^3,67 · (100 s)^0,98` m (Niklas 1995), f = 1 (0343, före det 4)
-  och ρ_d = 500 kg/m³. Den ersätter Niklas & Enquists `2,58 · M^0,264`, som
-  gav alla plantor samma styvhet. Medianhöjden i f6-256 efter tio år föll
-  därmed från 2,2 m till omkring 0,9 m. Med f = 1 är varje planta 2,8
-  gånger högre vid samma massa (utfallet i KRONIKA 0343).
+- **Höjden** är skottets höjd, `phenotype.skott_hojd` (0344; floran
+  10.11b–c): den ärvda höjd ett skott byggs för, eller lägre så länge plantan
+  väger mindre än ett skott. Det är samma höjd som ljuspasset delar ljuset
+  efter. Före 0344 var höjden Greenhills pelare av hela plantans
+  strukturmassa (0341), som gjorde varje tung planta hög.
 - **Kronans yta** är plantans bladandel av cellens täckta yta:
   `A = (1 − exp(−k Λ_cell)) · 100 m² · Λ_p / Λ_cell`, med `Λ` i cellareor som
   i ljuspasset. Det är modellens egen storhet — andelen ljus som inte når

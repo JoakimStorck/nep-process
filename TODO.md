@@ -284,7 +284,11 @@ I ordning:
       byggs med säkerhetsfaktorn 1 (10.11c): då stämmer mekaniken med
       Givnish (lutningen −0,0086 mot −0,0082, bladandelen inom ±0,1).
       Vindlasten ger marginalen senare. *Säkerheten 1 klar i 0343* (ändrar
-      bara bilden så länge höjden är 0341:s pelare).
+      bara bilden så länge höjden är 0341:s pelare). *Skottets höjd klar i
+      0344:* höjden lossnar från massan (korrelation 0,98 → 0,18), medianen
+      0,58 m och 15 % av plantorna under 0,3 m. Strukturandelen stiger
+      fortfarande efter 50 år. Nästa: en längre mätning (omkring 150 år) av
+      om de låga strategierna står kvar, och vindlasten som marginal.
    4. Kronans bas ur kompensationspunkten (10.3). *Beslut 3 december:* eget
       fält (a). *Väntar på tätheten:* i dag når bara 0,05 % av cellerna
       kompensationspunkten (10.11b).

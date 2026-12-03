@@ -10,7 +10,8 @@ from phenotype import (
     _T_ROOT_ALLOC,
     _T_SEED_MASS,
     _T_STRUCTURE,
-    STRUCTURE_INIT_FLORA,
+    _T_SKOTT_HOJD,
+    SKOTT_HOJD_INIT_FLORA,
     STRUCTURE_INIT_FAUNA,
     UPTAKE_INIT,
     _T_UPTAKE,
@@ -316,7 +317,8 @@ _FLORA_INIT: tuple[tuple[int, float, float], ...] = (
     (_T_TEMP_WIDTH, 0.10, 0.90),
     (_T_SEXUAL_MODE, 0.02, 0.10),           # asexuell bias
     (_T_DISPERSAL, 0.05, 0.95),
-    (_T_STRUCTURE, *STRUCTURE_INIT_FLORA),
+    # Skottets höjd (0344); florans strukturandel följer av den.
+    (_T_SKOTT_HOJD, *SKOTT_HOJD_INIT_FLORA),
     (_T_UPTAKE, *UPTAKE_INIT),
     # Brett, så att selektionen har hela fyra tiopotenser att gripa i från
     # start i stället för att först behöva vänta ut mutationen.
