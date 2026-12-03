@@ -369,7 +369,7 @@ beror på landskapstypen: Sverige har omkring 9 % sjö eftersom isen skurit ut
 bassänger, och jordens landyta utanför glaciärerna har i storleksordningen
 1,8 % i sjöar över 10 ha (Messager m.fl. 2016, `refs/messager-2016.pdf`,
 sammanfattningen) och 3,7 % med de minsta sjöarna (Verpoorter m.fl. 2014,
-saknas i `refs/`).
+`refs/verpoorter-2014.pdf`, sammanfattningen).
 
 **Fältet på klotet är en funktion, inte en karta.** Höjden räknas i varje
 punkt som behövs, som i dag (`terrain._synth_plan`). Ett frö ger samma höjd

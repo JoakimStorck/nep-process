@@ -398,9 +398,8 @@ med invarianterna. En ändring per commit.
      sig i spektral form eller bara i amplitud. Rapport i `rapporter/`.
      Copernicus 30 m finns fritt på AWS, så analysen kan också dra många
      slumpvis valda landskap; sjöandelen ur HydroLAKES.
-   - **Källorna** (`refs/README.md` 12): Eakins 2012, Gagnon 2006 och
-     Messager 2016 finns; Verpoorter 2014 och Perron 2008 laddar
-     användaren ned.
+   - **Källorna** (`refs/README.md` 12) finns alla: Eakins 2012, Gagnon
+     2006, Messager 2016, Verpoorter 2014, Perron 2008 och Amante 2009.
 4. **Näringens diffusion och massbalansen.** Nollgradient mot randen;
    invarianten får kontona ut och in.
 5. **Floran vid randen.** Anspråkens överskott och fröna, som speglas;
