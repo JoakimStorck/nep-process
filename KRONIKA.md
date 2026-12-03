@@ -2770,6 +2770,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0342~~ | ljuset delas i skikt efter höjden i meter (Beer i bladarean ovanför, bladen från marken till toppen) i stället för den relativa rangen med `light_height_ref` | floran 3.6, P6 punkt 5 | **klart**, se nedan — 50 år, två frön: stående massa +11 %, medianplantan 1,0 → 2,8 kg; strukturen hänger fortfarande inte ihop med storleken (0,05–0,06) |
 | ~~0343~~ | säkerhetsfaktorn i stjälkens höjd blir 1 (den mekaniska gränsen i en värld med bara tyngdkraft); faktorn 4 stod för laster modellen saknar, framför allt vinden | floran 10.11c, P6 punkt 5 | **klart**, se nedan — 50 år, två frön: dynamiken oförändrad (frö 2 bitidentiskt med 0342), eftersom ljuset i skikt bara beror på höjdernas förhållanden; plantorna 2,8 gånger högre i bilden |
 | ~~0344~~ | skottets höjd blir ett ärftligt drag (`_T_SKOTT_HOJD`), och florans strukturandel följer av den: skottet är en stjälk som bär sina blad och nerver (Givnish 1982 bilaga A), med skottets storlek som Givnishs optimum; plantan växer genom fler skott, inte genom att bli högre | floran 10.11b–c, P6 punkt 5 | **klart**, se nedan — 50 år, två frön: höjden lossnar från massan (korrelation 0,98 → 0,18), höjd p50 1,26 → 0,58 m, 15 % av plantorna under 0,3 m; massan +27 %; strukturandelen stiger fortfarande (0,57 → 0,61), ingen jämvikt |
+| ~~0345~~ | plantans antal skott på tråden (protokoll 21), så att bilden kan rita plantan som de skott den består av | bilden, P9 | **klart**, se nedan — median 42–46 skott, 95:e percentilen 2 300–2 500 i `oppen6`; bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2989,6 +2990,39 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Plantans antal skott på tråden (0345)
+
+*Instrumentpatch, P9 (`docs/bilden.md` 10.3).* Sedan 0344 är en planta n
+skott av samma ärvda höjd, och användaren ville se höjden och utbredningen
+i bilden. Höjden fanns redan i raderna. Antalet skott räknas nu som
+skottmassan delad med massan hos ett skott av plantans höjd, ur skottets
+optimum i `phenotype.skott_tabell` (`viewframe.skott_antal`). En planta som
+väger mindre än ett helt skott har ett skott. Antalet går som log2 i 8 bitar,
+0–16 i steg om 1/16 (4 % i antalet), i båda banden: `flora_nara_skott` i
+bildrutan och `skott` i plantblocket.
+
+**Mätt** i `oppen6-utan-fauna`, frö 1, efter två år (`runs/c1/skott_antal.py`):
+
+| höjd | andel av plantorna | skott, median / 95:e percentilen |
+|---|---|---|
+| under 0,3 m | 24 % | 155 / 6 557 |
+| 0,3–0,6 m | 36 % | 62 / 2 521 |
+| 0,6–1 m | 23 % | 18 / 659 |
+| 1–3 m | 17 % | 8 / 239 |
+
+Ett skott väger 0,6–46 g (5:e–95:e percentilen), och 5 % av plantorna har
+ett enda skott. Rotarean (floran 3.3) följer antalet skott, med korrelationen
+0,88 i log–log, eftersom båda växer med massan. Den har radien 1,1 m i
+median och 6,8 m i 95:e percentilen.
+
+I sidan med `oppen6`: 1, 42 och 2 302 skott i 5:e, 50:e och 95:e
+percentilen; självtestet OK. Avrundningsfelet är högst 0,031 i log2 (2 %).
+Bitprov på `liten6`: noll skillnad, invariantsviten godkänd.
+
+**Iakttaget för floran:** rotarean har faktorn (1 − s), och sedan 0344
+följer `s` av skottets höjd, så rötternas upptagande yta per kilo beror på
+skottens höjd: (1 − s) är 0,62 i median under 0,3 m och 0,20 över 1 m.
 
 ### Skottets höjd som drag (0344)
 
