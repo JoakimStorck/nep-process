@@ -81,6 +81,9 @@ from phenotype import (
 
 # Stjälkens höjd (0341), samma uttryck och samma ordning som
 # `phenotype.stjalk_hojd`. Faktorerna räknas i Python som där.
+# Säkerhetsfaktorn är 1 sedan 0343 (skälet står vid `STJALK_SAKERHET` i
+# phenotype.py). Numba-cachen bakar in `_STJ_DEN`: ändras en STJALK-konstant
+# måste den här filen ändras eller cachen rensas (CLAUDE.md).
 _STJ_A = 4.0 * STJALK_GREENHILL_C ** 3
 _STJ_BETA = 10.0 ** STJALK_STYVHET_LOG_BETA
 _STJ_DEN = math.pi * STJALK_SAKERHET ** 3 * STJALK_TORRDENSITET

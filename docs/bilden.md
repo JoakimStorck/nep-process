@@ -72,10 +72,11 @@ samma ägare):
 - **Höjden** är stjälkens höjd ur mekaniken, `phenotype.stjalk_hojd` (0341;
   floran 10.11a):
   `L = [4 C³ (E/ρg) · s · skott / (π f³ ρ_d)]^(1/4)`. Här är C = 0,79,
-  `E/ρg = 10^3,67 · (100 s)^0,98` m (Niklas 1995), f = 4 och ρ_d = 500
-  kg/m³. Den ersätter Niklas & Enquists `2,58 · M^0,264`, som gav alla
-  plantor samma styvhet. Medianhöjden i f6-256 efter tio år faller därmed
-  från 2,2 m till omkring 0,9 m.
+  `E/ρg = 10^3,67 · (100 s)^0,98` m (Niklas 1995), f = 1 (0343, före det 4)
+  och ρ_d = 500 kg/m³. Den ersätter Niklas & Enquists `2,58 · M^0,264`, som
+  gav alla plantor samma styvhet. Medianhöjden i f6-256 efter tio år föll
+  därmed från 2,2 m till omkring 0,9 m. Med f = 1 är varje planta 2,8
+  gånger högre vid samma massa (utfallet i KRONIKA 0343).
 - **Kronans yta** är plantans bladandel av cellens täckta yta:
   `A = (1 − exp(−k Λ_cell)) · 100 m² · Λ_p / Λ_cell`, med `Λ` i cellareor som
   i ljuspasset. Det är modellens egen storhet — andelen ljus som inte når

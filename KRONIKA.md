@@ -2768,6 +2768,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0340~~ | `oppen6` och `oppen6-utan-fauna` startar ur jämviktsmodellen i stället för `liten6`:s sådd, som gav 108 plantor per cell och 1,5 kg/m² | scenarierna, P10 | **klart**, se nedan — 16 000 plantor vid start, 26 000 efter fyra år; faunan 40 → 20 som förut; jämviktsmodellen utanför sin träning vid 30° N |
 | ~~0341~~ | höjden i meter ur stjälkens mekanik i `phenotype.stjalk_hojd` (Greenhill, Niklas 1995:s styvhet ur `s`); bilden läser den i stället för Niklas & Enquist | floran 10.11a, bilden 3 | **klart**, se nedan — bitidentiskt på `liten6`; medianhöjden i f6-256 0,90 m (förut 2,22) |
 | ~~0342~~ | ljuset delas i skikt efter höjden i meter (Beer i bladarean ovanför, bladen från marken till toppen) i stället för den relativa rangen med `light_height_ref` | floran 3.6, P6 punkt 5 | **klart**, se nedan — 50 år, två frön: stående massa +11 %, medianplantan 1,0 → 2,8 kg; strukturen hänger fortfarande inte ihop med storleken (0,05–0,06) |
+| ~~0343~~ | säkerhetsfaktorn i stjälkens höjd blir 1 (den mekaniska gränsen i en värld med bara tyngdkraft); faktorn 4 stod för laster modellen saknar, framför allt vinden | floran 10.11c, P6 punkt 5 | **klart**, se nedan — 50 år, två frön: dynamiken oförändrad (frö 2 bitidentiskt med 0342), eftersom ljuset i skikt bara beror på höjdernas förhållanden; plantorna 2,8 gånger högre i bilden |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2987,6 +2988,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Säkerhetsfaktorn blir 1 (0343)
+
+*Dynamikändring på papperet, P6 punkt 5; användarens beslut 3 december.*
+`STJALK_SAKERHET` var 4, uppmätt för träd (McMahon 1973; Niklas 1992). Den
+är ingen mekanism utan ett förhållande: riktiga stammar står på en bråkdel
+av den höjd där de knäcks av sin egen vikt, och Niklas 1992 skriver att
+överskottet är barlast mot vindlasterna. Faktorn står alltså för laster som
+modellen saknar. Hos örterna faller den med höjden (`H^−0,34` i både Niklas
+1995 och Givnish 1982), medan träd håller omkring 4. I modellens värld finns
+bara tyngdkraften, och där är gränsen 1. Med 1 och bladen som last ger
+mekaniken Givnishs örter (floran 10.11c); med 4 krävdes 2,7 gånger för mycket
+stjälk. Skälet står vid konstanten i `phenotype.py`, och
+`flora_growth.py` fick en kommentar så att numba-cachen kompileras om.
+
+**Mätt**, f6-256-utan-fauna-jamvikt, frö 1 och 2, 50 år mot 0342
+(`runs/p343`, `runs/p344/analys.py`):
+
+| | 0342 | 0343 |
+|---|---|---|
+| florans massa, t (sista tio åren) | 2 621 / 2 618 | 2 621 / 2 618 |
+| plantor | 265 700 / 264 200 | 267 000 / 264 200 |
+| strukturandel, medel | 0,553 / 0,551 | 0,552 / 0,551 |
+| höjd p5/p50/p95 vid slutet, m | 0,39 / 1,24–1,28 / 2,81 | 1,10 / 3,47–3,61 / 7,95 |
+
+- **Dynamiken ändras inte.** Frö 2 är bit för bit densamma som 0342 (267 610
+  plantor, samma percentiler), och frö 1 skiljer sig bara som avrundning.
+  Ljuset i skikt (0342) beror bara på höjdernas förhållanden: skalas alla
+  höjder med samma faktor är `Λ(z)` och varje plantas fångst desamma. Med
+  0341:s pelare skalar faktorn alla höjder lika (`f^(−3/4)`, 4 → 1 ger 2,83).
+- **Bilden ändras:** medianhöjden går från 1,24 till 3,5 m.
+- Säkerhetsfaktorn får betydelse för dynamiken först när den avgör hur
+  mycket stjälk en höjd kräver, alltså med skottets höjd som drag (0344).
+
+**Förbehåll:** höjden blir billigare än i naturen. Örterna har omkring 1,5
+gånger den stjälk gränsen kräver. Den marginalen ska komma ur vindlasten.
+
+**Kontroller:** rökprovet godkänns; `--verify-flora-growth 50` numpy mot
+numba inom 1,2·10⁻¹⁵ relativt; invariantsviten godkänd i båda körningarna.
 
 ### Ljuset i skikt efter höjden (0342)
 

@@ -283,7 +283,8 @@ I ordning:
       höjden. *Beslut 3 december:* `s` följer av höjden, och stjälkens krav
       byggs med säkerhetsfaktorn 1 (10.11c): då stämmer mekaniken med
       Givnish (lutningen −0,0086 mot −0,0082, bladandelen inom ±0,1).
-      Vindlasten ger marginalen senare.
+      Vindlasten ger marginalen senare. *Säkerheten 1 klar i 0343* (ändrar
+      bara bilden så länge höjden är 0341:s pelare).
    4. Kronans bas ur kompensationspunkten (10.3). *Beslut 3 december:* eget
       fält (a). *Väntar på tätheten:* i dag når bara 0,05 % av cellerna
       kompensationspunkten (10.11b).

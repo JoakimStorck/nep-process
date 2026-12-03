@@ -1293,16 +1293,39 @@ def flora_lifespan(structure):
 # Stjälkens massa är skottets strukturdel `s · skott`, samma storhet som
 # ljuspasset kallar höjd (3.6).
 #
-# Säkerhetsfaktorn är 4, uppmätt för 576 nordamerikanska träd (Niklas 1992
-# kap. 8, McMahon 1973). Örtstjälkarna i Niklas 1995 har 5,6 i medel (s. 139),
-# vilket ger 22 % lägre höjd. Torrdensiteten 500 kg/m³ är tempererad veds medel
-# (Chave 2009, refs/chave-2009.pdf, tabell 2). Örtstjälkens torrdensitet saknas
-# i källorna, men höjden går som `ρ_d^(−1/4)`, så 100–500 kg/m³ ändrar den med
+# Säkerhetsfaktorn `f` är 1 (0343, docs/vaxternas-livscykel.md 10.11c):
+# plantan står på den kritiska längden. Skälet:
+#
+# - Säkerhetsfaktorn är ingen mekanism utan ett uppmätt förhållande. Riktiga
+#   stammar står på en bråkdel av den höjd där de knäcks av sin egen vikt:
+#   omkring 4 i träd (McMahon 1973; Niklas 1992, refs/niklas-1992.txt rad
+#   638) och 5,6 i medel i örtstjälkar (Niklas 1995 s. 139). Niklas 1992
+#   skriver att överskottet troligen är barlast mot dynamiska vindlaster.
+#   Faktorn står alltså för laster som modellen inte har: vinden mot
+#   bladen, regn och snö på dem, skador.
+# - Den är inte konstant. Hos örterna faller den som `H^−0,34` (Niklas 1995
+#   tabell 1, 76 arter; samma exponent i Givnish 1982 fig. 3), medan träd
+#   håller omkring 4. Ett tal som står för en saknad process beter sig så.
+# - Modellens värld har bara tyngdkraften, och där är den mekaniska gränsen
+#   `f` = 1. Ett annat tal vore en kalibrering mot laster som inte finns.
+# - Med `f` = 1 och bladen som last i toppen ger mekaniken Givnishs örter:
+#   bladandelen `0,934 − 0,0086·h` mot uppmätta `0,832 − 0,0082·h` (h i cm),
+#   och stjälken `∝ h^1,55 · P^0,61` mot `h^1,27 · P^0,65`. Med 4 krävdes 2,7
+#   gånger för mycket stjälk (10.11c, runs/c2/givnish_kontroll.py).
+#
+# Förbehåll: höjden blir billigare än i naturen. Örterna har omkring 1,5
+# gånger den stjälk som gränsen kräver. Den marginalen ska komma ur vindlasten
+# när den byggs, inte tillbaka som ett tal här. Höjden går som `f^(−3/4)`, så
+# 4 → 1 gör varje planta 2,8 gånger högre vid samma massa.
+#
+# Torrdensiteten 500 kg/m³ är tempererad veds medel (Chave 2009,
+# refs/chave-2009.pdf, tabell 2). Örtstjälkens torrdensitet saknas i
+# källorna, men höjden går som `ρ_d^(−1/4)`, så 100–500 kg/m³ ändrar den med
 # högst en faktor 1,5 (10.11a).
 STJALK_GREENHILL_C = 0.79
 STJALK_STYVHET_LOG_BETA = 3.67    # log10 E/ρg i m vid VF = 1 %
 STJALK_STYVHET_EXP = 0.98
-STJALK_SAKERHET = 4.0
+STJALK_SAKERHET = 1.0             # den mekaniska gränsen; se ovan (0343)
 STJALK_TORRDENSITET = 500.0       # kg/m³
 
 
