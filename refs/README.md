@@ -178,3 +178,27 @@ kontrollerat.
 | — | Hillaire S (2020). A scalable and production ready sky and atmosphere rendering technique. *Comput. Graph. Forum* 39: 13–22 | samma, billigare (12) | saknas (fri) |
 | — | Jacquemoud S, Baret F (1990). PROSPECT: a model of leaf optical properties spectra. *Remote Sens. Environ.* 34: 75–91 | bladens reflektans, gröna och vissnade (12) | saknas |
 | — | albedo per marktäcke (skog, gräsmark, bar jord torr och fuktig), till exempel Oke TR (1987) *Boundary Layer Climates*, tabell 1.1 | skogen mörkare än gräsmark (9.2), reflektanstabellen (12) | ska letas fram |
+
+### 12. Planeten och topografin (`docs/geologin-och-vattnet.md` 2.2)
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `eakins-2012.pdf` | Eakins BW, Sharman GF (2012). *Hypsographic Curve of Earth's Surface from ETOPO1.* NOAA National Geophysical Data Center, Boulder. 3 s.; histogrammet i tabell 1 | den hypsografiska kurvan som skorpan kalibreras mot; två toppar, kontinenterna några hundra meter över havet och djuphavsslätterna kring −4 300 m (s. 1) | **finns** |
+| `gagnon-2006.pdf` | Gagnon J-S, Lovejoy S, Schertzer D (2006). Multifractal earth topography. *Nonlin. Processes Geophys.* 13: 541–570 | spektrumet från planetens skala till 50 cm: isotrop skalning ned till omkring 40 m, multifraktal (α 1,79, C1 0,12), H 0,66 för kontinenterna, 0,77 för kontinentalranden och 0,46 för havsbottnen (sammanfattningen) | **finns** |
+| `messager-2016.pdf` | Messager ML, Lehner B, Grill G, Nedeva I, Schmitt O (2016). Estimating the volume and age of water stored in global lakes using a geo-statistical approach. *Nat. Commun.* 7: 13603. HydroLAKES | sjöarnas andel: naturliga sjöar över 10 ha täcker 1,8 % av landytan (sammanfattningen); dataset för sjöandel per landskap | **finns** |
+| `verpoorter-2014.pdf` | Verpoorter C, Kutser T, Seekell DA, Tranvik LJ (2014). A global inventory of lakes based on high-resolution satellite imagery. *Geophys. Res. Lett.* 41: 6396–6402 | sjöar över 0,002 km² täcker 3,7 % av landytan utanför glaciärerna | saknas (HAL och Wiley stoppar automatisk hämtning) |
+| `perron-2008.pdf` | Perron JT, Kirchner JW, Dietrich WE (2008). Spectral signatures of characteristic spatial scales and nonfractal structure in landscapes. *J. Geophys. Res.* 113: F04003, doi:10.1029/2007JF000866 | analysens metod: fönstring, trendavdrag och spektrumets normering på en höjdmodell; karakteristiska skalor | saknas |
+| `amante-2009.pdf` | Amante C, Eakins BW (2009). *ETOPO1 1 Arc-Minute Global Relief Model: Procedures, Data Sources and Analysis.* NOAA Tech. Memo. NESDIS NGDC-24 | höjdmodellen bakom kurvan | valfri |
+
+**Data för analysen** (inte källor, laddas ned av analysskriptet till en
+egen katalog under `runs/`):
+
+- **Copernicus DEM GLO-30 och GLO-90**, globala höjdmodeller i 30 och 90 m,
+  fritt på AWS utan konto (`s3://copernicus-dem-30m/`, `-90m/`), i rutor om
+  1°×1° som molnoptimerad GeoTIFF. Prövad 3 december. Gör det möjligt att
+  dra många slumpvis valda landskap.
+- **ETOPO 2022**, global höjd- och djupmodell i 60 bågsekunder, NOAA
+  (THREDDS, `global/ETOPO2022/60s/`). Prövad 3 december. För planetens skala
+  och den hypsografiska kurvan.
+- **HydroLAKES** (`messager-2016`), sjöpolygoner över 10 ha, för sjöandelen
+  i samma fönster som spektrumet.

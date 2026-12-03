@@ -396,9 +396,11 @@ med invarianterna. En ändring per commit.
      globalt, landskapets skala i fyra typlandskap (nedisat urberg, aktivt
      bergsområde, nednött bergland, sedimentslätt). Prövar om typerna skiljer
      sig i spektral form eller bara i amplitud. Rapport i `rapporter/`.
-   - **Källorna** till `refs/`: hypsografiska kurvan (Eakins & Sharman
-     2010), sjöarnas andel (Verpoorter m.fl. 2014), global skalning (Gagnon
-     m.fl. 2006).
+     Copernicus 30 m finns fritt på AWS, så analysen kan också dra många
+     slumpvis valda landskap; sjöandelen ur HydroLAKES.
+   - **Källorna** (`refs/README.md` 12): Eakins 2012, Gagnon 2006 och
+     Messager 2016 finns; Verpoorter 2014 och Perron 2008 laddar
+     användaren ned.
 4. **Näringens diffusion och massbalansen.** Nollgradient mot randen;
    invarianten får kontona ut och in.
 5. **Floran vid randen.** Anspråkens överskott och fröna, som speglas;

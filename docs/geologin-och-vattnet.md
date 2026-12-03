@@ -367,7 +367,9 @@ då bort. Slutna bassänger kan finnas i kontinentens inre, men som
 undantag. Hur stor sjöandelen blir är en mätning när det är byggt. Målet
 beror på landskapstypen: Sverige har omkring 9 % sjö eftersom isen skurit ut
 bassänger, och jordens landyta utanför glaciärerna har i storleksordningen
-2–4 % (Verpoorter m.fl. 2014; ska beläggas i `refs/`).
+1,8 % i sjöar över 10 ha (Messager m.fl. 2016, `refs/messager-2016.pdf`,
+sammanfattningen) och 3,7 % med de minsta sjöarna (Verpoorter m.fl. 2014,
+saknas i `refs/`).
 
 **Fältet på klotet är en funktion, inte en karta.** Höjden räknas i varje
 punkt som behövs, som i dag (`terrain._synth_plan`). Ett frö ger samma höjd
@@ -384,12 +386,14 @@ i samma punkt oavsett vilken region som frågar.
   inte vad som är kontinent. En kontinent är inte en platta: samma platta
   kan bära både kontinent och ocean.
 - **Skorpans konstanter kalibreras mot jordens hypsografiska kurva**, alltså
-  andelen av ytan över varje höjd (ETOPO1, Eakins & Sharman 2010; ska läggas
-  i `refs/`). Avbildningen från skorpfältet till höjd görs så att planetens
+  andelen av ytan över varje höjd (Eakins & Sharman 2012,
+  `refs/eakins-2012.pdf`, histogrammet i tabell 1). Avbildningen från skorpfältet till höjd görs så att planetens
   kurva följer jordens. Kontinentandelen, nivåerna, sockeln och sluttningen
   följer därur och sätts inte var för sig. Som kontroll mot kurvan: land
   29 % av ytan, landets medelhöjd omkring 840 m, djuphavet −4 till −5 km,
-  sockelkanten −130 till −200 m.
+  sockelkanten −130 till −200 m. Källan säger själv om de två topparna:
+  kontinenterna några hundra meter över havet och djuphavsslätterna kring
+  −4 300 m (s. 1).
 - **Radien är jordens, 6 371 km**, som konstant och inte som scenarionyckel.
   Klimatformeln (`klimat.py`) är anpassad till jordstationer.
 - **Analysen avgör det fraktala fältets band** på klotet. `lambda_max` 5 km
@@ -401,13 +405,25 @@ statistik över alla jordens landskap inte går att göra. Förslaget delar
 analysen efter skala:
 
 - **Planetens skala** (hundratals till tusentals km) mäts globalt, ur en
-  global höjdmodell (ETOPO) och litteraturen om jordens topografiska
-  spektrum (bl.a. Gagnon, Lovejoy & Schertzer 2006, om global skalning; ska
-  beläggas). Den ger en statistik för planeten och hör ihop med skorpan.
+  global höjdmodell (ETOPO 2022) och litteraturen om jordens topografiska
+  spektrum. Den ger en statistik för planeten och hör ihop med skorpan.
+  Gagnon, Lovejoy & Schertzer (2006, `refs/gagnon-2006.pdf`,
+  sammanfattningen) fann isotrop skalning från planetens skala ned till
+  omkring 40 m, utan brott, med H 0,66 för kontinenterna, 0,77 för
+  kontinentalranden och 0,46 för havsbottnen. Kontinenternas värde ligger
+  nära fältets Hurstexponent 0,64. Om det håller, finns ingen naturlig övre
+  gräns vid 5 km, och `lambda_max` är en modellgräns och inte landskapets.
+  De fann också topografin **multifraktal** (α 1,79, C1 0,12): amplituden
+  varierar från plats till plats på ett sätt som ett gaussiskt fält inte
+  fångar. Det är samma fråga som typlandskapen prövar.
 - **Landskapets skala** (30 m till omkring 100 km) mäts i några typlandskap
   som spänner upp variationen: ett nedisat urberg (Sverige, Lantmäteriet),
   ett tektoniskt aktivt bergsområde, ett gammalt nednött bergland och en
   sedimentslätt (Copernicus höjdmodell, 30 m, samma metod för alla).
+  Copernicus finns fritt i rutor om en grad, så utöver typlandskapen kan
+  analysen dra många slumpvis valda landskap och se hur parametrarna
+  fördelar sig. Sjöandelen i samma fönster tas ur HydroLAKES. Data och
+  källor står i `refs/README.md` 12.
 - **Det analysen prövar:** om typerna har samma spektrala form och olika
   amplitud, eller olika form. Är det bara amplituden räcker ett spektrum
   vars amplitud varierar över planeten med en mekanism: landskapets ålder
