@@ -2759,6 +2759,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0331~~ | erosionsförsöket: strömkraftslagen med fältet som lyftning ger landskapets sänkor, relief och spektrum | geologin 2.2, P11 | **mätt**, se nedan — inte byggt; 3c pausad som P11 |
 | ~~0332~~ | näringens diffusion på den öppna regionen: nollgradient mot randen | varldens-skala 5.3, P10 steg 4 | **klart**, se nedan |
 | ~~0333~~ | floran vid randen: rotanspråk och frön speglas; populationen tar den öppna regionen utan fauna | varldens-skala 5.3, P10 steg 5 | **klart**, se nedan |
+| ~~0334~~ | fröspeglingen speglar cellen och inte punkten: radernas förskjutning gav 1,14 och 0,71 frön per moder vid sidokanterna | varldens-skala 5.3, P10 steg 5 | **klart**, se nedan |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2977,6 +2978,39 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fröspeglingen speglar cellen (0334)
+
+*Rättelse av 0333, efter användarens fråga om speglingen koncentrerar fröna
+vid randen.*
+
+**Mätt före** (`runs/oppen-vatten/froprov.py`): en moder i varje cell, 400
+frön var, och modellens spridningskärna. Antal frön per cell och moder:
+
+| | randen | inne i regionen |
+|---|---|---|
+| tappade frön | 0,746 | 1,000 |
+| 0333, punkten speglad i rektangeln, medel | 0,991 | 1,000 |
+| — vänsterkantens udda rader | 1,14 | |
+| — högerkantens udda rader | 0,71 | |
+
+Ingen koncentration uppstod alltså i medel. Men varannan rad är förskjuten
+en halv cell, och en rektangel följer inte radernas kanter. Knuffen mot
+mitten, för punkter i kanternas halva celler, lade dessutom deras area på
+randcellen.
+
+**Ändrat:** `cell_of_many_speglad` ger punkten dess cell i det obegränsade
+rutnätet och speglar cellens rad och kolumn över randen
+(`Grid._spegla_index`). Varje cell utanför motsvarar därmed exakt en cell
+innanför, och knuffen behövs inte längre.
+
+**Mätt efter:**
+- Randens medel är 0,999 frön per moder, och över- och underkanten 1,002.
+- Vänster- och högerkanten växlar radvis mellan 0,90 och 1,09. Kanten är
+  sicksackformad, och ingen spegling av hexrutnätet avbildar en sådan kant
+  på sig själv. Medlet längs kanten är rätt.
+- `oppen6-utan-fauna` 400 tick godkänns, med drift 2,8·10⁻¹⁴, och
+  rökprovet `liten6` godkänns.
 
 ### Floran vid randen (0333)
 

@@ -418,10 +418,16 @@ slumpmässigt har därför nollflöde över randen i förväntan:
 - **Rotanspråken** som når ut över randen speglas. *Byggt (0333):*
   `Grid.neighbor_idx_spegel` ersätter en randgranne med cellen själv, alltså
   spegelbilden över randen, och tillväxten läser den i båda vägarna.
-- **Fröna** som landar utanför speglas tillbaka över randen. *Byggt
-  (0333):* `Grid.cell_of_many_speglad` speglar punkten i regionens rektangel.
-  Vid kanternas halva celler flyttas punkten en halv cellbredd i taget mot
-  mitten, så att den hamnar i randens cell. För frön är
+- **Fröna** som landar utanför speglas tillbaka över randen. *Byggt (0333,
+  rättat i 0334):* `Grid.cell_of_many_speglad` ger punkten dess cell i det
+  obegränsade rutnätet och speglar cellens rad och kolumn över randen.
+  *Mätt* med ett jämnt bestånd (`runs/oppen-vatten/froprov.py`):
+  randcellerna får i medel 0,999 frön per moder mot 1,000 inne i regionen.
+  Tappade frön hade gett 0,746. Över- och underkanten är exakta. Vänster-
+  och högerkanten är sicksackformade, eftersom varannan rad är förskjuten en
+  halv cell, och ingen spegling av hexrutnätet avbildar en sådan kant på
+  sig själv. Där växlar randcellerna radvis mellan 0,90 och 1,09, med rätt
+  medel längs kanten. För frön är
   det samma sak som ett inflöde från ett omland där randbandets plantor
   står spegelvända, eftersom ett frö inte har någon identitet förrän det
   landat.

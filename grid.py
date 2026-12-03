@@ -419,44 +419,41 @@ class Grid:
             return -1
         return (r % H) * W + (col % W)
 
+    @staticmethod
+    def _spegla_index(i, n: int):
+        """
+        Rad- eller kolumnindex speglat in i 0..n-1 över regionens kant:
+        −1 blir 0, −2 blir 1, n blir n − 1, och så vidare (triangelvåg för
+        långa avstånd). Cellen utanför motsvarar exakt en cell innanför, på
+        samma avstånd från kanten.
+        """
+        m = np.mod(i, 2 * n)
+        return np.where(m < n, m, 2 * n - 1 - m)
+
     def cell_of_many_speglad(self, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
         """
         Cellen där en slumpvis spridd punkt landar. På torusen viks punkten
-        runt (`xs` och `ys` ändras på plats). På den öppna regionen speglas den
-        i regionens rektangel, varldens-skala 5.3 punkt 5: ett frö som landar
-        utanför motsvarar ett frö från omlandets spegelvända plantor som landar
-        innanför. Rektangeln och hexagonerna sammanfaller inte helt, eftersom
-        kanterna har halva celler i ringen. En punkt som där fortfarande ligger
-        utanför flyttas en halv cellbredd i taget mot regionens mitt, högst
-        fyra gånger, och hamnar då i randens cell. Därefter är den alltid i
-        regionen.
+        runt (`xs` och `ys` ändras på plats). På den öppna regionen speglas
+        den in, varldens-skala 5.3 punkt 5: ett frö som landar utanför
+        motsvarar ett frö från omlandets spegelvända plantor som landar
+        innanför.
+
+        Speglingen görs på **cellen** och inte på punkten. Punkten får sin
+        cell i det obegränsade rutnätet, och cellens rad och kolumn speglas
+        över randen (`_spegla_index`). Varje cell utanför motsvarar då exakt
+        en cell innanför, och ett jämnt bestånd får samma fröregn vid randen
+        som inne i regionen. Att spegla punkten i en rektangel gav uppmätt
+        1,14 frön per moder i vänsterkantens udda rader och 0,71 i
+        högerkantens, mot 1,00 inne i regionen, eftersom varannan rad är
+        förskjuten en halv cell och raderna möts i sicksack.
         """
         if self.torus:
             self.wrap_pos_inplace(xs, ys)
             return self.cell_of_many(xs, ys)
-        ex, ey = self.extent_x, self.extent_y
-        # Triangelvåg: speglingen upprepad för långa kast.
-        xs[...] = ex - np.abs(np.mod(xs, 2.0 * ex) - ex)
-        ys[...] = ey - np.abs(np.mod(ys, 2.0 * ey) - ey)
-        cells = self.cell_of_many(xs, ys)
-        ut = np.flatnonzero(cells < 0)
-        if ut.size:
-            mx, my = 0.5 * ex, 0.5 * ey
-            steg = 0.5 * self.COL_SPACING
-            for _ in range(4):
-                dx = mx - xs[ut]
-                dy = my - ys[ut]
-                d = np.maximum(np.hypot(dx, dy), 1e-12)
-                xs[ut] += steg * dx / d
-                ys[ut] += steg * dy / d
-                c = self.cell_of_many(xs[ut], ys[ut])
-                cells[ut] = c
-                ut = ut[c < 0]
-                if ut.size == 0:
-                    break
-            if ut.size:
-                raise AssertionError("cell_of_many_speglad: punkt kvar utanför regionen")
-        return cells
+        r, c = self._pos_to_rowcol(xs, ys)
+        r = self._spegla_index(np.asarray(r, dtype=np.int64), int(self.height))
+        c = self._spegla_index(np.asarray(c, dtype=np.int64), int(self.width))
+        return (r * np.int64(self.width) + c).astype(np.int32, copy=False)
 
     def cell_of_many(self, xs: object, ys: object) -> np.ndarray:
         r, c = self._pos_to_rowcol(xs, ys)
