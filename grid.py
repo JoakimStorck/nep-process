@@ -85,6 +85,7 @@ class Grid:
     ring_row: np.ndarray = field(init=False, repr=False, compare=False)
     ring_col: np.ndarray = field(init=False, repr=False, compare=False)
     neighbor_idx: np.ndarray = field(init=False, repr=False, compare=False)
+    neighbor_idx_spegel: np.ndarray = field(init=False, repr=False, compare=False)
     neighbor_mask: np.ndarray = field(init=False, repr=False, compare=False)
     cell_lat: np.ndarray = field(init=False, repr=False, compare=False)
     band_lat: np.ndarray = field(init=False, repr=False, compare=False)
@@ -229,6 +230,21 @@ class Grid:
         object.__setattr__(self, "ring_row", ring_r.astype(np.int32))
         object.__setattr__(self, "ring_col", ring_c.astype(np.int32))
         object.__setattr__(self, "neighbor_idx", neighbor_idx)
+        # Grannmatrisen med spegel mot randen (P10 steg 5, varldens-skala 5.3
+        # punkt 5): en randgranne ersätts av cellen själv. Randcellen är
+        # cellens spegelbild över randen och har samma halt (som diffusionens
+        # nollgradient), så den som når ut över randen når sin egen cell. Det
+        # är samma sak som ett omland där randbandets plantor står spegelvända
+        # och når in. Ringen blir därmed aldrig livsmiljö. På torusen är den
+        # grannmatrisen själv.
+        if torus:
+            spegel = neighbor_idx
+        else:
+            spegel = neighbor_idx.copy()
+            ut = spegel >= n
+            spegel[ut] = np.broadcast_to(
+                np.arange(n, dtype=spegel.dtype)[:, None], spegel.shape)[ut]
+        object.__setattr__(self, "neighbor_idx_spegel", spegel)
         object.__setattr__(self, "neighbor_mask", neighbor_mask)
         object.__setattr__(self, "cell_lat", lat)
         object.__setattr__(self, "band_lat", band_lat)
@@ -402,6 +418,45 @@ class Grid:
                 return r * W + col
             return -1
         return (r % H) * W + (col % W)
+
+    def cell_of_many_speglad(self, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
+        """
+        Cellen där en slumpvis spridd punkt landar. På torusen viks punkten
+        runt (`xs` och `ys` ändras på plats). På den öppna regionen speglas den
+        i regionens rektangel, varldens-skala 5.3 punkt 5: ett frö som landar
+        utanför motsvarar ett frö från omlandets spegelvända plantor som landar
+        innanför. Rektangeln och hexagonerna sammanfaller inte helt, eftersom
+        kanterna har halva celler i ringen. En punkt som där fortfarande ligger
+        utanför flyttas en halv cellbredd i taget mot regionens mitt, högst
+        fyra gånger, och hamnar då i randens cell. Därefter är den alltid i
+        regionen.
+        """
+        if self.torus:
+            self.wrap_pos_inplace(xs, ys)
+            return self.cell_of_many(xs, ys)
+        ex, ey = self.extent_x, self.extent_y
+        # Triangelvåg: speglingen upprepad för långa kast.
+        xs[...] = ex - np.abs(np.mod(xs, 2.0 * ex) - ex)
+        ys[...] = ey - np.abs(np.mod(ys, 2.0 * ey) - ey)
+        cells = self.cell_of_many(xs, ys)
+        ut = np.flatnonzero(cells < 0)
+        if ut.size:
+            mx, my = 0.5 * ex, 0.5 * ey
+            steg = 0.5 * self.COL_SPACING
+            for _ in range(4):
+                dx = mx - xs[ut]
+                dy = my - ys[ut]
+                d = np.maximum(np.hypot(dx, dy), 1e-12)
+                xs[ut] += steg * dx / d
+                ys[ut] += steg * dy / d
+                c = self.cell_of_many(xs[ut], ys[ut])
+                cells[ut] = c
+                ut = ut[c < 0]
+                if ut.size == 0:
+                    break
+            if ut.size:
+                raise AssertionError("cell_of_many_speglad: punkt kvar utanför regionen")
+        return cells
 
     def cell_of_many(self, xs: object, ys: object) -> np.ndarray:
         r, c = self._pos_to_rowcol(xs, ys)

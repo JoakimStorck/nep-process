@@ -1,0 +1,39 @@
+# oppen6 utan fauna: floran på den öppna regionen (P10 steg 5).
+#
+# Som `liten6-utan-fauna`, men regionen är ett utsnitt ur planeten med frö 1
+# vid 30° N, 8,5° O: 166 km från kusten och 33 m över havet. Terrängen är
+# fältet på klotet med skorpan (0329, 0330), och omlandet är 128 celler.
+#
+namn: oppen6-utan-fauna
+varld:
+  bredd: 64
+  hojd: 64
+  rand: oppen
+  dt: 0.03285488408386209   # ett dygn, 1/30,436875 månad (0250)
+  bordighet: 4.0
+  latitud: 30.0
+  longitud: 8.5
+  kontinentalitet: 0.55
+  terrang:
+    seed: 1
+    lambda_min: 3.0
+    lambda_max: 100000.0
+    beta: 1.4
+    beta_kort: 1.85
+    lambda_bryt: 100.0
+    max_modes: 8192
+    sd_ref: 0.443
+    omland: 128
+flora:
+  sadd: bordighet
+  plantmassa: 1.32
+fauna:
+  antal: 0
+  insatts_vid: start
+  flackar: 2
+  flackradie: 12.0
+  max_antal: 1024
+fysiologi:
+  fartskala: 1.0
+  sociability: 0.8
+  sociability_sd: 0.5

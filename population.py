@@ -544,11 +544,6 @@ class Population:
         return self._tick
 
     def __post_init__(self) -> None:
-        if str(getattr(self.WP, "rand", "torus")) != "torus":
-            # Floran och faunan räknar ännu med torusen: frön, anspråk och djur
-            # som når randen skulle tyst läsa cell -1 (P10 steg 5–6).
-            raise NotImplementedError(
-                "populationen på den öppna regionen är P10 steg 5–6 och inte byggd")
         random.seed(self.seed)
         self.rng = np.random.default_rng(self.seed)
         # Vädret får ett eget frö ur populationens (0277).
@@ -2225,6 +2220,11 @@ class Population:
         tjugo djur låg därför över bärkraften just då fastän de legat under
         den i den färdiga världen.
         """
+        if int(n) > 0 and str(getattr(self.WP, "rand", "torus")) != "torus":
+            # Faunan räknar ännu med torusen: rörelse, synfält och djur som
+            # når randen skulle tyst läsa cell -1 (P10 steg 6).
+            raise NotImplementedError(
+                "faunan på den öppna regionen är P10 steg 6 och inte byggd")
         _h_dim = max(0, int(self.PP.h_dim))
         in_dim = int(Agent.OBS_DIM) + _h_dim
         out_dim = int(Agent.OUT_DIM) + _h_dim
@@ -3117,7 +3117,7 @@ class Population:
         # blir A högst 4, alltså ett överskott på 3 mot ringens kapacitet 6.
         big = np.flatnonzero(A > 1.0)
         if big.size:
-            nb = grid.neighbor_idx[row_cell[big]].astype(np.int64, copy=False)
+            nb = grid.neighbor_idx_spegel[row_cell[big]].astype(np.int64, copy=False)
             per = np.minimum(1.0, (A[big] - 1.0) / float(nb.shape[1]))
             row_plant = np.concatenate((row_plant, np.repeat(vi[big], nb.shape[1])))
             row_cell = np.concatenate((row_cell, nb.reshape(-1)))
@@ -3618,7 +3618,7 @@ class Population:
             store.flora_reserve, store.flora_repro_pool,
             store.flora_carbon_pool, store.flora_lifespan,
             cells, temp, draws, self._rot_klimat(cells),
-            world.nutrient, self.grid.neighbor_idx, world.soil_water,
+            world.nutrient, self.grid.neighbor_idx_spegel, world.soil_water,
             dt, BK,
             float(self.WP.uptake_rate_max),
             float(self.WP.root_area_per_kg),
@@ -3876,8 +3876,7 @@ class Population:
         th = self.rng.uniform(0.0, 2.0 * np.pi, mc.size)
         px = store.pos_x[slots].astype(np.float64) + d * np.cos(th)
         py = store.pos_y[slots].astype(np.float64) + d * np.sin(th)
-        grid.wrap_pos_inplace(px, py)
-        targets = grid.cell_of_many(px, py).astype(np.int64, copy=False)
+        targets = grid.cell_of_many_speglad(px, py).astype(np.int64, copy=False)
 
         # Trängseln fröregnet faktiskt möter, som kvantiler och inte som
         # världsmedel: spridningsskalan är ett par cellbredder, så fröna faller

@@ -415,7 +415,13 @@ slumpmässigt har därför nollflöde över randen i förväntan:
 - **Näringens diffusion** har nollgradient mot randen (Neumann). *Byggt
   (0332):* laplacianen tas över grannarna i regionen, så varje par bidrar
   lika och motsatt, och massan bevaras exakt (2·10⁻¹⁶ efter 2 000 pass).
-- **Fröna** som landar utanför speglas tillbaka över randen. För frön är
+- **Rotanspråken** som når ut över randen speglas. *Byggt (0333):*
+  `Grid.neighbor_idx_spegel` ersätter en randgranne med cellen själv, alltså
+  spegelbilden över randen, och tillväxten läser den i båda vägarna.
+- **Fröna** som landar utanför speglas tillbaka över randen. *Byggt
+  (0333):* `Grid.cell_of_many_speglad` speglar punkten i regionens rektangel.
+  Vid kanternas halva celler flyttas punkten en halv cellbredd i taget mot
+  mitten, så att den hamnar i randens cell. För frön är
   det samma sak som ett inflöde från ett omland där randbandets plantor
   står spegelvända, eftersom ett frö inte har någon identitet förrän det
   landat.

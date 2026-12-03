@@ -668,6 +668,25 @@ def skorpans_hojd(px, py, pz, tp: TerrainParams) -> np.ndarray:
     return np.interp(andel, q, z)
 
 
+def havsandel_klot(grid, tp: TerrainParams, n_prov: int = 4096) -> float:
+    """
+    Andelen av regionens celler under havsnivån, ur skorpan och fältet i ett
+    jämnt urval av högst `n_prov` celler. Det används för startförrådet
+    (`Scenario.jamviktsfaktor`), som behöver talet innan världen är byggd.
+    Hav här betyder under noll. Avrinningens hav är det som hänger ihop med
+    omlandets rand, och en sänka under noll inne på land räknas därför här
+    men inte där. Former räknas inte.
+    """
+    x, y = plan_xy(grid, tp)
+    n = int(grid.n_cells)
+    steg = max(1, int(math.ceil(n / max(1, int(n_prov)))))
+    x = x[:n:steg]
+    y = y[:n:steg]
+    px, py, pz = klot_punkter(x, y, tp)
+    z = skorpans_hojd(px, py, pz, tp) + hojd_klot(x, y, tp)
+    return float(np.mean(z < 0.0))
+
+
 def generate_elevation_klot(grid, tp: TerrainParams) -> np.ndarray:
     """
     Höjd för regionens celler och randcellerna (`n_total`), float32, ur

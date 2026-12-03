@@ -417,8 +417,10 @@ klart, före beslutet om erosionen.
    lämnar regionen genom diffusionen. Kontot för det som rinner ut fanns
    redan (0326). Kontot för det som kommer in, invandrarnas kroppar, byggs i
    steg 6.
-5. **Floran vid randen.** Anspråkens överskott och fröna, som speglas;
-   ringen är aldrig livsmiljö.
+5. *Floran vid randen: klar (0333).* Rotanspråk som når ut över randen
+   och frön som landar utanför speglas in, så ringen är aldrig livsmiljö.
+   Populationen tar den öppna regionen; faunan vägras tills steg 6.
+   Scenariot `oppen6-utan-fauna` provar den.
 6. **Faunan vid randen.** Rörelse, synfält, parning och strid utan wrap;
    utvandring och invandring. Invandringen är en Poissonprocess längs randen
    i utvandringens glidande medeltakt, med arvsmassa ur randbandets

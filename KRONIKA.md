@@ -2758,6 +2758,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0330~~ | skorpan: ett långvågigt fält på klotet avbildat på jordens hypsografiska kurva ur ETOPO 2022 | geologin 2.2, P10 3c | **klart**, se nedan — 28,6 % land; sänkorna fortfarande 20–33 % mot 3,8 % |
 | ~~0331~~ | erosionsförsöket: strömkraftslagen med fältet som lyftning ger landskapets sänkor, relief och spektrum | geologin 2.2, P11 | **mätt**, se nedan — inte byggt; 3c pausad som P11 |
 | ~~0332~~ | näringens diffusion på den öppna regionen: nollgradient mot randen | varldens-skala 5.3, P10 steg 4 | **klart**, se nedan |
+| ~~0333~~ | floran vid randen: rotanspråk och frön speglas; populationen tar den öppna regionen utan fauna | varldens-skala 5.3, P10 steg 5 | **klart**, se nedan |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2976,6 +2977,33 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Floran vid randen (0333)
+
+*Dynamikändring på den öppna regionen, P10 steg 5. Torusens väg är
+oförändrad.*
+
+- **Rotanspråken:** en planta med rotarea över en cell lägger överskottet på
+  de sex grannarna. Vid randen pekade grannmatrisen ut i ringen, och
+  numba-kärnan hade skrivit utanför `claimed` utan att någon märkt det.
+  `Grid.neighbor_idx_spegel` ersätter en randgranne med cellen själv, alltså
+  spegelbilden över randen, som har samma halt. Båda vägarna läser den.
+- **Fröna:** de som landar utanför speglas in i regionens rektangel
+  (`Grid.cell_of_many_speglad`). Vid kanternas halva celler flyttas punkten
+  en halv cellbredd i taget mot mitten.
+- **Spärren:** `Population` tar nu den öppna regionen. Bara
+  `seed_fauna(n > 0)` vägrar, tills steg 6.
+- **Startförrådet:** `Scenario.jamviktsfaktor` får havsandelen ur
+  terrängfältet i ett urval om 4 096 celler (`terrain.havsandel_klot`).
+- **Scenariot** `oppen6-utan-fauna` (64², 30° N, 8,5° O, omland 128).
+
+**Mätt:**
+- Inga spegelgrannar pekar ut i ringen, och 200 000 punkter upp till tre
+  världsbredder utanför hamnar alla i regionen.
+- `oppen6-utan-fauna`, 400 tick frö 1: invariantsviten godkänns och
+  näringsdriften är 2,8·10⁻¹⁴. Floran har 451 671 plantor, mot
+  `liten6-utan-fauna` på torusen 295 839, i en region med mindre hav.
+- Rökprovet `liten6` godkänns.
 
 ### Näringens diffusion vid randen (0332)
 

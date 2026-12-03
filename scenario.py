@@ -183,10 +183,14 @@ class Scenario:
                 / float(wp.year_len))                         # kg per cell och månad
         tp = self.terrain
         if str(self.varld.rand) != "torus":
-            # Havets andel är fönstrets och känd först när nätet är byggt.
-            raise NotImplementedError(
-                "jämviktsfaktorn på den öppna regionen är inte byggd (P10)")
-        ej_hav = 1.0 - float(tp.hav_andel) if tp is not None else 1.0
+            # Havets andel är regionens, räknad ur terrängfältet i ett urval
+            # av cellerna (`terrain.havsandel_klot`).
+            from grid import Grid
+            from terrain import havsandel_klot
+            g = Grid(width=int(self.varld.bredd), height=int(self.varld.hojd), rand="oppen")
+            ej_hav = 1.0 - havsandel_klot(g, tp)
+        else:
+            ej_hav = 1.0 - float(tp.hav_andel) if tp is not None else 1.0
         return 1.0 + luft * ej_hav / vitt
 
     @property
