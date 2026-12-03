@@ -332,12 +332,42 @@ vec4 liStrahler(float m, float q, vec3 w) {
 }
 `;
 
+// Cellnätet (0360): en svag ljus linje längs gränsen mellan varje cell och
+// dess närmaste granne, omkring en pixel bred, på och av med N. Gränsen är
+// mittnormalen mellan de två närmaste cellcentrumen (Voronoi), avståndet
+// till den (|p − c₂|² − |p − c₁|²) / (2 |c₂ − c₁|). Linjen tonas bort där
+// cellerna blir mindre än omkring åtta bildpunkter.
+const GLSL_NAT = /* glsl */ `
+uniform float uNat;
+float cellNat(vec2 p) {
+  if (uNat < 0.5) return 0.0;
+  int r0 = int(floor(p.y / DZ - 0.5));
+  float d1 = 1e9, d2 = 1e9;
+  vec2 c1 = vec2(0.0), c2 = vec2(0.0);
+  for (int dr = -1; dr <= 2; dr++) {
+    int r = r0 + dr;
+    float udd = float(wrapi(r, 2));
+    int c = int(floor(p.x / DX - 0.5 * udd + 0.5));
+    for (int dc = -2; dc <= 1; dc++) {
+      vec2 q = vec2((float(c + dc) + 0.5 + 0.5 * udd) * DX, (float(r) + 0.5) * DZ);
+      float d = dot(p - q, p - q);
+      if (d < d1) { d2 = d1; c2 = c1; d1 = d; c1 = q; }
+      else if (d < d2) { d2 = d; c2 = q; }
+    }
+  }
+  float s = (d2 - d1) / (2.0 * length(c2 - c1));
+  float fw = max(fwidth(s), 1e-4);
+  return (1.0 - smoothstep(0.75, 1.5, s / fw)) * (1.0 - smoothstep(DX / 12.0, DX / 6.0, fw));
+}
+`;
+
 const FRAG = /* glsl */ `
 ${GLSL_BAS}
 ${GLSL_MARK}
 ${GLSL_LJUS}
 ${GLSL_KRON}
 ${GLSL_LI}
+${GLSL_NAT}
 varying vec2 vP;
 varying vec3 vN;
 varying vec3 vW;
@@ -347,6 +377,7 @@ void main() {
   vec4 K = liStrahler(kronTathet(vP, k), max(k.b, 0.02), vW);
   vec3 G = medRand(markAlbedo(vP, 1.0), vP), C = kronCell(uKronFarg, vP).rgb;
   vec3 col = (K.x * G + K.y * C) * L + (K.w * G + K.z * C) * H;
+  col = mix(col, vec3(0.75, 0.75, 0.70) * (L + H) * 0.5, 0.35 * cellNat(vP));
   gl_FragColor = vec4(iLuft(col, vW), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -446,6 +477,7 @@ export class Terrang {
     this.ritadTex.minFilter = this.ritadTex.magFilter = THREE.NearestFilter;
     const geo = nivaGeometri();
     this.uNara = { value: new THREE.Vector4(0, 0, 0, 0) };   // delas av alla nivåer och vattnet
+    this.uNat = { value: 0 };                                 // cellnätet på (1) eller av (0360)
     this.nivaer = [];
     for (let L = 0; L < NIVAER; L++) {
       const mat = new THREE.ShaderMaterial({
@@ -462,7 +494,7 @@ export class Terrang {
           uCentrum: { value: new THREE.Vector2() }, uSteg: { value: STEG0 * 2 ** L },
           uKamera: { value: new THREE.Vector3() },
           uInreC: { value: new THREE.Vector2() }, uInreR: { value: 0 },
-          uNara: this.uNara,
+          uNara: this.uNara, uNat: this.uNat,
           ...atm.uniforms,
         },
       });

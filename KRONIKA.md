@@ -2785,6 +2785,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0357~~ | kronskiktets höjd: marken lyfts bortom 15 m mot cellens bladhöjd gånger täckningen (C3, första delen) | bilden, P9 | **klart**, se nedan — lyftet 0,27 m i medel, högst 0,82 m; synligt men litet i en gles värld; kostnaden inom bruset |
 | ~~0358~~ | kronornas form och färg per cell på tråden: ytviktad kronradie, struktur och bladandel (C3, protokoll 24) | bilden, P9 | **klart**, se nedan — 1,8 ms per anrop; kronorna är platta, höjd/diameter median 0,2; bitprov noll skillnad |
 | ~~0359~~ | kronskiktets ljus: Li & Strahlers fyra andelar, och kronskiktet bär den bladyta som inte ritas, i stället för anspråkets gröna ton | bilden, P9 | **klart**, se nedan — hotspot och täckning enligt modellen; albedoprovet inte avgjort; kostnaden inom bruset |
+| ~~0360~~ | cellnätet: ett svagt nät längs cellgränserna på terrängen, på och av med N | bilden, P9 | **klart**, se nedan |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3005,6 +3006,15 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Cellnätet (0360)
+
+*Klientpatch, P9 (`docs/bilden.md` 11.4).* Användaren ville kunna slå på ett
+svagt nät som visar cellindelningen. Terrängens skuggare ritar en linje
+längs mittnormalen mellan de två närmaste cellcentrumen. Linjen är omkring
+en bildpunkt bred och tonas bort där cellerna blir mindre än omkring åtta
+bildpunkter. Tangenten N slår på och av nätet, och HUD:en nämner den.
+Självtestet OK. Bilder: `runs/bild3d/nat-hog.png` och `nat-lag.png`.
 
 ### Kronskiktets ljus (0359)
 

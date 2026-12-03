@@ -188,6 +188,8 @@ function begarRutor(nu = false) {
 }
 
 document.addEventListener("keydown", (e) => {
+  // Cellnätet på och av (0360).
+  if (e.code === "KeyN" && state.terrang) state.terrang.uNat.value = 1 - state.terrang.uNat.value;
   if (e.code === "BracketLeft" || e.code === "BracketRight") {
     state.klocka = (state.klocka + (e.code === "BracketLeft" ? -0.5 : 0.5) + 24) % 24;
     if (state.frame) {
@@ -260,7 +262,7 @@ let hudT = 0;
 function hud(now) {
   const k = kamera.state;
   const kam = `kamera x=${f(k.x, 0)} z=${f(k.z, 0)} y=${f(k.y, 0)} m  ${k.fly ? "flyger" : "går"}`
-    + `  fart ${f(k.speed, 0)} m/s  plantor ${flora.antal} nära, ${flora.antalMellan} längre bort   [klick: mus  WASD  mellanslag/C  G  hjul  [ ] klockan]`;
+    + `  fart ${f(k.speed, 0)} m/s  plantor ${flora.antal} nära, ${flora.antalMellan} längre bort   [klick: mus  WASD  mellanslag/C  G  hjul  [ ] klockan  N nätet]`;
   const s = state.sol;
   const solrad = s ? `sol kl ${f(state.klocka, 1)} (konvention): höjd ${f(s.hojd * 180 / Math.PI, 1)}°  `
     + `dagslängd ${f(s.dagslangd, 1)} h  solsken ${f(100 * s.nN, 0)} % (visas, används inte)` : "";

@@ -1042,6 +1042,21 @@ torusen `liten6` (1 027). Torusens bild rakt nedifrån är oförändrad.
 på torusen, och `band_lat`/`cell_lat` finns kvar. De går när torusen tas
 bort.
 
+### 11.4 Cellnätet — *Byggt* (0360)
+
+Användaren ville kunna se cellindelningen. Tangenten N slår på och av ett
+svagt nät på terrängen:
+- linjen går längs mittnormalen mellan de två närmaste cellcentrumen
+  (Voronoi), så att den följer sexhörningarna i både regionen och omlandet;
+- den är omkring en bildpunkt bred på alla avstånd, ljust grå, belyst som
+  marken och lagd med 35 % över ytans färg;
+- den tonas bort där cellerna blir mindre än omkring åtta bildpunkter, så
+  att den inte blir ett brus mot horisonten;
+- vatten och plantor täcker den, som de täcker marken.
+
+Bilder: `runs/bild3d/nat-hog.png` (60 m) och `nat-lag.png` (ögonhöjd), med
+nätet överst och utan underst.
+
 ## 12. Ljus, luft och färg — *Beslutat* (2 december)
 
 - **Solen** ur modellens latitud, deklination och årstid. Ljusstyrkan ur
