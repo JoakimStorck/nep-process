@@ -307,6 +307,7 @@ function loop(now) {
   flora.update();
   djur.update(now);
   for (const u of state.uppdaterare) u(dt, now);
+  flora.skugga(renderer);
   renderer.render(scene, kamera.cam);
   state.ritade++;
   hud(now);

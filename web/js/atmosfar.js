@@ -334,6 +334,11 @@ export class Atmosfar {
       uSkugga: { value: vit() },
       uSkuggaRuta: { value: new THREE.Vector4(0, 0, 1, 1) },
       uSkuggaLage: { value: 0 },
+      // Plantornas skuggkarta från solen (flora.js, 0355): djupet, matrisen
+      // från världen till kartans rum och läget (på, texelns storlek i uv).
+      uSolKarta: { value: vit() },
+      uSolMatris: { value: new THREE.Matrix4() },
+      uSolKartaLage: { value: new THREE.Vector2(0, 0) },
     };
     this.quadKam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quadScen = new THREE.Scene();

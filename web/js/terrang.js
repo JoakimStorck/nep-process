@@ -164,10 +164,29 @@ vec3 atmPunkt(vec3 w) {
 uniform sampler2D uSkugga;
 uniform vec4 uSkuggaRuta;
 uniform float uSkuggaLage;
-float solSynlig(vec3 w) {
+float terrangSkugga(vec3 w) {
   if (uSkuggaLage < 0.5) return 1.0;
   return texture(uSkugga, (w.xz - uSkuggaRuta.xy) * uSkuggaRuta.zw).r;
 }
+// Plantornas skugga ur skuggkartan nära kameran (0355): punkten flyttas 5 cm
+// mot solen, så att en yta inte skuggar sig själv, och jämförs med djupet i
+// 3 × 3 texlar. Mot kartans kant tonas skuggan bort.
+uniform sampler2D uSolKarta;
+uniform mat4 uSolMatris;
+uniform vec2 uSolKartaLage;
+float plantSkugga(vec3 w) {
+  if (uSolKartaLage.x < 0.5) return 1.0;
+  vec4 c = uSolMatris * vec4(w + 0.05 * uSol, 1.0);
+  vec3 p = c.xyz / c.w * 0.5 + 0.5;
+  vec2 q = abs(p.xy - 0.5) * 2.0;
+  float kant = smoothstep(0.7, 0.95, max(q.x, q.y));
+  if (kant >= 1.0 || p.z >= 1.0) return 1.0;
+  float s = 0.0;
+  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++)
+    s += p.z <= texture(uSolKarta, p.xy + vec2(float(i), float(j)) * uSolKartaLage.y).r ? 1.0 : 0.0;
+  return mix(s / 9.0, 1.0, kant);
+}
+float solSynlig(vec3 w) { return terrangSkugga(w) * plantSkugga(w); }
 // Utstrålningen per albedo från en lambertsk yta med normalen n: solen genom
 // luften, skymd av terrängen, och himlens instrålning, med himlen som en jämn
 // kupol över ytan.

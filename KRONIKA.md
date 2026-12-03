@@ -2780,6 +2780,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0352~~ | marken bär täckningens gröna ton även där plantorna ritas en och en; de ritade skotten är ett stickprov | bilden, P9 | **klart**, se nedan — landskapet grönt där cellerna är slutna |
 | ~~0353~~ | taken för ritade skott per planta höjs: 1 024, 256, 64, 16 och 4 efter avståndet | bilden, P9 | **klart**, se nedan — 79–83 % av bladytan ritas inom 12 m och 55–58 % till 40 m; 1,8–2,4 ms per bild på RTX 5060 Ti, 60 bilder/s |
 | ~~0354~~ | terrängens egen skugga: en skuggtextur ur höjdkartan på grafikkortet, läst av ljusfunktionen som alla ytor delar (C5, första delen) | bilden, P9 | **klart**, se nedan — 1,0 ms per omräkning på RTX 5060 Ti, 18,6 ms på AMD; 9,5 % i skugga vid 3,8° sol |
+| ~~0355~~ | plantornas skuggor: en skuggkarta från solen ±50 m kring kameran, där närbandets nivåer till 120 m ritas in; alla ytor läser den | bilden, P9 | **klart**, se nedan — skuggpasset 1,6 ms på RTX 5060 Ti, 12,5 ms på AMD; bildtakten på AMD 12/s |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3000,6 +3001,35 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Plantornas skuggor (0355)
+
+*Klientpatch, P9 C5 (`docs/bilden.md` 9.14).* Den andra delen av
+skuggorna, efter terrängens egen i 0354:
+- **kartan:** en skuggkarta från solen, 4096 × 4096 texlar över ±50 m kring
+  kameran, låst till texelrutnätet;
+- **kastare:** närbandets tre närmaste nivåer, ritade med samma
+  hörnskuggare i en egen scen;
+- **mottagare:** ljusfunktionen läser kartan för alla ytor. Punkten flyttas
+  5 cm mot solen och jämförs i 3 × 3 texlar, och skuggan tonas bort mot
+  kartans kant.
+
+**Mätt** i `oppen6` med solen låst på 25°:
+- skuggpasset tar 1,6 ms på RTX 5060 Ti och 12,5 ms på AMD, med 7,1–7,6
+  miljoner trianglar;
+- bilden tar 3,85 ms med skuggan mot 3,55 ms utan på NVIDIA, och 64,6 mot
+  57 ms på AMD;
+- bildtakten i sidan är 60/s på NVIDIA och 12/s på AMD;
+- självtestet OK.
+
+Bilden (`runs/bild3d/c5b-tva.png`): plantorna kastar långa skuggor på
+marken, och snåren skuggar sig själva.
+
+**Förbehåll:**
+- bortom 50 m finns bara terrängens skugga;
+- djuren kastar ingen skugga;
+- på AMD är sidan för tung sedan 0353, och det är oprövat om det går att
+  lösa med lägre tak eller lägre upplösning för den grafiken.
 
 ### Terrängens egen skugga (0354)
 

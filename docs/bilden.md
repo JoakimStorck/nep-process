@@ -653,7 +653,32 @@ oskuggat, och plantor och djur får markens skugga under sig.
 - bilder: `runs/bild3d/c5-medutan.png` (sol 6°, med skugga överst, utan
   underst) och `runs/c1/skuggtextur-5.5.png` (texturen vid 3,8°).
 
-Plantornas skuggor (skuggkartan nära kameran) är inte byggda än.
+**Plantornas skuggor (0355).** En skuggkarta från solen täcker ±50 m kring
+kameran med 4096 × 4096 texlar, 2,4 cm per texel. Kartans mitt låses till
+texelrutnätet, så att skuggorna inte fladdrar när kameran rör sig.
+Närbandets tre närmaste nivåer, ut till 120 m, ritas in med samma
+hörnskuggare som i bilden och samma avståndsnivåer.
+
+Ljusfunktionen läser kartan för alla ytor:
+- punkten flyttas 5 cm mot solen, så att en yta inte skuggar sig själv;
+- djupet jämförs i 3 × 3 texlar;
+- mot kartans kant, från 70 till 95 % av halva bredden, tonas skuggan bort,
+  så att ingen strimma syns;
+- bortom 50 m har plantorna bara terrängens skugga och sin konventionella
+  självskugga mot basen. Djuren kastar ingen skugga.
+
+**Mätt** i `oppen6` med solen låst på 25°:
+
+| | RTX 5060 Ti | AMD Raphael |
+|---|---|---|
+| skuggpasset | 1,6 ms | 12,5 ms |
+| bilden, med plantornas skugga | 3,85 ms | 64,6 ms |
+| bilden, utan | 3,55 ms | 57 ms |
+| bildtakt i sidan | 60/s | 12/s (83 ms) |
+
+Skuggpasset ritar 7,1–7,6 miljoner trianglar. På AMD är bilden för tung
+sedan 0353:s tak. Bilder: `runs/bild3d/c5b-tva.png`, med skugga överst och
+utan underst.
 
 ## 10. Arkitekturen — *Beslutat* (2 december)
 

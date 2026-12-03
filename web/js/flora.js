@@ -78,6 +78,10 @@ const NIVAER = [
   { tillM: Infinity, K: 16, L: 3, S: 1, lod: [0, 1, 16], bredMax: 6, bitM: 75 },
 ];
 const MELLAN = { K: 4, L: 2, S: 1, lod: [0, 1, 4], bredMax: 16, bitM: 250 };
+// Plantornas skuggkarta (0355): halva bredden i meter kring kameran, texlar
+// per sida, och de nivåer som kastar skugga (till 120 m).
+const SKUGGA_R = 50, SKUGGA_N = 4096, SKUGGA_NIVAER = 3;
+const SKUGGA_DJUP_FRAG = /* glsl */ `void main() { gl_FragColor = vec4(1.0); }`;
 // Bladytan och diametern i närbandets 8-bitarsfält (viewframe `_WIRE_U8`).
 const YTA_Q = [-24, 4], D_Q = [-16, -2];
 
@@ -244,8 +248,9 @@ function skottMall(K, L, S) {
 // Banden fylls i en gemensam lista (`reserv`, `A`, `B`, `C`), och `klar`
 // fördelar den på bitarna.
 class Band {
-  constructor(scene, uniforms, niva, band) {
+  constructor(scene, uniforms, niva, band, skuggScen = null) {
     this.scene = scene;
+    this.skuggScen = skuggScen;
     this.geo = skottMall(niva.K, niva.L, niva.S);
     this.bitM = niva.bitM;
     this.mat = new THREE.ShaderMaterial({
@@ -254,7 +259,12 @@ class Band {
                   uLod: { value: new THREE.Vector3(...niva.lod) },
                   uBredMax: { value: niva.bredMax } },
     });
-    this.bitar = new Map();     // nyckel -> { mesh, A, B, C, kap }
+    // Skuggpasset ritar samma skott med samma uniformer, utan färg.
+    this.skuggMat = skuggScen ? new THREE.ShaderMaterial({
+      vertexShader: SKOTT_VERT, fragmentShader: SKUGGA_DJUP_FRAG, side: THREE.DoubleSide,
+      uniforms: this.mat.uniforms,
+    }) : null;
+    this.bitar = new Map();     // nyckel -> { mesh, skugga, A, B, C, kap }
     this.synligt = true;
     this.n = 0;
     this.kap = 0;
@@ -273,7 +283,11 @@ class Band {
   _bit(nyckel, n) {
     let b = this.bitar.get(nyckel);
     if (b && b.kap >= n) return b;
-    if (b) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); }
+    if (b) {
+      this.scene.remove(b.mesh);
+      if (b.skugga) this.skuggScen.remove(b.skugga);
+      b.mesh.geometry.dispose();
+    }
     const kap = Math.max(64, n, b ? 2 * b.kap : 0);
     b = { kap, A: new Float32Array(4 * kap), B: new Float32Array(4 * kap), C: new Float32Array(4 * kap) };
     const bas = this.geo, g = new THREE.InstancedBufferGeometry();
@@ -289,6 +303,10 @@ class Band {
     b.mesh = new THREE.Mesh(g, this.mat);
     b.mesh.visible = this.synligt;
     this.scene.add(b.mesh);
+    if (this.skuggScen) {
+      b.skugga = new THREE.Mesh(g, this.skuggMat);
+      this.skuggScen.add(b.skugga);
+    }
     this.bitar.set(nyckel, b);
     return b;
   }
@@ -330,18 +348,26 @@ class Band {
     }
     for (const [key, b] of this.bitar) {
       const f = fyllt.get(key), g = b.mesh.geometry;
-      if (!f) { g.instanceCount = 0; b.mesh.visible = false; continue; }
+      if (!f) {
+        g.instanceCount = 0; b.mesh.visible = false;
+        if (b.skugga) b.skugga.visible = false;
+        continue;
+      }
       for (const a of ["iA", "iB", "iC"]) g.getAttribute(a).needsUpdate = true;
       g.instanceCount = f.j;
       b.mesh.visible = this.synligt;
       b.mesh.position.set(0.5 * (f.x0 + f.x1), 0.5 * (f.y0 + f.y1), 0.5 * (f.z0 + f.z1));
       g.boundingSphere.radius = 0.5 * Math.hypot(f.x1 - f.x0 + 2 * f.r, f.y1 - f.y0, f.z1 - f.z0 + 2 * f.r);
+      if (b.skugga) { b.skugga.visible = b.mesh.visible; b.skugga.position.copy(b.mesh.position); }
     }
   }
 
   synlig(v) {
     this.synligt = v;
-    for (const b of this.bitar.values()) b.mesh.visible = v && b.mesh.geometry.instanceCount > 0;
+    for (const b of this.bitar.values()) {
+      b.mesh.visible = v && b.mesh.geometry.instanceCount > 0;
+      if (b.skugga) b.skugga.visible = b.mesh.visible;
+    }
   }
 
   // Alla bitars nät, för mätningar.
@@ -377,8 +403,17 @@ export class Flora {
       uToningMellan: { value: TONING_MELLAN_M },
     };
     this.uniforms = u;
+    // Skuggkartan från solen (0355): de närmaste nivåerna ritas i en egen scen
+    // från en ortografisk kamera längs solens riktning.
+    this.atm = atm;
+    this.skuggScen = new THREE.Scene();
+    this.skuggKam = new THREE.OrthographicCamera(-SKUGGA_R, SKUGGA_R, SKUGGA_R, -SKUGGA_R, 1, 2000);
+    this.skuggMal = new THREE.WebGLRenderTarget(SKUGGA_N, SKUGGA_N, { depthBuffer: true });
+    this.skuggMal.depthTexture = new THREE.DepthTexture(SKUGGA_N, SKUGGA_N);
+    this.skuggMal.depthTexture.type = THREE.UnsignedIntType;
+    this.skuggMal.depthTexture.minFilter = this.skuggMal.depthTexture.magFilter = THREE.NearestFilter;
     // Närbandet i nivåer efter avståndet när bildrutan kommer.
-    this.nivaer = NIVAER.map((nv) => new Band(scene, u, nv, 0));
+    this.nivaer = NIVAER.map((nv, i) => new Band(scene, u, nv, 0, i < SKUGGA_NIVAER ? this.skuggScen : null));
     this.mellan = new Band(scene, u, MELLAN, 1);
     this.mellanMitt = null;     // kameran när mellanbandet senast fördelades
   }
@@ -464,6 +499,38 @@ export class Flora {
     NV.forEach((nv, v) => nv.klar(nn[v], k, pw, ph));
     this.antal = n;
     this.antalNiva = nn;
+  }
+
+  // Skuggkartan för den här bilden: kameran står 1 km mot solen från en punkt
+  // under betraktaren, låst till kartans texelrutnät så att skuggorna inte
+  // fladdrar när betraktaren rör sig. Ingen karta när solen står under 1°.
+  skugga(renderer) {
+    const u = this.atm.uniforms, sol = u.uSol.value, lage = u.uSolKartaLage.value;
+    if (sol.y < 0.017 || !this.terrang) { lage.x = 0; return; }
+    const k = this.kamera.pos, kam = this.skuggKam;
+    const c = new THREE.Vector3(k.x, this.ground(k.x, k.z), k.z);
+    kam.up.set(0, Math.abs(sol.y) > 0.99 ? 0 : 1, Math.abs(sol.y) > 0.99 ? 1 : 0);
+    kam.position.copy(c).addScaledVector(sol, 1000);
+    kam.lookAt(c);
+    kam.updateMatrixWorld();
+    // Lås mitten till rutnätet i kamerans eget plan.
+    const texel = 2 * SKUGGA_R / SKUGGA_N;
+    const hoger = new THREE.Vector3().setFromMatrixColumn(kam.matrixWorld, 0);
+    const upp = new THREE.Vector3().setFromMatrixColumn(kam.matrixWorld, 1);
+    const a = c.dot(hoger), b = c.dot(upp);
+    c.addScaledVector(hoger, Math.round(a / texel) * texel - a).addScaledVector(upp, Math.round(b / texel) * texel - b);
+    kam.position.copy(c).addScaledVector(sol, 1000);
+    kam.lookAt(c);
+    kam.updateMatrixWorld();
+    kam.updateProjectionMatrix();
+    u.uSolMatris.value.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse);
+    const forra = renderer.getRenderTarget();
+    renderer.setRenderTarget(this.skuggMal);
+    renderer.clear();
+    renderer.render(this.skuggScen, kam);
+    renderer.setRenderTarget(forra);
+    u.uSolKarta.value = this.skuggMal.depthTexture;
+    lage.set(1, 1 / SKUGGA_N);
   }
 
   // Mellanbandets rutor ur ett rutmeddelande: till kön.
