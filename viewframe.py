@@ -109,7 +109,10 @@ import numpy as np
 # kronradie i 16 bitar och bladandel och struktur i 8 (`PLANT_SPEC`). Klienten
 # ber om rutorna med `plantrutor`; servern tar en ny ögonblicksbild högst var
 # `PLANTOR_VAR_S` sekund, och genast när en ny ruta begärs.
-PROTOCOL_VERSION = 17
+# 18: plantans ton (`flora_nara_ton`, och `ton` i plantblocket), ett tal ur id
+# i 8 bitar, så att mottagarens färg och form blir desamma för samma planta i
+# när- och mellanbandet; mellanbandet bär inget id.
+PROTOCOL_VERSION = 18
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -242,7 +245,8 @@ def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
     tom = {"id": np.zeros(0, np.int64), "x": np.zeros(0, np.float32),
            "y": np.zeros(0, np.float32), "hojd": np.zeros(0, np.float32),
            "krona": np.zeros(0, np.float32), "blad": np.zeros(0, np.float32),
-           "struktur": np.zeros(0, np.float32), "cell": np.zeros(0, np.int32)}
+           "struktur": np.zeros(0, np.float32), "cell": np.zeros(0, np.int32),
+           "ton": np.zeros(0, np.float32)}
     if nara_cells is None:
         return tom
     keep = np.asarray(nara_cells, dtype=np.int64)
@@ -269,7 +273,8 @@ def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
             "hojd": L.astype(np.float32), "krona": r.astype(np.float32),
             "blad": bladfrac.astype(np.float32),
             "struktur": np.asarray(store.structure[s], dtype=np.float32),
-            "cell": cell.astype(np.int32)}
+            "cell": cell.astype(np.int32),
+            "ton": hash01(ids, 3).astype(np.float32)}
 
 
 def _norm(x: np.ndarray, lo: float, hi: float) -> np.ndarray:
@@ -415,6 +420,10 @@ class ViewFrame:
     flora_nara_krona: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     flora_nara_blad: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     flora_nara_struktur: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    # Plantans ton, ett tal i [0, 1) ur id (`hash01`, salt 3, som stillbildens
+    # färgspridning): mottagarens konventioner för färg och form läser den, så
+    # att samma planta får samma i båda banden (protokoll 18).
+    flora_nara_ton: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
     # --- mellanbandets plantor (protokoll 17): samma rader för plantorna i de
     # rutor klienterna bett om med `plantrutor`, med cellen. Går i rutgruppen
@@ -429,6 +438,7 @@ class ViewFrame:
     plantor_krona: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     plantor_blad: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     plantor_struktur: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    plantor_ton: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
     # --- HUD ---
     T_band: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
@@ -810,6 +820,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         flora_nara_krona=nf["krona"],
         flora_nara_blad=nf["blad"],
         flora_nara_struktur=nf["struktur"],
+        flora_nara_ton=nf["ton"],
         plantor_ny=mf is not None,
         plantor_rutor=(np.asarray(plantor[1], dtype=np.int32) if plantor is not None
                        else np.zeros(0, np.int32)),
@@ -820,6 +831,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         plantor_krona=mf["krona"] if mf is not None else np.zeros(0, np.float32),
         plantor_blad=mf["blad"] if mf is not None else np.zeros(0, np.float32),
         plantor_struktur=mf["struktur"] if mf is not None else np.zeros(0, np.float32),
+        plantor_ton=mf["ton"] if mf is not None else np.zeros(0, np.float32),
         # Klimatet är en skalär sedan latituden föll. Fältet behålls som en
         # array av längd ett tills viewerns HUD skrivs om — protokollet är
         # oförändrat, och profilen har bara krympt till sin sanna längd.
@@ -954,6 +966,7 @@ _WIRE_U8: dict[str, tuple[float, float]] = {
     # Närbandets andelar: formen väljs ur dem steglöst, och 1/255 syns inte.
     "flora_nara_blad": (0.0, 1.0),
     "flora_nara_struktur": (0.0, 1.0),
+    "flora_nara_ton": (0.0, 1.0),
 }
 
 # Fält som kvantiseras till uint16. Höjden ritas från marken, där 8 bitar ger
@@ -1223,10 +1236,11 @@ PLANT_SPEC: tuple[tuple[str, str, tuple[float, float]], ...] = (
     ("krona", "<u2", (0.0, 32.0)),
     ("blad", "|u1", (0.0, 1.0)),
     ("struktur", "|u1", (0.0, 1.0)),
+    ("ton", "|u1", (0.0, 1.0)),
 )
 PLANTOR_FIELDS: frozenset[str] = frozenset(
     {"plantor_ny", "plantor_rutor", "plantor_cell", "plantor_x", "plantor_y", "plantor_hojd",
-     "plantor_krona", "plantor_blad", "plantor_struktur"})
+     "plantor_krona", "plantor_blad", "plantor_struktur", "plantor_ton"})
 
 
 def _plant_block(width: int, tid: int, rows: dict[str, np.ndarray]) -> bytes:

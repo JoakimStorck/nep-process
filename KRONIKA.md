@@ -2744,6 +2744,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0316~~ | `_Client.__slots__` saknade `nara`, så varje anslutning föll vid handskakningen efter 0315 | bilden, P9 C1 | **klart**, se nedan — följdrättelse; sidan ansluter och självtestet är OK |
 | ~~0317~~ | närbandet i webbläsaren: varje planta inom 300 m som instans, kronan ur höjd och kronradie, stam vid hög struktur, färg ur bladandel | bilden, P9 C1 | **klart**, se nedan — 6 000–15 000 plantor; ombyggnaden 0,9 ms per bildruta vid 6 077; bildtakten på arbetsstationen inte mätt |
 | ~~0318~~ | mellanbandets plantor i rutor: rutgruppen `plantor` med eget blockformat, begärd med `plantrutor`, ny bild högst var 4:e sekund (protokoll 17) | bilden, P9 C4 | **klart**, se nedan — hela 256²-världen 235 897 plantor i 2,0 MB; platsfel under 6 mm; 21 ms per bild i simuleringens tråd; bitprov noll skillnad |
+| ~~0319~~ | plantans ton ur id i båda banden (protokoll 18), så att samma planta får samma färg och form nära och på avstånd | bilden, P9 C4 | **klart**, se nedan — 1 byte per planta; bitprov noll skillnad; självtestet OK |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2960,6 +2961,20 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Plantans ton i båda banden (0319)
+
+*Instrumentpatch, P9 C4.* Sidans konventioner för färg och form (tuva eller
+krona) läser ett tal per planta. I närbandet räknades det ur id, men
+mellanbandet bär inget id, och samma planta skulle då byta färg och form när
+man går fram till den. Servern räknar nu tonen ur id med stillbildens
+`hash01` (salt 3) och skickar den i 8 bitar i båda banden:
+`flora_nara_ton` i bildrutan och `ton` i plantblocket (protokoll 18).
+
+**Mätt:** hela 256²-världen 2,21 MB mot 1,97 (9,4 byte per planta mot 8,4);
+tonens största fel efter avkodning 0,002. Bitprov på `liten6`: noll
+skillnad. Provat med en ansluten sida: självtestet OK, och tonen kommer
+fram som en byte per planta.
 
 ### Mellanbandets plantor i rutor (0318)
 
