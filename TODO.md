@@ -374,10 +374,12 @@ med invarianterna. En ändring per commit.
    randen dränerar bassänger som är slutna i det större landskapet, så
    sjöarna beror på fönstret (samma celler 15 % sjö i 256² och 50 % i
    1024²). 1024² har 19,8 % sjö. *P8 0 rättad först, i 0325.*
-3b. **Omlandets avrinning** (`docs/varldens-skala.md` 6.5 steg 1), om
-   användaren beslutar det: en prioritetsflod över en marginal runt
-   regionen, i grövre upplösning, ger randcellerna deras verkliga
-   bräddhöjd. Prov: samma celler ger samma sjöar i 256² och 1024².
+3b. *Omlandets avrinning: klar (0327)*, i full upplösning, med
+   `terrang.omland` celler runtom. Samma celler ger nu samma sjöar i 256² och
+   1024². Mätt: utan randen att rinna ut över fylls fältet till ungefär
+   halva ytan sjö (50–55 %), och havet försvinner. Fältet saknar landskapets
+   storskaliga struktur; se beslutet om skorpan nedan. Med kontinentala
+   våglängder måste omlandet längre ut ha grövre upplösning.
 4. **Näringens diffusion och massbalansen.** Nollgradient mot randen;
    invarianten får kontona ut och in.
 5. **Floran vid randen.** Anspråkens överskott och fröna, som speglas;
@@ -409,7 +411,8 @@ inflöde uppströms och havet utanför, konkret eller statistiskt.
 | havet och omlandet utanför regionen: konkret eller statistiskt | P10, därefter | varldens-skala 6 |
 | invandringens takt, plats och arvsmassa | P10 steg 6 | varldens-skala 5.3 |
 | vad bilden visar bortom randen | P10 steg 7 | bilden 11.3 |
-| omlandets avrinning nu (P10 3b), och marginalens bredd och upplösning | P10 | geologin 2.1, varldens-skala 6.5 |
+| landskapets storskaliga struktur: en skorpkomponent (kontinent och ocean, sockel och sluttning) och regionens läge mot kusten, i stället för att havet görs av det fraktala fältet; därmed sjöandelen, som utan den är halva ytan | P10 | geologin 2.1 (0327) |
+| omlandets bredd i scenarierna (sjöandelen stabiliseras inte före 1536 celler) | P10 | geologin 2.1 |
 | terrängens konstanter i fältet: `medelhojd`, fönstret, och om `beta` ska följa Hurstkurvan över knäcken (`lambda_max` 5 km beslutat 3 december) | P10, efter steg 3 | geologin 2.1 |
 
 ---

@@ -2752,6 +2752,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0324~~ | terrängen som fält över planet på den öppna regionen: fria vågvektorer, bandet i längdenheter, absolut havsnivå, formerna i fältets koordinater, höjd också för randcellerna | geologin, P10 | **klart**, se nedan — tre fönster bit för bit lika med 1024²-fönstret; torusens höjd oförändrad; `lambda_max` mätt 1,9–20 km |
 | ~~0325~~ | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin, P8 | **klart**, se nedan — ett utlopp vars väg leder tillbaka in i sjön underkänns; nätet byggs vid 2048², alla mindre nät bit för bit oförändrade |
 | ~~0326~~ | avrinningen och vattnet på den öppna regionen: floden startar i randen, mynningar för det som rinner ut, havet hänger ihop med randen, bokföringen av vatten och näring över randen; `varld.rand` i scenariot | geologin, P10 | **klart**, se nedan — torusen oförändrad; randen dränerar bassänger, så sjöarna beror på fönstret (15 % mot 50 % i samma celler) |
+| ~~0327~~ | omlandets avrinning: prioritetsfloden över ett större fönster i samma fält ger randcellerna deras bräddhöjd och regionen dess hav | geologin, P10 3b | **klart**, se nedan — samma celler ger samma sjöar i två fönster; fältet fylls till halva ytan sjö och har inget hav |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2887,7 +2888,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | frön gror i havsceller och plantorna står kvar och svälter; havet torkar aldrig ut | floran, P6 | **öppen** — sett i bilden (0320): 0,76 % av plantorna i havet efter 300 dygn i `f6-256-utan-fauna-jamvikt`, median 39 g, andelen växer; floran 10.10 |
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
-| — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet); sjöarna beror på fönstret, omlandets avrinning väntar på beslut |
+| — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); terrängens storskaliga struktur väntar på beslut |
 
 ### Vad mätningarna ändrade i planen
 
@@ -2970,6 +2971,39 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Omlandets avrinning (0327)
+
+*Strukturpatch, P10 3b (`docs/geologin-och-vattnet.md` 2.1).*
+
+**Byggt:** `drainage.omland` kör prioritetsfloden över ett fönster i samma
+fält som är `TerrainParams.omland` celler bredare åt alla håll. Floden
+startar i det större fönstrets rand. Randcellerna får därur sin bräddhöjd,
+och regionens hav blir det som hänger ihop med omlandets yttre rand.
+`drainage.build` tar emot omlandet och startar floden i randcellerna på
+bräddhöjden. Omlandet prövar att det större fönstret har regionens höjd i
+regionens celler. Världen bygger omlandet när `omland` är större än noll;
+nyckeln gäller bara den öppna regionen.
+
+**Mätt** (tabell i geologin 2.1): sjöandelen i 256² vid (384, 384) växer med
+omlandet, från 14,6 % utan omland till 50,0 % vid 512 och 54,6 % vid 1536,
+och stabiliseras inte. Havet (7,1 %) försvinner från omlandet 128. Med
+omlandet 512 ger fyra 256²-fönster samma sjöar och samma hav som
+1024²-fönstret runt dem, utom i högst 5 celler. Kostnaden är 11 s för 256²
+och 31 s för 1024², och 78 s med omlandet 1536. Inga brott mot
+`check_drainage`, och vattnet i fem år går ihop på 1·10⁻¹⁴.
+
+**Det mätningen visar om terrängen:** omlandet fungerar, men fältet håller
+inte. Ett stationärt fält med mindre än hälften under noll har bara
+ändliga fläckar under noll, alltså inget hav. Fylld till sin bräddhöjd mot
+oändligheten står varje sänka vid nivån där sänkorna perkolerar, och
+sjöandelen går mot ungefär hälften. Det verkliga landskapet har en
+storskalig struktur (kontinentalplattorna; land som lutar mot kusten),
+erosion och avdunstning från slutna bassänger. Beslut väntar om den första.
+
+**Bitprov:** avrinningsnäten bit för bit oförändrade i fyra scenarier på
+torusen; rökprovet `liten6` 400 tick frö 1 noll skillnad mot 0326,
+invariantsviten godkänd.
 
 ### Avrinningen och vattnet på den öppna regionen (0326)
 

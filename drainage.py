@@ -33,6 +33,17 @@ regionen och bokförs. Havet är det som ligger under havsnivån och hänger iho
 med en randcell under havsnivån. Fälten har regionens längd; ringen finns
 bara under bygget.
 
+**Omlandet** (P10 3b). Utan det är randcellen mynning på sin egen höjd, och
+randen dränerar bassänger som i landskapet är slutna. `omland` kör
+prioritetsfloden över ett större fönster i samma fält, `TerrainParams.omland`
+celler bredare åt alla håll. Randcellerna får därur sin **bräddhöjd**: den
+lägsta höjd vattnet måste nå för att komma vidare ut. Regionens hav blir det
+som ligger under noll och hänger ihop med omlandets yttre rand. Den fyllda
+höjden i regionen är då bitvis den omlandets flod ger, eftersom varje väg ut
+ur regionen passerar en randcell och dess bräddhöjd redan räknar resten av
+vägen. Vatten som lämnar regionen och kommer tillbaka längre bort räknas inte
+tillbaka; tillflödet över randen är en egen fråga (P10).
+
 **Vad som inte finns här.** Ingen erosion. Terrängen är statisk, och att låta
 vattnet forma höjden skulle göra `flow_order` dynamisk och riva hela
 kostnadsargumentet.
@@ -106,6 +117,23 @@ class Drainage:
     @property
     def n_lakes(self) -> int:
         return int(self.lake_start.shape[0]) - 1
+
+
+@dataclass
+class Omland:
+    """
+    Vad omlandet ger regionens nät (P10 3b).
+
+    niva_rand  f64[n_ring]  randcellens bräddhöjd: dess fyllda höjd i omlandets
+                            flod, i fältets enhet
+    sea        bool[n]      regionens hav: under havsnivån och sammanhängande
+                            med omlandets yttre rand
+    bredd      int          omlandets bredd i celler
+    """
+
+    niva_rand: np.ndarray
+    sea: np.ndarray
+    bredd: int
 
 
 def _ocean_mask(below: np.ndarray, neighbor_idx: np.ndarray) -> np.ndarray:
@@ -388,13 +416,64 @@ def _ocean_mask_open(below: np.ndarray, below_ring: np.ndarray,
     return sea
 
 
+def omland(grid, tp, sea_level: float = 0.0,
+           elevation_all: np.ndarray | None = None) -> Omland:
+    """
+    Prioritetsfloden över regionen och `tp.omland` celler runt den, i samma
+    fält över planet. Kostar ett större fält och en flod, men inga riktningar
+    och inga sjöar: bara bräddhöjden vid regionens rand och havet.
+
+    Ges `elevation_all` (regionens höjd följd av randens, som
+    `generate_elevation` ger den) prövas att det större fönstret har samma
+    höjd i samma celler. Annars vore omlandet ett annat landskap.
+    """
+    import dataclasses
+    from grid import Grid
+    from terrain import generate_elevation
+
+    m = int(tp.omland)
+    if m <= 0 or m % 2 != 0:
+        raise ValueError(f"omlandet måste vara positivt och jämnt, fick {m}")
+    W, H = int(grid.width), int(grid.height)
+    Wb, Hb = W + 2 * m, H + 2 * m
+    stor = Grid(size=int(grid.size), width=Wb, height=Hb, rand="oppen")
+    tpb = dataclasses.replace(tp, fonster_rad=int(tp.fonster_rad) - m,
+                              fonster_kol=int(tp.fonster_kol) - m)
+    zb = np.asarray(generate_elevation(stor, tpb), dtype=np.float64)
+    N = int(stor.n_cells)
+    n = int(grid.n_cells)
+
+    # Regionens celler och randceller i det större fönstret.
+    r = np.arange(n) // W
+    c = np.arange(n) % W
+    i_reg = (r + m) * Wb + (c + m)
+    i_rand = (np.asarray(grid.ring_row, dtype=np.int64) + m) * Wb + (
+        np.asarray(grid.ring_col, dtype=np.int64) + m)
+    if elevation_all is not None:
+        ea = np.asarray(elevation_all, dtype=np.float64)
+        if not (np.array_equal(ea[:n], zb[i_reg]) and np.array_equal(ea[n:], zb[i_rand])):
+            raise RuntimeError("omlandets fält har inte regionens höjd i regionens celler")
+
+    idx = np.ascontiguousarray(stor.neighbor_idx, dtype=np.int32)
+    N_tot = int(stor.n_total)
+    sl = float(sea_level)
+    sea_b = _ocean_mask_open(zb[:N] < sl, zb[N:] < sl, idx)
+    fro = np.concatenate((sea_b, np.ones(N_tot - N, dtype=bool)))
+    filled_b, _ = _priority_flood(zb, _ring_rader(idx, N, N_tot), fro)
+    return Omland(niva_rand=filled_b[i_rand].astype(np.float64),
+                  sea=sea_b[i_reg].copy(), bredd=m)
+
+
 def build(grid, elevation: np.ndarray, sea_level: float = 0.0,
-          elevation_rand: np.ndarray | None = None) -> Drainage:
+          elevation_rand: np.ndarray | None = None,
+          omland: Omland | None = None) -> Drainage:
     """
     Bygg hela nätet. O(n log n) en gång; se `docs/geologin-och-vattnet.md` för
     uppmätta tider.
 
-    På den öppna regionen krävs randcellernas höjd, `elevation_rand`.
+    På den öppna regionen krävs randcellernas höjd, `elevation_rand`. Med ett
+    `omland` startar floden i randcellerna på deras bräddhöjd i stället, och
+    havet är omlandets.
     """
     elev = np.asarray(elevation, dtype=np.float64).ravel()
     n = int(elev.shape[0])
@@ -410,7 +489,16 @@ def build(grid, elevation: np.ndarray, sea_level: float = 0.0,
         n_tot = int(grid.n_total)
         if er.shape[0] != n_tot - n:
             raise ValueError(f"elevation_rand har längd {er.shape[0]}, förväntat {n_tot - n}")
-        sea = _ocean_mask_open(elev < float(sea_level), er < float(sea_level), idx)
+        if omland is None:
+            sea = _ocean_mask_open(elev < float(sea_level), er < float(sea_level), idx)
+        else:
+            if omland.niva_rand.shape[0] != n_tot - n or omland.sea.shape[0] != n:
+                raise ValueError("omlandet hör inte till den här regionen")
+            sea = np.asarray(omland.sea, dtype=bool).copy()
+            # Randcellen är mynning på sin bräddhöjd: under den ligger en sjö
+            # som når utanför regionen, och vattnet når inte randen förrän
+            # sjön står där.
+            er = np.asarray(omland.niva_rand, dtype=np.float64)
         elev_all = np.concatenate((elev, er))
         fro = np.concatenate((sea, np.ones(n_tot - n, dtype=bool)))
         filled_all, parent = _priority_flood(elev_all, _ring_rader(idx, n, n_tot), fro)
@@ -420,7 +508,7 @@ def build(grid, elevation: np.ndarray, sea_level: float = 0.0,
         to[mynning] = -1
         filled = filled_all[:n]
     else:
-        if elevation_rand is not None:
+        if elevation_rand is not None or omland is not None:
             raise ValueError("torusen har ingen rand att ge höjd")
         sea = _ocean_mask(elev < float(sea_level), idx)
         filled, parent = _priority_flood(elev, idx, sea)

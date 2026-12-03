@@ -270,12 +270,9 @@ randcellens höjd. Förutsägelsen om sjöar dämda mot randen föll: de som har
 sin bräddpunkt i randen (upp till 77 % av sjöytan i ett fönster) är sjöar
 också i det större landskapet, bara större där.
 
-**Därmed beror sjöarna, och allt som räknas ur avrinningen, på fönstrets
+**Därmed berodde sjöarna, och allt som räknas ur avrinningen, på fönstrets
 storlek och läge**, vilket strider mot att ett frö är ett landskap. Det som
-saknas är omlandets avrinning: en prioritetsflod över en marginal runt
-regionen ger randcellerna sin verkliga bräddhöjd. Fältet finns där, så det
-är beräkningsbart (`docs/varldens-skala.md` 6.5 steg 1). Om det ska byggas
-nu, och hur bred marginalen ska vara, avgör användaren.
+saknades var omlandets avrinning, som byggdes i 0327 (nedan).
 
 **Sjöandelen i det större fönstret är hög:** 19,8 % av 1024² och en sjö på
 13,6 km². Det svenska landskapet har omkring 9 % sjö. Utan skålen finns
@@ -284,6 +281,55 @@ bassänger på kilometerskala fylls till sjöar. Det hänger på konstanterna
 (`beta`, `lambda_max`) och på en mekanism modellen saknar: erosionen, som i
 ett verkligt landskap skär ut bassängernas trösklar. Det är en fråga för
 analysen av svensk topografi.
+
+#### Omlandet — *Byggt* (0327) och *Mätt*
+
+`drainage.omland` kör prioritetsfloden över ett fönster i samma fält som är
+`TerrainParams.omland` celler bredare åt alla håll. Floden startar i det
+större fönstrets rand. Randcellerna får därur sin bräddhöjd, och regionens
+hav blir det som ligger under noll och hänger ihop med omlandets yttre
+rand. Regionens nät startar sedan floden i randcellerna på deras
+bräddhöjd. Den fyllda höjden i regionen blir då den omlandets flod ger,
+eftersom varje väg ut passerar en randcell vars bräddhöjd redan räknar
+resten av vägen. Omlandet prövar att det större fönstret har regionens höjd
+i regionens celler. Vatten som lämnar regionen och kommer tillbaka längre
+bort räknas inte tillbaka. Det gäller också en sjö som når utanför
+regionen och har sitt utlopp i en annan del av regionen.
+
+**Mätt** (`runs/oppen-vatten/omland.py`, frö 1, `lambda_max` 5 km):
+
+| omland, celler | hav | sjö | sjöceller olika mot omland 1536 | tid |
+|---|---|---|---|---|
+| 0 | 7,1 % | 14,6 % | 26 236 | 0,6 s |
+| 64 | 7,1 % | 20,5 % | 22 357 | 1,1 s |
+| 128 | 0 | 35,2 % | 12 739 | 1,8 s |
+| 256 | 0 | 40,9 % | 9 029 | 3,9 s |
+| 512 | 0 | 50,0 % | 3 050 | 11 s |
+| 1024 | 0 | 53,0 % | 1 061 | 36 s |
+| 1536 | 0 | 54,6 % | — | 78 s |
+
+256² vid (384, 384), medelhöjd 6 m. Med medelhöjden 30 m är sjöarna desamma
+från omlandet 128 och utåt: utan hav är medelhöjden bara en förskjutning.
+Med omlandet 512 ger fyra 256²-fönster samma sjöar och samma hav som
+1024²-fönstret runt dem, utom i högst 5 celler (fylld höjd olika i högst
+9 celler). 1024² med omlandet 512 är 40,5 % sjö och tar 31 s. Nätet bryter
+inte mot `check_drainage`, och vattnet i fem år går ihop på 1·10⁻¹⁴, med
+4,0 % av regnet ut över randen.
+
+**Det fraktala fältet ger varken hav eller ett rimligt sjölandskap.** Det
+är stationärt och saknar struktur över `lambda_max`. Fläckarna under noll
+är då ändliga, eftersom en mindre andel än hälften ligger där
+(perkolationströskeln för ett symmetriskt fält i planet), och ett ändligt
+område är inte havet. Med ett tillräckligt brett omland försvinner därför
+havet. Och en cell som fylls till sin bräddhöjd mot oändligheten fylls till
+den nivå där sänkorna perkolerar, alltså ungefär fältets median. Sjöandelen
+går därför mot omkring hälften av ytan, som tabellen visar. Ett verkligt
+landskap undviker det på tre sätt, som alla saknas här: den storskaliga
+strukturen (kontinentalplattorna ger land och ocean, och landet lutar mot
+kusten), erosionen som skär ut trösklar, och avdunstningen som håller slutna
+bassänger under brädden. Den första är en fråga om terrängens form och väntar
+på användarens beslut (TODO 4). Erosionen är utesluten tills vidare
+(`drainage.py`).
 
 ---
 

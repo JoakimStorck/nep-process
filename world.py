@@ -29,7 +29,7 @@ from klimat import (
     halvklotstecken,
 )
 from terrain import TerrainParams, generate_elevation
-from drainage import build as build_drainage
+from drainage import build as build_drainage, omland as drainage_omland
 from hydro import (
     derive_water as hydro_derive_water,
     sediment_deposit as hydro_deposit,
@@ -716,8 +716,15 @@ class World:
         if self.WP.terrain is not None and src is not None:
             self.drainage = copy.deepcopy(src.drainage)
         elif self.WP.terrain is not None:
+            # Omlandet (P10 3b) ger randcellerna deras bräddhöjd och regionen
+            # dess hav ur ett större fönster i samma fält.
+            om = None
+            if self.elevation_rand is not None and int(self.WP.terrain.omland) > 0:
+                om = drainage_omland(
+                    self.grid, self.WP.terrain, float(self.WP.sea_level),
+                    elevation_all=np.concatenate((self.elevation, self.elevation_rand)))
             self.drainage = build_drainage(self.grid, self.elevation, float(self.WP.sea_level),
-                                           elevation_rand=self.elevation_rand)
+                                           elevation_rand=self.elevation_rand, omland=om)
         else:
             self.drainage = None
         # Höjdens statiska temperaturmodifierare. Byggs före hydrolagren,

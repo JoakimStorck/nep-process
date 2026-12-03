@@ -201,7 +201,7 @@ class Scenario:
         # tystnad (`docs/geologin-och-vattnet.md` 2.1).
         rand = str(self.varld.rand)
         bara_torus = {"hav_andel", "hav_lutning", "lambda_max_frac"}
-        bara_plan = {"lambda_max", "medelhojd", "fonster_rad", "fonster_kol"}
+        bara_plan = {"lambda_max", "medelhojd", "fonster_rad", "fonster_kol", "omland"}
         if rand == "torus":
             fel = set(raw) & bara_plan
         elif rand == "oppen":

@@ -287,6 +287,13 @@ class TerrainParams:
     fonster_rad: int = 0
     fonster_kol: int = 0
 
+    # Omlandets bredd i celler runt regionen (P10 3b, `drainage.omland`). Noll
+    # betyder inget omland: randcellen är mynning på sin egen höjd, och randen
+    # dränerar bassänger som i landskapet är slutna. Måste vara jämn, av samma
+    # skäl som `fonster_rad`. Bör vara minst de största slutna bassängernas
+    # storlek, alltså av storleksordningen `lambda_max`.
+    omland: int = 0
+
 
 @_njit(cache=True, fastmath=True, parallel=True)
 def _synth(x, y, kx, ky, amp, phase, inv_Lx, inv_Ly, out):
