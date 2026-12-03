@@ -369,7 +369,8 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    i `viewframe.py`, packningen i serverns tråd, rutorna, WebSocket, solen.
    Alla är instrumentpatchar med bitprov.
 3. **B1–B5, klienten:** *Klara: B1 (0305), B2 (0307), B3 (0308–0309), B4 (0310),
-   B5 (0311–0312), C1 (0315–0317), C4 (0318–0320), världen ritad en gång (0322).* Skelett, terräng, vatten, himmel och luft, djur. Nästa:
+   B5 (0311–0312), C1 (0315–0317), C4 (0318–0320), världen ritad en gång (0322), plantan som
+   sina skott (0345–0346).* Skelett, terräng, vatten, himmel och luft, djur. Nästa:
    C2, cellstatistiken, och C3, fjärranbandet, för världar större än 256².
 4. **C1–C5, floran:** närbandet, cellstatistiken, fjärranbandet,
    mellanbandet, skuggorna.
@@ -568,6 +569,9 @@ finns i krönikan.
 - P6: bilden ritar varje planta som om den vore lika styv: böjliga plantor
   på 23 kg blir strån på 6 m, och strukturen hänger inte ihop med storleken
   (korrelation 0,03); förslag i floran 10.11.
+- P6: rotarean har faktorn (1 − s), och sedan 0344 följer `s` av skottets
+  höjd, så rötternas upptagande yta per kilo beror på skottens höjd:
+  (1 − s) 0,62 under 0,3 m och 0,20 över 1 m (iakttaget i 0345).
 - P6: olika växtstrategier uppstår inte; ingen planta når sin vuxenmassa;
   miljön varierar mest i cellskala.
 - P6: fotosyntesens temperaturkurva. Att lägga upptagets gaussiska grind på

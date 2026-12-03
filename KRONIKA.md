@@ -2771,6 +2771,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0343~~ | säkerhetsfaktorn i stjälkens höjd blir 1 (den mekaniska gränsen i en värld med bara tyngdkraft); faktorn 4 stod för laster modellen saknar, framför allt vinden | floran 10.11c, P6 punkt 5 | **klart**, se nedan — 50 år, två frön: dynamiken oförändrad (frö 2 bitidentiskt med 0342), eftersom ljuset i skikt bara beror på höjdernas förhållanden; plantorna 2,8 gånger högre i bilden |
 | ~~0344~~ | skottets höjd blir ett ärftligt drag (`_T_SKOTT_HOJD`), och florans strukturandel följer av den: skottet är en stjälk som bär sina blad och nerver (Givnish 1982 bilaga A), med skottets storlek som Givnishs optimum; plantan växer genom fler skott, inte genom att bli högre | floran 10.11b–c, P6 punkt 5 | **klart**, se nedan — 50 år, två frön: höjden lossnar från massan (korrelation 0,98 → 0,18), höjd p50 1,26 → 0,58 m, 15 % av plantorna under 0,3 m; massan +27 %; strukturandelen stiger fortfarande (0,57 → 0,61), ingen jämvikt |
 | ~~0345~~ | plantans antal skott på tråden (protokoll 21), så att bilden kan rita plantan som de skott den består av | bilden, P9 | **klart**, se nedan — median 42–46 skott, 95:e percentilen 2 300–2 500 i `oppen6`; bitprov noll skillnad |
+| ~~0346~~ | plantan ritas som sina skott: en fläck av element med modellens höjd och antal skott över den täckta ytan, strån eller stjälkar med blad efter styvheten | bilden, P9 | **klart**, se nedan — 3,2–4,0 miljoner trianglar per bild mot 8,9 med en nivå; självtestet OK; bildtakten inte mätt |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2905,6 +2906,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | växter i dränkta celler svälter av torka (markvattnet är noll), fast det som saknas i vatten är syre till rötterna; plantor gror på torrlagda sjöbottnar och tynar när vattnet kommer | floran, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.10 — rötternas syre och porositeten som ärftligt drag; sett i bilden (P9 C1), 2,5 % av plantorna i sjöceller efter två år |
 | — | frön gror i havsceller och plantorna står kvar och svälter; havet torkar aldrig ut | floran, P6 | **öppen** — sett i bilden (0320): 0,76 % av plantorna i havet efter 300 dygn i `f6-256-utan-fauna-jamvikt`, median 39 g, andelen växer; floran 10.10 |
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
+| — | rotarean har faktorn (1 − s), och `s` följer sedan 0344 av skottets höjd, så rötternas upptagande yta per kilo beror på skottens höjd | floran, P6 | **öppen** — iakttaget i 0345: (1 − s) 0,62 i median under 0,3 m och 0,20 över 1 m |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
 
@@ -2990,6 +2992,36 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Plantan som sina skott (0346)
+
+*Klientpatch, P9 (`docs/bilden.md` 9.12).* `flora.js` ritar plantan som
+en fläck av skott i stället för en krona eller en tuva:
+
+- **Modellens:** höjden, antalet skott (0345) och den täckta ytan.
+- **Konvention:** upp till 8 element (3 bortom 60 m och i mellanbandet) i en
+  gyllene spiral över den täckta ytan, vart och ett för n/K skott och med
+  radien r/√K. Formen följer styvheten: strån för böjliga skott, stjälkar
+  med en bladklump från en tiondel av höjden till toppen för styva, som
+  ljuspasset lägger bladen.
+- **Borttaget:** kronan som ellipsoid, stammen under en lyft kronbas och
+  tuvans höjd som krympte med bladandelen.
+
+Den första versionen lade bladen i toppen, som mekaniken bär dem
+(Givnish). Det gav parasoller på stjälkar, och dynamiken räknar med bladen
+jämnt från marken, så klumpen sträcker sig nu längs skottet.
+
+**Mätt** i `oppen6`, frö 1, tick 20 000–60 000, Firefox utan fönster:
+22 000–33 000 plantor i närbandet, varav 800–1 000 inom 60 m; 3,2–4,0
+miljoner trianglar skickade per bild mot 8,9 miljoner med en enda nivå om 8
+element. Mellanbandet hoppar över det närbandet ensamt ritar. Självtestet
+OK. Bilder: `runs/bild3d/skott-*.png`; före: `runs/c1/skott-fore.png`.
+
+Inte mätt: bildtakten på arbetsstationen. Formen är grov: en styv planta
+är en spetsig buske, och stråna är få.
+
+Ny öppen punkt för floran, iakttagen i 0345: rotarean har faktorn (1 − s),
+och `s` följer av skottets höjd sedan 0344.
 
 ### Plantans antal skott på tråden (0345)
 

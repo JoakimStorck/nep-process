@@ -15,20 +15,34 @@
 // om när kön är tom. Mellanbandet ritar inga stammar: en stam på 0,1 m är
 // under en bildpunkt bortom 300 m.
 //
-// Formbiblioteket är en konvention, och formen väljs ur talen:
-// - styvheten s_styv = smoothstep(0,35; 0,65; struktur). En planta ritas som
-//   krona med sannolikheten s_styv och annars som tuva, valt ur tonen, så att
-//   samma planta alltid får samma form och andelen kronor följer styvheten;
-// - kronan är en ellipsoid med kronradien som vågrät halvaxel. En styv krona
-//   krymper i bredd när bladen dras in (√bladandel), som i stillbilden. Vid
-//   hög struktur och höjd lyfts kronans bas till 45 % av höjden,
-//   smoothstep(0,5; 0,85; struktur) · smoothstep(1; 3; L m), och en stam syns
-//   under den;
-// - tuvan är strån som böjer sig utåt från basen, höjden L · (0,35 + 0,65 ·
-//   bladandel) och vidden kronradien, minst en tiondel av höjden;
+// Plantan ritas som de skott den består av (0344–0346). Modellen ger höjden
+// (skottets ärvda höjd, `phenotype.skott_hojd`), antalet skott
+// (`viewframe.skott_antal`, protokoll 21) och plantans del av cellens täckta
+// yta (radien r ur `vaxtgeometri`). Resten är konvention:
+// - plantan är en fläck med radien r, och i den står upp till K ritade
+//   element, lika många som skotten om de är färre. Elementen ligger i en
+//   gyllene spiral över fläcken, och varje element står för n/K skott. Inom
+//   60 m ritas plantorna med K = 8 element om fem strån, som glesnar till 3
+//   mellan 15 och 50 m; bortom 60 m och i mellanbandet med 3 element om tre
+//   strån. Elementen växer när de blir färre, så att fläcken täcker lika
+//   mycket;
+// - elementets yta är fläckens delad på elementen, radien r/√K, så att
+//   plantorna uppifrån täcker ungefär den yta modellen säger att bladen
+//   skuggar;
+// - formen följer skottets styvhet, s_styv = smoothstep(0,35; 0,65; struktur),
+//   och strukturen följer av höjden sedan 0344 (0,34 vid 0,2 m, 0,75 vid 1 m).
+//   Ett böjligt element är strån som böjer sig utåt från basen, vidden
+//   elementets radie men minst 15 % av höjden. Ett styvt element är tunna
+//   stjälkar med bladen i en ojämn klump från en tiondel av höjden upp till
+//   toppen, som ljuspasset lägger dem: jämnt från marken till höjden (0342).
+//   Mekaniken bär bladen som last i toppen (Givnish, floran 10.11b), men det
+//   är ljusets fördelning dynamiken räknar med;
+// - höjden är modellens, ±10 % mellan elementen ur tonen (konvention). Betade
+//   blad krymper bladen (√bladandel) men inte stjälkarna, som står kvar;
 // - färgen är stillbildens: styv (52, 96, 38), böjlig (112, 150, 60), ±20 %
-//   ur tonen, mot brunt (150, 130, 80) när bladandelen faller; formen mörknar
-//   mot sin bas (0,55 av ljuset längst ned), konvention för självskugga.
+//   ur tonen, mot brunt (150, 130, 80) när bladandelen faller; stjälkarna mot
+//   (96, 74, 50); formen mörknar mot sin bas (0,5 av ljuset längst ned),
+//   konvention för självskugga.
 // Ljuset är markens (sol och himmel, terrang.js) plus återkastet från marken
 // på de ytor som vänder sig nedåt, med markens albedo 0,2 (konvention).
 // Plantorna står på terrängens yta under sin plats. Där plantorna ritas
@@ -44,15 +58,24 @@ export const MELLAN_M = 1500;     // mellanbandets
 const OMBE_M = 25;                // ny närcirkel när kameran flyttat så långt
 const TONING_M = 60;
 const TONING_MELLAN_M = 200;
+const DETALJ_M = 60;              // närbandets detaljnivå: alla element inom
+const DETALJ_LOD = [15, 50];      // 60 m, glesnade till 3 mellan 15 och 50 m
 
 const lin = (c) => ((c / 255 + 0.055) / 1.055) ** 2.4;
 const rgb = (a) => new THREE.Vector3(...a.map(lin));
 
 const GLSL_FORM = /* glsl */ `
-attribute vec4 iA;   // x m, mark m, z m, höjd L m
-attribute vec4 iB;   // kronradie m, bladandel, struktur, ton
+attribute vec4 iA;     // x m, mark m, z m, höjd L m
+attribute vec4 iB;     // täckt radie r m, bladandel, struktur, ton
+attribute float iC;    // log2 av antalet skott
+attribute float aElem; // elementets nummer i plantan
+attribute float aDel;  // 0 strån eller stjälkar, 1 bladen i toppen
 uniform vec2 uVarld;
-uniform vec3 uStyv, uBojlig, uBrun;
+uniform vec3 uStyv, uBojlig, uBrun, uStam;
+uniform float uK;      // element per planta i bandet
+uniform vec3 uLod;     // glesningen: från, till (m) och andelen av K som faller bort
+uniform float uBand;   // 0 närbandet, 1 mellanbandet
+uniform float uNaraR, uToning;
 varying vec3 vW;
 varying vec3 vN;
 varying vec3 vCol;
@@ -63,9 +86,6 @@ vec3 platsen() {
   return vec3(p.x, iA.y, p.y);
 }
 float styvhet() { return smoothstep(0.35, 0.65, iB.z); }
-bool arKrona() { return fract(iB.w * 97.31 + 0.17) < styvhet(); }
-float kronbas() { return 0.45 * iA.w * smoothstep(0.5, 0.85, iB.z) * smoothstep(1.0, 3.0, iA.w); }
-float kronTopp() { return iA.w * mix(0.35 + 0.65 * iB.y, 1.0, styvhet()); }
 vec3 bladfarg() {
   vec3 bas = mix(uBojlig, uStyv, styvhet()) * (0.8 + 0.4 * iB.w);
   return mix(uBrun, bas, iB.y);
@@ -73,58 +93,40 @@ vec3 bladfarg() {
 const vec4 BORT = vec4(0.0, 0.0, 2.0, 1.0);   // utanför klippningen
 `;
 
-const KRONA_VERT = /* glsl */ `
+const SKOTT_VERT = /* glsl */ `
 ${GLSL_LJUS}
 ${GLSL_FORM}
 void main() {
-  if (!arKrona()) { gl_Position = BORT; return; }
   vec3 bas = platsen();
-  float hb = kronbas(), top = max(hb + 0.05, kronTopp());
-  float bredd = max(0.03, iB.x * mix(1.0, sqrt(iB.y), styvhet()) * (0.85 + 0.3 * fract(iB.w * 7.13)));
-  float ay = 0.5 * (top - hb);
-  vec3 ax = vec3(bredd, ay, bredd);
-  vec3 w = bas + vec3(0.0, hb + ay, 0.0) + position * ax;
+  float d = length(bas.xz - uKamera.xz);
+  // Mellanbandet ritar inte det närbandet ensamt ritar.
+  if (uBand > 0.5 && d < uNaraR - uToning) { gl_Position = BORT; return; }
+  float Kd = floor(uK * (1.0 - uLod.z * smoothstep(uLod.x, uLod.y, d)) + 0.5);
+  float K = max(1.0, min(Kd, floor(exp2(iC) + 0.5)));
+  if (aElem >= K) { gl_Position = BORT; return; }
+  float st = styvhet();
+  float H = max(0.02, iA.w * (0.9 + 0.2 * fract(iB.w * 31.7 + aElem * 0.618)));
+  float rel = K > 1.0 ? 0.85 * sqrt((aElem + 0.5) / K) : 0.0;
+  float ang = aElem * 2.39996 + iB.w * 6.2832;
+  vec3 mitt = bas + vec3(iB.x * rel * cos(ang), 0.0, iB.x * rel * sin(ang));
+  float re = iB.x / sqrt(K);
+  float bl = sqrt(max(iB.y, 0.05));
+  vec3 w;
+  if (aDel < 0.5) {
+    float sx = mix(max(re, 0.15 * H) * bl, 0.3 * re, st);
+    w = mitt + vec3(position.x * sx, position.y * H, position.z * sx);
+    vN = normalize(vec3(normal.x / sx, normal.y / H, normal.z / sx));
+    vCol = mix(bladfarg(), uStam, 0.7 * st);
+  } else {
+    float rr = re * bl * st;
+    if (rr < 1e-3) { gl_Position = BORT; return; }
+    vec3 sk = vec3(rr, 0.43 * H, rr);
+    w = mitt + vec3(0.0, 0.55 * H, 0.0) + position * sk;
+    vN = normalize(normal / sk);
+    vCol = bladfarg();
+  }
   vW = w;
-  vN = normalize(position / ax);
-  vCol = bladfarg();
-  vAo = mix(0.55, 1.0, 0.5 + 0.5 * position.y);
-  gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
-}
-`;
-
-const STAM_VERT = /* glsl */ `
-${GLSL_LJUS}
-${GLSL_FORM}
-uniform vec3 uStam;
-void main() {
-  float hb = kronbas();
-  if (!arKrona() || hb <= 0.0) { gl_Position = BORT; return; }
-  vec3 bas = platsen();
-  float h = hb + 0.5 * (kronTopp() - hb);
-  float rs = 0.02 + 0.012 * iA.w;
-  vec3 w = bas + vec3(position.x * rs, position.y * h, position.z * rs);
-  vW = w;
-  vN = normalize(vec3(position.x, 0.0, position.z));
-  vCol = uStam;
-  vAo = 0.8;
-  gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
-}
-`;
-
-const TUVA_VERT = /* glsl */ `
-${GLSL_LJUS}
-${GLSL_FORM}
-void main() {
-  if (arKrona()) { gl_Position = BORT; return; }
-  vec3 bas = platsen();
-  float ht = max(0.05, iA.w * (0.35 + 0.65 * iB.y));
-  float rt = max(iB.x, 0.1 * ht);
-  vec3 s = vec3(rt, ht, rt);
-  vec3 w = bas + position * s;
-  vW = w;
-  vN = normalize(normal / s);
-  vCol = bladfarg();
-  vAo = mix(0.5, 1.0, position.y);
+  vAo = mix(0.5, 1.0, clamp((w.y - bas.y) / H, 0.0, 1.0));
   gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
 }
 `;
@@ -147,7 +149,7 @@ void main() {
     if (brus >= bort || brus < smoothstep(uMellanR - uToningMellan, uMellanR, d)) discard;
   }
   vec3 n = normalize(vN);
-  if (!gl_FrontFacing) n = -n;      // tuvans strån syns från båda sidor
+  if (!gl_FrontFacing) n = -n;      // stråna syns från båda sidor
   const float MARK_ALBEDO = 0.2;
   vec3 col = vCol * vAo * (ljusAv(n, vW) + MARK_ALBEDO * ljusAv(vec3(0.0, 1.0, 0.0), vW) * (0.5 - 0.5 * n.y));
   gl_FragColor = vec4(iLuft(col, vW), 1.0);
@@ -156,94 +158,100 @@ void main() {
 }
 `;
 
-// Tuvans strån i enhetsrummet: basen i origo, höjden 1 och vidden 1. Varje
-// strå går utåt längs sin riktning (gyllene vinkeln mellan stråna), böjer
-// sig och smalnar till en spets. Normalen ligger i stråets lodplan.
-function tuvaGeometri(K, punkter) {
-  const pos = [], nrm = [], idx = [];
-  for (let j = 0; j < K; j++) {
-    const a = j * 2.39996, ca = Math.cos(a), sa = Math.sin(a);
-    const b0 = pos.length / 3;
-    for (let i = 0; i < punkter.length; i++) {
-      const [rad, h, bw] = punkter[i];
-      const [r0, h0] = punkter[Math.max(0, i - 1)], [r1, h1] = punkter[Math.min(punkter.length - 1, i + 1)];
-      const dr = r1 - r0, dh = h1 - h0, l = Math.hypot(dr, dh) || 1;
-      const nx = -dh / l * ca, ny = dr / l, nz = -dh / l * sa;
-      for (const sid of [-1, 1]) {
-        pos.push(rad * ca - sid * bw * sa, h, rad * sa + sid * bw * ca);
-        nrm.push(nx, ny, nz);
+// En plantas K element i enhetsrummet: basen i origo, höjden 1 och vidden 1.
+// Varje element har B strån som går utåt längs sin riktning (gyllene vinkeln
+// mellan stråna), böjer sig och smalnar till en spets, och en ojämn klump av
+// blad: en ring om N hörn på radien 0,7–1 och höjden −0,25–0,25, med en spets
+// uppåt (y 1) och en nedåt (y −1), 2N trianglar. Hörnen bär elementets
+// nummer (`aElem`) och delen (`aDel`); skuggaren placerar, skalar och
+// stänger av element och delar.
+function skottGeometri(K, B, punkter, N) {
+  const pos = [], nrm = [], elem = [], del = [], idx = [];
+  const hörn = (x, y, z, nx, ny, nz, k, dd) => {
+    pos.push(x, y, z); nrm.push(nx, ny, nz); elem.push(k); del.push(dd);
+    return pos.length / 3 - 1;
+  };
+  for (let k = 0; k < K; k++) {
+    for (let j = 0; j < B; j++) {
+      const a = (j + k * B) * 2.39996, ca = Math.cos(a), sa = Math.sin(a);
+      const b0 = pos.length / 3;
+      for (let i = 0; i < punkter.length; i++) {
+        const [rad, h, bw] = punkter[i];
+        const [r0, h0] = punkter[Math.max(0, i - 1)], [r1, h1] = punkter[Math.min(punkter.length - 1, i + 1)];
+        const dr = r1 - r0, dh = h1 - h0, l = Math.hypot(dr, dh) || 1;
+        for (const sid of [-1, 1]) {
+          hörn(rad * ca - sid * bw * sa, h, rad * sa + sid * bw * ca, -dh / l * ca, dr / l, -dh / l * sa, k, 0);
+        }
+      }
+      for (let i = 0; i + 1 < punkter.length; i++) {
+        const v = b0 + 2 * i;
+        idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
       }
     }
-    for (let i = 0; i + 1 < punkter.length; i++) {
-      const v = b0 + 2 * i;
-      idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+    const upp = hörn(0, 1, 0, 0, 1, 0, k, 1), ned = hörn(0, -1, 0, 0, -1, 0, k, 1);
+    const ring = [];
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * 2 * Math.PI + 1.3 * k;
+      const rr = i % 2 ? 0.7 : 1.0, y = 0.5 * ((i * 7 + k * 3) % 4) / 3 - 0.25;
+      ring.push(hörn(rr * Math.cos(a), y, rr * Math.sin(a), Math.cos(a), 0.2, Math.sin(a), k, 1));
+    }
+    for (let i = 0; i < N; i++) {
+      idx.push(upp, ring[(i + 1) % N], ring[i]);
+      idx.push(ned, ring[i], ring[(i + 1) % N]);
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(nrm, 3));
+  g.setAttribute("aElem", new THREE.Float32BufferAttribute(elem, 1));
+  g.setAttribute("aDel", new THREE.Float32BufferAttribute(del, 1));
   g.setIndex(idx);
   return g;
 }
 
-function stamGeometri(sidor) {
-  const g = new THREE.CylinderGeometry(1, 1, 1, sidor, 1, true);
-  g.translate(0, 0.5, 0);
-  return g;
-}
-
-// Ett band: tre instansade nät (krona, stam, tuva) som delar sina attribut.
+// Ett band: ett instansat nät av plantor, var och en K element.
 class Band {
-  constructor(scene, uniforms, geo, band) {
+  constructor(scene, uniforms, geo, K, band, lod = [0, 1, 0]) {
     this.scene = scene;
     this.geo = geo;
-    const u = { ...uniforms, uBand: { value: band } };
-    this.mat = {
-      krona: new THREE.ShaderMaterial({ vertexShader: KRONA_VERT, fragmentShader: FRAG, uniforms: u }),
-      stam: new THREE.ShaderMaterial({ vertexShader: STAM_VERT, fragmentShader: FRAG, uniforms: u }),
-      tuva: new THREE.ShaderMaterial({ vertexShader: TUVA_VERT, fragmentShader: FRAG, uniforms: u,
-                                       side: THREE.DoubleSide }),
-    };
-    this.mesh = {};
+    this.mat = new THREE.ShaderMaterial({
+      vertexShader: SKOTT_VERT, fragmentShader: FRAG, side: THREE.DoubleSide,
+      uniforms: { ...uniforms, uBand: { value: band }, uK: { value: K },
+                  uLod: { value: new THREE.Vector3(...lod) } },
+    });
+    this.mesh = null;
     this.n = 0;
     this._kapacitet(16384);
   }
 
   _kapacitet(n) {
-    for (const m of Object.values(this.mesh)) { this.scene.remove(m); m.geometry.dispose(); }
+    if (this.mesh) { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); }
     this.kap = n;
     this.A = new Float32Array(4 * n);
     this.B = new Float32Array(4 * n);
-    const iA = new THREE.InstancedBufferAttribute(this.A, 4).setUsage(THREE.DynamicDrawUsage);
-    const iB = new THREE.InstancedBufferAttribute(this.B, 4).setUsage(THREE.DynamicDrawUsage);
-    for (const k of Object.keys(this.geo)) {
-      const bas = this.geo[k], g = new THREE.InstancedBufferGeometry();
-      g.index = bas.index;
-      g.setAttribute("position", bas.getAttribute("position"));
-      if (bas.getAttribute("normal")) g.setAttribute("normal", bas.getAttribute("normal"));
-      g.setAttribute("iA", iA);
-      g.setAttribute("iB", iB);
-      g.instanceCount = 0;
-      const m = new THREE.Mesh(g, this.mat[k]);
-      m.frustumCulled = false;
-      this.scene.add(m);
-      this.mesh[k] = m;
-    }
+    this.C = new Float32Array(n);
+    const bas = this.geo, g = new THREE.InstancedBufferGeometry();
+    g.index = bas.index;
+    for (const k of ["position", "normal", "aElem", "aDel"]) g.setAttribute(k, bas.getAttribute(k));
+    g.setAttribute("iA", new THREE.InstancedBufferAttribute(this.A, 4).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute("iB", new THREE.InstancedBufferAttribute(this.B, 4).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute("iC", new THREE.InstancedBufferAttribute(this.C, 1).setUsage(THREE.DynamicDrawUsage));
+    g.instanceCount = 0;
+    this.mesh = new THREE.Mesh(g, this.mat);
+    this.mesh.frustumCulled = false;
+    this.scene.add(this.mesh);
   }
 
   reserv(n) { if (n > this.kap) this._kapacitet(Math.max(n, 2 * this.kap)); }
 
   klar(n) {
     this.n = n;
-    for (const m of Object.values(this.mesh)) {
-      const g = m.geometry;
-      g.getAttribute("iA").needsUpdate = true;
-      g.getAttribute("iB").needsUpdate = true;
-      g.instanceCount = n;
-    }
+    const g = this.mesh.geometry;
+    for (const k of ["iA", "iB", "iC"]) g.getAttribute(k).needsUpdate = true;
+    g.instanceCount = n;
   }
 
-  synlig(v) { for (const m of Object.values(this.mesh)) m.visible = v; }
+  synlig(v) { this.mesh.visible = v; }
 }
 
 export class Flora {
@@ -254,7 +262,7 @@ export class Flora {
     this.terrang = null;
     this.varld = null;
     this.mitt = null;           // senaste närcirkelns centrum, m
-    this.rutor = new Map();     // mellanbandet: ruta -> Float32Array(8 n)
+    this.rutor = new Map();     // mellanbandet: ruta -> Float32Array(9 n)
     this.rutnyckel = "";
     this.rutT = 0;
     this.smutsig = false;
@@ -268,22 +276,20 @@ export class Flora {
       uStyv: { value: rgb([52, 96, 38]) },
       uBojlig: { value: rgb([112, 150, 60]) },
       uBrun: { value: rgb([150, 130, 80]) },
-      uStam: { value: rgb([96, 74, 50]) },
+      uStam: { value: rgb([96, 74, 50]) },   // stjälkarna
       uNaraR: { value: NARA_M },
       uToning: { value: TONING_M },
       uMellanR: { value: MELLAN_M },
       uToningMellan: { value: TONING_MELLAN_M },
     };
     this.uniforms = u;
-    this.nara = new Band(scene, u, {
-      krona: new THREE.IcosahedronGeometry(1, 1),
-      stam: stamGeometri(5),
-      tuva: tuvaGeometri(7, [[0.08, 0, 0.10], [0.5, 0.78, 0.07], [1.0, 1.0, 0.0]]),
-    }, 0);
-    this.mellan = new Band(scene, u, {
-      krona: new THREE.IcosahedronGeometry(1, 0),
-      tuva: tuvaGeometri(3, [[0.08, 0, 0.14], [0.9, 1.0, 0.0]]),
-    }, 1);
+    // Närbandet i två nivåer, delade efter avståndet när bildrutan kommer.
+    this.detalj = new Band(scene, u,
+      skottGeometri(8, 5, [[0.08, 0, 0.10], [0.5, 0.78, 0.07], [1.0, 1.0, 0.0]], 8), 8, 0,
+      [DETALJ_LOD[0], DETALJ_LOD[1], 5 / 8]);
+    const enkel = () => skottGeometri(3, 3, [[0.08, 0, 0.14], [0.9, 1.0, 0.0]], 6);
+    this.nara = new Band(scene, u, enkel(), 3, 0);
+    this.mellan = new Band(scene, u, enkel(), 3, 1);
   }
 
   setVarld(varld, terrang) {
@@ -296,6 +302,7 @@ export class Flora {
     this.rutor.clear();
     this.ko = [];
     this.rutnyckel = "";
+    this.detalj.klar(0);
     this.nara.klar(0);
     this.mellan.klar(0);
     this.antal = this.antalMellan = 0;
@@ -332,28 +339,38 @@ export class Flora {
     }
   }
 
-  // Bildrutans närband blir instanser.
+  // Bildrutans närband blir instanser, inom 60 m i detaljnivån.
   ruta(m) {
     const a = m.arrays, id = a.flora_nara_id;
     const n = id ? id.length : 0;
-    const B0 = this.nara;
-    B0.reserv(n);
     const X = a.flora_nara_x, Y = a.flora_nara_y, L = a.flora_nara_hojd, R = a.flora_nara_krona;
     const BL = a.flora_nara_blad, S = a.flora_nara_struktur, T = a.flora_nara_ton;
-    const A = B0.A, B = B0.B;
+    const SK = a.flora_nara_skott;
+    const k = this.kamera.pos, [pw, ph] = [this.uniforms.uVarld.value.x, this.uniforms.uVarld.value.y];
+    const D = this.detalj, N = this.nara;
+    D.reserv(n);
+    N.reserv(n);
+    let nd = 0, nn = 0;
     for (let i = 0; i < n; i++) {
       const x = X[i] * METER_PER_ENHET, z = Y[i] * METER_PER_ENHET;
-      A[4 * i] = x;
-      A[4 * i + 1] = this.ground(x, z);
-      A[4 * i + 2] = z;
-      A[4 * i + 3] = L[i];
-      B[4 * i] = R[i];
-      B[4 * i + 1] = BL[i] / 255;
-      B[4 * i + 2] = S[i] / 255;
-      B[4 * i + 3] = T[i] / 255;
+      let dx = Math.abs(x - k.x) % pw, dz = Math.abs(z - k.z) % ph;
+      dx = Math.min(dx, pw - dx); dz = Math.min(dz, ph - dz);
+      const B0 = dx * dx + dz * dz < DETALJ_M * DETALJ_M ? D : N;
+      const j = B0 === D ? nd++ : nn++;
+      B0.A[4 * j] = x;
+      B0.A[4 * j + 1] = this.ground(x, z);
+      B0.A[4 * j + 2] = z;
+      B0.A[4 * j + 3] = L[i];
+      B0.B[4 * j] = R[i];
+      B0.B[4 * j + 1] = BL[i] / 255;
+      B0.B[4 * j + 2] = S[i] / 255;
+      B0.B[4 * j + 3] = T[i] / 255;
+      B0.C[j] = SK ? SK[i] / 255 * 16 : 0;
     }
-    B0.klar(n);
+    D.klar(nd);
+    N.klar(nn);
     this.antal = n;
+    this.antalDetalj = nd;
   }
 
   // Mellanbandets rutor ur ett rutmeddelande: till kön.
@@ -370,17 +387,18 @@ export class Flora {
         return raw[i] / (raw.BYTES_PER_ELEMENT === 1 ? 255 : 65535) * (q[1] - q[0]) + q[0];
       };
       const x0 = b.c0 * COL_SPACING, y0 = b.r0 * ROW_SPACING;
-      const d = new Float32Array(8 * n);
+      const d = new Float32Array(9 * n);
       for (let i = 0; i < n; i++) {
         const x = (x0 + deq("x", i)) * METER_PER_ENHET, z = (y0 + deq("y", i)) * METER_PER_ENHET;
-        d[8 * i] = x;
-        d[8 * i + 1] = this.ground(x, z);
-        d[8 * i + 2] = z;
-        d[8 * i + 3] = deq("hojd", i);
-        d[8 * i + 4] = deq("krona", i);
-        d[8 * i + 5] = deq("blad", i);
-        d[8 * i + 6] = deq("struktur", i);
-        d[8 * i + 7] = deq("ton", i);
+        d[9 * i] = x;
+        d[9 * i + 1] = this.ground(x, z);
+        d[9 * i + 2] = z;
+        d[9 * i + 3] = deq("hojd", i);
+        d[9 * i + 4] = deq("krona", i);
+        d[9 * i + 5] = deq("blad", i);
+        d[9 * i + 6] = deq("struktur", i);
+        d[9 * i + 7] = deq("ton", i);
+        d[9 * i + 8] = deq("skott", i);
       }
       this.rutor.set(b.tid, d);
       this.smutsig = true;
@@ -395,14 +413,15 @@ export class Flora {
     if (this.ko.length || !this.smutsig) return;
     this.smutsig = false;
     let n = 0;
-    for (const d of this.rutor.values()) n += d.length / 8;
+    for (const d of this.rutor.values()) n += d.length / 9;
     const M = this.mellan;
     M.reserv(n);
     let o = 0;
     for (const d of this.rutor.values()) {
-      for (let i = 0; i < d.length; i += 8) {
+      for (let i = 0; i < d.length; i += 9) {
         M.A[o] = d[i]; M.A[o + 1] = d[i + 1]; M.A[o + 2] = d[i + 2]; M.A[o + 3] = d[i + 3];
         M.B[o] = d[i + 4]; M.B[o + 1] = d[i + 5]; M.B[o + 2] = d[i + 6]; M.B[o + 3] = d[i + 7];
+        M.C[o / 4] = d[i + 8];
         o += 4;
       }
     }
