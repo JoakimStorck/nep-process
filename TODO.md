@@ -278,7 +278,13 @@ I ordning:
       +11 % och medianplantan tre gånger tyngre på 50 år, men strukturen
       delar sig inte än. Med bladen ända ned till marken får kapprustningen
       ingen skärpa.
-   3. Kronans bas ur kompensationspunkten (10.3).
+   3. Höjden som val (10.11b), för de låga marktäckande växterna:
+      skottets höjd blir locus, stjälken bär bladen och `s` följer av
+      höjden. Först kontrollen mot Givnishs ekv. 5, utan kod. *Väntar på
+      användarens beslut:* ska `s` följa av höjden eller stå kvar?
+   4. Kronans bas ur kompensationspunkten (10.3). *Beslut 3 december:* eget
+      fält (a). *Väntar på tätheten:* i dag når bara 0,05 % av cellerna
+      kompensationspunkten (10.11b).
 
 Skuggans nisch kan inte uppstå förrän beståndet sluter sig. Därför kommer
 paketet efter P2–P4.
@@ -508,6 +514,7 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
+| höjden som val: ska strukturandelen `s` följa av skottets höjd (Givnish, en axel) eller stå kvar som säkerhetsmarginal? | P6 | floran 10.11b |
 
 ---
 

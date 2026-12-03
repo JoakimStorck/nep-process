@@ -2006,6 +2006,108 @@ modulariteten och den klonala tillväxten (P6 punkt 3), inte styvheten.
 Beslutet om axel, punkt 4 i ordningen, gäller därför en annan fråga än den
 10.11 ställde (TODO 4).
 
+#### 10.11b Höjden som val: skottet, bladens last och höjdens kostnad — *Förslag* (3 december)
+
+**Målet** (användaren, 3 december): lägre växter som täcker marken. Kronans
+bas (10.11, ordningens steg 3, beslut (a) samma dag) ger dem inte. I
+slutläget efter 0342 (`runs/p342`, frö 1 och 2) är bladarean per bevuxen
+cell 2,3 i median, 4,0 i 90:e och 5,2 i 99:e percentilen. Monsi & Saekis
+kompensationspunkt 3,7 % nås först vid Λ = ln(1/0,037)/0,5 = 6,6, alltså i
+0,05 % av cellerna. Ett överslag ur modellens egen kolbudget per blad (ε, `rm_blad_20`,
+SLA) ger omkring 5 % en sommardag, nära källans tal. Kronans bas byggs när
+beståndet sluter sig, och den ger ingen planta skäl att stanna låg.
+
+**Vad källorna säger.**
+
+- **Givnish 1982** (`refs/givnish-1982.pdf`). Höjden är en avvägning mellan
+  en kostnad som alltid betalas och en vinst som beror på grannarna.
+  - Kostnaden: andelen av ovanjordsmassan i blad sjunker linjärt med
+    bladhöjden, `f(h) = 0,832 − 0,0082 · h` med h i cm (ekv. 5, 18
+    försommarörter, r² 0,85, fig. 3). Det ger 0,75 vid 10 cm och 0,42 vid
+    50 cm.
+  - Vinsten: fotosyntesen per bladmassa `g(Δh)` beror svagt på den relativa
+    höjden där bladen är glesa och brant där de är täta (fig. 1b).
+  - ESS-höjden ges av `−f′(h*)/f(h*) = g′(0)/g(0)` (ekv. 4). I glesa
+    bestånd vinner därför de låga.
+  - Uppmätt längs en gradient: maxhöjden fördubblas för var sjunde
+    procentenhet örttäckning, `log₂ h[dm] = −4,03 + 0,138 · täckning[%]`
+    (fig. 2b, r² 0,986 över sex höjdklasser).
+  - Klonen är `Z = n · (P + S + V)` (ekv. 1): massan delas på n skott med
+    blad P, stjälk S och nerver V, och höjden gäller skottet, inte klonen.
+- **Falster & Westoby 2003** (`refs/falster-2003.pdf`, accepterat manus).
+  - Höjdens kostnad betalas oavsett grannarna, vinsten bara bland dem, så
+    ESS-höjden stiger med beståndets bladarea (manus s. 5).
+  - Bara en modell ger samexisterande höjder (Iwasa m.fl. 1985), och
+    villkoret är att kostnaden för att hålla blad på en höjd växer
+    accelererande med höjden (s. 6).
+  - En blandning av strategier kräver fyra villkor (s. 7–8): (a) en resurs
+    som kan förköpas, (b) en skala inom den, från fullt ljus till
+    kompensationspunkten, (c) en hierarki, (d) en avvägning där den som
+    vinner hierarkin kräver en högre basnivå för att bestå. Utan (d) tar
+    den högsta allt.
+- **Westoby 1998** (`refs/westoby-1998.pdf`). Höjden vid mognad är en av
+  tre axlar (blad, höjd, frö) och uttrycker hur mycket tillväxt som hinns
+  med mellan störningarna; loppet om ljuset startar om efter varje störning
+  (s. 219).
+
+**Vad modellen saknar** (läst i koden 3 december):
+
+1. **Höjden är inget val.** `stjalk_hojd` ger den högsta pelare som hela
+   plantans strukturmassa kan bära. Bladandelen `1 − s` är redan Givnishs
+   `f`, men `s` och höjden hänger bara ihop genom `(s^1,98 · m)^(1/4)`. En
+   planta med lågt `s` och stor massa blir därför både hög och bladrik.
+   Stjälken bär bara sig själv (Greenhill); bladens tyngd ingår inte.
+2. **Höjden kostar inget att hålla.** Strukturen omsätts med
+   `FLORA_TURNOVER_STRUCT` = 0,0083 per månad och kg oavsett höjd, och den
+   andas inte. Kostnaden per blad växer alltså inte med höjden, och varken
+   Iwasas villkor eller villkor (d) är uppfyllt.
+3. **Massan sitter i ett skott** (Givnishs n = 1).
+
+**Förslaget: skottet är den mekaniska enheten, och höjden är dess drag.**
+
+- **Ett nytt locus, skottets höjd `h`,** på logaritmisk skala. Arv och
+  mutation i `genetics.py`, semantiken i `phenotype.py`.
+- **Stjälken bär bladen.** En pelare med bladen som last i toppen (Euler,
+  Niklas 1992 kap. 8) och sin egen vikt (Greenhill) behöver en stjälkmassa
+  per bladmassa som växer snabbare än linjärt med höjden. Det är den
+  accelererande kostnad som Iwasa kräver, och den kommer ur mekaniken utan
+  någon ny konstant. Strukturandelen blir `s = s_krav(h)`. Eftersom
+  styvheten följer förvedningen (`E(s)`, 10.11a) är det en implicit ekvation
+  som löses en gång per planta och ändras bara vid födseln.
+- **Plantan växer genom fler skott,** `n = m_skott / m_per_skott(h)`, inte
+  genom att bli högre. Höjden i ljuset (0342) och i bilden blir `h`.
+- **Hållkostnaden följer av sig själv.** Strukturens omsättning gäller
+  stjälkmassan, som per bladmassa växer med `h`. Kopplingen mellan form
+  och liv uppstår också utan nytt: högt `h` ger högt `s`, långsam
+  omsättning och lång livslängd (0295); lågt `h` ger bladrik, snabb och
+  kortlivad.
+
+**Kontroll, inte anpassning:** `1 − s_krav(h)` ur mekaniken jämförs med
+Givnishs ekv. 5 mellan 5 och 80 cm innan något byggs. Följer kurvan linjen
+inom ±0,1 är mekaniken förankrad. Avviker den kraftigt saknas något,
+troligen nerverna och bladskaften (Givnishs V).
+
+**Öppen fråga, användarens beslut:** ska `s` försvinna som locus och följa
+av höjden, som i Givnishs modell (en axel i stället för två), eller stå kvar
+som säkerhetsmarginal över mekanikens krav? Rekommendation: följa av höjden,
+eftersom `s` i dag inte skiljer formerna (10.11a) och höjden är det som ska
+göra det.
+
+**Ordning:**
+
+1. Räkna `s_krav(h)` ur Niklas och jämför med Givnishs ekv. 5. Ingen kod
+   ändras.
+2. Höjden som locus och `s` ur mekaniken. Mät 50 år med frö 1 och 2: delar
+   sig höjden i låga och höga strategier, och i vilka celler?
+3. Kronans bas, när bladarean i cellerna når kompensationspunkten.
+
+**Falsifierat om** höjden samlas i en enda strategi trots den accelererande
+kostnaden. Då saknas villkor (d) på något annat sätt, till exempel genom
+störningen (Westoby) eller etableringen.
+
+**Källa som saknas:** Iwasa m.fl. 1985 (`refs/README.md` avsnitt 11), den
+modell Falster & Westoby pekar ut som grunden.
+
 ## 11. Vad som inte görs
 
 - **Artgränser.** Ettårig och flerårig, ört och träd, faller ut ur
