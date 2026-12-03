@@ -532,6 +532,11 @@ NVIDIA-kortet med PRIME:
     __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia \
     __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json firefox
 
+HUD:ens sista rad (0349) visar bildtiden, loopens JavaScript-tid och
+grafikkortet som webbläsaren uppger det. Firefox ger ett grovt namn: AMD
+visas som "Radeon HD 3200 Graphics, or similar" och RTX 5060 Ti som "NVIDIA
+GeForce GTX 980, or similar".
+
 **Metod.** Grafikkortets tid mäts som 30 bilder i följd med en enda
 synkronisering efteråt. Synkroniseringen kostar 70–90 ms utan fönster, och
 med en per bild skulle den dölja allt annat.

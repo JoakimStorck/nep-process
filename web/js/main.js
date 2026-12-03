@@ -65,6 +65,14 @@ state.konventioner.set("flora", `varje planta till ${MELLAN_M / 1000} km som sin
 state.kamera = kamera;
 state.scene = scene;
 state.renderer = renderer;
+// Grafikkortet sidan ritar på, som webbläsaren uppger det (Firefox ger ett
+// grovt namn, "…, or similar"; docs/bilden.md 9.13).
+state.grafik = (() => {
+  const gl = renderer.getContext(), e = gl.getExtension("WEBGL_debug_renderer_info");
+  return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+})();
+// Bildtiden och loopens JavaScript-tid i ms, glidande medel över ~20 bilder.
+state.bildtid = { ms: 0, js: 0 };
 
 // Ett rutnät på havsnivån tills terrängen finns, så att rörelsen syns.
 // Konvention: en linje per kilometer.
@@ -256,7 +264,9 @@ function hud(now) {
   const solrad = s ? `sol kl ${f(state.klocka, 1)} (konvention): höjd ${f(s.hojd * 180 / Math.PI, 1)}°  `
     + `dagslängd ${f(s.dagslangd, 1)} h  solsken ${f(100 * s.nN, 0)} % (visas, används inte)` : "";
   if (now - hudT > 400) { state.hud = hudLines(); hudT = now; }
-  hudEl.textContent = [state.status, ...state.hud, kam, solrad].join("\n");
+  const bt = state.bildtid;
+  const bildrad = `bild ${f(bt.ms, 1)} ms (${f(1000 / Math.max(bt.ms, 1e-3), 0)}/s), varav JavaScript ${f(bt.js, 1)} ms  grafik: ${state.grafik}`;
+  hudEl.textContent = [state.status, ...state.hud, kam, solrad, bildrad].join("\n");
   konvEl.textContent = state.konventioner.size
     ? "konvention: " + [...state.konventioner.values()].join(" · ") : "";
   const st = state.selftest;
@@ -280,6 +290,9 @@ state.uppdaterare = [];
 
 let last = performance.now();
 function loop(now) {
+  const t0 = performance.now();
+  const bt = state.bildtid;
+  bt.ms = bt.ms ? 0.95 * bt.ms + 0.05 * (now - last) : now - last;
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   kamera.update(dt);
@@ -296,6 +309,7 @@ function loop(now) {
   renderer.render(scene, kamera.cam);
   state.ritade++;
   hud(now);
+  bt.js = 0.95 * bt.js + 0.05 * (performance.now() - t0);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
