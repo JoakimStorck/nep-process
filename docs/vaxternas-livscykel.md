@@ -2105,7 +2105,7 @@ störningen (Westoby) eller etableringen.
 **Källa som saknas:** Iwasa m.fl. 1985 (`refs/README.md` avsnitt 11), den
 modell Falster & Westoby pekar ut som grunden.
 
-#### 10.11c Kontrollen mot Givnish: mekaniken har formen men inte nivån — *Mätt* (3 december)
+#### 10.11c Kontrollen mot Givnish: mekaniken stämmer med säkerhetsfaktorn 1 — *Mätt* (3 december)
 
 **Beslut 3 december (användaren):** `s` följer av skottets höjd. Användarens
 utgångspunkt är att det spontana för en växt är att växa lågt och brett, och
@@ -2125,20 +2125,33 @@ högt bara om höjden lönar sig. Referenserna ska följas.
 - Ur A8 härlett blir koefficienten i A9 τ och inte τ² som i trycket. Med τ
   stämmer A9 utan bladlast med Greenhill inom 12 %.
 
-**Formen stämmer.** Stjälkmassan per skott följer
-`S ∝ h^1,27±0,12 · P^0,65±0,07` (r² 0,987, 18 arter). Mekaniken ger på samma
-skott `h^1,87 · P^0,53`:
-- Bladlastens exponent stämmer inom felet.
-- Kostnaden per blad växer mer än linjärt med höjden, alltså den
-  accelererande kostnad som Iwasa och Falster & Westoby kräver (10.11b).
+**Formen.** Stjälkmassan per skott följer
+`S ∝ h^1,27±0,12 · P^0,65±0,07` (r² 0,987, 18 arter). Mekanikens exponenter
+beror på säkerhetsfaktorn, eftersom den avgör vilken last som dominerar:
+bladens last i toppen ger `S ∝ h² · P^½` (Euler) och egenvikten `S ∝ h⁴`
+utan `P` (Greenhill). På samma skott och med torrdensiteten 500 kg/m³:
+
+| säkerhet | mekanikens stjälk / örternas (median) | bladandel, mekanik − Givnish | linjen | stjälken skalar som |
+|---|---|---|---|---|
+| 4 (`STJALK_SAKERHET` före 0343) | 2,74 | −0,22 | 0,719 − 0,0126·h | h^2,37 · P^0,41 |
+| 2 | 1,25 | −0,04 | 0,868 − 0,0112·h | h^1,81 · P^0,54 |
+| **1** | **0,65** | **+0,09** | **0,934 − 0,0086·h** | **h^1,55 · P^0,61** |
+| Givnishs örter | 1 | 0 | 0,832 − 0,0082·h | h^1,27 · P^0,65 |
+
+(Tidigare stod här att mekaniken ger `h^1,87 · P^0,53`. Det gällde
+säkerheten 2,2 och torrdensiteten 250 kg/m³, inte modellens konstanter.)
+
+- Med säkerheten 1 ligger lutningen inom 5 % av Givnishs, bladandelen inom
+  kriteriet ±0,1, och exponenterna närmast data.
+- Kostnaden per blad växer mer än linjärt med höjden vid alla
+  säkerhetsfaktorer, alltså den accelererande kostnad som Iwasa och
+  Falster & Westoby kräver (10.11b).
 - Förvedningen stiger med höjden även hos Niklas örter (`VF ∝ H^0,88`,
   korrelation 0,78), som modellens koppling `VF = 100 s` förutsätter.
 
-**Nivån stämmer inte med modellens konstanter.** Med `STJALK_SAKERHET` 4 och
-`STJALK_TORRDENSITET` 500 kg/m³ kräver mekaniken 2,7 gånger mer stjälk än
-örterna har (median). Bladandelen blir i medel 0,22 för låg, och linjen blir
-`0,719 − 0,0126 h` mot Givnishs `0,832 − 0,0082 h`. Kriteriet ±0,1 i 10.11b
-är inte uppfyllt. Avvikelsen har två delar.
+**Med säkerheten 4 stämmer nivån inte.** Mekaniken kräver då 2,7 gånger
+mer stjälk än örterna har, och kriteriet ±0,1 i 10.11b är inte uppfyllt. Det
+som sades om avvikelsen innan säkerheten 1 prövades:
 
 1. **Torrdensiteten.** 500 kg/m³ är ett vedtal. Räknade utan bladlast har
    Givnishs örter säkerhetsfaktorn 2,8 med 500, 3,6 med 250 och 3,8 med 200
@@ -2156,23 +2169,34 @@ skott `h^1,87 · P^0,53`:
      `fs = 1,02 · (h/1 m)^−0,34`.
 
    **Trenden kan inte förlängas till träd.** Niklas trend ger 1,5 vid 5 m
-   och 0,9 vid 20 m, medan uppmätta träd håller omkring 4 (McMahon 1973,
-   Niklas 1992 kap. 8). Något annat än höjden sätter marginalen.
-   Förslag utan källa: stjälkens livslängd. En stam som står i årtionden
-   möter sällsyntare och större laster än ett skott som byggs om varje år.
-   Det knyter an till slutsatsen i 10.11a om varaktigheten.
+   och 0,9 vid 20 m, medan uppmätta träd håller omkring 4 (McMahon 1973;
+   Niklas 1992, `refs/niklas-1992.txt` rad 638). Något annat än höjden
+   sätter marginalen.
 
-**Slutsats.** Mekaniken bär förslaget i 10.11b:
-- stödvävnaden följer bladlasten och höjden med en kostnad som accelererar;
-- `s` stiger med höjden hos riktiga örter.
+**Vad säkerhetsfaktorn är.** Den är ingen mekanism utan ett uppmätt
+förhållande: riktiga stammar står på en bråkdel av den höjd där de knäcks av
+sin egen vikt. Niklas 1992 skriver att trädens överskott troligen är barlast
+mot dynamiska vindlaster (`refs/niklas-1992.txt` rad 638). Faktorn står
+alltså för laster som modellen saknar: vinden mot bladen, regn och snö på
+dem, skador. Att den inte är konstant (punkt 2) är vad man väntar sig av ett
+tal som står för något annat. I modellens värld finns bara tyngdkraften, och
+där är den mekaniska gränsen säkerheten 1: plantan står precis.
 
-Två tal hindrar nivån: stjälkens torrdensitet för örter och vad som sätter
-säkerhetsmarginalen. Användarens beslut (TODO 4).
+**Slutsats och beslut** (användaren, 3 december): stjälkens krav byggs med
+säkerheten 1. Det är vad mekaniken ger i en värld med bara tyngdkraft, och
+det stämmer med Givnish. Förbehåll:
+- Höjden blir billigare än i naturen, med ungefär 1,5 gånger mindre stjälk
+  än örterna har. Det drar mot höga plantor.
+- Den skillnaden är platsen för vindlasten, som är nästa mekanism. Den ger
+  marginalen ur en last och inte ur ett tal, och gör höjden dyr där vinden
+  är stark och billig nära marken och under kronorna (Oke 1987,
+  vindprofilen; Niklas 1992 kap. 9, luftmotståndet).
 
 **Källor som behövs:**
-- örtstjälkarnas torrhalt eller torrdensitet;
-- säkerhetsfaktorn mot stjälkens livslängd eller mot sällsynta laster (vind,
-  snö), till exempel Niklas 1992 kap. 8 eller King 1987.
+- örtstjälkarnas torrhalt eller torrdensitet (torrdensiteten 500 kg/m³ är
+  ett vedtal; med 200–250 är Givnish och Niklas samstämmiga, punkt 1);
+- vindlasten på växter: vindprofilen i och över bestånd och
+  luftmotståndet mot bladverk.
 
 ## 11. Vad som inte görs
 

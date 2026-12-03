@@ -280,11 +280,10 @@ I ordning:
       ingen skärpa.
    3. Höjden som val (10.11b), för de låga marktäckande växterna:
       skottets höjd blir locus, stjälken bär bladen och `s` följer av
-      höjden. *Beslut 3 december:* `s` följer av höjden. *Kontrollen gjord
-      (10.11c):* formen stämmer (stjälken ∝ h^1,27 · P^0,65 mot mekanikens
-      h^1,87 · P^0,53), men nivån gör det inte med modellens konstanter.
-      *Väntar på användarens beslut* om säkerhetsfaktorn och örtstjälkens
-      torrdensitet.
+      höjden. *Beslut 3 december:* `s` följer av höjden, och stjälkens krav
+      byggs med säkerhetsfaktorn 1 (10.11c): då stämmer mekaniken med
+      Givnish (lutningen −0,0086 mot −0,0082, bladandelen inom ±0,1).
+      Vindlasten ger marginalen senare.
    4. Kronans bas ur kompensationspunkten (10.3). *Beslut 3 december:* eget
       fält (a). *Väntar på tätheten:* i dag når bara 0,05 % av cellerna
       kompensationspunkten (10.11b).
@@ -517,7 +516,6 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
-| höjden som val: säkerhetsfaktorn i stjälkens krav (konstant 4, fallande med höjden som hos örterna, eller vänta på en källa om vad som sätter marginalen) och örtstjälkens torrdensitet (500 eller omkring 250 kg/m³) | P6 | floran 10.11c |
 
 ---
 
