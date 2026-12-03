@@ -61,7 +61,7 @@ state.djur = djur;
 state.konventioner.set("djur", "djuren som ellipsoider 0,33·M^(1/3) m, ritade en och en halv bildruta bakåt i modellens tid");
 const flora = new Flora(scene, atm, kamera);
 state.flora = flora;
-state.konventioner.set("flora", `varje planta till ${MELLAN_M / 1000} km som sina skott: modellens höjd och antal skott, upp till 8 element inom 60 m och 3 längre bort, över plantans täckta yta, strån när skotten är böjliga och stjälkar med bladen längs dem när de är styva, plats i cellen ur id, färg ur bladandel, struktur och ton`);
+state.konventioner.set("flora", `varje planta till ${MELLAN_M / 1000} km som sina skott i modellens storlek (höjd, antal, bladyta, stjälkens diameter): blad omväxlande i två rader eller i spiral efter styvheten, längd/bredd 20 till 2,5, böjda nedåt; upp till 128 skott nära, 8 bortom 60 m och 3 i mellanbandet, bladen breddade när färre ritas; plats i cellen ur id, färg ur bladandel, struktur och ton`);
 state.kamera = kamera;
 state.scene = scene;
 state.renderer = renderer;

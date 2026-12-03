@@ -2776,6 +2776,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0348~~ | HUD:ens konvention för floran sade 3 element bortom 300 m; detaljnivån slutar vid 60 m sedan 0346 | bilden, P9 | **klart**, se nedan |
 | ~~0349~~ | bildtiden, JavaScript-tiden och grafikkortet i HUD:en, så att användaren ser vilket kort sidan ritar på | bilden, P9 | **klart**, se nedan — AMD 25,6 ms, RTX 5060 Ti 16,7 ms (60 Hz) |
 | ~~0350~~ | skottets bladyta och stjälkens diameter på tråden (protokoll 22), så att bilden kan rita varje skott i sin storlek | bilden, P9 | **klart**, se nedan — bladyta 79/268/1 541 cm², diameter 1,2/2,3/6,0 mm (p5/p50/p95) i `oppen6`; bitprov noll skillnad |
+| ~~0351~~ | varje skott ritas i sin storlek: stjälk med modellens diameter och blad med modellens yta, omväxlande i två rader eller i spiral efter styvheten; upp till 128 skott per planta nära | bilden, P9 | **klart**, se nedan — 1,4–1,7 ms per bild på RTX 5060 Ti; bara 3–18 % av bladytan ritas, marken syns bar |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2996,6 +2997,38 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Skotten i sin storlek (0351)
+
+*Klientpatch, P9 (`docs/bilden.md` 9.12).* Användaren tyckte att 0346:s
+plantor såg konstiga ut: strån som stack upp genom en grön platta. Plattan
+var n/K skotts blad i en klump, och den blev platt eftersom dess yta skulle
+täcka plantans fläck.
+
+**Ny form:** varje ritat skott har nu modellens höjd, stjälkdiameter och
+bladyta (0350). Konventionerna följer gräsplantans byggnad efter
+Kelvinsongs schema, som användaren hittade:
+- bladen sitter omväxlande, i två rader för böjliga skott och i spiral för
+  styva;
+- kvoten längd/bredd är 20 till 2,5, och formen är strå eller skiva;
+- bladen böjer sig nedåt.
+
+Skottens antal per planta har ett tak som faller med avståndet: 128, 32, 8
+och 3. Skuggaren bygger skotten ur plantans tal och en mall som bara bär
+hörnens nummer.
+
+**Mätt** i `oppen6`, Firefox utan fönster:
+- 1,4–1,7 ms per bild på RTX 5060 Ti, varav floran 0,7–1,2 ms;
+- 19,3 ms på AMD, mot 27–28 ms med 0346;
+- 2,8–3,4 miljoner trianglar;
+- självtestet OK.
+
+**Iakttaget:** modellens bladyta är fem gånger den täckta ytan, och plantorna
+nära kameran har omkring tusen skott. De ritade skotten bär 18 % av
+bladytan inom 15 m, 8 % till 60 m och 3 % längre bort, så marken syns bar
+där 89 % av cellerna är slutna. Bladen ligger i flera skikt, och bara det
+översta syns: täckningen är 1 − e^(−k·LAI) ≈ 0,92. Det som saknas i bilden
+är alltså täckningen, inte alla blad.
 
 ### Skottets form på tråden (0350)
 

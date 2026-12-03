@@ -58,7 +58,7 @@ bildens textrad räknar upp de konventioner som gällde.
 | kronans bas | noll: bladen från marken till höjden, som ljuspasset lägger dem (0342) | **modellens**, tills kronan |
 | antalet skott | skottmassan delad med ett skotts massa vid plantans höjd (`viewframe.skott_antal`, 0345) | **modellens storhet** |
 | skottets bladyta och stjälk | bladytan 20 m²/kg · M(h) · (1 − s(h)), stjälkens diameter ur tvärsnittet S / (ρ_torr · h) (`viewframe.skott_form`, 0350) | **modellens storhet** |
-| buske eller tuva | stillbilden: `s ≥ 0,5`; webbläsaren: skottens form följer styvheten steglöst, strån eller stjälkar med blad (9.12) | **konvention**, styr bara ritningen |
+| buske eller tuva | stillbilden: `s ≥ 0,5`; webbläsaren: skottens form följer styvheten steglöst, bladens ställning, kvot och böjning (9.12) | **konvention**, styr bara ritningen |
 | plats inom cellen | utströdd ur organismens id | **konvention**; modellen har ingen |
 | djurets kroppsform | ellips, längd `0,33 · M^(1/3)` m | **konvention** |
 | sol, himmel, dis | fast sol, dis med skalan 2,5 km | **konvention** |
@@ -481,43 +481,68 @@ miljoner hörn per bild. Bilder: `runs/bild3d/c4-*.png`.
 havsceller, och efter 300 dygn står 0,76 % av plantorna där (2 300 stycken,
 median 39 g), en andel som växer. Se öppna punkter och floran 10.10.
 
-### 9.12 Plantan som sina skott — *Byggt* (0345–0346)
+### 9.12 Plantan som sina skott — *Byggt* (0345–0351)
 
-Sedan 0344 är en planta n skott av samma ärvda höjd, och användaren ville se
-höjden och utbredningen. Servern skickar antalet skott (0345), och
-webbläsaren ritar plantan som en fläck av skott i stället för en krona eller
-en tuva. Höjden, antalet skott och den täckta ytan är modellens; resten är
-konvention och står i `flora.js` och i HUD:en:
+En planta är n skott av samma ärvda höjd (0344). Bilden ritar varje skott i
+sin storlek. Modellens tal per planta:
+- höjden h;
+- antalet skott n (0345);
+- skottets bladyta a med alla blad kvar, 20 m²/kg · M(h) · (1 − s(h)), och
+  stjälkens diameter d (0350);
+- bladandelen;
+- plantans del av cellens täckta yta, radien r.
 
-- **Fläcken** har plantans täckta radie r, och i den står upp till K ritade
-  element i en gyllene spiral, lika många som skotten om de är färre. Varje
-  element står för n/K skott och har radien r/√K, så att plantorna uppifrån
-  täcker ungefär den yta modellen säger att bladen skuggar.
-- **Formen** följer skottets styvhet, smoothstep(0,35; 0,65; s), och `s`
-  följer av höjden (0,34 vid 0,2 m, 0,75 vid 1 m). Ett böjligt element är
-  strån som böjer sig utåt från basen. Ett styvt är tunna stjälkar med en
-  ojämn klump av blad från en tiondel av höjden till toppen, eftersom
-  ljuspasset lägger bladen jämnt från marken (0342). Mekaniken bär bladen i
-  toppen (Givnish), men bilden visar den fördelning dynamiken räknar med.
-- **Höjden** är modellens, ±10 % mellan elementen ur tonen. Bete krymper
-  bladen (√bladandel) men inte stjälkarna.
-- **Nivåerna:** inom 60 m ritas plantan med 8 element om fem strån, som
-  glesnar till 3 mellan 15 och 50 m. Bortom 60 m och i mellanbandet ritas den
-  med 3 element om tre strån. Mellanbandet hoppar över de plantor närbandet
-  ensamt ritar (inom 240 m).
-- **Bort:** kronan som ellipsoid, stammen under en lyft kronbas och tuvans
-  höjd som krympte med bladandelen. Ingen av dem fanns i modellen.
+Resten är konvention och står i `flora.js` och i HUD:en. Förlagan är
+gräsplantans byggnad (Kelvinsongs schema "Grassy grass plant", Wikimedia
+Commons, återgivet på evolution.earthathome.org/grasses/morphology). Den
+ger delarna men inga mått.
 
-**Mätt** i `oppen6`, frö 1, på tick 20 000–60 000, i Firefox utan fönster:
-- 22 000–33 000 plantor i närbandet, varav 800–1 000 inom 60 m.
-- 3,2–4,0 miljoner trianglar skickade per bild, mot 8,9 miljoner med en
-  enda nivå om 8 element.
-- Självtestet OK.
-- Bilder: `runs/bild3d/skott-ogon.png`, `skott-tva.png`, `skott-tio.png` och
-  `skott-hogt.png`. Före: `runs/c1/skott-fore.png`.
+- **Skottet** är en stjälk med diametern d, ritad som ett band mot kameran,
+  och L blad. Bladen sitter omväxlande, i två rader (180°) när skottet är
+  böjligt som gräsets och i spiral (137,5°) när det är styvt. Styvheten är
+  smoothstep(0,35; 0,65; s), och `s` följer av höjden.
+- **Fästena:** böjliga skott har bladen från basen till knappt halva höjden
+  (gräsets slidor), styva upp till nio tiondelar. Bladen täcker tillsammans
+  sträckan från marken till h, som ljuspasset lägger dem (0342).
+- **Bladet** har ytan a/L. Längden och bredden följer ur ytan och kvoten
+  längd/bredd, som är 20 för böjliga och 2,5 för styva skott. Formen längs
+  bladet är 1 − t² (strå) eller sin(πt) (skiva), med ytan 0,65 av längd ·
+  bredd. Gräset på 0,2 m får blad på cirka 19 × 1 cm.
+- **Böjningen:** bladet lämnar stjälken 20° (böjligt) till 55° (styvt) från
+  lodlinjen och böjer sig nedåt, mer för böjliga blad. Det når inte över
+  1,05 h; ett blad som skulle göra det lutas ut.
+- **Betet** tar bladens toppar: längden går ned med bladandelen.
+- **Fötterna** sprids över 0,75 r i en R2-följd, så att varje början av
+  följden täcker fläcken jämnt.
+- **Antalet ritade skott** är alla upp till ett tak som faller med
+  avståndet: 128 inom 8 m, 32 till 35 m, 8 bortom 60 m och 3 i
+  mellanbandet, med 6, 5, 4 respektive 3 blad per skott. Ritas färre skott
+  än plantan har, breddas bladen med n/K, högst 6 gånger (16 i
+  mellanbandet).
+- **Höjden** varierar ±10 % mellan skotten.
 
-Bildtakten på arbetsstationen är inte mätt. Formen är grov: en styv planta
-ser ut som en spetsig buske, och stråna är få.
+**Mätt** i `oppen6`, frö 1, i Firefox utan fönster (0351):
+- tid per bild: 1,4–1,7 ms på RTX 5060 Ti, varav floran 0,7–1,2 ms;
+  19,3 ms på AMD Raphael, mot 27–28 ms med 0346:s former;
+- 2,8–3,4 miljoner trianglar och 64–70 ritanrop per bild;
+- självtestet OK.
+
+**Bara en liten del av bladytan ritas.** Modellens bladyta är fem gånger den
+täckta ytan (LAI 5 över den), och plantorna nära kameran har omkring tusen
+skott var. De ritade skotten bär 18 % av bladytan inom 15 m, 8 % ut till
+60 m och 3 % längre bort (`runs/c1/ritad-yta.js`). Marken mellan plantorna
+syns därför bar, fast 89 % av cellerna är slutna.
+
+Det mesta av bladytan syns inte ändå, eftersom bladen ligger i flera skikt.
+Täckningen är 1 − e^(−k·LAI) ≈ 0,92. Bilden behöver det översta skiktet,
+inte alla blad.
+
+Bilder: `runs/bild3d/skott-ogon.png`, `skott-tva.png`, `skott-tio.png` och
+`skott-hogt.png`.
+
+*Ersatt:* 0346 ritade plantan som upp till 8 element, vart och ett n/K skott
+med en bladklump. Elementens yta skulle täcka fläcken, och då blev klumparna
+platta skivor som stråna stack upp genom (användaren, 3 december).
 
 ### 9.13 Bildens kostnad och gallringen — *Mätt*, *Byggt* (0347)
 
