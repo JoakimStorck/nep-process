@@ -2783,6 +2783,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0355~~ | plantornas skuggor: en skuggkarta från solen ±50 m kring kameran, där närbandets nivåer till 120 m ritas in; alla ytor läser den | bilden, P9 | **klart**, se nedan — skuggpasset 1,6 ms på RTX 5060 Ti, 12,5 ms på AMD; bildtakten på AMD 12/s |
 | ~~0356~~ | kronskiktet per cell på tråden: Λ och bladviktad medelhöjd i florans rutor (C2, protokoll 23) | bilden, P9 | **klart**, se nedan — 1,5 ms per bildruta i `oppen6`; Λ median 0,39, höjd median 0,50 m; bitprov noll skillnad |
 | ~~0357~~ | kronskiktets höjd: marken lyfts bortom 15 m mot cellens bladhöjd gånger täckningen (C3, första delen) | bilden, P9 | **klart**, se nedan — lyftet 0,27 m i medel, högst 0,82 m; synligt men litet i en gles värld; kostnaden inom bruset |
+| ~~0358~~ | kronornas form och färg per cell på tråden: ytviktad kronradie, struktur och bladandel (C3, protokoll 24) | bilden, P9 | **klart**, se nedan — 1,8 ms per anrop; kronorna är platta, höjd/diameter median 0,2; bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3003,6 +3004,29 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kronornas form och färg på tråden (0358)
+
+*Instrumentpatch, P9 C3 (`docs/bilden.md` 10.3).* Li & Strahlers ljus
+behöver kronornas form, och kronskiktets färg behöver deras struktur och
+bladandel. `viewframe.kronskikt` räknar nu med `vaxtgeometri` och skickar
+tre fält till i rutgruppen `flora`:
+- **kronradien:** vägd med kronans yta, som log2;
+- **strukturen och bladandelen:** vägda med kronans yta, som inom en cell är
+  proportionell mot bladytan.
+
+Λ och höjden är bitlika med 0356 (`runs/c1/kron_prov2.py`).
+
+**Mätt** i `oppen6-utan-fauna` efter två år:
+- 1,8 ms per anrop;
+- kronradien har median 1,5 m (p5 0,16, p95 3,4);
+- höjden delad med diametern, b/R, har median 0,2 (p95 1,7). Kronorna är
+  alltså platta skivor, eftersom radien kommer ur täckningen och höjden ur
+  skottets mekanik;
+- strukturen har median 0,55, och bladandelen är 1 utan fauna;
+- kvantiseringsfelet är högst 0,028 i log2 radie och 0,002 i struktur.
+
+Bitprov på `liten6`: noll skillnad, invariantsviten godkänd.
 
 ### Kronskiktets höjd (0357)
 

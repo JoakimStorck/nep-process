@@ -125,7 +125,11 @@ from phenotype import NERV_OMEGA, STJALK_TORRDENSITET, skott_hojd, skott_stod, s
 # bladviktade medelhöjden som log2 i rutgruppen `flora` (`kron_lai`,
 # `kron_hojd`), så att mottagaren kan lyfta marken mot vegetationens höjd
 # där de ritade skotten inte bär bladen (0356).
-PROTOCOL_VERSION = 23
+# 24: kronornas form och färg per cell (C3, `kronskikt`): den ytviktade
+# kronradien som log2 (`kron_radie`), strukturen (`kron_struktur`) och
+# bladandelen (`kron_bladandel`), vägda med kronornas yta (0358). Med Λ och
+# höjden räcker de till Li & Strahlers geometrisk-optiska ljus.
+PROTOCOL_VERSION = 24
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -256,36 +260,56 @@ def skott_antal(shoot_mass, hojd):
     return np.maximum(1.0, np.asarray(shoot_mass, dtype=np.float64) / M)
 
 
-def kronskikt(pop) -> tuple[np.ndarray, np.ndarray]:
+def kronskikt(pop) -> dict[str, np.ndarray]:
     """
-    Kronskiktet per cell (docs/bilden.md 9.6, C2): bladarealindex Λ och den
-    bladviktade medelhöjden (m) som log2. Plantans blad och höjd räknas som i
-    `vaxtgeometri`: bladytan i cellareor `sla · blad / B_K`, som ljuspasset,
-    och höjden ur skottets mekanik (`phenotype.skott_hojd`). Λ är summan över
-    cellens plantor, och höjden medlet av plantornas höjd vägt med deras
-    bladyta. En cell utan blad har höjden 2⁻⁸ m.
+    Kronskiktet per cell (docs/bilden.md 9.6, C2 och C3), som float32-fält:
+
+    - `kron_lai`: bladarealindex Λ, summan av plantornas bladyta
+      `sla · blad / B_K` i cellareor, som ljuspasset;
+    - `kron_hojd`: plantornas höjd ur skottets mekanik (`phenotype.skott_hojd`)
+      vägd med bladytan, som log2 (m); 2⁻⁸ m i en cell utan blad;
+    - `kron_radie`: kronradien vägd med kronans yta, som log2 (m); 2⁻¹⁰ m utan
+      blad. Kronan är `vaxtgeometri`s: kronornas ytor delar cellens täckning
+      `1 − e^(−kΛ)` i proportion till bladytan;
+    - `kron_struktur`, `kron_bladandel`: plantornas struktur och bladandel,
+      vägda med kronans yta.
+
+    Kronans yta är proportionell mot bladytan inom en cell, så alla vikterna
+    utom radiens är bladytan.
     """
     store, grid = pop.store, pop.grid
     nc = int(grid.n_cells)
-    lai = np.zeros(nc, dtype=np.float64)
-    h = np.full(nc, -8.0, dtype=np.float64)
+    ut = {"kron_lai": np.zeros(nc), "kron_hojd": np.full(nc, -8.0),
+          "kron_radie": np.full(nc, -10.0), "kron_struktur": np.zeros(nc),
+          "kron_bladandel": np.zeros(nc)}
     fl = _flora_slots(store)
-    if fl.size == 0:
-        return lai.astype(np.float32), h.astype(np.float32)
-    WP = pop.world.WP
-    m = np.maximum(1e-9, np.asarray(store.mass[fl], dtype=np.float64))
-    struct = np.asarray(store.structure[fl], dtype=np.float64)
-    shoot = np.maximum(0.0, m - np.asarray(store.flora_root_mass[fl], dtype=np.float64))
-    blad = np.maximum(0.0, shoot * (1.0 - struct)
-                      - np.asarray(store.flora_leaf_deficit[fl], dtype=np.float64))
-    lam = float(WP.leaf_area_per_kg) * blad / float(WP.B_K)
-    L = skott_hojd(shoot, struct)
-    cell = np.asarray(store.cell_idx[fl], dtype=np.int64)
-    lai = np.bincount(cell, weights=lam, minlength=nc)
-    lh = np.bincount(cell, weights=lam * L, minlength=nc)
-    har = lai > 0
-    h[har] = np.log2(np.maximum(2.0 ** -8, lh[har] / lai[har]))
-    return lai.astype(np.float32), h.astype(np.float32)
+    if fl.size > 0:
+        WP = pop.world.WP
+        struct = np.asarray(store.structure[fl], dtype=np.float64)
+        root = np.asarray(store.flora_root_mass[fl], dtype=np.float64)
+        dfc = np.asarray(store.flora_leaf_deficit[fl], dtype=np.float64)
+        cell = np.asarray(store.cell_idx[fl], dtype=np.int64)
+        L, r, bladfrac, _ = vaxtgeometri(
+            store.mass[fl], root, struct, dfc, cell, nc, float(WP.leaf_area_per_kg),
+            float(WP.B_K), float(WP.light_extinction))
+        m = np.maximum(1e-9, np.asarray(store.mass[fl], dtype=np.float64))
+        shoot = np.maximum(0.0, m - root)
+        lam = float(WP.leaf_area_per_kg) * np.maximum(0.0, shoot * (1.0 - struct) - dfc) / float(WP.B_K)
+        lai = np.bincount(cell, weights=lam, minlength=nc)
+        har = lai > 0
+        def medel(x, w, tot):
+            v = np.bincount(cell, weights=w * x, minlength=nc)
+            return v[har] / tot[har]
+        ut["kron_lai"] = lai
+        ut["kron_hojd"][har] = np.log2(np.maximum(2.0 ** -8, medel(L, lam, lai)))
+        a = r * r
+        asum = np.bincount(cell, weights=a, minlength=nc)
+        har_a = har & (asum > 0)
+        rr = np.bincount(cell, weights=a * r, minlength=nc)
+        ut["kron_radie"][har_a] = np.log2(np.maximum(2.0 ** -10, rr[har_a] / asum[har_a]))
+        ut["kron_struktur"][har] = medel(struct, lam, lai)
+        ut["kron_bladandel"][har] = medel(bladfrac, lam, lai)
+    return {k: v.astype(np.float32) for k, v in ut.items()}
 
 
 _SKOTT_FORM = None
@@ -406,6 +430,11 @@ class ViewFrame:
     # medelhöjden som log2 (m).
     kron_lai: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     kron_hojd: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    # Kronornas form och färg per cell (protokoll 24): ytviktad kronradie som
+    # log2 (m), struktur och bladandel.
+    kron_radie: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    kron_struktur: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    kron_bladandel: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     temperature: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     claimed: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
@@ -972,8 +1001,11 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         flora_shoot01=ut(_norm(store.flora_cell_mass, 0.0, BK).astype(np.float32)),
         temperature=ut(temp.copy()),
         claimed=ut(np.asarray(store.flora_cell_claimed, dtype=np.float32).copy()),
-        kron_lai=ut(kron[0]),
-        kron_hojd=ut(kron[1], fyll=-8.0),
+        kron_lai=ut(kron["kron_lai"]),
+        kron_hojd=ut(kron["kron_hojd"], fyll=-8.0),
+        kron_radie=ut(kron["kron_radie"], fyll=-10.0),
+        kron_struktur=ut(kron["kron_struktur"]),
+        kron_bladandel=ut(kron["kron_bladandel"]),
         elevation01=ut(elev01),
         wet_kind=ut(wet),
         soil01=ut(soil01),
@@ -1198,6 +1230,10 @@ _WIRE_U8: dict[str, tuple[float, float]] = {
     # i steg om 4 %.
     "kron_lai": (0.0, 16.0),
     "kron_hojd": (-8.0, 6.0),
+    # Kronradien som log2 från 1 mm till 16 m i steg om 4 %.
+    "kron_radie": (-10.0, 4.0),
+    "kron_struktur": (0.0, 1.0),
+    "kron_bladandel": (0.0, 1.0),
     # -1 betyder "egen cell". Intervallet rymmer sentinelvärdet och ger
     # riktningen 1/128 varv, alltså knappt 3 grader — gott om upplösning
     # för sex grannriktningar.
@@ -1466,7 +1502,8 @@ TILE_LEVELS = 7          # 64, 32, 16, 8, 4, 2, 1 celler per sida
 TILE_GROUPS: dict[str, tuple[str, ...]] = {
     "hojd": ("elevation01",),
     "mark": ("wet_kind", "soil01", "temperature", "detritus01", "vattenyta01"),
-    "flora": ("flora_shoot01", "claimed", "kron_lai", "kron_hojd"),
+    "flora": ("flora_shoot01", "claimed", "kron_lai", "kron_hojd", "kron_radie",
+              "kron_struktur", "kron_bladandel"),
 }
 TILED_FIELDS: frozenset[str] = frozenset(n for g in TILE_GROUPS.values() for n in g)
 # Klassfält: nedskalas med den vanligaste klassen, och antalet klasser.
