@@ -58,7 +58,8 @@ export function koschmieder(state, avstand = [1000, 2000]) {
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide,
     // Provet gäller luften, så världens gräns (terrang.js, iLuft) stängs av.
-    uniforms: { ...atm.uniforms, uKamera: { value: kamera.pos.clone() }, uVarldR: { value: 0 } },
+    uniforms: { ...atm.uniforms, uKamera: { value: kamera.pos.clone() }, uVarldR: { value: 0 },
+                uKant: { value: new THREE.Vector4(0, 0, 0, 0) } },
   });
   const tavlor = avstand.map((d, i) => {
     // Sida vid sida, fyra grader isär, samma vinkelstorlek på alla avstånd.

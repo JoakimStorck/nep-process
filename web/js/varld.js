@@ -17,6 +17,14 @@ export class Varld {
     this.elevMin = st.scalars.elev_min;   // längdenheter (10 m)
     this.elevMax = st.scalars.elev_max;
     [this.ntx, this.nty] = tileGrid(this.width, this.height);
+    // Den öppna regionen (protokoll 19, P10 steg 7): omlandet är ett fönster
+    // om (W + 2m) × (H + 2m) celler kring regionen, statiskt, med höjden och
+    // vattenytan i samma skala som `elevation01` och våtklassen.
+    this.oppen = st.scalars.rand === "oppen";
+    this.omlandM = this.oppen ? (st.scalars.omland_m || 0) : 0;
+    this.omland = this.omlandM > 0 ? {
+      hojd: st.arrays.omland_hojd01, yta: st.arrays.omland_yta01, vat: st.arrays.omland_vat,
+    } : null;
     this.fields = {};      // namn -> heltalsarray, nivå 0
     this.q = {};           // namn -> intervall eller null
     this.level = {};       // grupp -> Int8Array per ruta, −1 = ingen

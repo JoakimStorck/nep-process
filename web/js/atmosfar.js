@@ -318,6 +318,10 @@ export class Atmosfar {
       // Halva världens minsta utsträckning, m; bortom den ritas himlen vid
       // horisonten i stället för ytan (terrang.js, iLuft). 0 = ingen gräns.
       uVarldR: { value: 0 },
+      // Den öppna regionens omland: dess kant (x0, z0, x1, z1), m, och
+      // tonens bredd; bortom kanten ritas himlen vid horisonten. x1 <= x0 = ingen.
+      uKant: { value: new THREE.Vector4(0, 0, 0, 0) },
+      uKantTon: { value: 1 },
     };
     this.quadKam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quadScen = new THREE.Scene();

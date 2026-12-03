@@ -41,7 +41,8 @@ export class Kamera {
     }, { passive: false });
   }
 
-  setExtent(wM, hM) { this.extent = [wM, hM]; }
+  // Torusen viker positionen; den öppna regionen (P10) gör det inte.
+  setExtent(wM, hM, torus = true) { this.extent = [wM, hM]; this.torus = torus; }
 
   set({ x, z, y, yaw, pitch, fly }) {
     if (x !== undefined) this.pos.x = x;
@@ -68,9 +69,11 @@ export class Kamera {
     this.pos.x += (dx / n) * v;
     this.pos.z += (dz / n) * v;
     this.pos.y += dy * v;
-    const [W, H] = this.extent;
-    this.pos.x = ((this.pos.x % W) + W) % W;
-    this.pos.z = ((this.pos.z % H) + H) % H;
+    if (this.torus !== false) {
+      const [W, H] = this.extent;
+      this.pos.x = ((this.pos.x % W) + W) % W;
+      this.pos.z = ((this.pos.z % H) + H) % H;
+    }
     const g = this.ground(this.pos.x, this.pos.z);
     if (!this.fly) this.pos.y = g + EYE_M;
     else this.pos.y = Math.max(this.pos.y, g + EYE_M);

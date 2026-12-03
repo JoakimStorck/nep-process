@@ -129,11 +129,20 @@ class Omland:
     sea        bool[n]      regionens hav: under havsnivån och sammanhängande
                             med omlandets yttre rand
     bredd      int          omlandets bredd i celler
+    hojd       f32[Hb·Wb]   hela fönstrets höjd, rad för rad, (W + 2m) × (H + 2m)
+    fylld      f32[Hb·Wb]   dess fyllda höjd: sjöarnas och havets yta
+    hav        bool[Hb·Wb]  dess hav
+
+    De tre sista läses av bilden (P10 steg 7, `viewframe`): terrängen och
+    vattnet bortom randen.
     """
 
     niva_rand: np.ndarray
     sea: np.ndarray
     bredd: int
+    hojd: np.ndarray | None = None
+    fylld: np.ndarray | None = None
+    hav: np.ndarray | None = None
 
 
 def _ocean_mask(below: np.ndarray, neighbor_idx: np.ndarray) -> np.ndarray:
@@ -461,7 +470,9 @@ def omland(grid, tp, sea_level: float = 0.0,
     fro = np.concatenate((sea_b, np.ones(N_tot - N, dtype=bool)))
     filled_b, _ = _priority_flood(zb, _ring_rader(idx, N, N_tot), fro)
     return Omland(niva_rand=filled_b[i_rand].astype(np.float64),
-                  sea=sea_b[i_reg].copy(), bredd=m)
+                  sea=sea_b[i_reg].copy(), bredd=m,
+                  hojd=zb[:N].astype(np.float32), fylld=filled_b[:N].astype(np.float32),
+                  hav=sea_b.copy())
 
 
 def build(grid, elevation: np.ndarray, sea_level: float = 0.0,

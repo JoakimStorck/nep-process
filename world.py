@@ -713,8 +713,11 @@ class World:
         # Det är inte ett världsfält utan en struktur över dem — därför en egen
         # attribut och en egen invariant, inte en post i WORLD_CELL_FIELDS.
         # None i en platt värld: utan höjdskillnader finns ingen riktning.
+        # Omlandet, om det byggs: läses av bilden (P10 steg 7).
+        self.omland = None
         if self.WP.terrain is not None and src is not None:
             self.drainage = copy.deepcopy(src.drainage)
+            self.omland = getattr(src, "omland", None)
         elif self.WP.terrain is not None:
             # Omlandet (P10 3b) ger randcellerna deras bräddhöjd och regionen
             # dess hav ur ett större fönster i samma fält.
@@ -725,6 +728,7 @@ class World:
                     elevation_all=np.concatenate((self.elevation, self.elevation_rand)))
             self.drainage = build_drainage(self.grid, self.elevation, float(self.WP.sea_level),
                                            elevation_rand=self.elevation_rand, omland=om)
+            self.omland = om
         else:
             self.drainage = None
         # Höjdens statiska temperaturmodifierare. Byggs före hydrolagren,

@@ -11,7 +11,7 @@ import { Anslutning } from "./anslutning.js";
 import { Atmosfar, SIKT_KM } from "./atmosfar.js";
 import { Djur } from "./djur.js";
 import { Flora, MELLAN_M, NARA_M } from "./flora.js";
-import { extentM } from "./geometri.js";
+import { CELL_DX, CELL_DZ, extentM } from "./geometri.js";
 import { Kamera } from "./kamera.js";
 import { koschmieder } from "./prov.js";
 import { tileGrid } from "./protokoll.js";
@@ -100,9 +100,25 @@ conn = new Anslutning({
       || state.varld.height !== m.scalars.grid_height;
     state.varld = new Varld(m);
     const [wM, hM] = extentM(state.varld.width, state.varld.height);
-    kamera.setExtent(wM, hM);
-    atm.uniforms.uVarldR.value = 0.5 * Math.min(wM, hM);
-    state.konventioner.set("världen", `världen ritas en gång: bortom ${(0.5 * Math.min(wM, hM) / 1000).toFixed(1)} km (halva världen) tar himlen vid horisonten över`);
+    const v = state.varld;
+    kamera.setExtent(wM, hM, !v.oppen);
+    if (v.oppen) {
+      // Den öppna regionen (P10 steg 7): omlandet ritas bortom randen, och vid
+      // omlandets kant tar himlen vid horisonten över. Kanten dras in två
+      // celler, där uppslaget ännu inte klampas.
+      const m = v.omlandM;
+      atm.uniforms.uVarldR.value = 0;
+      atm.uniforms.uKant.value.set((2 - m) * CELL_DX, (2 - m) * CELL_DZ,
+        (v.width + m - 2) * CELL_DX, (v.height + m - 2) * CELL_DZ);
+      atm.uniforms.uKantTon.value = Math.max(1, 0.25 * m * CELL_DX);
+      state.konventioner.set("världen", `öppen region; bortom randen omlandet, ${(m * CELL_DX / 1000).toFixed(1)} km, utan biologi och med regionens medelfukt; därbortom himlen vid horisonten`);
+      state.konventioner.set("randen", "randen ritas som en svag ljus linje");
+    } else {
+      atm.uniforms.uVarldR.value = 0.5 * Math.min(wM, hM);
+      atm.uniforms.uKant.value.set(0, 0, 0, 0);
+      state.konventioner.set("världen", `världen ritas en gång: bortom ${(0.5 * Math.min(wM, hM) / 1000).toFixed(1)} km (halva världen) tar himlen vid horisonten över`);
+      state.konventioner.delete("randen");
+    }
     if (state.terrang) {
       for (const n of state.terrang.nivaer) scene.remove(n);
       state.terrang = null;
@@ -121,7 +137,7 @@ conn = new Anslutning({
       kamera.ground = () => 0;
       byggRutnat(wM, hM);
     }
-    djur.setVarld(state.varld.width, state.varld.height,
+    djur.setVarld(state.varld,
       state.terrang ? (x, z) => state.terrang.hojdM(x, z) : () => 0);
     flora.setVarld(state.varld, state.terrang);
     flora.begar(conn, true);

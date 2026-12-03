@@ -2762,6 +2762,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0334~~ | fröspeglingen speglar cellen och inte punkten: radernas förskjutning gav 1,14 och 0,71 frön per moder vid sidokanterna | varldens-skala 5.3, P10 steg 5 | **klart**, se nedan |
 | ~~0335~~ | faunan vid randen: utvandringen och synen bortom randen | varldens-skala 5.3, P10 steg 6 | **klart**, se nedan — utan invandring töms 64² på 50 tick |
 | ~~0336~~ | faunan vid randen: invandringen som Poissonprocess i utvandringens glidande medeltakt | varldens-skala 5.3, P10 steg 6 | **klart**, se nedan — `oppen6` håller 40–68 djur |
+| ~~0337~~ | bilden på den öppna regionen: omlandet bortom randen, kanten tonad, randen som svag linje (protokoll 19) | bilden 11.3, P10 steg 7 | **klart**, se nedan — självtestet OK på öppen region och torus |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2981,6 +2982,44 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Bilden på den öppna regionen: omlandet bortom randen (0337)
+
+*P10 steg 7, webbklienten. Användarens beslut 3 december: bortom randen
+ritas terrängen med hav och sjöar men utan biologi, luftperspektivet som i
+dag och randen svagt markerad.*
+
+**Byggt:**
+- **Omlandet sparas.** `drainage.Omland` sparar hela fönstrets höjd, fyllda
+  yta och hav, och `World.omland` håller det.
+- **Den statiska posten** (`WorldStatic`, protokoll 19) bär `rand`,
+  `omland_m` och fönstrets höjd och vattenyta (uint16 i samma skala som
+  `elevation01`) samt våtklassen. Höjdspannet täcker hela fönstret.
+- **Webbklienten** har texturer över fönstret. Uppslaget `texel(r, c)`
+  klampas på den öppna regionen och viks på torusen.
+- **Bortom randen** finns ingen biologi, och marken där får regionens
+  medelfukt på land (konvention).
+- **Omlandets kant** tonas till himlen (`uKant`).
+- **Randen** är en ljus linje, ungefär en pixel bred.
+- **Kameran, djuren och plantorna** viks bara på torusen
+  (`geometri.periodM`).
+
+**Mätt:** bilderna i `runs/bild-oppen/`, med `oppen6`.
+- Regionens höjd ur fönstret stämmer med regionens egen höjd inom
+  kvantiseringen (7,6·10⁻⁶ av spannet).
+- Den statiska posten väger 227 kB.
+- Självtestet är OK på den öppna regionen (965 arrayer och block) och på
+  torusen `liten6` (1 027). Torusens bild är oförändrad.
+- Omlandets sjöar står vid bräddnivån, 14,6 % av fönstret.
+- Regionen ritas som en skogsruta i en kal slätt. Reliefen är 11–17 m på
+  3,4 km.
+
+**Förbehåll:**
+- `viewer_pygame` och `platsbild` viker fortfarande. De rättas när torusen
+  tas bort (steg 8).
+- Körningen med servern kraschade efter omkring 2 000 tick på den kända
+  felaktiga returen i `_perform_feeding` (6 värden mot 10). Den rättas i
+  nästa patch.
 
 ### Faunan vid randen: invandringen (0336)
 

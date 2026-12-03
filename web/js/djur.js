@@ -20,7 +20,7 @@
 // som ligger närmast kameran.
 
 import * as THREE from "three";
-import { METER_PER_ENHET, extentM } from "./geometri.js";
+import { METER_PER_ENHET, periodM } from "./geometri.js";
 import { GLSL_LJUS } from "./terrang.js";
 
 const LANGD_PER_KG13 = 0.33;
@@ -94,8 +94,8 @@ export class Djur {
     this.scene.add(this.mesh);
   }
 
-  setVarld(width, height, ground) {
-    [this.wM, this.hM] = extentM(width, height);
+  setVarld(varld, ground) {
+    [this.wM, this.hM] = periodM(varld);
     this.ground = ground;
     this.rutor = [];
     this.spelTick = null;

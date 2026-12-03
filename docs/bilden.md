@@ -678,6 +678,37 @@ syns samma sjö upprepad före, och världen en gång efter. Koschmieder-provet,
 som stänger av gränsen, ger fortfarande 0,8776 på 1 km och 0,7755 på 2 km
 (högst 0,7 % avvikelse). Självtestet OK.
 
+**Byggt på den öppna regionen (0337, P10 steg 7):**
+- **Omlandet** följer med i den statiska posten (protokoll 19): höjden, den
+  fyllda ytan och havet ur `drainage.omland`, ett fönster om
+  (W + 2m) × (H + 2m) celler med m = `omland`. Höjdspannet täcker hela
+  fönstret.
+- **Texturerna** i webbklienten täcker fönstret, och regionens cell (r, c) är
+  texeln (c + m, r + m). Uppslaget klampas där torusens viktes.
+- **Bortom randen** ritas omlandets höjd, sjöar och hav men inga plantor,
+  ingen förna och ingen täckning. Marken där får regionens medelfukt på land
+  (konvention), eftersom modellen inte har någon markfukt utanför och en
+  torr rand annars skulle synas som en fuktgräns.
+- **Sjöarna i omlandet** står vid bräddnivån, den fyllda ytan, eftersom
+  omlandet inte har någon vattenbalans. Regionens sjöar fylls och töms med
+  året, så omlandet ser blötare ut än regionen under torrtiden (konvention).
+- **Omlandets kant** tonas till himlen vid horisonten över den sista
+  fjärdedelen av omlandets bredd (`uKant`, `uKantTon`), på samma sätt som
+  torusens gräns.
+- **Randen** är en svag ljus linje i marken, ungefär en pixel bred på alla
+  avstånd. Den följer rektangeln mitt i randradernas sicksack.
+
+**Mätt:** bilderna i `runs/bild-oppen/`, med `oppen6` (64², omland 128). Från
+1,8 km rakt ovanför (`b-ovanfran.png`) syns regionen som en skogsruta i ett
+3,4 km brett omland med sjöar, randen som en tunn linje och kanten tonad
+till himlen. `d-randen-inifran.png` är tagen över kronorna vid randen.
+Självtestet är OK på den öppna regionen (965 arrayer och block) och på
+torusen `liten6` (1 027). Torusens bild rakt nedifrån är oförändrad.
+
+**Kvar till steg 8:** `viewer_pygame` och `platsbild` viker fortfarande som
+på torusen, och `band_lat`/`cell_lat` finns kvar. De går när torusen tas
+bort.
+
 ## 12. Ljus, luft och färg — *Beslutat* (2 december)
 
 - **Solen** ur modellens latitud, deklination och årstid. Ljusstyrkan ur

@@ -426,11 +426,12 @@ klart, före beslutet om erosionen.
    och populationen står på 40–68. Invandringen är en Poissonprocess längs randen
    i utvandringens glidande medeltakt, med arvsmassa ur randbandets
    fördelning (beslutat 3 december).
-7. **Bilden.** `viewer_pygame`, `viewframe`, `platsbild` och webben utan
-   wrap; `band_lat` och `cell_lat` går, eftersom bara viewern läser dem.
-   Bortom randen ritas terrängen med hav och sjöar men utan biologi,
-   luftperspektivet som i dag och randen svagt markerad (beslutat 3
-   december).
+7. **Bilden.** *Webbklienten klar (0337):* omlandet ritas bortom randen
+   med sjöar och hav men utan biologi, kanten tonas till himlen och randen
+   är en svag linje (bilden 11.3). **Nästa: användaren tittar på landskapet
+   i webbklienten** och avgör sedan erosionen (P11). Kvar: `viewer_pygame`
+   och `platsbild` utan vikning, och `band_lat`/`cell_lat` bort. Det görs
+   när torusen tas bort i steg 8.
 8. **Bytet.** Förval öppen; scenarierna skrivs om (bort `hav_andel`,
    `hav_lutning`, `lambda_max_frac`; in regionens position på planeten); körning till
    milstolpe med rapport. Därefter tas torusen och nyckeln bort.

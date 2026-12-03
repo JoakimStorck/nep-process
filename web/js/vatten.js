@@ -40,8 +40,8 @@ vec2 radY(int r, float x) {
   float fc = floor(u);
   int c = int(fc);
   float t = u - fc;
-  float a = texelFetch(uVatten, ivec2(wrapi(c, uCeller.x), wrapi(r, uCeller.y)), 0).r;
-  float b = texelFetch(uVatten, ivec2(wrapi(c + 1, uCeller.x), wrapi(r, uCeller.y)), 0).r;
+  float a = texelFetch(uVatten, texel(r, c), 0).r;
+  float b = texelFetch(uVatten, texel(r, c + 1), 0).r;
   float wa = a > ${TORR / 2}.0 ? 1.0 - t : 0.0;
   float wb = b > ${TORR / 2}.0 ? t : 0.0;
   return vec2(wa * a + wb * b, wa + wb);

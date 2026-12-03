@@ -35,7 +35,7 @@
 // bär marken inte täckningens gröna ton, eftersom plantorna själva bär den.
 
 import * as THREE from "three";
-import { COL_SPACING, METER_PER_ENHET, ROW_SPACING, extentM } from "./geometri.js";
+import { COL_SPACING, METER_PER_ENHET, ROW_SPACING, periodM } from "./geometri.js";
 import { TILE } from "./protokoll.js";
 import { GLSL_LJUS } from "./terrang.js";
 
@@ -287,7 +287,7 @@ export class Flora {
   }
 
   setVarld(varld, terrang) {
-    const [wM, hM] = extentM(varld.width, varld.height);
+    const [wM, hM] = periodM(varld);
     this.uniforms.uVarld.value.set(wM, hM);
     this.varld = varld;
     this.terrang = terrang;
@@ -314,7 +314,7 @@ export class Flora {
     const t = performance.now();
     if (!this.varld || (!nu && t - this.rutT < 500)) return;
     this.rutT = t;
-    const v = this.varld, [wM, hM] = extentM(v.width, v.height);
+    const v = this.varld, [wM, hM] = periodM(v);
     const rutaX = TILE * COL_SPACING * METER_PER_ENHET, rutaZ = TILE * ROW_SPACING * METER_PER_ENHET;
     const rects = [];
     for (let ty = 0; ty < v.nty; ty++) for (let tx = 0; tx < v.ntx; tx++) {

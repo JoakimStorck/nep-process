@@ -18,8 +18,14 @@
 // djupled. (Att i stället kasta den grövre nivåns pixlar efter var strålen
 // träffar gav hål i flyktiga vinklar: strålen passerade under den grövre ytan
 // där den finare låg lägre, prövat i 0307.) Antalet hörn är detsamma
-// oavsett världens storlek. Positionen tas modulo världen i texturuppslaget,
-// så torusen kommer av sig själv.
+// oavsett världens storlek.
+//
+// Texturerna. På den öppna regionen (P10 steg 7) täcker texturerna regionen
+// och dess omland, (W + 2m) × (H + 2m) celler, och regionens cell (r, c) är
+// texeln (c + m, r + m). Bortom randen ritas omlandets höjd och vatten men
+// ingen biologi; utanför omlandet klampas uppslaget, och ytan tonas där till
+// himlen vid horisonten (`iLuft`). Randen själv är en svag linje i marken.
+// På torusen tas positionen modulo världen i uppslaget.
 //
 // Markens färg är en konvention tills kronskiktet (C3) och plantorna (C1)
 // finns: bar jord mörknar med markfukten, förnan drar mot brunt och
@@ -30,7 +36,7 @@
 
 import * as THREE from "three";
 import { GLSL_ATM, GLSL_HIMMEL } from "./atmosfar.js";
-import { CELL_DX, CELL_DZ, extentM } from "./geometri.js";
+import { CELL_DX, CELL_DZ, periodM } from "./geometri.js";
 import { TILE } from "./protokoll.js";
 
 export const NIVAER = 9;
@@ -41,16 +47,22 @@ export const TORR = -1e6;      // vattenytan i en cell där inget vatten står
 // GLSL-delarna delas med vattnet (vatten.js): gittret, höjden, nivåns
 // hörnpunkt, markens färg och ljuset.
 export const GLSL_BAS = /* glsl */ `
-uniform ivec2 uCeller;
+uniform ivec2 uCeller;   // texturernas mått, celler
+uniform ivec2 uOff;      // omlandets bredd m: regionens (r, c) är texeln (c + m, r + m)
+uniform int uTorus;      // 1 = torusen: uppslaget viks; 0 = öppen region: klampas
 const float DX = ${CELL_DX.toFixed(9)};
 const float DZ = ${CELL_DZ.toFixed(9)};
 int wrapi(int a, int n) { return a - n * int(floor(float(a) / float(n))); }
+ivec2 texel(int r, int c) {
+  if (uTorus == 1) return ivec2(wrapi(c, uCeller.x), wrapi(r, uCeller.y));
+  return ivec2(clamp(c + uOff.x, 0, uCeller.x - 1), clamp(r + uOff.y, 0, uCeller.y - 1));
+}
 `;
 
 export const GLSL_HOJD = /* glsl */ `
 uniform highp sampler2D uHojd;
 float hc(int r, int c) {
-  return texelFetch(uHojd, ivec2(wrapi(c, uCeller.x), wrapi(r, uCeller.y)), 0).r;
+  return texelFetch(uHojd, texel(r, c), 0).r;
 }
 float cr(float p0, float p1, float p2, float p3, float t) {
   return p1 + 0.5 * t * (p2 - p0 + t * (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3
@@ -96,8 +108,9 @@ bool iInre(vec2 p) {
 export const GLSL_MARK = /* glsl */ `
 uniform highp sampler2D uMark;   // R markfukt, G förna, B anspråk/4, A våt klass/3
 uniform vec4 uNara;              // plantornas band: centrum (x, z), radie och toning, m; radie 0 = inget
+uniform vec4 uRand;              // den öppna regionens rand (x0, z0, x1, z1), m; x1 <= x0 = ingen
 vec4 mc(int r, int c) {
-  return texelFetch(uMark, ivec2(wrapi(c, uCeller.x), wrapi(r, uCeller.y)), 0);
+  return texelFetch(uMark, texel(r, c), 0);
 }
 vec4 radM(int r, float x) {
   float u = x / DX - 0.5 - 0.5 * float(wrapi(r, 2));
@@ -118,6 +131,17 @@ vec3 markAlbedo(vec2 p) {
   vec3 alb = mix(jord, vec3(0.24, 0.17, 0.10), 0.6 * forna);
   alb = mix(alb, vec3(0.10, 0.19, 0.06), tack);
   return mix(alb, vec3(0.40, 0.37, 0.28), smoothstep(1.5, 2.5, vat));   // botten under sjö och hav
+}
+// Randen som en svag ljus linje, omkring en pixel bred på alla avstånd
+// (konvention, docs/bilden.md 11.3). Rektangeln går mitt i randradernas
+// sicksack.
+vec3 medRand(vec3 alb, vec2 p) {
+  if (uRand.z <= uRand.x) return alb;
+  vec2 c = 0.5 * (uRand.xy + uRand.zw), hb = 0.5 * (uRand.zw - uRand.xy);
+  vec2 q = abs(p - c) - hb;
+  float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+  float linje = 1.0 - smoothstep(0.75, 1.5, abs(sd) / max(fwidth(sd), 1e-4));
+  return mix(alb, vec3(0.85, 0.80, 0.62), 0.35 * linje);
 }
 `;
 
@@ -148,7 +172,12 @@ vec3 ljusAv(vec3 n, vec3 w) {
 // igen. Där bortom ersätts ytan av himlen vid horisonten i samma riktning, som
 // om sikten tog slut där, tonat över de sista 30 % (konvention, docs/bilden.md
 // 11.3). Stillbilden (4) ritar på samma sätt bara inom 48 %.
+//
+// Den öppna regionens omland tar slut vid sin kant (uKant: x0, z0, x1, z1, m);
+// där tonas ytan på samma sätt till himlen över uKantTon m innanför kanten.
 uniform float uVarldR;
+uniform vec4 uKant;
+uniform float uKantTon;
 vec3 iLuft(vec3 col, vec3 w) {
   vec3 ro = atmPunkt(uKamera), pw = atmPunkt(w);
   vec3 rd = pw - ro;
@@ -160,6 +189,12 @@ vec3 iLuft(vec3 col, vec3 w) {
     vec2 d = w.xz - uKamera.xz;
     float f = smoothstep(0.7 * uVarldR, uVarldR, length(d));
     if (f > 0.0) c = mix(c, himmelRad(normalize(vec3(d.x, 0.0, d.y))), f);
+  }
+  if (uKant.z > uKant.x) {
+    float k = min(min(w.x - uKant.x, uKant.z - w.x), min(w.z - uKant.y, uKant.w - w.z));
+    float f = 1.0 - smoothstep(0.0, uKantTon, k);
+    vec2 d = w.xz - uKamera.xz;
+    if (f > 0.0 && dot(d, d) > 1.0) c = mix(c, himmelRad(normalize(vec3(d.x, 0.0, d.y))), f);
   }
   return c * exponering();
 }
@@ -194,7 +229,7 @@ varying vec2 vP;
 varying vec3 vN;
 varying vec3 vW;
 void main() {
-  vec3 col = markAlbedo(vP) * ljusAv(normalize(vN), vW);
+  vec3 col = medRand(markAlbedo(vP), vP) * ljusAv(normalize(vN), vW);
   gl_FragColor = vec4(iLuft(col, vW), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -222,17 +257,21 @@ export function nivaGeometri() {
 export class Terrang {
   constructor(scene, varld, atm) {
     this.varld = varld;
-    const W = varld.width, H = varld.height;
-    this.W = W; this.H = H;
-    this.hojdData = new Float32Array(W * H);
-    this.hojdTex = new THREE.DataTexture(this.hojdData, W, H, THREE.RedFormat, THREE.FloatType);
+    const W = varld.width, H = varld.height, m = varld.omlandM;
+    this.W = W; this.H = H; this.m = m;
+    // Texturernas mått: regionen och omlandet på båda sidor.
+    const TW = W + 2 * m, TH = H + 2 * m;
+    this.TW = TW; this.TH = TH;
+    this.oppen = varld.oppen;
+    this.hojdData = new Float32Array(TW * TH);
+    this.hojdTex = new THREE.DataTexture(this.hojdData, TW, TH, THREE.RedFormat, THREE.FloatType);
     this.hojdTex.minFilter = this.hojdTex.magFilter = THREE.NearestFilter;
-    this.markData = new Uint8Array(W * H * 4);
-    this.markTex = new THREE.DataTexture(this.markData, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
+    this.markData = new Uint8Array(TW * TH * 4);
+    this.markTex = new THREE.DataTexture(this.markData, TW, TH, THREE.RGBAFormat, THREE.UnsignedByteType);
     this.markTex.minFilter = this.markTex.magFilter = THREE.NearestFilter;
     // Vattenytan i meter per cell (protokoll 14), TORR där inget vatten står.
-    this.vattenData = new Float32Array(W * H).fill(TORR);
-    this.vattenTex = new THREE.DataTexture(this.vattenData, W, H, THREE.RedFormat, THREE.FloatType);
+    this.vattenData = new Float32Array(TW * TH).fill(TORR);
+    this.vattenTex = new THREE.DataTexture(this.vattenData, TW, TH, THREE.RedFormat, THREE.FloatType);
     this.vattenTex.minFilter = this.vattenTex.magFilter = THREE.NearestFilter;
     const geo = nivaGeometri();
     this.uNara = { value: new THREE.Vector4(0, 0, 0, 0) };   // delas av alla nivåer och vattnet
@@ -242,7 +281,12 @@ export class Terrang {
         vertexShader: VERT, fragmentShader: FRAG,
         uniforms: {
           uHojd: { value: this.hojdTex }, uMark: { value: this.markTex },
-          uCeller: { value: new THREE.Vector2(W, H) },
+          uCeller: { value: new THREE.Vector2(TW, TH) },
+          uOff: { value: new THREE.Vector2(m, m) },
+          uTorus: { value: this.oppen ? 0 : 1 },
+          uRand: { value: this.oppen
+            ? new THREE.Vector4(0.25 * CELL_DX, 0, (W + 0.25) * CELL_DX, H * CELL_DZ)
+            : new THREE.Vector4(0, 0, 0, 0) },
           uCentrum: { value: new THREE.Vector2() }, uSteg: { value: STEG0 * 2 ** L },
           uKamera: { value: new THREE.Vector3() },
           uInreC: { value: new THREE.Vector2() }, uInreR: { value: 0 },
@@ -264,14 +308,17 @@ export class Terrang {
     }
     this.hojdVersion = -1;
     this.markVersion = -1;
+    this._laddaOmland();
     this._laddaHojd(true);
     this._laddaMark(true);
   }
 
   // Höjden i meter i en punkt, samma funktion som skuggaren.
   hojdM(x, z) {
-    const W = this.W, H = this.H, d = this.hojdData;
-    const hc = (r, c) => d[(((r % H) + H) % H) * W + (((c % W) + W) % W)];
+    const W = this.W, H = this.H, d = this.hojdData, m = this.m, TW = this.TW, TH = this.TH;
+    const hc = this.oppen
+      ? (r, c) => d[Math.min(TH - 1, Math.max(0, r + m)) * TW + Math.min(TW - 1, Math.max(0, c + m))]
+      : (r, c) => d[(((r % H) + H) % H) * W + (((c % W) + W) % W)];
     const cr = (p0, p1, p2, p3, t) => p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3
       + t * (3 * (p1 - p2) + p3 - p0)));
     const radH = (r, x) => {
@@ -283,13 +330,36 @@ export class Terrang {
     return cr(radH(r - 1, x), radH(r, x), radH(r + 1, x), radH(r + 2, x), v - r);
   }
 
+  // Regionens cell i texturen.
+  _tx(i) {
+    if (this.m === 0) return i;
+    const r = Math.floor(i / this.W), c = i - r * this.W;
+    return (r + this.m) * this.TW + c + this.m;
+  }
+
+  // Omlandet, en gång: höjden, vattnet och våtklassen bortom randen. Regionens
+  // egna celler skrivs sedan över av rutorna.
+  _laddaOmland() {
+    const om = this.varld.omland;
+    if (!om) return;
+    const v = this.varld, lo = v.elevMin, span = v.elevMax - v.elevMin;
+    for (let i = 0; i < this.TW * this.TH; i++) {
+      this.hojdData[i] = (lo + (om.hojd[i] / 65535) * span) * 10;
+      this.vattenData[i] = om.yta[i] > 0 ? (lo + (om.yta[i] / 65535) * span) * 10 : TORR;
+      this.markData[4 * i + 3] = om.vat[i] * 85;
+    }
+    this.hojdTex.needsUpdate = true;
+    this.vattenTex.needsUpdate = true;
+    this.markTex.needsUpdate = true;
+  }
+
   _laddaHojd(alltid = false) {
     const v = this.varld, z = v.fields.elevation01;
     if (!z) return;
     const dirty = v.takeDirty("hojd");
     if (!alltid && dirty.length === 0) return;
     const lo = v.elevMin, span = v.elevMax - v.elevMin;
-    for (let i = 0; i < z.length; i++) this.hojdData[i] = (lo + (z[i] / 65535) * span) * 10;
+    for (let i = 0; i < z.length; i++) this.hojdData[this._tx(i)] = (lo + (z[i] / 65535) * span) * 10;
     this.hojdTex.needsUpdate = true;
   }
 
@@ -299,18 +369,34 @@ export class Terrang {
     if (!alltid && d1.length === 0 && d2.length === 0) return;
     const f = v.fields, n = v.nCells, o = this.markData;
     const soil = f.soil01, det = f.detritus01, cl = f.claimed, wet = f.wet_kind;
+    let fuktSum = 0, fuktN = 0;
     for (let i = 0; i < n; i++) {
-      o[4 * i] = soil ? soil[i] : 0;
-      o[4 * i + 1] = det ? det[i] : 0;
-      o[4 * i + 2] = cl ? cl[i] : 0;
-      o[4 * i + 3] = wet ? wet[i] * 85 : 0;
+      const j = this._tx(i);
+      o[4 * j] = soil ? soil[i] : 0;
+      o[4 * j + 1] = det ? det[i] : 0;
+      o[4 * j + 2] = cl ? cl[i] : 0;
+      o[4 * j + 3] = wet ? wet[i] * 85 : 0;
+      if (soil && (!wet || wet[i] === 0)) { fuktSum += soil[i]; fuktN++; }
+    }
+    // Bortom randen finns ingen markfukt i modellen; marken där får
+    // regionens medelfukt på land, så att randen inte syns som en
+    // fuktgräns (konvention). Förnan och täckningen är noll: ingen biologi.
+    if (this.m > 0) {
+      const medel = fuktN > 0 ? Math.round(fuktSum / fuktN) : 0, m = this.m;
+      for (let r = 0; r < this.TH; r++) {
+        const inne = r >= m && r < m + this.H;
+        for (let c = 0; c < this.TW; c++) {
+          if (inne && c >= m && c < m + this.W) continue;
+          o[4 * (r * this.TW + c)] = medel;
+        }
+      }
     }
     this.markTex.needsUpdate = true;
     const y = f.vattenyta01;
     if (y) {
       // Samma skala som höjden: vattenytan är kvantiserad som elevation01.
       const lo = v.elevMin, span = v.elevMax - v.elevMin, d = this.vattenData;
-      for (let i = 0; i < n; i++) d[i] = y[i] > 0 ? (lo + (y[i] / 65535) * span) * 10 : TORR;
+      for (let i = 0; i < n; i++) d[this._tx(i)] = y[i] > 0 ? (lo + (y[i] / 65535) * span) * 10 : TORR;
       this.vattenTex.needsUpdate = true;
     }
   }
@@ -334,9 +420,9 @@ export class Terrang {
   }
 
   // Rutorna terrängen vill ha: nivå efter avståndet till rutans mitt, med
-  // torusens kortaste väg. En ruta är 64 celler, omkring 690 m.
+  // torusens kortaste väg (på den öppna regionen den raka). En ruta är 64 celler, omkring 690 m.
   rutforfragan(kamPos) {
-    const v = this.varld, [wM, hM] = extentM(v.width, v.height);
+    const v = this.varld, [wM, hM] = periodM(v);
     const rutaM = TILE * CELL_DX;
     const rects = [];
     for (let ty = 0; ty < v.nty; ty++) for (let tx = 0; tx < v.ntx; tx++) {

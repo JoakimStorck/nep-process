@@ -112,7 +112,7 @@ import numpy as np
 # 18: plantans ton (`flora_nara_ton`, och `ton` i plantblocket), ett tal ur id
 # i 8 bitar, så att mottagarens färg och form blir desamma för samma planta i
 # när- och mellanbandet; mellanbandet bär inget id.
-PROTOCOL_VERSION = 18
+PROTOCOL_VERSION = 19
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -348,6 +348,20 @@ class ViewFrame:
     has_terrain: bool = False
     elev_min: float = 0.0
     elev_max: float = 0.0
+    # --- den öppna regionens omland (protokoll 19, P10 steg 7) ---
+    #
+    # `rand` är "torus" eller "oppen". På den öppna regionen ritas terrängen
+    # bortom randen ur omlandet: ett fönster om (W + 2m) × (H + 2m) celler,
+    # rad för rad, där regionens cell (r, c) är fönstrets (r + m, c + m).
+    # Höjden och vattenytan har samma skala som `elevation01` (`elev_min`,
+    # `elev_max` täcker hela fönstret), och vattenytan är noll där inget vatten
+    # står. `omland_vat` är våtklassen (`WET_*`): land, sjö eller hav. Allt är
+    # statiskt och går i `WorldStatic`.
+    rand: str = "torus"
+    omland_m: int = 0
+    omland_hojd01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    omland_yta01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    omland_vat: np.ndarray = field(default_factory=lambda: np.zeros(0, np.uint8))
 
     # --- ytfördelningen, CSR över celler ---
     #
@@ -480,6 +494,12 @@ def _terrain_fields(world, n_cells: int):
     elev = np.asarray(world.elevation, dtype=np.float64)
     lo = float(elev.min())
     hi = float(elev.max())
+    # På den öppna regionen täcker spannet hela omlandet (P10 steg 7), så att
+    # terrängen bortom randen har samma skala.
+    om = getattr(world, "omland", None)
+    if om is not None and getattr(om, "hojd", None) is not None:
+        lo = min(lo, float(om.hojd.min()))
+        hi = max(hi, float(om.fylld.max()))
     elev01 = ((elev - lo) / max(hi - lo, 1e-12)).astype(np.float32, copy=False)
 
     # Ordningen är bindande: hav slår sjö slår fåra. En sjöcell vid kusten är
@@ -496,6 +516,37 @@ def _terrain_fields(world, n_cells: int):
                      0.0, 1.0).astype(np.float32, copy=False)
 
     return elev01, wet, soil01, lo, hi, True
+
+
+def _omland_falt(world, lo: float, hi: float):
+    """
+    Omlandets fält för bilden (P10 steg 7): (rand, m, höjd01, yta01, våtklass).
+    Statiska, så de byggs en gång per värld och spann och cachas på världen.
+    """
+    rand = "oppen" if not bool(getattr(world.grid, "torus", True)) else "torus"
+    om = getattr(world, "omland", None)
+    tom = (rand, 0, np.zeros(0, np.float32), np.zeros(0, np.float32), np.zeros(0, np.uint8))
+    if om is None or getattr(om, "hojd", None) is None:
+        return tom
+    nyckel = (lo, hi)
+    cache = getattr(world, "_bild_omland", None)
+    if cache is not None and cache[0] == nyckel:
+        return cache[1]
+    z = np.asarray(om.hojd, dtype=np.float64)
+    f = np.asarray(om.fylld, dtype=np.float64)
+    hav = np.asarray(om.hav, dtype=bool)
+    sjo = (~hav) & (f > z + 1e-6)
+    sl = float(getattr(world.WP, "sea_level", 0.0))
+    yta = np.where(hav, sl, np.where(sjo, f, np.nan))
+    span = max(hi - lo, 1e-12)
+    h01 = ((z - lo) / span).astype(np.float32)
+    y01 = np.where(np.isnan(yta), 0.0, np.clip((yta - lo) / span, 1e-6, 1.0)).astype(np.float32)
+    vat = np.full(z.shape, WET_LAND, dtype=np.uint8)
+    vat[sjo] = WET_LAKE
+    vat[hav] = WET_SEA
+    ut = (rand, int(om.bredd), h01, y01, vat)
+    world._bild_omland = (nyckel, ut)
+    return ut
 
 
 def _vattenyta01(world, lo: float, hi: float, has_terrain: bool) -> np.ndarray:
@@ -768,6 +819,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         temp = np.zeros(n_cells, dtype=np.float32)
 
     elev01, wet, soil01, e_lo, e_hi, has_terr = _terrain_fields(world, n_cells)
+    om_rand, om_m, om_h, om_y, om_v = _omland_falt(world, e_lo, e_hi)
     sol = _sol(pop.WP, float(getattr(world, "t", 0.0)))
 
     return ViewFrame(
@@ -788,6 +840,11 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         has_terrain=has_terr,
         elev_min=e_lo,
         elev_max=e_hi,
+        rand=om_rand,
+        omland_m=om_m,
+        omland_hojd01=om_h,
+        omland_yta01=om_y,
+        omland_vat=om_v,
         claim_starts=starts,
         claim_share=share,
         claim_fill=fill,
@@ -908,12 +965,27 @@ class WorldStatic:
     has_terrain: bool = False
     elev_min: float = 0.0
     elev_max: float = 0.0
+    # --- den öppna regionens omland (protokoll 19, P10 steg 7) ---
+    #
+    # `rand` är "torus" eller "oppen". På den öppna regionen ritas terrängen
+    # bortom randen ur omlandet: ett fönster om (W + 2m) × (H + 2m) celler,
+    # rad för rad, där regionens cell (r, c) är fönstrets (r + m, c + m).
+    # Höjden och vattenytan har samma skala som `elevation01` (`elev_min`,
+    # `elev_max` täcker hela fönstret), och vattenytan är noll där inget vatten
+    # står. `omland_vat` är våtklassen (`WET_*`): land, sjö eller hav. Allt är
+    # statiskt och går i `WorldStatic`.
+    rand: str = "torus"
+    omland_m: int = 0
+    omland_hojd01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    omland_yta01: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    omland_vat: np.ndarray = field(default_factory=lambda: np.zeros(0, np.uint8))
 
 
 # Fält i ViewFrame som bärs av WorldStatic i stället och därför hoppas över vid
 # packning. Mottagaren fyller dem ur den statiska posten. Höjden själv går i
 # rutor sedan protokoll 11 (`TILE_GROUPS["hojd"]`).
-_WIRE_STATIC: frozenset[str] = frozenset({"elev_min", "elev_max"})
+_WIRE_STATIC: frozenset[str] = frozenset({"elev_min", "elev_max", "rand", "omland_m",
+                                           "omland_hojd01", "omland_yta01", "omland_vat"})
 
 
 def static_from_frame(frame: ViewFrame) -> WorldStatic:
@@ -924,6 +996,11 @@ def static_from_frame(frame: ViewFrame) -> WorldStatic:
         has_terrain=bool(frame.has_terrain),
         elev_min=float(frame.elev_min),
         elev_max=float(frame.elev_max),
+        rand=str(frame.rand),
+        omland_m=int(frame.omland_m),
+        omland_hojd01=frame.omland_hojd01,
+        omland_yta01=frame.omland_yta01,
+        omland_vat=frame.omland_vat,
     )
 
 
@@ -939,6 +1016,11 @@ def apply_static(frame: ViewFrame, static: "WorldStatic | None") -> ViewFrame:
         return frame
     frame.elev_min = float(static.elev_min)
     frame.elev_max = float(static.elev_max)
+    frame.rand = str(getattr(static, "rand", "torus"))
+    frame.omland_m = int(getattr(static, "omland_m", 0))
+    for _f in ("omland_hojd01", "omland_yta01", "omland_vat"):
+        if hasattr(static, _f):
+            setattr(frame, _f, getattr(static, _f))
     if not bool(static.has_terrain):
         frame.has_terrain = False
     return frame
@@ -973,6 +1055,8 @@ _WIRE_U8: dict[str, tuple[float, float]] = {
 # synliga terrasser (protokoll 10); den skickas en gång och tål kostnaden.
 _WIRE_U16: dict[str, tuple[float, float]] = {
     "elevation01": (0.0, 1.0),
+    "omland_hojd01": (0.0, 1.0),
+    "omland_yta01": (0.0, 1.0),
     # Fårornas djup är centimeter mot ett höjdspann på tiotals meter; 8 bitar
     # gav steg om 13 cm i demovärlden, 16 bitar ger 0,5 mm. Nollan (torr cell)
     # är exakt, och en våt yta rundas aldrig till noll (se `_quantize`).

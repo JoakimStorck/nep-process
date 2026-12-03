@@ -14,6 +14,15 @@ export function extentM(width, height) {
   return [width * CELL_DX, height * CELL_DZ];
 }
 
+// Den öppna regionen (P10) har ingen period. Där torusens vikning räknar med
+// världens mått tar den öppna regionen ett mått som ingen plats når, så att
+// vikningen blir identiteten.
+export const INGEN_PERIOD = 1e9;
+
+export function periodM(varld) {
+  return varld.oppen ? [INGEN_PERIOD, INGEN_PERIOD] : extentM(varld.width, varld.height);
+}
+
 // Cellens mittpunkt i meter, som `Grid.cell_center_x/y`.
 export function cellCenterM(row, col) {
   return [(col + 0.5 + 0.5 * (row & 1)) * CELL_DX, (row + 0.5) * CELL_DZ];
