@@ -338,6 +338,37 @@ hård rand vore sämre — en vägg utan andra sida. Havet ligger som världens
 basnivå i en bred bassäng mitt i kartan (`terrain._default_shapes`), vilket
 gör att dräneringen terminerar inuti världen trots torusen.
 
+### 5.1 Sömmen är en vattendelare — *Mätt* (3 december)
+
+Torusens motivering ovan förutsätter att randen är en plats som alla andra.
+Standardterrängen gör den till något annat. Havsbassängen
+(`terrain._default_shapes`) ligger mitt i världen med radien 0,72 L, och
+avståndet till den tas wrappat (`_wrapped_delta`) och är som störst 0,5 L.
+Bassängen når därför aldrig sin kant: den högsta linjen ligger på sömmen,
+där profilen har en knäck. Sömmen blir en ås runt hela världen, och världen
+blir en skål med havet i botten.
+
+Uppmätt på 256² med `f6-256`s terrängparametrar (`generate_elevation` och
+`drainage.build` direkt, utan simulering), tre frön:
+
+| | frö 1 | frö 2 | frö 3 |
+|---|---|---|---|
+| medelhöjd på sömmen / i mitten (20×20 celler) | +15 m / −5 m | +17 m / −3 m | +15 m / −7 m |
+| havsceller på sömmen | 0 | 0 | 0 |
+| flödespilar som korsar sömmen | 295 av 52 429 | 359 av 52 574 | 280 av 52 430 |
+| största uppströmsarea som korsar / störst i världen | 500 / 11 984 | 837 / 9 806 | 605 / 10 676 |
+
+Världen är alltså hydrologiskt ett slutet avrinningsområde med en låg ås
+längs randen, och bara källbäckar korsar den. Utvecklad är torusen ett
+regelbundet gitter av likadana innanhav med 2,7 km mellanrum, vilket är vad
+bilden visade från höjden före 0322 (`docs/bilden.md` 11.3).
+
+Därmed bär torusen och skålen tre saker som ett utsnitt inte skulle ha:
+den **slutna massbalansen** (havet är enda sänkan, ingenting kommer in), ett
+**genflöde som går runt i sig självt** (ett djur som lämnar i öster kommer in
+i väster i samma population) och ett **hav som skalar med världen** (vid
+2048² ett innanhav på kilometerskala, inte en basnivå utanför regionen).
+
 ---
 
 ## 6. Regionen och omlandet — *Förslag*
