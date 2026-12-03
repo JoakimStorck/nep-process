@@ -518,6 +518,63 @@ konvention och står i `flora.js` och i HUD:en:
 Bildtakten på arbetsstationen är inte mätt. Formen är grov: en styv planta
 ser ut som en spetsig buske, och stråna är få.
 
+### 9.13 Bildens kostnad och gallringen — *Mätt*, *Byggt* (0347)
+
+Inför mer verklighetstrogna plantor mättes var bildens tid går, i `oppen6`
+med frö 1, i Firefox utan fönster, 1366 × 682 bildpunkter. Kamerorna står
+1, 10 och 60 m över marken. Skripten ligger i `runs/c1/matning*.js`.
+
+**Grafikkortet.** Maskinen har två. Användarens Firefox ritar på
+processorns inbyggda grafik (AMD Raphael, radeonsi); RTX 5060 Ti driver
+ingen skärm och används inte av webbläsaren. Firefox kan läggas på
+NVIDIA-kortet med PRIME:
+
+    __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia \
+    __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json firefox
+
+**Metod.** Grafikkortets tid mäts som 30 bilder i följd med en enda
+synkronisering efteråt. Synkroniseringen kostar 70–90 ms utan fönster, och
+med en per bild skulle den dölja allt annat.
+
+| | AMD Raphael | RTX 5060 Ti |
+|---|---|---|
+| hela scenen, ms per bild | 23–33 | 1,4–1,7 |
+| utan floran | 12–20 | 0,5–0,9 |
+| floran ensam, full upplösning / halv / kvarts | 21,8 / 11,8 / 8,4 | 1,1 / 0,8 / 0,7 |
+| bildtakt i sidan, ms per bild | 30–68 (en mätning 156) | 16,6 (låst vid 60 Hz) |
+| JavaScript per bild | 1–7 | 0,6–1 |
+
+På AMD växer florans tid med antalet bildpunkter. Två tredjedelar av den
+går till bildpunkterna (ljuset och luften räknas per bildpunkt, med
+kantutjämning) och en tredjedel till hörnen. JavaScript tar en liten del:
+uppackningen av närbandet kostar 1,4–5,6 ms per bildruta från servern,
+som kommer 8–12 gånger i sekunden.
+
+**Gallringen (0347).** Före 0347 räknades hörnen för alla plantor i banden
+i varje bild, men bara 21–39 % av plantorna ligger i synfältet. Nu delas
+varje band i kvadratiska bitar, var och en ett eget instansat nät med en
+gränssfär, och three.js hoppar över bitarna utanför synfältet:
+- bitarnas sida är 30 m i detaljnivån, 75 m i närbandet och 250 m i
+  mellanbandet, omkring 125 bitar och 65 ritanrop per bild;
+- de synliga bitarna ritas närmast först;
+- utfall: 1,7–2,1 miljoner trianglar per bild mot 2,8–3,5 miljoner utan
+  gallring;
+- tid: RTX 5060 Ti 1,3–1,8 ms mot 1,6–2,0 ms; AMD 27,5–28,7 ms mot
+  27,6–29,6 ms;
+- bilden är densamma: noll bildpunkter skiljer mellan gallrat och ogallrat
+  i alla tre kamerorna.
+
+Gallringen sparar lite i dag, eftersom AMD begränsas av bildpunkterna och
+NVIDIA-kortet knappt märker scenen. Den sparar mer när plantorna får fler
+hörn.
+
+**Slutsats för plantornas form:**
+- på NVIDIA-kortet finns utrymme för omkring tio gånger fler hörn och
+  bildpunkter vid 60 bilder per sekund;
+- på AMD är det bildpunkterna som kostar. Ljuset per hörn i stället för per
+  bildpunkt, färre ytor som ritas ovanpå varandra och lägre upplösning för
+  plantorna är de vägar som återstår att mäta.
+
 ## 10. Arkitekturen — *Beslutat* (2 december)
 
 ### 10.1 Rollerna

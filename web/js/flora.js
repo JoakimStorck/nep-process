@@ -60,6 +60,9 @@ const TONING_M = 60;
 const TONING_MELLAN_M = 200;
 const DETALJ_M = 60;              // närbandets detaljnivå: alla element inom
 const DETALJ_LOD = [15, 50];      // 60 m, glesnade till 3 mellan 15 och 50 m
+// Bitarnas sida per band, m: omkring 15 bitar i detaljnivån, 70 i närbandet
+// och 110 i mellanbandet.
+const BIT_M = { detalj: 30, nara: 75, mellan: 250 };
 
 const lin = (c) => ((c / 255 + 0.055) / 1.055) ** 2.4;
 const rgb = (a) => new THREE.Vector3(...a.map(lin));
@@ -209,49 +212,111 @@ function skottGeometri(K, B, punkter, N) {
   return g;
 }
 
-// Ett band: ett instansat nät av plantor, var och en K element.
+// Ett band: plantorna, var och en K element, i kvadratiska bitar med sidan
+// `bitM` meter. Varje bit är ett eget instansat nät med en gränssfär, så att
+// three.js hoppar över bitar utanför synfältet (mätt 3 december: 21–39 % av
+// plantorna ligger i synfältet) och ritar de synliga bitarna närmast först.
+// Banden fylls i en gemensam lista (`reserv`, `A`, `B`, `C`), och `klar`
+// fördelar den på bitarna.
 class Band {
-  constructor(scene, uniforms, geo, K, band, lod = [0, 1, 0]) {
+  constructor(scene, uniforms, geo, K, band, bitM, lod = [0, 1, 0]) {
     this.scene = scene;
     this.geo = geo;
+    this.bitM = bitM;
     this.mat = new THREE.ShaderMaterial({
       vertexShader: SKOTT_VERT, fragmentShader: FRAG, side: THREE.DoubleSide,
       uniforms: { ...uniforms, uBand: { value: band }, uK: { value: K },
                   uLod: { value: new THREE.Vector3(...lod) } },
     });
-    this.mesh = null;
+    this.bitar = new Map();     // nyckel -> { mesh, A, B, C, kap }
+    this.synligt = true;
     this.n = 0;
-    this._kapacitet(16384);
+    this.kap = 0;
+    this.reserv(16384);
   }
 
-  _kapacitet(n) {
-    if (this.mesh) { this.scene.remove(this.mesh); this.mesh.geometry.dispose(); }
-    this.kap = n;
-    this.A = new Float32Array(4 * n);
-    this.B = new Float32Array(4 * n);
-    this.C = new Float32Array(n);
+  reserv(n) {
+    if (n <= this.kap) return;
+    this.kap = Math.max(n, 2 * this.kap);
+    this.A = new Float32Array(4 * this.kap);
+    this.B = new Float32Array(4 * this.kap);
+    this.C = new Float32Array(this.kap);
+    this.nyckel = new Float64Array(this.kap);
+  }
+
+  _bit(nyckel, n) {
+    let b = this.bitar.get(nyckel);
+    if (b && b.kap >= n) return b;
+    if (b) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); }
+    const kap = Math.max(64, n, b ? 2 * b.kap : 0);
+    b = { kap, A: new Float32Array(4 * kap), B: new Float32Array(4 * kap), C: new Float32Array(kap) };
     const bas = this.geo, g = new THREE.InstancedBufferGeometry();
     g.index = bas.index;
     for (const k of ["position", "normal", "aElem", "aDel"]) g.setAttribute(k, bas.getAttribute(k));
-    g.setAttribute("iA", new THREE.InstancedBufferAttribute(this.A, 4).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute("iB", new THREE.InstancedBufferAttribute(this.B, 4).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute("iC", new THREE.InstancedBufferAttribute(this.C, 1).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute("iA", new THREE.InstancedBufferAttribute(b.A, 4).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute("iB", new THREE.InstancedBufferAttribute(b.B, 4).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute("iC", new THREE.InstancedBufferAttribute(b.C, 1).setUsage(THREE.DynamicDrawUsage));
     g.instanceCount = 0;
-    this.mesh = new THREE.Mesh(g, this.mat);
-    this.mesh.frustumCulled = false;
-    this.scene.add(this.mesh);
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0);
+    // Skuggaren läser inte modellmatrisen: nätets plats är bitens mitt, och
+    // den används bara till gallringen och till ordningen närmast först.
+    b.mesh = new THREE.Mesh(g, this.mat);
+    b.mesh.visible = this.synligt;
+    this.scene.add(b.mesh);
+    this.bitar.set(nyckel, b);
+    return b;
   }
 
-  reserv(n) { if (n > this.kap) this._kapacitet(Math.max(n, 2 * this.kap)); }
-
-  klar(n) {
+  // De n första plantorna i listan fördelas på bitarna. Platserna läggs i den
+  // kopia av torusen som ligger närmast `k` (skuggaren gör samma sak per bild).
+  klar(n, k = null, pw = 0, ph = 0) {
     this.n = n;
-    const g = this.mesh.geometry;
-    for (const k of ["iA", "iB", "iC"]) g.getAttribute(k).needsUpdate = true;
-    g.instanceCount = n;
+    const A = this.A, B = this.B, C = this.C, ny = this.nyckel, s = this.bitM;
+    const antal = new Map();
+    for (let i = 0; i < n; i++) {
+      if (k) {
+        A[4 * i] += pw * Math.round((k.x - A[4 * i]) / pw);
+        A[4 * i + 2] += ph * Math.round((k.z - A[4 * i + 2]) / ph);
+      }
+      const key = (Math.floor(A[4 * i] / s) + 32768) * 65536 + Math.floor(A[4 * i + 2] / s) + 32768;
+      ny[i] = key;
+      antal.set(key, (antal.get(key) || 0) + 1);
+    }
+    const fyllt = new Map();
+    for (const [key, m] of antal) {
+      const b = this._bit(key, m);
+      fyllt.set(key, { b, j: 0, x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity,
+                       y0: Infinity, y1: -Infinity, r: 0 });
+    }
+    for (let i = 0; i < n; i++) {
+      const f = fyllt.get(ny[i]), b = f.b, j = f.j++;
+      for (let c = 0; c < 4; c++) { b.A[4 * j + c] = A[4 * i + c]; b.B[4 * j + c] = B[4 * i + c]; }
+      b.C[j] = C[i];
+      const x = A[4 * i], y = A[4 * i + 1], z = A[4 * i + 2];
+      if (x < f.x0) f.x0 = x; if (x > f.x1) f.x1 = x;
+      if (z < f.z0) f.z0 = z; if (z > f.z1) f.z1 = z;
+      if (y < f.y0) f.y0 = y;
+      if (y + 1.1 * A[4 * i + 3] > f.y1) f.y1 = y + 1.1 * A[4 * i + 3];
+      if (B[4 * i] > f.r) f.r = B[4 * i];
+    }
+    for (const [key, b] of this.bitar) {
+      const f = fyllt.get(key), g = b.mesh.geometry;
+      if (!f) { g.instanceCount = 0; b.mesh.visible = false; continue; }
+      for (const a of ["iA", "iB", "iC"]) g.getAttribute(a).needsUpdate = true;
+      g.instanceCount = f.j;
+      b.mesh.visible = this.synligt;
+      b.mesh.position.set(0.5 * (f.x0 + f.x1), 0.5 * (f.y0 + f.y1), 0.5 * (f.z0 + f.z1));
+      g.boundingSphere.radius = 0.5 * Math.hypot(f.x1 - f.x0 + 2 * f.r, f.y1 - f.y0, f.z1 - f.z0 + 2 * f.r);
+    }
   }
 
-  synlig(v) { this.mesh.visible = v; }
+  synlig(v) {
+    this.synligt = v;
+    for (const b of this.bitar.values()) b.mesh.visible = v && b.mesh.geometry.instanceCount > 0;
+  }
+
+  // Alla bitars nät, för mätningar.
+  get nat() { return [...this.bitar.values()].map((b) => b.mesh); }
 }
 
 export class Flora {
@@ -286,10 +351,11 @@ export class Flora {
     // Närbandet i två nivåer, delade efter avståndet när bildrutan kommer.
     this.detalj = new Band(scene, u,
       skottGeometri(8, 5, [[0.08, 0, 0.10], [0.5, 0.78, 0.07], [1.0, 1.0, 0.0]], 8), 8, 0,
-      [DETALJ_LOD[0], DETALJ_LOD[1], 5 / 8]);
+      BIT_M.detalj, [DETALJ_LOD[0], DETALJ_LOD[1], 5 / 8]);
     const enkel = () => skottGeometri(3, 3, [[0.08, 0, 0.14], [0.9, 1.0, 0.0]], 6);
-    this.nara = new Band(scene, u, enkel(), 3, 0);
-    this.mellan = new Band(scene, u, enkel(), 3, 1);
+    this.nara = new Band(scene, u, enkel(), 3, 0, BIT_M.nara);
+    this.mellan = new Band(scene, u, enkel(), 3, 1, BIT_M.mellan);
+    this.mellanMitt = null;     // kameran när mellanbandet senast fördelades
   }
 
   setVarld(varld, terrang) {
@@ -302,6 +368,7 @@ export class Flora {
     this.rutor.clear();
     this.ko = [];
     this.rutnyckel = "";
+    this.mellanMitt = null;
     this.detalj.klar(0);
     this.nara.klar(0);
     this.mellan.klar(0);
@@ -367,8 +434,8 @@ export class Flora {
       B0.B[4 * j + 3] = T[i] / 255;
       B0.C[j] = SK ? SK[i] / 255 * 16 : 0;
     }
-    D.klar(nd);
-    N.klar(nn);
+    D.klar(nd, k, pw, ph);
+    N.klar(nn, k, pw, ph);
     this.antal = n;
     this.antalDetalj = nd;
   }
@@ -406,10 +473,13 @@ export class Flora {
   }
 
   // Kön packas upp inom tidsbudgeten, och mellanbandets instanser byggs om
-  // när den är tom och en ruta kommit eller fallit bort.
+  // när den är tom och en ruta kommit eller fallit bort, eller när kameran
+  // flyttat sig 400 m (torusens kopia av en planta kan då ha bytts).
   update() {
     const t0 = performance.now();
     while (this.ko.length && performance.now() - t0 < 4) this._packaUpp(this.ko.shift());
+    const k = this.kamera.pos, mm = this.mellanMitt;
+    if (mm && Math.hypot(k.x - mm[0], k.z - mm[1]) > 400) this.smutsig = true;
     if (this.ko.length || !this.smutsig) return;
     this.smutsig = false;
     let n = 0;
@@ -425,7 +495,9 @@ export class Flora {
         o += 4;
       }
     }
-    M.klar(n);
+    const u = this.uniforms.uVarld.value;
+    M.klar(n, k, u.x, u.y);
+    this.mellanMitt = [k.x, k.z];
     this.antalMellan = n;
   }
 }

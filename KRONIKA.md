@@ -2772,6 +2772,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0344~~ | skottets höjd blir ett ärftligt drag (`_T_SKOTT_HOJD`), och florans strukturandel följer av den: skottet är en stjälk som bär sina blad och nerver (Givnish 1982 bilaga A), med skottets storlek som Givnishs optimum; plantan växer genom fler skott, inte genom att bli högre | floran 10.11b–c, P6 punkt 5 | **klart**, se nedan — 50 år, två frön: höjden lossnar från massan (korrelation 0,98 → 0,18), höjd p50 1,26 → 0,58 m, 15 % av plantorna under 0,3 m; massan +27 %; strukturandelen stiger fortfarande (0,57 → 0,61), ingen jämvikt |
 | ~~0345~~ | plantans antal skott på tråden (protokoll 21), så att bilden kan rita plantan som de skott den består av | bilden, P9 | **klart**, se nedan — median 42–46 skott, 95:e percentilen 2 300–2 500 i `oppen6`; bitprov noll skillnad |
 | ~~0346~~ | plantan ritas som sina skott: en fläck av element med modellens höjd och antal skott över den täckta ytan, strån eller stjälkar med blad efter styvheten | bilden, P9 | **klart**, se nedan — 3,2–4,0 miljoner trianglar per bild mot 8,9 med en nivå; självtestet OK; bildtakten inte mätt |
+| ~~0347~~ | plantorna i bitar med gränssfärer, så att bitar utanför synfältet inte ritas; bildens kostnad mätt på båda grafikkorten | bilden, P9 | **klart**, se nedan — 35–45 % färre trianglar, samma bild; 1,3–1,8 ms per bild på RTX 5060 Ti, 28 ms på AMD (bildpunkterna) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2992,6 +2993,39 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Gallringen och bildens kostnad (0347)
+
+*Prestandapatch, P9 (`docs/bilden.md` 9.13).* Före gallringen mättes var
+bildens tid går, i `oppen6`, Firefox utan fönster, 1366 × 682 bildpunkter,
+från tre kamerahöjder.
+
+**Grafikkortet var den största skillnaden.** Användarens Firefox ritar på
+processorns inbyggda AMD Raphael. Där kostar hela scenen 23–33 ms per bild,
+mot 1,4–1,7 ms på RTX 5060 Ti med PRIME. Grafikkortets tid mättes som 30
+bilder i följd med en synkronisering efteråt, eftersom en synkronisering
+kostar 70–90 ms utan fönster.
+
+På AMD följer florans tid upplösningen: 21,8, 11,8 och 8,4 ms vid full,
+halv och kvarts upplösning. Kostnaden ligger alltså mest i bildpunkterna.
+JavaScript tar 1–7 ms per bild, varav uppackningen av närbandet 1,4–5,6 ms
+per bildruta från servern.
+
+**Gallringen:** bara 21–39 % av plantorna låg i synfältet, men alla bands
+hörn räknades. Nu är varje band delat i kvadratiska bitar (30, 75 och
+250 m), var och en ett eget nät med en gränssfär. three.js hoppar över
+bitarna utanför synfältet och ritar de synliga närmast först.
+
+**Mätt:**
+- trianglar per bild: 1,7–2,1 miljoner mot 2,8–3,5 utan gallring;
+- tid per bild: RTX 5060 Ti 1,3–1,8 ms mot 1,6–2,0 ms, AMD oförändrat
+  (27,5–28,7 mot 27,6–29,6 ms);
+- bilden: noll avvikande bildpunkter mellan gallrat och ogallrat i alla tre
+  kamerorna (`runs/c1/matning5.js`);
+- självtestet OK.
+
+Gallringen är grunden för plantor med fler hörn. Den hjälper inte AMD i dag,
+eftersom kostnaden där ligger i bildpunkterna.
 
 ### Plantan som sina skott (0346)
 
