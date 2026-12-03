@@ -159,12 +159,22 @@ vec3 atmPunkt(vec3 w) {
   float h = max(w.y / 1000.0, 0.0005);
   return normalize(vec3(d.x, RP, d.y)) * (RP + h);
 }
+// Andelen av solskivan som syns från marken under punkten, ur terrängens
+// skuggtextur (0354); 1 utan textur.
+uniform sampler2D uSkugga;
+uniform vec4 uSkuggaRuta;
+uniform float uSkuggaLage;
+float solSynlig(vec3 w) {
+  if (uSkuggaLage < 0.5) return 1.0;
+  return texture(uSkugga, (w.xz - uSkuggaRuta.xy) * uSkuggaRuta.zw).r;
+}
 // Utstrålningen per albedo från en lambertsk yta med normalen n: solen genom
-// luften och himlens instrålning, med himlen som en jämn kupol över ytan.
+// luften, skymd av terrängen, och himlens instrålning, med himlen som en jämn
+// kupol över ytan.
 vec3 ljusAv(vec3 n, vec3 w) {
   vec3 Ts = transSol(atmPunkt(w), uSol);
   vec3 Eh = texture(uIrr, vec2(0.5)).rgb;
-  return (Ts * max(0.0, dot(n, uSol)) + Eh * (0.5 + 0.5 * n.y)) / PI;
+  return (Ts * solSynlig(w) * max(0.0, dot(n, uSol)) + Eh * (0.5 + 0.5 * n.y)) / PI;
 }
 // Luftperspektivet: ytans ljus dämpat längs siktlinjen och luftens eget ljus
 // lagt till, per pixel; sedan exponeringen.
@@ -235,6 +245,41 @@ void main() {
   gl_FragColor = vec4(iLuft(col, vW), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+}
+`;
+
+// Terrängens egen skugga (C5, 0354): för varje texel marscherar strålen mot
+// solen över samma yta som terrängen (Catmull-Rom), från 2 m med steg som
+// växer 15 % per steg till omkring 1,6 km. Synligheten är andelen av
+// solskivan över horisonten i strålens riktning: 0,5 + Δh / (s · 2α), där
+// 2α = 0,53° är solskivans vinkeldiameter (SOL_R i atmosfar.js), alltså
+// halvskuggan av en punktformig kant.
+const SKUGGA_VERT = /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+`;
+const SKUGGA_FRAG = /* glsl */ `
+${GLSL_BAS}
+${GLSL_HOJD}
+uniform vec3 uSol;
+uniform vec4 uRuta;    // texturens hörn (x0, z0) och mått (bredd, djup), m
+varying vec2 vUv;
+const float SOL_D = 2.0 * 0.004654;
+void main() {
+  vec2 p = uRuta.xy + vUv * uRuta.zw;
+  float ly = length(uSol.xz);
+  if (uSol.y <= 0.0 || ly < 1e-4) { gl_FragColor = vec4(1.0); return; }
+  vec2 d = uSol.xz / ly;
+  float tanE = uSol.y / ly;
+  float h0 = hojd(p) + 0.05;
+  float vis = 1.0, s = 2.0;
+  for (int i = 0; i < 48; i++) {
+    float dh = h0 + s * tanE - hojd(p + d * s);
+    vis = min(vis, clamp(0.5 + dh / (SOL_D * s), 0.0, 1.0));
+    if (vis <= 0.0) break;
+    s *= 1.15;
+  }
+  gl_FragColor = vec4(vec3(vis), 1.0);
 }
 `;
 
@@ -319,6 +364,30 @@ export class Terrang {
     }
     this.hojdVersion = -1;
     this.markVersion = -1;
+    // Skuggtexturen: två texlar per cell över hela texturens yta.
+    this.atm = atm;
+    const SW = Math.min(2048, 2 * TW), SH = Math.min(2048, 2 * TH);
+    const wrap = this.oppen ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+    this.skuggaMal = new THREE.WebGLRenderTarget(SW, SH, {
+      minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false,
+      wrapS: wrap, wrapT: wrap,
+    });
+    const x0 = -m * CELL_DX, z0 = -m * CELL_DZ;
+    const bredd = this.oppen ? (TW + 0.5) * CELL_DX : W * CELL_DX, djup = TH * CELL_DZ;
+    this.skuggaMat = new THREE.ShaderMaterial({
+      vertexShader: SKUGGA_VERT, fragmentShader: SKUGGA_FRAG, depthTest: false, depthWrite: false,
+      uniforms: {
+        uHojd: { value: this.hojdTex }, uCeller: { value: new THREE.Vector2(TW, TH) },
+        uOff: { value: new THREE.Vector2(m, m) }, uTorus: { value: this.oppen ? 0 : 1 },
+        uSol: atm.uniforms.uSol, uRuta: { value: new THREE.Vector4(x0, z0, bredd, djup) },
+      },
+    });
+    atm.uniforms.uSkugga.value = this.skuggaMal.texture;
+    atm.uniforms.uSkuggaRuta.value.set(x0, z0, 1 / bredd, 1 / djup);
+    atm.uniforms.uSkuggaLage.value = 0;
+    this.skuggaSol = null;      // solen när skuggan senast räknades
+    this.skuggaSmutsig = true;
+    this.skuggaT = 0;
     this._laddaOmland();
     this._laddaHojd(true);
     this._laddaMark(true);
@@ -376,6 +445,23 @@ export class Terrang {
       this.hojdData[this._tx(i)] = (lo + (z[i] / 65535) * span) * 10;
     }
     this.hojdTex.needsUpdate = true;
+    this.skuggaSmutsig = true;
+  }
+
+  // Skuggan räknas om när höjden ändrats, eller när solen vridit sig mer än
+  // 0,25° och minst en sekund gått.
+  _skugga() {
+    const sol = this.atm.uniforms.uSol.value, t = performance.now();
+    if (!this.skuggaSmutsig) {
+      if (this.skuggaSol && sol.dot(this.skuggaSol) > Math.cos(0.25 * Math.PI / 180)) return;
+      if (t - this.skuggaT < 1000) return;
+    }
+    this.atm._kor(this.skuggaMat, this.skuggaMal);
+    this.skuggaSol = sol.clone();
+    this.skuggaSmutsig = false;
+    this.skuggaT = t;
+    this.skuggaAntal = (this.skuggaAntal || 0) + 1;
+    this.atm.uniforms.uSkuggaLage.value = 1;
   }
 
   _laddaMark(alltid = false) {
@@ -417,6 +503,7 @@ export class Terrang {
 
   update(kamPos, sedanLaddning) {
     if (sedanLaddning) { this._laddaHojd(); this._laddaMark(); }
+    this._skugga();
     let inreC = null, inreR = 0;
     for (let L = 0; L < NIVAER; L++) {
       const s = STEG0 * 2 ** L, s2 = 2 * s;

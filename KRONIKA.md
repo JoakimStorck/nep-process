@@ -2779,6 +2779,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0351~~ | varje skott ritas i sin storlek: stjälk med modellens diameter och blad med modellens yta, omväxlande i två rader eller i spiral efter styvheten; upp till 128 skott per planta nära | bilden, P9 | **klart**, se nedan — 1,4–1,7 ms per bild på RTX 5060 Ti; bara 3–18 % av bladytan ritas, marken syns bar |
 | ~~0352~~ | marken bär täckningens gröna ton även där plantorna ritas en och en; de ritade skotten är ett stickprov | bilden, P9 | **klart**, se nedan — landskapet grönt där cellerna är slutna |
 | ~~0353~~ | taken för ritade skott per planta höjs: 1 024, 256, 64, 16 och 4 efter avståndet | bilden, P9 | **klart**, se nedan — 79–83 % av bladytan ritas inom 12 m och 55–58 % till 40 m; 1,8–2,4 ms per bild på RTX 5060 Ti, 60 bilder/s |
+| ~~0354~~ | terrängens egen skugga: en skuggtextur ur höjdkartan på grafikkortet, läst av ljusfunktionen som alla ytor delar (C5, första delen) | bilden, P9 | **klart**, se nedan — 1,0 ms per omräkning på RTX 5060 Ti, 18,6 ms på AMD; 9,5 % i skugga vid 3,8° sol |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2999,6 +3000,28 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Terrängens egen skugga (0354)
+
+*Klientpatch, P9 C5 (`docs/bilden.md` 9.14).* Användaren ville ha skuggor
+av markformerna. En skuggtextur med två texlar per cell räknas på
+grafikkortet: för varje texel marscherar en stråle mot solen över samma
+Catmull-Rom-yta som terrängen, med 48 steg från 2 m till omkring 1,6 km.
+Synligheten är den andel av solskivan (0,53°) som står över horisonten.
+Ljusfunktionen `ljusAv` dämpar solens direkta ljus med den, så terrängen,
+vattnet, plantorna och djuren skuggas av markformerna. Texturen räknas om när
+höjden ändras, eller när solen vridit sig 0,25° och en sekund gått.
+
+**Mätt** i `oppen6`:
+- passet tar 1,0 ms på RTX 5060 Ti och 18,6 ms på AMD (658 × 658 texlar);
+- 9,5 % av ytan ligger i skugga vid solhöjden 3,8°, och ingen vid 30°;
+- självtestet OK;
+- bilder: med och utan skugga i samma ögonblick vid 6° sol
+  (`runs/bild3d/c5-medutan.png`).
+
+**Förbehåll:** solens höjd följer årstiden, som går fort i simuleringen. I
+proven låstes solens riktning i sidan. Regionens sluttningar är flacka, så
+skuggorna syns bara vid låg sol.
 
 ### Fler skott per planta (0353)
 

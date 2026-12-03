@@ -130,6 +130,7 @@ conn = new Anslutning({
     if (state.terrang) {
       for (const n of state.terrang.nivaer) scene.remove(n);
       state.terrang = null;
+      atm.uniforms.uSkuggaLage.value = 0;
     }
     if (state.vatten) { state.vatten.taBort(scene); state.vatten = null; }
     if (state.varld.hasTerrain) {

@@ -627,6 +627,34 @@ hörn.
   bildpunkt, färre ytor som ritas ovanpå varandra och lägre upplösning för
   plantorna är de vägar som återstår att mäta.
 
+### 9.14 Terrängens egen skugga — *Byggt* (0354, C5 första delen)
+
+Skuggtexturen räknas på grafikkortet (`terrang.js`, `SKUGGA_FRAG`). Den har
+två texlar per cell över hela texturens yta, regionen och omlandet. För
+varje texel marscherar en stråle mot solen över samma Catmull-Rom-yta som
+terrängen:
+- steget börjar på 2 m och växer 15 % per steg, 48 steg, till omkring 1,6 km;
+- synligheten är den andel av solskivan som står över horisonten i strålens
+  riktning, 0,5 + Δh / (s · 2α), med solskivans vinkeldiameter
+  2α = 0,53° (`SOL_R` i atmosfar.js). Halvskuggan är alltså den som en
+  skarp kant ger;
+- texturen räknas om när höjden ändrats, eller när solen vridit sig mer än
+  0,25° och minst en sekund gått.
+
+Ljusfunktionen `ljusAv`, som terrängen, vattnet, plantorna och djuren delar,
+dämpar solens direkta ljus med texturen under punkten. Himlens ljus är
+oskuggat, och plantor och djur får markens skugga under sig.
+
+**Mätt** i `oppen6`:
+- passet tar 1,0 ms på RTX 5060 Ti och 18,6 ms på AMD Raphael, med
+  658 × 658 texlar;
+- vid solhöjden 3,8° ligger 9,5 % av texturen i skugga, och vid 30° ingen;
+  regionens sluttningar är flackare än 30°;
+- bilder: `runs/bild3d/c5-medutan.png` (sol 6°, med skugga överst, utan
+  underst) och `runs/c1/skuggtextur-5.5.png` (texturen vid 3,8°).
+
+Plantornas skuggor (skuggkartan nära kameran) är inte byggda än.
+
 ## 10. Arkitekturen — *Beslutat* (2 december)
 
 ### 10.1 Rollerna

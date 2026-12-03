@@ -301,6 +301,13 @@ function mal(w, h) {
   return t;
 }
 
+// En vit texel: full synlighet tills terrängen räknat sin skugga.
+function vit() {
+  const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  t.needsUpdate = true;
+  return t;
+}
+
 export class Atmosfar {
   constructor(renderer, scene) {
     this.renderer = renderer;
@@ -322,6 +329,11 @@ export class Atmosfar {
       // tonens bredd; bortom kanten ritas himlen vid horisonten. x1 <= x0 = ingen.
       uKant: { value: new THREE.Vector4(0, 0, 0, 0) },
       uKantTon: { value: 1 },
+      // Solens synlighet över marken (terrang.js, 0354): skuggtexturen, dess
+      // ruta (x0, z0, 1/bredd, 1/djup, m) och läget, 0 = ingen skugga.
+      uSkugga: { value: vit() },
+      uSkuggaRuta: { value: new THREE.Vector4(0, 0, 1, 1) },
+      uSkuggaLage: { value: 0 },
     };
     this.quadKam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quadScen = new THREE.Scene();
