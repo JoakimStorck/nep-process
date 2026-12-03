@@ -349,7 +349,6 @@ Bilden ska inte ligga före dynamiken: skog ritas när modellen har skog.
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
-| sjönivåns enheter (`hydro.lake_levels`, sedan 0275): rätta nu som dynamikändring med egen mätning, eller efter P9; nivåerna står över bräddpunkten i 428 av 435 sjöar, och vattendjupet läses av faunan, etableringen och markpasset | P2 | KRONIKA 0309, `docs/bilden.md` 11.2 |
 
 ---
 
@@ -376,9 +375,7 @@ finns i krönikan.
 
 - P1: världen skapas överfull, och transienten är 200–300 månader; sådden
   skapar plantor som inte bär sig; `flora.plantmassa` saknar läsare.
-- P2: sjönivåns restvolym räknas i mm men läggs till höjden i längdenheter
-  (sedan 0275), så sjöarna står över bräddpunkten (beslut i avsnitt 4).
-  Fåratröskeln följer dagens regn, så en torr dag efter regn gör upp till 60 %
+- P2: fåratröskeln följer dagens regn, så en torr dag efter regn gör upp till 60 %
   av cellerna till fåra (mätt i 0309).
 - P2–P3: *klara (0275–0279).* Produktionen saknar fortfarande årstid, och
   orsaken är kolets saknade temperaturgrind under P6 (mätt i 0279). ET₀ ur

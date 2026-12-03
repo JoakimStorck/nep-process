@@ -145,7 +145,13 @@ Parametrar sedan 0275, i mm (7.1b):
 - Grundvattnet: perkolationen över fältkapaciteten till ett linjärt
   magasin per cell, κ = 0,08 per dygn (Beck m.fl. 2013, 0286).
 - `reinfiltration_max = 98` mm/mån (omräknad).
-- Sjöarnas volymer i mm · celler (`MM_PER_LANGDENHET = 10 000`).
+- Sjöarnas volymer i mm · celler (`MM_PER_LANGDENHET = 10 000`). Nivån är
+  den sista dränkta tröskelns höjd plus restvolymen delad med den dränkta
+  ytan, omräknad från mm till längdenheter (`hydro.lake_levels`). Omräkningen
+  saknades från 0275 till 0313, och då stod sjöarna 10 000 gånger för högt
+  över tröskeln: 428 av 435 sjöar över bräddpunkten, medeldjup 70 m. Efter
+  rättelsen är medeldjupet 8 cm och det största 1,05 m i `f6-256`, och ingen
+  sjö står över brädden (0313).
 
 Vid start står marken på kapaciteten och sjöarna är fulla. Havet och dränkta
 sjöceller har inget markvatten.

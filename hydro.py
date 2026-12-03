@@ -471,10 +471,18 @@ def sediment_deposit(detritus, structure, in_lab, in_str, eps, changed,
 
 
 @_njit(cache=True, fastmath=True)
-def lake_levels(storage, lake_start, lake_cells, lake_vol, elev, level, area):
+def lake_levels(storage, lake_start, lake_cells, lake_vol, elev, level, area,
+                mm_per_enhet):
     """
     Nivå och yta ur magasinet, per sjö. `searchsorted` för hand, eftersom
     hypsometrin ligger packad i en enda array.
+
+    Magasinet och hypsometrin är i mm · celler (0275), höjden i längdenheter.
+    Restvolymen över den sista dränkta tröskeln är därför mm och räknas om
+    till längdenheter med `mm_per_enhet` innan den läggs till höjden. Utan
+    omräkningen stod sjöarna 10 000 gånger för högt över tröskeln (funnen med
+    bilden i 0309, rättad i 0313). Talet skickas in i stället för att
+    importeras, eftersom numba-cachen bakar in importerade konstanter.
     """
     nl = lake_start.shape[0] - 1
     for L in range(nl):
@@ -497,7 +505,7 @@ def lake_levels(storage, lake_start, lake_cells, lake_vol, elev, level, area):
                 hi = mid - 1
         k = lo + 1  # antal dränkta celler
         z = elev[lake_cells[a + lo]]
-        level[L] = z + (V - lake_vol[a + lo]) / k
+        level[L] = z + (V - lake_vol[a + lo]) / k / mm_per_enhet
         area[L] = k
 
 

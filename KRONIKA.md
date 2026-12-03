@@ -2738,6 +2738,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0310~~ | himlen och luften i webbläsaren: Hillaires atmosfär, sikt 30 km, luftperspektiv per pixel, automatisk exponering, ACES | bilden, P9 B4 | **klart**, se nedan — kontrasten på 1, 2 och 5 km inom 0,7 % av Koschmieder |
 | ~~0311~~ | protokoll 15: djurets våta massa i kg i bildrutan, för kroppens storlek i webbläsaren | bilden, P9 B5 | **klart**, se nedan — samma tal som `Body.M_wet`; bitprov noll skillnad |
 | ~~0312~~ | djuren i webbläsaren: ellipsoider efter massan, uppspelade på en klocka i tick och interpolerade per id | bilden, P9 B5 | **klart**, se nedan — största steget 19 m per bild mot rutornas 229 m; att spela upp efter ankomsttid falsifierat |
+| ~~0313~~ | sjönivåns restvolym räknas om från mm till längdenheter innan den läggs till höjden (fel sedan 0275, funnet med bilden i 0309) | vattnet, P2 | **klart**, se nedan — sjöarnas medeldjup 70 m → 8 cm, ingen sjö över brädden; i `f6-256` överlever faunan tio år (4 876 djur) i stället för att dö ut inom fem |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2870,7 +2871,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
 | — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), B4 klar (0310), B5 klar (0311–0312), nästa steg C1 |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
-| — | sjönivåns restvolym räknas i mm men läggs till höjden i längdenheter: `hydro.lake_levels` ger `z + (V − vol)/k` med V och vol i mm·celler sedan 0275 | vattnet, P2 | **öppen** — funnen med bilden i 0309: 428 av 435 sjöar står över bräddpunkten i `f6-256-utan-fauna-jamvikt`, nivåer upp till 76 längdenheter i en värld som är 3,4 hög; vattendjupet läses av faunan, etableringen och markpasset; beslut väntar |
 | — | fåratröskeln `q_min` följer dagens regn, så en torr dag efter regn gör all avrinning till fåra | vattnet, P2 | **öppen** — mätt i 0309 över 3 000 dygn: oftast 0 % fåra, men 28–60 % av cellerna vissa torra dagar, med 1–4 cm djup |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 
@@ -2955,6 +2955,43 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Sjönivån i rätt enhet (0313)
+
+*Dynamikändring, P2. Beslutad av användaren 3 december.*
+
+`hydro.lake_levels` räknar sjöns nivå som den sista dränkta tröskelns höjd
+plus restvolymen delad med den dränkta ytan. Magasinet och höjdkurvan är i
+mm · celler sedan 0275, men höjden är i längdenheter om 10 m, och restvolymen
+lades till utan omräkning. Sjöarna stod därför 10 000 gånger för högt över
+tröskeln. Nu delas restvolymen med `MM_PER_LANGDENHET`, som skickas in till
+kärnan i stället för att importeras (numba-cachen bakar in importerade
+konstanter). Felet syntes i bilden som platåer med lodräta kanter (0309).
+
+**Mätt**, frö 1, 3 653 tick (tio år), sampel var 30:e tick, HEAD (0312) mot
+rättelsen:
+
+| | före | efter |
+|---|---|---|
+| `f6-256-utan-fauna-jamvikt`: våta sjöceller | 49 % | 18,5 % |
+| sjödjup medel / största | 70 m / 1 375 m | 0,08 m / 1,05 m |
+| sjöar över bräddpunkten, största antal | 435 av 435 | 0 |
+| markfukt median, tioårsmedel | 0,455 | 0,455 |
+| flora vid slutet | 5,10e5 kg | 5,16e5 kg |
+| `f6-256`: våta sjöceller | 45 % | 17 % |
+| sjödjup medel / största | 54 m / 1 348 m | 0,08 m / 1,05 m |
+| fauna, lägsta / vid slutet | 0 / 0 (död år 2–5) | 14 / 4 876 |
+| flora vid slutet | 5,76e5 kg | 5,38e5 kg |
+
+Sjöarna är nu grunda, och de torkar ofta helt mellan regnen. I `f6-256` dog
+faunan ut före rättelsen, och nu överlever den hela körningen. Vattendjupet
+läses av rörelsen och etableringen, så meterdjupa sjöar över halva
+sjöytan stängde stora delar av landet. Det är en körning med ett frö. Att
+faunan sedan växer till 4 876 djur och fortfarande ökar är det kända
+regleringsproblemet (boom utan tak), inte mätt vidare här.
+
+Rökprovet på `liten6` är godkänt (invariantsviten). Banan skiljer sig från
+HEAD, som väntat för en dynamikändring.
 
 ### Djuren i webbläsaren (0312)
 

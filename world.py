@@ -1246,7 +1246,7 @@ class World:
         hydro_lake_levels(
             self.lake_storage, dr.lake_start, dr.lake_cells, self._lake_vol_mm,
             np.asarray(self.elevation, dtype=np.float64),
-            self._lake_level, self._lake_area,
+            self._lake_level, self._lake_area, MM_PER_LANGDENHET,
         )
 
     def _nederbord_profil(self, t: float) -> float:

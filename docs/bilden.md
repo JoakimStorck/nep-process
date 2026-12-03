@@ -569,10 +569,9 @@ rå WebGL2 är avgjort: three.js, sparad i repot (avsnitt 16).
   finns (B4), och solens glitter är en smal topp, eftersom ytans råhet inte
   modelleras.
 - **Vad bilden visade om modellen** (öppna punkter i krönikan):
-  sjönivåerna står över sina bräddpunkter, i 428 av 435 sjöar i demovärlden.
-  Restvolymen räknas i mm men läggs till en höjd i längdenheter, sedan 0275.
-  Sjöarna ritas därför som platåer, klippta vid världens högsta höjd i
-  `vattenyta01`. Fåratröskeln följer dagens regn, så en torr dag efter regn
+  sjönivåerna stod över sina bräddpunkter, i 428 av 435 sjöar i demovärlden.
+  Restvolymen räknades i mm men lades till en höjd i längdenheter, sedan 0275.
+  Sjöarna ritades därför som platåer. Rättat i 0313. Fåratröskeln följer dagens regn, så en torr dag efter regn
   gör upp till 60 % av cellerna till fåra med 1–4 cm djup. Det syns som en
   glans i flack vinkel.
 
@@ -760,7 +759,7 @@ servern.
 |---|---|---|
 | B1 | skelettet i `web/`: three.js (fast version, licens), anslutning, avkodare, kamera (WASD och mus; gå på marken eller flyg), HUD med konventionerna | självtestet går; kameran rör sig i en tom värld — *klart i 0305* |
 | B2 | terrängen: höjdkarta som textur, clipmap, hexförskjutning, mjuka normaler, torus; höjden cachad i webbläsaren | fast kamera i demovärlden; inga sömmar vid torusranden — *klart i 0307* |
-| B3 | vattnet: ytan på vattenytans höjd, klippt vid noll djup, ton ur djupet, Fresnel | sjöarna i stillbilden 5.2 känns igen, med mjuka stränder — *byggt i 0309*; havets stränder är mjuka, men sjöarna står som platåer så länge modellens sjönivåer står över bräddpunkten (11.2) |
+| B3 | vattnet: ytan på vattenytans höjd, klippt vid noll djup, ton ur djupet, Fresnel | sjöarna i stillbilden 5.2 känns igen, med mjuka stränder — *byggt i 0309*; havets stränder är mjuka, men sjöarna stod som platåer tills modellens sjönivå rättades (0313, 11.2) |
 | B4 | himmel och luft: sol ur A7, förberäknad atmosfär (Hillaire 2020), sikt 30 km, tonmappning | kontrasten på 1 och 2 km stämmer med Koschmieder inom 5 % — *klart i 0310*: inom 0,4 % (12.1) |
 | B5 | djuren: ellipsoider, interpolerade mellan rutor med id | ett djur går att följa över hundra tick utan hopp — *klart i 0312* (13.1) |
 
