@@ -2777,6 +2777,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0349~~ | bildtiden, JavaScript-tiden och grafikkortet i HUD:en, så att användaren ser vilket kort sidan ritar på | bilden, P9 | **klart**, se nedan — AMD 25,6 ms, RTX 5060 Ti 16,7 ms (60 Hz) |
 | ~~0350~~ | skottets bladyta och stjälkens diameter på tråden (protokoll 22), så att bilden kan rita varje skott i sin storlek | bilden, P9 | **klart**, se nedan — bladyta 79/268/1 541 cm², diameter 1,2/2,3/6,0 mm (p5/p50/p95) i `oppen6`; bitprov noll skillnad |
 | ~~0351~~ | varje skott ritas i sin storlek: stjälk med modellens diameter och blad med modellens yta, omväxlande i två rader eller i spiral efter styvheten; upp till 128 skott per planta nära | bilden, P9 | **klart**, se nedan — 1,4–1,7 ms per bild på RTX 5060 Ti; bara 3–18 % av bladytan ritas, marken syns bar |
+| ~~0352~~ | marken bär täckningens gröna ton även där plantorna ritas en och en; de ritade skotten är ett stickprov | bilden, P9 | **klart**, se nedan — landskapet grönt där cellerna är slutna |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2997,6 +2998,21 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Täckningen i marken under plantorna (0352)
+
+*Klientpatch, P9 (`docs/bilden.md` 9.12).* Sedan 0320 tog terrängen bort
+täckningens gröna ton inom plantornas band, eftersom plantorna skulle bära
+den själva. Med 0351 bär de ritade skotten bara 3–18 % av bladytan, och
+marken syntes bar där 89 % av cellerna är slutna. Nu ligger tonen kvar under
+plantorna, med samma konvention som bortom banden, och skotten står ovanpå.
+
+Utfall i `oppen6` (`runs/bild3d/mark-*.png`): landskapet är grönt där
+modellen säger att det är slutet, och plantorna syns som tuvor och örter på
+det. Självtestet OK.
+
+**Förbehåll:** tonen ligger på marknivå, fast bladen sitter upp till h. Ett
+kronskikt i höjden (C3) är inte byggt.
 
 ### Skotten i sin storlek (0351)
 

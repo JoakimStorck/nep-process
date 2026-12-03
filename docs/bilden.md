@@ -540,6 +540,14 @@ inte alla blad.
 Bilder: `runs/bild3d/skott-ogon.png`, `skott-tva.png`, `skott-tio.png` och
 `skott-hogt.png`.
 
+**Markens ton under plantorna (0352).** Före 0352 var marken jord där
+plantorna ritas en och en, eftersom plantorna skulle bära täckningen själva.
+Nu bär marken täckningens gröna ton även där, med samma konvention som
+bortom banden: anspråket gånger 4, mot (0,10; 0,19; 0,06). De ritade skotten
+står ovanpå som ett stickprov. Marken är platt, så tonen ligger på marknivå
+fast bladen sitter upp till h; ett kronskikt i höjden (C3) är inte byggt.
+Bilder: `runs/bild3d/mark-*.png`.
+
 *Ersatt:* 0346 ritade plantan som upp till 8 element, vart och ett n/K skott
 med en bladklump. Elementens yta skulle täcka fläcken, och då blev klumparna
 platta skivor som stråna stack upp genom (användaren, 3 december).

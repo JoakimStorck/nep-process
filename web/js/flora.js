@@ -53,8 +53,9 @@
 //   självskugga.
 // Ljuset är markens (sol och himmel, terrang.js) plus återkastet från marken
 // på de ytor som vänder sig nedåt, med markens albedo 0,2 (konvention).
-// Plantorna står på terrängens yta under sin plats. Där plantorna ritas
-// bär marken inte täckningens gröna ton, eftersom plantorna själva bär den.
+// Plantorna står på terrängens yta under sin plats. Marken under dem bär
+// täckningens gröna ton (terrang.js), eftersom de ritade skotten bara är ett
+// stickprov av bladen (0352).
 
 import * as THREE from "three";
 import { COL_SPACING, METER_PER_ENHET, ROW_SPACING, periodM } from "./geometri.js";

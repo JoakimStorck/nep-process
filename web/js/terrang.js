@@ -126,9 +126,9 @@ vec3 markAlbedo(vec2 p) {
   int r = int(fr);
   vec4 m = mix(radM(r, p.x), radM(r + 1, p.x), v - fr);
   float fukt = m.r, forna = m.g, tack = clamp(m.b * 4.0, 0.0, 1.0), vat = m.a * 3.0;
-  // Där plantorna ritas en och en bär de själva täckningen (flora.js), och
-  // marken mellan dem är jord; tonas över samma sträcka som plantorna.
-  if (uNara.z > 0.0) tack *= smoothstep(uNara.z - uNara.w, uNara.z, length(p - uNara.xy));
+  // Täckningen bär marken även där plantorna ritas en och en: de ritade
+  // skotten är ett stickprov, 3–18 % av bladytan (0351), och resten av
+  // täckningen står under dem som markens gröna ton (0352).
   vec3 jord = mix(vec3(0.42, 0.34, 0.25), vec3(0.20, 0.155, 0.11), fukt);
   vec3 alb = mix(jord, vec3(0.24, 0.17, 0.10), 0.6 * forna);
   alb = mix(alb, vec3(0.10, 0.19, 0.06), tack);
