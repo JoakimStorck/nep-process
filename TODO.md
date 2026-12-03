@@ -413,8 +413,10 @@ klart, före beslutet om erosionen.
      väntar på användarens beslut (tabellen nedan).
    - *Erosionsförsöket: mätt (0331), inte byggt.* Fortsättningen av 3c är
      **pausad** (användaren 3 december) och står som P11.
-4. **Näringens diffusion och massbalansen.** Nollgradient mot randen;
-   invarianten får kontona ut och in.
+4. *Näringens diffusion: klar (0332).* Nollgradient mot randen, så inget
+   lämnar regionen genom diffusionen. Kontot för det som rinner ut fanns
+   redan (0326). Kontot för det som kommer in, invandrarnas kroppar, byggs i
+   steg 6.
 5. **Floran vid randen.** Anspråkens överskott och fröna, som speglas;
    ringen är aldrig livsmiljö.
 6. **Faunan vid randen.** Rörelse, synfält, parning och strid utan wrap;

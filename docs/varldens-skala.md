@@ -412,7 +412,9 @@ urlakning och sediment går ut över randen där terrängen faller utåt.
 första steget statistiskt likt regionens randband. Det som sprids
 slumpmässigt har därför nollflöde över randen i förväntan:
 
-- **Näringens diffusion** har nollgradient mot randen (Neumann).
+- **Näringens diffusion** har nollgradient mot randen (Neumann). *Byggt
+  (0332):* laplacianen tas över grannarna i regionen, så varje par bidrar
+  lika och motsatt, och massan bevaras exakt (2·10⁻¹⁶ efter 2 000 pass).
 - **Fröna** som landar utanför speglas tillbaka över randen. För frön är
   det samma sak som ett inflöde från ett omland där randbandets plantor
   står spegelvända, eftersom ett frö inte har någon identitet förrän det

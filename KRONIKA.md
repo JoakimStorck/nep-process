@@ -2757,6 +2757,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0329~~ | terrängen som fält på klotet: vågvektorer i rummet, regionen i tangentplanet vid sin position, spektrumet ur 0328 och normering i bandet 200 m – 1 km | geologin 2.2, P10 3c | **klart**, se nedan — spektrum och relief som landskapets median; sänkorna 32 % som väntat |
 | ~~0330~~ | skorpan: ett långvågigt fält på klotet avbildat på jordens hypsografiska kurva ur ETOPO 2022 | geologin 2.2, P10 3c | **klart**, se nedan — 28,6 % land; sänkorna fortfarande 20–33 % mot 3,8 % |
 | ~~0331~~ | erosionsförsöket: strömkraftslagen med fältet som lyftning ger landskapets sänkor, relief och spektrum | geologin 2.2, P11 | **mätt**, se nedan — inte byggt; 3c pausad som P11 |
+| ~~0332~~ | näringens diffusion på den öppna regionen: nollgradient mot randen | varldens-skala 5.3, P10 steg 4 | **klart**, se nedan |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2975,6 +2976,25 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Näringens diffusion vid randen (0332)
+
+*Dynamikändring på den öppna regionen, P10 steg 4. Torusens väg är
+oförändrad.*
+
+`World.transport_pass` vägrade den öppna regionen. Nu har diffusionen
+nollgradient mot randen, enligt varldens-skala 5.3 punkt 5. Randcellen har
+samma halt som cellen innanför, så paret bidrar inte. Laplacianen tas över
+grannarna i regionen (`_grad_i_regionen`, antalet sådana per cell), och
+varje par inom regionen bidrar lika och motsatt.
+
+**Mätt** (128² vid −44,75°, −65,25°):
+- 2 000 pass på ett slumpfält med en tung rand ändrar massan med 1,9·10⁻¹⁶
+  relativt, och spridningen jämnas ut (sd 1,04 → 0,56).
+- Ett konstant fält står helt still.
+- Ett år med `World.step` på den öppna regionen går igenom, och 6,9
+  enheter näring rinner ut över randen.
+- Rökprovet `liten6` på torusen klarar invariantsviten.
 
 ### Erosionsförsöket (0331)
 

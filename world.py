@@ -750,6 +750,10 @@ class World:
         # invarianten som är möjlig. I float32 ackumulerar diffusionens
         # laplacian ett fel kring 5e-7 per tusen pass; i float64 är det 1e-15.
         self.nutrient = np.full(nc, float(self.WP.nutrient_init), dtype=np.float64)
+        # Antalet grannar inom regionen per cell, för diffusionens nollgradient
+        # mot randen (`transport_pass`). Sex överallt på torusen.
+        self._grad_i_regionen = (np.asarray(self.grid.neighbor_idx) < nc).sum(
+            axis=1).astype(np.float64)
         # Sådden läggs på land. Med havet som ren sänka lakas dess andel ut
         # under inkörningen och är borta för alltid — uppmätt 21,4 procent av
         # den fria näringen i havsceller, alltså en värld som startar med en
@@ -1740,6 +1744,12 @@ class World:
         ömsesidig och graden konstant, så varje cell förekommer i exakt k
         grannlistor och summan av laplacianen över hela världen är noll.
 
+        På den öppna regionen har diffusionen nollgradient mot randen
+        (Neumann, `docs/varldens-skala.md` 5.3 punkt 5): randcellen har samma
+        halt som cellen innanför, så paret bidrar inte. Laplacianen tas därför
+        bara över grannar i regionen, och varje par inom regionen bidrar lika
+        och motsatt. Inget lämnar regionen, och inget konto behövs.
+
         Kadensmässigt gör det här `nutrient` tätt dynamiskt — den fjärde
         klassen i docs/arkiv/varldens-kadensmodell.md, och den enda där fullt svep
         är genuint motiverat. Näring som diffunderar har inget glest stöd.
@@ -1750,16 +1760,18 @@ class World:
         dt = float(self.WP.dt)
         if D <= 0.0 or dt <= 0.0:
             return 0.0
-        if not self.grid.torus:
-            raise NotImplementedError(
-                "näringens diffusion på den öppna regionen är P10 steg 4 och inte byggd")
-
         n = self.nutrient
         idx = self.grid.neighbor_idx
         k = int(self.grid.neighbor_count)
 
-        # Laplacian: grannarnas summa minus k gånger egen halt.
-        lap = n[idx].sum(axis=1, dtype=np.float64) - float(k) * n
+        if self.grid.torus:
+            # Laplacian: grannarnas summa minus k gånger egen halt.
+            lap = n[idx].sum(axis=1, dtype=np.float64) - float(k) * n
+        else:
+            # Randcellerna läses som noll och räknas inte i graden.
+            n_ut = np.zeros(int(self.grid.n_total), dtype=np.float64)
+            n_ut[: n.shape[0]] = n
+            lap = n_ut[idx].sum(axis=1, dtype=np.float64) - self._grad_i_regionen * n
 
         delta = lap * (D * dt / k)
         n += delta
