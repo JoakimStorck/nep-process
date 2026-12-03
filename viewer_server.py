@@ -59,7 +59,7 @@ class _Client:
     # felet dyker upp i accept-tråden, alltså efter att servern rapporterat att
     # den lyssnar och utan att körningen avbryts.
     __slots__ = ("ws", "send_lock", "sock", "addr", "wake", "thread", "reader", "alive", "sent",
-                 "dropped", "view", "sent_static", "tile_rects", "tile_seq", "want", "want_key",
+                 "dropped", "view", "nara", "sent_static", "tile_rects", "tile_seq", "want", "want_key",
                  "have", "tile_bytes")
 
     def __init__(self, sock: socket.socket, addr, ws: bool = False) -> None:

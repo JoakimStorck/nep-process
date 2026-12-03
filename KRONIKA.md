@@ -2741,6 +2741,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0313~~ | sjönivåns restvolym räknas om från mm till längdenheter innan den läggs till höjden (fel sedan 0275, funnet med bilden i 0309) | vattnet, P2 | **klart**, se nedan — sjöarnas medeldjup 70 m → 8 cm, ingen sjö över brädden; i `f6-256` överlever faunan tio år (4 876 djur) i stället för att dö ut inom fem |
 | ~~0314~~ | fåratröskeln räknas ur årets medelnederbörd, inte dagens regn (fel sedan regnet föll i skurar, 0277) | vattnet, P2 | **klart**, se nedan — största fårandelen av landet 100 % → 18 %; småceller med under 20 celler uppströms 53 % → 2 % av fårorna |
 | ~~0315~~ | närbandets plantor i bildrutan: id, plats, höjd, krona, bladandel och struktur per planta i en cirkel kring kameran (protokoll 16) | bilden, P9 C1 | **klart**, se nedan — bitprov noll skillnad; raderna lika stillbildens geometri utan avvikelse; 13 425 plantor inom 300 m, 221 kB per bildruta, 2 ms |
+| ~~0316~~ | `_Client.__slots__` saknade `nara`, så varje anslutning föll vid handskakningen efter 0315 | bilden, P9 C1 | **klart**, se nedan — följdrättelse; sidan ansluter och självtestet är OK |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2956,6 +2957,16 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Närbandets cirkel i klientens slots (0316)
+
+*Följdrättelse till 0315.* `_Client` har `__slots__`, och 0315 satte
+`self.nara` i `__init__` utan att lägga namnet i listan. Varje anslutning
+föll då med AttributeError i accept-tråden, efter att servern rapporterat
+att den lyssnade, vilket kommentaren över listan varnar för. Provet i 0315
+byggde bildrutan direkt och anslöt aldrig en klient, så felet syntes inte där.
+Efter rättelsen ansluter sidan, plantraderna kommer fram och självtestet är
+OK. Bitprov på `liten6`: noll skillnad.
 
 ### Närbandets plantor på tråden (0315)
 
