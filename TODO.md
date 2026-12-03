@@ -355,9 +355,13 @@ genflöde som går runt i sig självt och ett hav som skalar med världen.
 Användarens val: en spökring som randvillkor, terrängen som fält över
 planet, absolut havsnivå, och spegel för det som sprids slumpmässigt.
 
-Den öppna randen byggs bakom `varld.rand: torus | oppen` med torus som
-förval. Varje steg bitprovas på torusen och körs kort på den öppna regionen
-med invarianterna. En ändring per commit.
+**Torusen tas bort nu** (användarens beslut 3 december): inget
+visningsläge för världen ensam, utan jobbet görs klart, och bitprov mot
+torusen krävs inte längre. Jämvikterna i den öppna världen får bli andra än
+på torusen. Varje pass byggs om för den öppna regionen och prövas där med
+invarianterna; torusvägen tas bort i samma patch där det går, och resten i
+steg 8. En ändring per commit. Landskapet ses i viewern när steg 7 är
+klart, före beslutet om erosionen.
 
 1. *`Grid` med spökring: klar (0323).* Randcellerna har inga egna rader i
    `neighbor_idx`; höjden, näringen, avrinningen och florans anspråk läses

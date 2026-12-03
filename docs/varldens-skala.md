@@ -441,10 +441,11 @@ translationer.
 torusen som ingen modellkod läser (§9). Klimatet läser latituden som skalär
 ur scenariot (§3).
 
-**Ordningen** står i `TODO.md` P10. Den öppna randen byggs bakom en
-scenarionyckel (`varld.rand: torus | oppen`, förval torus), så att varje
-steg kan bitprovas på torusen. Torusen tas bort först när den öppna
-regionen är byggd i alla pass och mätt.
+**Ordningen** står i `TODO.md` P10. Stegen 1–3c byggdes bakom en
+scenarionyckel (`varld.rand: torus | oppen`, förval torus) och bitprovades
+på torusen. **Användarens beslut 3 december:** torusen tas bort nu, utan
+krav på bitidentitet mot den. Jämvikterna i den öppna världen får bli
+andra än på torusen.
 
 ### 5.4 Världen är en planet — *Beslutat* (3 december)
 
