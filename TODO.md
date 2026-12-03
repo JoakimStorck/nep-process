@@ -371,8 +371,9 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
 3. **B1–B5, klienten:** *Klara: B1 (0305), B2 (0307), B3 (0308–0309), B4 (0310),
    B5 (0311–0312), C1 (0315–0317), C4 (0318–0320), världen ritad en gång (0322), plantan som
    sina skott i sin storlek (0345–0351) på markens täckning (0352), bildens
-   kostnad mätt och gallringen (0347).* Skelett, terräng, vatten, himmel och luft, djur. Nästa:
-   C2, cellstatistiken, och C3, fjärranbandet, för världar större än 256².
+   kostnad mätt och gallringen (0347), C5 skuggorna (0354–0355), C2
+   kronskiktet per cell (0356), C3:s höjd (0357).* Skelett, terräng, vatten, himmel och luft, djur. Nästa:
+   C3:s ljus (Li & Strahler, albedot uppifrån).
 4. **C1–C5, floran:** närbandet, cellstatistiken, fjärranbandet,
    mellanbandet, skuggorna.
 5. **D1–D4, instrumentet:** klickningen, de draperade fälten,

@@ -45,6 +45,10 @@ export const NIVAER = 9;
 export const N = 128;          // rutor per sida och nivå
 export const STEG0 = 2.0;      // m mellan hörnen i den finaste nivån
 export const TORR = -1e6;      // vattenytan i en cell där inget vatten står
+// Ljusets utsläckningskoefficient k, världens `light_extinction` (world.py,
+// 0,5); täckningen 1 − e^(−kΛ) som i `vaxtgeometri`. Står här tills den går
+// på tråden.
+const LJUS_K = 0.5;
 
 // GLSL-delarna delas med vattnet (vatten.js): gittret, höjden, nivåns
 // hörnpunkt, markens färg och ljuset.
@@ -82,6 +86,31 @@ float hojd(vec2 p) {
   int r = int(fr);
   return cr(radH(r - 1, p.x), radH(r, p.x), radH(r + 1, p.x), radH(r + 2, p.x), v - fr);
 }
+`;
+
+// Kronskiktet (C3, 0357): marken lyfts med medelhöjden av den yta man ser
+// uppifrån, cellens bladviktade höjd gånger dess täckning 1 − e^(−kΛ)
+// (protokoll 23), interpolerad mellan cellcentrum. Nära kameran, där de
+// ritade skotten bär det mesta av bladen (0353), ligger marken kvar: lyftet
+// tonas in mellan 15 och 120 m (konvention).
+export const GLSL_KRON = /* glsl */ `
+uniform highp sampler2D uKron;
+uniform vec3 uKamera;
+float kc(int r, int c) { return texelFetch(uKron, texel(r, c), 0).r; }
+float radK(int r, float x) {
+  float u = x / DX - 0.5 - 0.5 * float(wrapi(r, 2));
+  float fc = floor(u);
+  int c = int(fc);
+  return mix(kc(r, c), kc(r, c + 1), u - fc);
+}
+float kronLyft(vec2 p) {
+  float v = p.y / DZ - 0.5;
+  float fr = floor(v);
+  int r = int(fr);
+  float l = mix(radK(r, p.x), radK(r + 1, p.x), v - fr);
+  return l * smoothstep(15.0, 120.0, length(p - uKamera.xz));
+}
+float ytan(vec2 p) { return hojd(p) + kronLyft(p); }
 `;
 
 // Nivåns hörnpunkt i meter ur hörnets heltalsindex, med geomorfningen, och
@@ -234,17 +263,18 @@ vec3 iLuft(vec3 col, vec3 w) {
 const VERT = /* glsl */ `
 ${GLSL_BAS}
 ${GLSL_HOJD}
+${GLSL_KRON}
 ${GLSL_NIVA}
 varying vec2 vP;
 varying vec3 vN;
 varying vec3 vW;
 void main() {
   vec2 p = nivaPunkt(position.xz);
-  float h = hojd(p);
+  float h = ytan(p);
   if (iInre(p)) h -= 5000.0;
   float e = max(1.0, uSteg);
-  vN = normalize(vec3(hojd(p - vec2(e, 0.0)) - hojd(p + vec2(e, 0.0)), 2.0 * e,
-                      hojd(p - vec2(0.0, e)) - hojd(p + vec2(0.0, e))));
+  vN = normalize(vec3(ytan(p - vec2(e, 0.0)) - ytan(p + vec2(e, 0.0)), 2.0 * e,
+                      ytan(p - vec2(0.0, e)) - ytan(p + vec2(0.0, e))));
   vP = p;
   vec4 w = vec4(p.x, h, p.y, 1.0);
   vW = w.xyz;
@@ -347,6 +377,10 @@ export class Terrang {
     this.vattenData = new Float32Array(TW * TH).fill(TORR);
     this.vattenTex = new THREE.DataTexture(this.vattenData, TW, TH, THREE.RedFormat, THREE.FloatType);
     this.vattenTex.minFilter = this.vattenTex.magFilter = THREE.NearestFilter;
+    // Kronskiktets lyft i meter per cell (0357), noll utanför regionen.
+    this.kronData = new Float32Array(TW * TH);
+    this.kronTex = new THREE.DataTexture(this.kronData, TW, TH, THREE.RedFormat, THREE.FloatType);
+    this.kronTex.minFilter = this.kronTex.magFilter = THREE.NearestFilter;
     const geo = nivaGeometri();
     this.uNara = { value: new THREE.Vector4(0, 0, 0, 0) };   // delas av alla nivåer och vattnet
     this.nivaer = [];
@@ -354,7 +388,7 @@ export class Terrang {
       const mat = new THREE.ShaderMaterial({
         vertexShader: VERT, fragmentShader: FRAG,
         uniforms: {
-          uHojd: { value: this.hojdTex }, uMark: { value: this.markTex },
+          uHojd: { value: this.hojdTex }, uMark: { value: this.markTex }, uKron: { value: this.kronTex },
           uCeller: { value: new THREE.Vector2(TW, TH) },
           uOff: { value: new THREE.Vector2(m, m) },
           uTorus: { value: this.oppen ? 0 : 1 },
@@ -508,6 +542,14 @@ export class Terrang {
       for (let j = 0; j < ut.length; j++) if (ut[j]) o[4 * j] = medel;
     }
     this.markTex.needsUpdate = true;
+    const L = v.value("kron_lai"), Hk = v.value("kron_hojd");
+    if (L && Hk) {
+      for (let i = 0; i < n; i++) {
+        if (mk && !mk[i]) continue;
+        this.kronData[this._tx(i)] = L[i] > 0 ? 2 ** Hk[i] * (1 - Math.exp(-LJUS_K * L[i])) : 0;
+      }
+      this.kronTex.needsUpdate = true;
+    }
     const y = f.vattenyta01;
     if (y) {
       // Samma skala som höjden: vattenytan är kvantiserad som elevation01.

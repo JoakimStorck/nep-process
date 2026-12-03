@@ -558,7 +558,8 @@ plantorna ritas en och en, eftersom plantorna skulle bära täckningen själva.
 Nu bär marken täckningens gröna ton även där, med samma konvention som
 bortom banden: anspråket gånger 4, mot (0,10; 0,19; 0,06). De ritade skotten
 står ovanpå som ett stickprov. Marken är platt, så tonen ligger på marknivå
-fast bladen sitter upp till h; ett kronskikt i höjden (C3) är inte byggt.
+fast bladen sitter upp till h. Sedan 0357 lyfts marken bortom 15 m mot
+kronskiktets höjd (9.15).
 Bilder: `runs/bild3d/mark-*.png`.
 
 *Ersatt:* 0346 ritade plantan som upp till 8 element, vart och ett n/K skott
@@ -679,6 +680,38 @@ Ljusfunktionen läser kartan för alla ytor:
 Skuggpasset ritar 7,1–7,6 miljoner trianglar. På AMD är bilden för tung
 sedan 0353:s tak. Bilder: `runs/bild3d/c5b-tva.png`, med skugga överst och
 utan underst.
+
+### 9.15 Kronskiktets höjd — *Byggt* (0357, C3 första delen)
+
+Marken lyfts till medelhöjden av den yta man ser uppifrån. I en cell täcker
+bladen andelen `1 − e^(−kΛ)` på cellens bladviktade höjd (protokoll 23,
+0356), och resten är mark på höjden noll. Lyftet är alltså höjden gånger
+täckningen, med k = 0,5 som världens `light_extinction`. Det räknas per cell
+i sidan, läggs i en egen textur och interpoleras bilinjärt mellan
+cellcentrum i terrängens hörnskuggare. Normalen räknas på den lyfta ytan.
+
+Nära kameran bär de ritade skotten det mesta av bladen (0353), så där ligger
+marken kvar. Lyftet tonas in mellan 15 och 120 m (konvention). Där bortom
+står plantorna med 16 skott kvar på marken, och den nedre delen av dem döljs
+av ytan.
+
+**Mätt** i `oppen6`:
+- lyftet är 0,27 m i medel och högst 0,82 m;
+- skillnaden mot samma bild utan lyft är liten: 0,27 i medel per bildpunkt
+  (av 255) i ögonhöjd, och 1,1 från 25 m höjd. Där ändras 1 respektive 4 %
+  av bildpunkterna mer än 8. Världen är gles (Λ median 0,39), och kronskiktet
+  ligger nära marken;
+- bilden tar 4,15–4,35 ms på RTX 5060 Ti mot 3,95–4,3 ms utan, omväxlande
+  körningar, alltså inom bruset;
+- bilder: `runs/bild3d/c3-lag.png` och `c3-hog.png`, med lyft överst.
+
+**Förbehåll:**
+- djuren och vattnet står kvar på markens höjd, så bortom 15 m döljer ytan
+  djurens nedre del där det växer tätt;
+- terrängskuggan räknas på marken utan lyftet.
+
+Kronskiktets ljus, Li & Strahlers fyra komponenter (solbelyst och skuggad
+krona och mark), är inte byggt. Det är den del som ska ge albedot uppifrån.
 
 ## 10. Arkitekturen — *Beslutat* (2 december)
 
@@ -1116,9 +1149,9 @@ servern.
 |---|---|---|---|
 | C1 | instrument + klient | närbandet: `view3d` med en cirkel kring kameran; formbiblioteket; instansiering | bitprov på servern; 40 000 plantor i 60 bilder/s på arbetsstationen — *byggt i 0315–0317* (9.10); bildtakten på arbetsstationen är inte mätt |
 | C2 | mätning, sedan instrument | cellstatistiken i `viewframe.py`: λ, höjd (medel, högsta), krona, Λ, bladandel, struktur; kostnaden mätt vid 1024² innan den byggs in | bitprov; kostnad per florasteg i KRONIKA |
-| C3 | klient | fjärranbandet: kronskiktet med Li & Strahlers fyra komponenter och siluetten; källorna i `refs/` först | uppifrån ger bilden albedo inom litteraturens intervall för samma täckning |
+| C3 | klient | fjärranbandet: kronskiktet med Li & Strahlers fyra komponenter och siluetten; källorna i `refs/` först | uppifrån ger bilden albedo inom litteraturens intervall för samma täckning — *höjden byggd i 0357* (9.15); de fyra komponenterna och albedot är inte gjorda |
 | C4 | instrument + klient | mellanbandet: plantrader i rutor (~8 byte per planta), oktaedriska impostorer ur närbandets modeller, övergångar med dithering | övergångstestet: medelluminansen per cell lika i båda banden inom tröskeln — *byggt i 0318–0320* (9.11), utan impostorer: samma former med färre trianglar; övergångstestet är inte gjort |
-| C5 | klient | skuggorna: terrängens egen ur höjdkartan, skuggkartor i nivåer nära | låg sol gör reliefen läsbar; ingen skuggstrimma vid bandgränserna |
+| C5 | klient | skuggorna: terrängens egen ur höjdkartan, skuggkartor i nivåer nära | låg sol gör reliefen läsbar; ingen skuggstrimma vid bandgränserna — *byggt i 0354–0355* (9.14); strimmor vid bandgränserna är inte prövade |
 
 ### Etapp D — instrumentet
 
