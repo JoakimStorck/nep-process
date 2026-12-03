@@ -35,6 +35,8 @@ Uppmätt relativ avvikelse ligger kring 1e-16 per element.
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 # Numba är valfri, som i organism_store.py. Saknas den faller passet tillbaka
@@ -70,7 +72,20 @@ from phenotype import (
     FLORA_TURNOVER_STRUCT,
     NUTRIENT_PER_KG_LABILE,
     NUTRIENT_PER_KG_STRUCT,
+    STJALK_GREENHILL_C,
+    STJALK_STYVHET_LOG_BETA,
+    STJALK_STYVHET_EXP,
+    STJALK_SAKERHET,
+    STJALK_TORRDENSITET,
 )
+
+# Stjälkens höjd (0341), samma uttryck och samma ordning som
+# `phenotype.stjalk_hojd`. Faktorerna räknas i Python som där.
+_STJ_A = 4.0 * STJALK_GREENHILL_C ** 3
+_STJ_BETA = 10.0 ** STJALK_STYVHET_LOG_BETA
+_STJ_DEN = math.pi * STJALK_SAKERHET ** 3 * STJALK_TORRDENSITET
+# Golv för höjden i ljusets skikt, som `population.LJUS_HOJD_MIN`.
+_LJUS_HOJD_MIN = 1e-9
 
 # Hjälpfunktionerna är enkla uttryck över strukturandelen och inlinas som
 # njit-funktioner. Konstanterna hämtas från phenotype.py, som äger
@@ -158,6 +173,20 @@ def _store_down(x: float) -> float:
     return np.float64(v)
 
 
+@_njit(cache=True, nogil=True, inline="always")
+def _stjalk_hojd(shoot, su):
+    """Stjälkens höjd i meter (0341), som `phenotype.stjalk_hojd`."""
+    s = su
+    if s < 0.0:
+        s = 0.0
+    elif s > 1.0:
+        s = 1.0
+    st = s if s > 1e-6 else 1e-6
+    e = _STJ_BETA * (100.0 * st) ** STJALK_STYVHET_EXP
+    m = (shoot if shoot > 0.0 else 0.0) * s
+    return (_STJ_A * e * m / _STJ_DEN) ** 0.25
+
+
 def _growth_kernel_impl(
     # --- store:ns arrayer, lästa och skrivna via slotindex --------------
     fl,
@@ -169,14 +198,14 @@ def _growth_kernel_impl(
     # --- värld -----------------------------------------------------------
     nutrient, neighbor_idx, soil_water,
     # --- skalärer --------------------------------------------------------
-    dt, BK, u_area, sra, sla, k_ext, h_ref, L_cell,
+    dt, BK, u_area, sra, sla, k_ext, L_cell,
     w_per_kg, tr_full, ks_taw, rm_blad_dt, rm_rot_dt, rm_rot_q10, npp_frac,
     m_floor_abs, seedling_floor, seed_cap_mult, e_labile, root_dieback,
     resorb,
     # --- utdata per planta, i `fl`-ordning -------------------------------
     shed_out, dying_out, dm_out, grow_out, dshed_out, resorb_out, svalt_out,
     # --- skrivbuffertar med längd n_cells --------------------------------
-    claimed, lam, hsum, cellacc,
+    claimed, lam, cellacc,
 ):
     """
     Florans livscykel per planta: förnafall, död, anspråk, upptag, allokering,
@@ -351,7 +380,7 @@ def _growth_kernel_impl(
                 lf = (sla * shoot * (1.0 - su) / BK
                       - sla * np.float64(leaf_deficit[sl]) / BK)
                 leaf[i] = lf if lf > 0.0 else 0.0
-                height[i] = shoot * su
+                height[i] = _stjalk_hojd(shoot, su)
 
     # Seriellt: räknare, summa och näringen som återförs när en planta dör.
     # Ordningen är stigande slotindex, alltså densamma som numpy-vägens loop
@@ -499,22 +528,71 @@ def _growth_kernel_impl(
     for i in range(n):
         w_avail[i] = 0.0
 
-    # --- 4. bladarean per cell -------------------------------------------
+    # --- 4. bladarean per cell och ljuset i skikt (0342) ------------------
+    #
+    # Samma skiktning som numpy-vägens `population._ljus_i_skikt`: bladen
+    # jämnt från marken till höjden, Beer i bladarean ovanför, och skiktens
+    # fångst delad efter bladtätheten. Plantorna grupperas per cell i
+    # stigande ordning och sorteras stabilt efter fallande höjd, alltså samma
+    # ordning som `np.lexsort`, så att summorna går i samma ordning.
     for c in range(n_cells):
         lam[c] = 0.0
-        hsum[c] = 0.0
+    start = np.zeros(n_cells + 1, np.int64)
     for i in range(n):
         if holds[i]:
             c = cells[i]
             lam[c] += leaf[i]
-            hsum[c] += leaf[i] * height[i]
+            start[c + 1] += 1
     for c in range(n_cells):
-        if lam[c] > 0.0:
-            hsum[c] = hsum[c] / lam[c]
-        else:
-            hsum[c] = 0.0
+        start[c + 1] += start[c]
+    order = np.empty(start[n_cells], np.int64)
+    fill = start[:n_cells].copy()
+    for i in range(n):
+        if holds[i]:
+            c = cells[i]
+            order[fill[c]] = i
+            fill[c] += 1
+    hh = np.empty(n, np.float64)
+    for i in range(n):
+        h = height[i]
+        hh[i] = h if h > _LJUS_HOJD_MIN else _LJUS_HOJD_MIN
+        eff[i] = 0.0
+    gp = np.empty(start[n_cells], np.float64)
+    for c in range(n_cells):
+        a0 = start[c]
+        a1 = start[c + 1]
+        if a1 <= a0:
+            continue
+        for p in range(a0 + 1, a1):
+            x = order[p]
+            hx = hh[x]
+            q = p - 1
+            while q >= a0 and hh[order[q]] < hx:
+                order[q + 1] = order[q]
+                q -= 1
+            order[q + 1] = x
+        D = 0.0
+        B = 0.0
+        for p in range(a0, a1):
+            i = order[p]
+            lt = B - hh[i] * D
+            if lt < 0.0:
+                lt = 0.0
+            D += leaf[i] / hh[i]
+            B += leaf[i]
+            hn = hh[order[p + 1]] if p + 1 < a1 else 0.0
+            dh = hh[i] - hn
+            if D > 0.0:
+                gp[p] = np.exp(-k_ext * lt) * (-np.expm1(-k_ext * D * dh)) / D
+            else:
+                gp[p] = 0.0
+        S = 0.0
+        for p in range(a1 - 1, a0 - 1, -1):
+            i = order[p]
+            S += gp[p]
+            eff[i] = leaf[i] / hh[i] * S
 
-    # --- 5. allokering och skugga ----------------------------------------
+    # --- 5. allokering -------------------------------------------------
     for i in range(n):
         sl = fl[i]
         al = np.float64(repro_alloc[sl]) * np.float64(repro_cap[sl])
@@ -526,18 +604,8 @@ def _growth_kernel_impl(
         tp = take[i] * al
         reserve[sl] = reserve[sl] + (take[i] - tp)
         pool[sl] = pool[sl] + tp
-        if holds[i]:
-            c = cells[i]
-            hb = hsum[c]
-            if hb < 1e-12:
-                hb = 1e-12
-            hgt = height[i]
-            r_rel = hgt / (hgt + h_ref * hb)
-            eff[i] = leaf[i] * np.exp(-k_ext * lam[c] * (1.0 - r_rel))
-        else:
-            eff[i] = 0.0
 
-    # `cellacc` återanvänds som bladarea vägd med skuggan.
+    # `cellacc` återanvänds som summan av plantornas ljusandelar (0342).
     for c in range(n_cells):
         cellacc[c] = 0.0
     for i in range(n):

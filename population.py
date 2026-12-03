@@ -28,6 +28,7 @@ import phenotype as _ph
 from phenotype import (
     _T_SOC,
     skada_per_anfall,
+    stjalk_hojd,
     LEAN_DM_FRAC,
     N_PER_KG_PROTEIN,
     MILK_DM_PROTEIN,
@@ -137,6 +138,85 @@ def _occupied_cells(store, fl) -> int:
     if c.size == 0:
         return 0
     return int(np.count_nonzero(np.bincount(c, minlength=int(store.n_cells))))
+
+
+# Golv för höjden i ljusets skikt, m. En planta utan stjälk har ingen blad-
+# täthet att dela ljuset efter; golvet håller `blad / H` ändligt.
+LJUS_HOJD_MIN = 1e-9
+
+
+def _ljus_i_skikt(cells: np.ndarray, hojd: np.ndarray, blad: np.ndarray,
+                  k: float) -> np.ndarray:
+    """
+    Andelen av cellens ljus som varje planta fångar, med höjden i meter
+    (0342, docs/vaxternas-livscykel.md 3.6).
+
+    Bladen ligger jämnt från marken till plantans höjd `H`, med tätheten
+    `d = blad / H` per meter (10.3: utan kronans bas är varje planta en buske
+    med blad från marken). Ljuset släcks ut enligt Beer i bladarean ovanför,
+    `exp(−k Λ(z))` (Monsi & Saeki 1953, refs/monsi-1953.pdf). Mellan två
+    plantors höjder är tätheten konstant, `ρ = Σ d` över plantorna som når
+    upp dit, och skiktet fångar `exp(−k Λ_topp) · (1 − exp(−k ρ Δh))`. Fångsten
+    delas efter varje plantas täthet i skiktet. Plantan får alltså
+    `a = d · Σ g` över skikten från sin topp ned till marken, där
+    `g = exp(−k Λ_topp) · (1 − exp(−k ρ Δh)) / ρ`.
+
+    Summan över cellen blir exakt `1 − exp(−k Σ blad)`, cellens fångst i 3.6,
+    eftersom skikten teleskoperar. Lika höga plantor ger ett skikt med
+    tjockleken noll och påverkar inte resultatet.
+
+    Summorna går i samma ordning som i kärnan (`flora_growth`): per cell,
+    efter fallande höjd och stabilt efter plantans ordning. Numpy-vägen tar
+    rang för rang, vektoriserat över cellerna.
+    """
+    n = cells.size
+    a = np.zeros(n, dtype=np.float64)
+    if n == 0:
+        return a
+    H = np.maximum(hojd, LJUS_HOJD_MIN)
+    d = blad / H
+    o = np.lexsort((-H, cells))
+    c_s = cells[o]
+    H_s, d_s, b_s = H[o], d[o], blad[o]
+    start = np.ones(n, dtype=bool)
+    start[1:] = c_s[1:] != c_s[:-1]
+    first = np.flatnonzero(start)
+    cnt = np.diff(np.append(first, n))
+    seg = np.cumsum(start) - 1
+    last = np.append(first[1:] - 1, n - 1)
+
+    # Nedåt: bladarean ovanför varje plantas topp och tätheten i skiktet
+    # under den.
+    lam_top = np.empty(n, dtype=np.float64)
+    rho = np.empty(n, dtype=np.float64)
+    D = np.zeros(first.size, dtype=np.float64)
+    B = np.zeros(first.size, dtype=np.float64)
+    for r in range(int(cnt.max())):
+        sg = np.flatnonzero(cnt > r)
+        p = first[sg] + r
+        lam_top[p] = np.maximum(0.0, B[sg] - H_s[p] * D[sg])
+        D[sg] += d_s[p]
+        B[sg] += b_s[p]
+        rho[p] = D[sg]
+
+    nxt = np.zeros(n, dtype=np.float64)
+    nxt[:-1] = H_s[1:]
+    nxt[last] = 0.0
+    dh = H_s - nxt
+    g = np.zeros(n, dtype=np.float64)
+    ok = rho > 0.0
+    g[ok] = np.exp(-k * lam_top[ok]) * (-np.expm1(-k * rho[ok] * dh[ok])) / rho[ok]
+
+    # Uppåt: summan av skikten från varje plantas topp till marken.
+    S = np.zeros(first.size, dtype=np.float64)
+    a_s = np.empty(n, dtype=np.float64)
+    for r in range(int(cnt.max()) - 1, -1, -1):
+        sg = np.flatnonzero(cnt > r)
+        p = first[sg] + r
+        S[sg] += g[p]
+        a_s[p] = d_s[p] * S[sg]
+    a[o] = a_s
+    return a
 
 
 @dataclass
@@ -3195,13 +3275,11 @@ class Population:
         # och den är mekanism och inte kostnadsparameter: en vedartad planta
         # bygger billigt i näring men bär mindre blad per kilo.
         #
-        # Höjden är m · s enligt docs/arkiv/substratets-struktur.md — strukturmassan
-        # är det som håller organismen uppe. Skuggan är Beer–Lambert i cellens
-        # bladarealindex, dämpad av hur hög plantan står i förhållande till
-        # cellens arealviktade medelhöjd. Det ger asymmetrin utan att kräva en
-        # sortering per cell: två bincounts räcker.
+        # Höjden är stjälkens höjd i meter ur mekaniken (0341), och skuggan är
+        # Beer–Lambert i bladarean ovanför varje höjd (0342). Det ersätter den
+        # relativa rangen mot cellens medelhöjd med `light_height_ref`, som
+        # saknade källa.
         k_ext = float(self.WP.light_extinction)
-        h_ref = max(1e-12, float(self.WP.light_height_ref))
         # Cellens inkomst vid full ljusfångst, kg vävnad per tick (0267).
         I_full = self._ljus_full_cell(dt)
 
@@ -3214,20 +3292,16 @@ class Population:
             sla * shoot * (1.0 - struct) / BK
             - sla * store.flora_leaf_deficit[fl].astype(np.float64, copy=False) / BK,
         )
-        # Höjden kommer ur stammen, inte ur hela kroppen: en planta blir inte
-        # längre av att bygga rot. Det var fel redan i 0061 men syns först när
-        # rot och skott skiljs åt.
-        height = shoot * struct
+        # Höjden i meter ur stjälkens mekanik (0341): Greenhill med styvheten
+        # ur förvedningen och skottets strukturmassa. Ljuset delas efter den i
+        # skikt (0342, `_ljus_i_skikt`): varje planta får det som bladen
+        # ovanför släpper igenom. `eff` är plantans andel av cellens ljus, och
+        # summan per cell är fångsten `1 − exp(−k Λ)`.
+        height = stjalk_hojd(shoot, struct)
 
         lam = np.bincount(cells[vi], weights=leaf[vi], minlength=n_cells)[:n_cells]
-        hsum = np.bincount(cells[vi], weights=leaf[vi] * height[vi], minlength=n_cells)[:n_cells]
-        hbar = np.zeros(n_cells, dtype=np.float64)
-        nz = lam > 0.0
-        hbar[nz] = hsum[nz] / lam[nz]
-
-        r_rel = height / (height + h_ref * np.maximum(hbar[cells], 1e-12))
-        shade = np.exp(-k_ext * lam[cells] * (1.0 - r_rel))
-        eff = np.where(holds, leaf * shade, 0.0)
+        eff = np.zeros(fl.size, dtype=np.float64)
+        eff[vi] = _ljus_i_skikt(cells[vi], height[vi], leaf[vi], k_ext)
 
         # Ljuset ur instrålningen (0267, Monteith): cellen fångar
         # `1 − exp(−k Λ)` av PAR, och fångsten delas efter blad · skugga.
@@ -3548,10 +3622,10 @@ class Population:
         return max(0.0, kvot / cell_m2)
 
     def _flora_cell_buffers(self, n_cells: int) -> tuple:
-        """Fyra återanvända cellindexerade skrivbuffertar åt tillväxtkärnan."""
+        """Tre återanvända cellindexerade skrivbuffertar åt tillväxtkärnan."""
         buf = self._flora_cell_buf
         if buf is None or int(buf[0].shape[0]) != int(n_cells):
-            buf = tuple(np.zeros(int(n_cells), dtype=np.float64) for _ in range(4))
+            buf = tuple(np.zeros(int(n_cells), dtype=np.float64) for _ in range(3))
             self._flora_cell_buf = buf
         return buf
 
@@ -3622,7 +3696,7 @@ class Population:
         resorb_out = np.zeros(n, dtype=np.float64)
         # Vävnad som andades bort i svälten (0294).
         svalt_out = np.zeros(n, dtype=np.float64)
-        claimed, lam, hsum, cellacc = self._flora_cell_buffers(n_cells)
+        claimed, lam, cellacc = self._flora_cell_buffers(n_cells)
 
         (shed_total, n_age, n_starve, produced, taken, died, light_lim,
          water_lim, transpired,
@@ -3643,7 +3717,6 @@ class Population:
             float(self.WP.root_area_per_kg),
             float(self.WP.leaf_area_per_kg),
             float(self.WP.light_extinction),
-            max(1e-12, float(self.WP.light_height_ref)),
             self._ljus_full_cell(dt),
             self._water_per_kg_effective(),
             *self._transpiration_skalarer(dt),
@@ -3658,7 +3731,7 @@ class Population:
             float(self.PP.flora_root_dieback),
             float(self.PP.flora_kvave_atertagning),
             shed_out, dying_out, dm_out, grow_out, dshed_out, resorb_out, svalt_out,
-            claimed, lam, hsum, cellacc,
+            claimed, lam, cellacc,
         )
 
         # Kärnan har redan dragit transpirationen ur `world.soil_water`, i

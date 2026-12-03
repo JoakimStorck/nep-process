@@ -274,8 +274,10 @@ I ordning:
       *Klar i 0341.*
    2. Ljuset delas efter höjden i meter. Varje planta får det ljus som
       bladen ovanför släpper igenom (Beer, Monsi & Saeki), i stället för
-      den relativa rangen med `light_height_ref`. Kort mätning med två
-      frön.
+      den relativa rangen med `light_height_ref`. *Klar i 0342:* massan
+      +11 % och medianplantan tre gånger tyngre på 50 år, men strukturen
+      delar sig inte än. Med bladen ända ned till marken får kapprustningen
+      ingen skärpa.
    3. Kronans bas ur kompensationspunkten (10.3).
 
 Skuggans nisch kan inte uppstå förrän beståndet sluter sig. Därför kommer

@@ -571,12 +571,6 @@ class WorldParams:
     # s = 0,70 ger 6,7 samma upptagsarea som den gamla regeln A = m / B_K.
     root_area_per_kg: float = 6.7
 
-    # Asymmetrins skärpa. Höjden är m · s — strukturmassan, alltså det som
-    # håller organismen uppe, enligt docs/arkiv/substratets-struktur.md. En planta
-    # som är dubbelt så hög som cellens medelhöjd får r = 0,67 och undgår två
-    # tredjedelar av skuggan.
-    light_height_ref: float = 1.0
-
     @property
     def uptake_rate_max(self) -> float:
         """Upptagstak i kg näring per månad och areaenhet."""

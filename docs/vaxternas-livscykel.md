@@ -152,16 +152,26 @@ frön); kol som inte ryms går till kropp.
 
 ```
 bladarea   = SLA · skott · (1 − s) / B_K         SLA = leaf_area_per_kg = 2,2 (20 m²/kg, 0268)
-höjd       = skott · s                           strukturmassan i stammen
-Λ          = Σ bladarea i cellen;  h̄ = bladareaviktad medelhöjd
-r          = höjd / (höjd + h_ref · h̄)           light_height_ref = 1,0
-skugga     = exp(−k · Λ · (1 − r))               light_extinction = 0,5
+höjd H     = stjalk_hojd(skott, s), m            Greenhill med Niklas 1995 (0341, 10.11a)
+Λ(z)       = Σ blad_j · max(0, H_j − z) / H_j    bladen jämnt från marken till H (0342)
+a_i        = ∫₀^H_i k · (blad_i / H_i) · exp(−k · Λ(z)) dz      light_extinction k = 0,5
 I_full     = ε · PAR(läge, t) · dygn · 100 m² / 1000       light_use_efficiency = 2,4
-ljus       = I_full · (1 − exp(−k · Λ)) · blad·skugga / Σ blad·skugga
+ljus       = I_full · a_i                        Σ a_i = 1 − exp(−k · Λ(0))
 ```
 
+**Ljuset i skikt efter höjd (0342).** Varje planta får det ljus som bladen
+ovanför släpper igenom, enligt Beer i bladarean ovanför varje höjd (Monsi &
+Saeki 1953, `refs/monsi-1953.pdf`). Integralen har en sluten form: mellan
+två plantors höjder är bladtätheten konstant, och skiktet fångar
+`exp(−k Λ_topp) · (1 − exp(−k ρ Δh))`, delat efter plantornas täthet där.
+Cellens fångst är densamma som förut, men den fördelas efter höjden i meter
+i stället för efter den relativa rangen `r = höjd / (höjd + h_ref · h̄)`.
+Rangen hade `light_height_ref` = 1,0 utan källa och höjden i kg. Bladen
+ligger från marken tills kronans bas finns (10.3): varje planta är en
+buske.
+
 Sedan 0267 kommer ljuset ur instrålningen (Monteith): cellen fångar
-`1 − exp(−k Λ)` av PAR, och fångsten delas efter blad gånger skugga. PAR ur
+`1 − exp(−k Λ)` av PAR, och fångsten delas i skikt efter höjden (0342). PAR ur
 latitud, kontinentalitet och årstid ägs av `klimat.par_dygn` (0266). ε är g
 torrsubstans per MJ absorberad PAR, ur Ruimy m.fl. 1995 (10.2). Taket
 `light_input` på 1,5 kg vävnad per cell och månad, konstant över året, utgick.

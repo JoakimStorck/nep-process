@@ -2767,6 +2767,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0339~~ | den öppna regionen är en sexhörning: raka sidor i gittrets radriktningar, glidspegling, bildens ruta | varldens-skala 5.3 punkt 1b, bilden 11.3, P10 | **klart**, se nedan — sidorna 0,97–1,03, hörncellerna 0,92; torusen bitidentisk |
 | ~~0340~~ | `oppen6` och `oppen6-utan-fauna` startar ur jämviktsmodellen i stället för `liten6`:s sådd, som gav 108 plantor per cell och 1,5 kg/m² | scenarierna, P10 | **klart**, se nedan — 16 000 plantor vid start, 26 000 efter fyra år; faunan 40 → 20 som förut; jämviktsmodellen utanför sin träning vid 30° N |
 | ~~0341~~ | höjden i meter ur stjälkens mekanik i `phenotype.stjalk_hojd` (Greenhill, Niklas 1995:s styvhet ur `s`); bilden läser den i stället för Niklas & Enquist | floran 10.11a, bilden 3 | **klart**, se nedan — bitidentiskt på `liten6`; medianhöjden i f6-256 0,90 m (förut 2,22) |
+| ~~0342~~ | ljuset delas i skikt efter höjden i meter (Beer i bladarean ovanför, bladen från marken till toppen) i stället för den relativa rangen med `light_height_ref` | floran 3.6, P6 punkt 5 | **klart**, se nedan — 50 år, två frön: stående massa +11 %, medianplantan 1,0 → 2,8 kg; strukturen hänger fortfarande inte ihop med storleken (0,05–0,06) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2986,6 +2987,66 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Ljuset i skikt efter höjden (0342)
+
+*Dynamikändring, P6 punkt 5 steg 2.* Skuggan var Beer i cellens hela
+bladarea, dämpad av en relativ rang `r = höjd / (höjd + h_ref · h̄)`.
+Höjden var strukturmassan i kg och `light_height_ref` = 1,0 saknade källa
+(granskningens H18). Nu har plantan höjden i meter ur stjälkens mekanik
+(0341). Dess blad ligger jämnt från marken till toppen, och den får det ljus
+som bladen ovanför släpper igenom:
+`a_i = ∫₀^H_i k · (blad_i / H_i) · exp(−k Λ(z)) dz` (Monsi & Saeki 1953).
+
+Integralen löses i sluten form. Mellan två höjder är bladtätheten konstant,
+och skiktet fångar `exp(−k Λ_topp) · (1 − exp(−k ρ Δh))`, som delas efter
+plantornas täthet. Cellens fångst är oförändrad, `Σ a = 1 − exp(−k Λ)`,
+eftersom skikten teleskoperar. Lika höga plantor ger ett skikt med
+tjockleken noll och påverkar inte resultatet.
+
+Numpy-vägen (`population._ljus_i_skikt`) går rang för rang, vektoriserat
+över cellerna. Kärnan grupperar plantorna per cell och sorterar dem stabilt
+efter fallande höjd, så att summorna går i samma ordning i båda vägarna.
+`light_height_ref` och cellbufferten `hsum` utgick.
+
+**Kontroller:**
+
+- Fångsten summerar till `1 − exp(−kΛ)` på 3·10⁻¹⁶ när.
+- Varje planta stämmer med en numerisk integration av `Λ(z)` till sex
+  siffror.
+- `--verify-flora-growth 200` på `liten6`, med omkring 90 plantor per
+  cell: numpy mot numba högst 2,9·10⁻¹⁵ relativt.
+- Rökprovet godkänns.
+
+**Mätt**, f6-256-utan-fauna-jamvikt, frö 1 och 2, 50 år mot 0341, medel
+över de sista tio åren (`runs/p342`):
+
+| | 0341 | 0342 |
+|---|---|---|
+| stående massa, g/m² (slutet) | 452 / 445 | 498 / 492 |
+| florans massa, t | 2 367 / 2 358 | 2 621 / 2 618 |
+| plantor | 269 400 / 265 500 | 265 700 / 264 200 |
+| plantans massa, median, kg | 0,97 / 1,00 | 2,78 / 2,90 |
+| plantans massa, p90, kg | 28,1 / 28,2 | 28,5 / 28,6 |
+| förnafall per månad, t | 22,4 / 22,4 | 24,5 / 24,7 |
+| strukturandel, medel | 0,545 / 0,542 | 0,553 / 0,551 |
+| rotandel, medel | 0,445 / 0,445 | 0,453 / 0,454 |
+| ljusbundna | 0,857 / 0,867 | 0,844 / 0,853 |
+| höjd p5/p50/p95 vid slutet, m | 0,38 / 0,99 / 2,78 | 0,39 / 1,24–1,28 / 2,81 |
+| korrelation log massa mot s | 0,060 / 0,064 | 0,064 / 0,051 |
+
+- **Massan och omsättningen stiger** med omkring tio procent.
+- **Mellanstorleken fylls ut:** medianplantan blir tre gånger tyngre
+  medan p90 står still.
+- **Strukturen delar sig inte.** Medlet stiger 0,008–0,009, och sambandet
+  mellan storlek och struktur är oförändrat. Med bladen ända ned till marken
+  skuggar en hög planta bara en del av en låg plantas blad. Kapprustningen
+  får skärpa först när kronans bas finns (steg 3, 10.3).
+- Takten var 158–162 ms/tick mot 147–149 med fyra körningar samtidigt. Det
+  är ingen ren mätning; skillnaden är högst omkring 7 %.
+
+**Förbehåll:** två frön och 50 år visar riktningen, inte jämvikten.
+Bladen ligger från marken tills kronans bas finns.
 
 ### Höjden ur stjälkens mekanik (0341)
 
