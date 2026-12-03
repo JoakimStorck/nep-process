@@ -438,6 +438,18 @@ class Grid:
         cells = self.cell_of_many(gx.ravel(), gy.ravel())
         return np.unique(np.asarray(cells, dtype=np.int64))
 
+    def cells_in_circle(self, cx: float, cy: float, r: float) -> np.ndarray:
+        """
+        Cellerna vars centrum ligger inom radien `r` från (cx, cy), kortaste
+        vägen kring torusen. Samplas som `cells_in_rect` och sållas sedan på
+        centrums avstånd.
+        """
+        c = self.cells_in_rect(cx, cy, r, r)
+        ex, ey = float(self.extent_x), float(self.extent_y)
+        dx = (np.asarray(self.cell_center_x)[c] - cx + 0.5 * ex) % ex - 0.5 * ex
+        dy = (np.asarray(self.cell_center_y)[c] - cy + 0.5 * ey) % ey - 0.5 * ey
+        return c[dx * dx + dy * dy <= float(r) * float(r)]
+
     def cells_within_many(self, cells: object, r: int) -> np.ndarray:
         """
         Grannskapen kring många celler på en gång.

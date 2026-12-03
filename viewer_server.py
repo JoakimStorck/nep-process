@@ -78,6 +78,7 @@ class _Client:
         # Senast begärda synliga utsnitt: (cx, cy, hw, hh) i världskoordinater,
         # eller None för "inga anspråksrader".
         self.view = None
+        self.nara = None          # närbandets cirkel (x, y, r) i längdenheter
         # Statiken skickas vid handskakningen, men bara om det redan finns en
         # bildruta att härleda den ur. Annars tar sändarslingan den vid första
         # rutan.
@@ -113,6 +114,10 @@ _WS_GUID = b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 _MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".png": "image/png", ".txt": "text/plain; charset=utf-8",
          "": "text/plain; charset=utf-8"}
+
+# Närbandets största radie, längdenheter (1 km). Plantorna skickas i varje
+# bildruta; vid 4 plantor per cell är 1 km omkring 125 000 plantor och 2,8 MB.
+NARA_MAX_R = 100.0
 
 WEB_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 
@@ -218,6 +223,21 @@ class ViewerServer:
         if not out:
             return None
         import numpy as _np
+        return _np.unique(_np.concatenate(out)) if len(out) > 1 else out[0]
+
+    def nara_cells(self, grid) -> object:
+        """
+        Cellerna i närbandets cirklar (P9 C1), eller None.
+
+        Unionen över klienterna, av samma skäl som `claim_cells`. En cirkel är
+        (x, y, r) i längdenheter och sätts med kommandot `nara`.
+        """
+        with self._lock:
+            cirklar = [c.nara for c in self._clients if getattr(c, "nara", None)]
+        if not cirklar:
+            return None
+        import numpy as _np
+        out = [grid.cells_in_circle(*v) for v in cirklar]
         return _np.unique(_np.concatenate(out)) if len(out) > 1 else out[0]
 
     def wants_frame(self) -> bool:
@@ -644,6 +664,17 @@ class ViewerServer:
                               float(msg["hw"]), float(msg["hh"]))
             except Exception:
                 c.view = None
+            return
+
+        # Närbandets cirkel kring kameran, i längdenheter: plantorna där skickas
+        # en och en i bildrutan. Inte styrning. Radien begränsas, så att en
+        # klient inte kan be om hela världens plantor per tick.
+        if cmd == "nara":
+            try:
+                r = float(msg.get("r", 0.0))
+                c.nara = None if r <= 0 else (float(msg["x"]), float(msg["y"]), min(r, NARA_MAX_R))
+            except Exception:
+                c.nara = None
             return
 
         # Rutorna klienten vill ha, som rektanglar i rutor med nivå. Inte

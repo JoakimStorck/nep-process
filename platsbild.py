@@ -40,7 +40,7 @@ import numpy as np
 
 # Längdskalan och plantans geometri ägs av `viewframe.py` sedan 0298, så att
 # stillbilden och vyn i realtid ritar samma planta (docs/bilden.md 10.3).
-from viewframe import CELLAREA_M2, METER_PER_ENHET, vaxtgeometri  # noqa: E402
+from viewframe import CELLAREA_M2, METER_PER_ENHET, hash01 as _hash01, plats_i_cellen, vaxtgeometri  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -122,19 +122,10 @@ def kor_och_spara(scenario: str, seed: int, ticks: int, path: str) -> None:
 #            böjlig som tuva. Gränsen styr bara ritningen (docs/bilden.md);
 #            kronans bas är noll tills kronan ur ljuset finns. Vyn i realtid
 #            väljer formen steglöst ur talen i stället (docs/bilden.md 10.3).
-#   plats    utströdd i cellen ur organismens id, alltså stabil mellan bilder.
+#   plats    utströdd i cellen ur organismens id, alltså stabil mellan bilder
+#            (`viewframe.plats_i_cellen`, samma som vyn i realtid).
 
 STYV_RITGRANS = 0.5
-
-
-def _hash01(ids, salt):
-    x = (ids.astype(np.uint64) + np.uint64(salt)) * np.uint64(0x9E3779B97F4A7C15)
-    x ^= x >> np.uint64(30)
-    x *= np.uint64(0xBF58476D1CE4E5B9)
-    x ^= x >> np.uint64(27)
-    x *= np.uint64(0x94D049BB133111EB)
-    x ^= x >> np.uint64(31)
-    return (x >> np.uint64(11)).astype(np.float64) / float(1 << 53)
 
 
 # ---------------------------------------------------------------------------
@@ -257,11 +248,7 @@ def rita(d, rad, kol, oga_m, yaw, pitch, fov, W, H, sla_m2=None):
     # Plantornas närområde: där ritas de en och en, och marken under visar jord.
     R_PLANTA = 160.0
     pid = d["fl_id"]
-    ux, uy = _hash01(pid, 1), _hash01(pid, 2)
-    rr = 0.53 * np.sqrt(ux)
-    th = 2 * math.pi * uy
-    px_e = g.cell_center_x[fl_cell] + rr * np.cos(th)
-    py_e = g.cell_center_y[fl_cell] + rr * np.sin(th)
+    px_e, py_e = plats_i_cellen(pid, fl_cell, g.cell_center_x, g.cell_center_y)
     PX, PY = lokal(px_e, py_e)
     dist_p = np.hypot(PX, PY)
     nara = np.flatnonzero(dist_p < R_PLANTA)

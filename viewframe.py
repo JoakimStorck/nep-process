@@ -101,7 +101,10 @@ import numpy as np
 # stället för att gissa den ur klassen.
 # 15: djurets våta massa i kg (`fauna_massa_kg`, P9 B5), så att klienten kan
 # rita kroppen i storlekskonventionen 0,33 · M^(1/3) m utan modellens M0.
-PROTOCOL_VERSION = 15
+# 16: närbandets plantor (P9 C1): id, plats, höjd, kronradie, bladandel och
+# struktur per planta i de celler en klient bett om med kommandot `nara`
+# (en cirkel kring kameran). 22 byte per planta; tomt när ingen frågar.
+PROTOCOL_VERSION = 16
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -190,6 +193,76 @@ def vaxtgeometri(mass, root, struct, deficit, cell, n_cells, sla, B_K, k):
     full = shoot * (1.0 - struct)
     bladfrac = np.where(full > 0, blad / np.maximum(full, 1e-30), 0.0)
     return L, r, bladfrac, tack_c
+
+
+# Plantans plats i cellen. Modellen har ingen: en planta har en cell och inget
+# mer. Konventionen strör ut den i en skiva med radien 0,53 cellbredder kring
+# cellens centrum, likformigt över ytan, ur organismens id (stabil mellan
+# bilder, eftersom id aldrig återanvänds). Stillbilden och vyn i realtid
+# använder samma funktion, så samma planta står på samma ställe i båda
+# (flyttad från `platsbild.py` i 0315).
+PLATS_RADIE = 0.53
+
+
+def hash01(ids, salt):
+    """Likformigt tal i [0, 1) ur id och salt (splitmix64)."""
+    x = (ids.astype(np.uint64) + np.uint64(salt)) * np.uint64(0x9E3779B97F4A7C15)
+    x ^= x >> np.uint64(30)
+    x *= np.uint64(0xBF58476D1CE4E5B9)
+    x ^= x >> np.uint64(27)
+    x *= np.uint64(0x94D049BB133111EB)
+    x ^= x >> np.uint64(31)
+    return (x >> np.uint64(11)).astype(np.float64) / float(1 << 53)
+
+
+def plats_i_cellen(ids, cell, center_x, center_y):
+    """Plantans plats i längdenheter (inte vikt kring torusen)."""
+    ux, uy = hash01(ids, 1), hash01(ids, 2)
+    rr = PLATS_RADIE * np.sqrt(ux)
+    th = 2 * math.pi * uy
+    return center_x[cell] + rr * np.cos(th), center_y[cell] + rr * np.sin(th)
+
+
+def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
+    """
+    Plantorna i närbandet (docs/bilden.md 9.6, P9 C1): varje planta vars cell
+    ligger i `nara_cells`, med plats, höjd, kronradie, bladandel och struktur.
+
+    Urvalet tar hela celler, så cellens täckning i `vaxtgeometri` räknas över
+    alla cellens plantor. `None` ger inga rader.
+    """
+    store, grid = pop.store, pop.grid
+    nc = int(grid.n_cells)
+    tom = {"id": np.zeros(0, np.int64), "x": np.zeros(0, np.float32),
+           "y": np.zeros(0, np.float32), "hojd": np.zeros(0, np.float32),
+           "krona": np.zeros(0, np.float32), "blad": np.zeros(0, np.float32),
+           "struktur": np.zeros(0, np.float32)}
+    if nara_cells is None:
+        return tom
+    keep = np.asarray(nara_cells, dtype=np.int64)
+    keep = keep[(keep >= 0) & (keep < nc)]
+    fl = _flora_slots(store)
+    if keep.size == 0 or fl.size == 0:
+        return tom
+    mask = np.zeros(nc, dtype=bool)
+    mask[keep] = True
+    s = fl[mask[store.cell_idx[fl]]]
+    if s.size == 0:
+        return tom
+    WP = pop.world.WP
+    cell = np.asarray(store.cell_idx[s], dtype=np.int64)
+    L, r, bladfrac, _ = vaxtgeometri(
+        store.mass[s], np.asarray(store.flora_root_mass[s], dtype=np.float64),
+        np.asarray(store.structure[s], dtype=np.float64),
+        np.asarray(store.flora_leaf_deficit[s], dtype=np.float64),
+        cell, nc, float(WP.leaf_area_per_kg), float(WP.B_K), float(WP.light_extinction))
+    ids = np.asarray(store.id[s], dtype=np.int64)
+    x, y = plats_i_cellen(ids, cell, np.asarray(grid.cell_center_x, dtype=np.float64),
+                          np.asarray(grid.cell_center_y, dtype=np.float64))
+    return {"id": ids, "x": x.astype(np.float32), "y": y.astype(np.float32),
+            "hojd": L.astype(np.float32), "krona": r.astype(np.float32),
+            "blad": bladfrac.astype(np.float32),
+            "struktur": np.asarray(store.structure[s], dtype=np.float32)}
 
 
 def _norm(x: np.ndarray, lo: float, hi: float) -> np.ndarray:
@@ -323,6 +396,18 @@ class ViewFrame:
     fauna_step: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     fauna_dir_mean: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     fauna_dir_sd: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+
+    # --- närbandets plantor (protokoll 16), en post per planta i de celler
+    # en klient bett om med `nara`; tomt annars ---
+    # Organism-id; plats i längdenheter (`plats_i_cellen`, ovikt); höjd och
+    # kronradie i meter, bladandel och struktur som andelar (`vaxtgeometri`).
+    flora_nara_id: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
+    flora_nara_x: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    flora_nara_y: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    flora_nara_hojd: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    flora_nara_krona: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    flora_nara_blad: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    flora_nara_struktur: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
     # --- HUD ---
     T_band: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
@@ -605,7 +690,7 @@ def _fauna_table(pop) -> dict[str, np.ndarray]:
 
 
 def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
-                   claim_cells=None) -> ViewFrame:
+                   claim_cells=None, nara_cells=None) -> ViewFrame:
     """
     Bygg en bildruta ur ett levande `Population`.
 
@@ -616,6 +701,9 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
     plantornas kilar ska vara upplösbara. `None` ger inga anspråksrader, vilket
     är förvalet: cellfälten räcker för att rita floran som täckningsgrad, och
     det är ändå allt en cell på fyra pixlar kan visa.
+
+    `nara_cells` är cellerna i närbandets cirklar (`ViewerServer.nara_cells`);
+    deras plantor skickas en och en. `None` ger inga.
     """
     store = pop.store
     world = pop.world
@@ -627,6 +715,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
 
     starts, share, fill, trait, cdir = _claim_table(pop, claim_cells)
     fa = _fauna_table(pop)
+    nf = _nara_flora(pop, nara_cells)
 
     fl = _flora_slots(store)
     flora_mass = float(np.sum(store.mass[fl], dtype=np.float64)) if fl.size else 0.0
@@ -689,6 +778,13 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         fauna_dir_sd=fa["dir_sd"],
         fauna_gest_frac=fa["gest_frac"],
         fauna_ready=fa["ready"],
+        flora_nara_id=nf["id"],
+        flora_nara_x=nf["x"],
+        flora_nara_y=nf["y"],
+        flora_nara_hojd=nf["hojd"],
+        flora_nara_krona=nf["krona"],
+        flora_nara_blad=nf["blad"],
+        flora_nara_struktur=nf["struktur"],
         # Klimatet är en skalär sedan latituden föll. Fältet behålls som en
         # array av längd ett tills viewerns HUD skrivs om — protokollet är
         # oförändrat, och profilen har bara krympt till sin sanna längd.
@@ -820,6 +916,9 @@ _WIRE_U8: dict[str, tuple[float, float]] = {
     # och ögat skiljer inte tvåhundrafemtiosex steg i en genomskinlig kil.
     "fauna_dir_food": (0.0, 1.0),
     "fauna_dir_temp": (0.0, 1.0),
+    # Närbandets andelar: formen väljs ur dem steglöst, och 1/255 syns inte.
+    "flora_nara_blad": (0.0, 1.0),
+    "flora_nara_struktur": (0.0, 1.0),
 }
 
 # Fält som kvantiseras till uint16. Höjden ritas från marken, där 8 bitar ger
