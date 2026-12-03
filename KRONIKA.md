@@ -2749,6 +2749,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0321~~ | Koschmieder-provet i sidan döljer allt utom himlen; sedan 0320 skymde plantorna tavlorna och kontrasten blev 0 | bilden, P9 B4 | **klart**, se nedan — 0,8776–0,8778 på 1 km och 0,7753–0,7755 på 2 km mot 0,8777 och 0,7704 |
 | ~~0322~~ | världen ritas en gång: bortom halva världens minsta utsträckning ersätts ytan av himlen vid horisonten, så att torusen inte upprepar sig från höjden; ett klot övervägt och förkastat | bilden, P9 | **klart**, se nedan — gränsen 1,19 km vid 256²; Koschmieder oförändrat; bilder före och efter |
 | ~~0323~~ | `Grid` med spökring: den öppna regionen som alternativ till torusen, randcellerna i grannmatrisen men utan egna rader, `-1` för det som ligger utanför regionen | världen, P10 | **klart**, se nedan — torusen bit för bit oförändrad; invarianten prövar båda |
+| ~~0324~~ | terrängen som fält över planet på den öppna regionen: fria vågvektorer, bandet i längdenheter, absolut havsnivå, formerna i fältets koordinater, höjd också för randcellerna | geologin, P10 | **klart**, se nedan — tre fönster bit för bit lika med 1024²-fönstret; torusens höjd oförändrad; `lambda_max` mätt 1,9–20 km |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2885,7 +2886,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
-| — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), nästa steg 2, terrängen som fält över planet |
+| — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), nästa steg 3, avrinningen och vattnet |
 
 ### Vad mätningarna ändrade i planen
 
@@ -2968,6 +2969,54 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Terrängen som fält över planet (0324)
+
+*Strukturpatch, P10 steg 2 (`docs/geologin-och-vattnet.md` 2.1).* När
+`Grid` är öppen väljer `generate_elevation` det nya
+`generate_elevation_plan`. Torusens väg är orörd.
+
+**Fältet:** `max_modes` moder med fria vågvektorer, våglängden
+log-likformig i [`lambda_min`, `lambda_max`] och riktningen och fasen
+likformiga. Vikten `a(λ) · k` ger samma spektrum som torusens gitter, där
+`a(λ)` är den knäckta potenslagen. Spridningen över planet är Hurstkurvans,
+`noise_sd · (lambda_max / lambda_ref)^hurst`, med landskapets band. Nya
+parametrar i `TerrainParams`: `lambda_max` (längdenheter, måste anges),
+`medelhojd` (längdenheter över havet), `fonster_rad` (jämn) och
+`fonster_kol`. Formernas positioner är längdenheter i fältet och måste
+anges; `_shapes` delar formmatematiken med fältet genom `_shapes_at`.
+`Grid` får `ring_row` och `ring_col`, eftersom fältet räknar positionerna ur
+cellens heltaliga rad och kolumn: `cell_center_x` är float32 och skulle ge
+olika bitar för samma punkt i två fönster. Kärnan `_synth_plan` saknar
+fastmath av samma skäl.
+
+**Mätt:**
+
+- *Fönstret:* 256² vid rad och kolumn 384, 64 × 255 vid rad 2 och kolumn
+  101 och 300 × 323 vid rad 700 ur ett 1024²-fönster med samma frö: bit för
+  bit samma höjd i alla gemensamma celler (66 562, 16 960 och 97 823),
+  randcellerna inräknade. 1024² med ring tar 5,9 s.
+- *Bandets övre ände* (`runs/terrang-plan/`, tabell och bild i geologin
+  2.1): från 1,9 km till 20 km växer spridningen över planet från 4,1 till
+  18,5 m, men brantaste fallet sjunker från 0,035 till 0,012, och havet i ett
+  256²-fönster går från 11–24 % till 0–100 % beroende på var fönstret
+  ligger. Vid 1,9 km är sänkorna en jämn textur av innanhav; från 5 km har
+  landskapet landformer större än fönstret.
+- *Spänningen i konstanterna:* normeringen följer Hurstkurvan (H = 0,64),
+  men spektret över knäcken har `beta` 2,4 (H = 1,4). Ett längre band flyttar
+  därför energi från de korta vågorna till de långa. `beta` kalibrerades för
+  dräneringen i en liten torusvärld.
+
+**Inte kopplat ännu:** världen bygger fortfarande torusen. Fältets längd är
+`n_total`, och avrinningen tar emot det i steg 3. Validering av
+scenarionycklar som bara gäller den ena randen (`hav_andel`, `hav_lutning`,
+`lambda_max_frac` mot `lambda_max`, `medelhojd`, fönstret) kommer med
+scenarionyckeln.
+
+**Bitprov:** torusens höjd bit för bit oförändrad i `liten6`, `f6-256`,
+`f5-terrang` och `geo-d-placerad-sjo` (den sista med placerade former).
+Rökprovet `liten6` 400 tick frö 1 mot ren HEAD: noll skillnad utom
+tidtagningen, invariantsviten godkänd.
 
 ### `Grid` med spökring (0323)
 

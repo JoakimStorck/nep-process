@@ -44,6 +44,16 @@ ett berg blir inte högre för att kartan blir större.
 
 Havsnivån är noll per definition. Enheten är godtycklig men delas med `water`,
 eftersom fri yta är `elevation + water`.
+
+**Fältet över planet** (`docs/geologin-och-vattnet.md` 2.1, P10). Allt ovan
+gäller torusen. På den öppna regionen (`Grid(rand="oppen")`) är terrängen ett
+fält över planet och regionen ett fönster i det: **ett frö är ett landskap.**
+Vågvektorerna är fria i stället för heltaliga över världens utsträckning,
+bandets båda ändar är i längdenheter (`lambda_max`), havsnivån är absolut
+(`medelhojd`), formernas positioner är i längdenheter i fältet, och fönstret
+ligger på cellgittret (`fonster_rad`, `fonster_kol`). Ingen standardbassäng.
+Ingenting i höjden beror på fönstret, så två överlappande fönster ger bit för
+bit samma höjd. Höjden räknas också för randcellerna.
 """
 
 from __future__ import annotations
@@ -257,6 +267,26 @@ class TerrainParams:
     # Se `_shapes` för formtyperna.
     former: list | None = None
 
+    # --- Fältet över planet, bara på den öppna regionen (P10) -----------------
+    #
+    # Bandets övre ände i längdenheter: landskapets största landform, och
+    # därmed en egenskap hos landskapet och inte hos kartan. Den får vara
+    # längre än regionen; de långa vågorna syns då i fönstret som en lutning.
+    # Spridningen över planet följer Hurstkurvan ovan,
+    # `noise_sd · (lambda_max / lambda_ref)^hurst`. Måste anges (> 0) på den
+    # öppna regionen. 192 ger samma spridning som bruset i 256²-torusen.
+    lambda_max: float = 0.0
+
+    # Landskapets medelhöjd över havet, i längdenheter (10 m). Havsnivån är noll,
+    # och havet ligger där fältet går under `-medelhojd`.
+    medelhojd: float = 0.0
+
+    # Fönstrets läge i fältet: regionens cell (0, 0) är fältets cell
+    # (`fonster_rad`, `fonster_kol`). Raden måste vara jämn, annars stämmer inte
+    # radförskjutningen, och två fönster samplar då olika punkter.
+    fonster_rad: int = 0
+    fonster_kol: int = 0
+
 
 @_njit(cache=True, fastmath=True, parallel=True)
 def _synth(x, y, kx, ky, amp, phase, inv_Lx, inv_Ly, out):
@@ -269,6 +299,24 @@ def _synth(x, y, kx, ky, amp, phase, inv_Lx, inv_Ly, out):
         yi = y[i] * inv_Ly
         for j in range(m):
             s += amp[j] * math.cos(two_pi * (kx[j] * xi + ky[j] * yi) + phase[j])
+        out[i] = s
+
+
+@_njit(cache=True, fastmath=False, parallel=True)
+def _synth_plan(x, y, kx, ky, amp, phase, out):
+    """
+    Fältet över planet i punkterna `(x, y)`. Vågvektorerna är i radianer per
+    längdenhet. Utan fastmath: summan över moderna tas i samma ordning för
+    varje punkt, så samma punkt ger samma bitar i varje fönster.
+    """
+    n = x.shape[0]
+    m = kx.shape[0]
+    for i in _prange(n):
+        s = 0.0
+        xi = x[i]
+        yi = y[i]
+        for j in range(m):
+            s += amp[j] * math.cos(kx[j] * xi + ky[j] * yi + phase[j])
         out[i] = s
 
 
@@ -362,6 +410,96 @@ def _modes(tp: TerrainParams, Lx: float, Ly: float, lam_max: float, rng):
     return kx, ky, amp, phase
 
 
+def _modes_plan(tp: TerrainParams, rng):
+    """
+    Moderna för fältet över planet: våglängden log-likformig i bandet,
+    riktningen och fasen likformiga. Ingenting beror på fönstret.
+
+    Spektralformen är densamma som torusens: på torusens gitter har varje mod
+    amplituden `a(λ)` (knäckt potenslag vid `lambda_bryt`), och gittret har
+    likformig täthet i vågtalsplanet. Ett urval som är log-likformigt i |k|
+    har tätheten `1 / (2π k² ln(kmax/kmin))` per ytenhet, så varje mod får
+    vikten `a(λ) · k` för att summan ska ha samma spektrum. Konstanterna faller
+    i normeringen.
+    """
+    lam_min = float(tp.lambda_min)
+    lam_max = float(tp.lambda_max)
+    m = int(tp.max_modes)
+    if m <= 0:
+        raise ValueError("max_modes måste vara positivt i fältet över planet")
+    u = rng.uniform(0.0, 1.0, size=m)
+    theta = rng.uniform(0.0, 2.0 * math.pi, size=m)
+    phase = rng.uniform(0.0, 2.0 * math.pi, size=m)
+
+    k = np.exp(-math.log(lam_max) + u * math.log(lam_max / lam_min))   # cykler per längdenhet
+    lam = 1.0 / k
+    lb = max(1e-9, float(tp.lambda_bryt))
+    a = np.where(lam >= lb,
+                 lam ** float(tp.beta),
+                 (lb ** float(tp.beta)) * (lam / lb) ** float(tp.beta_kort))
+    amp = a * k
+    kx = 2.0 * math.pi * k * np.cos(theta)
+    ky = 2.0 * math.pi * k * np.sin(theta)
+    return kx, ky, amp, phase
+
+
+def plan_xy(grid, tp: TerrainParams) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Fältkoordinaterna för regionens celler och därefter randcellernas, i
+    längdenheter. De räknas ur cellens heltaliga rad och kolumn i fältet och
+    inte ur `cell_center_x`, som är float32: samma cell ska ge samma punkt i
+    varje fönster, bit för bit.
+    """
+    W = int(grid.width)
+    n = int(grid.n_cells)
+    c = np.arange(n, dtype=np.int64)
+    rows = np.concatenate((c // W, np.asarray(grid.ring_row, dtype=np.int64)))
+    cols = np.concatenate((c % W, np.asarray(grid.ring_col, dtype=np.int64)))
+    rf = rows + int(tp.fonster_rad)
+    cf = cols + int(tp.fonster_kol)
+    odd = (rf & 1).astype(np.float64)
+    x = (cf.astype(np.float64) + 0.5 + 0.5 * odd) * float(grid.COL_SPACING)
+    y = (rf.astype(np.float64) + 0.5) * float(grid.ROW_SPACING)
+    return x, y
+
+
+def generate_elevation_plan(grid, tp: TerrainParams) -> np.ndarray:
+    """
+    Höjd för regionens celler och randcellerna (`n_total`), float32, ur
+    fältet över planet. Havsnivån är noll.
+
+    Spridningen över planet är `noise_sd · (lambda_max / lambda_ref)^hurst`:
+    Hurstkurvan, med landskapets band i stället för fönstrets.
+    """
+    if float(tp.lambda_max) <= 0.0:
+        raise ValueError("terrängen över planet kräver lambda_max > 0 (längdenheter)")
+    if float(tp.lambda_max) < float(tp.lambda_min):
+        raise ValueError("lambda_max är kortare än lambda_min")
+    if int(tp.fonster_rad) % 2 != 0:
+        raise ValueError("fonster_rad måste vara jämnt: radförskjutningen följer radens paritet")
+
+    x, y = plan_xy(grid, tp)
+    rng = np.random.default_rng(int(tp.seed))
+    kx, ky, amp, phase = _modes_plan(tp, rng)
+
+    out = np.empty(x.shape[0], dtype=np.float64)
+    if HAVE_NUMBA:
+        _synth_plan(x, y, kx, ky, amp, phase, out)
+    else:  # pragma: no cover - endast utan numba
+        out[:] = 0.0
+        for j in range(amp.shape[0]):
+            out += amp[j] * np.cos(kx[j] * x + ky[j] * y + phase[j])
+
+    sd = math.sqrt(float((amp ** 2).sum()) * 0.5)
+    skala = amp_scale(tp, float(tp.lambda_max))
+    land = (out / sd) * (float(tp.noise_sd) * skala)
+
+    forms = getattr(tp, "former", None)
+    struct = _shapes_at(x, y, forms, 1.0, 1.0, wrap=False) if forms else 0.0
+    z = float(tp.medelhojd) + land + struct
+    return (float(tp.relief) * z).astype(np.float32, copy=False)
+
+
 def _default_shapes(grid, tp, lam_max: float, skala: float) -> list:
     """
     Formlistan när scenariot inte anger någon: **den regionala lutningen mot
@@ -422,20 +560,39 @@ def _shapes(grid, tp, forms) -> np.ndarray:
     Höjder och djup är i cellängder, samma enhet som allt annat vågrätt.
     """
     n = int(grid.n_cells)
-    out = np.zeros(n, dtype=np.float64)
     if not forms:
-        return out
+        return np.zeros(n, dtype=np.float64)
 
     x = np.asarray(grid.cell_center_x, dtype=np.float64)
     y = np.asarray(grid.cell_center_y, dtype=np.float64)
     Lx = float(grid.extent_x)
     Ly = float(grid.extent_y)
+    return _shapes_at(x, y, forms, Lx, Ly, wrap=True)
+
+
+def _shapes_at(x, y, forms, Lx: float, Ly: float, wrap: bool) -> np.ndarray:
+    """
+    Formernas summa i punkterna `(x, y)`.
+
+    På torusen (`wrap`) är positionerna andel av utsträckningen `Lx`, `Ly`, och
+    avstånden tas kortaste vägen kring torusen. I fältet över planet är
+    positionerna längdenheter i fältet (`Lx = Ly = 1`) och avstånden raka.
+    """
+    out = np.zeros(x.shape[0], dtype=np.float64)
+
     def _wrapped_delta(px, py):
         dx = x - px
         dy = y - py
-        dx -= Lx * np.round(dx / Lx)
-        dy -= Ly * np.round(dy / Ly)
+        if wrap:
+            dx -= Lx * np.round(dx / Lx)
+            dy -= Ly * np.round(dy / Ly)
         return dx, dy
+
+    def _pos(f, nyckel):
+        if not wrap and nyckel not in f:
+            raise ValueError(f"terrängform utan {nyckel!r}: i fältet över planet "
+                             "har formen ingen förvald plats")
+        return float(f.get(nyckel, 0.5))
 
     for f in forms:
         typ = str(f.get("typ", "")).strip().lower()
@@ -449,8 +606,8 @@ def _shapes(grid, tp, forms) -> np.ndarray:
             # en rund bassäng når inte hörnen i en värld som är fyra gånger
             # högre än bred. En landform har ingen anledning att vara elliptisk
             # och anger bara `radie`.
-            px = float(f.get("x", 0.5)) * Lx
-            py = float(f.get("y", 0.5)) * Ly
+            px = _pos(f, "x") * Lx
+            py = _pos(f, "y") * Ly
             r = max(1e-9, float(f.get("radie", 10.0)))
             rx = max(1e-9, float(f.get("radie_x", r)))
             ry = max(1e-9, float(f.get("radie_y", r)))
@@ -462,6 +619,9 @@ def _shapes(grid, tp, forms) -> np.ndarray:
         elif typ in ("rygg", "ridge"):
             # En höjdrygg längs en sträcka. Avståndet tas till segmentet, så
             # ryggen har ändar i stället för att vara en oändlig vägg.
+            if not wrap and ("fran" not in f or "till" not in f):
+                raise ValueError("ryggen saknar 'fran' eller 'till': i fältet över "
+                                 "planet har formen ingen förvald plats")
             ax, ay = [float(v) for v in f.get("fran", (0.2, 0.5))]
             bx, by = [float(v) for v in f.get("till", (0.8, 0.5))]
             ax *= Lx; ay *= Ly; bx *= Lx; by *= Ly
@@ -496,7 +656,12 @@ def generate_elevation(grid, tp: TerrainParams) -> np.ndarray:
     Höjd per cell, float32, med havsnivån vid noll.
 
     Deterministisk i `tp.seed`: samma frö och samma geometri ger samma värld.
+
+    På den öppna regionen är det fältet över planet (`generate_elevation_plan`),
+    med längden `n_total`.
     """
+    if not bool(getattr(grid, "torus", True)):
+        return generate_elevation_plan(grid, tp)
     x = np.asarray(grid.cell_center_x, dtype=np.float64)
     y = np.asarray(grid.cell_center_y, dtype=np.float64)
     Lx = float(grid.extent_x)

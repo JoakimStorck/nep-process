@@ -118,9 +118,10 @@ Därför får ingenting i terrängen bero på fönstret:
 
 - **Bandets båda ändar** anges i längdenheter (`lambda_min` är det redan;
   `lambda_max_frac` går).
-- **Höjdskalan** är landskapets. `amp_scale`, som räknar om amplituden
-  efter fönstrets band, går, och reliefen blir en egenskap hos landskapet
-  och inte hos kartan (jämför P7: 53 m i scenariot mot landets 20–29 m).
+- **Höjdskalan** är landskapets. Normeringen ur Hurstkurvan
+  (`amp_scale`) räknas med landskapets band och inte fönstrets, så
+  reliefen blir en egenskap hos landskapet och inte hos kartan (jämför P7:
+  53 m i scenariot mot landets 20–29 m).
 - **De placerade formerna** får absoluta koordinater i landskapet, i
   längdenheter, i stället för andel av världens utsträckning. Annars
   flyttar en rygg med fönstret.
@@ -153,6 +154,67 @@ cellerna innanför fyller avrinningen sänkan upp till randen, och det blir
 en sjö mot randen som i landskapet kanske hade runnit vidare utanför. Hur
 ofta det händer mäts i P10:s avrinningssteg. Botemedlet är omlandets
 avrinning, inte en regel vid randen.
+
+#### Fältet som det är byggt — *Byggt* (0324), inte kopplat till världen
+
+`terrain.generate_elevation_plan`, vald av `generate_elevation` när
+`Grid` är öppen. Höjden räknas för regionens celler och randcellerna
+(`n_total`).
+
+- **Moderna:** `max_modes` (4 096) moder med våglängden log-likformig i
+  [`lambda_min`, `lambda_max`], riktningen och fasen likformiga. Varje mod
+  har vikten `a(λ) · k`, där `a(λ)` är torusens knäckta potenslag (`beta`,
+  `beta_kort`, `lambda_bryt`); faktorn `k` gör att urvalet får samma
+  spektrum som torusens gitter, som har likformig täthet i vågtalsplanet.
+- **Spridningen över planet** är `noise_sd · (lambda_max / lambda_ref)^hurst`,
+  samma Hurstnormering som torusens med landskapets band.
+- **Positionerna** räknas ur cellens heltaliga rad och kolumn i fältet
+  (`plan_xy`), inte ur `cell_center_x` (float32), och kärnan
+  (`_synth_plan`) saknar fastmath, så att summan tas i samma ordning för
+  varje punkt.
+- **Höjden** är `relief · (medelhojd + fält + former)`. Formernas `x`, `y`,
+  `fran` och `till` är längdenheter i fältet och måste anges.
+
+**Mätt (0324):**
+
+- *Fönstret:* tre fönster ur ett 1024²-fönster med samma frö, 256² vid rad
+  och kolumn 384, 64 × 255 vid rad 2 och kolumn 101 och 300 × 323 vid rad
+  700, ger bit för bit samma höjd i alla gemensamma celler, randcellerna
+  inräknade.
+- *Bandets övre ände* (frö 1, `beta` 2,4, `runs/terrang-plan/`, bild i
+  `lambda-max.png`):
+
+  | `lambda_max` | spridning över planet | 256²-fönster: spridning, spann | brantaste fall, median | planlutning i 256² | hav i nio 256²-fönster |
+  |---|---|---|---|---|---|
+  | 192 (1,9 km) | 4,1 m | 3,3–4,4 m, 18–27 m | 0,035 | 0,0006–0,0008 | 11–24 % |
+  | 500 (5 km) | 7,6 m | 4,7–8,8 m, 28–41 m | 0,022 | 0,003–0,008 | 3–56 % |
+  | 1 000 (10 km) | 11,9 m | 2,8–9,6 m, 19–39 m | 0,012 | 0,001–0,012 | 0–34 % |
+  | 2 000 (20 km) | 18,5 m | 3,4–8,7 m, 17–40 m | 0,012 | 0,003–0,011 | 0–100 % |
+
+  Jämförelse: torusen i `f6-256`, med skålen, har spridningen 7,4 m,
+  spannet 34 m och brantaste fall 0,028. Havet i tabellen är allt under
+  noll med `medelhojd` satt till 0,84 gånger spridningen, alltså 20 % hav
+  över planet om fältet vore normalfördelat; om det hänger ihop med randen
+  är inte prövat.
+
+  Vid 1,9 km ligger sänkorna som en jämn textur av innanhav, och varje
+  fönster ser likadant ut. Från 5 km har landskapet landformer större än
+  fönstret: vikar, uddar och en lutning i fönstret. Vid 20 km är ett 256²-
+  fönster antingen land eller hav.
+
+  **Spektret och normeringen drar åt olika håll.** Normeringen ger
+  spridningen över planet ur Hurstkurvan (H = 0,64), men spektret över
+  knäcken har `beta` 2,4. Det motsvarar H = 1,4 och lägger nästan all energi i
+  de längsta vågorna. Ett längre `lambda_max` flyttar därför energi från de
+  korta vågorna till de långa, och brantaste fallet sjunker från 0,035 till
+  0,012. Inom ett landskap är det ett konstantval och inget fönsterfel, men
+  `beta` 2,4 kalibrerades för att samla dräneringen i en liten torusvärld
+  och har ingen källa på landskapsskala.
+
+**Konstanterna väntar på användaren:** `lambda_max`, `medelhojd` och
+fönstrets läge i scenarierna, och om `beta` ska följa Hurstkurvan över
+knäcken. Sjöandelen och dräneringens organisation mäts i P10 steg 3, och
+det är dem valet hänger på.
 
 ---
 

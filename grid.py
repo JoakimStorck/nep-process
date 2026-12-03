@@ -30,6 +30,8 @@ class Grid:
         cell_center_y   (n_cells,) float32
         ring_center_x   (n_ring,) float32 — randcellernas centrum
         ring_center_y   (n_ring,) float32
+        ring_row        (n_ring,) int32 — randcellernas rad och kolumn, -1 till
+        ring_col        (n_ring,) int32   height respektive width
 
     **Randen** (`rand`, `docs/varldens-skala.md` 5). `"torus"` wrappar i båda
     led och är den byggda världen. `"oppen"` är regionen som ett utsnitt ur ett
@@ -80,6 +82,8 @@ class Grid:
     n_total: int = field(init=False, repr=False, compare=False)
     ring_center_x: np.ndarray = field(init=False, repr=False, compare=False)
     ring_center_y: np.ndarray = field(init=False, repr=False, compare=False)
+    ring_row: np.ndarray = field(init=False, repr=False, compare=False)
+    ring_col: np.ndarray = field(init=False, repr=False, compare=False)
     neighbor_idx: np.ndarray = field(init=False, repr=False, compare=False)
     neighbor_mask: np.ndarray = field(init=False, repr=False, compare=False)
     cell_lat: np.ndarray = field(init=False, repr=False, compare=False)
@@ -222,6 +226,8 @@ class Grid:
         object.__setattr__(self, "n_total", int(n + ring_r.size))
         object.__setattr__(self, "ring_center_x", rcx)
         object.__setattr__(self, "ring_center_y", rcy)
+        object.__setattr__(self, "ring_row", ring_r.astype(np.int32))
+        object.__setattr__(self, "ring_col", ring_c.astype(np.int32))
         object.__setattr__(self, "neighbor_idx", neighbor_idx)
         object.__setattr__(self, "neighbor_mask", neighbor_mask)
         object.__setattr__(self, "cell_lat", lat)

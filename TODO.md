@@ -364,11 +364,11 @@ med invarianterna. En ändring per commit.
    `neighbor_idx`; höjden, näringen, avrinningen och florans anspråk läses
    genom den och får längden `n_total` i sina steg. Scenarionyckeln
    `varld.rand` kommer när världen kan köras på den öppna regionen.
-2. **Terrängen som fält över planet.** Fria vågvektorer, bandet i
-   längdenheter, absolut havsnivå med landskapets medelhöjd och fönstrets
-   läge i scenariot, ingen standardbassäng; ringen får höjd ur fältet.
-   Mätt: relief, hav- och sjöandel, och att 256² är ett fönster i 1024²
-   (samma höjd i samma punkt).
+2. *Terrängen som fält över planet: klar (0324).* Tre fönster bit för bit
+   lika med 1024²-fönstret. `lambda_max` mätt från 1,9 till 20 km
+   (geologin 2.1): ett längre band ger landformer större än fönstret men ett
+   flackare lokalt fall, eftersom `beta` 2,4 och Hurstkurvan drar åt olika
+   håll. Konstanterna väljs efter steg 3.
 3. **Avrinningen och vattnet.** Nätet rotat i hav och rand; havet är det
    som ligger under noll och hänger ihop med randen; hydro, urlakning och
    sediment bokför det som når randen. Mätt: hur mycket som går ut, och hur
@@ -405,6 +405,7 @@ inflöde uppströms och havet utanför, konkret eller statistiskt.
 | havet och omlandet utanför regionen: konkret eller statistiskt | P10, därefter | varldens-skala 6 |
 | invandringens takt, plats och arvsmassa | P10 steg 6 | varldens-skala 5.3 |
 | vad bilden visar bortom randen | P10 steg 7 | bilden 11.3 |
+| terrängens konstanter i fältet: `lambda_max`, `medelhojd`, fönstret, och om `beta` ska följa Hurstkurvan över knäcken | P10, efter steg 3 | geologin 2.1 |
 
 ---
 
