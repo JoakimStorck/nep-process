@@ -689,7 +689,8 @@ rå WebGL2 är avgjort: three.js, sparad i repot (avsnitt 16).
   dem, i grön kanal och linjärt (`prov.koschmieder`). Vid solhöjd 21,5°:
   0,881 på 1 km, 0,771 på 2 km och 0,524 på 5 km. Vid 5,8°: 0,876, 0,772 och
   0,525. Koschmieder ger 0,878, 0,770 och 0,521. Avvikelsen är högst 0,7 %,
-  mot kravet 5 %.
+  mot kravet 5 %. Provet döljer allt utom himlen (0321): efter mellanbandet
+  (0320) stod plantorna mellan kameran och tavlorna, och kontrasten blev 0.
 
 ## 13. Djuren — *Beslutat* (2 december)
 

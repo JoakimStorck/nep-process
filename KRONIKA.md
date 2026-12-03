@@ -2746,6 +2746,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0318~~ | mellanbandets plantor i rutor: rutgruppen `plantor` med eget blockformat, begärd med `plantrutor`, ny bild högst var 4:e sekund (protokoll 17) | bilden, P9 C4 | **klart**, se nedan — hela 256²-världen 235 897 plantor i 2,0 MB; platsfel under 6 mm; 21 ms per bild i simuleringens tråd; bitprov noll skillnad |
 | ~~0319~~ | plantans ton ur id i båda banden (protokoll 18), så att samma planta får samma färg och form nära och på avstånd | bilden, P9 C4 | **klart**, se nedan — 1 byte per planta; bitprov noll skillnad; självtestet OK |
 | ~~0320~~ | mellanbandet i webbläsaren: varje planta till 1,5 km med färre trianglar, tuvan som ny form, dithering mellan banden | bilden, P9 C4 | **klart**, se nedan — 440 000–460 000 plantor; ombyggnaden 2 ms, uppackningen i kö högst 4 ms per bild; bildtakten på arbetsstationen inte mätt |
+| ~~0321~~ | Koschmieder-provet i sidan döljer allt utom himlen; sedan 0320 skymde plantorna tavlorna och kontrasten blev 0 | bilden, P9 B4 | **klart**, se nedan — 0,8776–0,8778 på 1 km och 0,7753–0,7755 på 2 km mot 0,8777 och 0,7704 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2964,6 +2965,20 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Koschmieder-provet döljer allt utom himlen (0321)
+
+*Rättelse i provet, P9 B4 (`docs/bilden.md` 12).* Provet ställer svarta
+tavlor på 1 och 2 km och läser kontrasten mot himlen bakom dem. Det dolde
+terrängen och vattnet, men inte plantorna. Efter 0320 står mellanbandets
+plantor ute till 1,5 km, och de skymde tavlorna: på HEAD blev kontrasten 0
+på båda avstånden (avvikelsen −100 %). Upptäckt när världens gräns provades.
+Provet döljer nu allt i scenen utom himlen och visar det igen efteråt.
+
+**Mätt** i `f6-256-utan-fauna-jamvikt`, klockan 12, två körningar:
+kontrasten 0,8776 och 0,8778 på 1 km och 0,7755 och 0,7753 på 2 km, mot
+Koschmieders 0,8777 och 0,7704. Avvikelsen är högst 0,7 %, som i 0310.
+Plantorna syns igen efter provet.
 
 ### Mellanbandet i webbläsaren (0320)
 

@@ -2,9 +2,10 @@
 //
 // koschmieder(): kontrasten hos svarta tavlor på 1 och 2 km mot himlen vid
 // horisonten bakom dem, mot Koschmieders C = exp(−σ d) med σ = 3,912/V
-// (avsnitt 9.3). Tavlorna ritas med samma luftperspektiv som marken. Terrängen
-// och vattnet döljs under provet, eftersom horisonten i en torusvärld alltid
-// är land. Bilden läses linjärt, utan tonmappning, i den gröna kanalen
+// (avsnitt 9.3). Tavlorna ritas med samma luftperspektiv som marken. Allt
+// utom himlen döljs under provet: terrängen och vattnet, eftersom horisonten
+// i en torusvärld alltid är land, och plantorna och djuren, som annars står
+// mellan kameran och tavlorna (sedan mellanbandet, 0320). Bilden läses linjärt, utan tonmappning, i den gröna kanalen
 // (550 nm, sikten definieras där) och i luminansen.
 
 import * as THREE from "three";
@@ -33,8 +34,8 @@ export function koschmieder(state, avstand = [1000, 2000]) {
   const { renderer, scene, kamera, atm } = state;
   const gl = renderer.getContext();
   const dolda = [];
-  for (const o of [...(state.terrang?.nivaer ?? []), ...(state.vatten?.nivaer ?? [])]) {
-    if (o.visible) { o.visible = false; dolda.push(o); }
+  for (const o of scene.children) {
+    if (o !== atm.himmel && o.visible) { o.visible = false; dolda.push(o); }
   }
   const tm = renderer.toneMapping, cs = renderer.outputColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
