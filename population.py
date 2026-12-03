@@ -386,6 +386,13 @@ class PopParams:
     # refs/vergutz-2012.pdf, s. 211; gräs 74,6 %). Rötterna återtar knappt
     # något (Gordon & Jackson 2000: levande och döda fina rötter har samma N).
     flora_kvave_atertagning: float = 0.621
+    # Stående döda (0361): andelen av plantans stående döda som faller till
+    # förnan per månad. Skottets förnafall står kvar som döda blad och strån
+    # tills det vittrar och faller. **Konvention**, inte förankrad i en källa:
+    # 0,1 per månad ger en uppehållstid på tio månader, så att det som dör på
+    # hösten står kvar genom vintern. Storleksordningen ska prövas mot
+    # mätningar av stående dött i gräsmark (TODO.md).
+    flora_dod_fall: float = 0.1
 
     # sampling
     sample_dt: float = 1.0
@@ -2909,7 +2916,10 @@ class Population:
         # Nås numera bara av plantor utan rotmassa alls. Betning kan inte längre
         # döda en planta med rot; svältdöden i tillväxtpasset tar den som betats
         # under sitt golv.
-        for s_dead in sl[(new_m <= 1e-12) & tagna]:
+        doda = sl[(new_m <= 1e-12) & tagna]
+        if doda.size:
+            self._staende_dod_faller(doda)
+        for s_dead in doda:
             self._release_flora_slot(int(s_dead))
 
         if got > 0.0:
@@ -3135,11 +3145,10 @@ class Population:
         self._last_flora_shed = float(shed[shedding].sum()) if np.any(shedding) else 0.0
         if np.any(shedding):
             store.mass[fl[shedding]] = stored_left[shedding]
-            s_sh = struct[shedding] + D_rem[shedding] / shed[shedding]
-            world.excrete_cells(
-                cells[shedding], shed[shedding], s_sh,
-                shed[shedding] * nutrient_content_array(s_sh) - resorb[shedding],
-            )
+        # Skottets del av förnafallet blir stående döda, resten går till
+        # förnan tillsammans med det som faller av de döda (0361).
+        sh_fall = np.where(m > 0.0, shed_want * sh0 / np.maximum(m, 1e-300), 0.0)
+        self._forna_och_staende_dod(fl, cells, shed, D_rem, resorb, sh_fall, struct)
         m = stored_left64
 
         # --- 2. åldrande och svält -------------------------------------------
@@ -3173,6 +3182,7 @@ class Population:
                     struct[dying][keep] + D_new[dying][keep] / dm[keep],
                 )
                 died += float(dm[keep].sum())
+            self._staende_dod_faller(fl[dying])
             for slot in fl[dying]:
                 self._release_flora_slot(int(slot))
 
@@ -3683,6 +3693,13 @@ class Population:
         struct32 = store.structure[fl]
         temp = world.temperature_of_cells(cells).astype(np.float64, copy=False)
         draws = self.rng.random(n)
+        # Skottets del av förnafallet, ur massan före kärnan och med samma
+        # uttryck som numpy-vägen, för de stående döda (0361).
+        m_fore = store.mass[fl].astype(np.float64)
+        st_fore = struct32.astype(np.float64)
+        sh0_fore = np.maximum(0.0, m_fore - store.flora_root_mass[fl].astype(np.float64))
+        sw_fore = np.minimum(m_fore, flora_turnover_rate(st_fore) * dt * m_fore)
+        sh_fall = np.where(m_fore > 0.0, sw_fore * sh0_fore / np.maximum(m_fore, 1e-300), 0.0)
 
         # Kärnan läser och skriver store:ns arrayer direkt via `fl` (0206);
         # här allokeras bara det som är per anrop och inte har en ägare i
@@ -3747,10 +3764,7 @@ class Population:
         # `excrete_cells` filtrerar själv bort noll och negativa, så hela
         # vektorn kan skickas in — urvalet blir detsamma.
         D_new_k = store.flora_leaf_deficit[fl].astype(np.float64)
-        s_shed = struct32.astype(np.float64) + np.where(
-            shed_out > 0.0, dshed_out / np.maximum(shed_out, 1e-300), 0.0)
-        world.excrete_cells(cells, shed_out, s_shed,
-                            shed_out * nutrient_content_array(s_shed) - resorb_out)
+        self._forna_och_staende_dod(fl, cells, shed_out, dshed_out, resorb_out, sh_fall, st_fore)
         self._last_flora_shed = float(shed_total)
         self._last_flora_died_age = int(n_age)
         self._last_flora_died_starve = int(n_starve)
@@ -3763,6 +3777,7 @@ class Population:
                 struct32[dyi].astype(np.float64)
                 + np.where(m_dy > 0.0, D_new_k[dyi] / np.maximum(m_dy, 1e-300), 0.0),
             )
+            self._staende_dod_faller(fl[dyi])
             for slot in fl[dyi]:
                 # Reserven och poolen är redan återförda av kärnan, i rätt läge
                 # i passet. Här återstår bara bokföringen i store:n.
@@ -3784,6 +3799,56 @@ class Population:
             self._flora_summary_cache = None
 
         return float(produced), float(taken), float(died)
+
+    def _forna_och_staende_dod(self, fl, cells, shed, d_rem, resorb, sh_fall, struct) -> None:
+        """
+        Förnafallet delat mellan förnan och de stående döda (0361).
+
+        `shed` är allt plantan fällde i tickens förnafall (rot, skott, rotens
+        återgång och float32-rundningen), `d_rem` det bladunderskott som följde
+        med, `resorb` det kväve plantan återtog ur bladen, och `sh_fall`
+        skottets del av det proportionella förnafallet. Skottets del står kvar
+        som döda blad och strån: dess struktur är `s · x + d_rem`, eftersom
+        underskottet är blad som saknas, och dess kväve `x · nc(s_x) − resorb`.
+        Resten är rot och går till förnan som förut, tillsammans med andelen
+        `flora_dod_fall · dt` av det som redan stod dött. Summan av kvävet är
+        densamma som när allt gick till förnan, eftersom nc är linjär i s.
+        Båda vägarna anropar den med samma tal, så de ger samma resultat.
+        """
+        store, world = self.store, self.world
+        dt = self._dt_flora()
+        x = np.where(shed > 0.0, np.minimum(sh_fall, shed), 0.0)
+        s_x = np.minimum(1.0, struct + np.where(x > 0.0, d_rem / np.maximum(x, 1e-300), 0.0))
+        n_x = np.maximum(0.0, x * nutrient_content_array(s_x) - resorb)
+        r = np.maximum(0.0, shed - x)
+        f = min(1.0, float(self.PP.flora_dod_fall) * dt)
+        d0 = store.flora_dod[fl]
+        ds0 = store.flora_dod_struktur[fl]
+        dn0 = store.flora_dod_n[fl]
+        fall, fall_s, fall_n = d0 * f, ds0 * f, dn0 * f
+        store.flora_dod[fl] = d0 - fall + x
+        store.flora_dod_struktur[fl] = ds0 - fall_s + x * s_x
+        store.flora_dod_n[fl] = dn0 - fall_n + n_x
+        ut = r + fall
+        s_ut = np.where(ut > 0.0, (r * struct + fall_s) / np.maximum(ut, 1e-300), 0.0)
+        world.excrete_cells(cells, ut, s_ut, r * nutrient_content_array(struct) + fall_n)
+
+    def _staende_dod_faller(self, slots) -> None:
+        """De stående döda faller till förnan när plantan dör (0361)."""
+        store = self.store
+        slots = np.asarray(slots, dtype=np.int64)
+        d = store.flora_dod[slots]
+        har = d > 0.0
+        if np.any(har):
+            sl = slots[har]
+            self.world.excrete_cells(
+                store.cell_idx[sl].astype(np.int64), d[har],
+                np.minimum(1.0, store.flora_dod_struktur[sl] / d[har]),
+                store.flora_dod_n[sl],
+            )
+        store.flora_dod[slots] = 0.0
+        store.flora_dod_struktur[slots] = 0.0
+        store.flora_dod_n[slots] = 0.0
 
     def _release_flora_slot(self, slot: int, return_nutrient: bool = True) -> None:
         """
@@ -3809,6 +3874,10 @@ class Population:
         self.store.flora_repro_pool[s] = 0.0
         # Kolpoolen är inte näring och har ingen ledger att återföras till.
         self.store.flora_carbon_pool[s] = 0.0
+        # De stående döda har redan fallit (`_staende_dod_faller`).
+        self.store.flora_dod[s] = 0.0
+        self.store.flora_dod_struktur[s] = 0.0
+        self.store.flora_dod_n[s] = 0.0
         self.store.alive[s] = False
         self.store.mass[s] = np.float32(0.0)
         self.store.energy[s] = np.float32(0.0)

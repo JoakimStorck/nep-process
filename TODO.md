@@ -574,6 +574,11 @@ finns i krönikan.
 - P6: rotarean har faktorn (1 − s), och sedan 0344 följer `s` av skottets
   höjd, så rötternas upptagande yta per kilo beror på skottens höjd:
   (1 − s) 0,62 under 0,3 m och 0,20 över 1 m (iakttaget i 0345).
+- P6: de stående döda (0361) har en takt utan källa: `flora_dod_fall` 0,1
+  per månad ska prövas mot mätningar av stående dött i gräsmark. De skuggar
+  inte, äts inte och väger inte i anspråket. Vissnandet följer inte
+  årstiden: bladen dör i jämn takt, och torka eller kyla borde påskynda det
+  (alternativ 3 den 4 december, efter 0361).
 - P6: olika växtstrategier uppstår inte; ingen planta når sin vuxenmassa;
   miljön varierar mest i cellskala.
 - P6: fotosyntesens temperaturkurva. Att lägga upptagets gaussiska grind på

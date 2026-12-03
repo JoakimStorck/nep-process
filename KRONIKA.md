@@ -2786,6 +2786,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0358~~ | kronornas form och färg per cell på tråden: ytviktad kronradie, struktur och bladandel (C3, protokoll 24) | bilden, P9 | **klart**, se nedan — 1,8 ms per anrop; kronorna är platta, höjd/diameter median 0,2; bitprov noll skillnad |
 | ~~0359~~ | kronskiktets ljus: Li & Strahlers fyra andelar, och kronskiktet bär den bladyta som inte ritas, i stället för anspråkets gröna ton | bilden, P9 | **klart**, se nedan — hotspot och täckning enligt modellen; albedoprovet inte avgjort; kostnaden inom bruset |
 | ~~0360~~ | cellnätet: ett svagt nät längs cellgränserna på terrängen, på och av med N | bilden, P9 | **klart**, se nedan |
+| ~~0361~~ | stående döda: skottets förnafall står kvar på plantan och faller till förnan med 0,1 per månad | floran | **klart**, se nedan — levande flora oförändrad utan fauna på fem år; 8 700 kg stående döda, 28 % av det stående skottet; förnan −2,4 % |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3006,6 +3007,38 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Stående döda (0361)
+
+*Dynamikändring, floran (`docs/vaxternas-livscykel.md` 3.1).* Användaren såg
+tuvorna växa och krympa över årstiderna och ville att de skulle vissna i
+stället. Modellen fällde förna i jämn takt året om och lade den direkt i
+förnan, så en planta som växte långsammare än förnafallet krympte, och
+bilden visade det.
+
+**Mekanismen:** skottets del av förnafallet står nu kvar på plantan som
+stående döda, en egen pool med massa, strukturmassa och kväve utanför
+`mass`. Poolen faller till förnan med andelen `flora_dod_fall = 0,1` per
+månad, en konvention utan källa. Roten går till förnan som förut. När
+plantan dör faller hela poolen. Kvävebalansen räknar in poolen
+(`invariants.py`), och båda vägarna delar uttrycket i skalet.
+
+**Mätt:**
+- `--verify-flora-growth` på `liten6`: högst 4e-16 relativt;
+- rökprovet: invariantsviten godkänd;
+- fem år i `oppen6-utan-fauna` mot HEAD: den levande floran är oförändrad
+  till sista siffran, förnan är 2,4 % mindre och den fria näringen 0,2 %
+  lägre;
+- de stående döda planar ut på 8 700 kg, 28 % av det stående skottet i
+  median, och toppar i slutet av den torra årstiden;
+- med fauna ger slumpen ±1 %;
+- en plantas största skott delat med dess minsta under ett år går från 1,35
+  för det levande till 1,26 för levande plus döda.
+
+**Förbehåll:**
+- fallets takt är en konvention;
+- de döda skuggar inte, äts inte och väger inte i anspråket;
+- vissnandet följer inte årstiden: bladen dör i jämn takt (TODO.md).
 
 ### Cellnätet (0360)
 

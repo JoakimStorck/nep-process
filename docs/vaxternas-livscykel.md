@@ -68,6 +68,9 @@ flora_root_mass        kg           tillväxtpasset (rot ⊂ mass; skott = mass 
 flora_reserve          kg näring    tillväxtpasset; återförs till cellen vid död
 flora_repro_pool       kg näring    tillväxtpasset → spridningen
 flora_carbon_pool      kg vävnad    tillväxtpasset → spridningen; har tak
+flora_dod              kg           tillväxtpasset; stående döda, utanför mass (0361)
+flora_dod_struktur     kg           tillväxtpasset; de dödas strukturmassa
+flora_dod_n            kg näring    tillväxtpasset; de dödas kväve
 flora_lifespan         månader      räknas en gång vid födseln (0209)
 härledda ur traits     —            _init_flora_slot, fasta under livet
 energy                 J            härledd diagnostik, inte tillstånd
@@ -104,6 +107,44 @@ skott. En planta med mer rot än sin egen `flora_root_alloc` (typiskt efter
 betning) fäller överskottet med högst `flora_root_dieback = 0,1` per månad
 (0124). Massan avrundas nedåt till float32 och det faktiskt fällda är det
 som deponeras, så näringen stämmer exakt.
+
+**Stående döda (0361).** Skottets del av förnafallet faller inte till
+förnan. Den står kvar på plantan som döda blad och strån, i en egen pool
+utanför `mass`, och faller till förnan med andelen `flora_dod_fall = 0,1`
+per månad. Det ger en uppehållstid på tio månader. Värdet är en
+**konvention**, inte förankrad i en källa; storleksordningen ska prövas mot
+mätningar av stående dött i gräsmark.
+- **Sammansättningen:** skottets fall `x` har strukturmassan `s · x + D`,
+  eftersom bladunderskottet D (betade blad) följde med, och kvävet
+  `x · nc(s_x) − återtaget`. Kvävet som återtas ur bladen (0291) går som förut
+  till reserven.
+- **Det andra:** roten och rotens återgång går till förnan som förut,
+  tillsammans med det som faller av de döda. Kvävet i förnan och poolen är
+  tillsammans detsamma som när allt gick till förnan, eftersom nc är linjär
+  i s.
+- **När plantan dör** faller hela poolen till förnan.
+- **Det de döda inte gör än:** de skuggar inte, de äts inte, och de väger
+  inte i anspråket. De är förnafall som väntar, och bilden ritar dem som
+  bruna skott (`docs/bilden.md` 9.12).
+
+Numpy-vägen och skalet kring kärnan delar uttrycket
+(`Population._forna_och_staende_dod`). Skottets del räknas i skalet ur
+massan före kärnan, med samma uttryck som numpy-vägen. `--verify-flora-growth`
+ger högst 4e-16 relativt i poolens kväve.
+
+**Mätt** i `oppen6` under fem år mot HEAD (`runs/c1/dod_prov.py`):
+- utan fauna är den levande floran oförändrad: plantor, massa och blad är
+  lika till sista siffran;
+- förnan är 2,4 % mindre och den fria näringen 0,2 % lägre;
+- de stående döda planar ut på 8 700 kg mot 9 300 kg levande blad. De är
+  28 % av det stående skottet i median, och i medel över cellerna 0,34–0,40
+  av den levande skottmassan, med toppen i månad 6–7, i slutet av den torra
+  årstiden;
+- med fauna ger slumpen ±1 % i floran;
+- en plantas största skott delat med dess minsta under ett år är 1,35 i
+  median för det levande skottet och 1,26 för levande plus döda
+  (`runs/c1/arstid3.py`). Det mesta av pendlingen är alltså plantor som
+  verkligen växer och krymper.
 
 ### 3.2 Död
 
