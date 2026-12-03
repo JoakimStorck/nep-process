@@ -37,7 +37,7 @@ import math
 
 import numpy as np
 
-from phenotype import skott_hojd, skott_tabell
+from phenotype import NERV_OMEGA, STJALK_TORRDENSITET, skott_hojd, skott_stod, skott_tabell
 
 # 4: klienten förhandlar sitt synliga utsnitt med `cmd: "view"`, och servern
 # packar anspråksrader bara för de cellerna. Frame-formatet är oförändrat —
@@ -117,7 +117,11 @@ from phenotype import skott_hojd, skott_tabell
 # 21: plantans antal skott (`flora_nara_skott`, och `skott` i plantblocket),
 # som log2 i 8 bitar (0–16, steg 1/16, alltså 4 % i antalet), så att
 # mottagaren kan rita plantan som de skott den består av (0344, `skott_antal`).
-PROTOCOL_VERSION = 21
+# 22: skottets form ur mekaniken (`skott_form`): bladytan per skott med alla
+# blad kvar och stjälkens diameter, båda som log2 i 8 bitar, i båda banden
+# (`flora_nara_skott_yta`, `flora_nara_skott_d`; `skott_yta`, `skott_d` i
+# plantblocket), så att mottagaren kan rita varje skott i sin storlek (0350).
+PROTOCOL_VERSION = 22
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -248,6 +252,31 @@ def skott_antal(shoot_mass, hojd):
     return np.maximum(1.0, np.asarray(shoot_mass, dtype=np.float64) / M)
 
 
+_SKOTT_FORM = None
+
+
+def skott_form(hojd, sla_m2):
+    """
+    Ett skotts bladyta (m², med alla blad kvar) och stjälkens diameter (m) vid
+    höjden `hojd` (m), ur skottets optimum (`phenotype.skott_tabell`, 0344):
+    bladmassan P = M · (1 − s), bladytan `sla_m2` · P, och stjälkens tvärsnitt
+    A = S / (ρ_torr · h) där S är stödmassan utan nerverna V = ω · P^1,75
+    (`phenotype.skott_stod`). Tabellen över höjden räknas en gång och cachas.
+    """
+    global _SKOTT_FORM
+    if _SKOTT_FORM is None:
+        ln_h, s_tab, ln_M = skott_tabell()
+        h = np.exp(ln_h)
+        P = np.exp(ln_M) * (1.0 - s_tab)
+        SV, _ = skott_stod(h, P)
+        S = np.maximum(1e-30, SV - NERV_OMEGA * P ** 1.75)
+        d = 2.0 * np.sqrt(S / (STJALK_TORRDENSITET * h) / math.pi)
+        _SKOTT_FORM = (ln_h, np.log(P), np.log(d))
+    ln_h, ln_P, ln_d = _SKOTT_FORM
+    x = np.log(np.maximum(1e-30, np.asarray(hojd, dtype=np.float64)))
+    return sla_m2 * np.exp(np.interp(x, ln_h, ln_P)), np.exp(np.interp(x, ln_h, ln_d))
+
+
 def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
     """
     Plantorna i närbandet (docs/bilden.md 9.6, P9 C1): varje planta vars cell
@@ -263,7 +292,8 @@ def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
            "y": np.zeros(0, np.float32), "hojd": np.zeros(0, np.float32),
            "krona": np.zeros(0, np.float32), "blad": np.zeros(0, np.float32),
            "struktur": np.zeros(0, np.float32), "cell": np.zeros(0, np.int32),
-           "ton": np.zeros(0, np.float32), "skott": np.zeros(0, np.float32)}
+           "ton": np.zeros(0, np.float32), "skott": np.zeros(0, np.float32),
+           "skott_yta": np.zeros(0, np.float32), "skott_d": np.zeros(0, np.float32)}
     if nara_cells is None:
         return tom
     keep = np.asarray(nara_cells, dtype=np.int64)
@@ -286,6 +316,8 @@ def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
     skott = np.maximum(0.0, np.asarray(store.mass[s], dtype=np.float64)
                        - np.asarray(store.flora_root_mass[s], dtype=np.float64))
     ids = np.asarray(store.id[s], dtype=np.int64)
+    # Bladytan per kilo i m²: cellareor per kg delat med B_K, som i ljuspasset.
+    yta, d = skott_form(L, float(WP.leaf_area_per_kg) * CELLAREA_M2 / float(WP.B_K))
     x, y = plats_i_cellen(ids, cell, np.asarray(grid.cell_center_x, dtype=np.float64),
                           np.asarray(grid.cell_center_y, dtype=np.float64))
     return {"id": ids, "x": x.astype(np.float32), "y": y.astype(np.float32),
@@ -294,7 +326,9 @@ def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
             "struktur": np.asarray(store.structure[s], dtype=np.float32),
             "cell": cell.astype(np.int32),
             "ton": hash01(ids, 3).astype(np.float32),
-            "skott": np.log2(skott_antal(skott, L)).astype(np.float32)}
+            "skott": np.log2(skott_antal(skott, L)).astype(np.float32),
+            "skott_yta": np.log2(yta).astype(np.float32),
+            "skott_d": np.log2(d).astype(np.float32)}
 
 
 def _norm(x: np.ndarray, lo: float, hi: float) -> np.ndarray:
@@ -466,6 +500,10 @@ class ViewFrame:
     flora_nara_ton: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     # Antalet skott som log2 (`skott_antal`, protokoll 21).
     flora_nara_skott: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    # Skottets bladyta (m², alla blad kvar) och stjälkens diameter (m), båda
+    # som log2 (`skott_form`, protokoll 22).
+    flora_nara_skott_yta: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    flora_nara_skott_d: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
     # --- mellanbandets plantor (protokoll 17): samma rader för plantorna i de
     # rutor klienterna bett om med `plantrutor`, med cellen. Går i rutgruppen
@@ -482,6 +520,8 @@ class ViewFrame:
     plantor_struktur: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     plantor_ton: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     plantor_skott: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    plantor_skott_yta: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    plantor_skott_d: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
     # --- HUD ---
     T_band: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
@@ -939,6 +979,8 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         flora_nara_struktur=nf["struktur"],
         flora_nara_ton=nf["ton"],
         flora_nara_skott=nf["skott"],
+        flora_nara_skott_yta=nf["skott_yta"],
+        flora_nara_skott_d=nf["skott_d"],
         plantor_ny=mf is not None,
         plantor_rutor=(np.asarray(plantor[1], dtype=np.int32) if plantor is not None
                        else np.zeros(0, np.int32)),
@@ -951,6 +993,8 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         plantor_struktur=mf["struktur"] if mf is not None else np.zeros(0, np.float32),
         plantor_ton=mf["ton"] if mf is not None else np.zeros(0, np.float32),
         plantor_skott=mf["skott"] if mf is not None else np.zeros(0, np.float32),
+        plantor_skott_yta=mf["skott_yta"] if mf is not None else np.zeros(0, np.float32),
+        plantor_skott_d=mf["skott_d"] if mf is not None else np.zeros(0, np.float32),
         # Klimatet är en skalär sedan latituden föll. Fältet behålls som en
         # array av längd ett tills viewerns HUD skrivs om — protokollet är
         # oförändrat, och profilen har bara krympt till sin sanna längd.
@@ -1123,6 +1167,10 @@ _WIRE_U8: dict[str, tuple[float, float]] = {
     "flora_nara_ton": (0.0, 1.0),
     # log2 av antalet skott: 1 till 65 536 skott i steg om 4 %.
     "flora_nara_skott": (0.0, 16.0),
+    # log2 av skottets bladyta (m²): 2⁻²⁴ till 16 m², steg 8 % i ytan; och av
+    # stjälkens diameter (m): 2⁻¹⁶ (15 µm) till 0,25 m, steg 4 %.
+    "flora_nara_skott_yta": (-24.0, 4.0),
+    "flora_nara_skott_d": (-16.0, -2.0),
 }
 
 # Fält som kvantiseras till uint16. Höjden ritas från marken, där 8 bitar ger
@@ -1396,11 +1444,13 @@ PLANT_SPEC: tuple[tuple[str, str, tuple[float, float]], ...] = (
     ("struktur", "|u1", (0.0, 1.0)),
     ("ton", "|u1", (0.0, 1.0)),
     ("skott", "|u1", (0.0, 16.0)),
+    ("skott_yta", "|u1", (-24.0, 4.0)),
+    ("skott_d", "|u1", (-16.0, -2.0)),
 )
 PLANTOR_FIELDS: frozenset[str] = frozenset(
     {"plantor_ny", "plantor_rutor", "plantor_cell", "plantor_x", "plantor_y", "plantor_hojd",
      "plantor_krona", "plantor_blad", "plantor_struktur", "plantor_ton",
-     "plantor_skott"})
+     "plantor_skott", "plantor_skott_yta", "plantor_skott_d"})
 
 
 def _plant_block(width: int, tid: int, rows: dict[str, np.ndarray]) -> bytes:

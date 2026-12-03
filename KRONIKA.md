@@ -2775,6 +2775,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0347~~ | plantorna i bitar med gränssfärer, så att bitar utanför synfältet inte ritas; bildens kostnad mätt på båda grafikkorten | bilden, P9 | **klart**, se nedan — 35–45 % färre trianglar, samma bild; 1,3–1,8 ms per bild på RTX 5060 Ti, 28 ms på AMD (bildpunkterna) |
 | ~~0348~~ | HUD:ens konvention för floran sade 3 element bortom 300 m; detaljnivån slutar vid 60 m sedan 0346 | bilden, P9 | **klart**, se nedan |
 | ~~0349~~ | bildtiden, JavaScript-tiden och grafikkortet i HUD:en, så att användaren ser vilket kort sidan ritar på | bilden, P9 | **klart**, se nedan — AMD 25,6 ms, RTX 5060 Ti 16,7 ms (60 Hz) |
+| ~~0350~~ | skottets bladyta och stjälkens diameter på tråden (protokoll 22), så att bilden kan rita varje skott i sin storlek | bilden, P9 | **klart**, se nedan — bladyta 79/268/1 541 cm², diameter 1,2/2,3/6,0 mm (p5/p50/p95) i `oppen6`; bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2995,6 +2996,37 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Skottets form på tråden (0350)
+
+*Instrumentpatch, P9 (`docs/bilden.md` 10.3).* För att bilden ska kunna rita
+riktiga skott i sin storlek skickar servern två tal per planta ur skottets
+mekanik, `viewframe.skott_form` (0344):
+
+- **bladytan per skott** med alla blad kvar: bladmassan P = M(h) · (1 − s(h))
+  gånger bladytan per kilo, 2,2 cellareor/kg / B_K · 100 m² = 20 m²/kg som i
+  ljuspasset (Wright m.fl. 2004);
+- **stjälkens diameter**: tvärsnittet A = S / (ρ_torr · h), där S är
+  stödmassan utan nerverna V = ω · P^1,75 (`phenotype.skott_stod`).
+
+Båda räknas en gång över höjdens tabell och interpoleras sedan, eftersom
+fixpunkten i `skott_stod` tar 80 varv. De går som log2 i 8 bitar (steg 8 %
+respektive 4 %) i båda banden.
+
+| höjd | bladyta per skott | stjälkens diameter |
+|---|---|---|
+| 0,05 m | 11 cm² | 0,46 mm |
+| 0,2 m | 69 cm² | 1,1 mm |
+| 0,5 m | 267 cm² | 2,3 mm |
+| 1 m | 847 cm² | 4,3 mm |
+| 3 m | 0,72 m² | 14 mm |
+
+**Mätt:**
+- i sidan med `oppen6`: bladyta 79, 268 och 1 541 cm² och diameter 1,2, 2,3
+  och 6,0 mm i 5:e, 50:e och 95:e percentilen; självtestet OK;
+- plantblocket fram och tillbaka: största fel 0,055 respektive 0,027 i log2;
+- plantblocket växte från 10,2 till 11,8 byte per planta;
+- bitprov på `liten6`: noll skillnad, invariantsviten godkänd.
 
 ### Bildtiden i HUD:en (0349)
 

@@ -57,6 +57,7 @@ bildens textrad räknar upp de konventioner som gällde.
 | plantans höjd | skottets mekanik, `phenotype.skott_hojd` (0344): skottets ärvda höjd, lägre tills plantan väger ett helt skott | **modellens storhet**; ljuset delas efter den (0342) |
 | kronans bas | noll: bladen från marken till höjden, som ljuspasset lägger dem (0342) | **modellens**, tills kronan |
 | antalet skott | skottmassan delad med ett skotts massa vid plantans höjd (`viewframe.skott_antal`, 0345) | **modellens storhet** |
+| skottets bladyta och stjälk | bladytan 20 m²/kg · M(h) · (1 − s(h)), stjälkens diameter ur tvärsnittet S / (ρ_torr · h) (`viewframe.skott_form`, 0350) | **modellens storhet** |
 | buske eller tuva | stillbilden: `s ≥ 0,5`; webbläsaren: skottens form följer styvheten steglöst, strån eller stjälkar med blad (9.12) | **konvention**, styr bara ritningen |
 | plats inom cellen | utströdd ur organismens id | **konvention**; modellen har ingen |
 | djurets kroppsform | ellips, längd `0,33 · M^(1/3)` m | **konvention** |
@@ -630,6 +631,7 @@ hela fältet; en kamera i mitten (nivå 0 nära, 2 och 4 längre bort) 0,20 MB.
 | cellens vegetation: λ, höjd (medel, högsta), kronradie, Λ, bladandel, struktur | ~8 byte per cell, rutor | florans takt |
 | plantor i mellanbandet: id, plats i cellen, höjd, krona, bladandel, struktur | ~8 byte per planta, rutor | florans takt |
 | plantor i närbandet: som ovan med full precision plus rot och underskott för klickningen | ~20 byte per planta, cirkel kring kameran | florans takt |
+| *byggt i 0350 (protokoll 22):* skottets form ur mekaniken, i båda banden (`flora_nara_skott_yta`, `flora_nara_skott_d`; `skott_yta`, `skott_d` i plantblocket): bladytan per skott med alla blad kvar, 20 m²/kg · M(h) · (1 − s(h)), och stjälkens diameter ur stödmassan utan nerverna, `viewframe.skott_form`; båda som log2 i 8 bitar (steg 8 % respektive 4 %) | 2 byte per planta | som raderna |
 | *byggt i 0345 (protokoll 21):* plantans antal skott som log2 i 8 bitar (0–16, steg 4 % i antalet), i båda banden (`flora_nara_skott`, `skott` i plantblocket): skottmassan delad med massan hos ett skott av plantans höjd (`viewframe.skott_antal`, ur `phenotype.skott_tabell`, 0344), minst 1 | 1 byte per planta | som raderna |
 | *byggt i 0319 (protokoll 18):* plantans ton, ett tal ur id i 8 bitar (`hash01`, salt 3), i båda banden (`flora_nara_ton`, `ton` i plantblocket), så att färg och form blir desamma för samma planta i när- och mellanbandet | 1 byte per planta | som raderna |
 | *byggt i 0315 (protokoll 16):* `flora_nara_*` — id, plats i längdenheter (`viewframe.plats_i_cellen`), höjd och kronradie i m, bladandel och struktur i 8 bitar; rot och underskott följer med klickningen (D1) | 16 byte per planta komprimerat; cirkeln sätts med `{"cmd": "nara", "x", "y", "r"}` i längdenheter, högst 1 km | varje bildruta |
