@@ -2750,6 +2750,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0322~~ | världen ritas en gång: bortom halva världens minsta utsträckning ersätts ytan av himlen vid horisonten, så att torusen inte upprepar sig från höjden; ett klot övervägt och förkastat | bilden, P9 | **klart**, se nedan — gränsen 1,19 km vid 256²; Koschmieder oförändrat; bilder före och efter |
 | ~~0323~~ | `Grid` med spökring: den öppna regionen som alternativ till torusen, randcellerna i grannmatrisen men utan egna rader, `-1` för det som ligger utanför regionen | världen, P10 | **klart**, se nedan — torusen bit för bit oförändrad; invarianten prövar båda |
 | ~~0324~~ | terrängen som fält över planet på den öppna regionen: fria vågvektorer, bandet i längdenheter, absolut havsnivå, formerna i fältets koordinater, höjd också för randcellerna | geologin, P10 | **klart**, se nedan — tre fönster bit för bit lika med 1024²-fönstret; torusens höjd oförändrad; `lambda_max` mätt 1,9–20 km |
+| ~~0325~~ | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin, P8 | **klart**, se nedan — ett utlopp vars väg leder tillbaka in i sjön underkänns; nätet byggs vid 2048², alla mindre nät bit för bit oförändrade |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2884,7 +2885,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | växter i dränkta celler svälter av torka (markvattnet är noll), fast det som saknas i vatten är syre till rötterna; plantor gror på torrlagda sjöbottnar och tynar när vattnet kommer | floran, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.10 — rötternas syre och porositeten som ärftligt drag; sett i bilden (P9 C1), 2,5 % av plantorna i sjöceller efter två år |
 | — | frön gror i havsceller och plantorna står kvar och svälter; havet torkar aldrig ut | floran, P6 | **öppen** — sett i bilden (0320): 0,76 % av plantorna i havet efter 300 dygn i `f6-256-utan-fauna-jamvikt`, median 39 g, andelen växer; floran 10.10 |
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
-| — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), nästa steg 3, avrinningen och vattnet |
 
@@ -2969,6 +2969,40 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Sjöns utlopp får inte leda tillbaka in i sjön (0325)
+
+*Rättelse, P8 0, före P10 steg 3 eftersom samma kod skrivs om.* Funnen i
+0296: vid 2048² fick avrinningsnätet en cykel på 9 celler i två sjöar. En
+cell som ligger en float32-ULP (4,8·10⁻⁷) under sjöns bräddnivå räknas inte
+som sjö, eftersom `LAKE_EPS` är 1e-6. Prioritetsfloden behandlar den ändå
+som en del av samma platta yta: dess fyllda höjd är sjöns nivå, och dess väg
+nedströms följer flodträdet tillbaka in i sjön. Utloppet valdes bland
+sjöceller som pekar ut ur sjön, och när det hamnade på en sådan cell pekade
+hela sjön mot ett utlopp som pekade tillbaka in.
+
+**Rättelsen:** en utloppskandidat godtas bara om vägen nedströms från dess
+mål lämnar sjön. Vägen följs så länge den fyllda höjden ligger på sjöns nivå
+(inom `LAKE_EPS`). Den fyllda höjden avtar aldrig längs `flow_to`, så en väg
+som kommit under nivån kan inte vända tillbaka. Den cell floden först nådde
+i sjön är alltid en giltig kandidat, eftersom dess väg till havet går
+utanför sjön. Finns kandidater men ingen giltig är det ett fel och inte en
+ändstation.
+
+Regeln för valet bland de giltiga (brantast, sedan cellindex) är
+oförändrad. Ett ogiltigt utlopp ger alltid en cykel och stoppar bygget, så
+varje nät som gick att bygga före 0325 är oförändrat.
+
+**Mätt:** `f6-2048-utan-fauna-jamvikt` frö 1 bygger nätet på 11 s (terrängen
+23 s): 16,7 % hav, 22,6 % sjö och 30 273 sjöar. Hela världen är inte
+startad; minnet var 7,4 GB vid 1024² och pekar på omkring 30 GB vid 2048²,
+vilket är maskinens hela minne.
+
+**Bitprov:** avrinningsnätens alla fält bit för bit desamma före och efter i
+`liten6`, `f6-256`, `f5-terrang`, `geo-d-placerad-sjo` och
+`f6-1024-utan-fauna-jamvikt` (12 220 sjöar). Rökprovet `liten6` 400 tick
+frö 1 mot ren HEAD: noll skillnad utom tidtagningen, invariantsviten
+godkänd.
 
 ### Terrängen som fält över planet (0324)
 

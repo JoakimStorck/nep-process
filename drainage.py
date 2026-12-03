@@ -360,10 +360,33 @@ def build(grid, elevation: np.ndarray, sea_level: float = 0.0) -> Drainage:
     lake_outlet_l: list[int] = []
     outlet_lake = np.full(n, -1, dtype=np.int32)
 
+    def _lamnar_sjon(c: int, gid: int, niva: float) -> bool:
+        # Följer vägen nedströms från kandidatens mål så länge den ligger på
+        # sjöns nivå. Den fyllda höjden avtar aldrig längs `to`, så en väg som
+        # väl kommit under nivån kan inte vända tillbaka. En cell en
+        # float32-ULP under brädden är inte sjö (`LAKE_EPS`), men floden
+        # behandlar den som en del av samma platta yta, och dess väg kan leda
+        # in i sjön igen. Ett utlopp på en sådan väg ger en cykel (P8 0,
+        # funnen vid 2048²).
+        a = int(to[c])
+        steg = 0
+        while a >= 0 and float(filled[a]) >= niva - LAKE_EPS:
+            if lake_id[a] == gid or steg > n:
+                return False
+            a = int(to[a])
+            steg += 1
+        return True
+
     for gid, members in enumerate(groups):
         mem = np.asarray(members, dtype=np.int32)
-        outs = [int(c) for c in mem
-                if int(to[c]) >= 0 and lake_id[int(to[c])] != gid]
+        niva = float(filled[int(mem[0])])
+        ut = [int(c) for c in mem
+              if int(to[c]) >= 0 and lake_id[int(to[c])] != gid]
+        outs = [c for c in ut if _lamnar_sjon(c, gid, niva)]
+        if ut and not outs:
+            raise RuntimeError(
+                f"sjö {gid}: alla {len(ut)} utloppskandidater leder tillbaka in i sjön"
+            )
         if len(outs) == 0:
             # Sänkan har ingen väg ut — bara möjligt om prioritetsfloden inte
             # nådde havet. Låt lägsta cellen bli ändstation.

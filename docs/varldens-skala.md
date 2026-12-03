@@ -577,7 +577,7 @@ kan ligga utanför regionen, och avrinningsnätet rotas i randen.
 | rumslig temperatursignal | märkbar för floran | **nej**, 0,2 °C (968a195) |
 | fält utan läsare i `Grid` | inga | `cell_lat`, `band_lat` läses bara av viewern och `calibrate.py` |
 | körning med `dt ≠ 0,02` | utvärderad | gjord i 0250: utfallet är **inte** tidsstegsinvariant |
-| hela modellen över 256x256 | körd | 1024² startad och körd 21 tick utan fauna (0296, 9.1); **2048² startar inte** (cykel i avrinningsnätet) |
+| hela modellen över 256x256 | körd | 1024² startad och körd 21 tick utan fauna (0296, 9.1); 2048²: avrinningsnätet byggs sedan 0325 (11 s); hela världen inte startad |
 | uppstart vid 1024² | — | 124 s före 0300, varav 93 % sådden plantvis; 37 s efter 0300 och **28 s** efter 0301, på ledig maskin (9.1) |
 
 ### 9.1 Större världar — *Mätt* (2 december)
