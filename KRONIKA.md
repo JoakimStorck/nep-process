@@ -2742,6 +2742,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0314~~ | fåratröskeln räknas ur årets medelnederbörd, inte dagens regn (fel sedan regnet föll i skurar, 0277) | vattnet, P2 | **klart**, se nedan — största fårandelen av landet 100 % → 18 %; småceller med under 20 celler uppströms 53 % → 2 % av fårorna |
 | ~~0315~~ | närbandets plantor i bildrutan: id, plats, höjd, krona, bladandel och struktur per planta i en cirkel kring kameran (protokoll 16) | bilden, P9 C1 | **klart**, se nedan — bitprov noll skillnad; raderna lika stillbildens geometri utan avvikelse; 13 425 plantor inom 300 m, 221 kB per bildruta, 2 ms |
 | ~~0316~~ | `_Client.__slots__` saknade `nara`, så varje anslutning föll vid handskakningen efter 0315 | bilden, P9 C1 | **klart**, se nedan — följdrättelse; sidan ansluter och självtestet är OK |
+| ~~0317~~ | närbandet i webbläsaren: varje planta inom 300 m som instans, kronan ur höjd och kronradie, stam vid hög struktur, färg ur bladandel | bilden, P9 C1 | **klart**, se nedan — 6 000–15 000 plantor; ombyggnaden 0,9 ms per bildruta vid 6 077; bildtakten på arbetsstationen inte mätt |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2872,7 +2873,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), B4 klar (0310), B5 klar (0311–0312), C1 servern klar (0315), nästa steg C1 klienten |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), B4 klar (0310), B5 klar (0311–0312), C1 klar (0315–0317), nästa steg C2 |
 | — | avrinningsnätet får en cykel vid 2048² (`f6-2048-utan-fauna-jamvikt` frö 1): en cell en float32-ULP under sjöns bräddnivå är inte sjö (`LAKE_EPS` 1e-6), floden leder genom den ut ur sjön och in igen, och utloppet väljs på den | geologin | **öppen** — funnen i 0296, blockerar alla 2048²-körningar (P8, P9) |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 
@@ -2957,6 +2958,33 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Närbandet i webbläsaren (0317)
+
+*Klientpatch, P9 C1 (`docs/bilden.md` 9.10).*
+
+`web/js/flora.js` ber om en cirkel på 325 m när kameran flyttat sig 25 m
+(`nara`, 0315) och ritar varje planta inom 300 m som en instans: en krona
+och en stam, med platsen, marken, höjden, kronradien, bladandelen, struktur
+och en ton ur id som attribut. Formen väljs steglöst ur talen (konvention):
+ellipsoid krona, tuva till buske efter styvheten, krona på stam vid hög
+struktur och höjd, och färg från grönt mot brunt med bladandelen. Kanten
+tonas ut med dithering över 60 m. Inom bandet ritar terrängen inte
+täckningens gröna ton (`uNara` i `terrang.js`), eftersom plantorna bär den.
+
+**Rättat under provet:** kronornas undersidor var helt svarta, eftersom
+markens ljus bara har sol och himmel ovanifrån. Kronorna får nu markens
+återkast på nedåtvända ytor med albedo 0,2 (konvention).
+
+**Mätt** i `f6-256-utan-fauna-jamvikt`, Firefox utan fönster:
+
+- 6 000–15 000 plantor inom 300 m beroende på plats, 131–320 kB per bildruta.
+- Ombyggnaden av instanserna tar 0,9 ms per bildruta för 6 077 plantor.
+- Självtestet är OK. Bilder: `runs/bild3d/c1-ogonhojd.png`, `c1-oppet.png`,
+  `c1-ovanfran.png`, `c1-kvall.png` och `c1-nara.png`.
+
+Bildtakten med 40 000 plantor på arbetsstationen, kravet i bygginstruktionen,
+är inte mätt: Firefox utan fönster ritar i mjukvara här.
 
 ### Närbandets cirkel i klientens slots (0316)
 

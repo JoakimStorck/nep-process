@@ -412,6 +412,41 @@ fötterna, enstaka buskar i profil. **Skog uppstår i bilden när modellen
 bygger skog**, alltså när P6 ger kronor och stjälkar som når höjd. Bilden
 ska inte ligga före dynamiken.
 
+### 9.10 Närbandet som det byggdes — *Byggt* (0315–0317)
+
+Servern skickar varje planta i en cirkel kring kameran (10.3, protokoll 16).
+Sidan (`web/js/flora.js`) ber om en cirkel på 325 m när kameran flyttat sig
+25 m och ritar plantorna inom 300 m som instanser. Formbiblioteket är en
+konvention, och formen väljs steglöst ur talen:
+
+- **Kronan** är en ellipsoid med modellens kronradie som vågrät halvaxel och
+  höjden L ur `vaxtgeometri`.
+- **Styvheten**, `smoothstep(0,35; 0,65; struktur)`, går från tuva till buske
+  som i stillbilden. En böjlig planta krymper i höjd när bladen dras in
+  (0,35 + 0,65 · bladandel), och en styv krymper i bredd (√bladandel).
+- **Stammen**: vid hög struktur och höjd lyfts kronans bas till 45 % av
+  höjden, med vikten `smoothstep(0,5; 0,85; struktur) · smoothstep(1; 3; L)`,
+  och en stam syns under kronan.
+- **Färgen** är stillbildens: styv och böjlig grön, ±20 % per planta ur id,
+  mot brunt när bladandelen faller. Kronan mörknar mot sin bas (0,55),
+  konvention för självskugga. Ljuset är markens plus återkastet från marken
+  på nedåtvända ytor (albedo 0,2); utan det var undersidorna svarta.
+- **Platsen** i cellen är `viewframe.plats_i_cellen`, samma som stillbildens.
+  Marken under plantan läses ur terrängens yta.
+- **Kanten** tonas ut med dithering över de sista 60 m. Inom bandet ritar
+  marken inte täckningens gröna ton, eftersom plantorna själva bär den där.
+
+**Mätt** i `f6-256-utan-fauna-jamvikt`: 6 000–15 000 plantor inom 300 m,
+131–320 kB per bildruta. Att bygga om instanserna tar 0,9 ms per bildruta
+för 6 077 plantor. Bildtakten på arbetsstationen är inte mätt, eftersom
+Firefox utan fönster ritar i mjukvara här. Bilder: `runs/bild3d/c1-*.png`.
+
+Det bilden visar om modellen: kronorna är upp till 5 m i radie och 7 m
+höga, och marken mellan dem är bar, fast 78 % av cellerna är slutna.
+Slutenheten är anspråket på yta (rötterna), medan kronan är bladens
+täckning `1 − exp(−k Λ)`. Utan skuggor (C5) är den bara marken ljus under
+kronorna.
+
 ## 10. Arkitekturen — *Beslutat* (2 december)
 
 ### 10.1 Rollerna
@@ -768,7 +803,7 @@ servern.
 
 | steg | slag | innehåll | klart när |
 |---|---|---|---|
-| C1 | instrument + klient | närbandet: `view3d` med en cirkel kring kameran; formbiblioteket; instansiering | bitprov på servern; 40 000 plantor i 60 bilder/s på arbetsstationen |
+| C1 | instrument + klient | närbandet: `view3d` med en cirkel kring kameran; formbiblioteket; instansiering | bitprov på servern; 40 000 plantor i 60 bilder/s på arbetsstationen — *byggt i 0315–0317* (9.10); bildtakten på arbetsstationen är inte mätt |
 | C2 | mätning, sedan instrument | cellstatistiken i `viewframe.py`: λ, höjd (medel, högsta), krona, Λ, bladandel, struktur; kostnaden mätt vid 1024² innan den byggs in | bitprov; kostnad per florasteg i KRONIKA |
 | C3 | klient | fjärranbandet: kronskiktet med Li & Strahlers fyra komponenter och siluetten; källorna i `refs/` först | uppifrån ger bilden albedo inom litteraturens intervall för samma täckning |
 | C4 | instrument + klient | mellanbandet: plantrader i rutor (~8 byte per planta), oktaedriska impostorer ur närbandets modeller, övergångar med dithering | övergångstestet: medelluminansen per cell lika i båda banden inom tröskeln |

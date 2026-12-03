@@ -330,8 +330,8 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    i `viewframe.py`, packningen i serverns tråd, rutorna, WebSocket, solen.
    Alla är instrumentpatchar med bitprov.
 3. **B1–B5, klienten:** *Klara: B1 (0305), B2 (0307), B3 (0308–0309), B4 (0310),
-   B5 (0311–0312); C1 servern (0315).* Skelett, terräng, vatten, himmel och luft, djur. Nästa:
-   C1, närbandet.
+   B5 (0311–0312), C1 (0315–0317).* Skelett, terräng, vatten, himmel och luft, djur. Nästa:
+   C2, cellstatistiken.
 4. **C1–C5, floran:** närbandet, cellstatistiken, fjärranbandet,
    mellanbandet, skuggorna.
 5. **D1–D4, instrumentet:** klickningen, de draperade fälten,

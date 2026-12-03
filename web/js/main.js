@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { Anslutning } from "./anslutning.js";
 import { Atmosfar, SIKT_KM } from "./atmosfar.js";
 import { Djur } from "./djur.js";
+import { Flora, NARA_M } from "./flora.js";
 import { extentM } from "./geometri.js";
 import { Kamera } from "./kamera.js";
 import { koschmieder } from "./prov.js";
@@ -58,6 +59,9 @@ const kamera = new Kamera(canvas, window.innerWidth / window.innerHeight);
 const djur = new Djur(scene, atm, kamera);
 state.djur = djur;
 state.konventioner.set("djur", "djuren som ellipsoider 0,33·M^(1/3) m, ritade en och en halv bildruta bakåt i modellens tid");
+const flora = new Flora(scene, atm, kamera);
+state.flora = flora;
+state.konventioner.set("flora", `plantorna inom ${NARA_M} m: kronan som ellipsoid ur höjd och kronradie, stam vid hög struktur, plats i cellen ur id, färg ur bladandel och struktur`);
 state.kamera = kamera;
 state.scene = scene;
 state.renderer = renderer;
@@ -117,6 +121,8 @@ conn = new Anslutning({
     }
     djur.setVarld(state.varld.width, state.varld.height,
       state.terrang ? (x, z) => state.terrang.hojdM(x, z) : () => 0);
+    flora.setVarld(state.varld.width, state.varld.height, state.terrang);
+    flora.begar(conn, true);
     if (ny) kamera.set({ x: wM / 2, z: hM / 2, y: 400, yaw: 0, pitch: -0.35 });
     begarRutor(true);
   },
@@ -128,6 +134,7 @@ conn = new Anslutning({
     noteSelftest(m);
     state.frame = m;
     djur.ruta(m, performance.now());
+    flora.ruta(m);
     if ("sol_deklination" in m.scalars) {
       state.sol = solen(m.scalars, state.klocka);
       atm.setSol(state.sol.riktning);
@@ -215,7 +222,7 @@ let hudT = 0;
 function hud(now) {
   const k = kamera.state;
   const kam = `kamera x=${f(k.x, 0)} z=${f(k.z, 0)} y=${f(k.y, 0)} m  ${k.fly ? "flyger" : "går"}`
-    + `  fart ${f(k.speed, 0)} m/s   [klick: mus  WASD  mellanslag/C  G  hjul  [ ] klockan]`;
+    + `  fart ${f(k.speed, 0)} m/s  plantor nära ${flora.antal}   [klick: mus  WASD  mellanslag/C  G  hjul  [ ] klockan]`;
   const s = state.sol;
   const solrad = s ? `sol kl ${f(state.klocka, 1)} (konvention): höjd ${f(s.hojd * 180 / Math.PI, 1)}°  `
     + `dagslängd ${f(s.dagslangd, 1)} h  solsken ${f(100 * s.nN, 0)} % (visas, används inte)` : "";
@@ -253,6 +260,7 @@ function loop(now) {
     state.nyaRutor = false;
   }
   begarRutor();
+  flora.begar(conn);
   djur.update(now);
   for (const u of state.uppdaterare) u(dt, now);
   renderer.render(scene, kamera.cam);
