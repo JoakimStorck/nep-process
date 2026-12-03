@@ -1912,7 +1912,89 @@ låg höjd inte uppstår ens med höjden och ljusets kapprustning i modellen.
 
 **Källor som behövs** (`refs/README.md` avsnitt 11): Greenhill 1881,
 McMahon 1973, Niklas 1995, Chave 2009, Givnish 1982, Falster & Westoby
-2003, Westoby 1998. Inga tal förs in förrän de står där.
+2003, Westoby 1998. Inga tal förs in förrän de står där. Niklas 1995 och
+Chave 2009 finns sedan 3 december; talen och mätningen står i 10.11a.
+
+#### 10.11a Talen ur källorna och höjden på dagens plantor (punkt 1–2) — *Mätt* (3 december)
+
+**Talen.**
+
+- **Greenhills konstant.** Den likformiga pelaren ger
+  `L_cr = 0,79 · (E/ρg)^(1/3) · D^(2/3)` (Niklas 1995 eqn 1; Greenhills
+  `L³ = 7,837 · EI/w`). Textlagret i `refs/niklas-1992.txt` skriver
+  ekv. 8.18a med 1,26 och `D`, men 1,26 hör till radien. Kontroll mot
+  avskriften av Niklas 1995 tabell 1 (`runs/c1/niklas1995_tabell1.csv`): 0,79
+  ger säkerhetsfaktorn 6,2 i medel (median 5,3), 1,26 ger 9,9, och artikeln
+  anger 5,6. Avskriften återger tabell 2:s exponenter (0,98, 0,92, 1,52,
+  1,18 mot 0,98, 0,93, 1,53, 1,19).
+- **Örtstjälkar** (`refs/niklas-1995.pdf`, tabell 1, 76 arter med D ≤ 6 mm
+  och H ≤ 0,55 m). E ligger på 0,049–1,96 GN/m² och den färska
+  bulkdensiteten på 833–1 390 kg/m³ (median 1 206). Den lignifierade
+  volymandelen VF är 0,86–64 % (median 19,5 %). **Styvheten per vikt är
+  proportionell mot förvedningen:** `E/ρg = 10^3,67 · VF%^0,98` m (tabell 2,
+  r² 0,89), alltså Voigt och inte Reuss. Säkerhetsfaktorn `H_crit/H` är 5,6
+  i medel och faller som `D^−0,34` (s. 139). Alla stjälkarna har bestämd
+  tillväxt och slutar växa under sin kritiska höjd (s. 141).
+- **Ved.** E är 5,0–14,5 GN/m² för 33 arter (Niklas 1992 tabell 2.3), och för
+  grön ved i böjning gäller `E = 1,36·10¹⁰ · g` N/m² (tabell 6.5), där g är
+  den specifika vikten. E/ρ är alltså ungefär konstant (kap. 8; McMahon &
+  Kronauer 1976). Vedens densitet är 0,1–1,5 g/cm³ torrt per grön volym och
+  ~0,5 i tempererade regioner (`refs/chave-2009.pdf` tabell 1–2).
+  Styvheten stiger med densiteten (fig. 3).
+- **Örten möter veden.** Niklas 1995:s linje förlängd till VF = 100 % ger
+  `E/ρg ≈ 4·10⁵` m. Grön ved med g = 0,5 och ρ_f ≈ 1 000 kg/m³ ger
+  `7·10⁵` m. Linjen spänner alltså från mossa till ved inom en faktor två.
+- **Vad vedens densitet köper.** Med E ∝ ρ faller densiteten ur
+  `L_cr` vid given diameter. Vid given torrmassa ger lättare ved till och
+  med högre stam, `L ∝ ρ_d^(−1/4)`. Chave 2009 finner sambandet mellan
+  densitet och höjd blandat (avsnitt 3A). Det tät ved mätbart köper är
+  överlevnad: lägre dödlighet, r² 0,13–0,19 för plantor 1–5 cm (fig. 5b),
+  och motstånd mot embolier och röta. Kostnaden är volym per kg (avsnitt
+  3C). Den rollen bär `s` redan, genom livslängden, nedbrytbarheten och
+  röterisken (0295).
+
+**Mätningen** (`runs/c1/mekanik_spara.py` och `mekanik_hojd.py`;
+f6-256-utan-fauna-jamvikt, frö 1, tio år, 424 593 plantor). Stjälkens
+torrmassa är `s · m_skott`, och höjden vid gränsen är
+`L = [4 C³ (E/ρg) m / (π f³ ρ_d)]^(1/4)`. Torrdensiteten `ρ_d` saknas för
+örtstjälkar i källorna och prövas därför på 100, 300 och 500 kg/m³:
+
+```
+höjd m                         p5     p25    p50    p75    p95
+Niklas & Enquist (bilden)     0,87   1,47   2,22   4,22   6,16
+Voigt (Niklas 1995), f 5,6    0,28–0,41  0,46–0,68  0,70–1,05  1,27–1,89  1,96–2,93
+Reuss (8 MN/m² + 11,3 GN/m²)  0,08–0,12  0,14–0,20  0,21–0,32  0,38–0,57  0,60–0,89
+ren ved (g 0,5), f 4          0,48–0,71  0,78–1,17  1,18–1,77  2,17–3,24  3,22–4,81
+```
+
+- **Med den uppmätta blandningen är alla plantor styva.** Läses `s` som
+  VF, ger populationens `s` (0,35–0,78) VF 35–78 %. Det ligger över 90 % av örterna i
+  tabell 1 (p90 40,5 %), och `E/ρg` hamnar på 1,5–3,3·10⁵ m, alltså nära
+  veden.
+- **Strukturen förklarar 4 % av höjdens spridning och skottmassan 95 %**
+  (varianten av log L, Voigt). Mellan klasserna `s` < 0,45 och `s` ≥ 0,75
+  skiljer höjden i median 0,65 mot 1,00 m.
+- 72 % av plantorna blir högre än den högsta örten i tabell 1, och 97 %
+  behöver en stjälk tjockare än 6 mm.
+- Reuss gör alla plantor böjliga, men den motsägs av Niklas 1995: `E/ρ` följer
+  VF isometriskt.
+
+**Slutsatsen.** Kriteriet "falsifierat om" i 10.11 är uppfyllt för styvheten:
+höjden ur mekaniken skiljer inte plantorna åt med någon tolkning av `s` och
+`E` som källorna tillåter. Vedens densitet som andra axel ändrar inte det,
+eftersom E/ρ är konstant i ved. Det som skiljer en ört från ett träd i källorna
+är inte styvheten per vikt utan **storleken och varaktigheten**:
+
+- örtstjälkarna har bestämd tillväxt, är högst 0,55 m och 6 mm tjocka och
+  byggs om varje säsong;
+- vedstammen ackumuleras.
+
+I modellen når låga och höga `s` samma massa (korrelation 0,03). En planta
+på 23 kg med `s` = 0,35 är mekaniskt en styv stam, inte en jättetuva. Om den
+ska vara en ört måste dess massa sitta i många kortlivade skott, och det är
+modulariteten och den klonala tillväxten (P6 punkt 3), inte styvheten.
+Beslutet om axel, punkt 4 i ordningen, gäller därför en annan fråga än den
+10.11 ställde (TODO 4).
 
 ## 11. Vad som inte görs
 

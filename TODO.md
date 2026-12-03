@@ -261,9 +261,13 @@ I ordning:
    höjden (punkt 2) och på källorna i `refs/README.md` avsnitt 10.
 5. **Gräs, buske och träd** (10.11): höjden ur stjälkens mekanik,
    `L ∝ (E(s) · s · m_skott)^(1/4)`, först i bilden och sedan i modellen.
-   Öppet: om `s` räcker som styvhet eller om vedens ekonomi behövs som
-   andra axel. Börjar med källorna i `refs/README.md` avsnitt 11 och en
-   mätning av höjden på dagens plantor.
+   *Källorna och mätningen klara 3 december (10.11a):* styvheten per vikt
+   följer förvedningen (Niklas 1995, Voigt), och med `s` som förvedning är
+   alla plantor styva. `s` förklarar 4 % av höjdens spridning och massan
+   95 %. Vedens densitet köper överlevnad och inte höjd (E/ρ konstant), så
+   den axeln skiljer inte formerna. Det som skiljer ört från träd är
+   storleken och varaktigheten: örtens massa sitter i kortlivade skott med
+   bestämd tillväxt. Beslut väntar (avsnitt 4).
 
 Skuggans nisch kan inte uppstå förrän beståndet sluter sig. Därför kommer
 paketet efter P2–P4.
@@ -493,6 +497,7 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
+| gräs, buske och träd: styvheten skiljer inte formerna (10.11a). Vilken väg tas: (a) `s` som förvedning och ingen ny axel, och nästa steg mäter varför låga `s` når samma massa; (b) vedens densitet som locus, vilket källorna inte stöder för höjden; eller (c) modulariteten, där en ört är många kortlivade skott med bestämd höjd (P6 punkt 3)? | P6 | floran 10.11a |
 
 ---
 
