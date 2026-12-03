@@ -1,6 +1,6 @@
 # Världen: skala, tid och rand
 
-*Reviderad 25 september 2026; randen 3 december. **Det här dokumentet är
+*Reviderad 25 september 2026; randen och planeten 3 december. **Det här dokumentet är
 den gällande sanningen om världen som ram:** cellens storlek och längdenheten, tidssteget och
 årstiden, världens position på planeten, världsfältens kadensklasser, randen
 och förslaget om ett omland. Där ett annat dokument säger något annat gäller
@@ -446,14 +446,59 @@ scenarionyckel (`varld.rand: torus | oppen`, förval torus), så att varje
 steg kan bitprovas på torusen. Torusen tas bort först när den öppna
 regionen är byggd i alla pass och mätt.
 
+### 5.4 Världen är en planet — *Beslutat* (3 december)
+
+Användarens val 3 december, efter mätningen i 0327: ett fraktalt fält över
+ett oändligt plan ger varken hav eller ett rimligt sjölandskap
+(`docs/geologin-och-vattnet.md` 2.1). Av två alternativ valdes en konkret
+planet framför en region som bara bär sitt läge mot kusten.
+
+**1. Ett frö är en planet.** Terrängfröet bestämmer ett klot. Två regioner
+med samma frö ligger på samma klot och kan vara grannar, och ett annat frö
+är en annan planet. Det skärper "ett frö är ett landskap" (geologin 2.1)
+utan att ändra det.
+
+**2. Regionen är ett plant utsnitt ur klotet.** Regionen ligger i
+tangentplanet vid sin position, latitud och longitud, med norr uppåt.
+Höjden räknas mot havsnivån, så krökningen påverkar inte avrinningen, och
+planet är exakt för vattnet. Avvikelsen i läge är av storleksordningen
+(d/R)², omkring 10⁻⁴ för hundra kilometer. Regionens innehåll, med celler,
+grannmatris och spökring, är oförändrat från 5.3.
+
+**3. Planeten beskrivs, den simuleras inte.** Höjden är en funktion av
+punkten på klotet, och den räknas där den behövs: i regionen, i randen och
+i omlandet. Det som går över tid är bara regionen. Plattornas rörelse tar
+miljoner år och simuleras inte; planeten är dess resultat, alltså var
+skorpan är kontinental och var den är oceanisk. En grov karta över hela
+klotet får räknas för bilden eller för omlandet, men ingen modell läser den
+tick för tick. Kostnaden är några sekunder och några tiotal MB vid start,
+och ingenting per tick (skattat, inte mätt).
+
+**4. Hierarkin är klotet, omlandet och regionen.** Omlandet (0327) får
+grövre upplösning ju längre ut det når, ända till kusten. Floden i det har
+då en verklig basnivå, havet, på ändligt avstånd. Det ersätter omlandet med
+fast bredd i full upplösning, som var mätinstrumentet. §6 läses i det
+ljuset: grovregionerna i 6.1 är planeten, statisk och envägs.
+
+**5. Positionen ger klimatets randvillkor.** Regionens latitud kommer ur
+dess position och inte ur en fri skalär. Den är fortfarande en skalär för
+hela regionen (§3, §7.3), eftersom regionen är liten. Om `kontinentalitet`
+ska härledas ur avståndet till havet är öppet.
+
+**Öppet** (avgörs innan det byggs): skorpans form och konstanter
+(geologin 2.2), planetens radie, hur scenariot väljer regionens position,
+och omlandets upplösningsnivåer. Ordningen står i `TODO.md` P10.
+
 ---
 
 ## 6. Regionen och omlandet — *Förslag*
 
-*Inget är byggt. 7016 och 7017 var dokumentpatchar. Första nivån, randen
-mot omlandet, är beslutad i 5.3: spökringen, terrängfältet över planet och
-spegeln. Resten av formen och konstanterna avgörs av användaren, däribland
-om havet utanför regionen ska finnas konkret eller bara statistiskt.*
+*7016 och 7017 var dokumentpatchar. Första nivån, randen mot omlandet, är
+beslutad i 5.3: spökringen, terrängfältet över planet och spegeln. Omlandets
+avrinning i full upplösning är byggd (0327). Havet utanför regionen är
+konkret: världen är en planet (5.4), och grovregionerna nedan är dess
+statiska beskrivning. Resten av formen, med inflödet, kontona och
+migrationen, avgörs av användaren.*
 
 ### 6.1 Idén
 
@@ -518,16 +563,18 @@ snabbhet är inte mätt.** Se den öppna motsägelsen i §6.6.
    terrängen som fält över planet, mynning ut och spegel för det som sprids.
    Torusen faller här.
 1. **Statiskt omland, envägs**: höjd, latitud, nederbörd, temperatur.
-   Levererar inflöde vid randceller och dräneringsriktning ut. Terrängfältet
-   över planet ger höjden utanför regionen gratis; det som kostar är
-   avrinningen över omlandet, i grövre upplösning.
+   Levererar inflöde vid randceller och dräneringsriktning ut. Planeten
+   (5.4) ger höjden utanför regionen; det som kostar är avrinningen över
+   omlandet, i grövre upplösning ju längre ut. Bräddhöjden vid randen är
+   byggd i full upplösning (0327).
 2. **Konton** för vatten och näring i omlandet, så att balansen sluter sig på
    systemnivå.
 3. **Migration** med genpool från grannregionerna.
 4. **Tvåvägs**, bara om en mätning kräver det.
 
 Havet är inte inbakat i dräneringskoden. Med 5.3 är havsnivån absolut och
-kan ligga utanför regionen, och avrinningsnätet rotas i randen.
+kan ligga utanför regionen, och avrinningsnätet rotas i randen. Med 5.4 är
+havet planetens.
 
 ### 6.6 Öppet
 
@@ -553,17 +600,22 @@ kan ligga utanför regionen, och avrinningsnätet rotas i randen.
 5. **Världen är ett utsnitt** (3 december): en öppen region med spökring,
    terrängen ett fält över planet, havsnivån absolut (5.3). Torusen och
    skålen avvecklas i P10.
+6. **Världen är en planet** (3 december): ett frö är ett klot, regionen ett
+   plant utsnitt vid sin position, och planeten beskrivs men simuleras inte
+   (5.4).
 
 ## 8. Vad som inte görs
 
 - **Latitud som cellfält**, i någon form (§3.1).
 - **Glesning av hydro** utan mätning som kräver den (§4.1).
-- **Longitud.** Ger ingenting utan en karta över planeten.
+- **Longitud som klimatvariabel.** Longituden är en del av regionens
+  position på planeten (5.4), men klimatet läser den inte.
 - **En hård rand**, en vägg som djuren studsar mot. Randen är mynning och
   spegel (5.3).
 - **Torusen**, när P10 är klar. Den bär en sluten massbalans, ett genflöde som
   går runt i sig självt och ett hav som skalar med världen (5.2).
 - **Evolverande grovregioner** i ett omland (§6.3).
+- **Plattektonik som process.** Planeten är resultatet, inte rörelsen (5.4).
 
 ## 9. Mätpunkter
 

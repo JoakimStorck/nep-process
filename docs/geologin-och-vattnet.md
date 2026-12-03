@@ -1,6 +1,6 @@
 # Geologin, marken och vattnet
 
-*Reviderad 25 september 2026. **Det här dokumentet är den gällande sanningen
+*Reviderad 25 september 2026; terrängen på planeten 3 december. **Det här dokumentet är den gällande sanningen
 om allt abiotiskt under och på marken:** terräng, jord, markvatten, hydrologi
 och näringens väg genom den fysiska världen. Där ett annat dokument säger
 något annat gäller det här. Skalan (cellens storlek, längdenheten) ägs av
@@ -138,7 +138,9 @@ dalgång får en mindre flod i ett litet fönster än i ett stort.
 **Havsnivån är absolut.** Den är noll i fältet, och scenariot anger var
 regionen ligger: landskapets medelhöjd över havet och fönstrets läge i
 fältet. Hav i regionen finns där höjden går under noll och området hänger
-ihop med randen. En sänka under havsnivån utan förbindelse med randen är en
+ihop med randen. *Ersatt av 2.2 (3 december): havet är planetens, och
+regionens läge är en position på klotet. Medelhöjden och fönstret gäller
+i koden tills planeten är byggd.* En sänka under havsnivån utan förbindelse med randen är en
 sjö, som i dag (`drainage._ocean_mask`, Kaspiska havet). `hav_andel` går:
 andelen hav är en egenskap hos fönstret, inte hos landskapet.
 
@@ -327,9 +329,65 @@ går därför mot omkring hälften av ytan, som tabellen visar. Ett verkligt
 landskap undviker det på tre sätt, som alla saknas här: den storskaliga
 strukturen (kontinentalplattorna ger land och ocean, och landet lutar mot
 kusten), erosionen som skär ut trösklar, och avdunstningen som håller slutna
-bassänger under brädden. Den första är en fråga om terrängens form och väntar
-på användarens beslut (TODO 4). Erosionen är utesluten tills vidare
-(`drainage.py`).
+bassänger under brädden. Den första är beslutad i 2.2. Erosionen är
+utesluten tills vidare (`drainage.py`).
+
+### 2.2 Terrängen på planeten — *Beslutat* (3 december)
+
+*Världen är en planet (`docs/varldens-skala.md` 5.4). Här står vad det
+betyder för terrängen. Användarens val 3 december, efter 0327.*
+
+**Gränsen mellan hav och land kommer från jordskorpan, inte från det
+fraktala fältet.** Kontinental skorpa är tjock och lätt och flyter högt.
+Oceanisk skorpa är tunn och tung och ligger lågt (isostasi). Därför är
+jordens höjdfördelning tvåtoppig, med kontinenterna kring +0,8 km och
+oceanbottnarna kring −4 km. Ett gaussiskt fält ger en topp, oavsett hur
+många våglängder det har. Höjden är därför summan av två delar:
+
+    höjd(p) = skorpans nivå(p) + fraktala fältet(p),   p en punkt på klotet
+
+- **Skorpans nivå** säger om punkten ligger på kontinent eller ocean, med
+  kontinentalsockeln och sluttningen emellan, och ger landet dess
+  regionala lutning mot kusten. Den bär planetens största skala.
+- **Det fraktala fältet** är det som byggdes i 0324, definierat på klotet
+  med vågvektorer i rummet i stället för i planet. I regionen är det
+  tangentplanets fält till (d/R)² när. Det ger kustlinjen dess form och
+  landet dess relief.
+
+**Havet är planetens.** På oceanisk skorpa ligger botten kilometer under
+havsnivån, så där är det hav per konstruktion, och sockeln binder havet
+till kusten. Ingen sammanhangsanalys över klotet behövs. En sänka under
+havsnivån på kontinenten är en sjö, som Kaspiska havet. Innanhav är stora
+sjöar.
+
+**Sjöarna får en basnivå.** Landet lutar mot kusten, så omlandets flod når
+havet på ändligt avstånd och fyller inte sänkorna mot oändligheten.
+Mekanismen bakom 0327:s halva yta sjö (perkolationen vid medianen) faller
+då bort. Slutna bassänger kan finnas i kontinentens inre, men som
+undantag. Hur stor sjöandelen blir är en mätning när det är byggt, mot
+landets omkring 9 %.
+
+**Fältet på klotet är en funktion, inte en karta.** Höjden räknas i varje
+punkt som behövs, som i dag (`terrain._synth_plan`). Ett frö ger samma höjd
+i samma punkt oavsett vilken region som frågar.
+
+**Öppet**, avgörs innan det byggs:
+
+- **Skorpans form:** plattor som en Voronoiindelning av klotet, där varje
+  platta är kontinental eller oceanisk, eller ett mycket långvågigt fält
+  med en tröskel. Plattgränser kan bära bergskedjor (kollision) och
+  sprickdalar. Det första ger plattor att resonera om, det andra är
+  enklast.
+- **Skorpans konstanter:** kontinentandelen (jordens land är 29 %, den
+  kontinentala skorpan med socklarna omkring 40 %), nivåerna, sockelns
+  bredd och sluttningens profil. Källa krävs (`refs/`).
+- **Det fraktala fältets band på klotet:** om spektret fortsätter förbi
+  `lambda_max` mot kontinental skala, och med vilken lutning. Det är
+  frågan för analysen av svensk topografi. `lambda_max` 5 km (2.1) gäller
+  tills dess.
+- **Planetens radie:** jordens 6 371 km är det naturliga förvalet.
+- **Omlandets upplösning:** nivåerna mellan regionens tio meter och
+  klotets grova karta, med 0327:s full upplösning som facit.
 
 ---
 

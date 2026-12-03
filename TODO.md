@@ -378,8 +378,17 @@ med invarianterna. En ändring per commit.
    `terrang.omland` celler runtom. Samma celler ger nu samma sjöar i 256² och
    1024². Mätt: utan randen att rinna ut över fylls fältet till ungefär
    halva ytan sjö (50–55 %), och havet försvinner. Fältet saknar landskapets
-   storskaliga struktur; se beslutet om skorpan nedan. Med kontinentala
-   våglängder måste omlandet längre ut ha grövre upplösning.
+   storskaliga struktur.
+3c. **Planeten** (beslutad 3 december; `docs/varldens-skala.md` 5.4,
+   geologin 2.2). Ett frö är ett klot och regionen ett plant utsnitt vid sin
+   position. Höjden är skorpans nivå (kontinent och ocean, sockel och
+   sluttning) plus det fraktala fältet på klotet. Havet är planetens, och
+   omlandet får grövre upplösning ut till kusten. Formen och konstanterna
+   avgörs först (tabellen nedan); analysen av svensk topografi hör hit.
+   Prov: hav och land i regionen beror inte på fönstret, sjöandelen mäts
+   mot landets omkring 9 %, och samma punkt ger samma höjd ur olika
+   regioner. Föreslås före steg 4–8, eftersom floran och faunan annars prövas
+   i ett landskap som är halvt sjö.
 4. **Näringens diffusion och massbalansen.** Nollgradient mot randen;
    invarianten får kontona ut och in.
 5. **Floran vid randen.** Anspråkens överskott och fröna, som speglas;
@@ -392,11 +401,11 @@ med invarianterna. En ändring per commit.
    som syns bortom randen, där terrängfältet finns men ingen biologi, avgörs
    här.
 8. **Bytet.** Förval öppen; scenarierna skrivs om (bort `hav_andel`,
-   `hav_lutning`, `lambda_max_frac`; in fönster och medelhöjd); körning till
+   `hav_lutning`, `lambda_max_frac`; in regionens position på planeten); körning till
    milstolpe med rapport. Därefter tas torusen och nyckeln bort.
 
 Därefter, när användaren avgjort det: omlandet (varldens-skala 6), med
-inflöde uppströms och havet utanför, konkret eller statistiskt.
+inflöde uppströms, konton och migration. Havet utanför är planetens (5.4).
 
 ---
 
@@ -408,12 +417,10 @@ inflöde uppströms och havet utanför, konkret eller statistiskt.
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
-| havet och omlandet utanför regionen: konkret eller statistiskt | P10, därefter | varldens-skala 6 |
 | invandringens takt, plats och arvsmassa | P10 steg 6 | varldens-skala 5.3 |
 | vad bilden visar bortom randen | P10 steg 7 | bilden 11.3 |
-| landskapets storskaliga struktur: en skorpkomponent (kontinent och ocean, sockel och sluttning) och regionens läge mot kusten, i stället för att havet görs av det fraktala fältet; därmed sjöandelen, som utan den är halva ytan | P10 | geologin 2.1 (0327) |
-| omlandets bredd i scenarierna (sjöandelen stabiliseras inte före 1536 celler) | P10 | geologin 2.1 |
-| terrängens konstanter i fältet: `medelhojd`, fönstret, och om `beta` ska följa Hurstkurvan över knäcken (`lambda_max` 5 km beslutat 3 december) | P10, efter steg 3 | geologin 2.1 |
+| planetens form (beslutad 3 december: en konkret planet, varldens-skala 5.4): skorpan som plattor eller som långvågigt fält, skorpans konstanter med källa, planetens radie, hur scenariot väljer regionens position, omlandets upplösningsnivåer | P10 steg 3c | varldens-skala 5.4, geologin 2.2 |
+| det fraktala fältets band på klotet: om spektret fortsätter förbi `lambda_max` (5 km, beslutat 3 december) och om `beta` ska följa Hurstkurvan över knäcken; underlag från analysen av svensk topografi | P10 steg 3c | geologin 2.1–2.2 |
 
 ---
 
