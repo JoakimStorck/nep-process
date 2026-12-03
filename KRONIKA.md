@@ -2773,6 +2773,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0345~~ | plantans antal skott på tråden (protokoll 21), så att bilden kan rita plantan som de skott den består av | bilden, P9 | **klart**, se nedan — median 42–46 skott, 95:e percentilen 2 300–2 500 i `oppen6`; bitprov noll skillnad |
 | ~~0346~~ | plantan ritas som sina skott: en fläck av element med modellens höjd och antal skott över den täckta ytan, strån eller stjälkar med blad efter styvheten | bilden, P9 | **klart**, se nedan — 3,2–4,0 miljoner trianglar per bild mot 8,9 med en nivå; självtestet OK; bildtakten inte mätt |
 | ~~0347~~ | plantorna i bitar med gränssfärer, så att bitar utanför synfältet inte ritas; bildens kostnad mätt på båda grafikkorten | bilden, P9 | **klart**, se nedan — 35–45 % färre trianglar, samma bild; 1,3–1,8 ms per bild på RTX 5060 Ti, 28 ms på AMD (bildpunkterna) |
+| ~~0348~~ | HUD:ens konvention för floran sade 3 element bortom 300 m; detaljnivån slutar vid 60 m sedan 0346 | bilden, P9 | **klart**, se nedan |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2993,6 +2994,13 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Florans konvention i HUD:en (0348)
+
+*Rättelse, P9.* Texten skrevs innan 0346 fick sin detaljnivå, och den sade
+"upp till 8 element (3 bortom 300 m)". Detaljnivån slutar vid 60 m
+(`DETALJ_M`), så texten säger nu "upp till 8 element inom 60 m och 3 längre
+bort". Inget annat ändras.
 
 ### Gallringen och bildens kostnad (0347)
 
