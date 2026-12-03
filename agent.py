@@ -5040,10 +5040,13 @@ class Agent:
         world: World,
         dt: float,
         allow_eat: float,
-    ) -> tuple[float, float, float, float, float, float]:
+    ) -> tuple[float, float, float, float, float, float, float, float, float, float]:
         """
         Returnerar (kg_levande, kg_detritus, energi_levande_J, energi_detritus_J,
-        assimilerat_levande_kg, assimilerat_detritus_kg).
+        assimilerat_levande_kg, assimilerat_detritus_kg, assimilerad_energi_levande_J,
+        assimilerad_energi_detritus_J, kväve_levande_kg, kväve_detritus_kg).
+        Tio tal på båda vägarna; den tidiga returen gav sex och kraschade
+        uppackningen hos anroparen (0338).
 
         Energin bär substratets faktiska strukturandel med sig. Att bara skicka
         vidare kilon och multiplicera med en konstant hos konsumenten skulle
@@ -5054,7 +5057,7 @@ class Agent:
         dubbleringen som lät kostpreferensen slå på energin men inte på massan.
         """
         if allow_eat <= 0.20:
-            return 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+            return (0.0,) * 10
 
         # **Aptiten begränsas av hur mycket som får plats.**
         #

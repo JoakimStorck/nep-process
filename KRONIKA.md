@@ -2763,6 +2763,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0335~~ | faunan vid randen: utvandringen och synen bortom randen | varldens-skala 5.3, P10 steg 6 | **klart**, se nedan — utan invandring töms 64² på 50 tick |
 | ~~0336~~ | faunan vid randen: invandringen som Poissonprocess i utvandringens glidande medeltakt | varldens-skala 5.3, P10 steg 6 | **klart**, se nedan — `oppen6` håller 40–68 djur |
 | ~~0337~~ | bilden på den öppna regionen: omlandet bortom randen, kanten tonad, randen som svag linje (protokoll 19) | bilden 11.3, P10 steg 7 | **klart**, se nedan — självtestet OK på öppen region och torus |
+| ~~0338~~ | `Agent._perform_feeding` returnerar tio värden även i den tidiga returen (`allow_eat <= 0,20`) | kroppen | **klart**, se nedan — bitidentiskt på `liten6`; `oppen6` går 3 000 tick |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2899,7 +2900,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
-| — | `Agent._perform_feeding` returnerar sex värden i sin tidiga retur (`allow_eat <= 0,20`), men anroparen packar upp tio | kroppen | **öppen** — latent, funnen i 0335 |
 
 ### Vad mätningarna ändrade i planen
 
@@ -2982,6 +2982,24 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Ätandets tidiga retur ger tio värden (0338)
+
+*Rättelse av den öppna punkten från 0335.*
+
+`Agent._perform_feeding` returnerade sex nollor när `allow_eat <= 0,20`,
+men anroparen i `execute_action_plan` packar upp tio värden: massa,
+energi, assimilerad massa, assimilerad energi och kväve, för levande föda
+och för detritus. Nu ger den tidiga returen tio nollor, och typen och
+docstringen räknar upp alla tio.
+
+**Mätt:**
+- Grenen kraschar när den nås, så en körning som gått klart har aldrig nått
+  den. Bitprovet på `liten6` (400 tick, frö 1) mot 0337 ger noll skillnad.
+- Webbklientens körning av `oppen6` med servern (0337) kraschade efter
+  omkring 2 000 tick på just den här uppackningen. Med rättelsen går
+  `oppen6` 3 000 tick (frö 1), och invariantsviten godkänns.
+- Att grenen faktiskt nåddes i den körningen är inte kontrollerat.
 
 ### Bilden på den öppna regionen: omlandet bortom randen (0337)
 
