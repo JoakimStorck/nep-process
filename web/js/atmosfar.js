@@ -315,6 +315,9 @@ export class Atmosfar {
       uIrr: { value: this.irr.texture },
       uSol: { value: new THREE.Vector3(0, 1, 0) },
       uKamH: { value: 0.002 },
+      // Halva världens minsta utsträckning, m; bortom den ritas himlen vid
+      // horisonten i stället för ytan (terrang.js, iLuft). 0 = ingen gräns.
+      uVarldR: { value: 0 },
     };
     this.quadKam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quadScen = new THREE.Scene();

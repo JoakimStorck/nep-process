@@ -5,7 +5,9 @@
 // (avsnitt 9.3). Tavlorna ritas med samma luftperspektiv som marken. Allt
 // utom himlen döljs under provet: terrängen och vattnet, eftersom horisonten
 // i en torusvärld alltid är land, och plantorna och djuren, som annars står
-// mellan kameran och tavlorna (sedan mellanbandet, 0320). Bilden läses linjärt, utan tonmappning, i den gröna kanalen
+// mellan kameran och tavlorna (sedan mellanbandet, 0320). Världens gräns
+// (uVarldR, 0322) gäller inte tavlorna. Bilden läses linjärt, utan
+// tonmappning, i den gröna kanalen
 // (550 nm, sikten definieras där) och i luminansen.
 
 import * as THREE from "three";
@@ -55,7 +57,8 @@ export function koschmieder(state, avstand = [1000, 2000]) {
 
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide,
-    uniforms: { ...atm.uniforms, uKamera: { value: kamera.pos.clone() } },
+    // Provet gäller luften, så världens gräns (terrang.js, iLuft) stängs av.
+    uniforms: { ...atm.uniforms, uKamera: { value: kamera.pos.clone() }, uVarldR: { value: 0 } },
   });
   const tavlor = avstand.map((d, i) => {
     // Sida vid sida, fyra grader isär, samma vinkelstorlek på alla avstånd.

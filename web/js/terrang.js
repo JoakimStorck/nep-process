@@ -142,13 +142,26 @@ vec3 ljusAv(vec3 n, vec3 w) {
 }
 // Luftperspektivet: ytans ljus dämpat längs siktlinjen och luftens eget ljus
 // lagt till, per pixel; sedan exponeringen.
+//
+// Världen ritas en gång. Torusen har ingen ny plats längre bort än halva
+// världens minsta utsträckning (uVarldR, m) från kameran, bara samma platser
+// igen. Där bortom ersätts ytan av himlen vid horisonten i samma riktning, som
+// om sikten tog slut där, tonat över de sista 30 % (konvention, docs/bilden.md
+// 11.3). Stillbilden (4) ritar på samma sätt bara inom 48 %.
+uniform float uVarldR;
 vec3 iLuft(vec3 col, vec3 w) {
   vec3 ro = atmPunkt(uKamera), pw = atmPunkt(w);
   vec3 rd = pw - ro;
   float t = length(rd);
   vec3 T = vec3(1.0), L = vec3(0.0);
   if (t > 1e-6) L = luftIntegral(ro, rd / t, t, 8, uSol, T);
-  return (col * T + L) * exponering();
+  vec3 c = col * T + L;
+  if (uVarldR > 0.0) {
+    vec2 d = w.xz - uKamera.xz;
+    float f = smoothstep(0.7 * uVarldR, uVarldR, length(d));
+    if (f > 0.0) c = mix(c, himmelRad(normalize(vec3(d.x, 0.0, d.y))), f);
+  }
+  return c * exponering();
 }
 `;
 

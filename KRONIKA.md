@@ -2747,6 +2747,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0319~~ | plantans ton ur id i båda banden (protokoll 18), så att samma planta får samma färg och form nära och på avstånd | bilden, P9 C4 | **klart**, se nedan — 1 byte per planta; bitprov noll skillnad; självtestet OK |
 | ~~0320~~ | mellanbandet i webbläsaren: varje planta till 1,5 km med färre trianglar, tuvan som ny form, dithering mellan banden | bilden, P9 C4 | **klart**, se nedan — 440 000–460 000 plantor; ombyggnaden 2 ms, uppackningen i kö högst 4 ms per bild; bildtakten på arbetsstationen inte mätt |
 | ~~0321~~ | Koschmieder-provet i sidan döljer allt utom himlen; sedan 0320 skymde plantorna tavlorna och kontrasten blev 0 | bilden, P9 B4 | **klart**, se nedan — 0,8776–0,8778 på 1 km och 0,7753–0,7755 på 2 km mot 0,8777 och 0,7704 |
+| ~~0322~~ | världen ritas en gång: bortom halva världens minsta utsträckning ersätts ytan av himlen vid horisonten, så att torusen inte upprepar sig från höjden; ett klot övervägt och förkastat | bilden, P9 | **klart**, se nedan — gränsen 1,19 km vid 256²; Koschmieder oförändrat; bilder före och efter |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2877,7 +2878,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: vilket anspråk vinner och hur långt bort är målet, `f6-256` frö 1–3, månad 5–60 (`runs/malavstand`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10b |
 | ~~—~~ | föda, svält och värme (40–46 % av tickarna) pekar ut en riktning men inget avstånd | rörelsen | **mätt** 25 sep: födan finns 5–7 celler bort; förslag att budgeten väljer målet som den cell där behovet täcks på kortast tid, se `docs/synens-axlar.md` §10b |
 | — | värmeanspråken styr efter brus: största temperaturhöjning inom synvidden är p50 0,005–0,007 °C (max 0,04), men termoreglering och nedkylning vinner 27 % av tickarna och ger riktningen mot den varmaste cellen | rörelsen | **öppen** — löses om budgeten väljer målet efter värde; annars egen rättelse |
-| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), B4 klar (0310), B5 klar (0311–0312), C1 klar (0315–0317), C4 klar (0318–0320), nästa steg C2 |
+| — | bilden i realtid: förstapersonsvy i en webbklient, världen i rutor, floran i tre band (P9) | bilden | **beslutad** 2 december, bygginstruktionen i `docs/bilden.md` 18; A1 delvis klar (0296), A2 klar (0297), A3 klar (0298), A4 klar (0299), A5 klar (0303), A6 klar (0304), B1 klar (0305), A7 klar (0306), B2 klar (0307), B3 klar (0308–0309), B4 klar (0310), B5 klar (0311–0312), C1 klar (0315–0317), C4 klar (0318–0320), världen ritad en gång (0322), nästa steg C2 |
 | — | växter i dränkta celler svälter av torka (markvattnet är noll), fast det som saknas i vatten är syre till rötterna; plantor gror på torrlagda sjöbottnar och tynar när vattnet kommer | floran, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.10 — rötternas syre och porositeten som ärftligt drag; sett i bilden (P9 C1), 2,5 % av plantorna i sjöceller efter två år |
 | — | frön gror i havsceller och plantorna står kvar och svälter; havet torkar aldrig ut | floran, P6 | **öppen** — sett i bilden (0320): 0,76 % av plantorna i havet efter 300 dygn i `f6-256-utan-fauna-jamvikt`, median 39 g, andelen växer; floran 10.10 |
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
@@ -2965,6 +2966,32 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Världen ritas en gång (0322)
+
+*Klientpatch, P9 (`docs/bilden.md` 11.3).* Användaren såg landskapet
+upprepa sig i ett regelbundet mönster från hög höjd, eftersom terrängens
+nät når 65 km och sikten är 30 km i en värld på 2,75 × 2,4 km. Användaren
+frågade om världen borde läggas på ett klot.
+
+**Klotet förkastat:** med 256²-världens yta blir radien 720 m, horisonten
+från ögonhöjd 50 m bort och marken 62 m lägre på 300 m. Vid 1024² är
+radien 2,9 km och horisonten 100 m bort, mot jordens 4,7 km. Användaren
+höll med och mindes att torusen ska ersättas av omlandet
+(`docs/varldens-skala.md` 6).
+
+**Byggt:** `iLuft`, luftperspektivet som mark, vatten, plantor och djur
+delar, ersätter ytan bortom halva världens minsta utsträckning (`uVarldR`,
+1,19 km vid 256²) med himlens ljus vid horisonten i samma riktning, tonat
+över de sista 30 %. Konventionen står i HUD:en. Koschmieder-provet stänger
+av gränsen, eftersom det mäter luften.
+
+**Mätt:** från 800 m syns samma sjö om och om igen före
+(`runs/bild3d/fore-hogt.png`) och världen en gång efter (`en-hogt.png`);
+bilder också från 150 m, 25 m och ögonhöjd. Koschmieder 0,8776 på 1 km och
+0,7755 på 2 km mot 0,8777 och 0,7704. Självtestet OK. Bildtakten är inte
+mätt; skuggaren gör ett uppslag till i himlens tabell per pixel bortom
+0,7 `R`.
 
 ### Koschmieder-provet döljer allt utom himlen (0321)
 

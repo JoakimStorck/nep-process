@@ -595,7 +595,8 @@ rå WebGL2 är avgjort: three.js, sparad i repot (avsnitt 16).
   Det är en konvention, och den står i HUD:en. Samma funktion finns i
   JavaScript, så att kameran går på samma yta som ritas.
 - **Torusen** kommer av modulo i texturuppslaget (`texelFetch`), inte av en
-  upprepad textur, eftersom höjden hämtas cell för cell.
+  upprepad textur, eftersom höjden hämtas cell för cell. Bortom halva
+  världen ersätts ytan av himlen vid horisonten (11.3, 0322).
 - **Nätet** är nio nivåer om 128 × 128 rutor, steget 2 m · 2^L (2 m till
   512 m), var och en fäst vid sitt dubbla steg kring kameran. Det blir
   295 000 trianglar oavsett världens storlek, och ytterkanten ligger 65 km
@@ -643,6 +644,35 @@ rå WebGL2 är avgjort: three.js, sparad i repot (avsnitt 16).
   Sjöarna ritades därför som platåer. Rättat i 0313. Fåratröskeln följde dagens regn, så en
   torr dag efter regn kunde göra hela landet till fåra med några cm djup.
   Det syntes som en översvämning som kom och gick. Rättat i 0314.
+
+### 11.3 Världen ritas en gång — *Byggt* (0322)
+
+Terrängens nät når 65 km, och sikten är 30 km, men demovärlden är bara
+2,75 × 2,4 km. Från höjden syntes därför samma sjöar och kullar om och om
+igen i ett regelbundet mönster (användarens observation 3 december).
+
+**Att lägga världen på ett klot övervägdes och valdes bort.** Ett klot med
+samma yta som 256²-världen har radien 720 m. Horisonten låg då 50 m bort
+från ögonhöjd, och marken sjönk 62 m på 300 m. Vid 1024² vore radien 2,9 km
+och horisonten 100 m bort; jordens horisont ligger 4,7 km bort. Ett klot kan
+dessutom inte täckas med bara sexhörningar. Världen är ett utsnitt av ett
+landskap, och det som ska ersätta torusen är omlandet
+(`docs/varldens-skala.md` 6).
+
+**Byggt:** torusen har ingen ny plats längre bort än halva världens minsta
+utsträckning (`R`, 1,19 km vid 256²) från kameran, bara samma platser igen.
+Luftperspektivet, som mark, vatten, plantor och djur delar (`iLuft` i
+`terrang.js`), ersätter därför ytan bortom `R` med himlens ljus vid
+horisonten i samma riktning, tonat över 0,7 `R`–`R`. Det är en konvention
+och står i HUD:en: som om sikten tog slut där. Stillbilden (4) ritar på
+samma sätt bara inom 48 %. Plantorna och djuren står redan i den kopia som
+ligger närmast kameran, så varje planta ritas en gång.
+
+**Mätt:** bilderna `runs/bild3d/fore-hogt.png` (före) och `en-hogt.png`,
+`en-ovanfran.png`, `en-kulle.png` och `en-ogonhojd.png` (efter). Från 800 m
+syns samma sjö upprepad före, och världen en gång efter. Koschmieder-provet,
+som stänger av gränsen, ger fortfarande 0,8776 på 1 km och 0,7755 på 2 km
+(högst 0,7 % avvikelse). Självtestet OK.
 
 ## 12. Ljus, luft och färg — *Beslutat* (2 december)
 

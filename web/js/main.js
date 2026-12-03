@@ -101,6 +101,8 @@ conn = new Anslutning({
     state.varld = new Varld(m);
     const [wM, hM] = extentM(state.varld.width, state.varld.height);
     kamera.setExtent(wM, hM);
+    atm.uniforms.uVarldR.value = 0.5 * Math.min(wM, hM);
+    state.konventioner.set("världen", `världen ritas en gång: bortom ${(0.5 * Math.min(wM, hM) / 1000).toFixed(1)} km (halva världen) tar himlen vid horisonten över`);
     if (state.terrang) {
       for (const n of state.terrang.nivaer) scene.remove(n);
       state.terrang = null;
