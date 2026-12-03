@@ -485,9 +485,19 @@ dess position och inte ur en fri skalär. Den är fortfarande en skalär för
 hela regionen (§3, §7.3), eftersom regionen är liten. Om `kontinentalitet`
 ska härledas ur avståndet till havet är öppet.
 
-**Öppet** (avgörs innan det byggs): skorpans form och konstanter
-(geologin 2.2), planetens radie, hur scenariot väljer regionens position,
-och omlandets upplösningsnivåer. Ordningen står i `TODO.md` P10.
+**6. Positionen anges som latitud och longitud i scenariot**, med ett
+atlasverktyg vid sidan av (användarens val 3 december). Fröet bestämmer var
+kontinenterna ligger, så en plats med vissa egenskaper måste letas upp.
+Atlasverktyget ritar fröets planet och föreslår platser efter kriterier som
+latitudband, avstånd till kusten och höjd. Man väljer, och positionen
+skrivs in, så att fröet och positionen tillsammans är en exakt plats som
+inte beror på någon sökalgoritm. Scenariots `latitud` blir positionens
+latitud, och `fonster_rad`, `fonster_kol` och `medelhojd` går.
+
+**7. Planetens radie är jordens**, 6 371 km, som konstant (geologin 2.2).
+
+Skorpans form och konstanter står i geologin 2.2. **Öppet:** omlandets
+upplösningsnivåer. Ordningen står i `TODO.md` P10.
 
 ---
 

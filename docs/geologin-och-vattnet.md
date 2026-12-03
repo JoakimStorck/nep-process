@@ -364,30 +364,60 @@ sjöar.
 havet på ändligt avstånd och fyller inte sänkorna mot oändligheten.
 Mekanismen bakom 0327:s halva yta sjö (perkolationen vid medianen) faller
 då bort. Slutna bassänger kan finnas i kontinentens inre, men som
-undantag. Hur stor sjöandelen blir är en mätning när det är byggt, mot
-landets omkring 9 %.
+undantag. Hur stor sjöandelen blir är en mätning när det är byggt. Målet
+beror på landskapstypen: Sverige har omkring 9 % sjö eftersom isen skurit ut
+bassänger, och jordens landyta utanför glaciärerna har i storleksordningen
+2–4 % (Verpoorter m.fl. 2014; ska beläggas i `refs/`).
 
 **Fältet på klotet är en funktion, inte en karta.** Höjden räknas i varje
 punkt som behövs, som i dag (`terrain._synth_plan`). Ett frö ger samma höjd
 i samma punkt oavsett vilken region som frågar.
 
-**Öppet**, avgörs innan det byggs:
+**Besluten om formen** (användarens val 3 december):
 
-- **Skorpans form:** plattor som en Voronoiindelning av klotet, där varje
-  platta är kontinental eller oceanisk, eller ett mycket långvågigt fält
-  med en tröskel. Plattgränser kan bära bergskedjor (kollision) och
-  sprickdalar. Det första ger plattor att resonera om, det andra är
-  enklast.
-- **Skorpans konstanter:** kontinentandelen (jordens land är 29 %, den
-  kontinentala skorpan med socklarna omkring 40 %), nivåerna, sockelns
-  bredd och sluttningens profil. Källa krävs (`refs/`).
-- **Det fraktala fältets band på klotet:** om spektret fortsätter förbi
-  `lambda_max` mot kontinental skala, och med vilken lutning. Det är
-  frågan för analysen av svensk topografi. `lambda_max` 5 km (2.1) gäller
-  tills dess.
-- **Planetens radie:** jordens 6 371 km är det naturliga förvalet.
-- **Omlandets upplösning:** nivåerna mellan regionens tio meter och
-  klotets grova karta, med 0327:s full upplösning som facit.
+- **Skorpan är först ett fält, plattorna kommer sedan.** Ett mycket
+  långvågigt fält på klotet, med våglängder på tusentals km, avgör
+  kontinent och ocean med en tröskel. Fältets värde växer inåt land, så
+  landet lutar mot kusten utan någon regel. Plattor (en Voronoiindelning med
+  rörelse) läggs till i ett senare steg och ger bara relief längs
+  gränserna, alltså bergskedjor vid kollision och sprickdalar. De ändrar
+  inte vad som är kontinent. En kontinent är inte en platta: samma platta
+  kan bära både kontinent och ocean.
+- **Skorpans konstanter kalibreras mot jordens hypsografiska kurva**, alltså
+  andelen av ytan över varje höjd (ETOPO1, Eakins & Sharman 2010; ska läggas
+  i `refs/`). Avbildningen från skorpfältet till höjd görs så att planetens
+  kurva följer jordens. Kontinentandelen, nivåerna, sockeln och sluttningen
+  följer därur och sätts inte var för sig. Som kontroll mot kurvan: land
+  29 % av ytan, landets medelhöjd omkring 840 m, djuphavet −4 till −5 km,
+  sockelkanten −130 till −200 m.
+- **Radien är jordens, 6 371 km**, som konstant och inte som scenarionyckel.
+  Klimatformeln (`klimat.py`) är anpassad till jordstationer.
+- **Analysen avgör det fraktala fältets band** på klotet. `lambda_max` 5 km
+  (2.1) gäller tills dess, och bandet byggs som parameter.
+
+**Analysen av topografin — *Förslag*.** Användaren påpekade att olika
+landskap har olika karaktär och att Sverige ensamt inte räcker, medan
+statistik över alla jordens landskap inte går att göra. Förslaget delar
+analysen efter skala:
+
+- **Planetens skala** (hundratals till tusentals km) mäts globalt, ur en
+  global höjdmodell (ETOPO) och litteraturen om jordens topografiska
+  spektrum (bl.a. Gagnon, Lovejoy & Schertzer 2006, om global skalning; ska
+  beläggas). Den ger en statistik för planeten och hör ihop med skorpan.
+- **Landskapets skala** (30 m till omkring 100 km) mäts i några typlandskap
+  som spänner upp variationen: ett nedisat urberg (Sverige, Lantmäteriet),
+  ett tektoniskt aktivt bergsområde, ett gammalt nednött bergland och en
+  sedimentslätt (Copernicus höjdmodell, 30 m, samma metod för alla).
+- **Det analysen prövar:** om typerna har samma spektrala form och olika
+  amplitud, eller olika form. Är det bara amplituden räcker ett spektrum
+  vars amplitud varierar över planeten med en mekanism: landskapets ålder
+  och tektoniska läge, som plattorna senare kan bära (aktiva randområden är
+  skrovliga, gamla sköldar släta). Skiljer sig formen blir typen en
+  egenskap hos platsen.
+- Rapporten skrivs i `rapporter/`.
+
+**Öppet:** omlandets upplösningsnivåer mellan regionens tio meter och
+klotets grova karta, med 0327:s full upplösning som facit.
 
 ---
 

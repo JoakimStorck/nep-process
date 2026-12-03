@@ -384,11 +384,21 @@ med invarianterna. En ändring per commit.
    position. Höjden är skorpans nivå (kontinent och ocean, sockel och
    sluttning) plus det fraktala fältet på klotet. Havet är planetens, och
    omlandet får grövre upplösning ut till kusten. Formen och konstanterna
-   avgörs först (tabellen nedan); analysen av svensk topografi hör hit.
-   Prov: hav och land i regionen beror inte på fönstret, sjöandelen mäts
-   mot landets omkring 9 %, och samma punkt ger samma höjd ur olika
-   regioner. Föreslås före steg 4–8, eftersom floran och faunan annars prövas
-   i ett landskap som är halvt sjö.
+   är beslutade 3 december: skorpan som långvågigt fält med tröskel
+   (plattorna senare, som relief längs gränserna), konstanterna kalibrerade
+   mot jordens hypsografiska kurva, jordens radie, och positionen som
+   latitud och longitud med ett atlasverktyg. Bandet avgörs av analysen
+   (nedan). Prov: hav och land i regionen beror inte på fönstret,
+   sjöandelen mäts mot landskapstypens (2–4 % utan istid, Sverige 9 %), och
+   samma punkt ger samma höjd ur olika regioner. Föreslås före steg 4–8,
+   eftersom floran och faunan annars prövas i ett landskap som är halvt sjö.
+   - **Analysen av topografin** (geologin 2.2, förslag): planetens skala
+     globalt, landskapets skala i fyra typlandskap (nedisat urberg, aktivt
+     bergsområde, nednött bergland, sedimentslätt). Prövar om typerna skiljer
+     sig i spektral form eller bara i amplitud. Rapport i `rapporter/`.
+   - **Källorna** till `refs/`: hypsografiska kurvan (Eakins & Sharman
+     2010), sjöarnas andel (Verpoorter m.fl. 2014), global skalning (Gagnon
+     m.fl. 2006).
 4. **Näringens diffusion och massbalansen.** Nollgradient mot randen;
    invarianten får kontona ut och in.
 5. **Floran vid randen.** Anspråkens överskott och fröna, som speglas;
@@ -419,8 +429,9 @@ inflöde uppströms, konton och migration. Havet utanför är planetens (5.4).
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | invandringens takt, plats och arvsmassa | P10 steg 6 | varldens-skala 5.3 |
 | vad bilden visar bortom randen | P10 steg 7 | bilden 11.3 |
-| planetens form (beslutad 3 december: en konkret planet, varldens-skala 5.4): skorpan som plattor eller som långvågigt fält, skorpans konstanter med källa, planetens radie, hur scenariot väljer regionens position, omlandets upplösningsnivåer | P10 steg 3c | varldens-skala 5.4, geologin 2.2 |
-| det fraktala fältets band på klotet: om spektret fortsätter förbi `lambda_max` (5 km, beslutat 3 december) och om `beta` ska följa Hurstkurvan över knäcken; underlag från analysen av svensk topografi | P10 steg 3c | geologin 2.1–2.2 |
+| analysens upplägg: planetens skala globalt och fyra typlandskap (förslag 3 december) | P10 steg 3c | geologin 2.2 |
+| omlandets upplösningsnivåer | P10 steg 3c | varldens-skala 5.4, geologin 2.2 |
+| det fraktala fältets band på klotet, ur analysen: om spektret fortsätter förbi `lambda_max` (5 km tills vidare) och om `beta` ska följa Hurstkurvan över knäcken | P10 steg 3c, efter analysen | geologin 2.1–2.2 |
 
 ---
 
