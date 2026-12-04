@@ -2803,6 +2803,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0374~~ | tidsbudgetens mål för födan: cellen inom synvidden där färd plus bete tar kortast tid; den egna cellen bäst ger att djuret står kvar och betar | rörelsen, P5 | **klart**, se nedan — förflyttningen 37–45 → 7–32 m per tick, medelbeståndet 166 → 220 (frö 1–4), `oppen6` 40 → 39 med 81 födslar |
 | ~~0375~~ | sikten skyms: siktlinjen dämpas av bladen över ögonhöjden som ljuset dämpas, och terrängen stänger den; den som inte ser någon artfrände spanar från högre höjd | perceptionen, P5 | **klart**, se nedan — artfrände i sikte 24–61 → 6–25 %, födslarna 187 → 100 (frö 1–4); kontaktkanalen ska ge kontakten tillbaka |
 | ~~0376~~ | kontaktropet: den sällskapliga som inte ser någon artfrände ropar med sannolikheten `soc_bias`, och den som hör söker sig dit; nivån och dämpningen ur Green 2020 | perceptionen, P5 | **klart**, se nedan — 8–20 % av ropen hörs, medelbeståndet 156 → 192, födslarna 100 → 98 (frö 1–4) |
+| ~~—~~ | pingtakten (var 3–10 tick, satt när en tick var 14,6 timmar) som förklaring till att djuren är utspridda: syn varje tick ger samma bestånd, födslar och sammanhållning inom frönas spridning | perceptionen, P5 | **falsifierat** 4 december, se nedan |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3028,6 +3029,49 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Pingtakten förklarar inte utspridningen (falsifierat, 4 december)
+
+Användaren såg i klienten att djuren är mycket utspridda, utan synlig
+flockning. En prob (`varfor.py` i jobbets tillfälliga katalog; `oppen6-256`
+frö 2 och `oppen6` frö 1, tick 100/200/300, koden vid 0376) gav:
+
+```
+                                         oppen6-256          oppen6
+andel som söker flocken (soc > 0,5)      100 %               100 %
+flocken vinner när en artfrände syns     68 %                56 %
+närmaste granne, median                  39 / 94 / 85 m      30 / 64 / 67 m
+  vid slumpvis placering                 125 / 147 / 174 m   45 / 60 / 66 m
+Clark–Evans                              0,71 / 0,80 / 0,77  0,78 / 1,09 / 1,19
+granne inom 20 m                         35 / 11 / 0 %       37 / 14 / 9 %
+vistelse i regionen, median              77 / 115 / 207 tick 27 / 44 / 47 tick
+invandrare bland de levande vid tick 300 22 av 54            23 av 23
+flockens styrka när den förlorar        0,29 mot vinnarens 0,53 (0,39 mot 0,67)
+```
+
+Viljan finns och verkar när en artfrände syns. Det som saknas är kontakten
+(sikten under 10 m, ropet 47 m mot grannar 40–90 m bort) och, i `oppen6`,
+någon att hålla ihop med: beståndet blir ensamma invandrare som stannar en
+dryg månad.
+
+Pingschemat (`docs/synens-axlar.md` 5) räknar i tick och sattes när en
+tick var 14,6 timmar, så sedan 0250 uppdaterar ett djur i vila sin bild av
+omgivningen var tionde dygn. Hypotesen var att det håller isär djuren.
+**Mätt** (`oppen6-256` frö 1–4, 400 tick, `--sense-idle 1 --sense-alert 1`
+mot förvalet):
+
+```
+                                   frö 1     frö 2     frö 3     frö 4
+medelbestånd tick 100–400          18 → 21   71 → 67   52 → 49   52 → 37
+födslar                             0 → 2    36 → 45   34 → 35   28 → 31
+artfrände i sikte vid besluten      6 → 5    21 → 26   22 → 21   18 → 15 %
+par kvar inom 50 m efter 10 tick  .30 → .17 .42 → .56 .44 → .45 .47 → .46
+```
+
+Skillnaderna ligger inom frönas spridning: pingtakten binder inte vid
+dygnstick. Det som binder är steget inom dygnet, 6–22 m blint mot en sikt
+under 10 m, och det är skälet till beslutet om djurens egen takt
+(`docs/varldens-skala.md` 2.3). Pingtakten skrivs om i tid i det paketet.
 
 ### Kontaktropet (0376)
 

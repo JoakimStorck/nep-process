@@ -302,6 +302,16 @@ energi, så avvägningen finns redan" är inaktuell. Beräkningskostnaden:
 full ping ≈ 70 µs (sektorpercept 18, grannsökning 20, `build_inputs` 32),
 cacheväg ≈ 5 µs (proben i `runs/p235`).
 
+**Takten räknas i tick** och sattes när en tick var 14,6 timmar; sedan
+0250 betyder intervallet 10 tio dygn. *Mätt 4 december* (koden vid 0376,
+`oppen6-256` frö 1–4, 400 tick, `--sense-idle 1 --sense-alert 1` mot
+förvalet): medelbeståndet 192 → 173, födslarna 98 → 113, artfrände i sikte
+6/21/22/18 → 5/26/21/15 %, par kvar inom 50 m efter tio tick 0,41 → 0,41.
+Skillnaderna ligger inom frönas spridning. **Pingtakten förklarar inte
+utspridningen vid dygnstick** (*Falsifierat*): det som binder är steget
+inom dygnet, 6–22 m blint mot en sikt under 10 m (`docs/varldens-skala.md`
+2.3). Takten skrivs om i tid när djuren får sin egen takt.
+
 ### Mätt — sensingen mot rörelsen
 
 Underlag: prober i `runs/p235` (`probe_sensing.py`, `probe_parning.py`;
