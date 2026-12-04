@@ -395,8 +395,10 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    i dag 4,7 gånger för stor volym för sin massa. **Först:** förlagan,
    som vi ritar själva (beslutat 4 december): delarna efter kattschemat i
    Commons, steget ur Heglund & Taylor 1988 och resten ur modellen.
-   *Första versionen ritad:* `docs/djurets-forlaga.svg`, genererad av
-   `djurets_forlaga.py`. Väntar på att användaren tittar på den.
+   *Ritad:* `docs/djurets-forlaga.svg` och varianterna i
+   `docs/djurens-varianter.svg` (`djurets_forlaga.py`). Halsen följer benen.
+   Variationen i form kommer i dag ur hullet; vapnet och skelettet syns
+   bara nära. Väntar på att användaren tittar på dem.
    Artiklarna om proportionerna gick inte att nå. **Öppen fråga:** farten är
    i modellen en funktion av massan, så ben ritade ur farten skiljer inte
    lika tunga djur åt. Ett ärftligt drag för rörelseapparaten vore en

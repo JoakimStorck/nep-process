@@ -1,29 +1,40 @@
-# djurets_forlaga.py — djurets förlaga som SVG (docs/bilden.md 13.2).
+# djurets_forlaga.py — djurets förlaga och dess varianter som SVG
+# (docs/bilden.md 13.2).
 #
-#     python djurets_forlaga.py            # skriver docs/djurets-forlaga.svg
+#     python djurets_forlaga.py     # skriver docs/djurets-forlaga.svg och
+#                                   # docs/djurens-varianter.svg
 #
 # Förlagan är för djuren vad gräsplantans schema är för floran: den ger
 # delarna och hur de mäts. Delarna följer katten i Wikimedia Commons schema
 # "Scheme cat anatomy" (CC BY-SA 2.5). Varje mått är antingen en storhet i
 # modellen, med sin ägare, eller en konvention, och förlagan säger vilket.
 # Geometrin räknas här och inte för hand, så att klienten (web/js/djur.js)
-# kan prövas mot samma tal när kroppen byggs.
+# kan prövas mot samma tal när kroppen byggs. Bilderna spåras inte av git
+# (`*.svg`); skriptet återskapar dem.
 #
 # Modellens storheter (ägare inom parentes):
-#   M          våt massa, kg (Body.M_wet)
-#   M_peak     kroppens topp, kg; skelettet följer den, inte dagens massa
-#              (Body._M_peak, metabolismen 8)
-#   fett       reservens andel av den våta massan (Body.M_slow / 0,85)
+#   M          ramens massa, kg: den vuxna kroppen vid referensfettet, alltså
+#              toppen (Body._M_peak, metabolismen 8; genetiskt M_target
+#              0,2–4,0 kg). Skelettet, steget, munnen och räckvidden följer den.
+#   mager      dagens magra massa mot toppens; 0,65 är dödströskeln
+#   fett       fettets andel av dagens våta massa utan foster (Body.M_slow /
+#              0,85); taket sätts av `reserve_cap`, 8–42 % av kroppen
 #   foster     fostrets våta massa, gest_M / 0,20 (metabolismen 2, 9)
 #   predation  vapnet, 0,03 · predation · M_mager våt (metabolismen 11)
+#   s          askandelen i den magra torrsubstansen (metabolismen 2),
+#              0,05–0,85, startdjuren 0,09–0,41
 #   steget     v / f vid föredragen trav, 0,325 · M^0,352 m, räknat ur
 #              Heglund & Taylor 1988 ekv. 1 och tabell 3 (refs/heglund-1988.pdf)
 #   munnen     8,6 · M^0,36 mm (Illius & Gordon 1987, phenotype.munbredd_m)
 #   räckvidden 0,5 · (M/60 kg)^⅓ m (phenotype.rackvidd_m, svagt förankrad)
 #
-# Konventioner (KONV nedan): densiteten, volymens fördelning på delarna,
-# bålens och huvudets proportioner, benets svängvinkel och stödfas, benets
-# tre segment, svansen, öronen och färgen.
+# Härlett här: halsen är så lång att munnen når marken på räckvidden när
+# djuret betar med lätt böjda ben. Halsen följer alltså benen.
+#
+# Konventioner (KONV nedan): densiteten, den magra volymens fördelning på
+# delarna, att fettet ligger i bålen, bålens och huvudets proportioner,
+# benets svängvinkel och stödfas, benets tre segment, betets hukning och
+# huvudvinkel, hur askandelen ger benens grovlek, svansen, öronen och färgen.
 
 from __future__ import annotations
 
@@ -48,13 +59,13 @@ def rackvidd_m(M):
 
 
 VAPEN_ANDEL = 0.03          # metabolismen 11
-LEAN_VAT_ANDEL = 0.90       # mager våt massa / våt massa i förlagans exempel
+REF_FETT = 0.08             # fettets andel i ramens referenskropp
 
 # --- konventioner ----------------------------------------------------------
 
 KONV = dict(
     densitet=1000.0,        # kg/m³, kroppen som vatten
-    andel_bal=0.74,         # volymens fördelning på delarna, efter katten
+    andel_bal=0.74,         # den magra volymens fördelning, efter katten
     andel_huvud=0.07,
     andel_hals=0.03,
     andel_ben=0.14,         # fyra ben tillsammans
@@ -65,7 +76,9 @@ KONV = dict(
     svang=math.radians(30), # benets svängvinkel från lodlinjen i stödfasen
     stod=0.5,               # stödfasens andel av steget i trav
     svans_langd=0.45,       # svansen mot bålens längd
-    hals_langd=0.30,        # halsen mot bålens längd
+    bete_huk=0.80,          # benens höjd mot h när djuret betar
+    bete_psi=math.radians(-65),  # huvudets riktning när djuret betar
+    s_ref=0.25,             # askandelen där benen har grundprofilen
 )
 
 # Höftens höjd: under stödfasen flyttar kroppen stod · λ, och benet svänger
@@ -76,37 +89,58 @@ def hoft_hojd(lam):
     return KONV["stod"] * lam / (2.0 * math.sin(KONV["svang"]))
 
 
-def kropp(M, M_peak=None, fett=0.08, foster=0.0, predation=0.0):
-    """Delarnas mått i meter för ett djur, efter förlagans regler."""
-    if M_peak is None:
-        M_peak = M
+def kropp(M=2.0, fett=REF_FETT, mager=1.0, foster=0.0, predation=0.0, s=0.25,
+          benfaktor=1.0):
+    """
+    Delarnas mått i meter. `benfaktor` skalar benen och finns inte i
+    modellen; den används bara för att visa hur halsen följer benen.
+    """
     rho = KONV["densitet"]
-    V_peak = M_peak / rho
-    # Skelettet: längden följer toppen och ändras inte när djuret magrar.
-    L_bal = (KONV["andel_bal"] * V_peak
-             / (math.pi / 6 * KONV["bal_hojd"] * KONV["bal_bredd"])) ** (1 / 3)
-    # Omfånget följer det som finns i bålen nu: dagens massa, fettet
-    # mot exemplets 8 %, och fostret.
-    V_bal = KONV["andel_bal"] * M / rho * (1 + (fett - 0.08)) + foster / rho
-    V_hals = KONV["andel_hals"] * V_peak
-    L_hals = KONV["hals_langd"] * L_bal
-    V_bal_ref = KONV["andel_bal"] * V_peak
+    lean_peak = (1.0 - REF_FETT) * M
+    lean = mager * lean_peak
+    fat = lean * fett / (1.0 - fett)
+    V_lp = lean_peak / rho
+    # Bålen bär sin del av det magra och hela fettet. Längden följer ramen;
+    # omfånget följer det som finns i bålen nu.
+    V_bal_ref = (KONV["andel_bal"] * lean_peak + REF_FETT * M) / rho
+    L_bal = (V_bal_ref / (math.pi / 6 * KONV["bal_hojd"] * KONV["bal_bredd"])) ** (1 / 3)
+    V_bal = (KONV["andel_bal"] * lean + fat + foster) / rho
     omf = math.sqrt(V_bal / V_bal_ref)
-    H = KONV["bal_hojd"] * L_bal * omf
-    W = KONV["bal_bredd"] * L_bal * omf
-    lam = steg_m(M_peak)
-    h = hoft_hojd(lam)
-    V_ben = KONV["andel_ben"] * V_peak / 4
-    V_huv = (KONV["andel_huvud"] * V_peak
-             + VAPEN_ANDEL * predation * LEAN_VAT_ANDEL * M_peak / rho)
+    lam = steg_m(M)
+    h = hoft_hojd(lam) * benfaktor
+    V_huv = KONV["andel_huvud"] * V_lp + VAPEN_ANDEL * predation * lean_peak / rho
     hb = KONV["huvud_bredd"] * (1 + 0.15 * predation)   # rovdjurets bredare skalle
     L_huv = (V_huv / (math.pi / 6 * hb * hb)) ** (1 / 3)
-    return dict(M=M, M_peak=M_peak, fett=fett, foster=foster, predation=predation,
-                L_bal=L_bal, H=H, W=W, H_ref=KONV["bal_hojd"] * L_bal,
-                W_ref=KONV["bal_bredd"] * L_bal, lam=lam, h=h, V_ben=V_ben,
-                L_huv=L_huv, huv_b=hb * L_huv, mun=munbredd_m(M_peak),
-                r=rackvidd_m(M_peak), svans=KONV["svans_langd"] * L_bal,
-                L_hals=L_hals, d_hals=math.sqrt(4 * V_hals / (math.pi * L_hals)))
+    k = dict(M=M, mager=mager, fett=fett, foster=foster, predation=predation, s=s,
+             benfaktor=benfaktor, M_vat=lean + fat,
+             L_bal=L_bal, H=KONV["bal_hojd"] * L_bal * omf, W=KONV["bal_bredd"] * L_bal * omf,
+             H_ref=KONV["bal_hojd"] * L_bal, W_ref=KONV["bal_bredd"] * L_bal,
+             lam=lam, h=h, V_ben=KONV["andel_ben"] * V_lp / 4,
+             V_hals=KONV["andel_hals"] * V_lp, V_svans=KONV["andel_svans"] * V_lp,
+             L_huv=L_huv, huv_b=hb * L_huv, nos=(0.62 - 0.18 * predation) * L_huv,
+             mun=munbredd_m(M), r=rackvidd_m(M), svans=KONV["svans_langd"] * L_bal)
+    hals_ur_betet(k)
+    return k
+
+
+def hals_ur_betet(k):
+    """
+    Halsen är så lång att munnen når marken på räckvidden från ståplatsen
+    (bålens mitt) när benen är böjda till bete_huk · h och huvudet pekar
+    bete_psi. Räknas på ramens bål, så att fettet inte ändrar halsen.
+    """
+    L = k["L_bal"]
+    hc = KONV["bete_huk"] * k["h"]
+    cy = hc + 0.05 * k["H_ref"]
+    bas = (0.40 * L, cy + 0.15 * k["H_ref"])
+    psi = KONV["bete_psi"]
+    w = (math.cos(psi), math.sin(psi))
+    mun = (k["r"], 0.004)
+    a = 0.2 * k["L_huv"] + k["nos"]
+    ne = (mun[0] - a * w[0], mun[1] - a * w[1])
+    k["L_hals"] = math.hypot(ne[0] - bas[0], ne[1] - bas[1])
+    k["phi_bete"] = math.atan2(ne[1] - bas[1], ne[0] - bas[0])
+    k["d_hals"] = math.sqrt(4 * k["V_hals"] / (math.pi * k["L_hals"]))
 
 
 # --- hållningen -------------------------------------------------------------
@@ -115,6 +149,13 @@ BAK = (math.radians(35), math.radians(-40), math.radians(15))   # lår, underben
 FRAM = (math.radians(-28), math.radians(10), math.radians(2))   # överarm, underarm, mellanhand
 BAK_PROFIL = (1.3, 0.36, 0.22, 0.17)      # bredden vid leder, höft → tå (konvention)
 FRAM_PROFIL = (1.0, 0.32, 0.20, 0.17)
+
+
+def profil(k, bak):
+    """Benets profil. Askandelen gör de nedre delarna grövre (konvention)."""
+    p = BAK_PROFIL if bak else FRAM_PROFIL
+    f = math.sqrt(k["s"] / KONV["s_ref"])
+    return (p[0],) + tuple(x * f for x in p[1:])
 
 
 def segment_langd(h):
@@ -145,68 +186,35 @@ def zick(led, seg, vink, hc):
     return pts
 
 
-def benbredd(k, seg, profil):
+def benbredd(k, seg, prof):
     """Skalan q så att benet (tre stympade koner) får volymen V_ben."""
-    s = sum(math.pi / 12 * seg * (a * a + a * b + b * b) for a, b in zip(profil, profil[1:]))
+    s = sum(math.pi / 12 * seg * (a * a + a * b + b * b) for a, b in zip(prof, prof[1:]))
     return math.sqrt(k["V_ben"] / s)
 
 
 def hallning(k, slag="star"):
     """Delarnas läge i meter, x framåt och y uppåt, framfoten vid x = 0."""
-    L, H, h = k["L_bal"], k["H"], k["h"]
+    L, h = k["L_bal"], k["h"]
     sb, sf = segment_langd(h)
     Lh, nl = k["L_huv"], k["L_hals"]
-    nos = (0.62 - 0.18 * k["predation"]) * Lh
-
-    def bygg(hc, phi, psi):
-        cy = hc + 0.05 * k["H_ref"]
-        cx = 0.0
-        bog = (cx + 0.30 * L, hc)
-        hoft = (cx - 0.34 * L, hc)
-        fram = zick(bog, sf, FRAM, hc)
-        bak = zick(hoft, sb, BAK, hc)
-        hb = (cx + 0.40 * L, cy + 0.15 * H)
-        u = (math.cos(phi), math.sin(phi))
-        ne = (hb[0] + nl * u[0], hb[1] + nl * u[1])
-        w = (math.cos(psi), math.sin(psi))
-        C = (ne[0] + 0.2 * Lh * w[0], ne[1] + 0.2 * Lh * w[1])
-        mun = (C[0] + nos * w[0], C[1] + nos * w[1])
-        return dict(cx=cx, cy=cy, bog=bog, hoft=hoft, fram=fram, bak=bak, hb=hb,
-                    ne=ne, C=C, psi=psi, mun=mun, hc=hc, nos=nos, sb=sb, sf=sf)
-
     if slag == "star":
-        p = bygg(h, math.radians(25), math.radians(-12))
+        hc, phi, psi = h, math.radians(18), math.radians(-12)
     else:
-        # Betande: munnen på marken, räckvidden r från ståplatsen, som är
-        # djurets punkt i modellen och bålens mitt i förlagan
-        # (phenotype.rackvidd_m). Räcker halsen inte ned med raka ben hukar
-        # djuret (konvention); segmenten behåller sin längd. Av lösningarna
-        # väljs den där djuret hukar minst.
-        bast = None
-        for j in range(9):
-            psi = math.radians(-50 - 5 * j)
-            for i in range(121):
-                phi = math.radians(-75 + 0.5 * i)
-                lo, hi = 0.4 * h, h
-                if bygg(hi, phi, psi)["mun"][1] <= 0.004:
-                    lo = hi
-                else:
-                    for _ in range(50):
-                        mid = 0.5 * (lo + hi)
-                        if bygg(mid, phi, psi)["mun"][1] > 0.004:
-                            hi = mid
-                        else:
-                            lo = mid
-                q = bygg(lo, phi, psi)
-                if abs(q["mun"][1] - 0.004) > 0.002:
-                    continue
-                fel = abs(q["mun"][0] - q["cx"] - k["r"])
-                if fel > 0.005:
-                    continue
-                if bast is None or q["hc"] > bast[1]["hc"]:
-                    bast = (fel, q)
-        p = bast[1]
-        p["fel_r"] = bast[0]
+        hc, phi, psi = KONV["bete_huk"] * h, k["phi_bete"], KONV["bete_psi"]
+    cy = hc + 0.05 * k["H_ref"]
+    cx = 0.0
+    bog = (cx + 0.30 * L, hc)
+    hoft = (cx - 0.34 * L, hc)
+    fram = zick(bog, sf, FRAM, hc)
+    bak = zick(hoft, sb, BAK, hc)
+    hb = (cx + 0.40 * L, cy + 0.15 * k["H_ref"])
+    u = (math.cos(phi), math.sin(phi))
+    ne = (hb[0] + nl * u[0], hb[1] + nl * u[1])
+    w = (math.cos(psi), math.sin(psi))
+    C = (ne[0] + 0.2 * Lh * w[0], ne[1] + 0.2 * Lh * w[1])
+    mun = (C[0] + k["nos"] * w[0], C[1] + k["nos"] * w[1])
+    p = dict(cx=cx, cy=cy, bog=bog, hoft=hoft, fram=fram, bak=bak, hb=hb, ne=ne, C=C,
+             psi=psi, mun=mun, hc=hc, nos=k["nos"], sb=sb, sf=sf)
     # Framfoten vid x = 0.
     dx = -p["fram"][-1][0]
     flytta = lambda q: (q[0] + dx, q[1])
@@ -215,8 +223,9 @@ def hallning(k, slag="star"):
     p["fram"] = [flytta(q) for q in p["fram"]]
     p["bak"] = [flytta(q) for q in p["bak"]]
     p["cx"] += dx
-    p["qb"] = benbredd(k, p["sb"], BAK_PROFIL)
-    p["qf"] = benbredd(k, p["sf"], FRAM_PROFIL)
+    p["pb"], p["pf"] = profil(k, True), profil(k, False)
+    p["qb"] = benbredd(k, sb, p["pb"])
+    p["qf"] = benbredd(k, sf, p["pf"])
     return p
 
 
@@ -339,8 +348,7 @@ def former_hals(k, p):
 
 def former_svans(k, p, n=12):
     L, sl = k["L_bal"], k["svans"]
-    V = KONV["andel_svans"] * k["M_peak"] / KONV["densitet"]
-    dm = math.sqrt(4 * V / (math.pi * sl))
+    dm = math.sqrt(4 * k["V_svans"] / (math.pi * sl))
     b0 = (p["cx"] - 0.47 * L, p["cy"] + 0.18 * k["H"])
     c1 = (b0[0] - 0.55 * sl, b0[1] + 0.05 * sl)
     b1 = (b0[0] - 0.9 * sl, b0[1] - 0.30 * sl)
@@ -396,20 +404,16 @@ def djur(R, k, ox, oy, S, slag="star"):
     T = Till(ox, oy, S)
     # benen på andra sidan, förskjutna som i trav
     sk = 0.10 * k["lam"]
-    bort = (former_ben([(x - sk, y) for x, y in p["fram"]], p["qf"], FRAM_PROFIL)
-            + former_ben([(x + sk, y) for x, y in p["bak"]], p["qb"], BAK_PROFIL))
+    bort = (former_ben([(x - sk, y) for x, y in p["fram"]], p["qf"], p["pf"])
+            + former_ben([(x + sk, y) for x, y in p["bak"]], p["qb"], p["pb"]))
     rita_former(R, bort, T, BORT, KANT, 1.2)
     nara = (former_svans(k, p) + former_bal(k, p) + former_hals(k, p)
-            + former_ben(p["bak"], p["qb"], BAK_PROFIL) + former_ben(p["fram"], p["qf"], FRAM_PROFIL))
+            + former_ben(p["bak"], p["qb"], p["pb"]) + former_ben(p["fram"], p["qf"], p["pf"]))
     huv, oga = former_huvud(k, p)
     nara += huv
     rita_former(R, nara, T, FARG, KANT, 2.2)
     x, y = T(*oga)
     R.add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{max(1.3, 0.045 * k["L_huv"] * S):.1f}" fill="{KANT}"/>')
-    # lederna, svagt
-    for q in p["bak"][1:] + p["fram"][1:]:
-        x, y = T(*q)
-        R.add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.6" fill="{KANT}" fill-opacity="0.35"/>')
     return p, T
 
 
@@ -447,17 +451,17 @@ def main():
     x0, _ = T(p["cx"] - 0.5 * L, 0)
     x1, _ = T(p["cx"] + 0.5 * L, 0)
     _, ytop = T(0, p["cy"] + 0.5 * H + 0.03)
-    R.matt(x0, ytop, x1, ytop, f"bålen {tal(L * 100, 1)} cm: volymen ur M_peak", BLA)
+    R.matt(x0, ytop, x1, ytop, f"bålen {tal(L * 100, 1)} cm: volymen ur ramen", BLA)
     hx, hy = T(*p["hoft"])
     R.matt(hx - 70, 500, hx - 70, hy, f"h = λ/2 = {tal(k['h'] * 100, 1)} cm", GRA, sida=-1)
     R.add(f'<line x1="{hx - 76:.1f}" y1="{hy:.1f}" x2="{hx:.1f}" y2="{hy:.1f}" stroke="{GRA}" stroke-dasharray="3 3"/>')
     R.matt(640 - k["lam"] * S, 532, 640, 532, f"steget λ = 0,325·M^0,352 = {tal(k['lam'] * 100, 1)} cm", BLA, sida=-1)
     R.skalstock(780, 590, S)
-    R.text(40, 588, f"Densitet {tal(KONV['densitet'], 0)} kg/m³. Volymen: bål {int(KONV['andel_bal'] * 100)} %, "
+    R.text(40, 588, f"Densitet {tal(KONV['densitet'], 0)} kg/m³. Fett {int(REF_FETT * 100)} %, i bålen. Det magra: bål {int(KONV['andel_bal'] * 100)} %, "
            f"ben {int(KONV['andel_ben'] * 100)} %, huvud {int(KONV['andel_huvud'] * 100)} %, "
            f"hals {int(KONV['andel_hals'] * 100)} %, svans {int(KONV['andel_svans'] * 100)} %.", 12, GRA)
     R.text(40, 605, f"Bålen {tal(KONV['bal_hojd'])} hög och {tal(KONV['bal_bredd'])} bred mot längden; "
-           f"halsen {tal(KONV['hals_langd'])} och svansen {tal(KONV['svans_langd'])} av bålen; "
+           f"halsen ur betet, svansen {tal(KONV['svans_langd'])} av bålen; "
            "öra, öga och tass: konvention.", 12, GRA)
 
     # B: betande
@@ -470,20 +474,20 @@ def main():
     R.matt(sx, 492, sx + k["r"] * Sb, 492, f"r = {tal(k['r'] * 100, 1)} cm", BLA, sida=-1)
     R.text(950, 538, f"Räckvidden r = 0,5·(M/60 kg)^⅓ m (phenotype.rackvidd_m, svagt förankrad).", 12, BLA)
     R.text(950, 555, "Ståplatsen är djurets punkt i modellen, här bålens mitt (streckad).", 12, GRA)
-    R.text(950, 572, f"Halsen når inte ned med raka ben: djuret hukar till {tal(pb['hc'] / k['h'] * 100, 0)} % av h,", 12, GRA)
-    R.text(950, 589, "med segmenten oförändrade och lederna mer böjda (konvention).", 12, GRA)
+    R.text(950, 572, f"Halsen ({tal(k['L_hals'] * 100, 1)} cm) är så lång att munnen når marken på r när benen", 12, BLA)
+    R.text(950, 589, f"böjs till {tal(KONV['bete_huk'] * 100, 0)} % av h (konvention): halsen följer benen.", 12, GRA)
     R.skalstock(1350, 610, Sb)
 
     # C: tvärsnitt av bålen
     panel(R, 20, 640, 900, 330, "C. Bålens tvärsnitt: längden ur toppen, omfånget ur det som finns nu")
     fall = [
-        (kropp(0.65 * M, M_peak=M, fett=0.04), "avmagrad", ["M = 0,65·M_peak", "dödströskeln (metab. 8)"]),
+        (kropp(M, mager=0.65, fett=0.02), "avmagrad", ["mager 0,65 av toppen", "dödströskeln (metab. 8)"]),
         (kropp(M, fett=0.04), "mager", ["fett 4 %", "Body.M_slow"]),
         (k, "exemplet", ["fett 8 %"]),
-        (kropp(M, fett=0.12), "fet", ["fett 12 %", "mätta taket (0216)"]),
+        (kropp(M, fett=0.25), "fet", ["fett 25 %", "reserve_cap: 8–42 %"]),
         (kropp(M, foster=0.3 * M), "dräktig", ["foster 0,3·M", "gest_M / 0,20"]),
     ]
-    Sc = 1400.0
+    Sc = 1150.0
     for i, (kk, namn, under) in enumerate(fall):
         cx, cy = 110 + i * 175, 770
         R.add(f'<ellipse cx="{cx}" cy="{cy}" rx="{0.5 * kk["W_ref"] * Sc:.1f}" ry="{0.5 * kk["H_ref"] * Sc:.1f}" '
@@ -494,7 +498,7 @@ def main():
         R.text(cx, 892, namn, 13, "#222", "middle", "bold")
         for j, s in enumerate(under):
             R.text(cx, 910 + 16 * j, s, 12, BLA, "middle")
-    R.text(40, 958, "Streckat: exemplets tvärsnitt. Längden följer M_peak, så ett avmagrat djur blir smalare men inte "
+    R.text(40, 958, "Streckat: exemplets tvärsnitt. Längden följer ramen, så ett avmagrat djur blir smalare men inte "
            "kortare. Fostret sväller nedåt (konvention).", 12, GRA)
 
     # D: huvudet ovanifrån
@@ -515,7 +519,7 @@ def main():
         R.text(mx + 22, cy + 4, f"{tal(kk['mun'] * 1000, 0)} mm", 11, BLA)
         R.text(cx + 20, 880, f"predation = {tal(pred, 0)}", 13, "#222", "middle", "bold")
         R.text(cx + 20, 898, f"huvudet {tal(Lh * 100, 1)} × {tal(hb * 100, 1)} cm, vapnet "
-               f"{tal(VAPEN_ANDEL * pred * LEAN_VAT_ANDEL * M * 1000, 0)} g", 12, BLA, "middle")
+               f"{tal(VAPEN_ANDEL * pred * (1 - REF_FETT) * M * 1000, 0)} g", 12, BLA, "middle")
     R.text(945, 930, "Munnen 8,6·M^0,36 mm (Illius &amp; Gordon 1987). Vapnet 0,03·predation·M_mager", 12, BLA)
     R.text(945, 946, "(metabolismen 11). Bredare skalle och kortare nos med vapnet: konvention.", 12, GRA)
     R.text(945, 962, "diet ger ingen form.", 12, GRA)
@@ -525,7 +529,7 @@ def main():
     Se = 1000.0
     oy = 1290
     sb, sf = segment_langd(k["h"])
-    for fx, namn, vink, seg, prof in ((150, "bakben", BAK, sb, BAK_PROFIL), (310, "framben", FRAM, sf, FRAM_PROFIL)):
+    for fx, namn, vink, seg, prof in ((150, "bakben", BAK, sb, profil(k, True)), (310, "framben", FRAM, sf, profil(k, False))):
         pts = zick((0.0, k["h"]), seg, vink, k["h"])
         pts = [(x - pts[-1][0], y) for x, y in pts]
         q = benbredd(k, seg, prof)
@@ -578,9 +582,99 @@ def main():
     ut.write_text(R.svg(), encoding="utf-8")
     print(f"skrev {ut}")
     print("2 kg:", {n: round(v, 4) for n, v in k.items() if isinstance(v, float)})
-    print("betande: hukar till", round(pb["hc"] / k["h"], 3), "av h; fel mot r", round(pb["fel_r"] * 100, 2), "cm")
+    print("betande: munnen vid", tuple(round(v * 100, 2) for v in (pb["mun"][0] - pb["cx"], pb["mun"][1])),
+          "cm från ståplatsen; r =", round(k["r"] * 100, 2), "cm; halsen", round(k["L_hals"] * 100, 2), "cm")
     print("benbredd q bak/fram:", round(p["qb"] * 100, 2), round(p["qf"] * 100, 2), "cm")
+
+
+
+# --- varianterna -----------------------------------------------------------
+
+def kort(R, x, y, w, h, k, rubrik, rader, S, slag="star", hypotetisk=False):
+    """Ett djur i en ruta, med framfoten placerad så att djuret ryms."""
+    stil = ' stroke-dasharray="6 4"' if hypotetisk else ""
+    R.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="#d6d1c7" rx="5"{stil}/>')
+    bak, fram = utstrackning(k, slag)
+    ox = x + (w - (bak + fram) * S) / 2 + bak * S
+    oy = y + h - 78
+    R.add(f'<line x1="{x + 10}" y1="{oy}" x2="{x + w - 10}" y2="{oy}" stroke="#8a7d6b" stroke-width="1.2"/>')
+    djur(R, k, ox, oy, S, slag)
+    R.text(x + w / 2, oy + 22, rubrik, 13, "#222", "middle", "bold")
+    for i, (s, f) in enumerate(rader):
+        R.text(x + w / 2, oy + 39 + 15 * i, s, 11.5, f, "middle")
+
+
+def matt_rad(k):
+    return (f"h {tal(k['h'] * 100, 1)} · hals {tal(k['L_hals'] * 100, 1)} · bål {tal(k['L_bal'] * 100, 1)} cm",
+            GRA)
+
+
+def varianter():
+    W, Hh = 1500, 1900
+    R = Ritning(W, Hh)
+    R.text(30, 42, "Djurens varianter — modellens drag i båda ändar", 24, "#222", weight="bold")
+    R.text(30, 66, "docs/bilden.md 13.2 · genererad av djurets_forlaga.py · samma regler som förlagan "
+           "(docs/djurets-forlaga.svg)", 13, GRA)
+    R.text(30, 88, "Blått: modellens drag och tillstånd. Grått: härledda mått. Streckade rutor: hypotetiskt, "
+           "finns inte i modellen.", 13, BLA)
+
+    rader = [
+        ("1. Storleken: M_target, genetiskt 0,2–4,0 kg (körningarna 1,4–3,0). Samma skala.",
+         [(kropp(M), f"{tal(M, 1)} kg", [(f"M_target = {tal(M, 1)} kg", BLA)]) for M in (0.2, 0.7, 2.0, 4.0)],
+         None),
+        ("2. Hullet: dagens fett och magerhet, 2 kg. Taket sätts av reserve_cap (8–42 % av kroppen).",
+         [(kropp(2.0, mager=0.65, fett=0.02), "avmagrad", [("mager 0,65 av toppen, fett 2 %", BLA)]),
+          (kropp(2.0, fett=0.08), "exemplet", [("fett 8 %", BLA)]),
+          (kropp(2.0, fett=0.25), "fet", [("fett 25 %", BLA)]),
+          (kropp(2.0, fett=0.42), "fullt förråd", [("fett 42 %, reserve_cap:s tak", BLA)])],
+         None),
+        ("3. Vapnet och skelettet, 2 kg: predation 0–1, askandelen s 0,05–0,85 (startdjuren 0,09–0,41).",
+         [(kropp(2.0, predation=0.0, s=0.09), "fredlig, tunt skelett", [("predation 0, s 0,09", BLA)]),
+          (kropp(2.0, predation=1.0, s=0.09), "rovdjur, tunt skelett", [("predation 1, s 0,09", BLA)]),
+          (kropp(2.0, predation=0.0, s=0.41), "fredlig, grovt skelett", [("predation 0, s 0,41", BLA)]),
+          (kropp(2.0, predation=1.0, s=0.85), "rovdjur, tyngsta skelett", [("predation 1, s 0,85", BLA)])],
+         None),
+        ("4. Om benens längd vore ett eget drag (finns inte: farten följer massan). Betande, 2 kg: halsen följer benen.",
+         [(kropp(2.0, benfaktor=f), f"benen × {tal(f, 2)}", [(f"hypotetiskt drag {tal(f, 2)}", GRA)])
+          for f in (0.6, 0.8, 1.0, 1.3)],
+         "betar"),
+        ("5. Ytterligheter: dragen i var sin ände samtidigt.",
+         [(kropp(0.4, fett=0.42, predation=0.0, s=0.09), "liten, fet, fredlig",
+           [("0,4 kg, fett 42 %, pred. 0, s 0,09", BLA)]),
+          (kropp(4.0, mager=0.70, fett=0.02, predation=1.0, s=0.85), "stor, utmärglad rovdjur",
+           [("4 kg, mager 0,70, pred. 1, s 0,85", BLA)]),
+          (kropp(2.0, fett=0.08, foster=0.6), "dräktig", [("2 kg, foster 0,6 kg", BLA)]),
+          (kropp(4.0, fett=0.25, predation=0.0, s=0.41), "stor, fet betare",
+           [("4 kg, fett 25 %, pred. 0, s 0,41", BLA)])],
+         None),
+    ]
+    cw, ch, x0 = 355, 340, 30
+    y = 110
+    # en gemensam skala för alla rutor, så att storlekarna går att jämföra
+    alla = [(k, ("betar" if slag else "star")) for _, kort_, slag in rader for k, _, _ in kort_]
+    S = min((cw - 30) / sum(utstrackning(k, sl)) for k, sl in alla)
+    S = min(S, min((ch - 120) / (k["h"] + 0.5 * k["H"] + 0.6 * k["L_huv"] + 0.06) for k, _ in alla))
+    for titel, kort_, slag in rader:
+        R.text(x0, y + 18, titel, 14.5, "#222", weight="bold")
+        for i, (k, rubrik, rr) in enumerate(kort_):
+            kort(R, x0 + i * (cw + 12), y + 28, cw, ch - 40, k, rubrik, rr + [matt_rad(k)], S,
+                 slag or "star", hypotetisk=(slag == "betar"))
+        y += ch + 15
+    R.skalstock(W - 160, 40, S)
+    ut = Path(__file__).with_name("docs") / "djurens-varianter.svg"
+    ut.write_text(R.svg(), encoding="utf-8")
+    print(f"skrev {ut}; skala {S:.0f} px/m")
+    print("M      h     hals  hals/h  bål   r")
+    for M in (0.2, 0.7, 2.0, 4.0):
+        k = kropp(M)
+        print(f"{M:4.1f} {k['h'] * 100:6.1f} {k['L_hals'] * 100:6.1f} {k['L_hals'] / k['h']:6.2f} "
+              f"{k['L_bal'] * 100:6.1f} {k['r'] * 100:5.1f}")
+    print("benfaktor  h     hals  hals/h")
+    for f in (0.6, 0.8, 1.0, 1.3):
+        k = kropp(2.0, benfaktor=f)
+        print(f"{f:4.1f}   {k['h'] * 100:6.1f} {k['L_hals'] * 100:6.1f} {k['L_hals'] / k['h']:6.2f}")
 
 
 if __name__ == "__main__":
     main()
+    varianter()

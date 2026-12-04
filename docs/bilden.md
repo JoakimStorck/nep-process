@@ -1279,38 +1279,78 @@ längdkonventionen, 0,415 mot 0,416 m vid 2 kg och 0,255 mot 0,262 m vid
 i förlagan: benet svänger en vinkel vi väljer, och steget bestämmer då
 benets längd.
 
-**Förlagan, första versionen** (`docs/djurets-forlaga.svg`, genererad av
-`djurets_forlaga.py`; bilden spåras inte av git, `*.svg`, utan skapas med
-`python djurets_forlaga.py`). Skriptet räknar varje mått ur formlerna ovan, så att
-klienten kan prövas mot samma tal när kroppen byggs. I ritningen är
-modellens storheter blå och konventionerna grå. Vid 2 kg:
+**Förlagan** (`docs/djurets-forlaga.svg` och `docs/djurens-varianter.svg`,
+genererade av `djurets_forlaga.py`). Bilderna spåras inte av git, eftersom
+`*.svg` ignoreras, utan skapas med `python djurets_forlaga.py`. Skriptet
+räknar varje mått ur formlerna ovan, så att klienten kan prövas mot samma
+tal när kroppen byggs. I ritningen är modellens storheter blå och
+konventionerna grå.
+
+Kroppen ritas ur ramens massa M, alltså toppen vid referensfettet 8 %.
+Skelettet, steget, munnen och räckvidden följer ramen. Omfånget följer det
+som finns i bålen nu: den magra delen, fettet och fostret. Fettet ligger i
+bålen, och det är en konvention. Ett fett djur bär alltså fettet på samma
+skelett, och ett avmagrat djur blir smalare men inte kortare. Vid 2 kg:
 
 | mått | värde | ur |
 |---|---|---|
-| bålens längd | 27,0 cm | 74 % av volymen vid 1 000 kg/m³, proportionerna 1 : 0,40 : 0,36 |
+| bålens längd | 27,2 cm | 74 % av den magra volymen plus fettet, 1 000 kg/m³, proportionerna 1 : 0,40 : 0,36 |
 | höftens höjd h | 20,8 cm | λ/2, med stödfasen 0,5·λ och svängningen ±30° |
 | steget λ | 41,5 cm | Heglund & Taylor |
 | benets segment | 8,1 cm bak, 7,2 cm fram | tre i sicksack, lodsumman h |
-| benets bredd vid höft och bog | 4,6 och 4,6 cm | 14 % av volymen på fyra ben, profilen avsmalnande |
-| huvudet | 9,1 × 5,4 cm | 7 % av volymen, med vapnet 9,2 × 6,3 cm |
-| halsen | 8,1 cm, Ø 3,1 cm | 0,30 av bålen, 3 % av volymen |
+| benets bredd vid höft och bog | 4,4 och 4,4 cm | 14 % av den magra volymen på fyra ben, profilen avsmalnande |
+| huvudet | 8,8 × 5,3 cm | 7 % av den magra volymen; med vapnet 9,0 × 6,2 cm |
+| halsen | 12,0 cm, Ø 2,4 cm | härledd ur betet (nedan), 3 % av den magra volymen |
 | munnen | 11 mm | Illius & Gordon |
 | räckvidden r | 16,1 cm | `phenotype.rackvidd_m` |
 
+**Halsen följer benen.** Halsen är så lång att munnen når marken på
+räckvidden när djuret betar med benen böjda till 80 % av h och huvudet
+pekande 65° nedåt. Båda vinklarna är konvention. Halsen är alltså inte en
+egen proportion utan följer av benen, räckvidden och huvudet. Tidigare
+var halsen 0,30 av bålen, och då måste djuret huka till 63 % av h för att
+nå marken.
+
 Ritningen visar:
-- **När djuret betar måste det huka.** Med benen h = λ/2 når halsen inte
-  ned till marken, så djuret hukar till 63 % av h för att nå munnen till
-  marken på räckvidden från ståplatsen. Segmenten behåller sin längd och
-  lederna böjs mer.
 - **Ståplatsen är bålens mitt.** Räckvidden räknas i modellen från djurets
   punkt, och i förlagan är den punkten bålens mitt. Räknad från framfoten
   hade djuret behövt huka till 30 %.
+- **Räckvidden är kort mot kroppen.** Munnen når bara 2,5 cm framför
+  bröstet, så halsen går nästan lodrätt ned när djuret betar (80° under
+  vågrätt). `rackvidd_m` är svagt förankrad: 0,5 m vid 60 kg, efter
+  getters foderplatser.
 - **Djuret blir högbent**, nära dvärgantilopernas byggnad (dik-dik och suni
   finns bland Heglund & Taylors arter). En katt på 4 kg har ungefär 25 cm
   mankhöjd, och regeln ger 26,5 cm. Det är en uppgift ur allmän kunskap
   som inte är prövad mot någon källa. Om små däggdjur går med böjda leder
   (Fischer m.fl. 2002, ingen åtkomst) vore den verkliga höjden lägre än
   benets längd, och då är svängvinkeln den konvention som ska prövas.
+
+**Varianterna** (`docs/djurens-varianter.svg`, *ritat 4 december*).
+Modellens drag ritas i båda ändar av sina spann, i samma skala:
+- storleken: `M_target` 0,2–4,0 kg genetiskt, 1,4–3,0 kg i körningarna;
+- hullet: avmagrad till fullt förråd vid `reserve_cap`:s tak;
+- vapnet: `predation` 0–1;
+- skelettet: askandelen `s`;
+- ytterligheter med dragen i var sin ände samtidigt.
+
+Därtill visas, som hypotes, ett ärftligt drag för benens längd. Det finns
+inte i modellen.
+
+| drag | spann | vad som syns |
+|---|---|---|
+| storleken | 0,2–4,0 kg | bålen 12,6–34,3 cm och h 9,2–26,5 cm. Formen är nästan densamma, eftersom benen växer med M^0,352 och bålen med M^⅓ |
+| hullet | avmagrad (0,65 av toppen, 2 % fett) till 42 % fett | bålens höjd 0,77–1,33 av exemplets, med den våta massan 1,2–3,2 kg på samma ram. Det tydligaste draget vid samma storlek |
+| vapnet | predation 0–1 | skallen 5,3 → 6,2 cm bred och nosen kortare. Halsen blir 12,0 → 13,4 cm, eftersom nosen räcker kortare. Syns bara nära |
+| skelettet | s 0,09–0,85 | mellanfoten 0,5–1,1 cm grov, låret 4,9–3,5 cm, eftersom volymen är fast. Syns bara nära |
+| benen (hypotes) | × 0,6–1,3 | halsen 5,6–17,0 cm, alltså 0,45–0,63 av h |
+
+**Storleken ändrar knappt proportionerna.** Mellan 0,2 och 4 kg är halsen
+0,55–0,59 av h. Mindre djur med kortare ben har alltså kortare hals, men
+nästan i samma proportion. Den variation i form som modellen ger i dag
+kommer ur hullet. Vapnet och skelettet ger detaljer som syns i
+detaljnivån nära kameran. Skillnader i byggnad mellan lika tunga djur, som
+korta ben och kort hals, kräver ett drag som modellen inte har (nedan).
 
 **Farten är inte ett eget drag i modellen.** Travfarten är en funktion av
 massan (`phenotype.fardfart_m_min`), och marschfarten likaså
