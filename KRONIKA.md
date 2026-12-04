@@ -2800,6 +2800,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0372~~ | grundare och invandrare sätts in utan avsvalning: ingen unge följer med, och den som inte bär får aldrig avsvalning av en parning | faunan, P5 | **klart**, se nedan — `oppen6-256` födslar 3 → 18 och 13 → 86 (frö 1–2); stänger den öppna raden om insättningens avsvalning |
 | ~~0373~~ | flockens minne: var kamraten senast sågs, och den som inte ser någon går dit | rörelsen, P5 | **klart**, se nedan — par kvar inom 50 m efter tio tick 0,54 → 0,60, födslar 173 → 179 (frö 1–4), inom spridningen |
 | ~~—~~ | försök: socialt födosök, födosökets och värmens bäring blandad med flockens termer efter behovets styrka | rörelsen, P5 | **falsifierat** 4 december, se nedan — sammanhållningen 0,60 → 0,52 och födslarna 179 → 164 ovanpå 0373; inte byggt |
+| ~~0374~~ | tidsbudgetens mål för födan: cellen inom synvidden där färd plus bete tar kortast tid; den egna cellen bäst ger att djuret står kvar och betar | rörelsen, P5 | **klart**, se nedan — förflyttningen 37–45 → 7–32 m per tick, medelbeståndet 166 → 220 (frö 1–4), `oppen6` 40 → 39 med 81 födslar |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3023,6 +3024,50 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Tidsbudgetens mål för födan (0374)
+
+*Dynamikändring, rörelsen (`docs/synens-axlar.md` 10b, "Målet väljs av
+budgeten").* Punkt 3 i paketet om födslarna och flockningen, första
+delen. Användaren 4 december: betande djur springer inte runt medan de
+betar; de står i princip stilla där maten finns.
+
+Varje tick var en betestick med förflyttning: kursen och farten ur
+nätverket och anspråken, i snitt 37–45 m per dygn, och den som gick längre
+fick mer bete. Nu väljer `Population._budget_mal`, för djur där födosöket
+eller svälten vinner, målcellen fritt inom synvidden:
+
+    mål = argmin_c  d(c) / v_färd(M)  +  behov / I(M, ρ_åtk(c))
+
+med `behov` ur tarmen, Shipleys intagstakt och Heglund & Taylors travfart,
+samma storheter som budgeten i skugga (0252). Den egna cellen bäst: djuret
+står kvar. Annars går det rakt till målcellens mitt. Ett mätt djur står
+kvar. Intaget är oförändrat (svept yta och Hollings tak kring platsen), och
+värmen, flocken och de andra anspråken rör sig som förut.
+
+**Mätt** (`oppen6-256`, 400 tick, mot 0373):
+
+```
+                                   frö 1   frö 2   frö 3   frö 4
+förflyttning, m per tick    0373     —      37–45 i alla frön
+                            0374      7      32      21       7
+medelbestånd tick 100–400   0373   18,9    61,3    51,4    34,4
+                            0374   15,0    85,7    69,8    49,9
+födslar                     0373     11      78      45      45
+                            0374      4      70      70      43
+utvandrare                  0373    519     666     628     711
+                            0374    225     510     491     370
+par kvar inom 50 m, 10 tick 0373   0,65    0,64    0,48    0,64
+                            0374   0,29    0,52    0,51    0,66
+```
+
+Djuren står mer stilla, lämnar regionen mer sällan, och beståndet är
+större. Sammanhållningen blev inte bättre: varje djur väljer sin egen bästa
+cell inom synvidden, upp till 120 m bort, och frö 1 har för få par för att
+säga något (2,3 i medel).
+
+**Rökprov** `oppen6` 400 tick: invariantsviten godkänd, fauna 40 → 39
+(12 efter 0373), 81 födslar (13), 35,7 ms/tick med fler djur.
 
 ### Socialt födosök: falsifierat
 

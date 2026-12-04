@@ -270,7 +270,10 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    förflyttning utan bete och vila, från budgeten i skugga (0252). Före
    mötena, enligt beslutet 25 september. Användaren 4 december: betande
    djur står i princip stilla där maten finns och rör sig sakta mot det de
-   ser ett par steg bort.
+   ser ett par steg bort. *Målet för födan klart (0374):* förflyttningen
+   7–32 m per tick (37–45), medelbeståndet +33 %, födslarna oförändrade,
+   sammanhållningen något sämre. Kvar: betet ur tuggan (intaget), vilan
+   och värmens mål.
 4. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
 5. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371

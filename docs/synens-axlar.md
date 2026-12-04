@@ -739,6 +739,19 @@ bäring, vilket i så fall är budgetens korrigering av en grov sektor.
 **Beslutat 25 september (användaren):** målet väljs **fritt inom
 synvidden**, inte bara i den vinnande sektorn.
 
+*Byggt för födan i 0374* (`Population._budget_mal`, läst av rörelsen i
+`Agent`). När födosöket eller svälten vinner väljs målcellen som ovan, med
+`behov` ur tarmen (`onskat_intag_kg`), Shipleys intagstakt och
+`v_färd = 1,09 · M^0,222` m/s. Den egna cellen bäst: djuret står kvar och
+betar där. Annars går det rakt till målcellens mitt. Mätt djur står kvar.
+Värmen, flocken och de andra anspråken rör sig som förut, och intaget
+(svept yta, Hollings tak) är oförändrat; det är "betet ur tuggan" i
+byggplanen. *Mätt* (`oppen6-256`, frö 1–4, 400 tick, mot 0373):
+förflyttningen per tick 7–32 m (37–45), medelbeståndet över tick 100–400
+summerat 220 (166), födslar 187 (179), utvandrare 225–510 (519–711). Av
+paren inom 50 m står 0,56 kvar efter tio tick i frö 2–4 (0,59): varje djur
+väljer sin egen bästa cell inom synvidden, upp till 120 m bort.
+
 ### Tuggningen — *Beslutat* att den räknas, *Förslag* form
 
 **Beslutat 25 september (användaren):** tuggningstiden räknas med. Formen är

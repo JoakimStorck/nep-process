@@ -6456,6 +6456,91 @@ class Population:
         self._budget_fil.write(json.dumps(ut, ensure_ascii=False) + "\n")
         self._budget_fil.flush()
 
+    def _budget_mal(self, ctx: "StepCtx") -> None:
+        """
+        Tidsbudgetens mål för födan (0374, `docs/synens-axlar.md` 10b, "Målet
+        väljs av budgeten"). Körs efter besluten och före rörelsen.
+
+        För djur där födosöket eller svälten vinner väljs målet fritt inom
+        synvidden (beslutat 25 september) som den cell där färd plus bete tar
+        kortast tid:
+
+            mål = argmin_c  d(c) / v_färd(M)  +  behov / I(M, ρ_åtk(c))
+
+        `behov` är aptiten ur tarmen (`onskat_intag_kg`), `I` Shipleys
+        intagstakt (`phenotype.intagstakt_kg_min`) och `ρ_åtk` bladen ovanför
+        meristemrefugen per m², samma storheter som budgeten i skugga (0252)
+        räknade. Den egna cellen har `d = 0`. Blir den bäst står djuret kvar och
+        betar där: det rör sig inte medan det betar (användaren 4 december).
+        Annars går det till målcellens mitt och betar där. Är betet oändligt
+        långt i varje cell, eller är djuret mätt, gäller dagens rörelse
+        respektive stillastående.
+
+        Skriver `Agent._mal`: None (budgeten styr inte), `()` (står kvar) eller
+        `(x, y)`. Ägare: det här passet; läsare: rörelsen i `Agent`.
+        Intaget är oförändrat: den svepta ytan och Hollings tak räknas som
+        förut, nu kring den plats djuret står på.
+        """
+        ag = [a for a in self.agents if a.body.alive]
+        for a in ag:
+            a._mal = None
+        ag = [a for a in ag if getattr(a, "_sittande", "") in ("födosök", "svält")]
+        if not ag:
+            return
+        store = self.store
+        G = self.grid
+        nc = int(G.n_cells)
+        n = int(store.n)
+        fl = np.flatnonzero(store.alive[:n] & (store.kind[:n] == 1))
+        keep = 1.0 + max(0.0, float(self.PP.flora_meristem_frac))
+        _m = store.mass[fl].astype(np.float64)
+        _r = store.flora_root_mass[fl].astype(np.float64)
+        _bl = np.maximum(0.0, np.maximum(0.0, _m - np.minimum(_m, _r))
+                         * (1.0 - store.structure[fl].astype(np.float64))
+                         - store.flora_leaf_deficit[fl].astype(np.float64))
+        atk = np.maximum(0.0, _bl - (keep - 1.0) * _r)
+        ci = store.cell_idx[fl].astype(np.int64)
+        ok = ci >= 0
+        rho_cell = np.bincount(ci[ok], weights=atk[ok], minlength=nc)[:nc] \
+            / (_ph.LENGTH_UNIT_M ** 2)
+        dt = float(ctx.dt)
+        steg_m = _ph.LENGTH_UNIT_M
+        xs = np.array([a.x for a in ag]); ys = np.array([a.y for a in ag])
+        c0 = G.cell_of_many(xs, ys).astype(np.int64)
+        per_r: dict = {}
+        for i, a in enumerate(ag):
+            if c0[i] < 0:
+                continue
+            r = max(1, int(round(float(a.AP.ray_len_front))))
+            per_r.setdefault(r, []).append(i)
+        cx_all = np.asarray(G.cell_center_x, dtype=np.float64)
+        cy_all = np.asarray(G.cell_center_y, dtype=np.float64)
+        for r, ii in per_r.items():
+            ii = np.asarray(ii, dtype=np.int64)
+            dq, dr, dist, _, _ = self._sector_tables(r, 6)
+            gx = float(G.COL_SPACING) * (dq + 0.5 * dr)
+            gy = float(G.ROW_SPACING) * dr
+            d_m = np.hypot(gx, gy) * steg_m
+            cells = G.cells_within_many(c0[ii], r, spegel=True).astype(np.int64)
+            M = np.array([max(1e-6, ag[i].body.M_lean_wet()) for i in ii])[:, None]
+            behov = np.array([ag[i].onskat_intag_kg(dt) for i in ii])[:, None]
+            Ic = _ph.intagstakt_kg_min(M, rho_cell[np.clip(cells, 0, nc - 1)])
+            Ic = np.where(cells >= 0, Ic, 0.0)
+            tf = d_m[None, :] / _ph.fardfart_m_min(M)
+            tb = np.where(Ic > 0.0, behov / np.maximum(Ic, 1e-30), np.inf)
+            tb = np.where(behov <= 0.0, 0.0, tb)
+            tot = tf + tb
+            j = np.argmin(tot, axis=1)
+            for k, i in enumerate(ii):
+                jj = int(j[k])
+                if not np.isfinite(tot[k, jj]):
+                    continue
+                if dist[jj] == 0:
+                    ag[i]._mal = ()
+                else:
+                    c = int(c0[i])
+                    ag[i]._mal = (float(cx_all[c] + gx[jj]), float(cy_all[c] + gy[jj]))
+
     def _budget_i_skugga(self, ctx: "StepCtx") -> None:
         """
         Räkna fram varje djurs tidsbudget utan att tillämpa den (0252).
@@ -6599,6 +6684,7 @@ class Population:
         self._step_metabolism_system(ctx)
         sense_batch = self._step_sense_system(ctx)
         decision_batch = self._step_decision_system(ctx, sense_batch)
+        self._budget_mal(ctx)
         self._budget_i_skugga(ctx)
         body_batch = self._step_move_system(ctx, decision_batch)
         self._step_body_system(ctx, body_batch)

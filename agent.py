@@ -3596,6 +3596,9 @@ class Agent:
     # id -> (x, y, kurs) där kamraten senast sågs (0373). Ägare:
     # `Population._acquire_neighbours`; läsare: `_flock_minne`.
     _flock_sett: object = field(init=False, default=None, repr=False, compare=False)
+    # Tidsbudgetens mål (0374): None, () för att stå kvar, eller (x, y).
+    # Ägare: `Population._budget_mal`; läsare: rörelsen.
+    _mal: object = field(init=False, default=None, repr=False, compare=False)
     # Temperatur per riktningssektor i kroppsram, satt av sensingpasset.
     _temp_sectors: object = field(init=False, default=None, repr=False, compare=False)
     # Sittande vinnare i arbitreringen, för hysteresen.
@@ -4865,6 +4868,18 @@ class Agent:
         # `kostnad_rackvidd / 2` och stannar där vattnet blir djupare än det
         # själv — kursen omprövas inte, men foten sätts ned med ögonen öppna.
         _langd = abs(dt * speed)
+        # Tidsbudgetens mål (0374, `Population._budget_mal`): står kvar och
+        # betar, eller går rakt till målcellen. Målet ligger inom synvidden,
+        # och i färdfart tar vägen dit minuter av dygnet.
+        _mal = getattr(self, "_mal", None)
+        if _mal is not None:
+            if len(_mal) == 0:
+                _langd = 0.0
+            else:
+                _tx, _ty = float(_mal[0]) - float(self.x), float(_mal[1]) - float(self.y)
+                _langd = math.hypot(_tx, _ty)
+                if _langd > 0.0:
+                    self.heading = math.atan2(_ty, _tx)
         _delsteg = max(1.0, float(self.AP.kostnad_rackvidd) * 0.5)
         _n_del = int(min(8.0, math.ceil(_langd / _delsteg))) if _langd > 0.0 else 0
         _gick = 0.0
