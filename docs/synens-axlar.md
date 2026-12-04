@@ -218,9 +218,16 @@ alla.
   hörseltröskeln 28,3 dB (avsnitt 3.2), alltså till omkring 50–70 m mot
   synens under 10 m i ängen. Buskar och träd påverkade dämpningen föga i
   Greens mätning; växtlighetens egen dämpning (Aylor 1972, i tät majs)
-  läggs inte till förrän källan går att läsa. Spaning höjer mottagaren och
-  minskar markeffekten (Marten & Marler 1977, sammanfattningen); hur
-  mycket kräver källan. Ropet ger riktning och ungefärligt avstånd.
+  läggs inte till förrän källan går att läsa. **Spaningen ändrar inte
+  hörseln märkbart:** höjdeffekten i öppna fält är omkring +17 dB/100 m
+  vid 0,15 m och +6 vid 1 m (Marten & Marler 1977, `refs/marten-1977.pdf`,
+  avläst ur figur 4A), så ett djur som reser sig från 0,2 till 0,4 m
+  vinner några dB per 100 m, 1–2 dB på ropets 50 m; ingen höjdterm byggs.
+  **Tröskeln** 28,3 dB är Greens hjärnstamsmätning; beteendemässigt hör
+  däggdjur bättre, med 10 dB omkring en standardavvikelse över den mediana
+  bästa känsligheten (Heffner & Heffner 2007, `refs/heffner-2007.pdf`
+  s. 20), så i fält sätter bakgrundsbruset gränsen (26,3 dB hos Green) och
+  28 dB ligger nära det. Ropet ger riktning och ungefärligt avstånd.
 - **Svaret går genom flockens minne (0373):** en kamrats rop skriver dess
   plats i `_flock_sett`; en främlings rop drar svagare, som kohesionen.
   Ett asocialt djur som hör ett rop går bort från det, som i
