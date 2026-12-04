@@ -291,9 +291,17 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    hörs, medelbeståndet 156 → 192, födslarna oförändrade (100 → 98),
    sammanhållningen oförändrad. Ropet når 47 m och djuren står hundratals
    meter isär. Kvar: spaningens och ropets kostnad, ljudet i bilden (P9).
-5. **Möten längs banan:** parningen på närmaste avstånd längs
+5. **Djuren i tätare takt än växterna** (beslutat 4 december,
+   `docs/varldens-skala.md` 2.3): varje pass får en takt efter sitt
+   förlopps tidsskala, djurens rörelse och kontakt i timtakt. I ordning:
+   (a) inventering av allt som räknar i tick eller synrundor; (b) djurens
+   understeg som ram, bitlika vid ett understeg per dygn; (c) konstanterna
+   i tid, bitlika vid ett understeg; (d) timtakten som dynamikändring,
+   mätt i kostnad och flockning på fyra frön. Möten längs banan (nästa
+   punkt) prövas om efter (d).
+6. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
-6. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371
+7. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371
    blir en individ och dess flock.
 
 ### P6. Florans strategier (`docs/vaxternas-livscykel.md` 10.3, 10.5)

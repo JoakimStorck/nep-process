@@ -2944,6 +2944,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | flocken håller inte ihop i den öppna regionen: den vinner 14–33 % av besluten i `oppen6-256` (53–59 % i `f6-256`), födosök och värme vinner även med en kamrat i sikte, ett möte inom 30 m varar en tick i median, och den som tappat kontakten har inget minne att söka efter | rörelsen, P5 | **öppen**, mätt 4 december — minnet byggt (0373), socialt födosök falsifierat; vidare i tidsbudgeten (punkt 3) |
 | — | invandrarna kommer in ensamma, fast en flock korsar en linje tillsammans | världen, P10 | **öppen**, beslutat 4 december — punkt 5 i paketet |
 | — | djuren håller inte kontakten genom ängen: med siktlinjen (0375) syns en artfrände i 6–25 % av besluten, och kontaktropet (0376) når 47 m medan djuren står hundratals meter isär; födslarna halverade mot 0374 | perceptionen, P5 | **öppen**, mätt 4 december |
+| — | beslutsintervallet binder: djuren går 6–22 m per dygnstick och ser under 10 m i ängen, så kamrater tappar varandra inom en tick | världen, P5 | **öppen**, beslutat 4 december — djuren i tätare takt än växterna, varje pass i sin takt (`docs/varldens-skala.md` 2.3) |
 
 
 ### Vad mätningarna ändrade i planen

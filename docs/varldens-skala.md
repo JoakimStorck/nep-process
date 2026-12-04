@@ -146,7 +146,7 @@ inte under ticken, bara fotfästet. Ett djur i p90 går hundra meter blint. Den
 kvarvarande följden — ett par kan passera varandra inom en tick, parningsradien
 3,0 mot p90-steget 10,6 — hör till `docs/design-regleringen.md`.
 
-### 2.3 Kortare tick eller delad kadens — *Förslag*, dygnsticket byggt i 0250
+### 2.3 Kortare tick eller delad kadens — dygnsticket byggt i 0250; flera takter *Beslutat* 4 december
 
 Två vägar har nämnts och ingen är vald. **Dygnstick** (`dt = 1/30,44 ≈
 0,0329` månader) gör fjortontimmarsbeslutet till ett dygnsbeslut men
@@ -165,6 +165,38 @@ tidssteget. **Delad kadens** — världen och
 floran på 0,02 månader, faunans sensing och beslut i understeg — kostar bara
 faunapassen flera gånger, och de är en bråkdel av tickens arbete. Ingen av
 vägarna behöver väljas förrän en mätning visar att beslutsintervallet binder.
+
+**Beslutsintervallet binder** (4 december, `docs/synens-axlar.md` 4): ett
+djur går 6–22 m per dygn, och i ängen når sikten under 10 m. Två kamrater
+kan tappa varandra inom en tick innan någon av dem hunnit reagera, och
+kontaktropet når 47 m mot ett avstånd till närmaste granne på 40–90 m.
+
+**Beslutat 4 december (användaren):** djuren uppdateras med mycket högre
+frekvens än växterna, och långsammare förlopp ännu mer sällan. Varje pass
+får en takt efter förloppets egen tidsskala, inte en gemensam tick.
+
+*Mätt* (`--pass-timing`, `oppen6-256` frö 2, tick 50–300, 81 djur, 300 000
+plantor, koden vid 0376): 137 ms per dygnstick, varav floran 84 i medel
+(tillväxt 17, spridning 64, index 3; var sjunde tick), djuren 41 (0,5 ms
+per djur; synen 33 %, besluten 40 %, rörelsen 27 %), världen 6 och övrigt
+omkring 7.
+
+*Förslag till takter*, med kostnaden räknad ur passtiderna (inte mätt):
+
+| takt | förlopp |
+|---|---|
+| timme | rörelsen, siktlinjen till artfränder, möten och parning, kontaktropet |
+| några timmar (synrundan) | sektorperceptet av föda och värme, budgetens mål |
+| dygn | kroppen (ämnesomsättning, tillväxt, åldrande), världens pass |
+| vecka | floran (`flora_takt_dygn`, 2.4) |
+| månad och längre | långsamma markförlopp, när de byggs |
+
+Med allt i timtakt blir körningen omkring 24 gånger långsammare; med
+djuren i timtakt och resten som i dag omkring åtta gånger; med bara
+rörelse och kontakt i timtakt och synen och besluten var fjärde till
+sjätte timme 1,5–2,5 gånger. Varje konstant som i dag räknas i tick eller
+synrundor (`flock_decay`, `social_memory_ticks`, pingschemat, avsvalningen)
+skrivs om i tid, och varje pass prövas mot sitt tidssteg (2.1).
 
 ### 2.4 Florans takt — *Byggt som parameter i 0287, mätt* (1 december)
 
