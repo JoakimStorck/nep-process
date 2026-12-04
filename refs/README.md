@@ -162,10 +162,22 @@ kontrollerat.
 | fil | referens | förankrar | status |
 |---|---|---|---|
 | — | Armstrong W (1979). Aeration in higher plants. *Adv. Bot. Res.* 7: 225–332 | syrets väg genom plantan till rötterna, och rotens syrebrist i vattenmättad mark | saknas |
-| — | Justin SHFW, Armstrong W (1987). The anatomical characteristics of roots and plant response to soil flooding. *New Phytol.* 106: 465–495 | rötternas porositet hos våtmarks- och landarter, och sambandet med tåligheten mot översvämning | saknas |
-| — | Colmer TD (2003). Long-distance transport of gases in plants: a perspective on internal aeration and radial oxygen loss from roots. *Plant Cell Environ.* 26: 17–36 | aerenkymet som gasväg och dess kostnad | saknas |
-| — | Bailey-Serres J, Voesenek LACJ (2008). Flooding stress: acclimations and genetic diversity. *Annu. Rev. Plant Biol.* 59: 313–339 | översvämningens stress: syrebrist, energikris, och strategierna att fly eller tåla | saknas |
-| — | Voesenek LACJ, Bailey-Serres J (2015). Flood adaptive traits and processes: an overview. *New Phytol.* 206: 57–73 | dragen som skiljer tåliga från känsliga växter | saknas |
+| `justin-1987.pdf` | Justin SHFW, Armstrong W (1987). The anatomical characteristics of roots and plant response to soil flooding. *New Phytol.* 106: 465–495 (JSTOR) | 91 arter i dränerad och dränkt kompost, minst en månad. **Porositet:** dränkta landarter har gasandel under 0,07, med ökning högst 0,032 (s. 468); hälften av arterna ökar mer än 0,05 och en femtedel mer än 0,10 vid översvämning, riset 0,20 (s. 469); roten flyter vid 0,05 (s. 470). **Rotdjup:** under gasandelen 0,065 stannar rötterna i översta 50 mm, över den når de 50–200 mm (s. 474, fig. 4, modellkurvor efter Armstrong 1979 med andningen 30 och 120 mg O₂ m⁻³ s⁻¹). **Tålighet:** oskadda 48 % av landarterna, 77 % av mellanformerna, 90 % av våtmarksarterna (färskvikt, s. 493). **Kostnad** bara kvalitativ: kubiskt cellmönster ger upp till 0,21 men svagare rot än hexagonalt 0,09 (s. 465, 484–485); förkorkning kan avgöra mer än porositeten (s. 485). Redox +600 → −100 till −300 mV i dränkt jord (s. 489) | **finns** |
+| `colmer-2003.pdf` | Colmer TD (2003). Long-distance transport of gases in plants: a perspective on internal aeration and radial oxygen loss from roots. *Plant Cell Environ.* 26: 17–36 | gas diffunderar ~10 000 gånger långsammare i vatten än i luft (s. 17). **Porositet** kontroll mot syrebrist (tabell 1, s. 19): vete 3–6 → 13–22 %, ärt 1 → 4 %, ris 15–30 → 32–45 %, vass 43 → 52 %; högst ~55 % (s. 18); i ris 9 % vid spetsen, 45 % i mogna delar. *Rumex* med ~5 % når 100 mm, med ~30 % 400 mm (Laan 1989, återgivet s. 18). Aerenkymrötter andas mindre per volym men inte per vävnadsmassa (s. 22); upp till 30–40 % av syret förloras radiellt (s. 22, tabell 4 s. 25); barriären mot förlusten avgör djupet vid samma porositet (s. 26) och kostar radiell vattenledning (0,2–0,5 av majsens) och kväveupptag (~30 %, s. 27). Kol per rotvolym framgår inte | **finns** |
+| `baileyserres-2008.pdf` | Bailey-Serres J, Voesenek LACJ (2008). Flooding stress: acclimations and genetic diversity. *Annu. Rev. Plant Biol.* 59: 313–339 | energikrisen: glykolys utan syre ger 2–4 mol ATP per mol hexos mot 30–36 med syre (s. 315, 319); kritiskt syretryck ~0,8 % (s. 327). **Fly eller tåla:** flykten (skjuta upp över vattnet) lönar sig vid grunda och långvariga översvämningar, vilan (spara kolhydrat, ingen tillväxt) vid djupa eller korta (s. 316); flykten kan döda om reserven tar slut före ytan (s. 315); stärkelsen måste gå att mobilisera (s. 319), ljus under vatten höjer överlevnaden (s. 326); bladskaftens aerenkym korrelerar med överlevnaden hos 14 arter (s. 329). Gränser i cm eller dagar anges inte | **finns** |
+| `voesenek-2015.pdf` | Voesenek LACJ, Bailey-Serres J (2015). Flood adaptive traits and processes: an overview. *New Phytol.* 206: 57–73 | flykt och vila är ändpunkter på ett kontinuum (s. 58); aerenkym är en avvägning mot mekanisk styrka och radiell transport, utan tal (s. 60), och bildas också vid kväve-, fosfor- och svavelbrist (s. 60); ~10 % porositet i bladskaften räcker för att föra syre ned (s. 60); flyktens kolkostnad begränsar den till grunda och långa översvämningar (s. 62), djupvattenris sträcker sig 25 cm/d (s. 62); ljuset avtar exponentiellt med djupet (s. 64), gasfilm på bladen ger 1,5–6 gånger mer fotosyntes under vatten (s. 65) | **finns** |
+
+**Användbart** (läst 4 december). Rotens porositet går att göra till ett
+ärftligt drag med uppmätta gränser: landarter 1–7 %, våtmarksarter 30–55 %
+(Colmer tabell 1, Justin s. 468), och gasandelen kring 0,065 skiljer rötter
+som stannar i ytan från rötter som når 50–200 mm ned i vattenmättad jord
+(Justin s. 474). Vinsten är rotens djup och överlevnad i dränkt jord,
+priset mekaniskt och radiellt (upptag), inte uttryckt i kol; som
+vävnadsandel blir det `1 − porositet` per rotvolym, en härledning och inget
+uppmätt tal. Energikrisen ger ett fysiologiskt tal, 2–4 mot 30–36 mol ATP
+per mol hexos. Fly eller tåla är ett kontinuum som avgörs av djup och
+varaktighet, men ingen av källorna ger gränser i cm eller dagar.
+Armstrong 1979 saknas fortfarande.
 
 ### 9. Bilden i realtid (`docs/bilden.md` del II)
 
@@ -206,9 +218,24 @@ hämta ligger här.
 | `hedrick-2020.pdf` | Hedrick BP, Dickson BV, Dumont ER, Pierce SE (2020). The evolutionary diversity of locomotor innovation in rodents is not linked to proximal limb morphology. *Sci. Rep.* 10: 717 | bara grävande gnagare har byggt om de övre benen | **finns** |
 | `moralesgarcia-2021.pdf` | Morales-García NM, Gill PG, Janis CM, Rayfield EJ (2021). Jaw shape and mechanical advantage are indicative of diet in Mesozoic mammals. *Commun. Biol.* 4: 242 | käkens längd och hävstänger mot födan i 70 nu levande däggdjur | **finns** |
 | `belyaev-2025.txt` | Belyaev RI, Boeskorov GG, Kuznetsov AN, Rotonda M, Prilepskaya NE (2025). Comparative study of the body proportions in Elephantidae and other large herbivorous mammals. *J. Anat.* (PMC11684385), text ur Europe PMC | huvud och hals mot benens längd hos hovdjuren, omkring 65 % mot 85–95 % av bålen | **finns** (text) |
-| `pontzer-2007.pdf` | Pontzer H (2007). Effective limb length and the scaling of locomotor cost in terrestrial animals. *J. Exp. Biol.* 210: 1752–1761 | benlängden förklarar 98 % av transportkostnadens variation | saknas (fri hos tidskriften, stoppar skript) |
-| `christiansen-2002.pdf` | Christiansen P (2002). Locomotion in terrestrial mammals: the influence of body mass, limb length and bone proportions on speed. *Zool. J. Linn. Soc.* 136: 685–714 | djuren optimerar för rörelsens kostnad, inte toppfart | saknas (RERO-kopian är nedlagd) |
-| `hutchinson-2021.pdf` | Hutchinson JR (2021). The evolutionary biomechanics of locomotor function in giant land animals. *J. Exp. Biol.* 224: jeb217463 | översikt: benens proportioner, mekanisk fördel, fart | saknas (fri hos tidskriften, stoppar skript) |
+| `pontzer-2007.pdf` | Pontzer H (2007). Effective limb length and the scaling of locomotor cost in terrestrial animals. *J. Exp. Biol.* 210: 1752–1761 | LiMb-modellen `COT = k[1 + tan(φ/2)] / (L_E sin(φ/2)) + C_limb` (ekv. 1, s. 1753). Skattat: nettotransportkostnaden `COT = 90,28 · L_E^−0,77` J kg⁻¹ m⁻¹ med L_E i cm, r² = 0,98, N = 28 (fig. 2A, tabell 4, s. 1757), mot `11,26 · M^−0,26` med r² = 0,94 (fig. 2B); massan har ingen egen verkan när L_E hålls fast (s. 1758). L_E är höftens höjd i stående, trochanter till mark (s. 1755); skelettlängden överskattar den hos små hukande djur. Råtta 0,20 kg: L_E 4,9 cm, COT 19,5 (tabell 1). *Förbehåll:* inom arter ger längre ben inte alltid lägre kostnad (tabell 2, fig. 5, s. 1759); mätt i löpning eller trav | **finns** |
+| `christiansen-2002.pdf` | Christiansen P (2002). Locomotion in terrestrial mammals: the influence of body mass, limb length and bone proportions on speed. *Zool. J. Linn. Soc.* 136: 685–714 | 76 springande arter, minst 3,4 kg; små däggdjur uteslutna (s. 695). Ingen allometri för toppfarten: log fart mot log massa inte signifikant (s. 695), polynomet i tabell 5 (s. 699) har sin topp kring 72 kg. Enskilda benmått förklarar svagt, R 0,24–0,60, med fylogeni 0,07–0,38 (tabell 4, s. 696). Slutsatsen: benen optimeras för kostnaden, inte toppfarten (s. 701–703); vid dynamisk likformighet fart ∝ L^0,5 (s. 702). Farterna osäkra | **finns** |
+| `hutchinson-2021.pdf` | Hutchinson JR (2021). The evolutionary biomechanics of locomotor function in giant land animals. *J. Exp. Biol.* 224: jeb217463 | effektiv mekanisk fördel `log EMA = −0,56 + 0,26 log M` upp till 274 kg (fig. 3A, s. 8, efter Biewener 2005), alltså ~0,22 vid 0,4 kg; benen rakare med storleken (s. 4). Toppfarten `log V = 0,9778 + 0,2170 log M − 0,06015 (log M)²`, m/s och kg, N = 150, R² = 0,76 (fig. 5, s. 10): räknat 2,0 m/s vid 0,01 kg, 7,6 vid 0,4 kg, 14,9 vid 50 kg. Morfologin optimerar kostnaden vid marschfart (s. 5) | **finns** |
+
+**Användbart** (läst 4 december).
+- **Höftens höjd.** Pontzer ger underlaget som `docs/djurens-anatomi.md`
+  4.3 väntar på. Den effektiva benlängden är höftens höjd i stående, och små
+  djur går hukade, så skelettets längd överskattar den. Råttan på 0,20 kg
+  har höften 4,9 cm. Förlagans `h = λ/2` ger 9,2 cm vid samma massa, nästan
+  dubbelt (räknat).
+- **Transportkostnaden.** Den följer av höften: `COT = 90,28 · L_E^−0,77`
+  (fig. 2A). Ett ärftligt benlängdsdrag får alltså en kostnad med källa.
+  Pontzer varnar dock för att längre ben inom en art inte alltid ger lägre
+  kostnad.
+- **Toppfarten ur massan.** Hutchinsons kurva (fig. 5) ger 7,6 m/s vid
+  0,4 kg.
+- **Christiansen** säger mest att benen optimeras för kostnaden och inte för
+  toppfarten. Hans urval börjar vid 3,4 kg.
 
 **Att nå högt: vinsten och priset** (4 december). Underlag för om räckvidden
 uppåt ska ge tillgång till bladen.
@@ -216,10 +243,19 @@ uppåt ska ge tillgång till bladen.
 | fil | referens | förankrar | status |
 |---|---|---|---|
 | `seymour-2025.txt` | Seymour RS, Snelling EP (2025). How long limbs reduce the energetic burden on the heart of the giraffe. *J. Exp. Biol.* 228: jeb251092 (PMC12582410), text ur Europe PMC | priset för att hålla huvudet högt: 77 mmHg blodtryck per meter höjd över hjärtat; vänster kammare 16 % av vilometabolismen hos giraffen mot 8,9 % utan lång hals, 21 % om höjden nåtts med halsen ensam; kammarens andel `4,08 · M^0,12` % i 22 arter | **finns** (text) |
-| `cameron-2007.pdf` | Cameron EZ, du Toit JT (2007). Winning by a neck: tall giraffes avoid competing with shorter browsers. *Am. Nat.* 169: 130–135 | vinsten: i inhägnade träd skilde sig bladmassan per skott inte mellan höjderna, i öppna träd gjorde den det; giraffen äter högt för att undvika de kortare (sammanfattningen) | saknas |
+| `cameron-2007.pdf` | Cameron EZ, du Toit JT (2007). Winning by a neck: tall giraffes avoid competing with shorter browsers. *Am. Nat.* 169: 130–135 (Tasmaniens universitetsarkiv) | inhägnade och öppna *Acacia nigrescens*, 7 par, två säsonger (s. 131). Bladmassa per giraffuggan (144 mm kvist) efter inhägnaden, avläst ur fig. 2A (s. 133): 1 m inhägnat ~1,7 g mot öppet ~0,48 g; 2,5 m ~1,6 mot ~0,8; 4 m ~1,67 mot ~1,73. Inhägnade träd skilde inte mellan höjderna (P = 0,98), öppna gjorde det (P < 0,01). Andel betade skott vid 1 m: 0 inhägnat, ~0,40 öppet (fig. 2B). Slutsats: höjdskillnaden skapas av de små betarna, inte av trädet (s. 134). Kvalitet mättes inte | **finns** |
 | `dutoit-1990.pdf` | du Toit JT (1990). Feeding-height stratification among African browsing ruminants. *Afr. J. Ecol.* 28: 55–61 | höjden skiljer i fält bara giraffen från de mindre; kudu, impala och steenbok överlappar (sammanfattningen) | saknas |
-| `woolnough-2001.pdf` | Woolnough AP, du Toit JT (2001). Vertical zonation of browse quality in tree canopies exposed to a size-structured guild of African browsing ungulates. *Oecologia* 129: 585–590 | mer blad per skott på 1,5 och 2,5 m än på 0,5 m; de stora får större tuggor ovanför de små (enligt sekundärkälla) | saknas |
+| `woolnough-2001.pdf` | Woolnough AP, du Toit JT (2001). Vertical zonation of browse quality in tree canopies exposed to a size-structured guild of African browsing ungulates. *Oecologia* 129: 585–590 | bladens torrmassa per tugga vid 0,5 / 1,5 / 2,5 m (tabell 2, s. 588): Tshokwane 0,35 / 0,56 / 0,59 g, Pilanesberg 0,25 / 0,40 / 0,48, Borakalalo 0,05 / 0,19 / 0,26. Råprotein, NDF och tanniner skiljer **inte** mellan höjderna; vinsten högre upp är större tuggor, inte bättre föda. Andel betade skott 13,7 / 30,7 / 51,0 % (Tshokwane). Inhägnaderna förstördes av elefanter (s. 589) | **finns** |
 | `wilkinson-2012.pdf` | Wilkinson DM, Ruxton GD (2012). Understanding selection for long necks in different taxa. *Biol. Rev.* 87: 616–630 | långa halsar förklaras oftast av födosöket; hos giraffen troligen högt bete, hos kamel, vadare och strutsfåglar var benen målet och halsen följde (sammanfattningen) | saknas |
+
+**Användbart** (läst 4 december). Båda studierna säger att vinsten med att
+nå högre är **mer** blad per tugga, inte **bättre** blad. Kvaliteten är
+densamma på alla höjder (Woolnough tabell 2). Skillnaden skapas av att de
+mindre betarna tar bladen lågt, eftersom inhägnade träd har lika mycket
+blad på alla höjder (Cameron fig. 2A). Det passar modellens mekanism: en
+räckvidd uppåt lönar sig bara där andra har betat under. Höjderna är meter
+och djuren 10–1 000 kg; för modellens räckvidder, 0,2–0,9 m, finns inget
+mätt.
 
 ### 12. Planeten och topografin (`docs/geologin-och-vattnet.md` 2.2)
 
@@ -260,9 +296,9 @@ egen katalog under `runs/`):
 | fil | referens | förankrar | status |
 |---|---|---|---|
 | `matthews-2019.pdf` | Matthews GA, Tye KM (2019). Neural mechanisms of social homeostasis. *Ann. N.Y. Acad. Sci.* 1457: 5–25, doi:10.1111/nyas.14016 (Tye-labbets öppna kopia av den tidiga versionen; sidhänvisningarna avser filens sidor 1–21) | sällskap som homeostas: en detektor, ett börvärde och effektorer som återställer kontakten (figur 1); gnagare som isolerats 2–48 timmar ägnar mer tid åt socialt beteende (s. 6); "akut" isolering under en vecka, lång isolering ger i stället undvikande och aggression | **finns** |
-| `matthews-2016.txt` | Matthews GA m.fl. (2016). Dorsal raphe dopamine neurons represent the experience of social isolation. *Cell* 164: 617–631, doi:10.1016/j.cell.2015.12.040 | 24 timmars isolering förstärker synapserna på dopaminneuronerna i dorsala raphe (figur 1), som behövs för att sällskapssökandet ska öka efter isoleringen | **finns** som fulltext ur Europe PMC (PMC4752823), inte som pdf |
-| `marina-2024a.pdf` | Marina H, Nielsen PP, Fikse WF, Rönnegård L (2024). Multiple factors shape social contacts in dairy cows. *Appl. Anim. Behav. Sci.* 278: 106366, doi:10.1016/j.applanim.2024.106366 | kontakterna mellan kor formas av lika platspreferens, laktationsnummer, födelse nära i tid ("dagisverkan") och släktskap | saknas — SLU:s arkiv (research.slu.se/files/19289421) spärrar automatisk hämtning |
-| `marina-2024b.pdf` | Marina H, Ren K, Hansson I, Fikse WF, Nielsen PP, Rönnegård L (2024). New insight into social relationships in dairy cows and how time of birth, parity, and relatedness affect spatial interactions later in life. *J. Dairy Sci.* 107, doi:10.3168/jds.2023-23483 | lika kor knyter kontakt oftare och kontakterna består längre; underlag för affinitetens livslängd | saknas — öppen hos tidskriften men spärrad för automatisk hämtning |
+| `matthews-2016.pdf` | Matthews GA m.fl. (2016). Dorsal raphe dopamine neurons represent the experience of social isolation. *Cell* 164: 617–631, doi:10.1016/j.cell.2015.12.040 (artikeln med tillägg) | bara en isoleringslängd prövad, 24 h (tilläggets metod): synapserna på dopaminneuronerna i dorsala raphe förstärks (AMPA/NMDA, fig. 1C, s. 619), inte i VTA (fig. 1A); starkare svar vid första kontakten efter isoleringen (fig. 2F). Hämning efter isolering sänker den sociala preferensen (fig. 6E, s. 627); hos kontrollerna bara en trend, ~320 → 345 s av 600 (avläst). Förstärkningen växer med antalet tidigare burkamrater, 2–5 (fig. 7B), och dominanta påverkas mest (fig. 7). Tidsförloppet framgår inte | **finns** |
+| `marina-2024a.pdf` | Marina H, Nielsen PP, Fikse WF, Rönnegård L (2024). Multiple factors shape social contacts in dairy cows. *Appl. Anim. Behav. Sci.* 278: 106366, doi:10.1016/j.applanim.2024.106366 | 243 kor, två månader, kontakt = inom 2,5 m minst 10 min per dygn. Nätets täthet 0,15 per dygn (s. 4); nätet byts till stor del ut från ett dygn till nästa och når sin platå efter ~10 dygn (fig. 1, avläst); efter korrigering för gemensam platspreferens: född inom 7 dygn +23–49 % odds, förälder och avkomma +38–41 % (s. 5–6). Hälften av kontakterna består när ena kons datum slumpas om (s. 6), alltså uppstår många ur samma platsval | **finns** |
+| `marina-2024b.pdf` | Marina H, Ren K, Hansson I, Fikse WF, Nielsen PP, Rönnegård L (2024). New insight into social relationships in dairy cows and how time of birth, parity, and relatedness affect spatial interactions later in life. *J. Dairy Sci.* 107: 1110–1123, doi:10.3168/jds.2023-23483 | 22–29 kontakter per ko och dygn i grupper om 73–76 (tabell 2, s. 1118); upprepbarhet 0,23–0,40, ärftlighet 0,08–0,17; i snitt 2,1–2,8 kontaktdagar per par av 14 (s. 1116). Odds att bilda eller behålla kontakt (STERGM, ekv. 2, s. 1118): född inom 7 dygn +15–123 %, helsyskon mot halvsyskon +30–58 %, samma laktationsnummer +14–67 %. Kalvarna gick i fasta grupper om 7–10 (s. 1111), och verkan syns ~4 år senare. Dygnlig sannolikhet att en kontakt består redovisas inte | **finns** |
 | `pillot-2011.pdf` | Pillot M-H, Gautrais J, Arrufat P, Couzin ID, Bon R, Deneubourg J-L (2011). Scalable rules for coherent group motion in a gregarious vertebrate. *PLoS ONE* 6: e14487, doi:10.1371/journal.pone.0014487 | takten att följa ett uppbrott `μ(D,S) = α·D^β/S^γ` (ekvation 1), α = 0,19 s⁻¹, β = 1,16, γ = 0,6 (figur 3G, r² = 0,94); merinotackor i grupper om 2–8, en tränad individ bryter upp | **finns** |
 | `conradt-2003.pdf` | Conradt L, Roper TJ (2003). Group decision-making in animals. *Nature* 421: 155–158, doi:10.1038/nature01294 | synkroniseringskostnaden är oftast högre när en individ bestämmer än när majoriteten gör det | **finns** (kopia från en kurssida vid Princeton) |
 | `rands-2008.txt` | Rands SA, Cowlishaw G, Pettifor RA, Rowcliffe JM, Johnstone RA (2008). The emergence of leaders and followers in foraging pairs when the qualities of individuals differ. *BMC Evol. Biol.* 8: 51, doi:10.1186/1471-2148-8-51 | återger Rands 2003: synkronisering när det lönar sig att beta tillsammans, och en ledare utan särskilda egenskaper, där rollen följer reserverna; återger Fischhoff 2007: zebrahonor som leder har tillfälligt höga energibehov (Bakgrund) | **finns** som fulltext ur Europe PMC (PMC2276478) |
@@ -271,4 +307,23 @@ egen katalog under `runs/`):
 | `rands-2003.pdf` | Rands SA, Cowlishaw G, Pettifor RA, Rowcliffe JM, Johnstone RA (2003). Spontaneous emergence of leaders and followers in foraging pairs. *Nature* 423: 432–434, doi:10.1038/nature01630 | se Rands 2008 | saknas |
 | `arnold-1978.pdf` | Arnold GW, Dudzinski ML (1978). *Ethology of free-ranging domestic animals.* Elsevier | avståndet mellan närmaste grannar hos betande får 1,7–8,6 m efter ras (andrahandsuppgift) | saknas |
 | `hamilton-1971.pdf` | Hamilton WD (1971). Geometry for the selfish herd. *J. Theor. Biol.* 31: 295–311 | den själviska flocken: att söka sig mot mitten under hot | saknas, inte sökt |
-| `hansson-2023.pdf` | Hansson I, Silvera A, Ren K, Woudstra S, Skarin A, Fikse WF, Nielsen PP, Rönnegård L (2023). Cow characteristics associated with the variation in number of contacts between dairy cows. *J. Dairy Sci.* 106: 2685–2699, doi:10.3168/jds.2022-21915 | antalet kontakter per dag beror på laktationsstadium och laktationsnummer; kontaktens definition (avstånd och tid) | saknas — som ovan |
+| `hansson-2023.pdf` | Hansson I, Silvera A, Ren K, Woudstra S, Skarin A, Fikse WF, Nielsen PP, Rönnegård L (2023). Cow characteristics associated with the variation in number of contacts between dairy cows. *J. Dairy Sci.* 106: 2685–2699, doi:10.3168/jds.2022-21915 | **kontaktens definition:** inom 2,5 m minst 10 min per dygn, position varje sekund i 14 dygn (s. 2688); 1,5 och 3,0 m eller 20–30 min ändrade inte resultatet (s. 2691, 2696). 1–3 kor inom 2,5 m vid en given tidpunkt (fig. 2–3); grupper om 87–100 kor. Sent i laktationen fler kontakter vid foderbordet (tabell 3, s. 2693), tolkat som längre tid i gruppen; brunst och sjukdom ger färre | **finns** |
+
+**Användbart, korna och isoleringen** (läst 4 december).
+- **Kontaktens definition** är inom 2,5 m minst 10 min per dygn. Den tål
+  att ändras till 1,5–3,0 m och 20–30 min (Hansson s. 2688, 2691).
+- **Nätet byts snabbt.** Det byts till stor del ut från ett dygn till nästa
+  och når sin platå efter ungefär 10 dygn (Marina 2024a fig. 1). Samtidigt
+  består band mellan kor som är födda samtidigt eller släkt i år
+  (Marina 2024b). Det talar för två tidsskalor: en snabb för tillfälliga
+  kontakter och en långsam för relationer.
+- **Affinitetens tidskonstanter** (7,6 och 19 dygn) ligger mellan de två
+  tidsskalorna, men ingen studie skattar dem. Den dygnliga sannolikheten att
+  en kontakt består redovisas inte.
+- **Mycket av närheten är platsval.** Hälften av kontakterna består när
+  datumen slumpas om (Marina 2024a s. 6).
+- **Matthews 2016 är svagare än sammanfattningen.** Den prövar bara
+  24 timmars isolering, och hos kontrollerna ökar sällskapssökandet bara som
+  en trend (fig. 6E). Sällskapsbehovets tidskonstant på ett dygn är alltså
+  varken bekräftad eller motsagd. Effekten är störst hos dominanta djur
+  (fig. 7).
