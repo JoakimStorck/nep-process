@@ -1279,6 +1279,39 @@ längdkonventionen, 0,415 mot 0,416 m vid 2 kg och 0,255 mot 0,262 m vid
 i förlagan: benet svänger en vinkel vi väljer, och steget bestämmer då
 benets längd.
 
+**Förlagan, första versionen** (`docs/djurets-forlaga.svg`, genererad av
+`djurets_forlaga.py`; bilden spåras inte av git, `*.svg`, utan skapas med
+`python djurets_forlaga.py`). Skriptet räknar varje mått ur formlerna ovan, så att
+klienten kan prövas mot samma tal när kroppen byggs. I ritningen är
+modellens storheter blå och konventionerna grå. Vid 2 kg:
+
+| mått | värde | ur |
+|---|---|---|
+| bålens längd | 27,0 cm | 74 % av volymen vid 1 000 kg/m³, proportionerna 1 : 0,40 : 0,36 |
+| höftens höjd h | 20,8 cm | λ/2, med stödfasen 0,5·λ och svängningen ±30° |
+| steget λ | 41,5 cm | Heglund & Taylor |
+| benets segment | 8,1 cm bak, 7,2 cm fram | tre i sicksack, lodsumman h |
+| benets bredd vid höft och bog | 4,6 och 4,6 cm | 14 % av volymen på fyra ben, profilen avsmalnande |
+| huvudet | 9,1 × 5,4 cm | 7 % av volymen, med vapnet 9,2 × 6,3 cm |
+| halsen | 8,1 cm, Ø 3,1 cm | 0,30 av bålen, 3 % av volymen |
+| munnen | 11 mm | Illius & Gordon |
+| räckvidden r | 16,1 cm | `phenotype.rackvidd_m` |
+
+Ritningen visar:
+- **När djuret betar måste det huka.** Med benen h = λ/2 når halsen inte
+  ned till marken, så djuret hukar till 63 % av h för att nå munnen till
+  marken på räckvidden från ståplatsen. Segmenten behåller sin längd och
+  lederna böjs mer.
+- **Ståplatsen är bålens mitt.** Räckvidden räknas i modellen från djurets
+  punkt, och i förlagan är den punkten bålens mitt. Räknad från framfoten
+  hade djuret behövt huka till 30 %.
+- **Djuret blir högbent**, nära dvärgantilopernas byggnad (dik-dik och suni
+  finns bland Heglund & Taylors arter). En katt på 4 kg har ungefär 25 cm
+  mankhöjd, och regeln ger 26,5 cm. Det är en uppgift ur allmän kunskap
+  som inte är prövad mot någon källa. Om små däggdjur går med böjda leder
+  (Fischer m.fl. 2002, ingen åtkomst) vore den verkliga höjden lägre än
+  benets längd, och då är svängvinkeln den konvention som ska prövas.
+
 **Farten är inte ett eget drag i modellen.** Travfarten är en funktion av
 massan (`phenotype.fardfart_m_min`), och marschfarten likaså
 (`v_travel_ref · (M/2 kg)^0,2`, synens-axlar 10). Avmagring, skada och
@@ -1290,34 +1323,25 @@ får samma ben. Ska snabbheten skilja individer åt behöver modellen ett
 till faunans kropp (`docs/metabolismen.md`) och byggs inte för bildens
 skull.
 
-**Två antaganden, ej verifierade** (användaren, 4 december). Ingen av
-dem har en källa i `refs/`. Bedömningarna nedan är ur allmän kunskap och
-inte heller verifierade.
+**Ett antagande, ej verifierat** (användaren, 4 december), utan källa i
+`refs/`. Bedömningen nedan är ur allmän kunskap och inte heller verifierad.
 
-1. *Skallens form beror på födan.* Bedömning: troligt. Betare har lång
-   nos och kraftiga kindtänder för att mala, och rovdjur har kort nos,
-   stark käkmuskel och framåtriktade ögon. I modellen finns tre storheter
-   för huvudet:
-   - munnens bredd `8,6 · M^0,36` mm (Illius & Gordon 1987,
-     `phenotype.munbredd_m`), 11 mm vid 2 kg;
-   - huvudets räckvidd från ståplatsen, `0,5 · (M/60 kg)^⅓` m
-     (`phenotype.rackvidd_m`, svagt förankrad), 0,16 m vid 2 kg, som ger
-     nosens och halsens längd;
-   - vapnet ur `predation` (metabolismen 11), som ger käke och skalle.
+*Skallens form beror på födan.* Bedömning: troligt. Betare har lång
+nos och kraftiga kindtänder för att mala, och rovdjur har kort nos,
+stark käkmuskel och framåtriktade ögon. I modellen finns tre storheter
+för huvudet:
+- munnens bredd `8,6 · M^0,36` mm (Illius & Gordon 1987,
+  `phenotype.munbredd_m`), 11 mm vid 2 kg;
+- huvudets räckvidd från ståplatsen, `0,5 · (M/60 kg)^⅓` m
+  (`phenotype.rackvidd_m`, svagt förankrad), 0,16 m vid 2 kg, som ger
+  nosens och halsens längd;
+- vapnet ur `predation` (metabolismen 11), som ger käke och skalle.
 
-   Födan i modellen är `diet`, från betare (0) till asätare (1). Den styr
-   smältningen men ingen kroppsdel. Att döda bytet är `predation`, inte
-   `diet`. Skallen kan alltså ritas ur munnen, räckvidden och vapnet, och
-   vapnet bär rovdjurets drag. `diet` ger ingen form förrän modellen ger
-   den en kropp.
-2. *Svansens längd beror på snabbheten.* Bedömning: tveksamt. Svansen
-   används för balans och snabba svängar hos vissa snabba rovdjur, men
-   snabba betare som haren och hovdjuren har kort svans. Långa svansar
-   hänger snarare ihop med klättring och, hos gnagare, med klimatet
-   (Allens regel: kortare utskott i kyla). Modellen har ingen svans,
-   ingen klättring och ingen värmeförlust genom utskott. Värmeledningen
-   skalar bara med kroppens yta, `M^⅔`. Svansen blir därför en fast
-   konvention, eller utelämnas, tills modellen ger den en funktion.
+Födan i modellen är `diet`, från betare (0) till asätare (1). Den styr
+smältningen men ingen kroppsdel. Att döda bytet är `predation`, inte
+`diet`. Skallen kan alltså ritas ur munnen, räckvidden och vapnet, och
+vapnet bär rovdjurets drag. `diet` ger ingen form förrän modellen ger
+den en kropp.
 
 ## 14. Instrumentet — *Beslutat* (2 december)
 

@@ -395,6 +395,8 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    i dag 4,7 gånger för stor volym för sin massa. **Först:** förlagan,
    som vi ritar själva (beslutat 4 december): delarna efter kattschemat i
    Commons, steget ur Heglund & Taylor 1988 och resten ur modellen.
+   *Första versionen ritad:* `docs/djurets-forlaga.svg`, genererad av
+   `djurets_forlaga.py`. Väntar på att användaren tittar på den.
    Artiklarna om proportionerna gick inte att nå. **Öppen fråga:** farten är
    i modellen en funktion av massan, så ben ritade ur farten skiljer inte
    lika tunga djur åt. Ett ärftligt drag för rörelseapparaten vore en
