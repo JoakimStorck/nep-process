@@ -310,6 +310,12 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    partitioneringen, med P8. Pingtakten är inte orsaken till utspridningen
    (falsifierat 4 december). Möten längs banan (nästa punkt) blir en
    förutsedd händelse i kalendern.
+   **Sällskapsbehovet** (användaren 4 december: djur utan flock ska dras
+   till flocken): *prövat, inte infört* (`docs/synens-axlar.md` 11). Källor
+   finns (Matthews & Tye 2019), men utfallet blev oförändrat, eftersom
+   separationszonen binder: 0,35 av synvidden, 25–42 m, utan källa.
+   Krympt till 0,05 stiger födslarna 116 → 163. *Väntar på beslut:*
+   separationsavståndet ur kroppen; därefter prövas behovet om.
 6. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
 7. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371
@@ -650,6 +656,7 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
+| separationsavståndet: ur kroppen eller som andel av synvidden (dagens 0,35, 25–42 m) | P5 | `docs/synens-axlar.md` 11, KRONIKA 4 december |
 
 ---
 

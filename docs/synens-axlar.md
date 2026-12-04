@@ -1436,6 +1436,45 @@ modellen nästan bara för parningen, och `sociability` är låst på 0,8 i
 scenarierna. Mekanismerna avgör hur ett sällskapligt djur håller ihop med
 de sina, inte hur sällskapliga djuren blir.
 
+### Sällskapsbehovet — *Mätt* 4 december, inte infört
+
+Användaren 4 december: djur utan flock, till exempel invandrarna, borde
+dras till de flockar de möter. *Mätt* (`oppen6-256` frö 2–3, 300 tick, koden
+vid 0379): bland beslut med en artfrände i sikte vinner flocken i 62–65 %
+för djur utan kamrat (affinitet under 0,5) mot 79–83 % för djur med, och
+när den förlorar har den styrkan 0,27–0,28 mot 0,42–0,52. Främlingar får
+ingen alignment, och kohesionen är svag på nära håll.
+
+Källorna stöder ett behov (`refs/README.md` 15). Sällskap beter sig som en
+homeostas av samma slag som hunger: ett underskott mot det väntade driver
+beteendet tillbaka (Matthews & Tye 2019, figur 1). Gnagare som isolerats
+2–48 timmar ägnar mer tid åt socialt beteende (s. 6), och 24 timmars
+isolering ändrar de dopaminneuroner som bär tillståndet (Matthews m.fl.
+2016, figur 1). Hos får är isolering en starkare stressor än hantering.
+
+*Prövat:* behovet följer underskottet `1 − affiniteten till den närmaste
+synliga artfränden` med tidskonstanten ett dygn och lyfter kohesionens
+avståndsvikt, `w + B·(1 − w)`. Patchen finns i
+`patches/0380-sallskapsbehovet-provat.diff`. Utfall (krönikan, raden efter
+0379):
+
+```
+oppen6-256, frö 1–4 summerat, 400 tick     0379   +behov   zon 0,05   zon 0,05 + behov
+födslar                                     116     104      163        137
+medelbestånd tick 100–400 (summa)           185     160      201        178
+par kvar inom 50 m efter 10 tick (medel)   0,47    0,41     0,54       0,57
+par inom 50 m i medel (summa)               103      80      112        102
+oppen6 frö 1: födslar                        18      53       38         17
+```
+
+Behovet ger ingen förbättring, varken med dagens separationszon eller med
+en krympt. Styrkan när flocken förlorar är oförändrad 0,29, eftersom
+hälften av förlusterna sker **inne i separationszonen** (Nd < 0,35, frö 2),
+där bara separationen verkar. Zonen är 0,35 av synvidden, alltså 25–42 m
+vid synvidden 70–120 m, och har ingen källa. Krympt till 0,05 (3,5–6 m)
+stiger födslarna 116 → 163 och sammanhållningen 0,47 → 0,54. Det är zonen
+som binder, och behovet prövas om när den följer kroppen.
+
 ### Falsifierat
 
 - **"Den höjda farten bröt flockningen"** (0233): flockningen är bäst uppmätt

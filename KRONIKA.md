@@ -2807,6 +2807,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0377~~ | takterna som ram: en takt räknas i dygn och översätts till tick; världen tar sitt tidssteg som argument och florans takt räknas i dygn | världen, P5 | **klart**, se nedan — bitlikt vid dygnstick (`oppen6` 400 tick, `oppen6-256` 60 tick) |
 | ~~0378~~ | pingschemat och dödräkningens minne räknas i dygn i stället för i tick (`AgentParams.tick_av`) | perceptionen, P5 | **klart**, se nedan — bitlikt vid dygnstick |
 | ~~0379~~ | flockens affinitet i tid: växer mot 1 med 7,6 dygn medan kamraten ses, avtar med 19 dygn medan den inte ses, i stället för +0,25 per observation och ×0,90 per synrunda | rörelsen, P5 | **klart**, se nedan — par kvar inom 50 m efter tio tick 0,41 → 0,47, födslarna 98 → 116 (frö 1–4) |
+| ~~—~~ | mätning: sällskapsbehovet (Matthews & Tye 2019) drar inte de ensamma till flocken; separationszonen, 0,35 av synvidden (25–42 m), binder | rörelsen, P5 | **klart**, se nedan — inte infört; patchen i `patches/` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2949,6 +2950,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | invandrarna kommer in ensamma, fast en flock korsar en linje tillsammans | världen, P10 | **öppen**, beslutat 4 december — punkt 5 i paketet |
 | — | djuren håller inte kontakten genom ängen: med siktlinjen (0375) syns en artfrände i 6–25 % av besluten, och kontaktropet (0376) når 47 m medan djuren står hundratals meter isär; födslarna halverade mot 0374 | perceptionen, P5 | **öppen**, mätt 4 december |
 | — | beslutsintervallet binder: djuren går 6–22 m per dygnstick och ser under 10 m i ängen, så kamrater tappar varandra inom en tick | världen, P5 | **öppen**, beslutat 4 december — djuren i tätare takt än växterna, varje pass i sin takt (`docs/varldens-skala.md` 2.3) |
+| — | separationszonen är 0,35 av synvidden, 25–42 m, utan källa: hälften av flockens förlorade beslut sker innanför den. Krympt till 0,05 stiger födslarna 116 → 163 och sammanhållningen 0,47 → 0,54. Förslag: avståndet ur kroppen | rörelsen, P5 | **öppen**, mätt 4 december — väntar på beslut |
 
 
 ### Vad mätningarna ändrade i planen
@@ -3032,6 +3034,49 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Sällskapsbehovet prövat; separationszonen binder (mätning, 4 december)
+
+**Frågan** (användaren): djur utan flock, som invandrarna, borde dras till
+de flockar de möter. *Mätt* (`ensam.py`, `oppen6-256` frö 2–3, 300 tick, vid
+0379): med en artfrände i sikte vinner flocken i 62–65 % för djur utan
+kamrat (affinitet under 0,5) mot 79–83 % för djur med; när den förlorar har
+den styrkan 0,27–0,28 mot vinnarens 0,46–0,48.
+
+**Källorna** (`refs/README.md` 15): Matthews & Tye 2019 beskriver sällskap
+som en homeostas av samma slag som hunger (figur 1); gnagare som isolerats
+2–48 timmar ägnar mer tid åt socialt beteende (s. 6); Matthews m.fl. 2016
+visar förändring efter 24 timmar. Korstudierna från Rönnegårds grupp
+(Marina 2024a–b, Hansson 2023) gäller vilka kontakter som knyts och hur
+länge de består, inte ensamhetens drivkraft; fulltexterna gick inte att
+hämta.
+
+**Prövat:** ett behov `B` som följer underskottet `1 − affiniteten till den
+närmaste synliga artfränden` med tidskonstanten ett dygn, och som lyfter
+kohesionens avståndsvikt till `w + B·(1 − w)` för sällskapliga djur.
+Patchen: `patches/0380-sallskapsbehovet-provat.diff`.
+
+```
+oppen6-256, frö 1–4 summerat, 400 tick     0379   +behov   zon 0,05   zon 0,05 + behov
+födslar                                     116     104      163        137
+medelbestånd tick 100–400 (summa)           185     160      201        178
+par kvar inom 50 m efter 10 tick (medel)   0,47    0,41     0,54       0,57
+par inom 50 m i medel (summa)               103      80      112        102
+oppen6 frö 1: födslar                        18      53       38         17
+```
+
+(`zon 0,05`: `styrning.REP_ZONE` 0,35 → 0,05 i en kopia, bara som försök.)
+
+**Utfallet.** Behovet ger inga fler födslar och ingen bättre
+sammanhållning, varken med dagens zon eller med den krympta. Styrkan när
+flocken förlorar är oförändrad 0,29, och hälften av förlusterna (45 % för
+djur utan kamrat, 51 % för djur med, frö 2) sker inne i separationszonen,
+där bara separationen verkar. Zonen är 0,35 av synvidden, alltså 25–42 m,
+utan källa; djuren väger 0,4 kg. Krympt till 0,05 stiger födslarna 116 →
+163, medelbeståndet 185 → 201 och sammanhållningen 0,47 → 0,54, allt med
+samma tecken i tre eller fyra frön. Behovet är inte infört; det prövas om
+när zonen följer kroppen. Förbehåll: `oppen6` frö 1 svänger kraftigt mellan
+körningarna (17–53 födslar), och fyra frön är få.
 
 ### Flockens affinitet i tid (0379)
 
