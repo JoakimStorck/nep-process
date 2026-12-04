@@ -2812,6 +2812,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0381~~ | separationen är en kollisionsgräns: en bållängd i stället för 0,35 av synvidden (25–42 m) | rörelsen, P5 | **klart**, se nedan — par kvar inom 50 m efter tio tick 0,31 → 0,54, födslarna 85 → 87 (frö 1–4) |
 | ~~—~~ | separationszonen var 0,35 av synvidden, 25–42 m, utan källa: hälften av flockens förlorade beslut skedde innanför den | rörelsen, P5 | **klart** i 0381 |
 | ~~0382~~ | sällskapsbehovet som eget anspråk: kontakten är affiniteten till dem djuret ser eller hör, underskottet driver behovet med ett dygns tidskonstant, och anspråket `sällskap` siktar mot kamraterna | rörelsen, P5 | **klart**, se nedan — födslarna 87 → 125 och närmaste granne närmare (frö 1–4); `oppen6` frö 1 dör ut |
+| ~~0383~~ | kontaktropet som takt i tid: `soc_bias` rop per dygn, sannolikheten `1 − exp(−takt · Δt)` sedan förra synrundan i stället för `soc_bias` per synrunda | takterna, P5 punkt 5 (c) | **klart**, se nedan — inom bruset; `oppen6` frö 1 lever igen |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3037,6 +3038,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kontaktropet som takt (0383)
+
+Steg (c) i takternas plan (`docs/varldens-skala.md` 2.3): konstanter som
+räknades per synrunda blir takter i tid, så att de inte flyttar när
+synrundan gör det med timticken.
+
+**Mekanismen.** Före ändringen ropade ett sällskapligt djur som inte såg
+någon artfrände med sannolikheten `soc_bias` per synrunda. Nu ropar det med
+takten `soc_bias · ROP_TAKT_PER_DYGN`, och sannolikheten att det ropat sedan
+sin förra synrunda är `1 − exp(−takt · Δt)`. Δt är tiden sedan förra
+synrundan (`_rop_t`). `ROP_TAKT_PER_DYGN` = 1 i `phenotype.py`.
+
+Talet är *kalibrerat* mot det gamla: vid synrundan 1,9–2,2 dygn ger
+soc_bias 0,7 sannolikheten 0,75 mot 0,70. Ingen källa för takten fanns:
+Green 2020 mäter nivån men inte takten, och för får fanns bara att
+isolerade djur bräker oftare (sökt 4 december). Det är alltså ett
+enhetsbyte som inte är bitlikt, eftersom slumpdragningen ändras.
+
+**Utfall** (frö 1–4 mot 0382):
+
+```
+oppen6-256, 400 tick                frö 1      frö 2      frö 3      frö 4
+medelbestånd tick 100–400           21 → 19    71 → 70    50 → 64    55 → 51
+födslar                              0 → 0     50 → 56    45 → 43    30 → 31
+rop                               3977 → 3293 6980 → 7244 5505 → 6563 6305 → 6218
+närmaste granne p50 (tick 100–300) 179 → 275   70 → 70    79 → 71    96 → 105 m
+kamrat inom 10 m                   .01 → .00  .13 → .12  .09 → .08  .06 → .07
+
+oppen6, 400 tick                    frö 1      frö 2      frö 3      frö 4
+medelbestånd tick 100–400           12 → 27    65 → 37    47 → 38    28 → 31
+födslar                              0 → 17    73 → 16    38 → 38     7 → 23
+```
+
+Summerat i `oppen6-256`: födslarna 125 → 130, medelbeståndet 196 → 204 och
+ropen 22 767 → 23 318. I `oppen6` föll födslarna 118 → 94 med stora
+svängningar åt båda håll mellan fröna: frö 1 0 → 17, frö 2 73 → 16. Frö 1,
+som dog ut efter 0382, lever. Ändringen ligger inom bruset mellan frön.
+Utdöendet efter 0382 var alltså troligen brus och inget fel i behovet.
 
 ### Sällskapsbehovet som anspråk (0382)
 

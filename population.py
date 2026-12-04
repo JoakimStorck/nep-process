@@ -4965,7 +4965,9 @@ class Population:
     def _kontaktrop(self, alive: list, sensing: list, nb_row: dict) -> None:
         """
         Kontaktkanalen (0376, `docs/synens-axlar.md` 4): ett sällskapligt djur
-        som i synrundan inte ser någon artfrände ropar, med sannolikheten
+        som i synrundan inte ser någon artfrände har ropat sedan sin förra
+        synrunda med sannolikheten `1 − exp(−soc_bias · ROP_TAKT_PER_DYGN ·
+        Δt)`, Δt i dygn (0383; före 0383 `soc_bias` per synrunda), där
         `soc_bias = 2·sociability − 1`; ett asocialt ropar inte. Ropet hörs av
         varje annat djur där nivån (`phenotype.rop_niva_db`: sfärisk spridning
         och markens överdämpning) når hörseltröskeln. Den som hör flera rop
@@ -4973,12 +4975,17 @@ class Population:
         artfrände, når platsen eller hör ett nytt rop.
         """
         rop = []
+        t_nu = float(self.t)
+        takt = float(_ph.ROP_TAKT_PER_DYGN) / float(DYGN)    # per månad
         for i in sensing:
+            a = alive[i]
+            t_forra = getattr(a, "_rop_t", None)
+            dt_r = (t_nu - t_forra) if t_forra is not None else float(self.WP.dt)
+            a._rop_t = t_nu
             if nb_row.get(i) is not None:
                 continue
-            a = alive[i]
             sb = 2.0 * float(getattr(a.pheno, "sociability", 0.0)) - 1.0
-            if sb > 0.0 and self.rng.random() < sb:
+            if sb > 0.0 and self.rng.random() < 1.0 - math.exp(-sb * takt * dt_r):
                 rop.append(a)
         if not rop:
             return

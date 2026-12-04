@@ -255,9 +255,9 @@ längd:
 | i beslut | arbitreringens hysteres, 1,25 på den sittande vinnaren varje tick | `styrning.HYSTERES` |
 | i tick | rörelsens delsteg, högst åtta om högst tre cellbredder per tick | `Agent` (0219), `kostnad_rackvidd` |
 | i tick | florans takt, `flora_takt_dygn = 7` räknas i tick, och fröns tak per tick | `PopParams.flora_takt_dygn`, `flora_max_seeds_per_tick` |
-| per synrunda | flockens affinitet: `flock_gain` 0,25 per observation, `flock_decay` 0,90 per synrunda, golvet 0,05 | `Population._acquire_neighbours` |
+| per synrunda | flockens affinitet: `flock_gain` 0,25 per observation, `flock_decay` 0,90 per synrunda, golvet 0,05 — *i tid sedan 0379* | `Population._acquire_neighbours` |
 | per synrunda | häckningsfasens dragning mot kamraterna (`breed_pull`) | samma loop |
-| per synrunda | ropet, med sannolikheten `soc_bias` (0376) | `Population._kontaktrop` |
+| per synrunda | ropet, med sannolikheten `soc_bias` (0376) — *takt i tid sedan 0383* | `Population._kontaktrop` |
 | per synrunda | siktdragningen per kandidat (0375); budgetmålets dragning per cell varje tick | `_acquire_neighbours`, `_budget_mal` |
 
 Det som redan räknas i tid och står kvar: kroppen (riskdöden
@@ -282,7 +282,11 @@ medan kamraten ses och avtar med `flock_tau_ned_dygn` (19) medan den inte
 ses, räknat på tiden sedan djurets förra synrunda; kalibrerade mot de
 tidigare talen per synrunda vid den uppmätta synrundan, 2,0–2,2 dygn i
 medel (den når aldrig tio dygn, eftersom föda nästan alltid finns nära).
-Kvar: ropet som takt per timme och siktdragningen, där förslaget är ett
+*Ropet byggt i 0383:* takten är `soc_bias · ROP_TAKT_PER_DYGN` (1 rop per
+dygn, kalibrerat mot sannolikheten `soc_bias` per synrunda vid synrundan
+1,9–2,2 dygn; ingen källa för takten fanns), och sannolikheten att djuret
+ropat sedan förra synrundan `1 − exp(−takt · Δt)`. Utfallet ligger inom
+bruset mellan frön (KRONIKA 0383). Kvar: siktdragningen, där förslaget är ett
 fast slumptal per geometri (τ ur bladen längs linjen, talet för den okända
 bladplaceringen inom cellerna).
 

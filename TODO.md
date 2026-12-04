@@ -301,8 +301,8 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    häckningsfasen, ropet och siktdragningarna per synrunda); (b) takterna som ram, bitlika med dagens bana vid dygnstick (*klar, 0377*:
    världen och floran i takter räknade i dygn; kroppens dygnstakt följer i e);
    (c) konstanterna i tid, bitlika (*pingschemat och minnet i dygn klara,
-   0378*; affiniteten i tid klar, 0379; ropet som takt och siktdragningen
-   per geometri kvar); (d) florapasset delat i en snabb och en
+   0378*; affiniteten i tid klar, 0379; ropet som takt klart, 0383;
+   siktdragningen per geometri kvar); (d) florapasset delat i en snabb och en
    långsam del, båda vägarna, mätt mot veckotakten; (e) timticken som
    dynamikändring, mätt i kostnad och flockning på fyra frön, med djuren i
    en händelsekalender i timfack (*Förslag* 4 december, 2.3): tidsbudgeten
@@ -325,7 +325,8 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    sammanhållningen 0,31 → 0,54, födslarna 85 → 87. *Steg b klart (0382):*
    sällskapsbehovet som anspråk, födslarna 87 → 125, närmaste granne
    närmare; behovet är nästan alltid fullt, eftersom kontakten binder vid
-   dygnstick; `oppen6` frö 1 dör ut (följs upp). Nästa: steg c med timticken,
+   dygnstick; `oppen6` frö 1 dog ut, men lever igen efter 0383 (brus
+   mellan frön). Nästa: steg c med timticken,
    alltså efter takterna (punkt 5, steg c–e).
 6. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.

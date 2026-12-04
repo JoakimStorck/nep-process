@@ -1896,6 +1896,17 @@ _ROP_R_M = np.array([1.0, 5.0, 10.0, 20.0])
 _ROP_A_DB = np.array([0.0, 14.0, 20.0, 24.0])
 
 
+# Kontaktropets högsta takt, rop per dygn, för ett djur med soc_bias = 1 som
+# inte ser någon artfrände (0383, `docs/synens-axlar.md` 4). Takten är
+# `soc_bias · ROP_TAKT_PER_DYGN`, och sannolikheten att djuret ropat sedan
+# sin förra synrunda `1 − exp(−takt · Δt)`. *Kalibrerad* mot ropet före 0383
+# (sannolikheten soc_bias per synrunda): vid den uppmätta synrundan, medel
+# 1,9–2,2 dygn (0379), ger soc_bias 0,7 sannolikheten 0,75 mot 0,70. Ingen
+# källa: för små däggdjur fanns ingen uppmätt takt, för får bara att
+# isolerade djur bräker oftare (sökt 4 december).
+ROP_TAKT_PER_DYGN = 1.0
+
+
 def rop_niva_db(r_m):
     """Ropets nivå i dB SPL på avståndet `r_m` meter. Skalär eller array."""
     r = np.maximum(1.0, np.asarray(r_m, dtype=np.float64))

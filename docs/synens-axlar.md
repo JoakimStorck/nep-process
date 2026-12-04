@@ -227,8 +227,10 @@ alla.
 
 *Byggt i 0376* enligt formen nedan (`Population._kontaktrop`,
 `phenotype.rop_niva_db`, `Agent._hort_anspravk`). Den som i synrundan inte
-ser någon artfrände ropar med sannolikheten `soc_bias`; tolkningen av
-"styrka efter `soc_bias`" är alltså hur ofta, eftersom nivån enligt
+ser någon artfrände ropar med sannolikheten `soc_bias` (sedan 0383 en takt
+i tid: `soc_bias` rop per dygn, `phenotype.ROP_TAKT_PER_DYGN`, och
+sannolikheten `1 − exp(−takt · Δt)` över tiden sedan förra synrundan);
+tolkningen av "styrka efter `soc_bias`" är alltså hur ofta, eftersom nivån enligt
 källorna är densamma för alla. Lyssnaren tar det starkaste ropet över
 tröskeln och minns platsen tills den ser en artfrände, når platsen (inom
 en cell) eller hör ett nytt. Ropet blir ett flockanspråk med full vikt och
