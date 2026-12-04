@@ -653,8 +653,9 @@ kropp    z_r = r_n (vågrät räckvidd)   z_r = huvudet sträckt (förlagan)
 ```
 
 Mot 3–7 % före 0344 är det en verklig begränsning men inte dödlig. Hur
-högt djuret når (`z_r`) är faunans storhet och står i
-`docs/synens-axlar.md` §10b, *Räckvidden uppåt*. Kvar på florans sida:
+högt djuret når (`z_r`) är anatomi och står i `docs/djurens-anatomi.md` 3,
+och betet som läser det i `docs/synens-axlar.md` §10b, *Räckvidden uppåt*.
+Kvar på florans sida:
 
 - **Var betet har tagit.** Formeln ovan ger en andel men minns inte att de
   nedre bladen redan är uppätna. Om de korta djuren ska lämna toppen åt de

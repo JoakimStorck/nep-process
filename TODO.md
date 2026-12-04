@@ -293,7 +293,8 @@ I ordning:
       fält (a). *Väntar på tätheten:* i dag når bara 0,05 % av cellerna
       kompensationspunkten (10.11b).
 6. **Betet når bara upp till djurets höjd** (10.1 steg 4,
-   `docs/synens-axlar.md` §10b *Räckvidden uppåt*). *Mätt 4 december:*
+   `docs/synens-axlar.md` §10b *Räckvidden uppåt*, `z_r` i
+   `docs/djurens-anatomi.md` 3). *Mätt 4 december:*
    efter 0344 är blockeringen borta. Djur på 0,3–2 kg når 19–36 % av
    bladen med den vågräta räckvidden och 48–76 % med huvudet sträckt.
    Innan något byggs behövs:
@@ -398,7 +399,7 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    bara den läste får då ingen läsare: djurens sektorkanaler, anspråk,
    synvidd och övergång samt anspråksraderna. De tas bort i egna
    instrumentpatchar, eller så får de en läsare i D1 och D3 först.
-7. **Djuret som sina delar** (bilden 13.2, *Förslag* 4 december). Kroppen
+7. **Djuret som sina delar** (bilden 13.2 och `docs/djurens-anatomi.md`, *Förslag* 4 december). Kroppen
    ska ritas ur modellens delar (mager vävnad, fett, foster, vapen,
    askandel) med detaljnivå efter avståndet, som plantorna. Ellipsoiden har
    i dag 4,7 gånger för stor volym för sin massa. **Först:** förlagan,

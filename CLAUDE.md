@@ -48,6 +48,7 @@ commitmeddelanden och dokument skrivs på svenska.
   | scenariofilen och vad som gör en körning ogiltig | `docs/scenariers-anatomi.md` |
   | floran | `docs/vaxternas-livscykel.md` |
   | faunans kropp: metabolism, sammansättning, åldrande | `docs/metabolismen.md` |
+  | faunans anatomi: kroppens mått, proportioner, munnen och räckvidden, förlagan | `docs/djurens-anatomi.md` |
   | faunans perception och rörelse | `docs/synens-axlar.md` |
   | populationens reglering, fortplantning, strid och rang | `docs/design-regleringen.md` |
   | bilden: landskapet från en vald kamera, som mätinstrument | `docs/bilden.md` |

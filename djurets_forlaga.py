@@ -1,5 +1,5 @@
 # djurets_forlaga.py — djurets förlaga och dess varianter som SVG
-# (docs/bilden.md 13.2).
+# (docs/djurens-anatomi.md 4).
 #
 #     python djurets_forlaga.py     # skriver docs/djurets-forlaga.svg och
 #                                   # docs/djurens-varianter.svg
@@ -437,7 +437,7 @@ def main():
     M = 2.0
     R = Ritning(1500, 1360)
     R.text(30, 42, "Djurets förlaga — kroppen ur modellens delar", 24, "#222", weight="bold")
-    R.text(30, 66, "docs/bilden.md 13.2 · genererad av djurets_forlaga.py · delarna efter katten i "
+    R.text(30, 66, "docs/djurens-anatomi.md 4 · genererad av djurets_forlaga.py · delarna efter katten i "
            "Wikimedia Commons ”Scheme cat anatomy” (CC BY-SA 2.5)", 13, GRA)
     R.text(30, 88, "Blått: modellens storhet, med ägare och källa.", 13, BLA)
     R.text(360, 88, "Grått: konvention, vald för förlagan.", 13, GRA)
@@ -616,7 +616,7 @@ def varianter():
     W, Hh = 1500, 1900
     R = Ritning(W, Hh)
     R.text(30, 42, "Djurens varianter — modellens drag i båda ändar", 24, "#222", weight="bold")
-    R.text(30, 66, "docs/bilden.md 13.2 · genererad av djurets_forlaga.py · samma regler som förlagan "
+    R.text(30, 66, "docs/djurens-anatomi.md 4 · genererad av djurets_forlaga.py · samma regler som förlagan "
            "(docs/djurets-forlaga.svg)", 13, GRA)
     R.text(30, 88, "Blått: modellens drag och tillstånd. Grått: härledda mått. Streckade rutor: hypotetiskt, "
            "finns inte i modellen.", 13, BLA)

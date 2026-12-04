@@ -860,26 +860,8 @@ tuggans tak, som skalar som M^0,72 (Shipley) men saknar koefficient, och
 tuggningstakten `R_tugg` ∝ M^0,70, likaså. Uppmätt tuggmassa för små
 däggdjur har inte hittats i litteratursökningen.
 
-**Munnen och räckvidden — källor.**
-
-```
-munnens bredd   b   = 8,6 · M^0,36 mm     framtändernas bredd, 32 arter av
-                                           idisslare (Illius & Gordon 1987,
-                                           J. Anim. Ecol. 56: 989);
-                                           Clutton-Brock & Harvey 1983 ger
-                                           8,0 · M^0,33 för 26 hovdjur
-räckvidd        r_n ∝ M^⅓                  långa ben skalar nära geometrisk
-                                           likformighet, M^0,31–0,35
-                                           (Alexander m.fl. 1979)
-                r_n ≈ 0,5 m vid ~60 kg     förankring: foderplatser för
-                                           mjölkgetter (mankhöjd 62–80 cm)
-                                           upp till 55 cm från mitten;
-                                           ätplatsen är det djuret når utan
-                                           att flytta frambenen
-```
-
-Förankringen av räckvidden är svag: en art, en uppställning i stall, och
-getens vikt är antagen, inte uppgiven. Exponenten är däremot välgrundad.
+**Munnen och räckvidden** är anatomi. Måtten, källorna och den svaga
+förankringen av räckvidden står i `docs/djurens-anatomi.md` 2.
 
 **Vad det ger vid 2 kg** (räknat, inte simulerat; florans massa är
 torrsubstans, `docs/vaxternas-livscykel.md`):
@@ -908,14 +890,8 @@ betar i dag en meterhög planta ända upp i toppen. Florans sida, alltså var
 bladen sitter och hur stor andel som nås, står i
 `docs/vaxternas-livscykel.md` 10.1 steg 4.
 
-**Det som saknas här är `z_r`, hur högt munnen når.** Det är en annan
-storhet än `r_n`, som är vågrät och förankrad i en getkrubba. 10.1 lånade
-`r_n` som höjd i brist på annat. Med förlagans kropp
-(`docs/bilden.md` 13.2, konvention och inte källa) når huvudet sträckt
-uppåt 0,19 / 0,43 / 0,54 m vid 0,2 / 2 / 4 kg, och på bakbenen 0,31 /
-0,69 / 0,87 m. Den skillnaden är tre gånger större än skillnaden mellan
-`r_n` och sträckt huvud, så `z_r` behöver en källa innan något byggs. Att
-resa sig på bakbenen är beteende och tas inte med i första steget.
+**Det som saknas här är `z_r`, hur högt munnen når.** Det är anatomi
+och står i `docs/djurens-anatomi.md` 3. Det saknar källa.
 
 **Vad källorna säger om vinsten** (`refs/README.md` 13, alla lästa i
 sammanfattningen):
@@ -938,8 +914,7 @@ den är avbetad (10.1).
 är redan betald genom kroppens kostnader (`docs/metabolismen.md`). Den ger
 storleken en vinst som saknas i dag, i en värld där massan driver mot
 golvet (metabolismen 13). Att nå högre vid samma massa, med längre ben
-eller hals, kostar något annat: se metabolismen 15, *Kroppens
-proportioner*.
+eller hals, kostar något annat: se `docs/djurens-anatomi.md` 6.
 
 **Beslutat 25 september (användaren):** andelen `f` av ätplatsens biomassa som
 går att ta följer av betesrefugen, och **strövfarten är den som räkningen ger**

@@ -181,7 +181,7 @@ kontrollerat.
 | `jacquemoud-1990.pdf` | Jacquemoud S, Baret F (1990). PROSPECT: a model of leaf optical properties spectra. *Remote Sens. Environ.* 34: 75–91 | bladens reflektans, gröna och vissnade (12): reflektans och transmittans 400–2 500 nm ur mesofyllets struktur `N`, klorofyllhalten `C_a+b` och vattenhalten `C_w`; enkimbladiga blad har `N` nära 1 | **finns** |
 | `oke-1987.pdf` | Oke TR (1987). *Boundary Layer Climates*, 2:a uppl. Methuen, London (Routledge e-bok 2002, 460 s.) | albedo per marktäcke (9.2, 12), tabell 1.1 s. 12 (en bild, läs sidan som bild): mark mörk och våt 0,05, ljus och torr 0,40; gräs långt (1,0 m) 0,16, kort (0,02 m) 0,26; grödor och tundra 0,18–0,25; lövskog kal 0,15, lövad 0,20; barrskog 0,05–0,15; vatten 0,03–0,10 vid liten zenitvinkel; nysnö 0,95. Kortvågsljuset i ett bestånd avtar enligt Beer i bladarean räknad från toppen (ekv. 4.13, s. 130), samma form som floran 3.6 (0342) | **finns** |
 
-**Djurets förlaga** (13.2). Användaren nådde inga av artiklarna 4 december.
+**Djurets förlaga** (`docs/djurens-anatomi.md` 4). Användaren nådde inga av artiklarna 4 december.
 Förlagan ritas därför själv efter kattschemat och Heglund & Taylor 1988
 (avsnitt 1).
 
@@ -192,7 +192,7 @@ Förlagan ritas därför själv efter kattschemat och Heglund & Taylor 1988
 | `prothero-1992.pdf` | Prothero J (1992). Scaling of bodily proportions in adult terrestrial mammals. *Am. J. Physiol.* 262: R492–R503 | bålens längd och omfång | ingen åtkomst |
 | `fischer-2002.pdf` | Fischer MS, Schilling N, Schmidt M, Haarhaus D, Witte H (2002). Basic limb kinematics of small therian mammals. *J. Exp. Biol.* 205: 1315 | det tresegmentade benet i sicksack och rörelsen vid skulderbladet och höften | ingen åtkomst |
 
-### 13. Varför däggdjur skiljer sig: ben, hals och skalle (`docs/bilden.md` 13.2)
+### 13. Varför däggdjur skiljer sig: ben, hals och skalle (`docs/djurens-anatomi.md` 5–6)
 
 Underlag för ett eventuellt ärftligt drag för rörelseapparaten, i
 faunans kropp. Sökt och hämtat 4 december. Det som var fritt och gick att
