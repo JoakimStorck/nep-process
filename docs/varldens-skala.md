@@ -501,6 +501,20 @@ slumpmässigt har därför nollflöde över randen i förväntan:
   ungefär 11 djur per tick går ut och lika många kommer in (4 367 ut,
   4 455 in).
 
+  *Mätt 4 december* (`runs/randen/randen.py`, frö 1, 400 tick):
+  **antalen balanserar**: 1 550 in mot 1 507 ut i `oppen6`, och 512 in
+  mot 468 ut i `oppen6-256`. **Men invandrarna studsar tillbaka.** En
+  invandrare sätts på en randcell med slumpvis riktning, och synen ser
+  spegelcellerna bortom randen som om de vore regionen. I `oppen6-256`
+  gick hälften ut igen inom en tick och 79 % inom tio. I `oppen6` gick
+  1 472 av 1 550 ut igen, med en tick i median. Utbytet är alltså till
+  största delen samma djur fram och tillbaka, och få invandrare når in i
+  regionen. **Nedgången kommer inte från randen:** grundarna svälter, 41 av
+  80 inom 8 tick i `oppen6-256`, och på torusens `liten6` 23 av 40 inom 14
+  tick. Invandrarna är kopior av utvandrarnas kroppar och svälter på samma
+  sätt (65 av 512 inom 9 tick). Spegeln bär in det bestånd som finns och
+  kan inte rädda ett som svälter. Det är avsett.
+
 En hård rand, en vägg som djuren studsar mot, görs inte (§8).
 
 **6. Massbalansen blir öppen med konton.** Den hårda invarianten (näringen

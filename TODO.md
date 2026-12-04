@@ -617,8 +617,10 @@ finns i krönikan.
   återseende; födan är inte lokalt knapp där djuren strider; faunans tak;
   parningsmisslyckande under ~500 djur; parningsradien mot steget per tick;
   ticken som en rak linje mellan två ändpunkter; bete i varje tick;
-  *ny 4 december (0364):* faunan sätts ut med 12 djur i stället för 80 i
-  `f6-256` och `oppen6` och är nästan borta inom 300 tick.
+  *ny 4 december:* grundarna svälter, 41 av 80 inom 8 tick i `oppen6-256`
+  och 23 av 40 inom 14 tick på torusens `liten6`; ingen randeffekt.
+- P10: invandrarna studsar tillbaka över randen, hälften inom en tick
+  (mätt 4 december). Antalen balanserar, men få når in i regionen.
 - P6: plantor i sjöar svälter av torka i stället för att kvävas; 2,5 % av
   plantorna står i sjöceller efter två år (förslag i floran 10.10).
 - P6: frön gror i havsceller; 0,76 % av plantorna står i havet efter 300
