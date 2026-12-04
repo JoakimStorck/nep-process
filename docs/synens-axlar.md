@@ -185,6 +185,14 @@ Terrängen skymmer också, men mindre; dess del är grövre än den verkliga
 eftersom höjden är cellvis (10 m) och ett öga på 0,2 m skyms av en buckla
 på 0,2 m.
 
+*Mätt med spaning* (samma prob, `SPANING=1`, frö 2 tick 100): djuret som
+reser sig på bakbenen har ögat på höftens höjd plus avståndet från höften
+till huvudet i förlagan, 0,28 m vid 0,3 kg, 0,43 m vid 1 kg, 0,54 m vid
+2 kg (median 0,40 m). Plantorna är då högre än ögat i 64 % av fallen (100 %
+stående), den synliga andelen av grannskapet 0,05 (0,01), siktvidden p90
+30 m (10 m), och närmaste artfrände syns i 56 % (49 %). Spaningen hjälper
+alltså lite i den här ängen; det är kontaktropet som bär kontakten.
+
 **Beslutat 4 december (användaren):** dämpningen byggs tillsammans med
 **spaning** (djuret reser sig och ser över växterna, och betalar med tid
 ur budgeten) och en **kontaktkanal** (artfränderna hörs genom växterna).
