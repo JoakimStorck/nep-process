@@ -3054,7 +3054,7 @@ hämta.
 **Prövat:** ett behov `B` som följer underskottet `1 − affiniteten till den
 närmaste synliga artfränden` med tidskonstanten ett dygn, och som lyfter
 kohesionens avståndsvikt till `w + B·(1 − w)` för sällskapliga djur.
-Patchen: `patches/0380-sallskapsbehovet-provat.diff`.
+Patchen: `patches/provat-sallskapsbehovet-2026-12-04.diff`.
 
 ```
 oppen6-256, frö 1–4 summerat, 400 tick     0379   +behov   zon 0,05   zon 0,05 + behov

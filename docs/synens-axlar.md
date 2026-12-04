@@ -1455,7 +1455,7 @@ isolering ändrar de dopaminneuroner som bär tillståndet (Matthews m.fl.
 *Prövat:* behovet följer underskottet `1 − affiniteten till den närmaste
 synliga artfränden` med tidskonstanten ett dygn och lyfter kohesionens
 avståndsvikt, `w + B·(1 − w)`. Patchen finns i
-`patches/0380-sallskapsbehovet-provat.diff`. Utfall (krönikan, raden efter
+`patches/provat-sallskapsbehovet-2026-12-04.diff`. Utfall (krönikan, raden efter
 0379):
 
 ```
@@ -1507,7 +1507,7 @@ andelar av synvidden.
    och affiniteten växer medan det stannar. Behovet konkurrerar i
    behovstrappan som hungern och kylan. Verkan finns inom ett dygn:
    gnagare som isolerats 2–48 timmar söker mer sällskap (s. 6). Den
-   prövade patchen (`patches/0380-sallskapsbehovet-provat.diff`) räknade
+   prövade patchen (`patches/provat-sallskapsbehovet-2026-12-04.diff`) räknade
    underskottet mot den närmaste och verkade genom kohesionen. Här är målet
    kamraterna, och verkan är ett eget anspråk.
 
