@@ -392,8 +392,13 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
 7. **Djuret som sina delar** (bilden 13.2, *Förslag* 4 december). Kroppen
    ska ritas ur modellens delar (mager vävnad, fett, foster, vapen,
    askandel) med detaljnivå efter avståndet, som plantorna. Ellipsoiden har
-   i dag 4,7 gånger för stor volym för sin massa. **Först:** en förlaga för
-   kroppens proportioner och benlängden, med källa i `refs/`. Den söks nu.
+   i dag 4,7 gånger för stor volym för sin massa. **Först:** förlagan,
+   som vi ritar själva (beslutat 4 december): delarna efter kattschemat i
+   Commons, steget ur Heglund & Taylor 1988 och resten ur modellen.
+   Artiklarna om proportionerna gick inte att nå. **Öppen fråga:** farten är
+   i modellen en funktion av massan, så ben ritade ur farten skiljer inte
+   lika tunga djur åt. Ett ärftligt drag för rörelseapparaten vore en
+   ändring i faunans kropp och inte i bilden.
    Därefter följer instrumentpatchen (kroppens delar och delstegen i
    bildrutan), kroppen i klienten, kadavren och D1. Dygnet väntar på
    tidsbudgeten i modellen.

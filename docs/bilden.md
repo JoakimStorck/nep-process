@@ -1245,10 +1245,50 @@ Gallring i bitar som florans (9.13) behövs först vid tusentals djur.
 Ordningen: förlagan, instrumentpatchen med kroppens delar och delstegen,
 kroppen i klienten, kadavren, D1, och dygnet när tidsbudgeten är byggd.
 
-**Öppet: förlagan.** Floran har gräsplantans schema som förlaga för delarna
-(9.12). Djuren behöver en motsvarande förlaga, med källa i `refs/`, för
-kroppens proportioner och för benlängden. Den är inte vald. Användaren,
-4 december: "Vi måste leta efter en förlaga."
+**Förlagan — *Beslutat* (4 december).** Floran har gräsplantans schema som
+förlaga för delarna (9.12). Ett motsvarande schema för ett litet däggdjur
+fanns inte, och artiklarna om kroppens och benens proportioner gick inte att
+nå (Silva 1998, Prothero 1992, Alexander m.fl. 1979, Fischer m.fl. 2002;
+`refs/README.md` 9). Användaren beslöt därför att vi ritar förlagan själva:
+delarna efter katten i Wikimedia Commons schema "Scheme cat anatomy"
+(CC BY-SA 2.5), måtten ur de källor vi har och ur modellen, och utseendet
+så att det passar. Användaren: "Benens längd och kroppens slankhet är
+sannolikt knutet till djurets snabbhet."
+
+**Steget ur farten** (`refs/heglund-1988.pdf`). Heglund & Taylor 1988 ger
+farten och stegfrekvensen vid föredragen trav, 16 arter från 30 g till
+200 kg:
+
+```
+fart        v = 1,09 · M^0,222 m/s       ekv. 1 (redan i phenotype.py)
+frekvens    f = 3,35 · M^−0,130 steg/s   tabell 3 (ekv. 2 är oläslig i pdf:en)
+steglängd   λ = v / f = 0,325 · M^0,352 m       räknat ur de två
+```
+
+Inom traven stiger frekvensen linjärt med farten. Sträckt mot farten noll
+skär linjen 1,23 ± 0,11 Hz, nästan oberoende av storleken (s. 305). Från den
+lägsta travfarten till övergången till galopp stiger frekvensen 1,55 gånger.
+I galopp ökar frekvensen bara omkring 10 % när farten fördubblas, så där
+växer farten genom steglängden. Gångcykeln kan därför drivas av sträckan:
+`λ(v) = v / f(v)`, med f linjär mellan 1,23 Hz och 3,35 · M^−0,130 vid
+föredragen trav.
+
+*Räknat:* vid föredragen trav är steglängden nästan exakt den nuvarande
+längdkonventionen, 0,415 mot 0,416 m vid 2 kg och 0,255 mot 0,262 m vid
+0,5 kg. Benlängden mot steglängden står inte i källan. Den blir konvention
+i förlagan: benet svänger en vinkel vi väljer, och steget bestämmer då
+benets längd.
+
+**Farten är inte ett eget drag i modellen.** Travfarten är en funktion av
+massan (`phenotype.fardfart_m_min`), och marschfarten likaså
+(`v_travel_ref · (M/2 kg)^0,2`, synens-axlar 10). Avmagring, skada och
+terräng sänker farten, men de är tillstånd och inte byggnad.
+`pheno.mobility` styr kursens persistens och inte farten. Ben och slankhet
+ritade ur farten varierar därför i dag bara med massan: två lika tunga djur
+får samma ben. Ska snabbheten skilja individer åt behöver modellen ett
+ärftligt drag för rörelseapparaten, med verklig kostnad och nytta. Det hör
+till faunans kropp (`docs/metabolismen.md`) och byggs inte för bildens
+skull.
 
 ## 14. Instrumentet — *Beslutat* (2 december)
 

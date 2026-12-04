@@ -31,8 +31,8 @@ kontrollerat.
 | `illius-1987.pdf` | Illius AW, Gordon IJ (1987). The allometry of food intake in grazing ruminants. *J. Anim. Ecol.* 56: 989–999 | munnens bredd `b = 8,6 · M^0,36` mm | **finns** |
 | `szymczak-2020.pdf` | Szymczak LS, de Moraes A, Sulc RM, Monteiro ALG, Lang CR, Moraes RF, da Silva DFF, Bremm C, Carvalho PCF (2020). Tall fescue sward structure affects the grazing process of sheep. *Sci. Rep.* 10: 11786 (PMC7366922) | tackornas tugga 91,5 mg och 5,61 g/min, som `R_tugg` löses ur | **finns** |
 | `fortin-2006.pdf` | Fortin D (2006). The allometry of plant spacing that regulates food intake rate in mammalian herbivores. *Ecology* 87: 1861 | växtavstånd och intagstakt | **finns** |
-| `heglund-1988.pdf` | Heglund NC, Taylor CR (1988). Speed, stride frequency and energy cost per stride: how do they change with body size and gait? *J. Exp. Biol.* 138: 301–318 | travfarten `1,09 · M^0,222` m/s | **finns** |
-| `alexander-1979.pdf` | Alexander RMcN, Jayes AS, Maloiy GMO, Wathuta EM (1979). Allometry of the limb bones of mammals from shrews to elephant. *J. Zool.* 189: 305–314 | räckvidden ∝ M^⅓ | ingen åtkomst |
+| `heglund-1988.pdf` | Heglund NC, Taylor CR (1988). Speed, stride frequency and energy cost per stride: how do they change with body size and gait? *J. Exp. Biol.* 138: 301–318 | travfarten `1,09 · M^0,222` m/s; stegfrekvensen vid föredragen trav `3,35 · M^−0,130` steg/s (tabell 3) och steglängden ur dem (`docs/bilden.md` 13.2) | **finns** |
+| `alexander-1979.pdf` | Alexander RMcN, Jayes AS, Maloiy GMO, Wathuta EM (1979). Allometry of the limb bones of mammals from shrews to elephant. *J. Zool.* 189: 305–314 | räckvidden ∝ M^⅓; benens längd och grovlek (`docs/bilden.md` 13.2) | ingen åtkomst |
 | `savage-2007.pdf` | Savage VM, West GB (2007). A quantitative, theoretical framework for understanding mammalian sleep. *PNAS* 104: 1051–1056 (PMC1783362) | sömnen `9,47 · M^−0,159` h | **finns** |
 | `allison-1976.pdf` | Allison T, Cicchetti DV (1976). Sleep in mammals: ecological and constitutional correlates. *Science* 194: 732–734. Skannad, utan textlager | sömnens dataset | **finns** |
 | `siegel-2005.pdf` | Siegel JM (2005). Clues to the functions of mammalian sleep. *Nature* 437: 1264–1271. Författarmanuset (NIHMS1770336) | växtätare sover minst | **finns** |
@@ -180,6 +180,17 @@ kontrollerat.
 | — | Hillaire S (2020). A scalable and production ready sky and atmosphere rendering technique. *Comput. Graph. Forum* 39: 13–22 | samma, billigare (12) | saknas (fri) |
 | `jacquemoud-1990.pdf` | Jacquemoud S, Baret F (1990). PROSPECT: a model of leaf optical properties spectra. *Remote Sens. Environ.* 34: 75–91 | bladens reflektans, gröna och vissnade (12): reflektans och transmittans 400–2 500 nm ur mesofyllets struktur `N`, klorofyllhalten `C_a+b` och vattenhalten `C_w`; enkimbladiga blad har `N` nära 1 | **finns** |
 | `oke-1987.pdf` | Oke TR (1987). *Boundary Layer Climates*, 2:a uppl. Methuen, London (Routledge e-bok 2002, 460 s.) | albedo per marktäcke (9.2, 12), tabell 1.1 s. 12 (en bild, läs sidan som bild): mark mörk och våt 0,05, ljus och torr 0,40; gräs långt (1,0 m) 0,16, kort (0,02 m) 0,26; grödor och tundra 0,18–0,25; lövskog kal 0,15, lövad 0,20; barrskog 0,05–0,15; vatten 0,03–0,10 vid liten zenitvinkel; nysnö 0,95. Kortvågsljuset i ett bestånd avtar enligt Beer i bladarean räknad från toppen (ekv. 4.13, s. 130), samma form som floran 3.6 (0342) | **finns** |
+
+**Djurets förlaga** (13.2). Användaren nådde inga av artiklarna 4 december.
+Förlagan ritas därför själv efter kattschemat och Heglund & Taylor 1988
+(avsnitt 1).
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| — | "Scheme cat anatomy", Wikimedia Commons, CC BY-SA 2.5 | kroppens delar, som gräsplantans schema för floran | att hämta som bild |
+| `silva-1998.pdf` | Silva M (1998). Allometric scaling of body length: elastic or geometric similarity in mammalian design. *J. Mammal.* 79: 20–32 | kroppslängden ∝ M^0,359 (enligt sammanfattningen) | ingen åtkomst |
+| `prothero-1992.pdf` | Prothero J (1992). Scaling of bodily proportions in adult terrestrial mammals. *Am. J. Physiol.* 262: R492–R503 | bålens längd och omfång | ingen åtkomst |
+| `fischer-2002.pdf` | Fischer MS, Schilling N, Schmidt M, Haarhaus D, Witte H (2002). Basic limb kinematics of small therian mammals. *J. Exp. Biol.* 205: 1315 | det tresegmentade benet i sicksack och rörelsen vid skulderbladet och höften | ingen åtkomst |
 
 ### 12. Planeten och topografin (`docs/geologin-och-vattnet.md` 2.2)
 
