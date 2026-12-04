@@ -389,6 +389,14 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    bara den läste får då ingen läsare: djurens sektorkanaler, anspråk,
    synvidd och övergång samt anspråksraderna. De tas bort i egna
    instrumentpatchar, eller så får de en läsare i D1 och D3 först.
+7. **Djuret som sina delar** (bilden 13.2, *Förslag* 4 december). Kroppen
+   ska ritas ur modellens delar (mager vävnad, fett, foster, vapen,
+   askandel) med detaljnivå efter avståndet, som plantorna. Ellipsoiden har
+   i dag 4,7 gånger för stor volym för sin massa. **Först:** en förlaga för
+   kroppens proportioner och benlängden, med källa i `refs/`. Den söks nu.
+   Därefter följer instrumentpatchen (kroppens delar och delstegen i
+   bildrutan), kroppen i klienten, kadavren och D1. Dygnet väntar på
+   tidsbudgeten i modellen.
 
 Bilden ska inte ligga före dynamiken: skog ritas när modellen har skog.
 

@@ -1157,6 +1157,99 @@ interpolationen med 0,0 m, och klockan gick aldrig bakåt. En tick är ett
 dygn, så djuren glider fort. Takten i bilden är serverns takt, och takt-
 kontrollen kommer i D4.
 
+### 13.2 Djuret som sina delar — *Förslag* (4 december)
+
+Djuren är inte ritade med samma omsorg som plantorna. En planta ritas ur
+modellens mått: höjd, skott, bladyta, stjälk, bladandel och de dödas andel
+(9.12). Detaljnivån följer avståndet, och tonen ur id gör plantan lika i alla
+band. Ett djur är en brun ellipsoid med en form på alla avstånd, och bara
+storleken kommer ur modellen. Förslaget ger djuret samma uppbyggnad som
+plantan: kroppen ritas ur de delar modellen bokför, och formen är en
+konvention med förlaga.
+
+**Ellipsoidens volym är för stor** (*räknat*). Volymen är
+`π/6 · 0,45 · 0,55 · L³ = 0,13 L³`. Med `L = 0,33 · M^(1/3)` blir det
+`0,0047 · M` m³, alltså 4,7 kg vatten per kg djur. Längden stämmer för ett
+verkligt djur, men det beror på att ett verkligt djur har bål, huvud och ben
+och inte är en fylld ellipsoid. Ritas kroppen ur sina delars volym, massan
+delad med vävnadens densitet, följer längden av formen. Den behöver då ingen
+egen konvention.
+
+**Kroppen ur modellens delar:**
+
+| del | modellens storhet | konvention |
+|---|---|---|
+| bålens volym | mager vävnad plus reserv, våt massa (`M_wet`) delad med vävnadens densitet | bålens längd mot tjocklek |
+| hull och avmagring | fettet (`M_slow`) och massan mot kroppens topp (`M/M_peak`, metabolismen 8) | att fettet ger ett rundare tvärsnitt |
+| buken | fostret, `gest_M / 0,20` som våt massa (metabolismen 2) | var buken sväller |
+| huvud och käke | vapenvävnaden, `0,03 · predation · M_mager_våt` (metabolismen 11) | skallens form |
+| benen | travfarten `1,09 · M^0,222` m/s (Heglund & Taylor 1988, `phenotype.py`) | benlängden, ur allometri med källa eller ur travfarten genom dynamisk likhet |
+| skelettets grovlek | askandelen `s` (metabolismen 2) | att den syns som grövre ben |
+| tonen | id, ±20 % som plantans | en grundfärg, eftersom modellen saknar pigment |
+
+**Det som inte syns i kroppen**, eftersom modellen inte ger det någon:
+- **Könet** (`_bearare`, regleringen 3): modellen har ingen könsskillnad i
+  kroppen. Könet syns bara genom dräktigheten och den diande ungen, och i
+  klickningen (D1).
+- **Kosten** (`diet`): tarmens storlek `G = 0,028 · M^0,91` beror inte på
+  kosten. Ska kosten synas måste biologin först ge den en kropp. Den byggs
+  inte för bildens skull (CLAUDE.md, princip 1).
+- **Sinnesnivån**: nervvävnaden på nivå 3 är omkring 0,25 % av massan och
+  syns inte.
+
+**Den diande ungen** står i modellen på moderns position (`mother_id`,
+`dias`, regleringen 3). I dag ritas den i samma punkt och syns därför i
+stort sett inte. Den ritas tätt intill modern, och det är konvention.
+
+**Kadavren** (`world.carcass`, kg per cell) är en pool per cell. Ett dött
+djur försvinner i dag ur bilden. Kadavret ritas som de stående döda: som en
+liggande kropp per cell, med platsen ur cellens hash och storleken ur
+poolen.
+
+**Rörelsen inom dygnet.** I dag ritas djuret längs en rät linje mellan två
+tick. Modellen räknar ut mer än så:
+- delstegen: upp till åtta per tick, och djuret stannar där vattnet blir
+  djupare än kroppen (synens-axlar 10);
+- tidsbudgeten i skugga (0252): sömn, betestid, strövfart och travfart per
+  djur.
+
+Bilden spelar upp dygnet först när modellen tillämpar tidsbudgeten
+(synens-axlar 10b). Att visa skuggbudgeten vore att visa ett beteende som
+modellen inte har. Fram till dess:
+- banan ritas genom delstegen;
+- hållningen följer det vinnande anspråket, som konvention: födosök med
+  huvudet nere, flykt i trav, termoreglering hopkrupen;
+- gångcykeln drivs av den tillryggalagda sträckan och inte av tiden, så att
+  benen följer marken vid varje uppspelningstakt.
+
+**Detaljnivåerna.** Ett djur på 0,3–0,5 m är en bildpunkt vid 300–500 m.
+
+| avstånd | ritas |
+|---|---|
+| under ~30 m | bål, huvud, fyra ben, gångcykel |
+| ~30–200 m | bål och huvud |
+| ~200–800 m | ellipsoid, utdithrad mot slutet |
+
+Gallring i bitar som florans (9.13) behövs först vid tusentals djur.
+
+**Vad som behövs:**
+
+| | slag | innehåll |
+|---|---|---|
+| modell | instrument, bitprov, protokollbyte | kroppens delar per djur (mager, reserv, foster, vapen, `s`, `M/M_peak`), bärarflaggan, moderns id för diande ungar, delstegens bana |
+| modell | instrument, bitprov, protokollbyte | kadavret per cell i en rutgrupp; händelserna per tick (anfall, parning, död) |
+| modell | dynamik, egen körning | tidsbudgeten tillämpad (synens-axlar 10b), i faunans paket och inte för bildens skull |
+| klient | | kroppen ur delarna efter förlagan, de tre nivåerna, tonen ur id, ungen vid modern, gångcykeln efter sträckan, hållningen efter anspråket, kadavren |
+| klient | instrument | D1 och D3 (14) |
+
+Ordningen: förlagan, instrumentpatchen med kroppens delar och delstegen,
+kroppen i klienten, kadavren, D1, och dygnet när tidsbudgeten är byggd.
+
+**Öppet: förlagan.** Floran har gräsplantans schema som förlaga för delarna
+(9.12). Djuren behöver en motsvarande förlaga, med källa i `refs/`, för
+kroppens proportioner och för benlängden. Den är inte vald. Användaren,
+4 december: "Vi måste leta efter en förlaga."
+
 ## 14. Instrumentet — *Beslutat* (2 december)
 
 Bilden är ett mätinstrument, och vyn i realtid ska vara ett bättre sådant:
