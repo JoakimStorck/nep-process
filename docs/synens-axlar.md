@@ -198,12 +198,21 @@ alla.
 
 **Förslag till form:**
 
-- **Ropet:** källans ljudnivå växer med kroppens storlek; ropet ges i
-  synrundan av den som inte ser någon ur sin flock.
-- **Hörseln:** nivån faller med avståndet (sfärisk spridning) och med
-  överdämpningen i växtligheten och nära marken längs samma väg genom
-  cellerna som siktlinjen. Över hörseltröskeln hörs ropet, med riktning
-  och ungefärligt avstånd.
+- **Ropet:** ges i synrundan av den som inte ser någon ur sin flock, med
+  källnivån `L0 = 85,7 dB SPL` på 1 m (Green m.fl. 2020,
+  `refs/green-2020.pdf` avsnitt 3.1, en art). Nivån är densamma för alla
+  storlekar: de starkaste ropen i luft ökar inte med massan (Jakobsen m.fl.
+  2021, `refs/jakobsen-2021.pdf` figur 3B).
+- **Hörseln:** `L(r) = L0 − 20·log10(r / 1 m) − A_mark(r)`, där
+  överdämpningen nära marken `A_mark` läses ur Green m.fl. figur 2 (källa
+  och mottagare 9 cm över marken, *avläst ur figur*): omkring 14 dB vid 5 m
+  och 20 dB från 10 m, där den mättar. Ropet hörs om `L(r)` når
+  hörseltröskeln 28,3 dB (avsnitt 3.2), alltså till omkring 50–70 m mot
+  synens under 10 m i ängen. Buskar och träd påverkade dämpningen föga i
+  Greens mätning; växtlighetens egen dämpning (Aylor 1972, i tät majs)
+  läggs inte till förrän källan går att läsa. Spaning höjer mottagaren och
+  minskar markeffekten (Marten & Marler 1977, sammanfattningen); hur
+  mycket kräver källan. Ropet ger riktning och ungefärligt avstånd.
 - **Svaret går genom flockens minne (0373):** en kamrats rop skriver dess
   plats i `_flock_sett`; en främlings rop drar svagare, som kohesionen.
   Ett asocialt djur som hör ett rop går bort från det, som i

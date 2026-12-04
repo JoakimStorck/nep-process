@@ -1282,6 +1282,16 @@ Bilden är ett mätinstrument, och vyn i realtid ska vara ett bättre sådant:
   terräng och plantor. En etikett som skulle täcka en närmare utelämnas,
   men linjen ritas ändå.
 
+- **Ljudet** (*Beslutat* 4 december, användaren; *Förslag* form): det
+  modellen låter, först kontaktropen (`docs/synens-axlar.md` 4), spelas i
+  klienten, och det som hörs beror på kamerans plats i förhållande till
+  det som låter. Nivån vid kameran räknas med modellens egen akustik
+  (sfärisk spridning och markens överdämpning), riktningen med Web Audio
+  (`PannerNode` eller `THREE.PositionalAudio`). Ett rop under hörseltröskeln
+  vid kameran hörs inte. Ropen skickas på tråden som händelser med plats
+  och nivå; ljudets klang är en **konvention**, nivån och riktningen
+  modellens. Byggs efter kontaktkanalen.
+
 ## 15. Konventioner — *Beslutat* (2 december)
 
 Tillägg till tabellen i avsnitt 2:

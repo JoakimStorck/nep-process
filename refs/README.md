@@ -244,3 +244,13 @@ egen katalog under `runs/`):
   och den hypsografiska kurvan.
 - **HydroLAKES** (`messager-2016`), sjöpolygoner över 10 ha, för sjöandelen
   i samma fönster som spektrumet.
+
+### 14. Sikten och kontaktropet (`docs/synens-axlar.md` 4)
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `green-2020.pdf` | Green DM, Mull N, Scolman T, Griffiths G, Pasch B (2020). Active space of grasshopper mouse vocalizations (*Onychomys*) in relation to woody plant encroachment. *Behaviour*, doi:10.1163/1568539X-bja10046 (NSF:s öppna arkiv, par.nsf.gov 10298330) | ropets nivå 85,7 ± 2,0 dB SPL på 1 m (3.1), hörseltröskeln 28,3 ± 9,1 dB vid 10 kHz (3.2), 46,5 dB dämpning på de första 20 m och 26,6 dB kvar på 50 m med källa och mottagare 9 cm över marken (3.3); dämpningskurvan 1–60 m avläst ur figur 2; buskar och träd påverkade dämpningen föga | **finns** |
+| `jakobsen-2021.pdf` | Jakobsen L, Christensen-Dalsgaard J, Juhl PM, Elemans CPH (2021). How loud can you go? Physical and physiological constraints to producing high sound pressures in animal vocalizations. *Front. Ecol. Evol.* 9: 657254 | de starkaste ropen i luft ökar inte med kroppens massa (figur 3B), högst omkring 120–125 dB re 20 µPa på 1 m | **finns** |
+| `marten-1977.pdf` | Marten K, Marler P (1977). Sound transmission and its significance for animal vocalization. I. Temperate habitats. *Behav. Ecol. Sociobiol.* 2: 271–290 | överdämpningen vid 0,15 och 1 m höjd; höjden och frekvensen betyder mer än habitatet (sammanfattningen) | saknas, ingen fri åtkomst |
+| `aylor-1972.pdf` | Aylor D (1972). Noise reduction by vegetation and ground. *J. Acoust. Soc. Am.* 51: 197–205 | dämpningen i tät majs, omkring 6 dB per 100 fot och fördubbling av frekvensen mellan 500 och 4 000 Hz (sammanfattningen) | saknas, ingen fri åtkomst |
+| `heffner-2007.pdf` | Heffner HE, Heffner RS (2007). Hearing ranges of laboratory animals. *J. Am. Assoc. Lab. Anim. Sci.* 46: 20–22 | hörseltrösklar hos små däggdjur | saknas, fri på utoledo.edu men spärrad för automatisk hämtning |
