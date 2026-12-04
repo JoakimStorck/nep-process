@@ -1,6 +1,6 @@
 # Världen: skala, tid och rand
 
-*Reviderad 25 september 2026; randen och planeten 3 december. **Det här dokumentet är
+*Reviderad 25 september 2026; randen och planeten 3 december; skalan 4 december. **Det här dokumentet är
 den gällande sanningen om världen som ram:** cellens storlek och längdenheten, tidssteget och
 årstiden, världens position på planeten, världsfältens kadensklasser, randen
 och förslaget om ett omland. Där ett annat dokument säger något annat gäller
@@ -24,72 +24,90 @@ körning ogiltig ägs av `docs/scenariers-anatomi.md`.*
 
 ---
 
-## 1. Skalan — *Beslutat*
+## 1. Skalan — *Beslutat*, *Byggt*
 
 **En cell har arean 100 m². Längdenheten är 10 meter, och avståndet mellan två
 cellcentrum är 10,746 meter.**
 
-Höjd, vattendjup och vågrätt avstånd delar enheten sedan 7011. Arean är det
-runda talet och centrumavståndet dess följd, `d = sqrt(2A/sqrt(3))`, eftersom
-arean är vad ekologin räknar med: biomassa, näring och ljus per cell.
+Höjd, vattendjup och vågrätt avstånd delar enheten sedan 7011
+(`phenotype.LENGTH_UNIT_M = 10`). Arean är det runda talet och
+centrumavståndet dess följd, `d = sqrt(2A/sqrt(3))`, eftersom arean är vad
+ekologin räknar med: biomassa, näring och ljus per cell.
 
 **Arealogiken är aren** (användarens beslut, bekräftat 30 november): en cell är
 en ar, 100 m², och allt som räknas per yta skalar med den. Tusen celler är tio
-hektar, och en värld på 2048² celler är omkring 420 km². Cellstorleken behålls
-när världarna växer (`TODO.md` P8); skalningen ska komma ur takt,
-parallellism och färre slots, inte ur större celler.
+hektar. Cellstorleken behålls när världarna växer (`TODO.md` P8); skalningen
+ska komma ur takterna och partitioneringen (2.3), parallellism och färre
+slots, inte ur större celler.
 
 *Byggt* i `grid.py`: cellarean är 1, `COL_SPACING = sqrt(2/sqrt(3)) = 1,0746`
-och `ROW_SPACING = COL_SPACING · sqrt(3)/2 = 0,9306`. En värld med lika många
-rader som kolumner är därför inte kvadratisk i meter.
+och `ROW_SPACING = COL_SPACING · sqrt(3)/2 = 0,9306`. Djurens plats är
+kontinuerlig (`x`, `y` i längdenheter), så rörelse och avstånd under en
+cellbredd finns; det som är cellvis är fälten, floran per cell och
+terrängens höjd.
 
 ### 1.1 Varför tio meter — *Mätt*
 
 Skalan valdes i augusti ur tre oberoende mått i `f4-start20` vid tick 1 200:
 florans biomassa per cell gav en cellsida på 2,6–26 m, faunans täthet 4,1–18 m
 och faunans fart 1 250–6 250 m. De två första överlappar; farten var den
-ensamma avvikaren, omkring tvåhundra gånger för låg.
+ensamma avvikaren, omkring tvåhundra gånger för låg, och den är löst sedan
+0219 (2.2).
 
-Läget i dag, med samma skala:
+Läget 4 december, i `oppen6-256` (koden vid 0376):
 
 ```
-storhet          nu                                   källa                     jämförelse
-flora            ~240 000 kg på ~52 000 landceller    f6-256-utan-fauna,        gräsmark 100–400 g/m²
-                 = 4,6 kg/cell = 46 g/m²              mån 200–500 (KRONIKA,
-                                                      "florans insvängning")
-fauna, grundare  80 på 6,55 km² = 12/km²              f6-256                    2 kg herbivor 10–100/km²
-fauna, bestånd   bommar till tusentals och kraschar;  runs/p236 (0236)          —
-                 3 411 djur i frö 4 = 520/km²
-fauna, fart      1 200 cellbredder/mån riktat,        agent.py, 0219            se 2.2
-                 4 340 bansträcka ≈ 1,4 km/dygn
+storhet          nu                                        källa
+flora            725 000 kg på 65 269 celler = 111 g/m²   frö 2, tick 300; rot och skott,
+                 (start ur jämviktsskattningen 85 g/m²)     sjöarna inräknade i ytan
+fauna, grundare  80 på 6,53 km² = 12/km²                   scenariot
+fauna, bestånd   18–71 djur i medel, 3–11/km²              0376, frö 1–4, tick 100–400;
+                 medelmassa omkring 0,4 kg                  hålls av randbandet (0371)
+fauna, fart      riktad 1 200 cellbredder/mån = 0,4 km/dygn, agent.py `v_travel_ref` (0219)
+                 bansträcka 4 340 = 1,4 km/dygn;
+                 budgetens färdfart 1,09 · M^0,222 m/s      `phenotype.fardfart_m_min` (0374)
+fauna, förflyttning 6–22 m per dygn, median per frö        0375–0376; djuren betar mest på
+                                                           platsen (0374)
+fauna, sikt      under 10 m i ängen, ropet 47 m            0375, 0376
 ```
 
-Farten är inte längre avvikaren (0219). Floran ligger i dag *under*
-gräsmarkens spann; i augustimätningen var den 135 g/m², i den platta
-`f4-start20`. Skalan står sig: ingen av storheterna
-kräver en annan cellstorlek, men florans nivå är värd att följa när markmodellen
-byggs (`docs/geologin-och-vattnet.md` §7).
+**Jämförelserna saknar delvis källa.** Florans massa jämförs i
+`docs/vaxternas-livscykel.md` 10.6a mot produktionen (Scurlock); den
+stående massan för gräsmark, 100–400 g/m², som stod här tidigare, har ingen
+källa i `refs/`. Djurens täthet jämfördes med "2 kg herbivor 10–100/km²",
+också utan källa, och djuren väger nu omkring 0,4 kg i medel; en
+jämförelse bör göras mot ett samband mellan täthet och kroppsmassa ur en
+källa (till exempel Damuth 1981), som inte finns i `refs/`.
+
+**Skalan står sig, men cellen är nu grövre än djurens värld.** Ingen storhet
+kräver en annan cellstorlek. Men sikten i ängen når under 10 m (0375), och
+ett djur förflyttar sig 6–22 m per dygn, alltså omkring en cellbredd. Med
+timticken (2.3) blir steget omkring en meter. Det som avgör i djurens skala
+— siktlinjen genom bladen, en buckla i terrängen, platsen där tuggan finns
+— räknas därför per cell, medan djurens plats och rörelse är kontinuerliga.
+Terrängen skymmer grövre än den verkliga av det skälet (0375).
 
 ### 1.2 Vad världen är — *Byggt*
 
-Hexgeometrin ger utsträckningen exakt:
+Världen är en **öppen region**: en sexhörning av celler med radie `R`,
+`3R(R + 1) + 1` celler, omgiven av en spökring och ett omland
+(5.3; `varld.rand: oppen` och `varld.radie` i scenariot). Sexhörningen ligger i en
+rektangulär array med utfyllnad utanför regionen. Den gamla torusen och
+den platta världen ligger i `scenarios/arkiv/` (0367).
 
 ```
-värld         celler        area        sida (öst–väst × nord–syd)   används av
-  64x64         4 096      0,41 km²     0,69 x 0,60 km               liten6 (arkiv; rökprovet är oppen6, 3 997 celler)
-  64x128        8 192      0,82 km²     0,69 x 1,19 km               f5-terrang, geo-d
-  64x256       16 384      1,64 km²     0,69 x 2,38 km               f4-*, geo (platta/äldre)
- 256x256       65 536      6,55 km²     2,75 x 2,38 km               f6-256 och varianter
- 512x512      262 144     26,2 km²      5,50 x 4,76 km               —
-1024x1024   1 048 576    104,9 km²     11,0 x 9,53 km                —
-4096x4096  16 777 216  1 677,7 km²     44,0 x 38,1 km                —
+radie    celler       area         hörn–hörn × sida–sida   scenario
+   36        3 997      0,40 km²     0,78 × 0,68 km        oppen6, oppen6-utan-fauna (rökprovet)
+  147       65 269      6,53 km²     3,17 × 2,75 km        oppen6-256, oppen6-256-utan-fauna
+  591    1 049 617    104,96 km²    12,7 × 11,0 km         oppen6-1024-utan-fauna
 ```
 
 **Det är ett landskap, inte en kontinent**, och det gäller oavsett hårdvara.
-Ekologiska körningar görs i dag vid högst 256x256, ~45 ms/tick vid jämvikt
-(CLAUDE.md, p205). Större världar är mätta bara för enskilda pass: världens
-`step()` vid en miljon celler (Steg 3) och hydro vid 512x512, 0,68 ms (Steg 7).
-Hela modellen har aldrig körts över 256x256.
+Ekologiska körningar görs i dag vid högst `oppen6-256`: 137 ms per
+dygnstick med 81 djur och 300 000 plantor (koden vid 0376,
+`--pass-timing`, 2.3), varav floran 84 ms i medel och djuren 41. Den
+större regionen är mätt utan fauna (9.1: 2,8–3,8 s per tick vid 1024² på
+torusen, 0296); med fauna har modellen aldrig körts över `oppen6-256`.
 
 ---
 
