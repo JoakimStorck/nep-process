@@ -232,6 +232,31 @@ och utfallet mäts mot ett pass för alla.
    ropets och siktdragningarnas sannolikhet per synrunda) skrivs om i tid,
    och varje pass prövas mot sitt tidssteg (2.1).
 
+**Inventeringen — *Mätt* 4 december** (steg a, koden vid 0376; `agent.py`,
+`population.py`, `styrning.py`). Det som byter innebörd när ticken byter
+längd:
+
+| räknas | vad | var |
+|---|---|---|
+| i tick | pingschemat: var 10:e tick i vila, var 3:e med föda nära, 3–10 med artfrände efter avståndet, varje tick i parningsläge | `AgentParams.sense_idle_steps`, `sense_alert_steps`; `Agent._update_sensing_schedule` |
+| i tick | dödräkningens minne av senast sedda artfrände, 12 tick | `AgentParams.social_memory_ticks` |
+| i beslut | arbitreringens hysteres, 1,25 på den sittande vinnaren varje tick | `styrning.HYSTERES` |
+| i tick | rörelsens delsteg, högst åtta om högst tre cellbredder per tick | `Agent` (0219), `kostnad_rackvidd` |
+| i tick | florans takt, `flora_takt_dygn = 7` räknas i tick, och fröns tak per tick | `PopParams.flora_takt_dygn`, `flora_max_seeds_per_tick` |
+| per synrunda | flockens affinitet: `flock_gain` 0,25 per observation, `flock_decay` 0,90 per synrunda, golvet 0,05 | `Population._acquire_neighbours` |
+| per synrunda | häckningsfasens dragning mot kamraterna (`breed_pull`) | samma loop |
+| per synrunda | ropet, med sannolikheten `soc_bias` (0376) | `Population._kontaktrop` |
+| per synrunda | siktdragningen per kandidat (0375); budgetmålets dragning per cell varje tick | `_acquire_neighbours`, `_budget_mal` |
+
+Det som redan räknas i tid och står kvar: kroppen (riskdöden
+`1 − exp(−h · dt)`, värmen `exp(−K · dt / C)`, skadorna `dt · …`),
+riktningspersistensen (`dir_tau` i månader, bruset `√dt`), betets intag
+(`dt¹`, 0176), avsvalningen och dräktigheten (`repro_cd − dt`), ungens
+överföring, budgetens mål (aptiten och intagstakten), randbandets fönster
+och tidskonstant (månader) och världens pass. Pingschemat binder inte vid
+dygnstick (falsifierat ovan, `docs/synens-axlar.md` 5), men affiniteten
+och ropet räknas per synrunda och flyttar alltså med det.
+
 **Djuren i en händelsekalender — *Förslag* (4 december).** Ett blandat
 upplägg: världsfälten och floran går i fasta takter, eftersom fälten är
 täta och kontinuerliga och plantorna många och långsamma; djuren, som är
