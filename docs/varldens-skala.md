@@ -232,6 +232,18 @@ och utfallet mäts mot ett pass för alla.
    ropets och siktdragningarnas sannolikhet per synrunda) skrivs om i tid,
    och varje pass prövas mot sitt tidssteg (2.1).
 
+**Takterna som ram — *Byggt* (0377).** En takt räknas i dygn och översätts
+till tick (`Population._takt_tick`): passet går var n:e tick med tidssteget
+`n · dt`, i början av sin period. Världen har takten `takt_varld_dygn`
+(förval 1) och tar tidssteget som argument (`World.step(dt)`; passen läser
+`World._dt()`, och ett pass som anropas för sig utanför `step` får
+`WP.dt`). Florans `flora_takt_dygn` räknas nu i dygn. Vid dygnstick är allt
+bitlikt (`oppen6` 400 tick, `oppen6-256` 60 tick). Med timtick (prov,
+`dt` = en timme, 200 tick) gick världen 9 pass om ett dygn och floran 2;
+världens klocka ligger då upp till en period före populationens. Djurens
+långsamma takt (kroppen) är inte byggd: kroppen tar rörelsens kostnad per
+tick, och den måste samlas över dygnet först (steg e).
+
 **Inventeringen — *Mätt* 4 december** (steg a, koden vid 0376; `agent.py`,
 `population.py`, `styrning.py`). Det som byter innebörd när ticken byter
 längd:

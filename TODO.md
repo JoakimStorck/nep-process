@@ -298,7 +298,8 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    i block. I ordning: (a) inventering av allt som räknar i tick eller
    synrundor (*klar 4 december*, 2.3: pingschemat, dödräkningens minne,
    hysteresen, delstegen och florans takt i tick; affiniteten,
-   häckningsfasen, ropet och siktdragningarna per synrunda); (b) takterna som ram, bitlika med dagens bana vid dygnstick;
+   häckningsfasen, ropet och siktdragningarna per synrunda); (b) takterna som ram, bitlika med dagens bana vid dygnstick (*klar, 0377*:
+   världen och floran i takter räknade i dygn; kroppens dygnstakt följer i e);
    (c) konstanterna i tid, bitlika; (d) florapasset delat i en snabb och en
    långsam del, båda vägarna, mätt mot veckotakten; (e) timticken som
    dynamikändring, mätt i kostnad och flockning på fyra frön, med djuren i

@@ -339,10 +339,11 @@ class PopParams:
     # i ett svep, och etableringsutfallet dras ändå innan slots allokeras.
     flora_max_seeds_per_tick: int = 64
     # Florans takt (P8 steg 2, variant a): tillväxt- och spridningspasset
-    # körs var `flora_takt_dygn`:e tick med tidssteget `flora_takt_dygn · dt`,
-    # för alla plantor samtidigt. Världen, vattnet och faunan går varje dygn.
-    # 1 är dygnstakten. Taket på frön per tick ovan gäller per florapass och
-    # skalas med takten, så att fröflödet per tid står kvar.
+    # körs var `flora_takt_dygn`:e dygn, för alla plantor samtidigt, med
+    # passets tid som tidssteg. Sedan 0377 räknas takten i dygn och översätts
+    # till tick (`Population._takt_tick`); vid dygnstick är det samma tal.
+    # 1 är dygnstakten. Taket på frön "per tick" ovan är ett tak per dygn
+    # och skalas med takten i dygn, så att fröflödet per tid står kvar.
     #
     # Förval veckotakt sedan 0288 (användarens beslut 1 december), uppmätt i
     # runs/takt (docs/varldens-skala.md 2.4): 2,2 gånger snabbare; vattnet,
@@ -350,6 +351,10 @@ class PopParams:
     # och kvävet 10 % lägre än med dygnstakt. Milstolpar och mätningar av
     # kvävets nivå körs med dygnstakt (`--flora-takt 1`).
     flora_takt_dygn: int = 7
+    # Världens takt i dygn (0377, `docs/varldens-skala.md` 2.3): vattnet,
+    # näringen, förnan och temperaturen. Passet går var `takt_varld_dygn`:e
+    # dygn med passets tid som tidssteg; vid dygnstick är det varje tick.
+    takt_varld_dygn: int = 1
     # Andel av propagulmassan under vilken en groddplanta räknas som förlorad.
     flora_seedling_floor: float = 0.5
 
@@ -3027,9 +3032,17 @@ class Population:
                 ).astype(np.int64, copy=False)
         return self._fauna_slots_cache
 
+    def _takt_tick(self, dygn) -> int:
+        """
+        En takt i dygn som ett antal tick (0377, `docs/varldens-skala.md`
+        2.3): passet går var n:e tick med tidssteget `n · dt`. Vid dygnstick
+        är n lika med antalet dygn.
+        """
+        return max(1, int(round(max(1, int(dygn)) * float(DYGN) / float(self.WP.dt))))
+
     def _dt_flora(self) -> float:
-        """Florapassens tidssteg: `dt` gånger florans takt i dygn (P8)."""
-        return float(self.WP.dt) * max(1, int(self.PP.flora_takt_dygn))
+        """Florapassens tidssteg: `dt` gånger florans takt i tick (P8, 0377)."""
+        return float(self.WP.dt) * self._takt_tick(self.PP.flora_takt_dygn)
 
     def _fro_tak(self) -> float:
         """Taket på frön per planta och florapass: taket per tick gånger
@@ -4611,14 +4624,17 @@ class Population:
         Returnerar:
           (dM_growth_flora, flora_established, flora_dispersed_mass)
         """
-        self.world.step()
+        # Världens takt (0377): var n:e tick med n ticks tidssteg.
+        n_varld = self._takt_tick(self.PP.takt_varld_dygn)
+        if n_varld == 1 or (self._tick - 1) % n_varld == 0:
+            self.world.step(dt=float(self.WP.dt) * n_varld)
         self._drift_system()
 
-        # Florans takt (P8): florapassen var `flora_takt_dygn`:e tick, med
+        # Florans takt (P8): florapassen var `flora_takt_dygn`:e dygn, med
         # det längre tidssteget. Mellan passen står floran still; indexets
         # härledda florafält ändras då bara av betningen, som håller det
         # uppdaterat själv, så indexet byggs bara om när floran har rört sig.
-        n_takt = max(1, int(self.PP.flora_takt_dygn))
+        n_takt = self._takt_tick(self.PP.flora_takt_dygn)
         if n_takt == 1 or (self._tick - 1) % n_takt == 0:
             dM_growth_flora, dM_uptake, dM_flora_death = self._growth_system_flora()
             flora_established, flora_dispersed_mass = self._dispersal_system_flora()

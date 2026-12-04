@@ -2804,6 +2804,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0375~~ | sikten skyms: siktlinjen dämpas av bladen över ögonhöjden som ljuset dämpas, och terrängen stänger den; den som inte ser någon artfrände spanar från högre höjd | perceptionen, P5 | **klart**, se nedan — artfrände i sikte 24–61 → 6–25 %, födslarna 187 → 100 (frö 1–4); kontaktkanalen ska ge kontakten tillbaka |
 | ~~0376~~ | kontaktropet: den sällskapliga som inte ser någon artfrände ropar med sannolikheten `soc_bias`, och den som hör söker sig dit; nivån och dämpningen ur Green 2020 | perceptionen, P5 | **klart**, se nedan — 8–20 % av ropen hörs, medelbeståndet 156 → 192, födslarna 100 → 98 (frö 1–4) |
 | ~~—~~ | pingtakten (var 3–10 tick, satt när en tick var 14,6 timmar) som förklaring till att djuren är utspridda: syn varje tick ger samma bestånd, födslar och sammanhållning inom frönas spridning | perceptionen, P5 | **falsifierat** 4 december, se nedan |
+| ~~0377~~ | takterna som ram: en takt räknas i dygn och översätts till tick; världen tar sitt tidssteg som argument och florans takt räknas i dygn | världen, P5 | **klart**, se nedan — bitlikt vid dygnstick (`oppen6` 400 tick, `oppen6-256` 60 tick) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3029,6 +3030,40 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Takterna som ram (0377)
+
+Användarens beslut 4 december (`docs/varldens-skala.md` 2.3): varje förlopp
+i sin takt, djurens snabba funktioner per tick (en timme), djurens
+långsamma och växternas snabba per dygn, växternas långsamma per vecka,
+geologin per månad. Det här är steg (b), ramen, utan att något byter takt.
+
+**Ändringen.** `Population._takt_tick(dygn)` översätter en takt i dygn till
+tick, `n = round(dygn · DYGN / dt)`, och ett pass med takten går var n:e
+tick med tidssteget `n · dt`, i början av sin period, som florans pass
+redan gjorde. Världen får takten `PopParams.takt_varld_dygn` (förval 1);
+`World.step(dt)` tar tidssteget som argument, och de nio ställen i
+`world.py` som läste `WP.dt` läser `World._dt()`, som ger stegets
+tidssteg under `step` och `WP.dt` för ett pass som anropas för sig (som
+jämviktsskattningens hydropass). `flora_takt_dygn` räknades i tick och
+räknas nu i dygn; fröns tak "per tick" är ett tak per dygn och skalas
+som förut med takten i dygn.
+
+**Bitprovet.** `oppen6` frö 1, 400 tick, och `oppen6-256` frö 2, 60 tick,
+ren HEAD mot arbetsträdet, utskriften utan tidtagning: inga skillnader
+utom radnumren i reservuttagens etiketter (`rad population.py:…`), som
+följer källkodens rader. Invariantsviten godkänd.
+
+**Prov med timtick** (`dt` = en timme, `oppen6` frö 1, 200 tick, drygt
+åtta dygn): världen gick 9 pass med ett dygns tidssteg och floran 2.
+Världens klocka ligger upp till en period före populationens, eftersom
+passet går i början av perioden. Banan i provet är inte meningsfull:
+konstanterna räknas fortfarande i tick (steg c).
+
+**Inte gjort.** Djurens långsamma takt (kroppen per dygn) byggs inte här:
+kroppen tar rörelsens kostnad per tick, och den måste samlas över dygnet
+först. Det hör till steg (e). Geologin har ingen egen takt, eftersom inget
+geologiskt pass ännu skiljs från världens.
 
 ### Pingtakten förklarar inte utspridningen (falsifierat, 4 december)
 

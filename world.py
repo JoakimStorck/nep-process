@@ -945,6 +945,9 @@ class World:
 
         # time
         self.t = 0.0
+        # Världspassets tidssteg medan `step` pågår (takterna, 0377); None
+        # utanför, och då gäller `WP.dt` för pass som anropas för sig.
+        self._dt_steg = None
         self.last_flux = {
             "dM_growth": 0.0,
             "dM_wither": 0.0,
@@ -1334,7 +1337,7 @@ class World:
         r = self._rain_now()
         if p_dag >= 1.0:
             return r
-        p = min(1.0, p_dag * float(self.WP.dt) / float(DYGN))
+        p = min(1.0, p_dag * self._dt() / float(DYGN))
         if self._vader_rng.random() < p:
             return r / p
         return 0.0
@@ -1370,7 +1373,7 @@ class World:
 
     def _hydro_pass_terrain(self) -> tuple[float, float]:
         WP = self.WP
-        dt = float(WP.dt)
+        dt = self._dt()
         dr = self.drainage
 
         # 1. Marken, punktvis. Forcingen räknas inne i kärnan ur nederbörden,
@@ -1447,7 +1450,7 @@ class World:
         Forcing-termerna är rumsligt konstanta, så nettotillskottet per tick är
         ett tal och inte ett fält.
         """
-        dt = float(self.WP.dt)
+        dt = self._dt()
         dwater = dt * (
             float(self.rain_input)
             + float(self.spring_input)
@@ -1570,7 +1573,7 @@ class World:
         inte är hav: `kvave_ur_luften` g N per m² och år.
         """
         total = 0.0
-        add = float(self.WP.dt) * float(self.WP.nutrient_input)
+        add = self._dt() * float(self.WP.nutrient_input)
         if add != 0.0:
             if self._weathering is None:
                 self.nutrient += add
@@ -1597,7 +1600,7 @@ class World:
             return 0.0
         year_len = float(self.WP.year_len) if float(self.WP.year_len) > 1e-9 else 12.0
         cell_m2 = float(LENGTH_UNIT_M) ** 2
-        return g_m2_ar * cell_m2 / 1000.0 * float(self.WP.dt) / year_len
+        return g_m2_ar * cell_m2 / 1000.0 * self._dt() / year_len
 
     def sediment_pass(self) -> tuple[float, float]:
         """
@@ -1616,7 +1619,7 @@ class World:
         hydro_sediment(
             self.detritus, self.detritus_structure, dr.slope,
             dr.flow_to, dr.flow_order, dr.sea,
-            float(self.WP.sediment_rate) * float(self.WP.dt),
+            float(self.WP.sediment_rate) * self._dt(),
             max(1e-9, float(self.WP.sediment_slope_ref)),
             float(self.WP.sediment_struct_mobility),
             float(_DETRITUS_EPS),
@@ -1764,7 +1767,7 @@ class World:
         Returnerar summan av absolut omfördelad mängd, som diagnostik.
         """
         D = float(self.WP.nutrient_diffusion)
-        dt = float(self.WP.dt)
+        dt = self._dt()
         if D <= 0.0 or dt <= 0.0:
             return 0.0
         n = self.nutrient
@@ -1823,7 +1826,7 @@ class World:
         """
         if active.size == 0:
             return 0.0, 0.0, False
-        dt = float(self.WP.dt)
+        dt = self._dt()
         d = v[active]
         sf = st[active]
 
@@ -1943,8 +1946,25 @@ class World:
             "E_loss_decay": max(0.0, dM_detritus_decay) * e_carc,
         }
 
-    def step(self) -> None:
-        dt = float(self.WP.dt)
+    def _dt(self) -> float:
+        """Passets tidssteg: världens takt under `step`, annars `WP.dt`."""
+        return float(self._dt_steg) if self._dt_steg is not None else float(self.WP.dt)
+
+    def step(self, dt: float | None = None) -> None:
+        """
+        Ett världspass. `dt` är passets tidssteg i månader, som
+        `Population` sätter efter världens takt (0377,
+        `docs/varldens-skala.md` 2.3); utelämnat gäller `WP.dt`.
+        """
+        dt = float(dt) if dt is not None else float(self.WP.dt)
+        self._dt_steg = dt
+        try:
+            self._step_passen()
+        finally:
+            self._dt_steg = None
+        self.t += dt
+
+    def _step_passen(self) -> None:
 
         self.temperature_pass()
         self.nutrient_input_pass()
@@ -1970,8 +1990,6 @@ class World:
             dM_water_removed=dM_water_removed,
             dM_transport=dM_transport,
         )
-
-        self.t += dt
 
     # -------------------------
     # Sampling (renodlad)
