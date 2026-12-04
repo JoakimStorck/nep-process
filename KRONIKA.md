@@ -2789,6 +2789,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0361~~ | stående döda: skottets förnafall står kvar på plantan och faller till förnan med 0,1 per månad | floran | **klart**, se nedan — levande flora oförändrad utan fauna på fem år; 8 700 kg stående döda, 28 % av det stående skottet; förnan −2,4 % |
 | ~~0362~~ | de stående döda på tråden: plantan som sitt stående skott, de dödas andel per planta och deras bladarealindex per cell (protokoll 25) | bilden, P9 | **klart**, se nedan — de döda är 22 % av plantans bladyta i median; bitprov noll skillnad |
 | ~~0363~~ | de stående döda i bilden: döda blad i halmens färg efter sin andel, betade blad kortare men inte bruna, kronskiktet stående | bilden, P9 | **klart**, se nedan |
+| ~~0364~~ | kroppens delar på tråden: mager massa, reserv, ram, foster, askandel och moderns id per djur (protokoll 26) | bilden, P9 | **klart**, se nedan. Bitprov noll skillnad; dräktighet och diande unge prövade med satta tillstånd, eftersom de korta körningarna inte gav några |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2926,6 +2927,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | rotarean har faktorn (1 − s), och `s` följer sedan 0344 av skottets höjd, så rötternas upptagande yta per kilo beror på skottens höjd | floran, P6 | **öppen** — iakttaget i 0345: (1 − s) 0,62 i median under 0,3 m och 0,20 över 1 m |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
+| — | faunan sätts ut med 12 djur i stället för scenariots 80 (`f6-256`, `oppen6`) och är nästan borta inom 300 tick, på HEAD 4 december; i p270 var det 80 vid start | ekologin, P5 | **öppen**, iakttagen i 0364:s prov, inte utredd |
 
 
 ### Vad mätningarna ändrade i planen
@@ -3009,6 +3011,44 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kroppens delar på tråden (0364)
+
+*Instrumentpatch, P9 (`docs/djurens-anatomi.md` 4, `docs/bilden.md` 13.2).*
+Förlagan ritar kroppen ur ramens massa, den magra vävnaden, fettet och
+fostret. Bildrutan bar bara den våta massan, massan mot `M0`, predationen
+och fosterandelen mot målet. Protokoll 26 lägger till per djur, ur `Body`
+och `Phenotype`:
+
+| fält | storhet |
+|---|---|
+| `fauna_mager_kg` | `M_lean_wet()` |
+| `fauna_reserv_kg` | `M_reserve_wet()`, glykogen med sitt vatten plus fettväv |
+| `fauna_ram_kg` | `_M_peak / LEAN_DM_FRAC`, aldrig under den magra massan |
+| `fauna_foster_kg` | `M_fetus_wet()` |
+| `fauna_askandel` | `pheno.structure` |
+| `fauna_mor` | `mother_id` medan `Agent.dias(t)`, annars −1 (int64) |
+
+Bitar på tråden: 5 · 4 + 8 = 28 byte per djur, okomprimerat.
+
+**Prövat:**
+- I `f6-256` frö 1, var 25:e tick upp till 300, gick alla fält oförändrade
+  genom `pack`/`unpack`.
+- Ramen låg aldrig under den magra massan, och mager/ram var som lägst
+  0,76.
+- Inget djur var dräktigt och ingen unge diade i de korta körningarna.
+  Därför prövades vägarna med satta tillstånd i `liten6`: gest_M = 0,02 kg
+  gav `fauna_foster_kg` = 0,100 (= 0,02 / `FETUS_DM_FRAC`), och en unge
+  med `mother_id` och spärren i framtiden gav moderns id. Moderns eget
+  fält var −1.
+
+**Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1. Noll
+skillnad, och invariantsviten godkänd.
+
+**Iakttaget vid sidan av, inte utrett:** `f6-256` frö 1 sätter i dag ut
+12 djur, inte scenariots 80, och de är 2 vid tick 225. `oppen6` har 12 vid
+start och 2 vid tick 300. I `runs/p270-fauna` var det 80 vid start och 33
+vid tick 1 000, innan beståndet växte. Se den öppna raden.
 
 ### De stående döda i bilden (0363)
 

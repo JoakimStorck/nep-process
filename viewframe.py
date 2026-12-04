@@ -37,7 +37,7 @@ import math
 
 import numpy as np
 
-from phenotype import NERV_OMEGA, STJALK_TORRDENSITET, skott_hojd, skott_stod, skott_tabell
+from phenotype import LEAN_DM_FRAC, NERV_OMEGA, STJALK_TORRDENSITET, skott_hojd, skott_stod, skott_tabell
 
 # 4: klienten förhandlar sitt synliga utsnitt med `cmd: "view"`, och servern
 # packar anspråksrader bara för de cellerna. Frame-formatet är oförändrat —
@@ -134,7 +134,13 @@ from phenotype import NERV_OMEGA, STJALK_TORRDENSITET, skott_hojd, skott_stod, s
 # bladytan (`flora_nara_dod`, `dod` i `PLANT_SPEC`). Cellen bär de dödas
 # bladarealindex (`kron_dod`), och kronskiktets höjd, radie, struktur och
 # bladandel vägs med den stående bladytan.
-PROTOCOL_VERSION = 25
+# 26: kroppens delar per djur (0364, `docs/djurens-anatomi.md` 4), så att
+# mottagaren kan rita kroppen efter förlagan: den magra våta massan
+# (`fauna_mager_kg`), reservens våta massa (`fauna_reserv_kg`), ramen, alltså
+# den magra våta massan vid kroppens topp (`fauna_ram_kg`), fostrets våta
+# massa (`fauna_foster_kg`), askandelen (`fauna_askandel`) och moderns id för
+# en unge som diar (`fauna_mor`, −1 annars).
+PROTOCOL_VERSION = 26
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -556,6 +562,17 @@ class ViewFrame:
     fauna_massa_kg: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     fauna_predation: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     fauna_gest_frac: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    # Kroppens delar (protokoll 26), våt massa i kg ur `Body`: den magra
+    # vävnaden (`M_lean_wet`), reserven (`M_reserve_wet`), ramen (`_M_peak`
+    # som våt mager massa; aldrig under den magra massan nu) och fostret
+    # (`M_fetus_wet`). Askandelen är `pheno.structure`. `fauna_mor` är
+    # moderns organism-id medan ungen diar (`Agent.dias`), annars −1.
+    fauna_mager_kg: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    fauna_reserv_kg: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    fauna_ram_kg: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    fauna_foster_kg: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    fauna_askandel: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    fauna_mor: np.ndarray = field(default_factory=lambda: np.zeros(0, np.int64))
     fauna_ready: np.ndarray = field(default_factory=lambda: np.zeros(0, np.bool_))
 
     # Födoperceptet per riktningssektor, `(n, S)`, i kroppsram och i [0, 1].
@@ -862,8 +879,11 @@ def _fauna_table(pop) -> dict[str, np.ndarray]:
     out = {
         k: np.zeros(n, dtype=np.float32)
         for k in ("x", "y", "heading", "energy_frac", "damage_frac", "mass_frac", "massa_kg",
-                  "predation", "gest_frac")
+                  "predation", "gest_frac", "mager_kg", "reserv_kg", "ram_kg", "foster_kg",
+                  "askandel")
     }
+    out["mor"] = np.full(n, -1, dtype=np.int64)
+    t_nu = float(getattr(pop, "t", 0.0))
     out["ready"] = np.zeros(n, dtype=np.bool_)
     out["id"] = np.full(n, -1, dtype=np.int64)
     out["claim"] = np.zeros(n, dtype=np.uint8)
@@ -908,6 +928,19 @@ def _fauna_table(pop) -> dict[str, np.ndarray]:
             if bool(getattr(b, "gestating", False)):
                 tgt = max(1e-12, float(getattr(b, "gest_M_target", 1e-9)))
                 out["gest_frac"][i] = min(1.0, float(getattr(b, "gest_M", 0.0)) / tgt)
+            if hasattr(b, "M_lean_wet"):
+                mager = float(b.M_lean_wet())
+                out["mager_kg"][i] = mager
+                out["reserv_kg"][i] = float(b.M_reserve_wet())
+                out["foster_kg"][i] = float(b.M_fetus_wet())
+                topp = float(getattr(b, "_M_peak", 0.0)) / LEAN_DM_FRAC
+                out["ram_kg"][i] = max(mager, topp)
+        try:
+            if a.dias(t_nu):
+                out["mor"][i] = int(a.mother_id)
+        except Exception:
+            pass
+        out["askandel"][i] = float(getattr(getattr(a, "pheno", None), "structure", 0.25))
 
         out["predation"][i] = float(getattr(getattr(a, "pheno", None), "predation", 0.0))
 
@@ -1080,6 +1113,12 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         fauna_dir_mean=fa["dir_mean"],
         fauna_dir_sd=fa["dir_sd"],
         fauna_gest_frac=fa["gest_frac"],
+        fauna_mager_kg=fa["mager_kg"],
+        fauna_reserv_kg=fa["reserv_kg"],
+        fauna_ram_kg=fa["ram_kg"],
+        fauna_foster_kg=fa["foster_kg"],
+        fauna_askandel=fa["askandel"],
+        fauna_mor=fa["mor"],
         fauna_ready=fa["ready"],
         flora_nara_id=nf["id"],
         flora_nara_x=nf["x"],
