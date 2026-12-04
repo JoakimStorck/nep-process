@@ -188,8 +188,34 @@ på 0,2 m.
 **Beslutat 4 december (användaren):** dämpningen byggs tillsammans med
 **spaning** (djuret reser sig och ser över växterna, och betalar med tid
 ur budgeten) och en **kontaktkanal** (artfränderna hörs genom växterna).
-Formen är öppen: om kontaktropet ska vara ärftligt, och källorna för
-ljudets räckvidd i växtlighet.
+**Beslutat 4 december (användaren): ropet följer flocksökandet.**
+Benägenheten att ropa är inte ett eget drag utan samma `sociability` som
+styr kohesionen: ett sällskapligt djur som inte ser någon ur sin flock
+ropar med en styrka efter `soc_bias = 2·sociability − 1`, och ett
+asocialt djur ropar inte. Ropets kostnad (energi, och rovdjur som hör det)
+blir därmed sällskaplighetens pris. Ljudets fysik och hörseln är lika för
+alla.
+
+**Förslag till form:**
+
+- **Ropet:** källans ljudnivå växer med kroppens storlek; ropet ges i
+  synrundan av den som inte ser någon ur sin flock.
+- **Hörseln:** nivån faller med avståndet (sfärisk spridning) och med
+  överdämpningen i växtligheten och nära marken längs samma väg genom
+  cellerna som siktlinjen. Över hörseltröskeln hörs ropet, med riktning
+  och ungefärligt avstånd.
+- **Svaret går genom flockens minne (0373):** en kamrats rop skriver dess
+  plats i `_flock_sett`; en främlings rop drar svagare, som kohesionen.
+  Ett asocialt djur som hör ett rop går bort från det, som i
+  flockanspråket.
+- **Spaningen:** djuret som inte vet var flocken eller födan finns reser
+  sig och ser över växterna, med ögonhöjden ur förlagan, och tiden tas ur
+  budgeten.
+
+**Ordning:** källorna för akustiken till `refs/`, sedan siktens dämpning
+med spaning, sedan kontaktkanalen. Förbehåll: `sociability` är låst i
+scenarierna (`docs/scenariers-anatomi.md` 2), så ropet kan inte
+selekteras förrän den axeln släpps; det är ett eget beslut.
 
 ## 5. Pingschemat — *Byggt*
 
