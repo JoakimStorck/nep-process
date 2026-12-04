@@ -1354,7 +1354,8 @@ till en bäring (`styrning.blanda`). Avståndet är normerat mot synvidden;
 `soc_bias = 2·sociability − 1`, tecknet vänder bäringen.
 
 ```
-avstånd < REP_ZONE 0,35    separation     bort från närmaste, oavsett sociability
+avstånd < en bållängd      separation     bort från närmaste, oavsett sociability
+                                          (0381; före: REP_ZONE 0,35 av synvidden)
 annars                     kohesion       mot artfrändefältets tyngdpunkt,
                                           vikt |soc_bias| · (d−0,35)/0,65
                            alignment      mot medlemsviktad medelkurs,
@@ -1475,7 +1476,7 @@ vid synvidden 70–120 m, och har ingen källa. Krympt till 0,05 (3,5–6 m)
 stiger födslarna 116 → 163 och sammanhållningen 0,47 → 0,54. Det är zonen
 som binder, och behovet prövas om när den följer kroppen.
 
-### Flockningen ur beteenden — *Förslag* (4 december)
+### Flockningen ur beteenden — *Beslutat* (4 december), steg a *Byggt* (0381)
 
 Användaren 4 december: flockningens parametrar är fel satta, och boidsdelen
 hör inte hemma i en modell som ska vara mer än boids. Flockbeteendet byggs om
@@ -1567,11 +1568,19 @@ sektorperceptet (`_soc_sectors`).
 
 | steg | vad | när |
 |---|---|---|
-| a | separationen som kollisionsgräns, en kroppslängd | vid dygnstick |
+| a | separationen som kollisionsgräns, en bållängd — *byggt, 0381* | vid dygnstick |
 | b | kontakten och sällskapsbehovet som anspråk, med kohesionen kvar så länge | vid dygnstick |
 | c | aktiviteten synkroniseras och uppbrotten följs (4–5) | med timticken och kalendern (steg e) |
 | d | individavståndet ur betet (3) | med ätplatserna |
 | e | boidskrafterna bort | när a–c är mätta |
+
+*Steg a mätt (0381)* (`oppen6-256` frö 1–4, 400 tick, mot 0380):
+separationszonen är bålens längd (`phenotype.balens_langd_m`, 16 cm vid
+0,4 kg) delad med synvidden. Par kvar inom 50 m efter tio tick 0,31 →
+0,54, avståndet till en sedd artfrände i median 19–33 → 10–18 m,
+artfrände i sikte 13 → 15 %, födslarna 85 → 87 och medelbeståndet
+oförändrat. Kohesionens och alignmentens avståndsvikter räknas nu från
+kollisionsgränsen; de tas bort i steg e.
 
 **Måttet ändras med algoritmen.** "Par inom 50 m" mäter avståndet i boids.
 Det nya måttet är andelen djur med en kamrat i kontakt, fördelningen av

@@ -1931,6 +1931,27 @@ def ogonhojd_m(M_kg, spanar=False):
     return np.where(np.asarray(spanar, dtype=bool), np.interp(x, lnM, sp), np.interp(x, lnM, st))
 
 
+_BAL_TAB = None
+
+
+def balens_langd_m(M_kg):
+    """
+    Bålens längd i meter ur förlagan (`djurets_forlaga.kropp`,
+    `docs/djurens-anatomi.md` 4.3): 74 % av den magra volymen plus fettet vid
+    referensfettet, proportionerna 1 : 0,40 : 0,36. 16 / 27 cm vid 0,4 / 2 kg.
+    Flockens kollisionsgräns (0381). Tabell över 0,01–50 kg, interpolerad i
+    ln M. Skalär eller array.
+    """
+    global _BAL_TAB
+    if _BAL_TAB is None:
+        import djurets_forlaga as F
+        Ms = np.exp(np.linspace(np.log(0.01), np.log(50.0), 40))
+        _BAL_TAB = (np.log(Ms), np.array([F.kropp(M=float(M))["L_bal"] for M in Ms]))
+    lnM, L = _BAL_TAB
+    x = np.log(np.maximum(1e-3, np.asarray(M_kg, dtype=np.float64)))
+    return np.interp(x, lnM, L)
+
+
 def fardfart_m_min(M_kg):
     """Föredragen travfart i meter per minut."""
     return FARD_M_S_REF * 60.0 * np.maximum(1e-6, M_kg) ** FARD_EXP

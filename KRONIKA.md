@@ -2809,6 +2809,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0379~~ | flockens affinitet i tid: växer mot 1 med 7,6 dygn medan kamraten ses, avtar med 19 dygn medan den inte ses, i stället för +0,25 per observation och ×0,90 per synrunda | rörelsen, P5 | **klart**, se nedan — par kvar inom 50 m efter tio tick 0,41 → 0,47, födslarna 98 → 116 (frö 1–4) |
 | ~~—~~ | mätning: sällskapsbehovet (Matthews & Tye 2019) drar inte de ensamma till flocken; separationszonen, 0,35 av synvidden (25–42 m), binder | rörelsen, P5 | **klart**, se nedan — inte infört; patchen i `patches/` |
 | ~~0380~~ | höftens höjd ur Pontzer 2007, `0,104 · M^0,472` m, i stället för λ/2; benet står böjt, halsen och ögat lägre | anatomin, P5 | **klart**, se nedan — ögat 0,26 → 0,19 m vid 2 kg; artfrände i sikte 19 → 13 %, födslarna 116 → 85 (frö 1–4) |
+| ~~0381~~ | separationen är en kollisionsgräns: en bållängd i stället för 0,35 av synvidden (25–42 m) | rörelsen, P5 | **klart**, se nedan — par kvar inom 50 m efter tio tick 0,31 → 0,54, födslarna 85 → 87 (frö 1–4) |
+| ~~—~~ | separationszonen var 0,35 av synvidden, 25–42 m, utan källa: hälften av flockens förlorade beslut skedde innanför den | rörelsen, P5 | **klart** i 0381 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2951,7 +2953,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | invandrarna kommer in ensamma, fast en flock korsar en linje tillsammans | världen, P10 | **öppen**, beslutat 4 december — punkt 5 i paketet |
 | — | djuren håller inte kontakten genom ängen: med siktlinjen (0375) syns en artfrände i 6–25 % av besluten, och kontaktropet (0376) når 47 m medan djuren står hundratals meter isär; födslarna halverade mot 0374 | perceptionen, P5 | **öppen**, mätt 4 december |
 | — | beslutsintervallet binder: djuren går 6–22 m per dygnstick och ser under 10 m i ängen, så kamrater tappar varandra inom en tick | världen, P5 | **öppen**, beslutat 4 december — djuren i tätare takt än växterna, varje pass i sin takt (`docs/varldens-skala.md` 2.3) |
-| — | separationszonen är 0,35 av synvidden, 25–42 m, utan källa: hälften av flockens förlorade beslut sker innanför den. Krympt till 0,05 stiger födslarna 116 → 163 och sammanhållningen 0,47 → 0,54 | rörelsen, P5 | **öppen**, mätt 4 december — förslaget är flockningen ur beteenden (`docs/synens-axlar.md` 11), väntar på beslut |
 
 
 ### Vad mätningarna ändrade i planen
@@ -3035,6 +3036,38 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Separationen som kollisionsgräns (0381)
+
+Steg a i flockningen ur beteenden (`docs/synens-axlar.md` 11, beslutat av
+användaren 4 december). Separationszonen var `styrning.REP_ZONE` = 0,35 av
+synvidden, 25–42 m för djur på 0,4 kg, utan källa, och hälften av flockens
+förlorade beslut skedde innanför den (mätningen 4 december). Nu är den
+bålens längd, `phenotype.balens_langd_m(M)` ur förlagan (16 cm vid 0,4 kg,
+27 cm vid 2 kg), delad med synvidden i meter: närmare än så mellan
+mittpunkterna överlappar kropparna. Det är geometri och ingen kalibrerad
+konstant. Kohesionens och alignmentens avståndsvikter räknas från den nya
+gränsen; boidstermerna tas bort i steg e.
+
+**Utfall** (`oppen6-256` frö 1–4, 400 tick, mot 0380):
+
+```
+                                   frö 1     frö 2     frö 3     frö 4
+medelbestånd tick 100–400          17 → 21   70 → 59   45 → 48   32 → 38
+födslar                             0 → 5    63 → 28   15 → 25    7 → 29
+artfrände i sikte vid besluten      5 → 6    23 → 18   12 → 21   10 → 16 %
+avstånd till sedd artfrände, p50   33 → 14   19 → 18   27 → 16   32 → 10 m
+par kvar inom 50 m efter 10 tick  .11 → .56 .48 → .54 .35 → .48 .30 → .59
+```
+
+Summerat: sammanhållningen 0,31 → 0,54, födslarna 85 → 87,
+medelbeståndet 163 → 166. `oppen6` frö 1: 40 → 26 djur, 37 födslar (23).
+
+**Tolkning.** Djuren står nu nära nog att se varandra genom ängen och
+håller ihop i alla fyra frön. Födslarna jämnas ut mellan fröna men ökar
+inte i summa, och frö 2 tappar. Förbehåll: med boidskohesionen kvar är
+kohesionen noll vid kollisionsgränsen och full vid synviddens kant, så det
+önskade avståndet är inte modellerat ännu; det kommer ur betet (steg d).
 
 ### Höftens höjd ur Pontzer (0380)
 

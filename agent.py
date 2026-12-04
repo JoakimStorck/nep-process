@@ -19,6 +19,7 @@ from phenotype import (
     nutrient_content,
     direction_tau,
     body_depth,
+    balens_langd_m,
     LENGTH_UNIT_M,
     NUTRIENT_PER_KG_LABILE,
     NUTRIENT_PER_KG_STRUCT,
@@ -4456,7 +4457,12 @@ class Agent:
 
         err = self._signed_angle(a_hit - self.heading)
         b_granne = clamp(err / math.pi, -1.0, 1.0) * trust
-        REP = styrning.REP_ZONE
+        # Separationen är en kollisionsgräns (0381, `docs/synens-axlar.md` 11,
+        # steg a): närmare än en bållängd mellan mittpunkterna överlappar
+        # kropparna. Före 0381 var zonen 0,35 av synvidden (`styrning.REP_ZONE`),
+        # 25–42 m utan källa. Normerad mot synvidden som avståndet `Nd`.
+        _rf_m = float(self.AP.ray_len_front) * LENGTH_UNIT_M
+        REP = float(balens_langd_m(max(1e-6, self.body.M_wet()))) / max(_rf_m, 1e-9)
         soc_bias = 2.0 * float(soc) - 1.0
         tecken = -1.0 if soc_bias < 0.0 else 1.0
         bidrag = []

@@ -319,8 +319,11 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    om från grunden; *Förslag* i `docs/synens-axlar.md` 11): kontakten ur
    perceptionen, sällskapsbehovet mot kamraterna, individavståndet ur
    betet, aktiviteten synkroniserad (Pillot 2011), uppbrottet ur behovet.
-   Byggordning a–e där; a–b vid dygnstick, c med timticken. *Väntar på
-   beslut.*
+   Byggordning a–e där; a–b vid dygnstick, c med timticken. *Beslutat 4
+   december.* Höftens höjd ur Pontzer först (0380: ögat lägre, artfrände i
+   sikte 19 → 13 %). *Steg a klart (0381):* separationen är en bållängd,
+   sammanhållningen 0,31 → 0,54, födslarna 85 → 87. Nästa: steg b, kontakten
+   och sällskapsbehovet mot kamraterna.
 6. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
 7. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371
@@ -661,7 +664,6 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
-| flockningen ur beteenden i stället för boids: förslaget och byggordningen a–e | P5 | `docs/synens-axlar.md` 11 |
 
 ---
 
