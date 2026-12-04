@@ -1,0 +1,44 @@
+# oppen6-256 utan fauna: floran ensam på referensvärlden (0368).
+#
+# Efterträdaren till torusens `f6-256-utan-fauna-jamvikt`
+# (scenarios/arkiv/): samma region som `oppen6-256`, utan djur, med floran
+# ur jämviktsmodellen. Kontrollen till betningsmätningarna och florans
+# jämviktsmätning på den öppna regionen.
+#
+# **Ogiltigt:** slutsatser om jämvikt före tick 15 000
+# (docs/scenariers-anatomi.md 4). Jämviktsstarten är utanför sitt
+# träningsområde här, eftersom fuktindex W har median 1,38 mot träningens
+# 0,41–0,55.
+#
+namn: oppen6-256-utan-fauna
+varld:
+  radie: 147         # sexhörning om 65 269 celler, nära 256²
+  rand: oppen
+  dt: 0.03285488408386209   # ett dygn, 1/30,436875 månad (0250)
+  bordighet: 4.0
+  latitud: 30.0
+  longitud: 8.5
+  kontinentalitet: 0.55
+  terrang:
+    seed: 1
+    lambda_min: 3.0
+    lambda_max: 100000.0
+    beta: 1.4
+    beta_kort: 1.85
+    lambda_bryt: 100.0
+    max_modes: 8192
+    sd_ref: 0.443
+    omland: 128
+flora:
+  sadd: jamvikt      # starten ur jämviktsmodellen (0272), inte liten6:s överfulla sådd (0340)
+  plantmassa: 1.32
+fauna:
+  antal: 0
+  insatts_vid: start
+  flackar: 3
+  flackradie: 20.0
+  max_antal: 64
+fysiologi:
+  fartskala: 1.0
+  sociability: 0.8
+  sociability_sd: 0.5

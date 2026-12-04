@@ -2793,6 +2793,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0365~~ | kroppen i klienten: djuret ritat ur sina delar efter förlagan, trav efter sträckan, huvudet nere vid födosök, ungen vid modern, skugga i plantornas skuggkarta | bilden, P9 | **klart**, se nedan — självtest OK; 4,3 ms JavaScript per bildruta mot 0,8 på HEAD med 680 djur |
 | ~~0366~~ | markörerna över djuren: en lodrät linje med id och massa över varje djur, ovanpå allt, på och av med M (D5) | bilden, P9 | **klart**, se nedan — 0,26 ms per bildruta för 35 synliga djur |
 | ~~0367~~ | torusens scenarier arkiverade i `scenarios/arkiv/`, rökprovet flyttat från `liten6` till `oppen6` | scenarierna, P10 | **klart**, se nedan — rökprovet på `oppen6` 9 s, invariantsviten godkänd |
+| ~~0368~~ | urvalet för provkörning på den öppna regionen: `oppen6-256`, `oppen6-256-utan-fauna` och `oppen6-1024-utan-fauna`, kring samma punkt som `oppen6` | scenarierna, P10 | **klart**, se nedan — alla startar med invariantsviten godkänd; faunan i `oppen6-256` 80 → 7 på 400 tick |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2930,7 +2931,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | rotarean har faktorn (1 − s), och `s` följer sedan 0344 av skottets höjd, så rötternas upptagande yta per kilo beror på skottens höjd | floran, P6 | **öppen** — iakttaget i 0345: (1 − s) 0,62 i median under 0,3 m och 0,20 över 1 m |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
-| — | faunan sätts ut med 12 djur i stället för scenariots 80 (`f6-256`, `oppen6`) och är nästan borta inom 300 tick, på HEAD 4 december; i p270 var det 80 vid start | ekologin, P5 | **öppen**, iakttagen i 0364:s prov, inte utredd |
+| — | faunan sätts ut med 12 djur i stället för scenariots 80 (`f6-256`, `oppen6`) och är nästan borta inom 300 tick, på HEAD 4 december; i p270 var det 80 vid start ; i 0368 gick `oppen6-256` 80 → 7 på 400 tick, med 596 individer genom randen, 121 dödsfall och 4 födslar | ekologin, P5 | **öppen**, iakttagen i 0364:s prov, inte utredd |
 | — | kronskiktets lyft (0357) lägger den ritade marken 15–18 cm över `hojdM` vid djuren, så att ett betande djur syns nedsjunket i kronskiktets yta: ska djuren stå i kronskiktet, och ska lyftet tunnas ut nära kameran där plantorna ritas? | bilden, P9 | **öppen**, iakttagen i 0365 |
 
 
@@ -3015,6 +3016,49 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Urvalet för provkörning på den öppna regionen (0368)
+
+*Scenarierna, P10 steg 8 (`docs/scenariers-anatomi.md` 3).* Användaren
+4 december bad om ett urval av scenarier för provkörning, och om en region
+av samma storlek som den gamla 1024²-världen. Tre nya scenarier ersätter
+torusens arbetshästar. Alla är utsnitt kring samma punkt på planeten som
+`oppen6` (frö 1, 30° N, 8,5° O), så att den mindre regionen är mitten av
+den större. Alla har `dt` utskrivet och floran ur jämviktsmodellen.
+
+| scenario | radie | celler | ersätter |
+|---|---|---|---|
+| `oppen6-256` | 147 | 65 269 (256² = 65 536) | `f6-256`; 80 grundare i tre fläckar med radien 20 |
+| `oppen6-256-utan-fauna` | 147 | 65 269 | `f6-256-utan-fauna-jamvikt` |
+| `oppen6-1024-utan-fauna` | 591 | 1 049 617 (1024² = 1 048 576) | `f6-1024-utan-fauna-jamvikt` |
+
+En sexhörning med radien R har 3R(R+1) + 1 celler. Radierna är de som
+kommer närmast torusens storlekar.
+
+**Mätt**, frö 1, invariantsviten godkänd i alla. 400 tick med `--stats` för
+256-regionerna; 30 tick för 1024, i `runs/prov-oppen6-1024/`.
+- `oppen6-256`: 11 s uppstart och 124 ms/tick. Ingen hav, 15,2 % sjö.
+  Faunan gick 80 → 7, med 596 individer genom randen, 121 dödsfall och 4
+  födslar. Floran växte från 552 till 822 t.
+- `oppen6-256-utan-fauna`: 106 ms/tick. Floran växte från 559 till 830 t.
+- `oppen6-1024-utan-fauna`: 61 s uppstart, 12,1 s/tick i medel över de
+  första 30 tick, 9,5 GB minne och 29,5 % sjö. Torusens 1024² mättes i
+  0296 till 2,8–3,8 s/tick och 7,4 GB, men mitt i transienten och utan
+  `--stats`. Jämförelsen är inte gjord på lika villkor.
+
+**Förbehåll**, som också står i filhuvudena och i scenariers-anatomi 3:
+- **Faunan håller sig inte i regionen** (den öppna raden om faunans
+  start). Ett ekologiskt prov med fauna på den öppna regionen finns alltså
+  inte än.
+- **Jämviktsstarten ligger under jämvikten.** Fuktindex W har median
+  1,38 på den här punkten, mot träningens 0,41–0,55, och skattningen
+  klämmer det. Floran växer därför med hälften på 13 månader.
+- **Sjöandelen beror på regionens storlek:** 15 % vid radie 147 och 30 %
+  vid radie 591. Planetens landskap har för många slutna sänkor (P11), så
+  den större regionen är inte samma landskap i större skala.
+
+`bildmatning.py` pekar fortfarande på det arkiverade `f6-1024`. Den är inte
+prövad på den öppna regionen.
 
 ### Torusens scenarier arkiverade (0367)
 

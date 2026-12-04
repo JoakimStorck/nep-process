@@ -130,6 +130,32 @@ regionen (`varld.rand: oppen`, `docs/varldens-skala.md` 5.3).
 |---|---|---|
 | `oppen6` | sexhörning med radie 36 (3 997 celler), latitud 30, longitud 8,5 | **rökprovet** (CLAUDE.md); inte ekologiskt, beståndet går 40 → 19 på 400 tick |
 | `oppen6-utan-fauna` | som `oppen6` | floran ensam i liten skala |
+| `oppen6-256` | radie 147 (65 269 celler, nära 256²), samma punkt på planeten | **referensvärlden** (efter `f6-256`); 80 grundare i tre fläckar |
+| `oppen6-256-utan-fauna` | som `oppen6-256` | floran ensam; jämviktsmätningen och kontrollen till betningen |
+| `oppen6-1024-utan-fauna` | radie 591 (1 049 617 celler, nära 1024²) | skalmätningarna i P8 och bilden 18 (efter `f6-1024`) |
+
+Alla fem är utsnitt kring samma punkt på planeten med frö 1, latitud 30 och
+longitud 8,5, så att den mindre regionen är mitten av den större. Floran
+startar ur jämviktsmodellen (`sadd: jamvikt`, 0340).
+
+**Mätt i 0368** (frö 1, invariantsviten godkänd i alla):
+
+| scenario | uppstart | ms/tick | 400 tick |
+|---|---|---|---|
+| `oppen6` | 1,5 s | 17 | fauna 40 → 19 |
+| `oppen6-256` | 11 s | 124 | fauna 80 → 7; flora 552 → 822 t |
+| `oppen6-256-utan-fauna` | 11 s | 106 | flora 559 → 830 t |
+| `oppen6-1024-utan-fauna` | 61 s | 12 000 (30 tick, med `--stats`) | 9,5 GB minne; flora 3,64 → 3,59 milj. plantor |
+
+Förbehållen:
+- **Faunan håller sig inte i regionen.** Randen byter djur med omlandet.
+  I `oppen6-256` passerade 596 individer på 400 tick, med 121 dödsfall och
+  4 födslar.
+- **Jämviktsstarten ligger under jämvikten.** Fuktindex W har median 1,38,
+  utanför träningens 0,41–0,55, och skattningen klämmer det. Floran växer
+  därför med hälften på 13 månader.
+- **Sjöandelen beror på regionens storlek:** 15 % vid radie 147 och 30 % vid
+  radie 591, eftersom planetens landskap har för många slutna sänkor (P11).
 
 ### 3.0 Arkivet — *Beslutat* (4 december)
 

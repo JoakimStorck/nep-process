@@ -1,0 +1,53 @@
+# oppen6-256: referensvärlden på den öppna regionen (0368).
+#
+# Efterträdaren till torusens `f6-256` (scenarios/arkiv/): samma storlek,
+# 65 269 celler mot 65 536, och 80 grundare i tre fläckar. Regionen är
+# utsnittet kring samma punkt på planeten som `oppen6` (frö 1, 30° N,
+# 8,5° O), så `oppen6` är dess mitt i liten skala. Floran startar ur
+# jämviktsmodellen.
+#
+# **Ogiltigt:**
+# - slutsatser om jämvikt före tick 15 000, eftersom floran svänger in i
+#   hundratals månader (docs/scenariers-anatomi.md 4);
+# - populationstrender ur ett frö: minst tre frön, dynamikändringar fem;
+# - att läsa faunans nedgång som död. Randen byter djur med omlandet: på
+#   400 tick (0368) passerade 596 individer, med 121 dödsfall och 4
+#   födslar, och beståndet gick 80 → 7. Faunan håller sig alltså inte i
+#   regionen i dag (den öppna raden i KRONIKA.md).
+#
+# Jämviktsstarten är utanför sitt träningsområde här: alla landceller har
+# fuktindex W över träningens 0,41–0,55 (median 1,38), och skattningen
+# klämmer W.
+#
+namn: oppen6-256
+varld:
+  radie: 147         # sexhörning om 65 269 celler, nära 256²
+  rand: oppen
+  dt: 0.03285488408386209   # ett dygn, 1/30,436875 månad (0250)
+  bordighet: 4.0
+  latitud: 30.0
+  longitud: 8.5
+  kontinentalitet: 0.55
+  terrang:
+    seed: 1
+    lambda_min: 3.0
+    lambda_max: 100000.0
+    beta: 1.4
+    beta_kort: 1.85
+    lambda_bryt: 100.0
+    max_modes: 8192
+    sd_ref: 0.443
+    omland: 128
+flora:
+  sadd: jamvikt      # starten ur jämviktsmodellen (0272), inte liten6:s överfulla sådd (0340)
+  plantmassa: 1.32
+fauna:
+  antal: 80
+  insatts_vid: start
+  flackar: 3
+  flackradie: 20.0
+  max_antal: 8192
+fysiologi:
+  fartskala: 1.0
+  sociability: 0.8
+  sociability_sd: 0.5

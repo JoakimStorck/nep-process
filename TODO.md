@@ -521,7 +521,11 @@ klart, före beslutet om erosionen.
    position på planeten och `radie`); körning till
    milstolpe med rapport. Därefter tas torusen och nyckeln bort.
    *Torusens scenarier arkiverade 4 december (0367),* `scenarios/arkiv/`.
-   Rökprovet är `oppen6`. Urvalet för provkörning kommer i 0368.
+   Rökprovet är `oppen6`. *Urvalet för provkörning (0368):* `oppen6`,
+   `oppen6-utan-fauna`, `oppen6-256`, `oppen6-256-utan-fauna` och
+   `oppen6-1024-utan-fauna`, alla kring samma punkt på planeten. Faunan
+   håller sig inte i regionen (80 → 7 på 400 tick i `oppen6-256`), och
+   jämviktsstarten ligger utanför träningens W (scenariers-anatomi 3).
 
 Därefter, när användaren avgjort det: omlandet (varldens-skala 6), med
 inflöde uppströms, konton och migration. Havet utanför är planetens (5.4).
