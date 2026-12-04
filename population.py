@@ -260,12 +260,18 @@ class PopParams:
     flora_eq_window: int = 1000
     flora_eq_tol: float = 0.01
     flora_eq_max_ticks: int = 40000
-    # Flockmedlemskap som relation: affiniteten stiger med `flock_gain` vid
-    # varje observation och avtar med `flock_decay` mellan dem. Vid 0,25 och
-    # 0,90 krävs ungefär fyra observationer för full medlem, och en granne som
-    # försvinner tappas efter ungefär trettio.
-    flock_gain: float = 0.25
-    flock_decay: float = 0.90
+    # Flockmedlemskap som relation i tid (0379, `docs/varldens-skala.md` 2.3):
+    # medan kamraten ses växer affiniteten mot 1 med tidskonstanten
+    # `flock_tau_upp_dygn`, och medan den inte ses avtar den med
+    # `flock_tau_ned_dygn`, båda räknade på tiden sedan djurets förra
+    # synrunda. Före 0379 var det +0,25 per observation och ×0,90 per
+    # synrunda, så att banden berodde på hur ofta djuret tittade.
+    # *Kalibrerade* mot de talen vid den uppmätta synrundan, 2,0–2,2 dygn i
+    # medel (`oppen6-256` frö 2–3, 0378): 0,90 per 2,0 dygn ger
+    # τ = 2,0 / ln(1/0,90) = 19 dygn, och 0,25 per 2,2 dygn ger
+    # τ = 2,2 / ln(1/0,75) = 7,6 dygn. Ingen källa.
+    flock_tau_upp_dygn: float = 7.6
+    flock_tau_ned_dygn: float = 19.0
     # Startvärde för `sociability` hos grundarna. None = normal slumpning.
     #
     # Reflexen använder `soc_bias = 2·soc − 1`, så nollpunkten ligger vid 0,5:
@@ -5262,8 +5268,9 @@ class Population:
                 head_of[sl] = float(a.heading)
                 agent_of[sl] = a
 
-        gain = float(getattr(self.PP, "flock_gain", 0.25))
-        decay = float(getattr(self.PP, "flock_decay", 0.90))
+        tau_upp = float(self.PP.flock_tau_upp_dygn) * float(DYGN)
+        tau_ned = float(self.PP.flock_tau_ned_dygn) * float(DYGN)
+        t_nu = float(self.t)
         floor = 0.05
         order_r = np.argsort(cand_row, kind="stable")
         bounds = np.searchsorted(cand_row[order_r], np.arange(n + 1))
@@ -5279,18 +5286,28 @@ class Population:
             if sett is None:
                 sett = {}
                 a._flock_sett = sett
+            # Tiden sedan djurets förra synrunda (0379); vid den första en tick.
+            t_forra = getattr(a, "_flock_t", None)
+            dt_r = (t_nu - t_forra) if t_forra is not None else float(self.WP.dt)
+            a._flock_t = t_nu
+            rad = order_r[bounds[r]:bounds[r + 1]]
+            sedda = {int(st.id[int(cand_slot[t])]) for t in rad}
+            f_ned = math.exp(-dt_r / tau_ned)
+            f_upp = math.exp(-dt_r / tau_upp)
             for k in list(fl):
-                v = fl[k] * decay
+                if k in sedda:
+                    continue
+                v = fl[k] * f_ned
                 if v < floor:
                     del fl[k]
                     sett.pop(k, None)
                 else:
                     fl[k] = v
             hx = hy = 0.0
-            for t in order_r[bounds[r]:bounds[r + 1]]:
+            for t in rad:
                 sl = int(cand_slot[t])
                 cid = int(st.id[sl])
-                w = min(1.0, fl.get(cid, 0.0) + gain)
+                w = 1.0 - (1.0 - fl.get(cid, 0.0)) * f_upp
                 fl[cid] = w
                 h = head_of.get(sl)
                 sett[cid] = (float(st.pos_x[sl]), float(st.pos_y[sl]),

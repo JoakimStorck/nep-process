@@ -4398,7 +4398,7 @@ class Agent:
         har starkast affinitet till sågs senast. Ligger den platsen inom
         synvidden utan att någon syns där är minnet fel, och platsen stryks;
         då prövas nästa kamrat. Affiniteten väger dragningen och bleknar som
-        förut (`flock_decay` per synrunda), så minnet varar lika länge som
+        förut (`flock_tau_ned_dygn`, 0379), så minnet varar lika länge som
         relationen.
 
         Returnerar `(bäring, avstånd / synvidd, kurs, tillit, vikt)` eller None.

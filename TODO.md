@@ -301,8 +301,8 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    häckningsfasen, ropet och siktdragningarna per synrunda); (b) takterna som ram, bitlika med dagens bana vid dygnstick (*klar, 0377*:
    världen och floran i takter räknade i dygn; kroppens dygnstakt följer i e);
    (c) konstanterna i tid, bitlika (*pingschemat och minnet i dygn klara,
-   0378*; affiniteten, ropet och siktdragningen väntar på beslut om
-   mekanismen); (d) florapasset delat i en snabb och en
+   0378*; affiniteten i tid klar, 0379; ropet som takt och siktdragningen
+   per geometri kvar); (d) florapasset delat i en snabb och en
    långsam del, båda vägarna, mätt mot veckotakten; (e) timticken som
    dynamikändring, mätt i kostnad och flockning på fyra frön, med djuren i
    en händelsekalender i timfack (*Förslag* 4 december, 2.3): tidsbudgeten

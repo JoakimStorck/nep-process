@@ -2806,6 +2806,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | pingtakten (var 3–10 tick, satt när en tick var 14,6 timmar) som förklaring till att djuren är utspridda: syn varje tick ger samma bestånd, födslar och sammanhållning inom frönas spridning | perceptionen, P5 | **falsifierat** 4 december, se nedan |
 | ~~0377~~ | takterna som ram: en takt räknas i dygn och översätts till tick; världen tar sitt tidssteg som argument och florans takt räknas i dygn | världen, P5 | **klart**, se nedan — bitlikt vid dygnstick (`oppen6` 400 tick, `oppen6-256` 60 tick) |
 | ~~0378~~ | pingschemat och dödräkningens minne räknas i dygn i stället för i tick (`AgentParams.tick_av`) | perceptionen, P5 | **klart**, se nedan — bitlikt vid dygnstick |
+| ~~0379~~ | flockens affinitet i tid: växer mot 1 med 7,6 dygn medan kamraten ses, avtar med 19 dygn medan den inte ses, i stället för +0,25 per observation och ×0,90 per synrunda | rörelsen, P5 | **klart**, se nedan — par kvar inom 50 m efter tio tick 0,41 → 0,47, födslarna 98 → 116 (frö 1–4) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3031,6 +3032,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Flockens affinitet i tid (0379)
+
+Beslutat 4 december (användaren): affiniteten blir en relation i tid, så
+att banden inte beror på hur ofta djuret tittar.
+
+**Före** ökade affiniteten med `flock_gain` 0,25 per observation (taket 1)
+och avtog med `flock_decay` 0,90 per synrunda, för alla, också de som sågs.
+**Nu** räknas tiden sedan djurets förra synrunda, `Δt`: en kamrat som ses
+får `1 − (1 − a) · exp(−Δt / τ_upp)`, en som inte ses `a · exp(−Δt / τ_ned)`,
+och golvet 0,05 står kvar. Vid den första synrundan är `Δt` en tick.
+
+**Kalibreringen.** Synrundan mättes (`runda.py`, `oppen6-256` frö 2–3, 300
+tick, koden vid 0378): median 1 dygn utan artfrände i sikte och 3 med, medel
+1,9–2,2 dygn; aldrig tio dygn, eftersom föda nästan alltid finns nära och
+djuret då står i beredskap. 0,90 per 2,0 dygn ger `τ_ned = 19 dygn`, och 0,25
+per 2,2 dygn ger `τ_upp = 7,6 dygn` (`PopParams.flock_tau_upp_dygn`,
+`flock_tau_ned_dygn`). Ingen källa.
+
+**Utfall** (`oppen6-256` frö 1–4, 400 tick, 0376 → 0379; 0377 och 0378 är
+bitlika med 0376):
+
+```
+                                   frö 1     frö 2     frö 3     frö 4
+medelbestånd tick 100–400          18 → 19   71 → 66   52 → 63   52 → 37
+födslar                             0 → 0    36 → 50   34 → 45   28 → 21
+artfrände i sikte vid besluten      6 → 5    21 → 28   22 → 27   18 → 16 %
+par inom 50 m i medel             2,5 → 2,1 27 → 46   26 → 41   18 → 14
+par kvar inom 50 m efter 10 tick  .30 → .32 .42 → .47 .44 → .55 .47 → .52
+```
+
+`oppen6` frö 1, 400 tick: 40 → 19 djur, 18 födslar, 33 dödsfall (0376: 33,
+17, 24).
+
+**Tolkning.** Sammanhållningen förbättras i alla fyra frön (0,41 → 0,47 i
+medel), och födslarna stiger i tre. Skälet är troligen att en kamrat som
+ses inte längre avtar samtidigt som den växer: ett par som håller ihop når
+full affinitet och följer varandra med full vikt. Förbehåll: skillnaderna
+i bestånd och födslar ligger nära frönas spridning.
 
 ### Pingschemat och minnet i dygn (0378)
 

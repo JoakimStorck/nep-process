@@ -275,11 +275,16 @@ dödräkningens minne räknas i dygn och översätts till tick med
 prövas om i steg (e). Hysteresen (1,25 på den sittande vinnaren) är ett
 förhållande per beslut och ingen takt; den står kvar. Rörelsens delsteg
 begränsas av sträckan och blir färre av sig själva när ticken kortas.
-Tre punkter är inte enhetsbyten utan frågor om mekanismen och väntar på
-beslut: flockens affinitet (ökning per observation, avklingning per
-synrunda), ropet (en sannolikhet per synrunda) och siktdragningen (en
-dragning per observation, där upprepade blickar genom samma blad inte är
-oberoende).
+Tre punkter är inte enhetsbyten utan frågor om mekanismen. *Beslutat 4
+december (användaren):* affiniteten och ropet blir takter i tid.
+*Affiniteten byggd i 0379:* den växer mot 1 med `flock_tau_upp_dygn` (7,6)
+medan kamraten ses och avtar med `flock_tau_ned_dygn` (19) medan den inte
+ses, räknat på tiden sedan djurets förra synrunda; kalibrerade mot de
+tidigare talen per synrunda vid den uppmätta synrundan, 2,0–2,2 dygn i
+medel (den når aldrig tio dygn, eftersom föda nästan alltid finns nära).
+Kvar: ropet som takt per timme och siktdragningen, där förslaget är ett
+fast slumptal per geometri (τ ur bladen längs linjen, talet för den okända
+bladplaceringen inom cellerna).
 
 **Djuren i en händelsekalender — *Förslag* (4 december).** Ett blandat
 upplägg: världsfälten och floran går i fasta takter, eftersom fälten är
