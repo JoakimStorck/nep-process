@@ -433,9 +433,10 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    kronskiktet per cell (0356), C3 kronskiktet (0357–0359), cellnätet (0360),
    de stående döda i bilden (0362–0363).* Skelett, terräng, vatten, himmel och luft, djur. Öppet:
    C3:s albedoprov (en källa för synligt albedo), övergångstestet.
-   *Ljudet (beslutat 4 december, `docs/bilden.md` 14):* kontaktropen spelas
-   i klienten med modellens akustik räknad från kamerans plats. Byggs efter
-   kontaktkanalen (P5).
+   *Ljudet (beslutat 4 december, `docs/bilden.md` 14):* bara det som är nära
+   kameran hörs, som ett högfrekvent klickande eller surrande vars styrka
+   följer ropen inom hörhåll, räknat med modellens akustik. Kontaktkanalen
+   är byggd (0376).
 4. **C1–C5, floran:** närbandet, cellstatistiken, fjärranbandet,
    mellanbandet, skuggorna.
 5. **D1–D4, instrumentet:** klickningen, de draperade fälten,
