@@ -145,7 +145,7 @@ stabiliseras den på 0,377, alltså nivå 1, genom tre fjärdedelar av körninge
 
 ---
 
-### Sikten skyms — *Beslutat* inriktning 4 december, *Mätt*; dämpningen och spaningen *Byggt* (0375)
+### Sikten skyms — *Beslutat* inriktning 4 december, *Mätt*; dämpningen och spaningen *Byggt* (0375), kontaktropet *Byggt* (0376)
 
 Användarens iakttagelse: synfältet (strålarna, synvidden) sattes när
 världen var en öppen yta utan landskap. Nu finns terräng och växter, och
@@ -225,7 +225,26 @@ asocialt djur ropar inte. Ropets kostnad (energi, och rovdjur som hör det)
 blir därmed sällskaplighetens pris. Ljudets fysik och hörseln är lika för
 alla.
 
-**Förslag till form:**
+*Byggt i 0376* enligt formen nedan (`Population._kontaktrop`,
+`phenotype.rop_niva_db`, `Agent._hort_anspravk`). Den som i synrundan inte
+ser någon artfrände ropar med sannolikheten `soc_bias`; tolkningen av
+"styrka efter `soc_bias`" är alltså hur ofta, eftersom nivån enligt
+källorna är densamma för alla. Lyssnaren tar det starkaste ropet över
+tröskeln och minns platsen tills den ser en artfrände, når platsen (inom
+en cell) eller hör ett nytt. Ropet blir ett flockanspråk med full vikt och
+utan kurs, före flockens minne (0373). Ropet kostar ännu ingen energi, och
+det finns inga rovdjur som hör det.
+
+*Mätt* (`oppen6-256` frö 1–4, 400 tick, 0375 → 0376): 3 000–8 000 rop per
+körning, varav 8–20 % hörs av någon; medelbeståndet 156 → 192,
+flockanspråket vinner 21–22 → 23–30 % av besluten, artfrände i sikte
+oförändrad (6–25 %), födslarna 100 → 98 och par kvar inom 50 m efter tio
+tick 0,43 → 0,41. **Ropet når sällan fram:** 47 m mot ett medelavstånd
+mellan djuren på flera hundra meter, och den som hör det byter ändå till
+födosök eller värme vid nästa beslut. Sikten (0375) tog födslarna, och
+ropet ger dem inte tillbaka.
+
+**Form:**
 
 - **Ropet:** ges i synrundan av den som inte ser någon ur sin flock, med
   källnivån `L0 = 85,7 dB SPL` på 1 m (Green m.fl. 2020,

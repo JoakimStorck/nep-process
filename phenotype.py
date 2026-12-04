@@ -1880,6 +1880,29 @@ def strovfart_m_min(M_kg, rho_kg_m2):
     return rackvidd_m(M_kg) / np.maximum(1e-12, t_plats)
 
 
+# Kontaktropet (0376, `docs/synens-axlar.md` 4). Källnivån och tröskeln ur
+# Green m.fl. 2020 (`refs/green-2020.pdf`): ropet 85,7 dB SPL på 1 m (3.1),
+# hörseltröskeln 28,3 dB vid 10 kHz (3.2). Nivån är densamma för alla
+# storlekar (Jakobsen m.fl. 2021, `refs/jakobsen-2021.pdf` figur 3B).
+# Överdämpningen nära marken utöver sfärisk spridning, källa och mottagare
+# 9 cm över marken, *avläst ur figur 2* hos Green: mätt nivå 83 / 57 / 45 /
+# 36 dB vid 1 / 5 / 10 / 20 m mot sfäriskt 85,7 / 71,7 / 65,7 / 59,7 dB.
+# Bortom 20 m närmar sig mätningen bruset (26,3 dB) och läses inte; dämpningen
+# hålls där på 24 dB. Ropet hörs då till 47 m, nära Greens aktiva rymd om
+# omkring 50 m.
+ROP_L0_DB = 85.7
+HORSEL_TROSKEL_DB = 28.3
+_ROP_R_M = np.array([1.0, 5.0, 10.0, 20.0])
+_ROP_A_DB = np.array([0.0, 14.0, 20.0, 24.0])
+
+
+def rop_niva_db(r_m):
+    """Ropets nivå i dB SPL på avståndet `r_m` meter. Skalär eller array."""
+    r = np.maximum(1.0, np.asarray(r_m, dtype=np.float64))
+    A = np.interp(np.log(r), np.log(_ROP_R_M), _ROP_A_DB)
+    return ROP_L0_DB - 20.0 * np.log10(r) - A
+
+
 _OGA_TAB = None
 
 

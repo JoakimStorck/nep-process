@@ -730,6 +730,8 @@ class Population:
 
         self.agents = []
         self._tick = 0
+        self._n_rop = 0        # rop och hörda rop (0376), för mätningen
+        self._n_hort = 0
         self._fauna_spawn_centre = None
         # Hur många lottningar som hamnade i vatten och gjordes om. Måttet på
         # om hypotesen bar: nära noll betyder att placeringen aldrig var
@@ -4938,6 +4940,46 @@ class Population:
         self._sector_cache[key] = cached
         return cached
 
+    def _kontaktrop(self, alive: list, sensing: list, nb_row: dict) -> None:
+        """
+        Kontaktkanalen (0376, `docs/synens-axlar.md` 4): ett sällskapligt djur
+        som i synrundan inte ser någon artfrände ropar, med sannolikheten
+        `soc_bias = 2·sociability − 1`; ett asocialt ropar inte. Ropet hörs av
+        varje annat djur där nivån (`phenotype.rop_niva_db`: sfärisk spridning
+        och markens överdämpning) når hörseltröskeln. Den som hör flera rop
+        tar det starkaste. Lyssnaren minns platsen i `_hort` tills den ser en
+        artfrände, når platsen eller hör ett nytt rop.
+        """
+        rop = []
+        for i in sensing:
+            if nb_row.get(i) is not None:
+                continue
+            a = alive[i]
+            sb = 2.0 * float(getattr(a.pheno, "sociability", 0.0)) - 1.0
+            if sb > 0.0 and self.rng.random() < sb:
+                rop.append(a)
+        if not rop:
+            return
+        rx = np.array([a.x for a in rop]); ry = np.array([a.y for a in rop])
+        rid = np.array([int(a.id) for a in rop])
+        lx = np.array([a.x for a in alive]); ly = np.array([a.y for a in alive])
+        lid = np.array([int(a.id) for a in alive])
+        dx = rx[None, :] - lx[:, None]
+        dy = ry[None, :] - ly[:, None]
+        if self.grid.torus:
+            ex, ey = float(self.grid.extent_x), float(self.grid.extent_y)
+            dx -= ex * np.round(dx / ex)
+            dy -= ey * np.round(dy / ey)
+        r_m = np.hypot(dx, dy) * _ph.LENGTH_UNIT_M
+        L = _ph.rop_niva_db(r_m)
+        L[lid[:, None] == rid[None, :]] = -np.inf
+        b = np.argmax(L, axis=1)
+        hor = L[np.arange(len(alive)), b] >= _ph.HORSEL_TROSKEL_DB
+        self._n_rop += len(rop)
+        self._n_hort += int(hor.sum())
+        for k in np.flatnonzero(hor):
+            alive[k]._hort = (float(rx[b[k]]), float(ry[b[k]]))
+
     def _acquire_neighbours(self, alive: list, idx: list) -> dict:
         """
         Närmaste synliga artfrände för varje sensande djur, i ett svep.
@@ -5344,6 +5386,7 @@ class Population:
         nb_row = {i: None for i in sensing}
         if sensing:
             nb_row.update(self._acquire_neighbours(alive, sensing))
+            self._kontaktrop(alive, sensing, nb_row)
 
         for i, a in enumerate(alive):
             x_in, B0, C0 = a.build_inputs(self.world, rng=self.rng,

@@ -2802,6 +2802,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | försök: socialt födosök, födosökets och värmens bäring blandad med flockens termer efter behovets styrka | rörelsen, P5 | **falsifierat** 4 december, se nedan — sammanhållningen 0,60 → 0,52 och födslarna 179 → 164 ovanpå 0373; inte byggt |
 | ~~0374~~ | tidsbudgetens mål för födan: cellen inom synvidden där färd plus bete tar kortast tid; den egna cellen bäst ger att djuret står kvar och betar | rörelsen, P5 | **klart**, se nedan — förflyttningen 37–45 → 7–32 m per tick, medelbeståndet 166 → 220 (frö 1–4), `oppen6` 40 → 39 med 81 födslar |
 | ~~0375~~ | sikten skyms: siktlinjen dämpas av bladen över ögonhöjden som ljuset dämpas, och terrängen stänger den; den som inte ser någon artfrände spanar från högre höjd | perceptionen, P5 | **klart**, se nedan — artfrände i sikte 24–61 → 6–25 %, födslarna 187 → 100 (frö 1–4); kontaktkanalen ska ge kontakten tillbaka |
+| ~~0376~~ | kontaktropet: den sällskapliga som inte ser någon artfrände ropar med sannolikheten `soc_bias`, och den som hör söker sig dit; nivån och dämpningen ur Green 2020 | perceptionen, P5 | **klart**, se nedan — 8–20 % av ropen hörs, medelbeståndet 156 → 192, födslarna 100 → 98 (frö 1–4) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2942,7 +2943,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | kronskiktets lyft (0357) lägger den ritade marken 15–18 cm över `hojdM` vid djuren, så att ett betande djur syns nedsjunket i kronskiktets yta: ska djuren stå i kronskiktet, och ska lyftet tunnas ut nära kameran där plantorna ritas? | bilden, P9 | **öppen**, iakttagen i 0365 |
 | — | flocken håller inte ihop i den öppna regionen: den vinner 14–33 % av besluten i `oppen6-256` (53–59 % i `f6-256`), födosök och värme vinner även med en kamrat i sikte, ett möte inom 30 m varar en tick i median, och den som tappat kontakten har inget minne att söka efter | rörelsen, P5 | **öppen**, mätt 4 december — minnet byggt (0373), socialt födosök falsifierat; vidare i tidsbudgeten (punkt 3) |
 | — | invandrarna kommer in ensamma, fast en flock korsar en linje tillsammans | världen, P10 | **öppen**, beslutat 4 december — punkt 5 i paketet |
-| — | djuren håller inte kontakten genom ängen: med siktlinjen (0375) syns en artfrände i 6–25 % av besluten, och ingen kanal når förbi växterna | perceptionen, P5 | **öppen**, beslutat 4 december — kontaktkanalen, ropet följer `sociability` (0376) |
+| — | djuren håller inte kontakten genom ängen: med siktlinjen (0375) syns en artfrände i 6–25 % av besluten, och kontaktropet (0376) når 47 m medan djuren står hundratals meter isär; födslarna halverade mot 0374 | perceptionen, P5 | **öppen**, mätt 4 december |
 
 
 ### Vad mätningarna ändrade i planen
@@ -3026,6 +3027,49 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kontaktropet (0376)
+
+Beslutat 4 december (användaren): sikten byggs med en kontaktkanal, och
+benägenheten att ropa är samma `sociability` som styr flocksökandet.
+
+**Mekanismen.** I synrundan ropar den som inte ser någon artfrände, med
+sannolikheten `soc_bias = 2·sociability − 1`; ett asocialt djur ropar
+inte (`Population._kontaktrop`). Nivån vid lyssnaren är
+`85,7 − 20·log10(r) − A(r)` dB (`phenotype.rop_niva_db`), med källnivån
+och överdämpningen nära marken ur Green m.fl. 2020 (avsnitt 3.1 och
+figur 2, avläst: 14 dB vid 5 m, 20 vid 10 m, 24 vid 20 m och därefter),
+och ropet hörs över tröskeln 28,3 dB (avsnitt 3.2), alltså till 47 m.
+Lyssnaren tar det starkaste ropet och minns platsen i `_hort` tills den
+ser en artfrände, når platsen (en cell) eller hör ett nytt rop. Ett
+sällskapligt djur utan artfrände i sikte söker sig dit som ett
+flockanspråk med full vikt och utan kurs (`Agent._hort_anspravk`), före
+flockens minne.
+
+**Utfall** (`oppen6-256` frö 1–4, 400 tick, 0375 → 0376):
+
+```
+                                   frö 1     frö 2     frö 3     frö 4
+rop / hörda                        3166/249  7924/1518 5440/1086 5979/850
+medelbestånd tick 100–400          20 → 18   55 → 71   53 → 52   28 → 52
+födslar                             9 → 0    32 → 36   45 → 34   14 → 28
+artfrände i sikte vid besluten      6 → 6    22 → 21   25 → 22   13 → 18 %
+flockanspråket vinner               — → 8    21 → 30   22 → 29   11 → 23 %
+par kvar inom 50 m efter 10 tick  .35 → .30 .45 → .42 .45 → .44 .48 → .47
+```
+
+`oppen6` frö 1, 400 tick: 40 → 33 djur, 17 födslar, 24 dödsfall (0375: 31,
+15, 30).
+
+**Tolkning.** Ropet höjer medelbeståndet en femtedel och flockanspråket
+vinner oftare, men födslarna och sammanhållningen står still. De flesta
+rop hörs inte: 47 m räcker inte när djuren står hundratals meter isär, och
+den som hör byter vid nästa beslut till födosök eller värme, eftersom
+anspråken väljs hårt (beslut 5). Sikten tog halva födslarna (0375), och
+ropet ger dem inte tillbaka. Förbehåll: ropet kostar ingen energi än,
+spaningen ingen tid, och flockens minne (0373) stryker en plats inom
+synvidden som inte syns, fast sikten nu skyms — den regeln skrevs för det
+öppna synfältet och bör prövas för sig.
 
 ### Sikten skyms (0375)
 

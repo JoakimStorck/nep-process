@@ -3596,6 +3596,7 @@ class Agent:
     # id -> (x, y, kurs) där kamraten senast sågs (0373). Ägare:
     # `Population._acquire_neighbours`; läsare: `_flock_minne`.
     _flock_sett: object = field(init=False, default=None, repr=False, compare=False)
+    _hort: object = field(init=False, default=None, repr=False, compare=False)   # senast hörda kontaktrop (x, y), 0376
     # Tidsbudgetens mål (0374): None, () för att stå kvar, eller (x, y).
     # Ägare: `Population._budget_mal`; läsare: rörelsen.
     _mal: object = field(init=False, default=None, repr=False, compare=False)
@@ -4356,6 +4357,31 @@ class Agent:
         # Vinner inget anspråk blir kursändringen noll, och farten avgör.
 
         return A
+
+    def _hort_anspravk(self):
+        """
+        Kontaktropet (0376): det senast hörda ropet ger riktning och avstånd
+        till den som ropade, med full vikt — kohesionen drar mot artfränder
+        alls, inte bara mot kamrater. Ingen kurs; alignment kräver att man
+        ser. Platsen glöms när djuret når den (inom en cell).
+
+        Returnerar `(bäring, avstånd / synvidd, nan, 1, 1)` eller None.
+        """
+        h = getattr(self, "_hort", None)
+        if h is None:
+            return None
+        dxm = h[0] - self.x
+        dym = h[1] - self.y
+        if self.grid.torus:
+            ex, ey = float(self.grid.extent_x), float(self.grid.extent_y)
+            dxm -= ex * round(dxm / ex)
+            dym -= ey * round(dym / ey)
+        dm = math.hypot(dxm, dym)
+        if dm <= 1.0:
+            self._hort = None
+            return None
+        rf = float(self.AP.ray_len_front)
+        return (math.atan2(dym, dxm), dm / max(rf, 1e-9), float("nan"), 1.0, 1.0)
 
     def _flock_minne(self):
         """
@@ -5357,8 +5383,12 @@ class Agent:
                 m[1] += v * math.sin(m[2])
 
         nb_mem = None
-        if detected is None and float(soc) > 0.5:
-            nb_mem = self._flock_minne()
+        if detected is not None:
+            self._hort = None
+        elif float(soc) > 0.5:
+            nb_mem = self._hort_anspravk()
+            if nb_mem is None:
+                nb_mem = self._flock_minne()
         if detected is None and nb_mem is None and self._nb_mem is not None and mem_lim > 0:
             mx, my, mh, mage = self._nb_mem
             dxm = mx - self.x

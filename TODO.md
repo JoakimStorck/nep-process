@@ -287,8 +287,10 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    *Källorna klara* (Green 2020, Jakobsen 2021, Marten & Marler 1977,
    Heffner 2007; Aylor 1972 saknas). *Dämpningen och spaningen klara
    (0375):* artfrände i sikte 24–61 → 6–25 %, födslarna 187 → 100,
-   medelbeståndet 220 → 156. Kvar: kontaktkanalen (0376), spaningens
-   kostnad i tid.
+   medelbeståndet 220 → 156. *Kontaktropet klart (0376):* 8–20 % av ropen
+   hörs, medelbeståndet 156 → 192, födslarna oförändrade (100 → 98),
+   sammanhållningen oförändrad. Ropet når 47 m och djuren står hundratals
+   meter isär. Kvar: spaningens och ropets kostnad, ljudet i bilden (P9).
 5. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
 6. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371
