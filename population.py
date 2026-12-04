@@ -27,6 +27,8 @@ import time as _time
 import phenotype as _ph
 from phenotype import (
     _T_SOC,
+    E_GLYCOGEN_J_PER_KG,
+    E_LIPID_J_PER_KG,
     skada_per_anfall,
     skott_hojd,
     skott_tabell,
@@ -2477,8 +2479,21 @@ class Population:
             D_bg   = max(0.0, 1.0 - R_frac) * float(self.rng.uniform(0.0, 0.5))
             a.body.D = min(float(self.AP.D_max) * 0.8, D_bg)
 
-            # Energi: varierat
-            a.body.scale_energy(self.rng.uniform(0.4, 0.95))
+            # Reserven: en andel 0,4–0,95 av grundarens eget tak (konvention:
+            # varierat), fördelad på glykogen och fett efter dess egen
+            # `fast_frac`, räknat i energi. Det är regeln `Body.step` lägger
+            # intaget i reserven med, så grundaren bär den reserv dess kropp
+            # hade byggt (0369). Tidigare fick varje grundare `AP.E0` = 1,4 MJ
+            # oavsett storlek, 85 % glykogen, klämt mot förvalstaket
+            # `E_cap_per_M` eftersom fenotypens tak sätts först i `step`:
+            # grundarna höll 5–20 % av sitt eget tak och tömde det på två dygn
+            # (mätt 4 december, docs/scenariers-anatomi.md 2).
+            _f_res = float(self.rng.uniform(0.4, 0.95))
+            a.body._reserve_cap = float(a.pheno.reserve_cap)
+            _E_res = _f_res * float(a.body.E_cap())
+            _fs = float(a.pheno.fast_frac)
+            a.body.M_fast = _fs * _E_res / E_GLYCOGEN_J_PER_KG
+            a.body.M_slow = (1.0 - _fs) * _E_res / E_LIPID_J_PER_KG
             a.body.clamp_energy_to_cap()
 
             # Cooldown: spridd över grundarnas egen avsvalning, så att

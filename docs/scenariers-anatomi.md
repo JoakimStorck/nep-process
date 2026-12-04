@@ -108,6 +108,10 @@ inte hittar en partner bidrar med ingenting.
   grundarna 5–20 % av sitt eget tak. När reserven är slut bryts mager
   vävnad ned med omkring 7 % per dygn tills tröskeln på 65 % av toppen
   nås, i median efter 8 tick.
+- *Rättat i 0369:* grundaren får 0,4–0,95 av sitt eget reservtak,
+  fördelat på glykogen och fett efter sin egen `fast_frac`. Det är samma
+  regel som `Body.step` använder för intaget. Grundarna svälter nu 19 tick
+  i median i stället för 8. Kosten avgör fortfarande vilka som svälter.
 
 ### `fysiologi` — skalningar och låsningar
 

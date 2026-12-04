@@ -2794,6 +2794,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0366~~ | markörerna över djuren: en lodrät linje med id och massa över varje djur, ovanpå allt, på och av med M (D5) | bilden, P9 | **klart**, se nedan — 0,26 ms per bildruta för 35 synliga djur |
 | ~~0367~~ | torusens scenarier arkiverade i `scenarios/arkiv/`, rökprovet flyttat från `liten6` till `oppen6` | scenarierna, P10 | **klart**, se nedan — rökprovet på `oppen6` 9 s, invariantsviten godkänd |
 | ~~0368~~ | urvalet för provkörning på den öppna regionen: `oppen6-256`, `oppen6-256-utan-fauna` och `oppen6-1024-utan-fauna`, kring samma punkt som `oppen6` | scenarierna, P10 | **klart**, se nedan — alla startar med invariantsviten godkänd; faunan i `oppen6-256` 80 → 7 på 400 tick |
+| ~~0369~~ | grundarnas reserv ur kroppen: en andel av det egna reservtaket, fördelad efter den egna `fast_frac`, i stället för fasta `E0` klämt mot förvalstaket | faunan, P5 | **klart**, se nedan — `oppen6-256`: grundarna svälter efter 19 tick i stället för 8, 17 djur efter 400 tick i stället för 7 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3017,6 +3018,36 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Grundarnas reserv ur kroppen (0369)
+
+*Dynamikändring, faunan (`docs/scenariers-anatomi.md` 2, `fauna`).*
+Tidigare fick varje grundare `AP.E0` = 1,4 MJ i reserven, samma tal för
+alla storlekar och 85 % glykogen. `seed_fauna` skalade den med 0,4–0,95 och
+klämde den mot förvalstaket `E_cap_per_M`, eftersom fenotypens
+`reserve_cap` sätts först i `Body.step`. Efter första ticken höll
+grundarna därför 5–20 % av sitt eget tak och tömde det på två dygn. Nu
+sätts `_reserve_cap` ur fenotypen före reserven. Grundaren får andelen
+0,4–0,95 av sitt eget tak, en oförändrad konvention, fördelad på glykogen
+och fett efter sin egen `fast_frac` räknat i energi. Det är regeln
+`Body.step` lägger intaget i reserven med, så grundaren bär den reserv dess
+kropp hade byggt.
+
+**Mätt** (`oppen6-256`, frö 1, `runs/randen/randen.py` och `svalt3.py`):
+
+| | före | efter |
+|---|---|---|
+| svalt inom 16 tick | 32 av 80 | 13 av 80 |
+| grundare svultna på 400 tick | 41, efter 8 tick i median | 33, efter 19 tick i median |
+| djur efter 400 tick | 7 | 17 |
+| födslar på 400 tick | 4 | 5 |
+
+Kosten avgör fortfarande vilka som svälter. 12 av 23 grundare med `diet`
+0,8–1,0 svalt inom 16 tick, men ingen under 0,6. Invandrarna ärver
+utvandrarnas kost, och 122 av dem svalt. Rökprovet på `oppen6`:
+invariantsviten godkänd, och faunan gick 40 → 9 (19 före). Rökprovet är en
+körning med ett frö, och utbytet över randen är stort, så det talet säger
+lite om riktningen.
 
 ### Urvalet för provkörning på den öppna regionen (0368)
 
