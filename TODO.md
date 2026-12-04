@@ -263,11 +263,14 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    efter `sociability`, inom beteendet (låst beslut 5). (B) Minnet av var
    kamraten sågs senast och vart den gick, så att den som tappat flocken
    söker sig dit. *(B) klar (0373):* sammanhållningen 0,54 → 0,60 efter tio
-   tick, inom frönas spridning. (A) gav ingenting utan minnet och prövas
-   ovanpå (B).
+   tick, inom frönas spridning. *(A) falsifierat:* sämre sammanhållning och
+   färre födslar både utan och med minnet. Det som håller en betande flock
+   samman är att den står stilla medan den betar, alltså punkt 3.
 3. **Tidsbudgeten** (`docs/synens-axlar.md` 10b): bete i strövfart,
    förflyttning utan bete och vila, från budgeten i skugga (0252). Före
-   mötena, enligt beslutet 25 september.
+   mötena, enligt beslutet 25 september. Användaren 4 december: betande
+   djur står i princip stilla där maten finns och rör sig sakta mot det de
+   ser ett par steg bort.
 4. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
 5. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371

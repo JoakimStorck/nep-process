@@ -2799,6 +2799,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0371~~ | omlandets randband: invandringen är ett flöde ur ett band utanför randen med eget tillstånd, i stället för en spegel av utvandrarna; randen sluten, bandet dras mot landskapets täthet (årsmedel), kurs inåt | varldens-skala 5.3, P10 | **klart**, se nedan — invandrarna som går ut inom en tick 53 % → 15 %, omsättningen en tredjedel; stänger den öppna raden om studsandet |
 | ~~0372~~ | grundare och invandrare sätts in utan avsvalning: ingen unge följer med, och den som inte bär får aldrig avsvalning av en parning | faunan, P5 | **klart**, se nedan — `oppen6-256` födslar 3 → 18 och 13 → 86 (frö 1–2); stänger den öppna raden om insättningens avsvalning |
 | ~~0373~~ | flockens minne: var kamraten senast sågs, och den som inte ser någon går dit | rörelsen, P5 | **klart**, se nedan — par kvar inom 50 m efter tio tick 0,54 → 0,60, födslar 173 → 179 (frö 1–4), inom spridningen |
+| ~~—~~ | försök: socialt födosök, födosökets och värmens bäring blandad med flockens termer efter behovets styrka | rörelsen, P5 | **falsifierat** 4 december, se nedan — sammanhållningen 0,60 → 0,52 och födslarna 179 → 164 ovanpå 0373; inte byggt |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2937,7 +2938,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
 | — | kronskiktets lyft (0357) lägger den ritade marken 15–18 cm över `hojdM` vid djuren, så att ett betande djur syns nedsjunket i kronskiktets yta: ska djuren stå i kronskiktet, och ska lyftet tunnas ut nära kameran där plantorna ritas? | bilden, P9 | **öppen**, iakttagen i 0365 |
-| — | flocken håller inte ihop i den öppna regionen: den vinner 14–33 % av besluten i `oppen6-256` (53–59 % i `f6-256`), födosök och värme vinner även med en kamrat i sikte, ett möte inom 30 m varar en tick i median, och den som tappat kontakten har inget minne att söka efter | rörelsen, P5 | **öppen**, mätt 4 december — punkt 2 i paketet |
+| — | flocken håller inte ihop i den öppna regionen: den vinner 14–33 % av besluten i `oppen6-256` (53–59 % i `f6-256`), födosök och värme vinner även med en kamrat i sikte, ett möte inom 30 m varar en tick i median, och den som tappat kontakten har inget minne att söka efter | rörelsen, P5 | **öppen**, mätt 4 december — minnet byggt (0373), socialt födosök falsifierat; vidare i tidsbudgeten (punkt 3) |
 | — | invandrarna kommer in ensamma, fast en flock korsar en linje tillsammans | världen, P10 | **öppen**, beslutat 4 december — punkt 5 i paketet |
 
 
@@ -3022,6 +3023,29 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Socialt födosök: falsifierat
+
+*Försök, inte byggt* (`docs/synens-axlar.md` 11). Punkt 2A i paketet om
+födslarna och flockningen. Bäringen för födosök, svält, nedkylning och
+termoreglering blandades med flockens termer (separation, kohesion,
+alignment), behovets styrka mot flockens vikter, inom anspråket så att
+valet mellan anspråken förblev hårt.
+
+```
+                                        frö 1   frö 2   frö 3   frö 4   summa/medel
+par kvar inom 50 m efter 10 tick  0373   0,65    0,64    0,48    0,64    0,60
+                            0373 + A     0,28    0,60    0,52    0,67    0,52
+födslar                           0373     11      78      45      45     179
+                            0373 + A       17      70      33      44     164
+```
+
+Utan minnet, mot 0372, var sammanhållningen oförändrad och födslarna
+föll 173 → 116. Ett djur som väger in flocken medan det söker föda får
+sämre föda utan att hålla ihop bättre. Användaren 4 december: betande djur
+står i princip stilla där maten finns och rör sig sakta mot det de ser ett
+par steg bort. Det som håller en betande flock samman är alltså att den
+inte rör sig medan den betar, och det är tidsbudgeten (punkt 3).
 
 ### Flockens minne (0373)
 

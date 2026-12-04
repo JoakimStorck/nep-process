@@ -1261,10 +1261,15 @@ flocken vinner 20–44 % av besluten, varav 13–21 % ur minnet; födslarna 179
 (173) och medelbeståndet över tick 100–400 summerat 166 (163). Effekten är
 liten och inom frönas spridning.
 
-*(A) prövat före (B), inte byggt:* utan minnet gav det sociala födosöket
-ingen mätbar sammanhållning (0,54 → 0,55 efter tio tick, frö 2–4) och färre
-födslar (173 → 116, mest frö 1–2), eftersom födosöket vinner när ingen
-syns. Prövas igen ovanpå (B).
+*(A) Falsifierat 4 december i den här formen* (bäringen för födosök,
+svält, nedkylning och termoreglering blandad med flockens termer, behovets
+styrka som vikt). Utan minnet, mot 0372: sammanhållningen oförändrad och
+födslarna 173 → 116 (frö 1–4). Ovanpå minnet, mot 0373: par kvar inom
+50 m efter tio tick 0,60 → 0,52 och födslarna 179 → 164. Ett djur som
+väger in flocken medan det söker föda får sämre föda utan att hålla
+ihop bättre. Det som håller en betande flock samman är att den står
+stilla medan den betar (användaren 4 december), och det är tidsbudgeten
+(§10b), inte en blandning av kurser.
 
 **Förbehåll:** i `oppen6` finns inga rovdjur, så flocken lönar sig i
 modellen nästan bara för parningen, och `sociability` är låst på 0,8 i
