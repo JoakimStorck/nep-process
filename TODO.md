@@ -299,10 +299,12 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    synrundor; (b) takterna som ram, bitlika med dagens bana vid dygnstick;
    (c) konstanterna i tid, bitlika; (d) florapasset delat i en snabb och en
    långsam del, båda vägarna, mätt mot veckotakten; (e) timticken som
-   dynamikändring, mätt i kostnad och flockning på fyra frön; (f)
+   dynamikändring, mätt i kostnad och flockning på fyra frön, med djuren i
+   en händelsekalender i timfack (*Förslag* 4 december, 2.3): tidsbudgeten
+   är schemat, avbrott ogiltigförklarar, slumpen blir takter i tid; (f)
    partitioneringen, med P8. Pingtakten är inte orsaken till utspridningen
-   (falsifierat 4 december). Möten längs banan (nästa punkt) prövas om
-   efter (e).
+   (falsifierat 4 december). Möten längs banan (nästa punkt) blir en
+   förutsedd händelse i kalendern.
 6. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
 7. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371

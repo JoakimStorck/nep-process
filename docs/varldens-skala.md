@@ -214,6 +214,49 @@ och utfallet mäts mot ett pass för alla.
    ropets och siktdragningarnas sannolikhet per synrunda) skrivs om i tid,
    och varje pass prövas mot sitt tidssteg (2.1).
 
+**Djuren i en händelsekalender — *Förslag* (4 december).** Ett blandat
+upplägg: världsfälten och floran går i fasta takter, eftersom fälten är
+täta och kontinuerliga och plantorna många och långsamma; djuren, som är
+få och lever i perioder (sömn, bete, färd, vila), räknas när de har något
+att besluta.
+
+- **Tidsbudgeten är schemat** (`docs/synens-axlar.md` 10b). Varje djur
+  har en tidpunkt för sitt nästa beslut, satt av vad det gör: sömn och
+  vila till periodens slut; bete tills platsen är uppäten (behovet genom
+  intagstakten, som budgetens mål redan räknar, 0374); färd, kontakt,
+  parning och flykt varje tick. Under en lång period räknas bara det som
+  måste bokföras (intaget), inget beslut.
+- **Kalendern har ett fack per tick.** Händelsetiden avrundas till ticken;
+  varje tick tas djuren i dagens fack i fast ordning efter id, och deras
+  pass räknas tillsammans, som i dag. Exakt kontinuerlig tid behövs inte,
+  rörelsens delsteg sköter det inom ticken.
+- **Avbrott ogiltigförklarar.** Ett hört rop, en artfrände eller ett
+  rovdjur inom syn eller hörhåll, hunger eller kyla över en tröskel och
+  en plats som förändras flyttar djurets nästa beslut till nuvarande tick.
+  Den gamla posten bär ett versionsnummer och hoppas över när dess fack
+  kommer. Bara djur som rört sig kan väcka andra, så avbrotten prövas med
+  ett uppslag i cellindexet för dem; ett sovande djur syns för andra på
+  sin plats, och möts två djur väcks båda.
+- **Slumpen blir takter i tid.** Sannolikheter per synrunda (ropet,
+  siktdragningarna) uttrycks som takter per timme med exponentiell
+  väntetid. Det gör följd 3 ovan och gör tidsstegsinvariansen (2.1) till
+  en egenskap hos formen i stället för en prövning pass för pass.
+- **Möten längs banan** (P5) blir en förutsedd händelse: två banor som
+  korsas inom ticken väcker båda djuren.
+
+Ren händelsestyrning kräver att nästa händelse kan förutses, och för djur
+med brusig rörelse och skymd sikt går det inte exakt. Därför räknas aktiva
+djur varje tick; bara vila och bete blir långa händelser. Upplägget är
+händelsestyrt i *vilka* djur som räknas och stegat i *hur* de räknas.
+
+*Kostnad, räknad och inte mätt:* omkring `n · h · 0,48 ms` per dygn för
+`n` djur med `h` aktiva timmar, plus de långsamma passen; med 81 djur och
+fyra aktiva timmar omkring 0,16 s per dygn mot 0,14 i dag och 1,1 om alla
+beslutar varje timme. De aktiva timmarna hos små betare ska tas ur en
+källa. Ordningen mellan djur som vaknar samma tick är fast, så att samma
+frö ger samma bana, och intaget under en betesperiod ska bli detsamma
+oavsett periodens längd.
+
 ### 2.4 Florans takt — *Byggt som parameter i 0287, mätt* (1 december)
 
 **Profilen** (`runs/prof/f6_jamvikt_2ar.prof`, f6-256 utan fauna, två år
