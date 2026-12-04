@@ -2788,6 +2788,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0360~~ | cellnätet: ett svagt nät längs cellgränserna på terrängen, på och av med N | bilden, P9 | **klart**, se nedan |
 | ~~0361~~ | stående döda: skottets förnafall står kvar på plantan och faller till förnan med 0,1 per månad | floran | **klart**, se nedan — levande flora oförändrad utan fauna på fem år; 8 700 kg stående döda, 28 % av det stående skottet; förnan −2,4 % |
 | ~~0362~~ | de stående döda på tråden: plantan som sitt stående skott, de dödas andel per planta och deras bladarealindex per cell (protokoll 25) | bilden, P9 | **klart**, se nedan — de döda är 22 % av plantans bladyta i median; bitprov noll skillnad |
+| ~~0363~~ | de stående döda i bilden: döda blad i halmens färg efter sin andel, betade blad kortare men inte bruna, kronskiktet stående | bilden, P9 | **klart**, se nedan |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3008,6 +3009,20 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### De stående döda i bilden (0363)
+
+*Klientpatch, P9 (`docs/bilden.md` 9.12, 9.16).* Ett blad är stående dött
+med sannolikheten lika med de dödas andel av plantans bladyta, valt ur
+bladets och skottets nummer, och ritas i halmens färg. Bladandelen, det
+betade, gör bara bladen kortare: före 0363 drog den också färgen mot brunt.
+Kronskiktet räknar tätheten på levande och döda blad, och färgen dras mot
+halmen efter de dödas andel. Mellanbandets rader har en tolfte plats för
+andelen.
+
+Självtestet OK. Bilder (`runs/bild3d/dod-nara.png`, `dod-hog.png`): halmen
+syns som enstaka blad i tuvorna, och kronskiktet på avstånd får en
+olivton. Kostnaden är inte mätt; ändringen är en hash per hörn.
 
 ### De stående döda på tråden (0362)
 

@@ -645,20 +645,23 @@ export class Terrang {
     }
     this.markTex.needsUpdate = true;
     const L = v.value("kron_lai"), Hk = v.value("kron_hojd"), Rk = v.value("kron_radie");
-    const Sk = v.value("kron_struktur"), Bk = v.value("kron_bladandel");
+    const Sk = v.value("kron_struktur"), Bk = v.value("kron_bladandel"), Dk = v.value("kron_dod");
     if (L && Hk && Rk && Sk && Bk) {
       const kd = this.kronData, fd = this.kronFargData;
       const styv = BLADFARG.styv.map(lin), boj = BLADFARG.bojlig.map(lin), brun = BLADFARG.brun.map(lin);
       for (let i = 0; i < n; i++) {
         if (mk && !mk[i]) continue;
         const j = 4 * this._tx(i);
-        if (!(L[i] > 0)) { kd[j] = kd[j + 1] = kd[j + 2] = 0; continue; }
+        // Kronskiktet är det stående: levande och döda blad (0361, 0363).
+        const ld = Dk ? Dk[i] : 0, ls = L[i] + ld;
+        if (!(ls > 0)) { kd[j] = kd[j + 1] = kd[j + 2] = 0; continue; }
         kd[j] = 2 ** Hk[i];
-        kd[j + 1] = LJUS_K * L[i];
+        kd[j + 1] = LJUS_K * ls;
         kd[j + 2] = kd[j] / (2 * 2 ** Rk[i]);
-        // Kronans färg som bladfarg() i flora.js, med tonen i medel (1).
-        const t = Math.min(1, Math.max(0, (Sk[i] - 0.35) / 0.3)), st = t * t * (3 - 2 * t);
-        for (let c = 0; c < 3; c++) fd[j + c] = brun[c] + (boj[c] + (styv[c] - boj[c]) * st - brun[c]) * Bk[i];
+        // Kronans färg som plantornas blad (flora.js), med tonen i medel (1):
+        // de levande efter strukturen, de döda i halmens färg efter sin andel.
+        const t = Math.min(1, Math.max(0, (Sk[i] - 0.35) / 0.3)), st = t * t * (3 - 2 * t), da = ld / ls;
+        for (let c = 0; c < 3; c++) fd[j + c] = boj[c] + (styv[c] - boj[c]) * st + (brun[c] - (boj[c] + (styv[c] - boj[c]) * st)) * da;
       }
       this.kronTex.needsUpdate = true;
       this.kronFargTex.needsUpdate = true;

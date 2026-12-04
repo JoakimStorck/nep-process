@@ -48,8 +48,10 @@
 //   ryms saknas i bilden;
 // - höjden är modellens ±10 % mellan skotten (konvention);
 // - färgen är stillbildens: styv (52, 96, 38), böjlig (112, 150, 60), ±20 %
-//   ur tonen och ±10 % mellan bladen, mot brunt (150, 130, 80) när
-//   bladandelen faller; stjälken mot (96, 74, 50) när skottet är styvt;
+//   ur tonen och ±10 % mellan bladen; ett blad är stående dött och ritas i
+//   halmens färg (150, 130, 80) med sannolikheten lika med de dödas andel av
+//   bladytan (0363), och betade blad är kortare; stjälken mot (96, 74, 50)
+//   när skottet är styvt;
 //   formen mörknar mot marken (0,5 av ljuset längst ned), konvention för
 //   självskugga.
 // Ljuset är markens (sol och himmel, terrang.js) plus återkastet från marken
@@ -101,7 +103,7 @@ const rgb = (a) => new THREE.Vector3(...a.map(lin));
 const GLSL_FORM = /* glsl */ `
 attribute vec4 iA;     // x m, mark m, z m, höjd h m
 attribute vec4 iB;     // täckt radie r m, bladandel, struktur, ton
-attribute vec4 iC;     // log2 n, bladyta per skott a m², stjälkens diameter d m, –
+attribute vec4 iC;     // log2 n, bladyta per skott a m², stjälkens diameter d m, de dödas andel
 attribute vec4 aS;     // skottets nummer, bladets nummer (−1 stjälken), t längs bladet, sida ±1
 uniform vec2 uVarld;
 uniform vec3 uStyv, uBojlig, uBrun, uStam;
@@ -122,8 +124,7 @@ vec3 platsen() {
 float styvhet() { return smoothstep(0.35, 0.65, iB.z); }
 float hash(float x) { return fract(sin(x * 12.9898 + 4.1414) * 43758.5453); }
 vec3 bladfarg() {
-  vec3 bas = mix(uBojlig, uStyv, styvhet()) * (0.8 + 0.4 * iB.w);
-  return mix(uBrun, bas, iB.y);
+  return mix(uBojlig, uStyv, styvhet()) * (0.8 + 0.4 * iB.w);
 }
 const vec4 BORT = vec4(0.0, 0.0, 2.0, 1.0);   // utanför klippningen
 `;
@@ -187,7 +188,12 @@ void main() {
     w = fot + vec3(dir.x * uu, z0 + vv, dir.y * uu) + sid * (0.5 * wt * aS.w);
     float a = ell * s0 + 0.6 * g * t, b = sig * (ell * c0 - 2.0 * g * t);
     nn = normalize(vec3(-dir.x * b, a, -dir.y * b));
-    vCol = bladfarg() * (0.9 + 0.2 * hash(5.3 * j + k + ton));
+    // De stående döda (0361, 0363): ett blad är dött med sannolikheten lika
+    // med de dödas andel av plantans bladyta, valt ur bladets och skottets
+    // nummer, och ritas i halmens färg. Betade blad är kortare, inte bruna.
+    bool dott = hash(17.3 * j + 2.9 * k + 31.7 * ton) < iC.w;
+    vCol = (dott ? uBrun * (0.8 + 0.3 * hash(k + 9.1 * j)) : bladfarg())
+           * (0.9 + 0.2 * hash(5.3 * j + k + ton));
     ao = (z0 + vv) / H;
   }
   vW = w;
@@ -392,7 +398,7 @@ export class Flora {
     this.terrang = null;
     this.varld = null;
     this.mitt = null;           // senaste närcirkelns centrum, m
-    this.rutor = new Map();     // mellanbandet: ruta -> Float32Array(11 n)
+    this.rutor = new Map();     // mellanbandet: ruta -> Float32Array(12 n)
     this.rutnyckel = "";
     this.rutT = 0;
     this.smutsig = false;
@@ -506,6 +512,7 @@ export class Flora {
     const X = a.flora_nara_x, Y = a.flora_nara_y, L = a.flora_nara_hojd, R = a.flora_nara_krona;
     const BL = a.flora_nara_blad, S = a.flora_nara_struktur, T = a.flora_nara_ton;
     const SK = a.flora_nara_skott, SY = a.flora_nara_skott_yta, SD = a.flora_nara_skott_d;
+    const DD = a.flora_nara_dod;
     const k = this.kamera.pos, [pw, ph] = [this.uniforms.uVarld.value.x, this.uniforms.uVarld.value.y];
     const NV = this.nivaer, nn = NV.map(() => 0);
     for (const nv of NV) nv.reserv(n);
@@ -541,7 +548,7 @@ export class Flora {
       B0.C[4 * j] = SK ? SK[i] / 255 * 16 : 0;
       B0.C[4 * j + 1] = SY ? 2 ** (YTA_Q[0] + SY[i] / 255 * (YTA_Q[1] - YTA_Q[0])) : 0.01;
       B0.C[4 * j + 2] = SD ? 2 ** (D_Q[0] + SD[i] / 255 * (D_Q[1] - D_Q[0])) : 0.002;
-      B0.C[4 * j + 3] = 0;
+      B0.C[4 * j + 3] = DD ? DD[i] / 255 : 0;
     }
     NV.forEach((nv, v) => nv.klar(nn[v], k, pw, ph));
     this.antal = n;
@@ -595,20 +602,21 @@ export class Flora {
         return raw[i] / (raw.BYTES_PER_ELEMENT === 1 ? 255 : 65535) * (q[1] - q[0]) + q[0];
       };
       const x0 = b.c0 * COL_SPACING, y0 = b.r0 * ROW_SPACING;
-      const d = new Float32Array(11 * n);
+      const d = new Float32Array(12 * n);
       for (let i = 0; i < n; i++) {
         const x = (x0 + deq("x", i)) * METER_PER_ENHET, z = (y0 + deq("y", i)) * METER_PER_ENHET;
-        d[11 * i] = x;
-        d[11 * i + 1] = this.ground(x, z);
-        d[11 * i + 2] = z;
-        d[11 * i + 3] = deq("hojd", i);
-        d[11 * i + 4] = deq("krona", i);
-        d[11 * i + 5] = deq("blad", i);
-        d[11 * i + 6] = deq("struktur", i);
-        d[11 * i + 7] = deq("ton", i);
-        d[11 * i + 8] = deq("skott", i);
-        d[11 * i + 9] = f.skott_yta ? 2 ** deq("skott_yta", i) : 0.01;
-        d[11 * i + 10] = f.skott_d ? 2 ** deq("skott_d", i) : 0.002;
+        d[12 * i] = x;
+        d[12 * i + 1] = this.ground(x, z);
+        d[12 * i + 2] = z;
+        d[12 * i + 3] = deq("hojd", i);
+        d[12 * i + 4] = deq("krona", i);
+        d[12 * i + 5] = deq("blad", i);
+        d[12 * i + 6] = deq("struktur", i);
+        d[12 * i + 7] = deq("ton", i);
+        d[12 * i + 8] = deq("skott", i);
+        d[12 * i + 9] = f.skott_yta ? 2 ** deq("skott_yta", i) : 0.01;
+        d[12 * i + 10] = f.skott_d ? 2 ** deq("skott_d", i) : 0.002;
+        d[12 * i + 11] = f.dod ? deq("dod", i) : 0;
       }
       this.rutor.set(b.tid, d);
       this.smutsig = true;
@@ -626,13 +634,13 @@ export class Flora {
     if (this.ko.length || !this.smutsig) return;
     this.smutsig = false;
     let n = 0;
-    for (const d of this.rutor.values()) n += d.length / 11;
+    for (const d of this.rutor.values()) n += d.length / 12;
     const M = this.mellan, R = this.ritad, v = this.varld;
     M.reserv(n);
     if (R) { R.modM.fill(0); R.ritM.fill(0); }
     let o = 0;
     for (const d of this.rutor.values()) {
-      for (let i = 0; i < d.length; i += 11) {
+      for (let i = 0; i < d.length; i += 12) {
         if (R) {
           const ns = Math.max(1, 2 ** d[i + 8]), w = ns * d[i + 9] * d[i + 5];
           const c = cellAtM(d[i], d[i + 2], v.width, v.height);
@@ -641,7 +649,7 @@ export class Flora {
         }
         M.A[o] = d[i]; M.A[o + 1] = d[i + 1]; M.A[o + 2] = d[i + 2]; M.A[o + 3] = d[i + 3];
         M.B[o] = d[i + 4]; M.B[o + 1] = d[i + 5]; M.B[o + 2] = d[i + 6]; M.B[o + 3] = d[i + 7];
-        M.C[o] = d[i + 8]; M.C[o + 1] = d[i + 9]; M.C[o + 2] = d[i + 10]; M.C[o + 3] = 0;
+        M.C[o] = d[i + 8]; M.C[o + 1] = d[i + 9]; M.C[o + 2] = d[i + 10]; M.C[o + 3] = d[i + 11];
         o += 4;
       }
     }

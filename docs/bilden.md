@@ -567,6 +567,17 @@ bara på botten under vatten. Anspråket överskattade täckningen: det mättas
 vid 0,25, medan bladens täckning i `oppen6` har median 0,18.
 Bilder: `runs/bild3d/mark-*.png`.
 
+**De stående döda (0363).** Plantan ritas som sitt stående skott, levande
+plus döda (0361, 0362): skottens antal och höjd räknas ur hela det stående
+skottet. Ett blad är stående dött med sannolikheten lika med de dödas andel
+av plantans bladyta, valt ur bladets och skottets nummer, så att samma blad
+är dött från bild till bild. Det döda bladet ritas i halmens färg
+(150, 130, 80), ±15 %. Bladandelen, det betade, gör nu bara bladen kortare.
+Före 0363 drog den också färgen mot brunt, vilket var fel för betade blad.
+I `oppen6` är de döda 22 % av bladytan i median. Bild:
+`runs/bild3d/dod-nara.png` och `dod-hog.png`, med halmen överst och de döda
+i de levandes färg underst.
+
 *Ersatt:* 0346 ritade plantan som upp till 8 element, vart och ett n/K skott
 med en bladklump. Elementens yta skulle täcka fläcken, och då blev klumparna
 platta skivor som stråna stack upp genom (användaren, 3 december).
@@ -752,8 +763,10 @@ shadowing. *IEEE Trans. Geosci. Remote Sens.* 30: 276–292,
 - de solbelysta andelarna får solen och himlen, de skuggade bara himlen.
   Markens skuggor (0354–0355) dämpar solen i båda;
 - markens albedo G är jorden utan grön ton. Kronans albedo C är plantornas
-  bladfärg (`BLADFARG`, delad med `flora.js`) ur cellens struktur och
-  bladandel, med tonen i medel.
+  bladfärg (`BLADFARG`, delad med `flora.js`) ur cellens struktur, med tonen
+  i medel;
+- sedan 0363 är kronskiktet det stående: tätheten räknas på levande och döda
+  blad, `k(Λ + Λ_död)`, och färgen dras mot halmen efter de dödas andel.
 
 Fallet med slumpvis höjd valdes eftersom kronornas höjder sprider sig mer
 än kronorna är höga (ekv. 23 ger β nära 0). Därmed saknas skålformen, den
