@@ -145,7 +145,7 @@ stabiliseras den på 0,377, alltså nivå 1, genom tre fjärdedelar av körninge
 
 ---
 
-### Sikten skyms — *Beslutat* inriktning 4 december, *Mätt*
+### Sikten skyms — *Beslutat* inriktning 4 december, *Mätt*; dämpningen och spaningen *Byggt* (0375)
 
 Användarens iakttagelse: synfältet (strålarna, synvidden) sattes när
 världen var en öppen yta utan landskap. Nu finns terräng och växter, och
@@ -192,6 +192,27 @@ till huvudet i förlagan, 0,28 m vid 0,3 kg, 0,43 m vid 1 kg, 0,54 m vid
 stående), den synliga andelen av grannskapet 0,05 (0,01), siktvidden p90
 30 m (10 m), och närmaste artfrände syns i 56 % (49 %). Spaningen hjälper
 alltså lite i den här ängen; det är kontaktropet som bär kontakten.
+
+*Byggt i 0375.* Siktlinjens genomsläpp `τ` räknas per cell i grannskapet
+längs en kedja av celler mot djuret (`Population._genomslapp`, ringen
+innanför närmast den raka linjen): bladen dämpar med `exp(−k · LAD · L)`
+i varje cell linjen korsar, och terrängen stänger linjen där marken
+emellan står över lutningen till målet i ögonhöjd. `LAD` räknas ur
+tillväxtpassets blad och höjd per planta, alltså samma krontak som ljuset
+delas i, och står still mellan florapassen. Tre läsare: sektorperceptet
+väger varje cell med `τ`, en artfrände syns med sannolikheten `τ` till
+dess cell, och budgetens mål (0374) väljs bara bland celler som syns.
+Ögonhöjden är `phenotype.ogonhojd_m`; den som vid förra synrundan inte
+såg någon artfrände spanar och ser från den högre höjden. **Spaningen
+kostar ännu ingenting** — tiden ur budgeten är inte byggd. Kostnaden är
+4 ms per tick av 150 i `oppen6-256` med omkring 65 djur.
+
+*Mätt* (`oppen6-256` frö 1–4, 400 tick, 0374 → 0375): artfrände i sikte
+vid besluten 24/61/54/49 → 6/22/25/13 %, födslarna 187 → 100,
+medelbeståndet 220 → 156, par kvar inom 50 m efter tio tick 0,50 → 0,43,
+förflyttningen 7–32 → 6–22 m per tick. `oppen6` frö 1: 40 → 31 djur och
+15 födslar (39 och 81). Det är väntat: sikten ensam tar kontakten, och
+kontaktropet ska ge den tillbaka.
 
 **Beslutat 4 december (användaren):** dämpningen byggs tillsammans med
 **spaning** (djuret reser sig och ser över växterna, och betalar med tid

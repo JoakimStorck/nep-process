@@ -284,6 +284,11 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    dämpningen byggs med spaning och en kontaktkanal; ropet följer
    `sociability`, benägenheten att söka flocken (inget nytt drag). Ordning:
    källorna för akustiken, siktens dämpning med spaning, kontaktkanalen.
+   *Källorna klara* (Green 2020, Jakobsen 2021, Marten & Marler 1977,
+   Heffner 2007; Aylor 1972 saknas). *Dämpningen och spaningen klara
+   (0375):* artfrände i sikte 24–61 → 6–25 %, födslarna 187 → 100,
+   medelbeståndet 220 → 156. Kvar: kontaktkanalen (0376), spaningens
+   kostnad i tid.
 5. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
 6. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371

@@ -413,7 +413,7 @@ def _growth_kernel_impl(
                     died += dv
         return (shed_total, n_age, n_starve, 0.0, 0.0, died, 0.0, 0.0, 0.0,
                 np.empty(0, np.int32), np.empty(0, np.int32),
-                np.empty(0, np.float64))
+                np.empty(0, np.float64), leaf, height)
 
     # --- 2. anspråk: en rad per planta och berörd cell --------------------
     n_rows = n_holds + n_big * k_nb
@@ -778,8 +778,10 @@ def _growth_kernel_impl(
 
     ll = np.float64(light_lim) / np.float64(n_grow) if n_grow > 0 else 0.0
     wl = np.float64(water_lim) / np.float64(n_grow) if n_grow > 0 else 0.0
+    # Bladen och höjden per planta går ut till siktlinjen (0375,
+    # `Population._lad_vid`); döende plantor har noll.
     return (shed_total, n_age, n_starve, produced, taken, died, ll, wl,
-            transpired, row_plant, row_cell, row_share)
+            transpired, row_plant, row_cell, row_share, leaf, height)
 
 
 growth_kernel = _njit(cache=True, nogil=True)(_growth_kernel_impl)
@@ -859,3 +861,4 @@ def flora_crowd(alive, kind, cell_idx, mass, BK, n_cells):
                     w = 1.0
                 crowd[c] += w
     return crowd
+

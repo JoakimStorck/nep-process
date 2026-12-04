@@ -3351,6 +3351,8 @@ class Population:
         # planta får det som bladen ovanför släpper igenom. `eff` är plantans
         # andel av cellens ljus, och summan per cell är fångsten `1 − exp(−k Λ)`.
         height = skott_hojd(shoot, struct)
+        # Krontaket som siktlinjen ser (0375): samma blad och höjd som ljuset.
+        self._kron = (cells[vi], leaf[vi], height[vi])
 
         lam = np.bincount(cells[vi], weights=leaf[vi], minlength=n_cells)[:n_cells]
         eff = np.zeros(fl.size, dtype=np.float64)
@@ -3761,7 +3763,7 @@ class Population:
         skott_ln_h, skott_s, skott_ln_m = skott_tabell()
         (shed_total, n_age, n_starve, produced, taken, died, light_lim,
          water_lim, transpired,
-         row_plant, row_cell, row_share) = flora_growth.growth_kernel(
+         row_plant, row_cell, row_share, k_leaf, k_height) = flora_growth.growth_kernel(
             fl,
             store.mass, store.structure, store.flora_adult_mass,
             store.flora_root_mass, store.flora_leaf_deficit,
@@ -3795,6 +3797,9 @@ class Population:
             claimed, lam, cellacc,
             skott_s, skott_ln_h, skott_ln_m,
         )
+        # Krontaket som siktlinjen ser (0375): samma blad och höjd som ljuset.
+        _v = (k_leaf > 0.0) & (cells >= 0)
+        self._kron = (cells[_v], k_leaf[_v], k_height[_v])
 
         # Kärnan har redan dragit transpirationen ur `world.soil_water`, i
         # samma ordning som numpy-vägen. Här bokförs den bara i vattenledgern.
@@ -4734,13 +4739,16 @@ class Population:
         m = sec >= 0
         base = np.arange(n, dtype=np.int64)[:, None] * S
         flat = (base + sec[None, :])[:, m].ravel()
-        wm = w[m]
-        wsum = np.bincount(flat, weights=np.broadcast_to(wm, (n, wm.size)).ravel(),
+        # Det djuret ser väger med siktlinjens genomsläpp (0375): en dold cell
+        # bidrar inte, och en sektor där inget syns blir noll.
+        tau = self._genomslapp(cells, self._ogon(alive), r_max)
+        wm = w[m][None, :] * tau[:, m]
+        wsum = np.bincount(flat, weights=wm.ravel(),
                            minlength=n * S).reshape(n, S)
         np.maximum(wsum, 1e-9, out=wsum)
 
         def agg(u: np.ndarray) -> np.ndarray:
-            acc = np.bincount(flat, weights=(u[:, m] * wm[None, :]).ravel(),
+            acc = np.bincount(flat, weights=(u[:, m] * wm).ravel(),
                               minlength=n * S).reshape(n, S)
             return acc / wsum
 
@@ -4773,6 +4781,144 @@ class Population:
         HXb = (HX * ch - HY * sh).astype(np.float32, copy=False)
         HYb = (HX * sh + HY * ch).astype(np.float32, copy=False)
         return B_out, C_out, T_out, F_out, HXb, HYb
+
+    # --- Sikten genom växterna och terrängen (0375) --------------------------
+
+    _SIKT_KANTER = np.exp(np.linspace(np.log(0.04), np.log(2.5), 25))
+
+    def _sikt_kedja(self, r_max: int):
+        """
+        Siktlinjernas kedja i grannskapets offsettabell (`_sector_tables`
+        ordning): för varje cell föräldern, cellen på ringen innanför som
+        ligger närmast den raka linjen mot djuret (kubavrundning av punkten
+        vid andelen (d − 1)/d), ringens nummer och avståndet i meter. Cachad.
+        """
+        key = ("sikt", int(r_max))
+        c = self._sector_cache.get(key)
+        if c is not None:
+            return c
+        dq, dr, dist, _, _ = self._sector_tables(r_max, 6)
+        idx = {(int(a), int(b)): i for i, (a, b) in enumerate(zip(dq, dr))}
+        par = np.zeros(dq.size, dtype=np.int64)
+        for i in range(dq.size):
+            d = int(dist[i])
+            if d == 0:
+                continue
+            f = (d - 1) / d
+            x, z = dq[i] * f, dr[i] * f
+            y = -x - z
+            rx, ry, rz = round(x), round(y), round(z)
+            ddx, ddy, ddz = abs(rx - x), abs(ry - y), abs(rz - z)
+            if ddx > ddy and ddx > ddz:
+                rx = -ry - rz
+            elif ddy > ddz:
+                ry = -rx - rz
+            else:
+                rz = -rx - ry
+            par[i] = idx[(int(rx), int(rz))]
+        gx = float(self.grid.COL_SPACING) * (dq + 0.5 * dr)
+        gy = float(self.grid.ROW_SPACING) * dr
+        d_m = np.hypot(gx, gy) * _ph.LENGTH_UNIT_M
+        c = (par, dist.astype(np.int64), d_m)
+        self._sector_cache[key] = c
+        return c
+
+    def _lad_vid(self, j: int) -> np.ndarray:
+        """
+        Bladytetätheten (m² blad per m³) per cell i höjden `_SIKT_KANTER[j]`:
+        `Σ blad_i / h_i` över plantor högre än höjden, med bladen jämnt fördelade
+        från marken till plantans höjd. Bladen och höjden är tillväxtpassets
+        (`self._kron`), alltså krontaket som ljusmodellen delade ljuset i; det
+        står still mellan florapassen, och tabellerna räknas om när passet har
+        gått. Före första passet räknas krontaket ur lagret.
+        """
+        kron = getattr(self, "_kron", None)
+        if kron is None:
+            store = self.store
+            n = int(store.n)
+            fl = np.flatnonzero(store.alive[:n] & (store.kind[:n] == 1))
+            m = store.mass[fl].astype(np.float64)
+            r = store.flora_root_mass[fl].astype(np.float64)
+            shoot = np.maximum(0.0, m - np.minimum(m, r))
+            st = store.structure[fl].astype(np.float64)
+            sla = float(self.WP.leaf_area_per_kg)
+            BK = float(self.WP.B_K)
+            leaf = np.maximum(0.0, sla * shoot * (1.0 - st) / BK
+                              - sla * store.flora_leaf_deficit[fl].astype(np.float64) / BK)
+            c = store.cell_idx[fl].astype(np.int64)
+            ok = (c >= 0) & (leaf > 0.0)
+            kron = self._kron = (c[ok], leaf[ok], _ph.skott_hojd(shoot[ok], st[ok]))
+        if getattr(self, "_lad_kron", None) is not kron:
+            c, lf, h = kron
+            h = np.maximum(1e-3, h)
+            ok = lf > 0.0
+            self._lad_kron = kron
+            self._lad_pl = (np.asarray(c, dtype=np.int64)[ok], lf[ok] / h[ok], h[ok])
+            self._lad_cache = {}
+        L = self._lad_cache.get(j)
+        if L is None:
+            nc = int(self.grid.n_cells)
+            c, w, h = self._lad_pl
+            sel = h > self._SIKT_KANTER[j]
+            L = np.bincount(c[sel], weights=w[sel], minlength=nc)[:nc]
+            self._lad_cache[j] = L
+        return L
+
+    def _ogon(self, ag: list) -> np.ndarray:
+        """
+        Ögonhöjden per djur (`phenotype.ogonhojd_m`). Den som vid förra
+        synrundan inte såg någon artfrände spanar: reser sig och ser från
+        den högre höjden (0375).
+        """
+        M = np.fromiter((max(1e-6, a.body.M_wet()) for a in ag), dtype=np.float64, count=len(ag))
+        sp = np.fromiter((int(getattr(a, "_cached_agent_hit", (0, 0, 0, -1, 0))[4]) <= 0 for a in ag),
+                         dtype=bool, count=len(ag))
+        return _ph.ogonhojd_m(M, sp)
+
+    def _genomslapp(self, cells: np.ndarray, eyes: np.ndarray, r_max: int) -> np.ndarray:
+        """
+        Sannolikheten att en siktlinje i ögonhöjd når varje cell i grannskapet
+        (0375, `docs/synens-axlar.md` 4). `cells` är `(n, m)` i offsettabellens
+        ordning, med spegel mot randen.
+
+        **Växterna** dämpar som de skuggar: genom en cell faller genomsläppet
+        med `exp(−k · LAD(ögat) · L)`, med ljusmodellens `light_extinction` och
+        cellens bredd `L` (halva i djurets egen cell). Målcellen räknas inte.
+        **Terrängen** stänger linjen där marken längs vägen reser sig över den:
+        målet, i ögonhöjd, syns om lutningen dit är minst den största lutningen
+        till marken i cellerna emellan.
+        """
+        par, ring, d_m = self._sikt_kedja(r_max)
+        n, m = cells.shape
+        cc = np.clip(cells, 0, int(self.grid.n_cells) - 1)
+        j = np.clip(np.searchsorted(self._SIKT_KANTER, eyes, side="right") - 1, 0,
+                    self._SIKT_KANTER.size - 1)
+        lad = np.empty((n, m), dtype=np.float64)
+        for jj in np.unique(j):
+            rows = np.flatnonzero(j == jj)
+            lad[rows] = self._lad_vid(int(jj))[cc[rows]]
+        L = float(self.grid.COL_SPACING) * _ph.LENGTH_UNIT_M
+        k = float(self.WP.light_extinction)
+        t_cell = np.exp(-k * lad * L)
+        t_cell[:, ring == 0] = np.exp(-k * lad[:, ring == 0] * 0.5 * L)
+        el = self.world.elevation
+        if np.ndim(el):
+            elev = np.asarray(el, dtype=np.float64)[cc] * _ph.LENGTH_UNIT_M
+        else:
+            elev = np.zeros((n, m))
+        e0 = elev[:, 0] + eyes
+        with np.errstate(divide="ignore", invalid="ignore"):
+            ang = np.where(ring[None, :] > 0, (elev - e0[:, None]) / d_m[None, :], -np.inf)
+            mal = np.where(ring[None, :] > 0, (elev + eyes[:, None] - e0[:, None]) / d_m[None, :], np.inf)
+        tau = np.ones((n, m), dtype=np.float64)
+        horis = np.full((n, m), -np.inf)
+        for d in range(1, int(ring.max()) + 1):
+            ii = np.flatnonzero(ring == d)
+            pp = par[ii]
+            tau[:, ii] = tau[:, pp] * t_cell[:, pp]
+            horis[:, ii] = np.maximum(horis[:, pp], ang[:, pp])
+        tau *= (mal >= horis)
+        return tau
 
     def _sector_tables(self, r_max: int, S: int):
         """Offset, avstånd, sektorindex och vikt per cell i grannskapet. Cachad."""
@@ -4864,6 +5010,12 @@ class Population:
         flat = np.repeat(lo - starts[:-1], cnt) + np.arange(tot, dtype=np.int64)
         cand_slot = fslots_s[flat]
         cand_row = np.repeat(rows, cnt)
+        # Siktlinjen (0375): en kandidat syns med sannolikheten genomsläppet
+        # till dess cell.
+        cand_col = np.repeat(cols, cnt)
+        _cs = self.grid.cells_within_many(cell0, r_top, spegel=True).astype(np.int64, copy=False)
+        _tau = self._genomslapp(_cs, self._ogon(sub), r_top)
+        cand_syns = self.rng.random(cand_slot.size) < _tau[cand_row, cand_col]
 
         ax = xs[cand_row]
         ay = ys[cand_row]
@@ -4967,7 +5119,8 @@ class Population:
             cand_ready &= cand_role != seeker_role[cand_row]
 
         ok = (
-            (dist > 0.0)
+            cand_syns
+            & (dist > 0.0)
             & (dist <= r_lim)
             & (st.id[cand_slot].astype(np.int64, copy=False) != self_ids[cand_row])
             & (st.id[cand_slot] > 0)
@@ -6522,10 +6675,14 @@ class Population:
             gy = float(G.ROW_SPACING) * dr
             d_m = np.hypot(gx, gy) * steg_m
             cells = G.cells_within_many(c0[ii], r, spegel=True).astype(np.int64)
+            # Bara det djuret ser kan bli mål (0375); den egna cellen ses alltid.
+            _tau = self._genomslapp(cells, self._ogon([ag[i] for i in ii]), r)
+            _syns = self.rng.random(_tau.shape) < _tau
+            _syns[:, dist == 0] = True
             M = np.array([max(1e-6, ag[i].body.M_lean_wet()) for i in ii])[:, None]
             behov = np.array([ag[i].onskat_intag_kg(dt) for i in ii])[:, None]
             Ic = _ph.intagstakt_kg_min(M, rho_cell[np.clip(cells, 0, nc - 1)])
-            Ic = np.where(cells >= 0, Ic, 0.0)
+            Ic = np.where((cells >= 0) & _syns, Ic, 0.0)
             tf = d_m[None, :] / _ph.fardfart_m_min(M)
             tb = np.where(Ic > 0.0, behov / np.maximum(Ic, 1e-30), np.inf)
             tb = np.where(behov <= 0.0, 0.0, tb)

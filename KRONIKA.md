@@ -2801,6 +2801,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0373~~ | flockens minne: var kamraten senast sågs, och den som inte ser någon går dit | rörelsen, P5 | **klart**, se nedan — par kvar inom 50 m efter tio tick 0,54 → 0,60, födslar 173 → 179 (frö 1–4), inom spridningen |
 | ~~—~~ | försök: socialt födosök, födosökets och värmens bäring blandad med flockens termer efter behovets styrka | rörelsen, P5 | **falsifierat** 4 december, se nedan — sammanhållningen 0,60 → 0,52 och födslarna 179 → 164 ovanpå 0373; inte byggt |
 | ~~0374~~ | tidsbudgetens mål för födan: cellen inom synvidden där färd plus bete tar kortast tid; den egna cellen bäst ger att djuret står kvar och betar | rörelsen, P5 | **klart**, se nedan — förflyttningen 37–45 → 7–32 m per tick, medelbeståndet 166 → 220 (frö 1–4), `oppen6` 40 → 39 med 81 födslar |
+| ~~0375~~ | sikten skyms: siktlinjen dämpas av bladen över ögonhöjden som ljuset dämpas, och terrängen stänger den; den som inte ser någon artfrände spanar från högre höjd | perceptionen, P5 | **klart**, se nedan — artfrände i sikte 24–61 → 6–25 %, födslarna 187 → 100 (frö 1–4); kontaktkanalen ska ge kontakten tillbaka |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2941,7 +2942,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | kronskiktets lyft (0357) lägger den ritade marken 15–18 cm över `hojdM` vid djuren, så att ett betande djur syns nedsjunket i kronskiktets yta: ska djuren stå i kronskiktet, och ska lyftet tunnas ut nära kameran där plantorna ritas? | bilden, P9 | **öppen**, iakttagen i 0365 |
 | — | flocken håller inte ihop i den öppna regionen: den vinner 14–33 % av besluten i `oppen6-256` (53–59 % i `f6-256`), födosök och värme vinner även med en kamrat i sikte, ett möte inom 30 m varar en tick i median, och den som tappat kontakten har inget minne att söka efter | rörelsen, P5 | **öppen**, mätt 4 december — minnet byggt (0373), socialt födosök falsifierat; vidare i tidsbudgeten (punkt 3) |
 | — | invandrarna kommer in ensamma, fast en flock korsar en linje tillsammans | världen, P10 | **öppen**, beslutat 4 december — punkt 5 i paketet |
-| — | synen skyms inte: varje cell inom synvidden (70–120 m) ses genom terräng och växter. Mätt med prob: plantorna (median 0,54 m) är högre än djurens ögon (0,19–0,28 m), och med ljusmodellens dämpning ser djuren under 10 m; terrängen ensam ger 10 m i median | perceptionen, P5 | **öppen**, beslut väntar — användarens iakttagelse 4 december |
+| — | djuren håller inte kontakten genom ängen: med siktlinjen (0375) syns en artfrände i 6–25 % av besluten, och ingen kanal når förbi växterna | perceptionen, P5 | **öppen**, beslutat 4 december — kontaktkanalen, ropet följer `sociability` (0376) |
 
 
 ### Vad mätningarna ändrade i planen
@@ -3025,6 +3026,68 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Sikten skyms (0375)
+
+Användarens iakttagelse 4 december: synfältet sattes när världen var en
+öppen yta, och nu ska terräng och växter skymma. Varje cell inom
+synvidden (70–120 m) sågs, viktad med 1/(1 + avstånd).
+
+**Mekanismen.** Siktlinjens genomsläpp `τ` per cell i grannskapet räknas
+längs en kedja mot djuret, där varje cell har som förälder cellen på
+ringen innanför som ligger närmast den raka linjen (kubavrundning,
+`Population._sikt_kedja`, cachad per räckvidd). Genom varje cell linjen
+korsar faller `τ` med `exp(−k · LAD(ögat) · L)`, med ljusmodellens
+`light_extinction` (0,5) och cellens bredd 10 m (halva i djurets egen
+cell); `LAD(z) = Σ blad / h` över plantor högre än `z`, bladen jämnt
+fördelade från marken. Terrängen stänger linjen där marken i cellerna
+emellan står över lutningen till målet i ögonhöjd. Bladen och höjden
+kommer ur tillväxtpasset, båda vägarna (numba-kärnan returnerar nu `leaf`
+och `height`; numpy-vägen sparar sina): sikten ser samma krontak som
+ljuset delas i, och den står still mellan florapassen. Krontaket ur
+kärnan mot numpy-vägens efter två florapass: största relativa skillnad
+4,4e-16, samma nollmönster.
+
+Ögonhöjden (`phenotype.ogonhojd_m`) är huvudets mitt i förlagans stående
+hållning, och för den som vid förra synrundan inte såg någon artfrände
+höftens höjd plus avståndet från höften till huvudet: spaning, rest på
+bakbenen. 0,13/0,21/0,26 m stående och 0,28/0,43/0,54 m spanande vid
+0,3/1/2 kg.
+
+`τ` har tre läsare: sektorperceptet väger varje cells bidrag med `τ`, en
+artfrände syns med sannolikheten `τ` till sin cell (en dragning per
+kandidat), och budgetens mål väljs bara bland celler som syns (en
+dragning per cell; den egna cellen ses alltid).
+
+**Kostnaden.** Första versionen räknade plantornas höjd ur lagret varje
+tick, 30 ms per tick av 200 under profilering (`skott_hojd` över 270 000
+plantor och en `bincount` per ögonhöjd). Med krontaket ur tillväxtpasset
+kostar siktlinjen 4 ms per tick av 150 (`oppen6-256` frö 2, 200 tick,
+cProfile). En numba-kärna som räknade höjden själv var långsammare än
+numpy (97 ms, 38 ms med egen interpolation) och slängdes.
+
+**Utfall** (`oppen6-256` frö 1–4, 400 tick, 0374 → 0375):
+
+```
+                                   frö 1     frö 2     frö 3     frö 4
+artfrände i sikte vid besluten     24 → 6    61 → 22   54 → 25   49 → 13 %
+medelbestånd tick 100–400          15 → 20   86 → 55   70 → 53   50 → 28
+födslar                             4 → 9    70 → 32   70 → 45   43 → 14
+par kvar inom 50 m efter 10 tick  .29 → .35 .52 → .45 .51 → .45 .66 → .48
+förflyttning, m per tick            7 → 6    32 → 22   21 → 17    7 → 15
+```
+
+`oppen6` frö 1, 400 tick: 40 → 31 djur, 15 födslar, 30 dödsfall (0374:
+39, 81, 58); 28 ms per tick (35), med färre djur.
+
+**Tolkning.** Sikten ensam tar kontakten: djuren ser en artfrände i en
+fjärdedel till en tiondel av besluten, flocken förlorar sin ram och
+parningen sina möten. Det är vad proben förutsade, och skälet till att
+dämpningen beslutades tillsammans med kontaktkanalen. Förbehåll: spaningen
+kostar ännu ingenting (tiden ur budgeten är inte byggd), terrängen är
+cellvis och skymmer därför grövre än den verkliga, och dragningarna per
+kandidat och cell ändrar slumpströmmen, så att enskilda frön inte går att
+jämföra bana för bana.
 
 ### Tidsbudgetens mål för födan (0374)
 

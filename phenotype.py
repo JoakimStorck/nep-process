@@ -1880,6 +1880,34 @@ def strovfart_m_min(M_kg, rho_kg_m2):
     return rackvidd_m(M_kg) / np.maximum(1e-12, t_plats)
 
 
+_OGA_TAB = None
+
+
+def ogonhojd_m(M_kg, spanar=False):
+    """
+    Ögats höjd över marken i meter (0375, `docs/synens-axlar.md` 4). Stående:
+    huvudets mitt i förlagans stående hållning (`djurets_forlaga.hallning`).
+    Spanande, rest på bakbenen: höftens höjd plus avståndet från höften till
+    huvudet längs ryggen och halsen. 0,13 / 0,21 / 0,26 m stående och 0,28 /
+    0,43 / 0,54 m spanande vid 0,3 / 1 / 2 kg. Förlagan är en ritkonvention
+    med beslutade mått (`docs/djurens-anatomi.md` 4.3); tabellen räknas en
+    gång och interpoleras i ln M. Skalär eller array.
+    """
+    global _OGA_TAB
+    if _OGA_TAB is None:
+        import djurets_forlaga as F
+        Ms = np.exp(np.linspace(np.log(0.01), np.log(50.0), 40))
+        st = np.empty(Ms.size); sp = np.empty(Ms.size)
+        for i, M in enumerate(Ms):
+            p_ = F.hallning(F.kropp(M=float(M)), "star")
+            st[i] = p_["C"][1]
+            sp[i] = p_["hoft"][1] + abs(p_["C"][0] - p_["hoft"][0])
+        _OGA_TAB = (np.log(Ms), st, sp)
+    lnM, st, sp = _OGA_TAB
+    x = np.log(np.maximum(1e-3, np.asarray(M_kg, dtype=np.float64)))
+    return np.where(np.asarray(spanar, dtype=bool), np.interp(x, lnM, sp), np.interp(x, lnM, st))
+
+
 def fardfart_m_min(M_kg):
     """Föredragen travfart i meter per minut."""
     return FARD_M_S_REF * 60.0 * np.maximum(1e-6, M_kg) ** FARD_EXP
