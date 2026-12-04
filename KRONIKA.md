@@ -2950,7 +2950,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | invandrarna kommer in ensamma, fast en flock korsar en linje tillsammans | världen, P10 | **öppen**, beslutat 4 december — punkt 5 i paketet |
 | — | djuren håller inte kontakten genom ängen: med siktlinjen (0375) syns en artfrände i 6–25 % av besluten, och kontaktropet (0376) når 47 m medan djuren står hundratals meter isär; födslarna halverade mot 0374 | perceptionen, P5 | **öppen**, mätt 4 december |
 | — | beslutsintervallet binder: djuren går 6–22 m per dygnstick och ser under 10 m i ängen, så kamrater tappar varandra inom en tick | världen, P5 | **öppen**, beslutat 4 december — djuren i tätare takt än växterna, varje pass i sin takt (`docs/varldens-skala.md` 2.3) |
-| — | separationszonen är 0,35 av synvidden, 25–42 m, utan källa: hälften av flockens förlorade beslut sker innanför den. Krympt till 0,05 stiger födslarna 116 → 163 och sammanhållningen 0,47 → 0,54. Förslag: avståndet ur kroppen | rörelsen, P5 | **öppen**, mätt 4 december — väntar på beslut |
+| — | separationszonen är 0,35 av synvidden, 25–42 m, utan källa: hälften av flockens förlorade beslut sker innanför den. Krympt till 0,05 stiger födslarna 116 → 163 och sammanhållningen 0,47 → 0,54 | rörelsen, P5 | **öppen**, mätt 4 december — förslaget är flockningen ur beteenden (`docs/synens-axlar.md` 11), väntar på beslut |
 
 
 ### Vad mätningarna ändrade i planen

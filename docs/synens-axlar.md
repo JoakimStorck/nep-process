@@ -1475,6 +1475,115 @@ vid synvidden 70–120 m, och har ingen källa. Krympt till 0,05 (3,5–6 m)
 stiger födslarna 116 → 163 och sammanhållningen 0,47 → 0,54. Det är zonen
 som binder, och behovet prövas om när den följer kroppen.
 
+### Flockningen ur beteenden — *Förslag* (4 december)
+
+Användaren 4 december: flockningens parametrar är fel satta, och boidsdelen
+hör inte hemma i en modell som ska vara mer än boids. Flockbeteendet byggs om
+från grunden som en beteendedriven algoritm.
+
+**Varför.** Kärnan ovan är Reynolds tre krafter, viktade med andelar av
+synvidden. Separationszonen är 0,35 av synvidden, 25–42 m för djur på
+0,4 kg, och har ingen källa. Hälften av flockens förlorade beslut sker
+innanför den, och den maskerade sällskapsbehovet (avsnittet ovan). Det vi
+har byggt sedan dess bär inte på boids och står kvar: affiniteten i tid
+(0379), flockens minne (0373), kontaktropet (0376), siktlinjen och
+spaningen (0375), häckningsfasens synkronisering.
+
+**Principen.** Flocken är ett utfall av två slags beslut som varje djur
+fattar: vad det gör (beta, vila, förflytta sig) och vilka det håller sig
+till. Inga krafter mot tyngdpunkter, ingen medelkurs och inga avstånd som
+andelar av synvidden.
+
+1. **Kontakten ur perceptionen.** Ett djur har kontakt med en kamrat när
+   det ser den genom siktlinjen eller hör den. Kontaktavståndet blir så
+   långt som landskapet tillåter: långt på öppen mark, nära i ängen
+   (användaren 4 december, §4). Det finns ingen konstant för det. Den som
+   tappat kontakten med alla kamrater söker dem, med minnet och ropet.
+
+2. **Sällskapsbehovet riktat mot kamraterna.** Sällskap är ett
+   homeostatiskt behov (Matthews & Tye 2019, figur 1). Underskottet räknas
+   mot de kamrater djuret har kontakt med, viktat med affiniteten. En
+   främling mättar lite, så det ensamma djuret dras till gruppen det möter,
+   och affiniteten växer medan det stannar. Behovet konkurrerar i
+   behovstrappan som hungern och kylan. Verkan finns inom ett dygn:
+   gnagare som isolerats 2–48 timmar söker mer sällskap (s. 6). Den
+   prövade patchen (`patches/0380-sallskapsbehovet-provat.diff`) räknade
+   underskottet mot den närmaste och verkade genom kohesionen. Här är målet
+   kamraterna, och verkan är ett eget anspråk.
+
+3. **Individavståndet ur betet.** Får sprider ut sig medan de betar för att
+   öka betesytan per individ, och packar ihop vid uppbrott och fara
+   (Ginelli m.fl. 2015, sammanfattningen). Det minsta avståndet är alltså
+   det där grannens bete minskar det egna intaget. Det följer av räckvidden,
+   steget och hur mycket som växer där: tätt i frodig växtlighet, glest i
+   mager. Som kontroll: mellan närmaste grannar hos betande får 1,7–8,6 m
+   beroende på ras (Arnold & Dudzinski 1978, andrahandsuppgift), alltså en
+   till sju kroppslängder. För modellens djur på 0,4 kg, med bålen omkring
+   16 cm, motsvarar det 0,3–2 m. *Förbehåll:* betet räknas i dag per cell
+   på 10 m, så ett avstånd under cellen kräver ätplatser inom cellen (§10b,
+   *Betet som ätplatser*). Tills dess är separationen bara en
+   kollisionsgräns i kroppens skala, en kroppslängd. Det är geometri och
+   inte en kalibrerad konstant.
+
+4. **Att göra som kamraterna gör.** Detta ersätter alignment.
+   Synkroniseringen gäller aktiviteten, inte kursen.
+   - Hos får ökar sannolikheten att bli aktiv med antalet aktiva och
+     minskar med antalet inaktiva, och omvänt för att bli inaktiv
+     (Gautrais m.fl. 2007, sammanfattningen).
+   - När en bryter upp följer de andra med takten
+     `μ(D, S) = α · D^β / S^γ`, där D är antalet som gått och S antalet som
+     står kvar. Med α = 0,19 s⁻¹, β = 1,16 och γ = 0,6 (Pillot m.fl. 2011,
+     ekvation 1 och figur 3G, får i grupper om 2–8). De som gått drar, och
+     de som står kvar håller tillbaka.
+   - I modellen byter djuret aktivitet i tidsbudgeten (§10b) med en takt som
+     beror på vad kamraterna i kontakt gör. D och S viktas med affiniteten;
+     det är vårt tillägg och inte källans.
+   - Den som följer går mot den den följer, inte efter en medelkurs.
+   - Takten är i sekunder, så inom en timtick är följandet i praktiken
+     omedelbart. I händelsekalendern (`docs/varldens-skala.md` 2.3) blir ett
+     uppbrott en händelse som kamraterna reagerar på.
+
+5. **Vem som bryter upp.** I ett par som tjänar på att beta tillsammans
+   synkroniseras beteendet, och en av dem blir ledare utan att ha några
+   särskilda egenskaper; rollen följer de energiska reserverna (Rands m.fl.
+   2003, återgivet i Rands m.fl. 2008). Hos slättzebror är de som leder
+   hondjur med tillfälligt höga energibehov (Fischhoff m.fl. 2007, återgivet
+   i Rands 2008). Majoritetsbeslut kostar gruppen mindre än att en individ
+   bestämmer (Conradt & Roper 2003). I modellen kommer uppbrottet ur det
+   egna behovet genom tidsbudgeten, så den hungrigaste eller den som fryser
+   mest bryter upp först. Följandet i punkt 4 ger en majoritetsliknande
+   dynamik av sig själv, eftersom de som står kvar håller tillbaka. Rangen
+   kan väga in senare.
+
+6. **Senare:** rovdjuren, packningen vid fara (Ginelli 2015) och den
+   själviska flocken (Hamilton 1971).
+
+**Det som tas bort**, när ersättningen är mätt (regeln i CLAUDE.md):
+separationen, kohesionen och alignmenten i `_flock_anspravk`, `REP_ZONE`,
+`avstandsvikt`, `alignment_vikt` och kohesionen mot tyngdpunkten i
+sektorperceptet (`_soc_sectors`).
+
+**Byggordning**, en patch i taget med mätning på fyra frön:
+
+| steg | vad | när |
+|---|---|---|
+| a | separationen som kollisionsgräns, en kroppslängd | vid dygnstick |
+| b | kontakten och sällskapsbehovet som anspråk, med kohesionen kvar så länge | vid dygnstick |
+| c | aktiviteten synkroniseras och uppbrotten följs (4–5) | med timticken och kalendern (steg e) |
+| d | individavståndet ur betet (3) | med ätplatserna |
+| e | boidskrafterna bort | när a–c är mätta |
+
+**Måttet ändras med algoritmen.** "Par inom 50 m" mäter avståndet i boids.
+Det nya måttet är andelen djur med en kamrat i kontakt, fördelningen av
+avståndet till närmaste kamrat, och hur länge kontakten varar.
+
+**Källor** (`refs/README.md` 15): Pillot 2011 och Conradt & Roper 2003 finns
+som pdf, Rands 2008 som fulltext. Ginelli 2015, Gautrais 2007, Rands 2003,
+Arnold & Dudzinski 1978 och Hamilton 1971 är lästa bara genom
+sammanfattningar eller andrahandsuppgifter. Talen i punkt 3 och 4 som inte
+är märkta med figur eller ekvation ska kontrolleras mot originalet innan de
+byggs in.
+
 ### Falsifierat
 
 - **"Den höjda farten bröt flockningen"** (0233): flockningen är bäst uppmätt
