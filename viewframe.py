@@ -173,7 +173,7 @@ _TRAIT_RANGE = {
 # "inget anspråk vann", vilket är ett verkligt utfall och inte en frånvaro.
 FAUNA_CLAIMS: tuple[str, ...] = (
     "", "flykt", "svält", "nedkylning", "jakt", "parning", "födosök",
-    "termoreglering", "flock",
+    "termoreglering", "flock", "sällskap",
 )
 _CLAIM_IDX = {namn: i for i, namn in enumerate(FAUNA_CLAIMS)}
 

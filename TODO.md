@@ -322,8 +322,11 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    Byggordning a–e där; a–b vid dygnstick, c med timticken. *Beslutat 4
    december.* Höftens höjd ur Pontzer först (0380: ögat lägre, artfrände i
    sikte 19 → 13 %). *Steg a klart (0381):* separationen är en bållängd,
-   sammanhållningen 0,31 → 0,54, födslarna 85 → 87. Nästa: steg b, kontakten
-   och sällskapsbehovet mot kamraterna.
+   sammanhållningen 0,31 → 0,54, födslarna 85 → 87. *Steg b klart (0382):*
+   sällskapsbehovet som anspråk, födslarna 87 → 125, närmaste granne
+   närmare; behovet är nästan alltid fullt, eftersom kontakten binder vid
+   dygnstick; `oppen6` frö 1 dör ut (följs upp). Nästa: steg c med timticken,
+   alltså efter takterna (punkt 5, steg c–e).
 6. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
 7. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371

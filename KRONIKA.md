@@ -2811,6 +2811,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0380~~ | höftens höjd ur Pontzer 2007, `0,104 · M^0,472` m, i stället för λ/2; benet står böjt, halsen och ögat lägre | anatomin, P5 | **klart**, se nedan — ögat 0,26 → 0,19 m vid 2 kg; artfrände i sikte 19 → 13 %, födslarna 116 → 85 (frö 1–4) |
 | ~~0381~~ | separationen är en kollisionsgräns: en bållängd i stället för 0,35 av synvidden (25–42 m) | rörelsen, P5 | **klart**, se nedan — par kvar inom 50 m efter tio tick 0,31 → 0,54, födslarna 85 → 87 (frö 1–4) |
 | ~~—~~ | separationszonen var 0,35 av synvidden, 25–42 m, utan källa: hälften av flockens förlorade beslut skedde innanför den | rörelsen, P5 | **klart** i 0381 |
+| ~~0382~~ | sällskapsbehovet som eget anspråk: kontakten är affiniteten till dem djuret ser eller hör, underskottet driver behovet med ett dygns tidskonstant, och anspråket `sällskap` siktar mot kamraterna | rörelsen, P5 | **klart**, se nedan — födslarna 87 → 125 och närmaste granne närmare (frö 1–4); `oppen6` frö 1 dör ut |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3036,6 +3037,58 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Sällskapsbehovet som anspråk (0382)
+
+Steg b i flockningen ur beteenden (`docs/synens-axlar.md` 11).
+
+**Mekanismen.** Sällskap som homeostatiskt behov (Matthews & Tye 2019,
+`refs/matthews-2019.pdf`, figur 1).
+- *Kontakten* är summan av affiniteten till dem djuret såg i sin senaste
+  synrunda och till den det senast hörde ropa, högst ett. En främling väger
+  lite och en kamrat mycket. Den sätts i `Population._acquire_neighbours`
+  (`_sallskap`: kontakten och platsen viktad med affiniteten), och ropet bär
+  nu ropets id (`_hort`).
+- *Behovet* följer underskottet `1 − kontakten` med tidskonstanten
+  `sallskapsbehov_tau_dygn` = 1 dygn. Det är en storleksordning: 2–48 h
+  isolering hos gnagare enligt Matthews & Tye s. 6, och Matthews 2016
+  visar ökningen bara som en trend.
+- *Anspråket* `sällskap` har styrkan `behovet · (2·sociability − 1)`. Det
+  siktar mot de sedda viktade med affiniteten, annars mot den hörda, annars
+  mot flockens minne, och tystnar inom en bållängd från målet.
+- `viewframe.FAUNA_CLAIMS` har fått namnet sist, index 9.
+
+Boidsflockningen står kvar.
+
+**Utfall** (frö 1–4 mot 0381; kontaktmåtten ur `kontakt.py`, tick 100–300):
+
+```
+oppen6-256, 400 tick                frö 1      frö 2      frö 3      frö 4
+medelbestånd tick 100–400           21 → 21    59 → 71    48 → 50    38 → 55
+födslar                              5 → 0     28 → 50    25 → 45    29 → 30
+närmaste granne p50 (tick 100–300) 186 → 179   90 → 70    97 → 79   135 → 96 m
+kamrat inom 10 m                   .03 → .01  .10 → .13  .09 → .09  .05 → .06
+par inom 10 m varar, medel          25 → 3     20 → 16    14 → 11    10 → 14 tick
+par kvar inom 50 m efter 10 tick   .56 → .20  .54 → .52  .48 → .40  .59 → .43
+
+oppen6, 400 tick                    frö 1      frö 2      frö 3      frö 4
+medelbestånd tick 100–400           31 → 12    41 → 65    25 → 47    27 → 28
+födslar                             37 → 0     29 → 73     9 → 38     8 → 7
+```
+
+**Tolkning.** Behovet ger fler födslar och ett större bestånd i båda
+scenarierna, och djuren står närmare varandra. Andelen med en kamrat nära är
+oförändrad, så kontakten hålls inte bättre. Att par inom 50 m håller ihop
+sämre är ett boidsmått och väger mindre. Behovet är nästan alltid fullt
+(median 1,0): affiniteten når sällan högt när djuren ser varandra under
+10 m och tar ett steg på 6–22 m per dygn. Behovet stannar alltså vid
+kontaktens gräns, och nästa steg är synkroniseringen med timticken
+(steg c).
+
+**Förbehåll.** `oppen6` frö 1 dör ut, med 0 födslar och 4 djur kvar mot 37
+födslar före. Frö 2–3 får fler. Det är ett av åtta frön och inom den
+spridning `oppen6` frö 1 har haft, 17–53 födslar mellan körningar. Det
+följs upp.
 
 ### Separationen som kollisionsgräns (0381)
 

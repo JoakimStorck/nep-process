@@ -5000,7 +5000,7 @@ class Population:
         self._n_rop += len(rop)
         self._n_hort += int(hor.sum())
         for k in np.flatnonzero(hor):
-            alive[k]._hort = (float(rx[b[k]]), float(ry[b[k]]))
+            alive[k]._hort = (float(rx[b[k]]), float(ry[b[k]]), int(rid[b[k]]))
 
     def _acquire_neighbours(self, alive: list, idx: list) -> dict:
         """
@@ -5029,6 +5029,10 @@ class Population:
         out: dict = {}
         if not idx:
             return out
+        # Kontakten genom synen (0382): nollställs för varje sensande djur och
+        # sätts i flockslingan nedan för dem som ser någon.
+        for i in idx:
+            alive[i]._sallskap = None
 
         fslots = np.asarray(self._fauna_slots(), dtype=np.int64)
         if fslots.size == 0:
@@ -5304,6 +5308,11 @@ class Population:
                 else:
                     fl[k] = v
             hx = hy = 0.0
+            # Kontakten (0382, `docs/synens-axlar.md` 11, steg b): summan av
+            # affiniteten till dem djuret ser, och platsen de står på viktad
+            # med den. En främling väger lite, en kamrat mycket.
+            s_kont = 0.0
+            kx = ky = 0.0
             for t in rad:
                 sl = int(cand_slot[t])
                 cid = int(st.id[sl])
@@ -5315,6 +5324,18 @@ class Population:
                 if h is not None:
                     hx += w * math.cos(h)
                     hy += w * math.sin(h)
+                ddx = float(st.pos_x[sl]) - float(a.x)
+                ddy = float(st.pos_y[sl]) - float(a.y)
+                if self.grid.torus:
+                    _ex, _ey = float(self.grid.extent_x), float(self.grid.extent_y)
+                    ddx -= _ex * round(ddx / _ex)
+                    ddy -= _ey * round(ddy / _ey)
+                s_kont += w
+                kx += w * ddx
+                ky += w * ddy
+            if s_kont > 0.0:
+                a._sallskap = (min(1.0, s_kont), float(a.x) + kx / s_kont,
+                               float(a.y) + ky / s_kont)
             ch = math.cos(-float(a.heading)); sh_ = math.sin(-float(a.heading))
             a._flock_align = (hx * ch - hy * sh_, hx * sh_ + hy * ch)
 

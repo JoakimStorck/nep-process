@@ -241,6 +241,14 @@ class AgentParams:
     # sense_alert_thresh:  u-signal som räknas som "detekterad" (0=ingenting, 1=max)
     sense_idle_dygn: float = 10.0
     sense_alert_dygn: float = 3.0
+    # Sällskapsbehovets tidskonstant (0382, `docs/synens-axlar.md` 11, steg
+    # b): behovet närmar sig underskottet av kontakt med kamraterna med den
+    # här takten, åt båda hållen. *Storleksordning ur källa, svag:* gnagare som
+    # isolerats 2–48 timmar ägnar mer tid åt socialt beteende (Matthews & Tye
+    # 2019, s. 6, refs/matthews-2019.pdf); Matthews m.fl. 2016 prövar bara 24
+    # timmar och visar ökningen hos kontrollerna bara som en trend (fig. 6E).
+    # Ett dygn är valt därefter, och märks som storleksordning.
+    sallskapsbehov_tau_dygn: float = 1.0
     sense_alert_thresh: float = 0.15
 
     # **Sinnenas kostnad som andel av basalen (0232).**
@@ -4342,6 +4350,10 @@ class Agent:
             if f is not None:
                 A.append(f)
 
+        f = self._sallskap_anspravk(soc)
+        if f is not None:
+            A.append(f)
+
         # **Ingen utforskning som anspråk.** Den var ett anspråk utan bäring,
         # och att ge den MLP:ns `y[0]` såg ut som en lösning men var det inte:
         # med `explore_drive` medianen 0,50 mot hungerns 0,21 vann den 58
@@ -4391,6 +4403,49 @@ class Agent:
             return None
         rf = float(self.AP.ray_len_front)
         return (math.atan2(dym, dxm), dm / max(rf, 1e-9), float("nan"), 1.0, 1.0)
+
+    def _sallskap_anspravk(self, soc):
+        """
+        Sällskapsbehovets anspråk (0382, `docs/synens-axlar.md` 11, steg b).
+        Styrkan är behovet gånger `soc_bias = 2·sociability − 1`; ett asocialt
+        djur har inget. Målet är, i ordning: platsen för dem djuret ser,
+        viktad med affiniteten; platsen för den det senast hörde ropa;
+        flockens minne av var kamraten sågs. Inget mål, inget anspråk.
+        Står djuret inom en bållängd från målet har det kontakt och inget att
+        begära.
+
+        Returnerar anspråket eller None.
+        """
+        sb = 2.0 * float(soc) - 1.0
+        beh = float(getattr(self, "_sallskapsbehov", None) or 0.0)
+        st = beh * sb
+        if st <= 0.0:
+            return None
+        mal = None
+        sall = getattr(self, "_sallskap", None)
+        if sall is not None:
+            mal = (sall[1], sall[2])
+        else:
+            h = getattr(self, "_hort", None)
+            if h is not None:
+                mal = (h[0], h[1])
+        if mal is not None:
+            dxm = mal[0] - self.x
+            dym = mal[1] - self.y
+            if self.grid.torus:
+                ex, ey = float(self.grid.extent_x), float(self.grid.extent_y)
+                dxm -= ex * round(dxm / ex)
+                dym -= ey * round(dym / ey)
+            if math.hypot(dxm, dym) * LENGTH_UNIT_M <= float(balens_langd_m(max(1e-6, self.body.M_wet()))):
+                return None
+            baring = math.atan2(dym, dxm)
+        else:
+            m = self._flock_minne()
+            if m is None:
+                return None
+            baring = m[0]
+        bias = clamp(self._signed_angle(baring - self.heading) / math.pi, -1.0, 1.0)
+        return ("sällskap", styrning.NIVA_VARDAG, min(1.0, st), bias, 0.0, 1.0)
 
     def _flock_minne(self):
         """
@@ -5395,6 +5450,29 @@ class Agent:
                 v = float(getattr(self, "last_speed", 0.0)) * float(ctx.dt)
                 m[0] += v * math.cos(m[2])
                 m[1] += v * math.sin(m[2])
+
+        # Sällskapsbehovet (0382). Sällskap som homeostatiskt behov (Matthews &
+        # Tye 2019, figur 1): kontakten är summan av affiniteten till dem
+        # djuret såg i sin senaste synrunda (`_sallskap`, satt av
+        # `Population._acquire_neighbours`) och till den det senast hörde ropa,
+        # högst ett. Underskottet `1 − kontakten` är fullt för det ensamma och
+        # för det som bara ser främlingar, noll bland kamrater. Behovet följer
+        # underskottet med `sallskapsbehov_tau_dygn` och bär anspråket
+        # `sällskap` (`_sallskap_anspravk`).
+        _sall = getattr(self, "_sallskap", None)
+        _kont = float(_sall[0]) if _sall is not None else 0.0
+        _h = getattr(self, "_hort", None)
+        if _h is not None and len(_h) > 2:
+            _fl = getattr(self, "_flock", None) or {}
+            _kont += float(_fl.get(int(_h[2]), 0.0))
+        _und = 1.0 - min(1.0, _kont)
+        _beh = getattr(self, "_sallskapsbehov", None)
+        if _beh is None:
+            _beh = _und
+        else:
+            _tau = float(self.AP.sallskapsbehov_tau_dygn) * float(DYGN)
+            _beh = _und + (_beh - _und) * math.exp(-float(ctx.dt) / max(_tau, 1e-12))
+        self._sallskapsbehov = _beh
 
         nb_mem = None
         if detected is not None:

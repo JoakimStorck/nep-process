@@ -1569,7 +1569,7 @@ sektorperceptet (`_soc_sectors`).
 | steg | vad | när |
 |---|---|---|
 | a | separationen som kollisionsgräns, en bållängd — *byggt, 0381* | vid dygnstick |
-| b | kontakten och sällskapsbehovet som anspråk, med kohesionen kvar så länge | vid dygnstick |
+| b | kontakten och sällskapsbehovet som anspråk, med kohesionen kvar så länge — *byggt, 0382* | vid dygnstick |
 | c | aktiviteten synkroniseras och uppbrotten följs (4–5) | med timticken och kalendern (steg e) |
 | d | individavståndet ur betet (3) | med ätplatserna |
 | e | boidskrafterna bort | när a–c är mätta |
@@ -1581,6 +1581,41 @@ separationszonen är bålens längd (`phenotype.balens_langd_m`, 16 cm vid
 artfrände i sikte 13 → 15 %, födslarna 85 → 87 och medelbeståndet
 oförändrat. Kohesionens och alignmentens avståndsvikter räknas nu från
 kollisionsgränsen; de tas bort i steg e.
+
+*Steg b byggt (0382).* Kontakten är summan av affiniteten till dem djuret
+såg i sin synrunda (`Population._acquire_neighbours`, `_sallskap`) och till
+den det senast hörde ropa (`_hort` bär nu ropets id), högst ett.
+Underskottet `1 − kontakten` drar behovet med tidskonstanten
+`AgentParams.sallskapsbehov_tau_dygn` = 1 dygn (storleksordning, svag
+källa). Anspråket `sällskap` (`Agent._sallskap_anspravk`, nivå vardag) har
+styrkan `behovet · soc_bias` och siktar mot de sedda viktade med
+affiniteten, annars mot den hörda, annars mot flockens minne; inom en
+bållängd från målet tystnar det. *Mätt* (frö 1–4 mot 0381, tick 100–400
+utom kontaktmåtten, `kontakt.py`):
+
+```
+oppen6-256, 400 tick                frö 1      frö 2      frö 3      frö 4
+medelbestånd tick 100–400           21 → 21    59 → 71    48 → 50    38 → 55
+födslar                              5 → 0     28 → 50    25 → 45    29 → 30
+närmaste granne p50 (tick 100–300) 186 → 179   90 → 70    97 → 79   135 → 96 m
+kamrat inom 10 m                   .03 → .01  .10 → .13  .09 → .09  .05 → .06
+par inom 10 m varar, medel          25 → 3     20 → 16    14 → 11    10 → 14 tick
+par kvar inom 50 m efter 10 tick   .56 → .20  .54 → .52  .48 → .40  .59 → .43
+
+oppen6, 400 tick                    frö 1      frö 2      frö 3      frö 4
+medelbestånd tick 100–400           31 → 12    41 → 65    25 → 47    27 → 28
+födslar                             37 → 0     29 → 73     9 → 38     8 → 7
+```
+
+Summerat i `oppen6-256`: födslarna 87 → 125, medelbeståndet 166 → 196,
+närmaste granne närmare i alla fyra frön; i `oppen6` födslarna 83 → 118 men
+frö 1 dör ut (0 födslar, 4 djur kvar). Andelen med en kamrat inom 10 m
+ändras knappt (7 → 7 %), och par inom 50 m håller ihop sämre (0,54 →
+0,39). Behovet är nästan alltid fullt: median 1,0, över 0,5 i 80–93 % av
+besluten, eftersom affiniteten sällan når högt när djuren ser varandra
+under 10 m och tar ett steg på 6–22 m per dygn. Sällskapet vinner 10–21 %
+av besluten. Kontakten är alltså behovets gräns vid dygnstick;
+synkroniseringen och uppbrotten (steg c) behöver timticken.
 
 **Måttet ändras med algoritmen.** "Par inom 50 m" mäter avståndet i boids.
 Det nya måttet är andelen djur med en kamrat i kontakt, fördelningen av
