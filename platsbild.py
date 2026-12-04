@@ -13,7 +13,7 @@ Två steg, så att samma tillstånd kan fotograferas från flera håll utan att
 köras om:
 
     # 1. kör scenariot och spara underlaget
-    python platsbild.py --scenario scenarios/f6-256.yaml --seed 1 \\
+    python platsbild.py --scenario scenarios/arkiv/f6-256.yaml --seed 1 \\
         --ticks 4566 --underlag runs/bild/u.npz
 
     # 2. rita från en eller flera kameror

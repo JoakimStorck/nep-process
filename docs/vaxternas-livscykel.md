@@ -1166,7 +1166,7 @@ B_eq(cell) = min( a_L · ε · PAR · f(Λ),                    ljusets tak
   omkring 25 kg per cell, båda svagt beroende av vattnet.
 
 **Byggt i 0272: starten ur skattningen** (`flora.sadd: jamvikt`,
-`scenarios/f6-256-utan-fauna-jamvikt.yaml`). `jamvikt.skatta` ger
+`scenarios/arkiv/f6-256-utan-fauna-jamvikt.yaml`). `jamvikt.skatta` ger
 väntevärdena per cell ur `jamvikt_parametrar.yaml`. `_seed_flora_jamvikt`
 drar sedan ett Poisson-antal plantor per cell, med massorna ur den uppmätta
 storleksfördelningen (51 kvantiler av massa genom medel, eftersom en

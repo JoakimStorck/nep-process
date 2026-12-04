@@ -94,7 +94,7 @@ commitmeddelanden och dokument skrivs på svenska.
 
 Rökprov (invariantsviten ska godkännas):
 
-    python run_headless.py --scenario scenarios/liten6.yaml \
+    python run_headless.py --scenario scenarios/oppen6.yaml \
         --ticks 400 --seed 1 --stats --report-every 400 --check-every 100
 
 Bitprov för icke-dynamiska ändringar: samma kommando på ren HEAD respektive

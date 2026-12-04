@@ -16,7 +16,7 @@ kör några tick och mäter sedan, utanför ticken,
     nivå 0 första gången och en vecka senare, och en förfrågan som en kamera
     i världens mitt skulle göra (nivå 0 nära, grövre längre bort).
 
-    python bildmatning.py --scenario scenarios/f6-1024-utan-fauna-jamvikt.yaml \\
+    python bildmatning.py --scenario scenarios/arkiv/f6-1024-utan-fauna-jamvikt.yaml \\
         --seed 1 --varm 7 --matt 14
 
 Talen skrivs som en rad `RESULTAT {...}` (json) sist, för krönikan.

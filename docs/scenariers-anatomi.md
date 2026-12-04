@@ -1,6 +1,6 @@
 # Scenariers anatomi
 
-*Reviderad 25 september 2026. **Det här dokumentet är den gällande sanningen
+*Reviderad 25 september 2026; scenarierna (3) 4 december. **Det här dokumentet är den gällande sanningen
 om scenariofilen:** vad ett scenario är, vilka sektioner det har, hur det möter
 kommandoraden, vilka scenarier som finns och vad som gör en körning ogiltig.
 Världens fysik — skala, tid, klimatets position — ägs av
@@ -123,20 +123,34 @@ fullständiga sanningen är filen plus kommandoraden i `console.log`.
 
 ## 3. Scenarierna som finns — *Byggt*
 
+Sedan 4 december (0367) är de gällande scenarierna de som körs på den öppna
+regionen (`varld.rand: oppen`, `docs/varldens-skala.md` 5.3).
+
 | fil | värld | syfte |
 |---|---|---|
-| `f6-256` | 256x256, terräng, bördighet 4 | **referensvärlden**; 80 grundare i tre fläckar |
-| `f6-256-utan-fauna` | som `f6-256` | floran ensam; p201, 968a195, 118b2e4 |
-| `f6-256-mager` | bördighet 1 | har världen rumslig struktur för perceptet? |
+| `oppen6` | sexhörning med radie 36 (3 997 celler), latitud 30, longitud 8,5 | **rökprovet** (CLAUDE.md); inte ekologiskt, beståndet går 40 → 19 på 400 tick |
+| `oppen6-utan-fauna` | som `oppen6` | floran ensam i liten skala |
+
+### 3.0 Arkivet — *Beslutat* (4 december)
+
+Torusens och den platta världens scenarier ligger i `scenarios/arkiv/` med en
+arkivrad i `README.md`. De går att köra därifrån tills torusen tas bort i
+P10 steg 8, och de är historik, inte gällande scenarier:
+
+| fil | värld | syfte då |
+|---|---|---|
+| `f6-256` | 256x256, terräng, bördighet 4 | referensvärlden; 80 grundare i tre fläckar |
+| `f6-256-utan-fauna`, `f6-256-utan-fauna-jamvikt` | som `f6-256` | floran ensam; p201, 968a195, 118b2e4 |
+| `f6-256-mager` | bördighet 1 | har världen rumslig struktur för perceptet? (3.1) |
 | `f6-256-tat` | 320 grundare i tolv fläckar | samma lokala täthet per fläck, fyra gånger fler |
 | `f6-256-varm` | latitud 25 | enda ändringen mot `f6-256` |
-| `liten6` | 64x64, latitud 30 | **rökprovet** (CLAUDE.md); inte ekologiskt — beståndet faller 40 → ~11 på 600 tick |
-| `liten6-utan-fauna` | som `liten6` | floran ensam i liten skala |
+| `f6-1024-utan-fauna-jamvikt`, `f6-2048-utan-fauna-jamvikt` | 1024² och 2048² | skalmätningarna i P8 och P9 A1 |
+| `liten6`, `liten6-utan-fauna` | 64x64, latitud 30 | rökprovet till 0367; floran ensam i liten skala |
 | `f5-terrang` | 64x128, terräng | äldre terrängvärld |
 | `geo`, `geo-d-placerad-sjo` | 64x256 / 64x128, utan fauna | terrängprov; den senare med placerade former |
 | `f4-start20`, `f4-256-start20`, `f4-flock`, `f4-flock-kall`, `f4-raser` | platta | från före terrängen (Steg 6a); deras tal är förklimatkollaps (7013) |
 
-### 3.1 `f6-256-mager` — *Mätt, frågan öppen*
+### 3.1 `f6-256-mager` — *Mätt, frågan öppen* (arkiverad)
 
 Vid `bordighet 4.0` är varje landcell sluten — `bar` 20,1 % mot `hav` 20,0 % —
 och perceptets toppandel är 0,185 mot jämnfördelningens 0,167 (1014, 1015).
@@ -174,9 +188,9 @@ Se `docs/varldens-skala.md` §2.1.
 
 ## 5. Planerade ändringar — *Förslag*
 
-**`dt` i varje fil.** Fem av fjorton scenarier skriver ut den (`f6-256-mager`,
-`-tat`, `-varm`, `liten6`, `liten6-utan-fauna`); `f6-256` självt gör det inte.
-Efter ett tickbyte blir samma filnamn annars två olika världar.
+**`dt` i varje fil.** De gällande scenarierna skriver ut den (0367). Ett nytt
+scenario gör det också, så att samma filnamn inte blir två olika världar
+efter ett tickbyte.
 
 **Ett kalibreringsblock.** Kalibrerade konstanter kan inte sättas per scenario;
 ett svep kräver kodredigering eller en flagga för varje prov. Formen bör följa
@@ -193,8 +207,8 @@ kostar, så att den inte görs av misstag.
 skillnaden mot `f5-terrang`, en historia. Överst ska stå vad scenariot är till
 för och vad som gör en körning ogiltig. `f6-256-mager` och `liten6` gör redan så.
 
-**De platta `f4`-scenarierna.** Användaren avgör om de ska arkiveras; de kör, men
-ingen av dem motsvarar längre en värld modellen utvärderas i.
+**De platta `f4`-scenarierna.** *Avgjort 4 december:* arkiverade med
+torusens scenarier (3.0).
 
 ---
 
@@ -204,7 +218,7 @@ ingen av dem motsvarar längre en värld modellen utvärderas i.
 |---|---|---|
 | okända nycklar | fel på varje nivå | håller |
 | fält utan läsare | inga | **`flora.plantmassa`** |
-| `dt` utskriven | alla scenarier | **5 av 14** |
+| `dt` utskriven | alla scenarier | båda de gällande (0367) |
 | dumpad fil = kört utgångsläge | alltid | **nej**, flaggor saknas i `scenario.yaml` |
 | samma regel för fil mot flagga | en regel | **nej**, tre (§2.1) |
 | bördighetens basvärden | jämvikt vid start | näring inom 1–3 % (0202); floran ~30 % över |

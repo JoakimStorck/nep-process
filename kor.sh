@@ -2,7 +2,7 @@
 #
 # Standardiserad uppstart. Ett scenario, en utdatakatalog, full spårbarhet.
 #
-#   ./kor.sh scenarios/f4-flock.yaml runs/p106 60000 [extra flaggor...]
+#   ./kor.sh scenarios/oppen6.yaml runs/p300 60000 [extra flaggor...]
 #
 # Katalogen får scenariot, commit-hashen och hela konsolutskriften, så att en
 # körning går att förstå långt efteråt utan terminalhistorik. Att blanda ihop

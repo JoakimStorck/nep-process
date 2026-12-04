@@ -520,6 +520,8 @@ klart, före beslutet om erosionen.
    `hav_lutning`, `lambda_max_frac`, `bredd` och `hojd`; in regionens
    position på planeten och `radie`); körning till
    milstolpe med rapport. Därefter tas torusen och nyckeln bort.
+   *Torusens scenarier arkiverade 4 december (0367),* `scenarios/arkiv/`.
+   Rökprovet är `oppen6`. Urvalet för provkörning kommer i 0368.
 
 Därefter, när användaren avgjort det: omlandet (varldens-skala 6), med
 inflöde uppströms, konton och migration. Havet utanför är planetens (5.4).

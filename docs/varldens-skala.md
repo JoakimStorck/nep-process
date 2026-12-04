@@ -76,7 +76,7 @@ Hexgeometrin ger utsträckningen exakt:
 
 ```
 värld         celler        area        sida (öst–väst × nord–syd)   används av
-  64x64         4 096      0,41 km²     0,69 x 0,60 km               liten6 (rökprov)
+  64x64         4 096      0,41 km²     0,69 x 0,60 km               liten6 (arkiv; rökprovet är oppen6, 3 997 celler)
   64x128        8 192      0,82 km²     0,69 x 1,19 km               f5-terrang, geo-d
   64x256       16 384      1,64 km²     0,69 x 2,38 km               f4-*, geo (platta/äldre)
  256x256       65 536      6,55 km²     2,75 x 2,38 km               f6-256 och varianter

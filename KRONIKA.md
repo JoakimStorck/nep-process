@@ -2792,6 +2792,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0364~~ | kroppens delar på tråden: mager massa, reserv, ram, foster, askandel och moderns id per djur (protokoll 26) | bilden, P9 | **klart**, se nedan. Bitprov noll skillnad; dräktighet och diande unge prövade med satta tillstånd, eftersom de korta körningarna inte gav några |
 | ~~0365~~ | kroppen i klienten: djuret ritat ur sina delar efter förlagan, trav efter sträckan, huvudet nere vid födosök, ungen vid modern, skugga i plantornas skuggkarta | bilden, P9 | **klart**, se nedan — självtest OK; 4,3 ms JavaScript per bildruta mot 0,8 på HEAD med 680 djur |
 | ~~0366~~ | markörerna över djuren: en lodrät linje med id och massa över varje djur, ovanpå allt, på och av med M (D5) | bilden, P9 | **klart**, se nedan — 0,26 ms per bildruta för 35 synliga djur |
+| ~~0367~~ | torusens scenarier arkiverade i `scenarios/arkiv/`, rökprovet flyttat från `liten6` till `oppen6` | scenarierna, P10 | **klart**, se nedan — rökprovet på `oppen6` 9 s, invariantsviten godkänd |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3014,6 +3015,29 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Torusens scenarier arkiverade (0367)
+
+*Scenarierna, P10 steg 8 (`docs/scenariers-anatomi.md` 3).* Användaren
+4 december: alla scenarier som rör torusvärlden flyttas till ett arkiv.
+Arton av tjugo scenarier körde på torusen (`varld.rand` utelämnad, förval
+`torus`) eller på den platta världen. De ligger nu i `scenarios/arkiv/` med
+en `README.md` som arkivrad. Kvar i `scenarios/` står `oppen6` och
+`oppen6-utan-fauna`.
+
+- **Rökprovet** i CLAUDE.md körs på `oppen6` i stället för `liten6`.
+  Uppmätt med 400 tick, frö 1 och `--check-every 100`: 6,7 s körning,
+  1,5 s uppstart, 16,6 ms/tick, och invariantsviten godkänd. Faunan går
+  40 → 19, så scenariot är lika lite ekologiskt som `liten6` (40 → ~11).
+- **Arkivet går att köra** tills torusen tas bort: `liten6` från
+  `scenarios/arkiv/` gick 5 tick med invariantsviten godkänd.
+- **Hänvisningar:** sökvägarna i `platsbild.py`, `bildmatning.py` och
+  `docs/vaxternas-livscykel.md` pekar på arkivet, och exemplet i
+  `kor.sh` på `oppen6`. `platsbild.py` viker fortfarande torusen.
+- **De platta `f4`-scenarierna**, en öppen fråga i
+  scenariers-anatomi 5, är därmed avgjorda: arkiverade.
+
+Ingen kod ändrades, så bitprovet behövs inte.
 
 ### Markörerna över djuren (0366)
 
