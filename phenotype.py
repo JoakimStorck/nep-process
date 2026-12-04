@@ -1157,6 +1157,34 @@ def diet_efficiency(diet: float) -> tuple[float, float]:
     return (1.0 - d) ** DIET_EFF_EXP, d ** DIET_EFF_EXP
 
 
+def diet_vaxtatargrans() -> float:
+    """
+    Kostpreferensen där växtföda och kadaver tas upp lika bra, alltså där
+    `herb_eff = scav_eff` i `diet_efficiency`. Under gränsen ger växtföda
+    mest, och djuret är en växtätare. Löses ur funktionen i stället för att
+    skrivas som 0,5, så att gränsen följer med om verkningsgradernas form
+    ändras. Med dagens symmetriska form blir den 0,5.
+    """
+    lo, hi = 0.0, 1.0
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        h, s = diet_efficiency(mid)
+        if h > s:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def u_diet_for(diet: float, R: PhenoRanges = PhenoRanges()) -> float:
+    """
+    Traitens u (sigmoidens värde) som ger kostpreferensen `diet`; inversen
+    av `_lerp(R.diet_min, R.diet_max, u)` i `derive_pheno`.
+    """
+    span = float(R.diet_max) - float(R.diet_min)
+    return min(1.0, max(0.0, (float(diet) - float(R.diet_min)) / span)) if span > 0 else 0.5
+
+
 def assimilated_fraction(structure: float, diet_eff: float) -> float:
     """
     Andel av ingesterad massa som passerar tarmväggen.

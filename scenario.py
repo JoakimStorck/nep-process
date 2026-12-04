@@ -127,6 +127,18 @@ class FaunaSpec:
     grupp_avstand: float = 0.0
     grupp_spridning: float = 1.0
     max_antal: int = 4096
+    # Grundarnas kost (0370). "likformig": `diet` dras likformigt över hela
+    # axeln som de andra dragen. "vaxtatare": `diet` dras likformigt i den
+    # del av axeln där växtföda tas upp bättre än kadaver
+    # (`phenotype.diet_vaxtatargrans`). En värld som bara har växter vid
+    # start kan bara ha fått sina grundare från en art som lever på växter;
+    # med likformig kost var hälften asätare och svalt inom två veckor
+    # (mätt 4 december, docs/scenariers-anatomi.md 2).
+    kost: str = "likformig"
+
+
+# Grundarnas kost, se `FaunaSpec.kost`.
+KOSTER = ("likformig", "vaxtatare")
 
 
 @dataclass
@@ -288,6 +300,11 @@ class Scenario:
 
     @staticmethod
     def from_dict(d: dict) -> "Scenario":
+        def _kontrollera_kost(f: FaunaSpec) -> FaunaSpec:
+            if str(f.kost) not in KOSTER:
+                raise ValueError(f"fauna.kost måste vara en av {list(KOSTER)}, fick {f.kost!r}")
+            return f
+
         def sub(cls, key):
             raw = dict(d.get(key) or {})
             known = {f for f in cls.__dataclass_fields__}
@@ -312,7 +329,7 @@ class Scenario:
             namn=str(d.get("namn", "namnlöst")),
             varld=sub(VarldSpec, "varld"),
             flora=sub(FloraSpec, "flora"),
-            fauna=sub(FaunaSpec, "fauna"),
+            fauna=_kontrollera_kost(sub(FaunaSpec, "fauna")),
             fysiologi=sub(FysiologiSpec, "fysiologi"),
         )
 
@@ -358,6 +375,6 @@ class Scenario:
             f"{self.fauna.antal} djur i {self.fauna.flackar} fläck(ar) "
             f"radie {self.fauna.flackradie:g} vid tick {self.fauna_at_tick}, "
             f"gruppavstånd {self.fauna.grupp_avstand:g}/spridning "
-            f"{self.fauna.grupp_spridning:g}, "
+            f"{self.fauna.grupp_spridning:g}, kost {self.fauna.kost}, "
             f"fartskala {self.fysiologi.fartskala:g}"
         )

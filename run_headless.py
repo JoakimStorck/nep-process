@@ -1229,6 +1229,7 @@ def build_population(a: argparse.Namespace, seed: int, hub=None) -> Population:
         PP.fauna_spawn_patches = int(_sc.fauna.flackar)
         PP.founder_group_sep = float(_sc.fauna.grupp_avstand)
         PP.founder_group_spread = float(_sc.fauna.grupp_spridning)
+        PP.founder_kost = str(_sc.fauna.kost)
     return Population(WP=WP, AP=AP, PP=PP, seed=int(seed), hub=hub)
 
 

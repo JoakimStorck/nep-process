@@ -27,6 +27,9 @@ import time as _time
 import phenotype as _ph
 from phenotype import (
     _T_SOC,
+    _T_DIET,
+    diet_vaxtatargrans,
+    u_diet_for,
     E_GLYCOGEN_J_PER_KG,
     E_LIPID_J_PER_KG,
     skada_per_anfall,
@@ -248,6 +251,9 @@ class PopParams:
     # på spridningen inom gruppen. 0 = alla ur samma fördelning.
     founder_group_sep: float = 0.0
     founder_group_spread: float = 1.0
+    # Grundarnas kost ur scenariot (`FaunaSpec.kost`, 0370): "likformig"
+    # eller "vaxtatare".
+    founder_kost: str = "likformig"
     # Jämviktsdetektion för fördröjd insättning. Se `_fauna_release_now`.
     flora_eq_window: int = 1000
     flora_eq_tol: float = 0.01
@@ -2416,6 +2422,14 @@ class Population:
                 if _sd > 0.0:
                     _l += float(self.rng.normal(0.0, _sd))
                 raw_traits[_T_SOC] = _np.float32(_l)
+
+            # Grundarnas kost (0370). Som växtätare dras `diet` likformigt i
+            # fenotyprummet under gränsen där växtföda tas upp bättre än
+            # kadaver; samma logit-invers som ovan. Övriga drag är orörda.
+            if str(self.PP.founder_kost) == "vaxtatare":
+                _ug = u_diet_for(diet_vaxtatargrans())
+                _ud = float(self.rng.uniform(_eps, max(_eps, _ug - _eps)))
+                raw_traits[_T_DIET] = _np.float32(math.log(_ud / (1.0 - _ud)))
 
             pheno_tmp  = derive_pheno(raw_traits)
             h1 = int(pheno_tmp.hidden_1)

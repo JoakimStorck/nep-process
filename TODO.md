@@ -620,8 +620,11 @@ finns i krönikan.
   *ny 4 december:* grundarna svälter, 41 av 80 inom 8 tick i `oppen6-256`
   och 23 av 40 inom 14 tick på torusens `liten6`; ingen randeffekt.
   Orsaken mätt: grundarnas `diet` är likformig 0–1, och asätarna kan inte
-  leva på växter. *Reserven ur kroppen klar (0369).* *Beslutat
-  4 december (väg a):* scenariot anger grundarnas kost.
+  leva på växter. *Klart:* reserven ur kroppen (0369), och scenariot anger
+  grundarnas kost (0370, `kost: vaxtatare`). I `oppen6-256` svalt 1 av 80
+  grundare på 400 tick, och beståndet stod på 58–81. Kvar: 74 av 80
+  grundare går ut över randen inom 10 tick, och födslarna är omkring 7 på
+  400 tick.
 - P10: invandrarna studsar tillbaka över randen, hälften inom en tick
   (mätt 4 december). Antalen balanserar, men få når in i regionen.
 - P6: plantor i sjöar svälter av torka i stället för att kvävas; 2,5 % av

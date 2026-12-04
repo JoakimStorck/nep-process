@@ -32,6 +32,7 @@ fauna:
   flackar: 2
   flackradie: 12.0
   max_antal: 1024
+  kost: vaxtatare    # grundarnas diet under växtätargränsen (0370)
 fysiologi:
   fartskala: 1.0
   sociability: 0.8

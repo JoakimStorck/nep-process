@@ -85,7 +85,10 @@ varje scenario anger 1,32, som är förvalet i `PopParams`. Samma fel som
 
 `antal`, `flackar` och `flackradie` sätter grundarnas rumsliga fördelning;
 `grupp_avstand` och `grupp_spridning` deras fördelning i traitrymden — kvoten
-avgör om det blir raser eller arter. `insatts_vid`: ett tick, `start`, eller
+avgör om det blir raser eller arter. `kost` (0370) är `likformig` (förval)
+eller `vaxtatare`: som växtätare dras grundarnas `diet` likformigt under
+gränsen där växtföda tas upp bättre än kadaver
+(`phenotype.diet_vaxtatargrans`, 0,5 med dagens verkningsgrader). `insatts_vid`: ett tick, `start`, eller
 `jamvikt` (simuleringen upptäcker själv när floran står still). `max_antal` är
 store-kapaciteten.
 
@@ -112,6 +115,11 @@ inte hittar en partner bidrar med ingenting.
   fördelat på glykogen och fett efter sin egen `fast_frac`. Det är samma
   regel som `Body.step` använder för intaget. Grundarna svälter nu 19 tick
   i median i stället för 8. Kosten avgör fortfarande vilka som svälter.
+- *Beslutat och byggt i 0370 (användaren 4 december, väg a):* scenariot
+  anger grundarnas kost (`kost`, ovan). En värld som bara har växter vid
+  start kan bara ha fått sina grundare från en art som lever på växter.
+  `oppen6` och `oppen6-256` har `kost: vaxtatare`. I `oppen6-256` svalt
+  då 1 av 80 grundare på 400 tick, mot 33.
 
 ### `fysiologi` — skalningar och låsningar
 
@@ -163,15 +171,17 @@ startar ur jämviktsmodellen (`sadd: jamvikt`, 0340).
 
 | scenario | uppstart | ms/tick | 400 tick |
 |---|---|---|---|
-| `oppen6` | 1,5 s | 17 | fauna 40 → 19 |
-| `oppen6-256` | 11 s | 124 | fauna 80 → 7; flora 552 → 822 t |
+| `oppen6` | 1,5 s | 17 | fauna 40 → 19; efter 0370 40 → 34 |
+| `oppen6-256` | 11 s | 124 | fauna 80 → 7; efter 0370 80 → 71; flora 552 → 822 t |
 | `oppen6-256-utan-fauna` | 11 s | 106 | flora 559 → 830 t |
 | `oppen6-1024-utan-fauna` | 61 s | 12 000 (30 tick, med `--stats`) | 9,5 GB minne; flora 3,64 → 3,59 milj. plantor |
 
 Förbehållen:
-- **Faunan håller sig inte i regionen.** Randen byter djur med omlandet.
-  I `oppen6-256` passerade 596 individer på 400 tick, med 121 dödsfall och
-  4 födslar.
+- **Faunan byts ut över randen.** Före 0369–0370 svalt grundarna; nu
+  står beståndet kvar, men nästan bara som invandrare. I `oppen6-256` gick
+  74 av 80 grundare ut inom 10 tick i median, och 3 746 invandrare kom in
+  på 400 tick, de flesta tillbaka ut inom en tick. Födslarna var omkring
+  7.
 - **Jämviktsstarten ligger under jämvikten.** Fuktindex W har median 1,38,
   utanför träningens 0,41–0,55, och skattningen klämmer det. Floran växer
   därför med hälften på 13 månader.

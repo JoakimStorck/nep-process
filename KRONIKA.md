@@ -2795,6 +2795,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0367~~ | torusens scenarier arkiverade i `scenarios/arkiv/`, rökprovet flyttat från `liten6` till `oppen6` | scenarierna, P10 | **klart**, se nedan — rökprovet på `oppen6` 9 s, invariantsviten godkänd |
 | ~~0368~~ | urvalet för provkörning på den öppna regionen: `oppen6-256`, `oppen6-256-utan-fauna` och `oppen6-1024-utan-fauna`, kring samma punkt som `oppen6` | scenarierna, P10 | **klart**, se nedan — alla startar med invariantsviten godkänd; faunan i `oppen6-256` 80 → 7 på 400 tick |
 | ~~0369~~ | grundarnas reserv ur kroppen: en andel av det egna reservtaket, fördelad efter den egna `fast_frac`, i stället för fasta `E0` klämt mot förvalstaket | faunan, P5 | **klart**, se nedan — `oppen6-256`: grundarna svälter efter 19 tick i stället för 8, 17 djur efter 400 tick i stället för 7 |
+| ~~0370~~ | grundarnas kost ur scenariot: `fauna.kost: vaxtatare` drar `diet` under gränsen där växtföda lönar sig bäst; `oppen6` och `oppen6-256` får den | faunan, scenarierna, P5 | **klart**, se nedan — `oppen6-256`: 1 av 80 grundare svalt på 400 tick (33 efter 0369), beståndet 80 → 71; stänger den öppna raden om grundarnas svält |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2932,7 +2933,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | rotarean har faktorn (1 − s), och `s` följer sedan 0344 av skottets höjd, så rötternas upptagande yta per kilo beror på skottens höjd | floran, P6 | **öppen** — iakttaget i 0345: (1 − s) 0,62 i median under 0,3 m och 0,20 över 1 m |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
-| — | grundarna svälter, och faunan är nästan borta inom 400 tick: i `oppen6-256` svalt 41 av 80 grundare inom 8 tick i median, och i torusens `liten6` 23 av 40 inom 14 tick; 4 födslar på 400 tick. Det är ingen randeffekt. **Orsaken (mätt 4 december):** grundarnas `diet` är likformig mellan 0 och 1, och asätarna kan inte leva på växter: över 0,6 svalt 31 av 34, under 0,4 ingen av 27. Reserven är `AP.E0` klämd mot förvalstaket (fenotypens tak sätts först i `step`), 85 % glykogen, och tar slut på två dygn (scenariers-anatomi 2, `fauna`). Startantalet är scenariots; talet 12 i 0364 var förvalet `init_pop` | ekologin, P5 | **öppen**, orsaken mätt 4 december, beslut om grundarnas fördelning väntar |
 | — | invandrarna studsar tillbaka över randen: de sätts på en randcell med slumpvis riktning, och i `oppen6-256` gick hälften ut igen inom en tick och 79 % inom tio (441 av 512 under 400 tick); i `oppen6` 1 472 av 1 550, med en tick i median. Antalen balanserar (512 in, 468 ut), men få invandrare når in i regionen. Invandraren är en kopia av en utvandrares kropp och kan inte bära in friska djur till ett svältande bestånd, vilket är avsett | världen, P10 | **öppen**, mätt 4 december |
 | — | kronskiktets lyft (0357) lägger den ritade marken 15–18 cm över `hojdM` vid djuren, så att ett betande djur syns nedsjunket i kronskiktets yta: ska djuren stå i kronskiktet, och ska lyftet tunnas ut nära kameran där plantorna ritas? | bilden, P9 | **öppen**, iakttagen i 0365 |
 
@@ -3018,6 +3018,42 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Grundarnas kost ur scenariot (0370)
+
+*Dynamikändring, faunan och scenarierna (`docs/scenariers-anatomi.md` 2).*
+Användarens beslut 4 december, väg a: scenariot anger grundarnas kost.
+Grundarnas drag dras likformigt över fenotyprummet. Med `diet` likformig
+mellan 0 och 1 var hälften asätare, och i en värld nästan utan kadaver
+svalt de: över 0,6 svalt 31 av 34 grundare, under 0,4 ingen. Det var
+grundarnas svält, den öppna raden från 0364, och den stängs här.
+
+- **`fauna.kost`** i scenariot, `likformig` (förval) eller `vaxtatare`.
+  Okända värden är fel.
+- **Gränsen ur modellen:** `phenotype.diet_vaxtatargrans` löser var
+  `herb_eff = scav_eff` i `diet_efficiency`, 0,5 med dagens symmetriska
+  verkningsgrader. `u_diet_for` inverterar fenotypens `_lerp`.
+- **Dragningen:** som växtätare dras grundarens u för `diet` likformigt
+  under gränsen, med samma logit-invers som de andra dragen. Övriga drag
+  är orörda.
+- **Scenarierna:** `oppen6` och `oppen6-256` har `kost: vaxtatare`. De
+  arkiverade behåller förvalet.
+
+**Bitprov** med `kost` utelämnad (`oppen6` före nyckeln, 400 tick, frö 1):
+banan är bitidentisk. De enda skillnaderna är den nya texten `kost
+likformig` i sammanfattningen och radnummer i två reservetiketter.
+
+**Mätt** med `kost: vaxtatare` (frö 1, 400 tick):
+- `oppen6`: faunan 40 → 34, mot 9 efter 0369. Invariantsviten godkänd.
+- `oppen6-256`: 1 av 80 grundare svalt (33 efter 0369), och beståndet stod
+  på 58–81 (80 → 71).
+
+Kvar, och inte rört här:
+- **Grundarna stannar inte:** 74 av 80 grundare gick ut över randen inom
+  10 tick i median, så beståndet bars av invandrare. Av dem kom 3 746 in,
+  och 2 000 gick ut igen inom en tick (den öppna raden om studsandet).
+- **Invandrare svälter fortfarande:** 62 av dem, efter 19 tick i median.
+- **Nästan inga födslar:** omkring 7 på 400 tick (P5).
 
 ### Grundarnas reserv ur kroppen (0369)
 

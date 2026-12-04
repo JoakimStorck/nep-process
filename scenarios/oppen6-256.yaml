@@ -10,10 +10,11 @@
 # - slutsatser om jämvikt före tick 15 000, eftersom floran svänger in i
 #   hundratals månader (docs/scenariers-anatomi.md 4);
 # - populationstrender ur ett frö: minst tre frön, dynamikändringar fem;
-# - att läsa faunans nedgång som död. Randen byter djur med omlandet: på
-#   400 tick (0368) passerade 596 individer, med 121 dödsfall och 4
-#   födslar, och beståndet gick 80 → 7. Faunan håller sig alltså inte i
-#   regionen i dag (den öppna raden i KRONIKA.md).
+# - att läsa beståndet som de grundare som sattes ut. Randen byter djur
+#   med omlandet: efter 0369–0370, med grundarna som växtätare, gick 74
+#   av 80 grundare ut inom 10 tick i median, och beståndet bars av
+#   invandrare (80 → 71 på 400 tick, 58–81 däremellan). Födslarna var
+#   omkring 7 på 400 tick.
 #
 # Jämviktsstarten är utanför sitt träningsområde här: alla landceller har
 # fuktindex W över träningens 0,41–0,55 (median 1,38), och skattningen
@@ -47,6 +48,7 @@ fauna:
   flackar: 3
   flackradie: 20.0
   max_antal: 8192
+  kost: vaxtatare    # grundarnas diet under växtätargränsen (0370)
 fysiologi:
   fartskala: 1.0
   sociability: 0.8
