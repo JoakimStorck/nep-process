@@ -358,6 +358,7 @@ export class Djur {
     this.rutor = [];
     this.spelTick = null;
     this.till.clear();
+    this.lage = null;
   }
 
   // En ny bildruta, med ankomsttiden.
@@ -424,7 +425,7 @@ export class Djur {
   update(nu) {
     const par = this._par(nu);
     for (const d of [this.bal, this.klot, this.cyl]) d.borja();
-    if (!par) { for (const d of [this.bal, this.klot, this.cyl]) d.sluta(); this.antal = 0; return; }
+    if (!par) { for (const d of [this.bal, this.klot, this.cyl]) d.sluta(); this.antal = 0; this.lage = null; return; }
     const [A, B, s] = par;
     const k = this.kamera.pos, wM = this.wM, hM = this.hM, dt = this._dt || 0;
 
@@ -480,6 +481,8 @@ export class Djur {
     if (this.till.size > 2 * lage.size + 64) for (const id of this.till.keys()) if (!lage.has(id)) this.till.delete(id);
     for (const d of [this.bal, this.klot, this.cyl]) d.sluta();
     this.antal = n;
+    // De ritade platserna, för markörerna (markorer.js).
+    this.lage = lage;
   }
 
   // Ett djur: profilens punkter (x framåt, y uppåt, z åt sidan) i världen.

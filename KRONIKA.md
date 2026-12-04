@@ -2791,6 +2791,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0363~~ | de stående döda i bilden: döda blad i halmens färg efter sin andel, betade blad kortare men inte bruna, kronskiktet stående | bilden, P9 | **klart**, se nedan |
 | ~~0364~~ | kroppens delar på tråden: mager massa, reserv, ram, foster, askandel och moderns id per djur (protokoll 26) | bilden, P9 | **klart**, se nedan. Bitprov noll skillnad; dräktighet och diande unge prövade med satta tillstånd, eftersom de korta körningarna inte gav några |
 | ~~0365~~ | kroppen i klienten: djuret ritat ur sina delar efter förlagan, trav efter sträckan, huvudet nere vid födosök, ungen vid modern, skugga i plantornas skuggkarta | bilden, P9 | **klart**, se nedan — självtest OK; 4,3 ms JavaScript per bildruta mot 0,8 på HEAD med 680 djur |
+| ~~0366~~ | markörerna över djuren: en lodrät linje med id och massa över varje djur, ovanpå allt, på och av med M (D5) | bilden, P9 | **klart**, se nedan — 0,26 ms per bildruta för 35 synliga djur |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3013,6 +3014,34 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Markörerna över djuren (0366)
+
+*Klientpatch, P9, instrument (`docs/bilden.md` 14, D5).* Djuren är svåra
+att se. På några hundra meters håll är ett djur en bildpunkt, och nära
+skyms det av plantorna. `web/js/markorer.js` ritar på en genomskinlig
+2D-yta (`#markor`) ovanpå bilden, när M är på:
+- en lodrät linje på 36 bildpunkter från ryggen och uppåt, ljus med mörk
+  kant;
+- överst djurets id och våta massa, t.ex. `376685 · 3,70 kg`.
+
+Platsen är den ritade kroppens, ur `djur.lage`: samma uppspelningsklocka,
+samma kopia av torusen och ungen vid sin mor. Markören följer alltså
+djuret. Markörerna ritas ovanpå allt och syns genom terräng och plantor.
+Etiketterna läggs närmast först, och en etikett som skulle täcka en redan
+lagd utelämnas, medan linjen ritas ändå. Bildtexten får konventionen när
+markörerna är på.
+
+**Prövat** mot `liten6` med 92 djur, i headless Firefox:
+- `runs/bild3d/markorer-hog.png`, från 60 m höjd: 37 markörer och 13
+  etiketter;
+- `markorer-lag.png`, längs marken: 42 markörer, varav 5 med etikett vid
+  horisonten;
+- `markorer-nara-b.png`, inne i tät växtlighet medan servern gick:
+  markörerna syns genom plantorna.
+
+`rita()` tar 0,26 ms per bildruta med 35 synliga djur (200 anrop i
+följd). Självtestet godkänt.
 
 ### Kroppen i klienten (0365)
 

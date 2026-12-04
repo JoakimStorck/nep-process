@@ -1274,6 +1274,13 @@ Bilden är ett mätinstrument, och vyn i realtid ska vara ett bättre sådant:
 - **Perceptionen på marken**: djurets sektorkanaler och
   uppehållsfördelningen (protokoll 9) ritas som dekaler i landskapet.
 - **Bildtexten** räknar upp de konventioner som gäller, som i stillbilden.
+- **Markörerna över djuren** (D5, *Byggt* i 0366): ett djur är en
+  bildpunkt på några hundra meters håll och skyms nära av plantorna. Med M
+  får varje djur en tunn lodrät linje från ryggen och uppåt, 36 bildpunkter
+  lång, med id och våt massa överst. Linjen sitter på den ritade kroppens
+  plats och följer djuret. Markörerna ritas ovanpå allt och syns genom
+  terräng och plantor. En etikett som skulle täcka en närmare utelämnas,
+  men linjen ritas ändå.
 
 ## 15. Konventioner — *Beslutat* (2 december)
 
@@ -1393,6 +1400,7 @@ utfasad (16, beslut 2). Webbklienten följer med.
 | D2 | klient | draperade fält och höjdkurvor på terrängen |
 | D3 | klient | perceptionens kanaler och uppehållsfördelningen som dekaler på marken |
 | D4 | instrument | takt-kontrollen: tick per sekund som väggklocka, bakom `--serve-control` som pausen |
+| D5 | klient | markörer över djuren: lodrät linje med id och massa, på och av med M — *byggt i 0366* (14) |
 
 ### Ordningen
 

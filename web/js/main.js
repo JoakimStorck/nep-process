@@ -13,6 +13,7 @@ import { Djur } from "./djur.js";
 import { Flora, MELLAN_M, NARA_M } from "./flora.js";
 import { CELL_DX, CELL_DZ, extentM } from "./geometri.js";
 import { Kamera } from "./kamera.js";
+import { Markorer } from "./markorer.js";
 import { koschmieder } from "./prov.js";
 import { tileGrid } from "./protokoll.js";
 import { solen } from "./sol.js";
@@ -58,6 +59,9 @@ state.konventioner.set("himmel", `klar himmel (molnen modelleras inte), sikt ${S
 const kamera = new Kamera(canvas, window.innerWidth / window.innerHeight);
 const djur = new Djur(scene, atm, kamera);
 state.djur = djur;
+// Markörerna över djuren (M), ovanpå bilden.
+const markorer = new Markorer(document.getElementById("markor"), kamera, djur);
+state.markorer = markorer;
 state.konventioner.set("djur", "djuren efter förlagan (docs/djurens-anatomi.md 4): kroppen ur ram, mager massa, reserv och foster; trav efter sträckan; huvudet nere vid födosök; skugga i plantornas skuggkarta (50 m kring kameran); ritade en och en halv bildruta bakåt i modellens tid");
 const flora = new Flora(scene, atm, kamera);
 state.flora = flora;
@@ -189,6 +193,12 @@ function begarRutor(nu = false) {
 }
 
 document.addEventListener("keydown", (e) => {
+  // Markörerna över djuren på och av.
+  if (e.code === "KeyM") {
+    markorer.vaxla();
+    if (markorer.pa) state.konventioner.set("markörer", "markörer över djuren (M): en lodrät linje på 36 bildpunkter från ryggen med id och våt massa, ovanpå allt, så att de syns genom terräng och plantor; en etikett som skulle täcka en närmare utelämnas");
+    else state.konventioner.delete("markörer");
+  }
   // Cellnätet på och av (0360).
   if (e.code === "KeyN" && state.terrang) state.terrang.uNat.value = 1 - state.terrang.uNat.value;
   if (e.code === "BracketLeft" || e.code === "BracketRight") {
@@ -263,7 +273,7 @@ let hudT = 0;
 function hud(now) {
   const k = kamera.state;
   const kam = `kamera x=${f(k.x, 0)} z=${f(k.z, 0)} y=${f(k.y, 0)} m  ${k.fly ? "flyger" : "går"}`
-    + `  fart ${f(k.speed, 0)} m/s  plantor ${flora.antal} nära, ${flora.antalMellan} längre bort   [klick: mus  WASD  mellanslag/C  G  hjul  [ ] klockan  N nätet]`;
+    + `  fart ${f(k.speed, 0)} m/s  plantor ${flora.antal} nära, ${flora.antalMellan} längre bort   [klick: mus  WASD  mellanslag/C  G  hjul  [ ] klockan  N nätet  M djuren]`;
   const s = state.sol;
   const solrad = s ? `sol kl ${f(state.klocka, 1)} (konvention): höjd ${f(s.hojd * 180 / Math.PI, 1)}°  `
     + `dagslängd ${f(s.dagslangd, 1)} h  solsken ${f(100 * s.nN, 0)} % (visas, används inte)` : "";
@@ -312,6 +322,7 @@ function loop(now) {
   for (const u of state.uppdaterare) u(dt, now);
   flora.skugga(renderer);
   renderer.render(scene, kamera.cam);
+  markorer.rita();
   state.ritade++;
   hud(now);
   bt.js = 0.95 * bt.js + 0.05 * (performance.now() - t0);

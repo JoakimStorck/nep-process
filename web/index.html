@@ -7,6 +7,7 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1216; color: #d2dce6;
                font: 13px/1.45 Menlo, "DejaVu Sans Mono", monospace; }
   #vy { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #markor { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
   #hud { position: fixed; left: 12px; top: 10px; margin: 0; white-space: pre; pointer-events: none;
          text-shadow: 0 0 3px #000, 0 0 3px #000; }
   #konv { position: fixed; left: 12px; bottom: 10px; pointer-events: none; color: #f0e0a0;
@@ -23,6 +24,7 @@
 </head>
 <body>
 <canvas id="vy"></canvas>
+<canvas id="markor"></canvas>
 <pre id="hud">laddar</pre>
 <div id="konv"></div>
 <div id="selftest"></div>
