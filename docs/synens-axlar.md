@@ -185,8 +185,11 @@ Terrängen skymmer också, men mindre; dess del är grövre än den verkliga
 eftersom höjden är cellvis (10 m) och ett öga på 0,2 m skyms av en buckla
 på 0,2 m.
 
-**Beslut som väntar på användaren:** hur mekanismen ska byggas när den
-gör djuren nästan blinda. Se TODO, P5.
+**Beslutat 4 december (användaren):** dämpningen byggs tillsammans med
+**spaning** (djuret reser sig och ser över växterna, och betalar med tid
+ur budgeten) och en **kontaktkanal** (artfränderna hörs genom växterna).
+Formen är öppen: om kontaktropet ska vara ärftligt, och källorna för
+ljudets räckvidd i växtlighet.
 
 ## 5. Pingschemat — *Byggt*
 

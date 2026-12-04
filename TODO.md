@@ -280,7 +280,8 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    (median 0,54 m) är högre än djurens ögon (0,19–0,28 m) i 84–100 % av
    fallen, och med bladens dämpning ser djuren under 10 m; närmaste
    artfrände syns i 5–49 % av fallen. Terrängen ensam: siktvidd 10 m i
-   median, närmaste artfrände synlig i 85 %. **Beslut väntar** (avsnitt 4).
+   median, närmaste artfrände synlig i 85 %. *Beslutat 4 december:*
+   dämpningen byggs med spaning och en kontaktkanal. Formen är öppen.
 5. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
 6. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371
@@ -617,7 +618,7 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
-| sikten skyms: med växternas dämpning ser djuren (0,2–0,3 m ögonhöjd) under 10 m i ängen (plantor median 0,54 m). Byggs dämpningen rakt av, med spaning (djuret reser sig och betalar med tid), med en kontaktkanal för artfränderna (hörsel), eller väntar den på större djur och kortare bete? | P5 | synens-axlar 4 |
+| sikten skyms, beslutat med spaning och kontaktkanal: är kontaktropet ärftligt eller lika för alla, och i vilken ordning byggs det? | P5 | synens-axlar 4 |
 
 ---
 
