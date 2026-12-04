@@ -1290,6 +1290,35 @@ får samma ben. Ska snabbheten skilja individer åt behöver modellen ett
 till faunans kropp (`docs/metabolismen.md`) och byggs inte för bildens
 skull.
 
+**Två antaganden, ej verifierade** (användaren, 4 december). Ingen av
+dem har en källa i `refs/`. Bedömningarna nedan är ur allmän kunskap och
+inte heller verifierade.
+
+1. *Skallens form beror på födan.* Bedömning: troligt. Betare har lång
+   nos och kraftiga kindtänder för att mala, och rovdjur har kort nos,
+   stark käkmuskel och framåtriktade ögon. I modellen finns tre storheter
+   för huvudet:
+   - munnens bredd `8,6 · M^0,36` mm (Illius & Gordon 1987,
+     `phenotype.munbredd_m`), 11 mm vid 2 kg;
+   - huvudets räckvidd från ståplatsen, `0,5 · (M/60 kg)^⅓` m
+     (`phenotype.rackvidd_m`, svagt förankrad), 0,16 m vid 2 kg, som ger
+     nosens och halsens längd;
+   - vapnet ur `predation` (metabolismen 11), som ger käke och skalle.
+
+   Födan i modellen är `diet`, från betare (0) till asätare (1). Den styr
+   smältningen men ingen kroppsdel. Att döda bytet är `predation`, inte
+   `diet`. Skallen kan alltså ritas ur munnen, räckvidden och vapnet, och
+   vapnet bär rovdjurets drag. `diet` ger ingen form förrän modellen ger
+   den en kropp.
+2. *Svansens längd beror på snabbheten.* Bedömning: tveksamt. Svansen
+   används för balans och snabba svängar hos vissa snabba rovdjur, men
+   snabba betare som haren och hovdjuren har kort svans. Långa svansar
+   hänger snarare ihop med klättring och, hos gnagare, med klimatet
+   (Allens regel: kortare utskott i kyla). Modellen har ingen svans,
+   ingen klättring och ingen värmeförlust genom utskott. Värmeledningen
+   skalar bara med kroppens yta, `M^⅔`. Svansen blir därför en fast
+   konvention, eller utelämnas, tills modellen ger den en funktion.
+
 ## 14. Instrumentet — *Beslutat* (2 december)
 
 Bilden är ett mätinstrument, och vyn i realtid ska vara ett bättre sådant:
