@@ -2517,11 +2517,16 @@ class Population:
             a.body.M_slow = (1.0 - _fs) * _E_res / E_LIPID_J_PER_KG
             a.body.clamp_energy_to_cap()
 
-            # Cooldown: spridd över grundarnas egen avsvalning, så att
-            # beredskapen inte är synkron vid tick 0. Talet följer nu individens
-            # `child_M`; se `_avsvalning`.
-            init_repro_cd = float(
-                self.rng.uniform(0.0, self._avsvalning(a)))
+            # Ingen avsvalning (0372). Avsvalningen är dräktighet plus
+            # laktation och följer en kull; en grundare har ingen unge med
+            # sig, och den som inte bär får aldrig avsvalning av en parning.
+            # Förut drogs den likformigt över en hel avsvalning, båda
+            # rollerna, för att beredskapen inte skulle vara synkron vid tick
+            # 0; säsongsgrinden (`_i_parningssasong`) samordnar den i stället.
+            # Draget ur slumpströmmen står kvar, så att resten av insättningen
+            # drar samma tal som förut.
+            self.rng.uniform(0.0, self._avsvalning(a))
+            init_repro_cd = 0.0
 
             # allocate slot in bank and write genome params once
             key = (tuple(g.layer_sizes), str(g.act))
@@ -5763,7 +5768,10 @@ class Population:
         self.store.age[s] = np.float32(alder)
         a._bearare = bool(float(self.rng.random()) < 0.5)
         self._slot_to_agent[int(s)] = a
-        self.store.repro_cd[s] = np.float32(float(self.rng.uniform(0.0, self._avsvalning(a))))
+        # Ingen avsvalning: ingen unge följer med invandraren (0372). Draget
+        # ur slumpströmmen står kvar.
+        self.rng.uniform(0.0, self._avsvalning(a))
+        self.store.repro_cd[s] = np.float32(0.0)
         self._write_gestation_to_store(s, a)
 
         st = float(self.store.structure[s])

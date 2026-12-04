@@ -192,7 +192,12 @@ parningar per 1 000 redo-tick
 
 **Beslutat 4 december (användaren):** grundare och invandrare sätts in
 utan avsvalning. Det är punkt 1 i paketet om födslarna och flockningen
-(TODO, P5).
+(TODO, P5). *Byggt i 0372* (`seed_fauna`, `_invandra`): `repro_cd = 0`
+för båda rollerna; säsongsgrinden samordnar beredskapen. *Mätt*
+(`oppen6-256`, frö 1–2, 400 tick): födslarna 3 → 18 och 13 → 86,
+avsvalningen stänger 1–3 % av djurtickarna, och 17–25 % är redo. Nu
+stänger säsongen (43–44 %) och massan (20–29 %, ungar och unga djur, median
+0,42 av kravet). Närmaste redo partner står i median 268–412 m bort.
 
 ### Falsifierat
 

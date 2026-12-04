@@ -255,10 +255,9 @@ stänger på avsvalningen i 63–77 % av djurtickarna och på säsongen i
 median. Flocken vinner styrningen i 14–33 % av besluten, och en artfrände
 syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
 
-1. **Avsvalningen vid insättning.** Grundare och invandrare sätts in utan
-   avsvalning, båda könen: ingen unge följer med dem, och den som inte bär
-   får ingen avsvalning ens när den parar sig (`docs/design-regleringen.md`
-   3).
+1. *Avsvalningen vid insättning: klar (0372).* Grundare och invandrare
+   sätts in utan avsvalning. Födslarna i `oppen6-256` 3 → 18 och 13 → 86
+   på 400 tick (frö 1–2).
 2. **Flocken som ram och flockens minne** (`docs/synens-axlar.md` 11).
    (A) Socialt födosök: födosökets och värmens riktning läser flocken
    efter `sociability`, inom beteendet (låst beslut 5). (B) Minnet av var
@@ -651,9 +650,6 @@ finns i krönikan.
   grundare på 400 tick, och beståndet stod på 58–81. Kvar: 74 av 80
   grundare går ut över randen inom 10 tick, och födslarna är omkring 7 på
   400 tick.
-- P5, *ny 4 december:* grundare och invandrare sätts in med en avsvalning
-  dragen över en hel avsvalning (3,5–5,3 månader), båda könen; avsvalningen
-  stänger grinden i 63–77 % av djurtickarna (paketet, punkt 1).
 - P5, *ny 4 december:* flocken håller inte ihop i den öppna regionen: den
   vinner 14–33 % av besluten, födosök och värme vinner även med en kamrat
   i sikte, och den som tappat kontakten har inget minne att söka efter

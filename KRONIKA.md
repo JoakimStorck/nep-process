@@ -2797,6 +2797,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0369~~ | grundarnas reserv ur kroppen: en andel av det egna reservtaket, fördelad efter den egna `fast_frac`, i stället för fasta `E0` klämt mot förvalstaket | faunan, P5 | **klart**, se nedan — `oppen6-256`: grundarna svälter efter 19 tick i stället för 8, 17 djur efter 400 tick i stället för 7 |
 | ~~0370~~ | grundarnas kost ur scenariot: `fauna.kost: vaxtatare` drar `diet` under gränsen där växtföda lönar sig bäst; `oppen6` och `oppen6-256` får den | faunan, scenarierna, P5 | **klart**, se nedan — `oppen6-256`: 1 av 80 grundare svalt på 400 tick (33 efter 0369), beståndet 80 → 71; stänger den öppna raden om grundarnas svält |
 | ~~0371~~ | omlandets randband: invandringen är ett flöde ur ett band utanför randen med eget tillstånd, i stället för en spegel av utvandrarna; randen sluten, bandet dras mot landskapets täthet (årsmedel), kurs inåt | varldens-skala 5.3, P10 | **klart**, se nedan — invandrarna som går ut inom en tick 53 % → 15 %, omsättningen en tredjedel; stänger den öppna raden om studsandet |
+| ~~0372~~ | grundare och invandrare sätts in utan avsvalning: ingen unge följer med, och den som inte bär får aldrig avsvalning av en parning | faunan, P5 | **klart**, se nedan — `oppen6-256` födslar 3 → 18 och 13 → 86 (frö 1–2); stänger den öppna raden om insättningens avsvalning |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2935,7 +2936,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
 | — | kronskiktets lyft (0357) lägger den ritade marken 15–18 cm över `hojdM` vid djuren, så att ett betande djur syns nedsjunket i kronskiktets yta: ska djuren stå i kronskiktet, och ska lyftet tunnas ut nära kameran där plantorna ritas? | bilden, P9 | **öppen**, iakttagen i 0365 |
-| — | grundare och invandrare sätts in med `repro_cd` dragen likformigt över en hel avsvalning (3,5–5,3 månader), båda rollerna, fast ingen unge följer med och den som inte bär aldrig får avsvalning av en parning; i `oppen6-256` stänger avsvalningen grinden i 63–77 % av djurtickarna och 3–13 födslar sker på 400 tick | faunan, P5 | **öppen**, mätt 4 december — punkt 1 i paketet om födslarna och flockningen |
 | — | flocken håller inte ihop i den öppna regionen: den vinner 14–33 % av besluten i `oppen6-256` (53–59 % i `f6-256`), födosök och värme vinner även med en kamrat i sikte, ett möte inom 30 m varar en tick i median, och den som tappat kontakten har inget minne att söka efter | rörelsen, P5 | **öppen**, mätt 4 december — punkt 2 i paketet |
 | — | invandrarna kommer in ensamma, fast en flock korsar en linje tillsammans | världen, P10 | **öppen**, beslutat 4 december — punkt 5 i paketet |
 
@@ -3021,6 +3021,42 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Avsvalningen vid insättning (0372)
+
+*Dynamikändring, faunan (`docs/design-regleringen.md` 3).* Punkt 1 i
+paketet om födslarna och flockningen, beslutat 4 december.
+
+Grundare och invandrare fick `repro_cd` dragen likformigt över en hel
+avsvalning (dräktighet plus laktation, 3,5–5,3 månader), båda rollerna.
+Avsvalningen följer en kull. Ingen unge följer med en grundare eller en
+invandrare, och den som inte bär får aldrig avsvalning av en parning.
+Spridningen var till för att beredskapen inte skulle vara synkron vid
+tick 0; säsongsgrinden samordnar den nu. I den öppna regionen bärs
+beståndet av invandrare, så avsvalningen kom in med varje ny individ och
+stängde grinden i 63–77 % av djurtickarna. Nu sätts `repro_cd = 0`.
+Dragningen ur slumpströmmen står kvar, så resten av insättningen drar
+samma tal.
+
+**Mätt** (`oppen6-256`, 400 tick):
+
+```
+                         frö 1             frö 2
+                      0371    0372      0371    0372
+födslar                  3      18        13      86
+avsvalning stänger    76,8 %   1,3 %    62,7 %   3,3 %
+säsongen stänger      12,3    42,9      21,4    44,0
+för liten              2,3    20,3       5,4    28,7
+redo                   6,7    24,7       7,8    17,3
+medelbestånd 100–400  14,0    17,0      36,0    75,1
+```
+
+Grinden stänger nu på säsongen och på massan; de för små är ungar och
+unga djur (median 0,42 av kravet). Närmaste redo partner står i median
+268–412 m bort, och ett möte varar fortfarande en tick: det är punkt 2–4.
+
+**Rökprov** `oppen6` 400 tick: invariantsviten godkänd, fauna 40 → 22
+(10 efter 0371), 5 födslar (0).
 
 ### Omlandets randband (0371)
 
