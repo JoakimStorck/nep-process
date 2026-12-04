@@ -92,6 +92,23 @@ store-kapaciteten.
 Att sprida grundarna över hela världen gör grundarproblemet värre: ett djur som
 inte hittar en partner bidrar med ingenting.
 
+**Grundarnas drag dras likformigt över fenotyprummet** (`seed_fauna`), och
+**kroppen får en fast reserv**. *Mätt 4 december*
+(`runs/randen/svalt*.py`, `oppen6-256`, frö 1, 16 tick):
+- **Kosten avgör vilka som svälter.** Med `diet` likformig mellan 0 och 1
+  är ungefär hälften av grundarna asätare i en värld nästan utan kadaver.
+  Över 0,6 svalt 31 av 34 grundare, under 0,4 ingen av 27. Asätarna får
+  samma 9,3 MJ per kilo växtföda brutto men tar upp 3,2 MJ netto, mot
+  11,8 hos växtätarna. Intaget täcker 0,20 av basalen vid `diet` 0,8–1,0
+  och 1,70 vid 0–0,2.
+- **Reserven tar slut på två dygn.** Grundaren får `AP.E0` = 1,4 MJ,
+  oavsett storlek, gånger 0,4–0,95. Reserven kläms mot förvalstaket
+  `E_cap_per_M`, eftersom fenotypens `reserve_cap` sätts först i
+  `Body.step`. 85 % av den är glykogen. Efter första ticken håller
+  grundarna 5–20 % av sitt eget tak. När reserven är slut bryts mager
+  vävnad ned med omkring 7 % per dygn tills tröskeln på 65 % av toppen
+  nås, i median efter 8 tick.
+
 ### `fysiologi` — skalningar och låsningar
 
 `fartskala` multiplicerar `AgentParams.v_travel_ref`, talet `Body.marschfart()`
