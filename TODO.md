@@ -398,7 +398,13 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    *Ritad:* `docs/djurets-forlaga.svg` och varianterna i
    `docs/djurens-varianter.svg` (`djurets_forlaga.py`). Halsen följer benen.
    Variationen i form kommer i dag ur hullet; vapnet och skelettet syns
-   bara nära. Väntar på att användaren tittar på dem.
+   bara nära. *Källorna (refs 13, läst 4 december):* halsen följer benen
+   hos hovdjuren (Belyaev m.fl. 2025). Benens nytta är transportkostnaden,
+   inte toppfarten (Pontzer 2007, Garland & Janis 1993). Priset är låg
+   mekanisk fördel (Basu & Hutchinson). Rovdjurets kortare nos saknade stöd
+   och är struken. **Öppet beslut:** ett ärftligt benlängdsdrag i faunans
+   kropp, som verkar på kostnaden per meter. Priset för långa ben har ännu
+   ingen plats i modellen.
    Artiklarna om proportionerna gick inte att nå. **Öppen fråga:** farten är
    i modellen en funktion av massan, så ben ritade ur farten skiljer inte
    lika tunga djur åt. Ett ärftligt drag för rörelseapparaten vore en

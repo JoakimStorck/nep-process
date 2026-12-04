@@ -109,7 +109,10 @@ def kropp(M=2.0, fett=REF_FETT, mager=1.0, foster=0.0, predation=0.0, s=0.25,
     lam = steg_m(M)
     h = hoft_hojd(lam) * benfaktor
     V_huv = KONV["andel_huvud"] * V_lp + VAPEN_ANDEL * predation * lean_peak / rho
-    hb = KONV["huvud_bredd"] * (1 + 0.15 * predation)   # rovdjurets bredare skalle
+    # Vapnets volym ger en bredare skalle (käkmuskeln; konvention). Nosen är
+    # lika lång: växtätare har korta käkar och rovdjur medellånga till korta
+    # (Morales-García m.fl. 2021, refs/moralesgarcia-2021.pdf, sammanfattningen).
+    hb = KONV["huvud_bredd"] * (1 + 0.15 * predation)
     L_huv = (V_huv / (math.pi / 6 * hb * hb)) ** (1 / 3)
     k = dict(M=M, mager=mager, fett=fett, foster=foster, predation=predation, s=s,
              benfaktor=benfaktor, M_vat=lean + fat,
@@ -117,7 +120,7 @@ def kropp(M=2.0, fett=REF_FETT, mager=1.0, foster=0.0, predation=0.0, s=0.25,
              H_ref=KONV["bal_hojd"] * L_bal, W_ref=KONV["bal_bredd"] * L_bal,
              lam=lam, h=h, V_ben=KONV["andel_ben"] * V_lp / 4,
              V_hals=KONV["andel_hals"] * V_lp, V_svans=KONV["andel_svans"] * V_lp,
-             L_huv=L_huv, huv_b=hb * L_huv, nos=(0.62 - 0.18 * predation) * L_huv,
+             L_huv=L_huv, huv_b=hb * L_huv, nos=0.62 * L_huv,
              mun=munbredd_m(M), r=rackvidd_m(M), svans=KONV["svans_langd"] * L_bal)
     hals_ur_betet(k)
     return k
@@ -507,7 +510,7 @@ def main():
     for i, pred in enumerate((0.0, 1.0)):
         kk = kropp(M, predation=pred)
         Lh, hb = kk["L_huv"], kk["huv_b"]
-        nos = (0.62 - 0.18 * pred) * Lh
+        nos = 0.62 * Lh
         cx, cy = 1040 + i * 250, 780
         T2 = Till(cx, cy, Sd)
         former = [("ellips", (0, 0), 0.42 * Lh, 0.5 * hb, 0.0),
@@ -521,8 +524,8 @@ def main():
         R.text(cx + 20, 898, f"huvudet {tal(Lh * 100, 1)} × {tal(hb * 100, 1)} cm, vapnet "
                f"{tal(VAPEN_ANDEL * pred * (1 - REF_FETT) * M * 1000, 0)} g", 12, BLA, "middle")
     R.text(945, 930, "Munnen 8,6·M^0,36 mm (Illius &amp; Gordon 1987). Vapnet 0,03·predation·M_mager", 12, BLA)
-    R.text(945, 946, "(metabolismen 11). Bredare skalle och kortare nos med vapnet: konvention.", 12, GRA)
-    R.text(945, 962, "diet ger ingen form.", 12, GRA)
+    R.text(945, 946, "(metabolismen 11). Bredare skalle med vapnet: konvention. Nosen lika", 12, GRA)
+    R.text(945, 962, "(Morales-García m.fl. 2021). diet ger ingen form.", 12, GRA)
 
     # E: benet och steget
     panel(R, 20, 980, 900, 360, "E. Benet: tre segment i sicksack, steget ur farten")

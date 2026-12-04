@@ -192,6 +192,24 @@ Förlagan ritas därför själv efter kattschemat och Heglund & Taylor 1988
 | `prothero-1992.pdf` | Prothero J (1992). Scaling of bodily proportions in adult terrestrial mammals. *Am. J. Physiol.* 262: R492–R503 | bålens längd och omfång | ingen åtkomst |
 | `fischer-2002.pdf` | Fischer MS, Schilling N, Schmidt M, Haarhaus D, Witte H (2002). Basic limb kinematics of small therian mammals. *J. Exp. Biol.* 205: 1315 | det tresegmentade benet i sicksack och rörelsen vid skulderbladet och höften | ingen åtkomst |
 
+### 13. Varför däggdjur skiljer sig: ben, hals och skalle (`docs/bilden.md` 13.2)
+
+Underlag för ett eventuellt ärftligt drag för rörelseapparaten, i
+faunans kropp. Sökt och hämtat 4 december. Det som var fritt och gick att
+hämta ligger här.
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `kilbourne-2013.pdf` | Kilbourne BM, Hoffman LC (2013). Scale effects between body size and limb design in quadrupedal mammals. *PLoS ONE* 8: e78392 | benens längd ∝ M^0,40 och massa ∝ M^1,0 i 44 arter (sammanfattningen); data på Dryad (doi:10.5061/dryad.296h2, Kilbourne & Hoffman 2015) | **finns** |
+| `garland-1993.pdf` | Garland T, Janis CM (1993). Does metatarsal/femur ratio predict maximal running speed in cursorial mammals? *J. Zool.* 229: 133–151 | bakbenets längd förklarar 16 % av toppfarten i 32 springande arter, kvoten mellanfot/lårben ingenting | **finns** |
+| `basu-2021.pdf` | Basu C, Hutchinson JR (2021). Low effective mechanical advantage of giraffes' limbs during walking reveals trade-off between limb length and locomotor performance. bioRxiv 10.1101/2021.04.29.441773 (förtryck; den granskade versionen är inte kontrollerad) | långa ben ger låg effektiv mekanisk fördel, giraffen 0,34 | **finns** |
+| `hedrick-2020.pdf` | Hedrick BP, Dickson BV, Dumont ER, Pierce SE (2020). The evolutionary diversity of locomotor innovation in rodents is not linked to proximal limb morphology. *Sci. Rep.* 10: 717 | bara grävande gnagare har byggt om de övre benen | **finns** |
+| `moralesgarcia-2021.pdf` | Morales-García NM, Gill PG, Janis CM, Rayfield EJ (2021). Jaw shape and mechanical advantage are indicative of diet in Mesozoic mammals. *Commun. Biol.* 4: 242 | käkens längd och hävstänger mot födan i 70 nu levande däggdjur | **finns** |
+| `belyaev-2025.txt` | Belyaev RI, Boeskorov GG, Kuznetsov AN, Rotonda M, Prilepskaya NE (2025). Comparative study of the body proportions in Elephantidae and other large herbivorous mammals. *J. Anat.* (PMC11684385), text ur Europe PMC | huvud och hals mot benens längd hos hovdjuren, omkring 65 % mot 85–95 % av bålen | **finns** (text) |
+| `pontzer-2007.pdf` | Pontzer H (2007). Effective limb length and the scaling of locomotor cost in terrestrial animals. *J. Exp. Biol.* 210: 1752–1761 | benlängden förklarar 98 % av transportkostnadens variation | saknas (fri hos tidskriften, stoppar skript) |
+| `christiansen-2002.pdf` | Christiansen P (2002). Locomotion in terrestrial mammals: the influence of body mass, limb length and bone proportions on speed. *Zool. J. Linn. Soc.* 136: 685–714 | djuren optimerar för rörelsens kostnad, inte toppfart | saknas (RERO-kopian är nedlagd) |
+| `hutchinson-2021.pdf` | Hutchinson JR (2021). The evolutionary biomechanics of locomotor function in giant land animals. *J. Exp. Biol.* 224: jeb217463 | översikt: benens proportioner, mekanisk fördel, fart | saknas (fri hos tidskriften, stoppar skript) |
+
 ### 12. Planeten och topografin (`docs/geologin-och-vattnet.md` 2.2)
 
 | fil | referens | förankrar | status |

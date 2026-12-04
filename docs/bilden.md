@@ -1341,7 +1341,7 @@ inte i modellen.
 |---|---|---|
 | storleken | 0,2–4,0 kg | bålen 12,6–34,3 cm och h 9,2–26,5 cm. Formen är nästan densamma, eftersom benen växer med M^0,352 och bålen med M^⅓ |
 | hullet | avmagrad (0,65 av toppen, 2 % fett) till 42 % fett | bålens höjd 0,77–1,33 av exemplets, med den våta massan 1,2–3,2 kg på samma ram. Det tydligaste draget vid samma storlek |
-| vapnet | predation 0–1 | skallen 5,3 → 6,2 cm bred och nosen kortare. Halsen blir 12,0 → 13,4 cm, eftersom nosen räcker kortare. Syns bara nära |
+| vapnet | predation 0–1 | skallen 5,3 → 6,2 cm bred, nosen lika lång (nedan). Syns bara nära |
 | skelettet | s 0,09–0,85 | mellanfoten 0,5–1,1 cm grov, låret 4,9–3,5 cm, eftersom volymen är fast. Syns bara nära |
 | benen (hypotes) | × 0,6–1,3 | halsen 5,6–17,0 cm, alltså 0,45–0,63 av h |
 
@@ -1363,13 +1363,17 @@ får samma ben. Ska snabbheten skilja individer åt behöver modellen ett
 till faunans kropp (`docs/metabolismen.md`) och byggs inte för bildens
 skull.
 
-**Ett antagande, ej verifierat** (användaren, 4 december), utan källa i
-`refs/`. Bedömningen nedan är ur allmän kunskap och inte heller verifierad.
-
-*Skallens form beror på födan.* Bedömning: troligt. Betare har lång
-nos och kraftiga kindtänder för att mala, och rovdjur har kort nos,
-stark käkmuskel och framåtriktade ögon. I modellen finns tre storheter
-för huvudet:
+**Skallens form beror på födan** (användarens antagande, 4 december).
+Min första bedömning, att betare har lång nos och rovdjur kort, var fel. I
+70 nu levande däggdjur har insektsätarna långa käkar, rovdjuren medellånga
+till korta och växtätarna korta käkar. Skillnaden sitter i hävstängerna:
+växtätarna har hög mekanisk fördel för både tuggmuskeln (masseter) och
+tinningmuskeln (temporalis), och rovdjuren låg för tuggmuskeln och hög för
+tinningmuskeln (Morales-García m.fl. 2021, `refs/moralesgarcia-2021.pdf`,
+sammanfattningen). Förlagan gav därför rovdjuret en kortare nos utan
+grund, och det är struket. Nosen är lika lång, och vapnets volym ger en
+bredare skalle, som konvention. I modellen finns tre storheter för
+huvudet:
 - munnens bredd `8,6 · M^0,36` mm (Illius & Gordon 1987,
   `phenotype.munbredd_m`), 11 mm vid 2 kg;
 - huvudets räckvidd från ståplatsen, `0,5 · (M/60 kg)^⅓` m
@@ -1382,6 +1386,50 @@ smältningen men ingen kroppsdel. Att döda bytet är `predation`, inte
 `diet`. Skallen kan alltså ritas ur munnen, räckvidden och vapnet, och
 vapnet bär rovdjurets drag. `diet` ger ingen form förrän modellen ger
 den en kropp.
+
+**Vad källorna säger om varför däggdjur skiljer sig** (*läst 4 december*,
+i sammanfattningarna och i Belyaev m.fl. i fulltext). Det här är underlag
+för ett beslut i faunans kropp, inte något som byggs för bildens skull.
+
+- **Benens längd gäller transportkostnaden, inte toppfarten.** Den
+  effektiva benlängden förklarade 98 % av variationen i rörelsens kostnad
+  mellan arter av däggdjur, fåglar, reptiler och leddjur, och massan hade
+  ingen egen verkan (Pontzer 2007, enligt sammanfattningen; pdf:en saknas).
+  Benens proportioner förutsäger toppfarten svagt: hos 32 helt
+  springande arter förklarar bakbenets längd 16 % av variationen, och
+  kvoten mellanfot/lårben ingenting (Garland & Janis 1993,
+  `refs/garland-1993.pdf`). Christiansen 2002 drar slutsatsen att djuren
+  inte optimerar för toppfart, som de sällan använder, utan för rörelsens
+  kostnad (sammanfattningen; pdf:en saknas). Modellen har redan
+  transportkostnaden, `M^−0,316` efter Taylor 1982, och den hör till
+  metabolismen. Ett ärftligt benlängdsdrag skulle alltså verka på
+  kostnaden per meter och inte på farten.
+- **Benens längd skalar som M^0,40** i 44 arter, och benens massa som
+  M^1,0 (Kilbourne & Hoffman 2013, `refs/kilbourne-2013.pdf`,
+  sammanfattningen). Förlagans h ∝ M^0,352 ligger mellan geometrisk
+  likhet och Kilbourne & Hoffmans exponent.
+- **Långa ben har ett pris.** Långa segment med måttliga hävarmar ger låg
+  effektiv mekanisk fördel. Giraffen går med 0,34, under vad mindre
+  däggdjur ger, och måste därför ta ut större muskelkraft per kilo
+  kroppsvikt (Basu & Hutchinson 2021, `refs/basu-2021.pdf`, förtryck).
+  Bland gnagare är det bara de grävande som byggt om de övre benen;
+  övriga sätt att röra sig ryms i en generalists byggnad (Hedrick m.fl.
+  2020, `refs/hedrick-2020.pdf`). Modellen har inget grävande och ingen
+  muskelkraft per kilo, så priset för långa ben har ännu ingen plats i
+  modellen.
+- **Huvud och hals följer benen hos hovdjuren** (Belyaev m.fl. 2025,
+  `refs/belyaev-2025.txt`). Hos partå- och uddatåiga hovdjur är huvudets
+  och halsens sammanlagda längd ungefär lika med benens längd, omkring
+  65 % respektive 85–95 % av bålens längd hos de stora växtätarna.
+  Elefanten bryter sambandet med sin snabel: omkring 70 % mot 140 %. En
+  kortare hals minskar momentet vid manken. Förlagan ger 77 % för huvud
+  och hals och 90 % för bakbenet (80 % för frambenet) mot bålen, alltså
+  i samma trakt. Förbehåll: källans djur är stora växtätare, och bålen
+  mäts där som bröst-, länd- och korsryggens längd.
+
+Därmed har halsen som följer benen stöd i källorna, liksom att benens
+nytta är transportkostnaden. Vad långa ben kostar har ännu ingen
+motsvarighet i modellen.
 
 ## 14. Instrumentet — *Beslutat* (2 december)
 
