@@ -12,6 +12,12 @@ Simuleringen behöver `requirements.txt`. En viewerklient behöver bara
 `requirements-viewer.txt` — numpy och pygame — eftersom `viewer_pygame.py`,
 `viewframe.py` och `grid.py` inte importerar simuleringen.
 
+**Pygame-viewern är utfasad** (4 december 2026) och ska tas bort. Viewern är
+nu webbklienten i `web/` (three.js). Starta servern med `--serve 8765` och
+öppna `http://localhost:8765/` i webbläsaren, över samma SSH-tunnel som
+nedan. Grunddokumentet är `docs/bilden.md`. Avsnitten nedan om
+`viewer_client.py` och tangenterna gäller pygame-viewern och är historik.
+
 **Lokalt, med fönster:**
 
 ```bash
@@ -130,7 +136,7 @@ fortfarande bevarat, men i geometrin i stället för i alfakanalen.
 Kör samma commit i båda ändar. Klient och server jämför protokollversion vid
 anslutning och säger ifrån om de skiljer sig.
 
-**Tangenter i viewern**
+**Tangenter i pygame-viewern** (utfasad)
 
 | Tangent | Verkan |
 |---|---|

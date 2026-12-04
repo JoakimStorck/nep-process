@@ -379,6 +379,16 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    mellanbandet, skuggorna.
 5. **D1–D4, instrumentet:** klickningen, de draperade fälten,
    perceptionen på marken, takten.
+6. **Pygame-viewern bort.** *Utfasad 4 december* (användarens beslut, bilden
+   16 beslut 2): webbklienten är viewern, och pygame-viewern underhålls inte
+   och följer inte med när protokollet ändras. Den tas bort så småningom.
+   Det som hänger på den är `viewer_pygame.py`, `viewer_client.py`,
+   `render_frame.py`, `run_population.py` (körning med fönster),
+   `run_headless.py --snapshot-every` (PNG via pygame), `nep_gui_launcher.py`,
+   `requirements-viewer.txt` och README:s viewerdel. Bildrutans fält som
+   bara den läste får då ingen läsare: djurens sektorkanaler, anspråk,
+   synvidd och övergång samt anspråksraderna. De tas bort i egna
+   instrumentpatchar, eller så får de en läsare i D1 och D3 först.
 
 Bilden ska inte ligga före dynamiken: skog ritas när modellen har skog.
 
@@ -465,8 +475,9 @@ klart, före beslutet om erosionen.
 7. **Bilden.** *Webbklienten klar (0337):* omlandet ritas bortom randen
    med sjöar och hav men utan biologi, kanten tonas till himlen och randen
    är en svag linje (bilden 11.3). **Nästa: användaren tittar på landskapet
-   i webbklienten** och avgör sedan erosionen (P11). Kvar: `viewer_pygame`
-   och `platsbild` utan vikning, och `band_lat`/`cell_lat` bort. Det görs
+   i webbklienten** och avgör sedan erosionen (P11). Kvar: `platsbild` utan
+   vikning, och `band_lat`/`cell_lat` bort. `viewer_pygame` byggs inte om
+   utan tas bort (P9 punkt 6). Det görs
    när torusen tas bort i steg 8. *Regionen är en sexhörning (0339,
    beslutat 3 december):* `varld.radie`, varldens-skala 5.3 punkt 1b.
 8. **Bytet.** *`oppen6` och `oppen6-utan-fauna` startar ur jämvikten

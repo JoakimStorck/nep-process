@@ -6,6 +6,11 @@ floran från en vald kameraposition. Viewerns karta ovanifrån
 "ögat"; det här dokumentet gäller bilden från marken och från godtycklig
 kamera.
 
+**Pygame-viewern är utfasad** (användarens beslut 4 december). Webbklienten
+i `web/` (three.js, avsnitt 10.5) är viewern. Pygame-viewern underhålls inte
+längre och ska tas bort (TODO P9). Det som här står om viewern ovanifrån är
+historik.
+
 Del I (avsnitt 1–6) är stillbilden, byggd och mätt. Del II (avsnitt 7–17)
 är ett whitepaper om landskapet i realtid: en vy man rör sig igenom i
 förstaperson, med simuleringen på en server och ritningen i en klient, för
@@ -839,6 +844,7 @@ Fälten har olika takt: höjden aldrig, vattnet och markfukten per tick,
 floran i sin egen takt.
 
 Viewern ovanifrån flyttas till samma rutor; utzoomad hämtar den en grov nivå.
+(Den flyttades i 0303 och är utfasad sedan 4 december, se 16.)
 
 *Byggt i 0303 (protokoll 11).* Tre grupper efter takt: `hojd` (16 bitar,
 versionen står still), `mark` (`wet_kind`, markfukt, temperatur, förna) och
@@ -1054,7 +1060,7 @@ torusen `liten6` (1 027). Torusens bild rakt nedifrån är oförändrad.
 
 **Kvar till steg 8:** `viewer_pygame` och `platsbild` viker fortfarande som
 på torusen, och `band_lat`/`cell_lat` finns kvar. De går när torusen tas
-bort.
+bort. `viewer_pygame` byggs inte om, eftersom den är utfasad (16, beslut 2).
 
 ### 11.4 Cellnätet — *Byggt* (0360)
 
@@ -1185,7 +1191,9 @@ Tillägg till tabellen i avsnitt 2:
 
 1. **Realtid nu**, inte efter stillbilden (avsnitt 1).
 2. **Webbläsaren med WebGL2** som klient. pygame-viewern ovanifrån står
-   kvar och flyttas till rutorna.
+   kvar och flyttas till rutorna. *Ändrat 4 december:* pygame-viewern är
+   utfasad och ersatt av webbklienten. Den underhålls inte längre och tas
+   bort (TODO P9).
 3. **three.js sparad i repot**, med fast version och licensfilen bredvid,
    som ES-moduler utan byggsteg. Terrängen, vattnet och kronskiktet skrivs
    som egna skuggare.
@@ -1236,7 +1244,8 @@ utfall, HUD:ens tal och bilden ur den fasta kameran läses av här.
 
 **Protokollet** stegas en version per patch som ändrar det, och pygame-viewern
 följer med i samma patch så att den aldrig står på ett annat protokoll än
-servern.
+servern. *Sedan 4 december* följer pygame-viewern inte med, eftersom den är
+utfasad (16, beslut 2). Webbklienten följer med.
 
 ### Etapp A — grunden på servern
 
