@@ -250,8 +250,8 @@ längd:
 
 | räknas | vad | var |
 |---|---|---|
-| i tick | pingschemat: var 10:e tick i vila, var 3:e med föda nära, 3–10 med artfrände efter avståndet, varje tick i parningsläge | `AgentParams.sense_idle_steps`, `sense_alert_steps`; `Agent._update_sensing_schedule` |
-| i tick | dödräkningens minne av senast sedda artfrände, 12 tick | `AgentParams.social_memory_ticks` |
+| i tick, **dygn sedan 0378** | pingschemat: var 10:e dygn i vila, var 3:e med föda nära, 3–10 med artfrände efter avståndet, varje tick i parningsläge | `AgentParams.sense_idle_dygn`, `sense_alert_dygn`; `Agent._update_sensing_schedule` |
+| i tick, **dygn sedan 0378** | dödräkningens minne av senast sedda artfrände, 12 dygn | `AgentParams.social_memory_dygn` |
 | i beslut | arbitreringens hysteres, 1,25 på den sittande vinnaren varje tick | `styrning.HYSTERES` |
 | i tick | rörelsens delsteg, högst åtta om högst tre cellbredder per tick | `Agent` (0219), `kostnad_rackvidd` |
 | i tick | florans takt, `flora_takt_dygn = 7` räknas i tick, och fröns tak per tick | `PopParams.flora_takt_dygn`, `flora_max_seeds_per_tick` |
@@ -268,6 +268,18 @@ riktningspersistensen (`dir_tau` i månader, bruset `√dt`), betets intag
 och tidskonstant (månader) och världens pass. Pingschemat binder inte vid
 dygnstick (falsifierat ovan, `docs/synens-axlar.md` 5), men affiniteten
 och ropet räknas per synrunda och flyttar alltså med det.
+
+**Konstanterna i tid — steg (c).** *Byggt i 0378:* pingschemat och
+dödräkningens minne räknas i dygn och översätts till tick med
+`AgentParams.tick_av`; bitlikt vid dygnstick. Talen är oförändrade och
+prövas om i steg (e). Hysteresen (1,25 på den sittande vinnaren) är ett
+förhållande per beslut och ingen takt; den står kvar. Rörelsens delsteg
+begränsas av sträckan och blir färre av sig själva när ticken kortas.
+Tre punkter är inte enhetsbyten utan frågor om mekanismen och väntar på
+beslut: flockens affinitet (ökning per observation, avklingning per
+synrunda), ropet (en sannolikhet per synrunda) och siktdragningen (en
+dragning per observation, där upprepade blickar genom samma blad inte är
+oberoende).
 
 **Djuren i en händelsekalender — *Förslag* (4 december).** Ett blandat
 upplägg: världsfälten och floran går i fasta takter, eftersom fälten är

@@ -133,6 +133,13 @@ class AgentParams:
     # ------------------------
     dt: float = DYGN   # ett dygn (0250)
 
+    def tick_av(self, dygn: float) -> int:
+        """
+        En tid i dygn som ett antal tick vid `dt` (0378,
+        `docs/varldens-skala.md` 2.3). Vid dygnstick är det samma tal.
+        """
+        return int(round(float(dygn) * DYGN / float(self.dt)))
+
     # ------------------------
     # Steering / policy kinematics
     # ------------------------
@@ -208,15 +215,15 @@ class AgentParams:
     # Kvar bara som historik: synfältet är cirkulärt och delat mellan aggregat
     # och identitet sedan 0101, och ingen kod läser detta värde.
     ray_eccentricity: float = 0.0  # oanvänd sedan 0101
-    # Hur många tick en sedd artfrände minns efter att den lämnat synfältet.
-    # 0 = av. Sensingen körs var tionde tick i vila, och djuret förflyttar sig
+    # Hur många dygn en sedd artfrände minns efter att den lämnat synfältet
+    # (i tick före 0378, då en tick redan var ett dygn). 0 = av. Sensingen körs var tionde tick i vila, och djuret förflyttar sig
     # 7,4 enheter däremellan — nästan hela synfältets längd. Utan minne finns
     # grannen bara de tick då den råkar synas, och alignment hinner ett enda
     # samplingstillfälle per möte. Minnet dödräknar grannens position framåt
     # längs dess senast sedda kurs, så att den inte tappas mellan sensingar
     # eller när den glider åt sidan. Styr aldrig parning eller predation —
     # bara styrningen.
-    social_memory_ticks: int = 12
+    social_memory_dygn: float = 12.0
                                    # r(θ) = r_front×(1-e)/(1-e×cos(θ))
                                    # sida(90°)=r_front×(1-e)≈2.1, bak(180°)≈1.2
     ray_step: float = 1.0
@@ -225,13 +232,14 @@ class AgentParams:
     # Adaptiv sensing-rate (fladdermus-modell):
     # Agenter scannar omgivningen lågfrekvent i frånvaro av stimuli,
     # och växlar till hög frekvens + kortare räckvidd när mat eller grannar detekteras.
-    # sense_idle_steps:    steg mellan fullständiga skanningar i frånvaro av stimuli
-    #                      (idle=10 → 80% av skanningarna sparas i tomma miljöer)
-    # sense_alert_steps:   steg mellan skanningar när stimuli detekteras
-    #                      (alert=3 → tät tracking av känt objekt)
+    # sense_idle_dygn:     dygn mellan fullständiga skanningar i frånvaro av stimuli
+    # sense_alert_dygn:    dygn mellan skanningar när stimuli detekteras
+    # Räknade i tick före 0378 och satta när en tick var 14,6 timmar; sedan
+    # 0250 är en tick ett dygn, så talen är dygn (`AgentParams.tick_av`).
+    # Pingtakten binder inte vid dygnstick (docs/synens-axlar.md 5).
     # sense_alert_thresh:  u-signal som räknas som "detekterad" (0=ingenting, 1=max)
-    sense_idle_steps: int = 10
-    sense_alert_steps: int = 3
+    sense_idle_dygn: float = 10.0
+    sense_alert_dygn: float = 3.0
     sense_alert_thresh: float = 0.15
 
     # **Sinnenas kostnad som andel av basalen (0232).**
@@ -3932,17 +3940,17 @@ class Agent:
             self._last_detect_j = j_det
             # Linjär interpolation mellan alert och idle efter hur nära
             # grannen är i förhållande til synvidden.
-            idle = max(1, int(self.AP.sense_idle_steps))
-            alert = max(1, int(self.AP.sense_alert_steps))
+            idle = max(1, self.AP.tick_av(self.AP.sense_idle_dygn))
+            alert = max(1, self.AP.tick_av(self.AP.sense_alert_dygn))
             frac = clamp(float(j_det) / max(1.0, float(m_full)), 0.0, 1.0)
             steps = alert + (idle - alert) * frac
             self._sense_cd = max(0, int(round(steps)) - 1)
         elif food_near:
             self._last_detect_j = 0
-            self._sense_cd = max(0, int(self.AP.sense_alert_steps) - 1)
+            self._sense_cd = max(0, self.AP.tick_av(self.AP.sense_alert_dygn) - 1)
         else:
             self._last_detect_j = -1
-            self._sense_cd = max(0, int(self.AP.sense_idle_steps) - 1)
+            self._sense_cd = max(0, self.AP.tick_av(self.AP.sense_idle_dygn) - 1)
 
         # **Parningsläget låser på (0236).**
         #
@@ -5368,7 +5376,7 @@ class Agent:
         # Minnet av senast sedda artfrände. Uppdateras när någon syns och
         # dödräknas annars framåt längs dess senast sedda kurs. Det överbryggar
         # både sensingintervallet och den sida där synfältet är kortast.
-        mem_lim = int(getattr(self.AP, "social_memory_ticks", 0))
+        mem_lim = self.AP.tick_av(getattr(self.AP, "social_memory_dygn", 0.0))
         if detected is not None:
             self._nb_mem = [float(detected.x), float(detected.y),
                             float(detected.heading), 0]

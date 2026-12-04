@@ -1115,10 +1115,10 @@ def parse_args() -> argparse.Namespace:
                     help="YAML-fil med körningens utgångsläge; se scenario.py")
     ap.add_argument("--scenario-out", type=str, default=None,
                     help="skriv scenariot hit för spårbarhet")
-    ap.add_argument("--sense-idle", type=int, default=None,
-                    help="AgentParams.sense_idle_steps — tick mellan sensingar i vila")
-    ap.add_argument("--sense-alert", type=int, default=None,
-                    help="AgentParams.sense_alert_steps — tick mellan sensingar i beredskap")
+    ap.add_argument("--sense-idle", type=float, default=None,
+                    help="AgentParams.sense_idle_dygn — dygn mellan sensingar i vila")
+    ap.add_argument("--sense-alert", type=float, default=None,
+                    help="AgentParams.sense_alert_dygn — dygn mellan sensingar i beredskap")
     ap.add_argument("--sociability-init-sd", type=float, default=None,
                     help="spridning kring --sociability-init, i logit-rymden; 0 = identiska")
     ap.add_argument("--sociability-init", type=float, default=None,
@@ -1189,8 +1189,8 @@ def build_population(a: argparse.Namespace, seed: int, hub=None) -> Population:
     # Kvoten går att sänka från båda hållen, och båda vägarna ska kunna prövas
     # utan kodändring.
     for _cli, _name in (
-        (a.sense_idle, "sense_idle_steps"),
-        (a.sense_alert, "sense_alert_steps"),
+        (a.sense_idle, "sense_idle_dygn"),
+        (a.sense_alert, "sense_alert_dygn"),
     ):
         if _cli is not None:
             setattr(AP, _name, type(getattr(AP, _name))(_cli))

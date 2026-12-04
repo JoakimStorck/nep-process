@@ -2805,6 +2805,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0376~~ | kontaktropet: den sällskapliga som inte ser någon artfrände ropar med sannolikheten `soc_bias`, och den som hör söker sig dit; nivån och dämpningen ur Green 2020 | perceptionen, P5 | **klart**, se nedan — 8–20 % av ropen hörs, medelbeståndet 156 → 192, födslarna 100 → 98 (frö 1–4) |
 | ~~—~~ | pingtakten (var 3–10 tick, satt när en tick var 14,6 timmar) som förklaring till att djuren är utspridda: syn varje tick ger samma bestånd, födslar och sammanhållning inom frönas spridning | perceptionen, P5 | **falsifierat** 4 december, se nedan |
 | ~~0377~~ | takterna som ram: en takt räknas i dygn och översätts till tick; världen tar sitt tidssteg som argument och florans takt räknas i dygn | världen, P5 | **klart**, se nedan — bitlikt vid dygnstick (`oppen6` 400 tick, `oppen6-256` 60 tick) |
+| ~~0378~~ | pingschemat och dödräkningens minne räknas i dygn i stället för i tick (`AgentParams.tick_av`) | perceptionen, P5 | **klart**, se nedan — bitlikt vid dygnstick |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3030,6 +3031,26 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Pingschemat och minnet i dygn (0378)
+
+Steg (c) i paketet om takterna (`docs/varldens-skala.md` 2.3): det som
+räknades i tick räknas i tid. `AgentParams.tick_av(dygn)` ger
+`round(dygn · DYGN / dt)` tick. `sense_idle_steps` (10) och
+`sense_alert_steps` (3) heter `sense_idle_dygn` och `sense_alert_dygn`,
+`social_memory_ticks` (12) heter `social_memory_dygn`; kommandoradens
+`--sense-idle` och `--sense-alert` tar dygn. Den skrivna men olästa
+`OrganismStore.sense_rate` följer med. Talen är desamma, eftersom en tick
+redan var ett dygn; de sattes när en tick var 14,6 timmar och prövas om
+med timticken (steg e).
+
+**Bitprovet:** `oppen6` frö 1 400 tick och `oppen6-256` frö 2 60 tick, ren
+HEAD mot arbetsträdet utan tidtagning och reservetiketternas radnummer:
+inga skillnader. Invariantsviten godkänd.
+
+**Inte gjort:** affiniteten, ropet och siktdragningen räknas per synrunda
+eller observation, och att uttrycka dem i tid är en fråga om mekanismen,
+inte ett enhetsbyte. De väntar på beslut.
 
 ### Takterna som ram (0377)
 

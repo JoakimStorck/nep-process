@@ -657,7 +657,7 @@ class OrganismStore:
         self.dispersal_capacity[slot] = 0.0
     
         self.sense_radius[slot] = float(getattr(a.AP, "ray_len_front", 0.0))
-        self.sense_rate[slot] = 1.0 / max(float(getattr(a.AP, "sense_idle_steps", 1)), 1.0)
+        self.sense_rate[slot] = 1.0 / max(float(a.AP.tick_av(a.AP.sense_idle_dygn)), 1.0)
         # Rörelsekapaciteten är kroppens marschfart (0220). Fältet speglade
         # tidigare `AP.v_max`, ett arkitektoniskt tak som togs bort med
         # kraftbalansen; det har fortfarande ingen läsare och hör till Steg 6b,

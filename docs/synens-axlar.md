@@ -288,8 +288,8 @@ selekteras förrän den axeln släpps; det är ett eget beslut.
 ```
 parningsläge          ping varje tick                         (0236)
 artfrände upptäckt    intervall 3..10, linjärt i avstånd/synvidd
-föda nära (> 0,15)    intervall 3        (sense_alert_steps)
-ingenting             intervall 10       (sense_idle_steps)
+föda nära (> 0,15)    intervall 3 dygn   (sense_alert_dygn)
+ingenting             intervall 10 dygn  (sense_idle_dygn)
 ```
 
 Räckvidden är i alla lägen djurets egen synvidd, under `AP0`-taket ovan.
@@ -302,7 +302,8 @@ energi, så avvägningen finns redan" är inaktuell. Beräkningskostnaden:
 full ping ≈ 70 µs (sektorpercept 18, grannsökning 20, `build_inputs` 32),
 cacheväg ≈ 5 µs (proben i `runs/p235`).
 
-**Takten räknas i tick** och sattes när en tick var 14,6 timmar; sedan
+**Takten räknades i tick** fram till 0378 (nu dygn, `AgentParams.tick_av`)
+och sattes när en tick var 14,6 timmar; sedan
 0250 betyder intervallet 10 tio dygn. *Mätt 4 december* (koden vid 0376,
 `oppen6-256` frö 1–4, 400 tick, `--sense-idle 1 --sense-alert 1` mot
 förvalet): medelbeståndet 192 → 173, födslarna 98 → 113, artfrände i sikte
