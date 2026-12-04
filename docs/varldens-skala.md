@@ -572,6 +572,11 @@ slumpmässigt har därför nollflöde över randen i förväntan:
     dödsfallen (38) och de få födslarna (3) inte bärs av randen. Landskapet
     följer regionen nedåt med ett års fördröjning.
 
+  **Beslutat 4 december (användaren): invandring i grupp.** En flock
+  korsar en linje tillsammans. Mallen blir en levande individ i regionen
+  och dess flock, och gruppen kommer in tillsammans vid samma randcell.
+  Bandets bokföring är oförändrad: varje medlem tas ur bandet.
+
 En hård rand, en vägg som djuren studsar mot, görs inte (§8).
 
 **6. Massbalansen blir öppen med konton.** Den hårda invarianten (näringen

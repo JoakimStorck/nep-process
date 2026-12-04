@@ -1216,6 +1216,44 @@ ihågkommen.
   1,6× (p219), 2,0× (p224), 3,7× (baslinjen); andel med någon inom synhåll
   8,5× slumpens i baslinjen.
 
+### Mätt 4 december, den öppna regionen
+
+`oppen6-256` efter 0371, frö 1–2, 400 tick. Vinnare i behovstrappan:
+
+```
+                 frö 1     frö 2     varav med en artfrände i sikte
+födosök          46,7 %    30,4 %    15 / 29 %
+termoreglering   27,9      26,9      15 / 32
+flock            14,0      33,2      89 / 97
+nedkylning       10,6       8,9      27 / 45
+```
+
+En artfrände syns i 27 respektive 54 % av besluten, då i median 43–56 m
+bort. Närmaste artfrände står i median 100–200 m bort, utom synvidden
+(70–120 m). Ett möte inom 30 m varar en tick i median. I `f6-256` vann
+flocken 53–59 %. Tre orsaker: flocken förlorar mot födosöket och värmen
+även med en kamrat i sikte, och två djur som följer var sin bästa sektor
+glider isär; den som tappat kontakten har inget minne av var flocken var;
+invandrarna kommer ensamma (`docs/varldens-skala.md` 5.3).
+
+### Flocken som ram och flockens minne — *Beslutat* 4 december
+
+Användarens beslut: flockningen ska vara påtaglig, eftersom betande djur
+sällan är solitärer utan håller ihop i par eller flockar.
+
+- **(A) Socialt födosök.** När födosöket, svälten eller värmen vinner
+  läser deras riktning flocken: kohesion och alignment mot de egna med
+  vikt efter `sociability`, inom beteendet. Valet mellan anspråken är
+  fortfarande hårt (beslut 5 i §14). Flykten går före som i dag.
+- **(B) Flockens minne.** Affiniteten per kamrat-id kompletteras med var
+  kamraten senast sågs och vart den gick. Den som inte ser någon av de sina
+  söker sig dit, och minnet bleknar som affiniteten.
+
+**Förbehåll:** i `oppen6` finns inga rovdjur, så flocken lönar sig i
+modellen nästan bara för parningen, och `sociability` är låst på 0,8 i
+scenarierna. Mekanismerna avgör hur ett sällskapligt djur håller ihop med
+de sina, inte hur sällskapliga djuren blir.
+
 ### Falsifierat
 
 - **"Den höjda farten bröt flockningen"** (0233): flockningen är bäst uppmätt

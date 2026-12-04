@@ -248,6 +248,30 @@ igen direkt.
   i ändpunkterna (`docs/synens-axlar.md` 10b), och bete bara i strövfart, med
   en tidsbudget för vila, bete och förflyttning.
 
+**Paketet födslarna och flockningen** (beslutat 4 december, användaren).
+*Mätt* i `oppen6-256` efter 0371, frö 1–2, 400 tick: 3–13 födslar. Grinden
+stänger på avsvalningen i 63–77 % av djurtickarna och på säsongen i
+12–21 %, och 7–8 % är redo. Ett möte inom parningsradien varar en tick i
+median. Flocken vinner styrningen i 14–33 % av besluten, och en artfrände
+syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
+
+1. **Avsvalningen vid insättning.** Grundare och invandrare sätts in utan
+   avsvalning, båda könen: ingen unge följer med dem, och den som inte bär
+   får ingen avsvalning ens när den parar sig (`docs/design-regleringen.md`
+   3).
+2. **Flocken som ram och flockens minne** (`docs/synens-axlar.md` 11).
+   (A) Socialt födosök: födosökets och värmens riktning läser flocken
+   efter `sociability`, inom beteendet (låst beslut 5). (B) Minnet av var
+   kamraten sågs senast och vart den gick, så att den som tappat flocken
+   söker sig dit. Två patchar.
+3. **Tidsbudgeten** (`docs/synens-axlar.md` 10b): bete i strövfart,
+   förflyttning utan bete och vila, från budgeten i skugga (0252). Före
+   mötena, enligt beslutet 25 september.
+4. **Möten längs banan:** parningen på närmaste avstånd längs
+   budgetens delsträckor.
+5. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371
+   blir en individ och dess flock.
+
 ### P6. Florans strategier (`docs/vaxternas-livscykel.md` 10.3, 10.5)
 
 I ordning:
@@ -627,6 +651,14 @@ finns i krönikan.
   grundare på 400 tick, och beståndet stod på 58–81. Kvar: 74 av 80
   grundare går ut över randen inom 10 tick, och födslarna är omkring 7 på
   400 tick.
+- P5, *ny 4 december:* grundare och invandrare sätts in med en avsvalning
+  dragen över en hel avsvalning (3,5–5,3 månader), båda könen; avsvalningen
+  stänger grinden i 63–77 % av djurtickarna (paketet, punkt 1).
+- P5, *ny 4 december:* flocken håller inte ihop i den öppna regionen: den
+  vinner 14–33 % av besluten, födosök och värme vinner även med en kamrat
+  i sikte, och den som tappat kontakten har inget minne att söka efter
+  (paketet, punkt 2).
+- P10, *ny 4 december:* invandrarna kommer in ensamma (paketet, punkt 5).
 - P6: plantor i sjöar svälter av torka i stället för att kvävas; 2,5 % av
   plantorna står i sjöceller efter två år (förslag i floran 10.10).
 - P6: frön gror i havsceller; 0,76 % av plantorna står i havet efter 300

@@ -169,6 +169,30 @@ parningar per 1 000 redo-tick
   som begränsar antalet födslar.
 - **Bärarandelen vid födseln är 0,4866 av 6 548** (0239), −2,2 SD, alla fem
   frön under 0,5. Ingen mekanism hittad; bevakas.
+- **Mätt 4 december, den öppna regionen** (`oppen6-256` efter 0371, frö
+  1–2, 400 tick, 3 och 13 födslar). Grinden stänger här:
+
+  ```
+                       frö 1    frö 2
+  avsvalning           76,8 %   62,7 %
+  utanför säsongen     12,3     21,4
+  för liten             2,3      5,4
+  för lite reserv       1,9      2,0
+  dräktig               0,2      0,7
+  redo                  6,7      7,8
+  ```
+
+  Närmaste redo partner av andra rollen står i median 981 respektive
+  275 m bort (parningsradien 30 m), och i frö 1 fanns ingen alls under
+  55 % av de redo tickarna. Ett möte inom 30 m varar en tick i median (p90
+  tre). **Avsvalningen är insättningens:** grundare och invandrare får
+  `repro_cd` dragen likformigt över en hel avsvalning (3,5–5,3 månader),
+  båda rollerna, fast ingen unge följer med dem och den som inte bär aldrig
+  får avsvalning av en parning.
+
+**Beslutat 4 december (användaren):** grundare och invandrare sätts in
+utan avsvalning. Det är punkt 1 i paketet om födslarna och flockningen
+(TODO, P5).
 
 ### Falsifierat
 
