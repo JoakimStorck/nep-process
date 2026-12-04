@@ -7,7 +7,9 @@
 //   - bålens längd följer ramen; omfånget följer det som finns i bålen nu
 //     (det magra, reserven och fostret), så ett fett djur bär fettet på samma
 //     skelett och ett avmagrat blir smalare men inte kortare;
-//   - steget är Heglund & Taylors λ = 0,325 · M^0,352 m och höftens höjd λ/2;
+//   - steget är Heglund & Taylors λ = 0,325 · M^0,352 m och benets längd λ/2;
+//     höften står på Pontzers höjd 0,104 · M^0,472 m (0380), så små djur
+//     står hukade;
 //   - benet är tre segment i sicksack, och dess bredd följer av benens
 //     volymandel; askandelen gör de nedre delarna grövre;
 //   - halsen är så lång att munnen når marken på räckvidden
@@ -81,7 +83,8 @@ const FODOSOK = 6;              // index i FAUNA_CLAIMS (viewframe.py)
 
 const stegM = (M) => (1.09 * M ** 0.222) / (3.35 * M ** -0.130);
 const rackviddM = (M) => 0.5 * Math.cbrt(M / 60);
-const hoftHojd = (lam) => K.stod * lam / (2 * Math.sin(K.svang));
+const benLangd = (lam) => K.stod * lam / (2 * Math.sin(K.svang));
+const hoftHojd = (M) => 0.1044 * M ** 0.472;   // förlagans `hoft_hojd` (Pontzer 2007)
 
 // Delarnas mått i meter ur kroppens delar i kg (förlagans `kropp`). Ramen är
 // den magra massan vid toppen; ramens massa M är den vid referensfettet.
@@ -96,7 +99,7 @@ export function kropp(ram, mager, reserv, foster, pred, s) {
   const V_bal = (K.andel_bal * mager + Math.max(0, reserv) + Math.max(0, foster)) / rho;
   const omf = Math.sqrt(V_bal / V_bal_ref);
   const lam = stegM(M);
-  const h = hoftHojd(lam);
+  const h = hoftHojd(M), lBen = benLangd(lam);
   const V_huv = K.andel_huvud * V_lp + VAPEN_ANDEL * pred * ram / rho;
   const hb = K.huvud_bredd * (1 + 0.15 * pred);
   const Lh = Math.cbrt(V_huv / (Math.PI / 6 * hb * hb));
@@ -116,9 +119,10 @@ export function kropp(ram, mager, reserv, foster, pred, s) {
   k.Lhals = Math.hypot(nx - bx, ny - by);
   k.phiBete = Math.atan2(ny - by, nx - bx);
   k.dHals = Math.sqrt(4 * k.Vhals / (Math.PI * k.Lhals));
-  // Benen: segmenten så att lodsumman stående är h, bredden ur volymen.
+  // Benen: segmenten så att lodsumman vid grundvinklarna är benets längd,
+  // bredden ur volymen. Stående böjs benet till höftens höjd h.
   const cs = (v) => v.reduce((t, x) => t + Math.cos(x), 0);
-  k.sb = h / cs(BAK); k.sf = h / cs(FRAM);
+  k.sb = lBen / cs(BAK); k.sf = lBen / cs(FRAM);
   const f = Math.sqrt(s / K.s_ref);
   k.pb = BAK_PROFIL.map((x, i) => (i ? x * f : x));
   k.pf = FRAM_PROFIL.map((x, i) => (i ? x * f : x));

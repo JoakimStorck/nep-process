@@ -1911,8 +1911,8 @@ def ogonhojd_m(M_kg, spanar=False):
     Ögats höjd över marken i meter (0375, `docs/synens-axlar.md` 4). Stående:
     huvudets mitt i förlagans stående hållning (`djurets_forlaga.hallning`).
     Spanande, rest på bakbenen: höftens höjd plus avståndet från höften till
-    huvudet längs ryggen och halsen. 0,13 / 0,21 / 0,26 m stående och 0,28 /
-    0,43 / 0,54 m spanande vid 0,3 / 1 / 2 kg. Förlagan är en ritkonvention
+    huvudet längs ryggen och halsen. 0,08 / 0,13 / 0,19 m stående och
+    0,20 / 0,32 / 0,43 m spanande vid 0,3 / 1 / 2 kg (höften ur Pontzer sedan 0380). Förlagan är en ritkonvention
     med beslutade mått (`docs/djurens-anatomi.md` 4.3); tabellen räknas en
     gång och interpoleras i ln M. Skalär eller array.
     """

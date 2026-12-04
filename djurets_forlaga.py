@@ -81,12 +81,28 @@ KONV = dict(
     s_ref=0.25,             # askandelen där benen har grundprofilen
 )
 
-# Höftens höjd: under stödfasen flyttar kroppen stod · λ, och benet svänger
-# ±svang kring lodlinjen, så stod · λ = 2 h sin(svang). Med 0,5 och 30°
-# blir h = λ/2.
+# Benets längd: under stödfasen flyttar kroppen stod · λ, och benet svänger
+# ±svang kring lodlinjen, så stod · λ = 2 l sin(svang). Med 0,5 och 30° blir
+# l = λ/2. Det är benets lodsumma vid grundvinklarna BAK och FRAM, alltså
+# segmentens längd (konvention, oförändrad sedan 4 december).
 
-def hoft_hojd(lam):
+def ben_langd(lam):
     return KONV["stod"] * lam / (2.0 * math.sin(KONV["svang"]))
+
+
+# Höftens höjd i stående (0380, `docs/djurens-anatomi.md` 4.3): Pontzers
+# effektiva benlängd, avståndet från lårbenets trochanter till marken när
+# djuret står (Pontzer 2007, refs/pontzer-2007.pdf, s. 1755). *Räknat* ur
+# tabell 1 (s. 1754): regression i log–log över de sju däggdjuren 0,2–74 kg
+# med mätt höfthöjd (råtta, katt, hund i tre storlekar, get, ren), r² = 0,98;
+# häst och elefant utanför modellens massor. Små djur går hukade, och benet
+# är då böjt mer än vid grundvinklarna.
+HOFT_A_M = 0.1044       # m vid 1 kg
+HOFT_EXP = 0.472
+
+
+def hoft_hojd(M):
+    return HOFT_A_M * M ** HOFT_EXP
 
 
 def kropp(M=2.0, fett=REF_FETT, mager=1.0, foster=0.0, predation=0.0, s=0.25,
@@ -107,7 +123,8 @@ def kropp(M=2.0, fett=REF_FETT, mager=1.0, foster=0.0, predation=0.0, s=0.25,
     V_bal = (KONV["andel_bal"] * lean + fat + foster) / rho
     omf = math.sqrt(V_bal / V_bal_ref)
     lam = steg_m(M)
-    h = hoft_hojd(lam) * benfaktor
+    l_ben = ben_langd(lam) * benfaktor
+    h = hoft_hojd(M) * benfaktor
     V_huv = KONV["andel_huvud"] * V_lp + VAPEN_ANDEL * predation * lean_peak / rho
     # Vapnets volym ger en bredare skalle (käkmuskeln; konvention). Nosen är
     # lika lång: växtätare har korta käkar och rovdjur medellånga till korta
@@ -118,7 +135,7 @@ def kropp(M=2.0, fett=REF_FETT, mager=1.0, foster=0.0, predation=0.0, s=0.25,
              benfaktor=benfaktor, M_vat=lean + fat,
              L_bal=L_bal, H=KONV["bal_hojd"] * L_bal * omf, W=KONV["bal_bredd"] * L_bal * omf,
              H_ref=KONV["bal_hojd"] * L_bal, W_ref=KONV["bal_bredd"] * L_bal,
-             lam=lam, h=h, V_ben=KONV["andel_ben"] * V_lp / 4,
+             lam=lam, h=h, l_ben=l_ben, V_ben=KONV["andel_ben"] * V_lp / 4,
              V_hals=KONV["andel_hals"] * V_lp, V_svans=KONV["andel_svans"] * V_lp,
              L_huv=L_huv, huv_b=hb * L_huv, nos=0.62 * L_huv,
              mun=munbredd_m(M), r=rackvidd_m(M), svans=KONV["svans_langd"] * L_bal)
@@ -161,9 +178,9 @@ def profil(k, bak):
     return (p[0],) + tuple(x * f for x in p[1:])
 
 
-def segment_langd(h):
-    """Bakbenets och frambenets segment i stående: summan av lodräta delar är h."""
-    return (h / sum(math.cos(v) for v in BAK), h / sum(math.cos(v) for v in FRAM))
+def segment_langd(l_ben):
+    """Bakbenets och frambenets segment: lodsumman vid grundvinklarna är benets längd."""
+    return (l_ben / sum(math.cos(v) for v in BAK), l_ben / sum(math.cos(v) for v in FRAM))
 
 
 def zick(led, seg, vink, hc):
@@ -198,7 +215,7 @@ def benbredd(k, seg, prof):
 def hallning(k, slag="star"):
     """Delarnas läge i meter, x framåt och y uppåt, framfoten vid x = 0."""
     L, h = k["L_bal"], k["h"]
-    sb, sf = segment_langd(h)
+    sb, sf = segment_langd(k["l_ben"])
     Lh, nl = k["L_huv"], k["L_hals"]
     if slag == "star":
         hc, phi, psi = h, math.radians(18), math.radians(-12)
@@ -456,7 +473,7 @@ def main():
     _, ytop = T(0, p["cy"] + 0.5 * H + 0.03)
     R.matt(x0, ytop, x1, ytop, f"bålen {tal(L * 100, 1)} cm: volymen ur ramen", BLA)
     hx, hy = T(*p["hoft"])
-    R.matt(hx - 70, 500, hx - 70, hy, f"h = λ/2 = {tal(k['h'] * 100, 1)} cm", GRA, sida=-1)
+    R.matt(hx - 70, 500, hx - 70, hy, f"höften h = 0,104·M^0,472 = {tal(k['h'] * 100, 1)} cm", BLA, sida=-1)
     R.add(f'<line x1="{hx - 76:.1f}" y1="{hy:.1f}" x2="{hx:.1f}" y2="{hy:.1f}" stroke="{GRA}" stroke-dasharray="3 3"/>')
     R.matt(640 - k["lam"] * S, 532, 640, 532, f"steget λ = 0,325·M^0,352 = {tal(k['lam'] * 100, 1)} cm", BLA, sida=-1)
     R.skalstock(780, 590, S)
@@ -531,9 +548,9 @@ def main():
     panel(R, 20, 980, 900, 360, "E. Benet: tre segment i sicksack, steget ur farten")
     Se = 1000.0
     oy = 1290
-    sb, sf = segment_langd(k["h"])
+    sb, sf = segment_langd(k["l_ben"])
     for fx, namn, vink, seg, prof in ((150, "bakben", BAK, sb, profil(k, True)), (310, "framben", FRAM, sf, profil(k, False))):
-        pts = zick((0.0, k["h"]), seg, vink, k["h"])
+        pts = zick((0.0, k["l_ben"]), seg, vink, k["l_ben"])
         pts = [(x - pts[-1][0], y) for x, y in pts]
         q = benbredd(k, seg, prof)
         T3 = Till(fx, oy, Se)
@@ -544,8 +561,8 @@ def main():
         R.text(fx, oy + 22, namn, 13, "#222", "middle", "bold")
         R.text(fx, oy + 38, f"segmenten {tal(seg * 100, 1)} cm", 12, GRA, "middle")
     R.add(f'<line x1="50" y1="{oy}" x2="640" y2="{oy}" stroke="#8a7d6b" stroke-width="1.5"/>')
-    hx, hy = 510, oy - k["h"] * Se
-    sw = k["h"] * math.tan(KONV["svang"]) * Se
+    hx, hy = 510, oy - k["l_ben"] * Se
+    sw = k["l_ben"] * math.tan(KONV["svang"]) * Se
     for v in (-1, 1):
         R.add(f'<line x1="{hx}" y1="{hy:.1f}" x2="{hx + v * sw:.1f}" y2="{oy}" stroke="{GRA}" stroke-dasharray="5 3"/>')
     R.add(f'<line x1="{hx}" y1="{hy:.1f}" x2="{hx}" y2="{oy}" stroke="{GRA}" stroke-width="0.8"/>')
@@ -555,7 +572,7 @@ def main():
     tx = 660
     for i, (s, f) in enumerate((
             ("Stödfasen: kroppen flyttar 0,5·λ", GRA), ("medan benet svänger ±30°,", GRA),
-            ("så h = λ/2 (konvention).", GRA), ("", GRA),
+            ("så benet l = λ/2 (konvention);", GRA), ("höften står lägre (Pontzer).", BLA),
             ("λ = v/f, Heglund &amp; Taylor 1988:", BLA), ("v = 1,09·M^0,222 m/s (ekv. 1)", BLA),
             ("f = 3,35·M^−0,130 steg/s (tab. 3)", BLA), ("", GRA),
             ("Benets volym ger bredden;", GRA), ("profilen och vinklarna är", GRA),

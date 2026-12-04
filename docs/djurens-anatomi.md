@@ -117,9 +117,32 @@ benets längd.
 ### 4.3 Förlagans mått — *Beslutat* (4 december)
 
 **Beslut (användaren, 4 december):** formen är godtagbar, och klienten
-ritar kroppen efter den. Höftens höjd `h = λ/2` står kvar tills det finns
-bättre underlag. Det underlaget vore Fischer m.fl. 2002 eller en annan källa
-om ledernas böjning hos små däggdjur.
+ritar kroppen efter den.
+
+**Höftens höjd ur Pontzer — *Beslutat* och *Byggt* (0380, användaren 4
+december).** Tidigare stod höften på `h = λ/2`, benets längd vid
+grundvinklarna, i väntan på bättre underlag. Underlaget är Pontzer 2007
+(`refs/pontzer-2007.pdf`). Den effektiva benlängden är höftens höjd när
+djuret står, mätt från lårbenets trochanter till marken (s. 1755), och små
+djur går hukade, så skelettets längd överskattar den (s. 1753, 1760).
+*Räknat* ur tabell 1 (s. 1754), en regression i log–log över de sju
+däggdjuren 0,2–74 kg med mätt höfthöjd (råtta, katt, hund i tre storlekar,
+get, ren; r² = 0,98, residualerna inom 0,80–1,24):
+
+```
+höftens höjd   h = 0,104 · M^0,472 m     (förlagans `hoft_hojd`)
+benets längd   l = λ/2                    (konvention som förut, ger segmenten)
+```
+
+Häst och elefant ligger utanför modellens massor och är inte med; med dem
+blir exponenten 0,40. Råttan på 0,20 kg är den enda punkten under 4 kg, så
+kurvan under den är en extrapolation (1,2 cm vid 10 g). Benet har samma
+segment som förut men står böjt, och mer ju mindre djuret är: vid 0,4 kg
+står höften på 6,8 cm med benet 11,8 cm. Vid 50 kg är benet nästan rakt
+(66 mot 65 cm). Halsen följer benen (4.4) och blir kortare. Ögat står lägre:
+0,08 / 0,13 / 0,19 m stående vid 0,3 / 1 / 2 kg mot 0,13 / 0,21 / 0,26 m
+före, vilket ändrar sikten genom bladen (`docs/synens-axlar.md` 4, mätt i
+0380).
 
 
 Förlagan finns i `docs/djurets-forlaga.svg` och
@@ -138,12 +161,13 @@ skelett, och ett avmagrat djur blir smalare men inte kortare. Vid 2 kg:
 | mått | värde | ur |
 |---|---|---|
 | bålens längd | 27,2 cm | 74 % av den magra volymen plus fettet, 1 000 kg/m³, proportionerna 1 : 0,40 : 0,36 |
-| höftens höjd h | 20,8 cm | λ/2, med stödfasen 0,5·λ och svängningen ±30° |
+| höftens höjd h | 14,5 cm | `0,104 · M^0,472` m, Pontzer 2007 (0380); före 0380 λ/2 = 20,8 cm |
+| benets längd l | 20,8 cm | λ/2, med stödfasen 0,5·λ och svängningen ±30° |
 | steget λ | 41,5 cm | Heglund & Taylor |
-| benets segment | 8,1 cm bak, 7,2 cm fram | tre i sicksack, lodsumman h |
+| benets segment | 8,1 cm bak, 7,2 cm fram | tre i sicksack, lodsumman l vid grundvinklarna; stående böjt till h |
 | benets bredd vid höft och bog | 4,4 och 4,4 cm | 14 % av den magra volymen på fyra ben, profilen avsmalnande |
 | huvudet | 8,8 × 5,3 cm | 7 % av den magra volymen; med vapnet 9,0 × 6,2 cm |
-| halsen | 12,0 cm, Ø 2,4 cm | härledd ur betet (nedan), 3 % av den magra volymen |
+| halsen | 7,1 cm, Ø 3,1 cm | härledd ur betet (nedan), 3 % av den magra volymen; 12,0 cm före 0380 |
 | munnen | 11 mm | Illius & Gordon |
 | räckvidden r | 16,1 cm | `phenotype.rackvidd_m` |
 
@@ -163,12 +187,10 @@ Ritningen visar:
   bröstet, så halsen går nästan lodrätt ned när djuret betar (80° under
   vågrätt). `rackvidd_m` är svagt förankrad: 0,5 m vid 60 kg, efter
   getters foderplatser.
-- **Djuret blir högbent**, nära dvärgantilopernas byggnad (dik-dik och suni
-  finns bland Heglund & Taylors arter). En katt på 4 kg har ungefär 25 cm
-  mankhöjd, och regeln ger 26,5 cm. Det är en uppgift ur allmän kunskap
-  som inte är prövad mot någon källa. Om små däggdjur går med böjda leder
-  (Fischer m.fl. 2002, ingen åtkomst) vore den verkliga höjden lägre än
-  benets längd, och då är svängvinkeln den konvention som ska prövas.
+- **Djuret var högbent före 0380**, nära dvärgantilopernas byggnad, med
+  höften på λ/2. Sedan 0380 står höften på Pontzers uppmätta höjd och benet
+  böjt (4.3); katten på 4 kg har höften 22 cm i Pontzers tabell, och
+  kurvan ger 20 cm.
 
 ### 4.5 Varianterna — *Förslag*
 

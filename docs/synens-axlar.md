@@ -168,7 +168,7 @@ hållning (`djurets_forlaga.hallning`): 0,13 m vid 0,3 kg, 0,21 m vid 1 kg,
 
 ```
                                         växter och terräng   bara terrängen
-djurens ögonhöjd, median                0,19–0,28 m
+djurens ögonhöjd, median                0,19–0,28 m   (före 0380; höften ur Pontzer sänkte ögat)
 plantornas höjd p10/p50/p90             0,24 / 0,54 / 1,25 m
 plantor högre än ögat                   84–100 %
 synlig andel av grannskapet, median     0,01                 0,23

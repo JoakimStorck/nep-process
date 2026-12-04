@@ -2808,6 +2808,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0378~~ | pingschemat och dödräkningens minne räknas i dygn i stället för i tick (`AgentParams.tick_av`) | perceptionen, P5 | **klart**, se nedan — bitlikt vid dygnstick |
 | ~~0379~~ | flockens affinitet i tid: växer mot 1 med 7,6 dygn medan kamraten ses, avtar med 19 dygn medan den inte ses, i stället för +0,25 per observation och ×0,90 per synrunda | rörelsen, P5 | **klart**, se nedan — par kvar inom 50 m efter tio tick 0,41 → 0,47, födslarna 98 → 116 (frö 1–4) |
 | ~~—~~ | mätning: sällskapsbehovet (Matthews & Tye 2019) drar inte de ensamma till flocken; separationszonen, 0,35 av synvidden (25–42 m), binder | rörelsen, P5 | **klart**, se nedan — inte infört; patchen i `patches/` |
+| ~~0380~~ | höftens höjd ur Pontzer 2007, `0,104 · M^0,472` m, i stället för λ/2; benet står böjt, halsen och ögat lägre | anatomin, P5 | **klart**, se nedan — ögat 0,26 → 0,19 m vid 2 kg; artfrände i sikte 19 → 13 %, födslarna 116 → 85 (frö 1–4) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3034,6 +3035,46 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Höftens höjd ur Pontzer (0380)
+
+Användaren 4 december: anatomin revideras efter Pontzer 2007
+(`refs/pontzer-2007.pdf`, `docs/djurens-anatomi.md` 4.3). Höften stod på
+`λ/2`, benets längd vid förlagans grundvinklar. Nu står den på den uppmätta
+effektiva benlängden, `h = 0,104 · M^0,472` m, räknad ur tabell 1 som en
+regression över sju däggdjur 0,2–74 kg (r² = 0,98). Benets segment är
+desamma, så benet står böjt; halsen följer benen och blir kortare; ögat
+står lägre. Ändrat i `djurets_forlaga.py` (`hoft_hojd(M)`, `ben_langd(λ)`),
+i ögonhöjdens docstring i `phenotype.py` och i klientens kopia
+(`web/js/djur.js`).
+
+```
+                       0,3 kg   1 kg    2 kg
+ögat stående, före     0,13     0,21    0,26 m
+ögat stående, efter    0,08     0,13    0,19
+ögat spanande, efter   0,20     0,32    0,43
+```
+
+**Utfall** (`oppen6-256` frö 1–4, 400 tick, mot 0379; sällskapsmätningen
+emellan ändrade ingen kod):
+
+```
+                                   frö 1     frö 2     frö 3     frö 4
+medelbestånd tick 100–400          19 → 17   66 → 70   63 → 45   37 → 32
+födslar                             0 → 0    50 → 63   45 → 15   21 → 7
+artfrände i sikte vid besluten      5 → 5    28 → 23   27 → 12   16 → 10 %
+par kvar inom 50 m efter 10 tick  .32 → .11 .47 → .48 .55 → .35 .52 → .30
+```
+
+Summerat: födslarna 116 → 85, medelbeståndet 185 → 163, artfrände i sikte
+19 → 13 % i medel, sammanhållningen 0,47 → 0,31. `oppen6` frö 1: 40 → 19
+djur, 23 födslar (18).
+
+**Tolkning.** Ett lägre öga har fler blad över sig, så djuren ser
+varandra mer sällan genom ängen, och flockningen, som bygger på sikten,
+blir sämre. Det är väntat och ingen anledning att höja ögat igen: höjden
+har källa, och flockningen byggs om (`docs/synens-axlar.md` 11, steg a–e).
+Förbehåll: kurvan under 4 kg vilar på en punkt, råttan.
 
 ### Sällskapsbehovet prövat; separationszonen binder (mätning, 4 december)
 
