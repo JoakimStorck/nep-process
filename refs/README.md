@@ -210,6 +210,17 @@ hämta ligger här.
 | `christiansen-2002.pdf` | Christiansen P (2002). Locomotion in terrestrial mammals: the influence of body mass, limb length and bone proportions on speed. *Zool. J. Linn. Soc.* 136: 685–714 | djuren optimerar för rörelsens kostnad, inte toppfart | saknas (RERO-kopian är nedlagd) |
 | `hutchinson-2021.pdf` | Hutchinson JR (2021). The evolutionary biomechanics of locomotor function in giant land animals. *J. Exp. Biol.* 224: jeb217463 | översikt: benens proportioner, mekanisk fördel, fart | saknas (fri hos tidskriften, stoppar skript) |
 
+**Att nå högt: vinsten och priset** (4 december). Underlag för om räckvidden
+uppåt ska ge tillgång till bladen.
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `seymour-2025.txt` | Seymour RS, Snelling EP (2025). How long limbs reduce the energetic burden on the heart of the giraffe. *J. Exp. Biol.* 228: jeb251092 (PMC12582410), text ur Europe PMC | priset för att hålla huvudet högt: 77 mmHg blodtryck per meter höjd över hjärtat; vänster kammare 16 % av vilometabolismen hos giraffen mot 8,9 % utan lång hals, 21 % om höjden nåtts med halsen ensam; kammarens andel `4,08 · M^0,12` % i 22 arter | **finns** (text) |
+| `cameron-2007.pdf` | Cameron EZ, du Toit JT (2007). Winning by a neck: tall giraffes avoid competing with shorter browsers. *Am. Nat.* 169: 130–135 | vinsten: i inhägnade träd skilde sig bladmassan per skott inte mellan höjderna, i öppna träd gjorde den det; giraffen äter högt för att undvika de kortare (sammanfattningen) | saknas |
+| `dutoit-1990.pdf` | du Toit JT (1990). Feeding-height stratification among African browsing ruminants. *Afr. J. Ecol.* 28: 55–61 | höjden skiljer i fält bara giraffen från de mindre; kudu, impala och steenbok överlappar (sammanfattningen) | saknas |
+| `woolnough-2001.pdf` | Woolnough AP, du Toit JT (2001). Vertical zonation of browse quality in tree canopies exposed to a size-structured guild of African browsing ungulates. *Oecologia* 129: 585–590 | mer blad per skott på 1,5 och 2,5 m än på 0,5 m; de stora får större tuggor ovanför de små (enligt sekundärkälla) | saknas |
+| `wilkinson-2012.pdf` | Wilkinson DM, Ruxton GD (2012). Understanding selection for long necks in different taxa. *Biol. Rev.* 87: 616–630 | långa halsar förklaras oftast av födosöket; hos giraffen troligen högt bete, hos kamel, vadare och strutsfåglar var benen målet och halsen följde (sammanfattningen) | saknas |
+
 ### 12. Planeten och topografin (`docs/geologin-och-vattnet.md` 2.2)
 
 | fil | referens | förankrar | status |
