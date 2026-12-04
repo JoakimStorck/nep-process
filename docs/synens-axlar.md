@@ -899,6 +899,48 @@ Tuggan stämmer med Shipley: ett får på 60 kg tar i storleksordningen 100 mg,
 och skalat som M^0,72 blir det 9 mg vid 2 kg. Två oberoende vägar ger samma
 storleksordning.
 
+### Räckvidden uppåt — *Förslag* (4 december)
+
+Användaren (4 december): ett djur som når blad som kortare djur inte når
+får en vinst, och då måste det finnas en kostnad. Plantorna har höjd i
+meter sedan 0341–0344, men betet tar bladen oavsett höjd. Ett djur på 2 kg
+betar i dag en meterhög planta ända upp i toppen. Florans sida, alltså var
+bladen sitter och hur stor andel som nås, står i
+`docs/vaxternas-livscykel.md` 10.1 steg 4.
+
+**Det som saknas här är `z_r`, hur högt munnen når.** Det är en annan
+storhet än `r_n`, som är vågrät och förankrad i en getkrubba. 10.1 lånade
+`r_n` som höjd i brist på annat. Med förlagans kropp
+(`docs/bilden.md` 13.2, konvention och inte källa) når huvudet sträckt
+uppåt 0,19 / 0,43 / 0,54 m vid 0,2 / 2 / 4 kg, och på bakbenen 0,31 /
+0,69 / 0,87 m. Den skillnaden är tre gånger större än skillnaden mellan
+`r_n` och sträckt huvud, så `z_r` behöver en källa innan något byggs. Att
+resa sig på bakbenen är beteende och tas inte med i första steget.
+
+**Vad källorna säger om vinsten** (`refs/README.md` 13, alla lästa i
+sammanfattningen):
+
+- Cameron & du Toit 2007: i inhägnade träd skilde sig bladmassan per skott
+  inte mellan höjderna, i öppna träd gjorde den det. Giraffen äter högt för
+  att undvika de mindre betarna.
+- Woolnough & du Toit 2001: högre upp i kronan sitter mer blad per skott,
+  så de stora får större tuggor ovanför de små.
+- du Toit 1990: i fält skiljer höjden bara giraffen från de mindre. Kudu,
+  impala och steenbok överlappar, och våra djur på 0,2–4 kg liknar det
+  överlappande fallet.
+
+**Vinsten kräver att de korta äter underifrån.** Annars når den som står
+högt bara samma blad som alla andra. Ätandet tar därför från de lägsta
+kvarvarande bladen och uppåt, till `z_r`. Plantan behöver minnas hur högt
+den är avbetad (10.1).
+
+**Priset.** Räckvidden växer med massan, ungefär som M^0,35, och den vägen
+är redan betald genom kroppens kostnader (`docs/metabolismen.md`). Den ger
+storleken en vinst som saknas i dag, i en värld där massan driver mot
+golvet (metabolismen 13). Att nå högre vid samma massa, med längre ben
+eller hals, kostar något annat: se metabolismen 15, *Kroppens
+proportioner*.
+
 **Beslutat 25 september (användaren):** andelen `f` av ätplatsens biomassa som
 går att ta följer av betesrefugen, och **strövfarten är den som räkningen ger**
 — den följer av rimligt underbyggda antaganden, och ingen regel för när djuret

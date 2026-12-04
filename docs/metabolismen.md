@@ -682,6 +682,42 @@ det en annan mekanism som saknas.
 - **Reserven i rörelsen**, kroppsdjupet och predationens massjämförelse.
 - **Startdjurens reserv och askandel.**
 
+### Kroppens proportioner — *Förslag* (4 december)
+
+Kroppens mått finns i dag på tre ställen: munnens bredd och den vågräta
+räckvidden i `docs/synens-axlar.md` §10b, kroppsdjupet här, och förlagans
+höfthöjd, hals och bål i `docs/bilden.md` 13.2, där de är ritkonvention.
+Läser modellen djurets höjd (räckvidden uppåt, `docs/synens-axlar.md` §10b)
+flyttar geometrin hit och till `phenotype.py`, och bilden läser den.
+
+Om ett ärftligt drag för benens längd vid given massa (källor i
+`refs/README.md` 13):
+
+- **Nyttan:** lägre kostnad per meter. Den effektiva benlängden förklarar
+  98 % av transportkostnadens variation (Pontzer 2007, sammanfattningen),
+  medan farten bara förklaras till 16 % (Garland & Janis 1993). Därtill
+  kommer räckvidden uppåt, eftersom halsen följer benen (Belyaev m.fl.
+  2025; Wilkinson & Ruxton 2012: hos kamel, vadare och strutsfåglar var
+  benen målet och halsen följde).
+- **Hur mycket det väger:** förflyttningen är 3,5–4,8 % av djurens
+  kostnader (`runs/p270-fauna`, fyra frön). Ett 20 % längre ben sparar
+  omkring 0,7 % av energin. Garland 1983 (tabell 2) ger 1–2 % för
+  växtätare och 3–5 % för rovdjur vid 0,1–1 kg.
+- **Priset som går att härleda:** blodtrycket. Varje meter som huvudet
+  hålls över hjärtat kräver 77 mmHg, och vänster kammare drar
+  `4,08 · M^0,12` % av vilometabolismen, 4,5 % vid 2 kg (Seymour & Snelling
+  2025, `refs/seymour-2025.txt`). Överslag, inte ur källan: 0,2 m över
+  hjärtat kostar omkring 0,7 % av vilometabolismen, alltså samma
+  storleksordning som vinsten. Höjd genom benen är billigare än höjd
+  genom halsen, eftersom benen lyfter hjärtat (giraffen 16 % mot 21 %).
+- **Priset som saknas:** långa ben ger låg effektiv mekanisk fördel och mer
+  muskelkraft per kilo (Basu & Hutchinson 2021), och större tröghet i benet
+  ger sämre acceleration och manöverförmåga (Kilbourne & Hoffman 2013).
+  Ingetdera finns i modellen.
+
+Draget byggs inte förrän det har ett pris. Ett drag med bara nytta
+driver benen mot sin övre gräns.
+
 ---
 
 ## 16. Låsta beslut — *Beslutat*

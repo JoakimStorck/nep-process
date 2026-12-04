@@ -292,6 +292,15 @@ I ordning:
    4. Kronans bas ur kompensationspunkten (10.3). *Beslut 3 december:* eget
       fält (a). *Väntar på tätheten:* i dag når bara 0,05 % av cellerna
       kompensationspunkten (10.11b).
+6. **Betet når bara upp till djurets höjd** (10.1 steg 4,
+   `docs/synens-axlar.md` §10b *Räckvidden uppåt*). *Mätt 4 december:*
+   efter 0344 är blockeringen borta. Djur på 0,3–2 kg når 19–36 % av
+   bladen med den vågräta räckvidden och 48–76 % med huvudet sträckt.
+   Innan något byggs behövs:
+   - en källa för hur högt munnen når (`z_r`);
+   - plantans minne av hur högt den är avbetad, så att de korta äter
+     underifrån.
+   Detta ändrar både faunans föda och florans avvägning om höjden.
 
 Skuggans nisch kan inte uppstå förrän beståndet sluter sig. Därför kommer
 paketet efter P2–P4.

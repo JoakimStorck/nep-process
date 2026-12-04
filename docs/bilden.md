@@ -1431,6 +1431,12 @@ Därmed har halsen som följer benen stöd i källorna, liksom att benens
 nytta är transportkostnaden. Vad långa ben kostar har ännu ingen
 motsvarighet i modellen.
 
+**Höjden är också födosök** (4 december). Förlagans geometri ger hur
+högt huvudet når, och läser modellen det blir geometrin modellens och
+inte bildens. Var delarna står: räckvidden uppåt i `docs/synens-axlar.md`
+§10b, bladen och deras höjd i `docs/vaxternas-livscykel.md` 10.1 steg 4,
+proportionerna och priset i `docs/metabolismen.md` 15.
+
 ## 14. Instrumentet — *Beslutat* (2 december)
 
 Bilden är ett mätinstrument, och vyn i realtid ska vara ett bättre sådant:

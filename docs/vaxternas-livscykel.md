@@ -637,6 +637,33 @@ förrän steg 6 (bladarean och ljusinkomsten ur källor) har gett plantan
 verkliga proportioner. Annars blir höjden antingen fiktiv eller dödlig för
 faunan. **Ordningen bör vändas: steg 6 före steg 4.** Användarens beslut.
 
+**Mätt efter 0344 (4 december):** blockeringen är borta. Höjden kommer
+nu ur stjälkens mekanik och skottets höjdlocus (10.11), inte ur Niklas &
+Enquists massallometri. Mätt i slutläget i `runs/p344` (frö 1 och 2,
+omkring 343 000 plantor): höjden är 0,27 / 0,58 / 1,2 m (p10 / p50 / p90).
+Bladen ligger jämnt från marken till toppen som i ljuspasset (`c = 1`, ingen
+krona än). Andelen av bladen, viktad efter bladmassa, under djurets
+räckvidd blir:
+
+```
+kropp    z_r = r_n (vågrät räckvidd)   z_r = huvudet sträckt (förlagan)
+0,3 kg   0,09 m   19 %                 0,22 m   48 %
+1 kg     0,13 m   28 %                 0,33 m   67 %
+2 kg     0,16 m   36 %                 0,43 m   76 %
+```
+
+Mot 3–7 % före 0344 är det en verklig begränsning men inte dödlig. Hur
+högt djuret når (`z_r`) är faunans storhet och står i
+`docs/synens-axlar.md` §10b, *Räckvidden uppåt*. Kvar på florans sida:
+
+- **Var betet har tagit.** Formeln ovan ger en andel men minns inte att de
+  nedre bladen redan är uppätna. Om de korta djuren ska lämna toppen åt de
+  höga behöver plantan veta hur högt den är avbetad, en storhet per planta
+  med betet som skrivare. Kanske kan bladunderskottet `D` bära den, om
+  underskottet läggs nedifrån.
+- **Höjden blir ett skydd mot betet** utöver ljuset. Det ändrar avvägningen
+  i 10.11b och vad de låga strategierna kostar.
+
 **Kronan härleds ur ljuset (användarens beslut 28 november).** Ingen
 kronkvot som konstant. De nedre bladen fälls där de står i för djup skugga,
 vilket kräver bladens fördelning i höjd också i ljuspasset (steg 4).
