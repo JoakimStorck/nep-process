@@ -5062,10 +5062,17 @@ class Population:
             if fl is None:
                 fl = {}
                 a._flock = fl
+            # Var kamraten sågs senast och vart den gick (0373): flockens
+            # minne, med samma livslängd som affiniteten.
+            sett = getattr(a, "_flock_sett", None)
+            if sett is None:
+                sett = {}
+                a._flock_sett = sett
             for k in list(fl):
                 v = fl[k] * decay
                 if v < floor:
                     del fl[k]
+                    sett.pop(k, None)
                 else:
                     fl[k] = v
             hx = hy = 0.0
@@ -5075,6 +5082,8 @@ class Population:
                 w = min(1.0, fl.get(cid, 0.0) + gain)
                 fl[cid] = w
                 h = head_of.get(sl)
+                sett[cid] = (float(st.pos_x[sl]), float(st.pos_y[sl]),
+                             float(h) if h is not None else float("nan"))
                 if h is not None:
                     hx += w * math.cos(h)
                     hy += w * math.sin(h)

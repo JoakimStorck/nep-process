@@ -262,7 +262,9 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    (A) Socialt födosök: födosökets och värmens riktning läser flocken
    efter `sociability`, inom beteendet (låst beslut 5). (B) Minnet av var
    kamraten sågs senast och vart den gick, så att den som tappat flocken
-   söker sig dit. Två patchar.
+   söker sig dit. *(B) klar (0373):* sammanhållningen 0,54 → 0,60 efter tio
+   tick, inom frönas spridning. (A) gav ingenting utan minnet och prövas
+   ovanpå (B).
 3. **Tidsbudgeten** (`docs/synens-axlar.md` 10b): bete i strövfart,
    förflyttning utan bete och vila, från budgeten i skugga (0252). Före
    mötena, enligt beslutet 25 september.

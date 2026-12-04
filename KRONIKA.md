@@ -2798,6 +2798,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0370~~ | grundarnas kost ur scenariot: `fauna.kost: vaxtatare` drar `diet` under gränsen där växtföda lönar sig bäst; `oppen6` och `oppen6-256` får den | faunan, scenarierna, P5 | **klart**, se nedan — `oppen6-256`: 1 av 80 grundare svalt på 400 tick (33 efter 0369), beståndet 80 → 71; stänger den öppna raden om grundarnas svält |
 | ~~0371~~ | omlandets randband: invandringen är ett flöde ur ett band utanför randen med eget tillstånd, i stället för en spegel av utvandrarna; randen sluten, bandet dras mot landskapets täthet (årsmedel), kurs inåt | varldens-skala 5.3, P10 | **klart**, se nedan — invandrarna som går ut inom en tick 53 % → 15 %, omsättningen en tredjedel; stänger den öppna raden om studsandet |
 | ~~0372~~ | grundare och invandrare sätts in utan avsvalning: ingen unge följer med, och den som inte bär får aldrig avsvalning av en parning | faunan, P5 | **klart**, se nedan — `oppen6-256` födslar 3 → 18 och 13 → 86 (frö 1–2); stänger den öppna raden om insättningens avsvalning |
+| ~~0373~~ | flockens minne: var kamraten senast sågs, och den som inte ser någon går dit | rörelsen, P5 | **klart**, se nedan — par kvar inom 50 m efter tio tick 0,54 → 0,60, födslar 173 → 179 (frö 1–4), inom spridningen |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3021,6 +3022,50 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Flockens minne (0373)
+
+*Dynamikändring, rörelsen (`docs/synens-axlar.md` 11).* Punkt 2B i
+paketet om födslarna och flockningen.
+
+Det fanns ett minne av senast sedda artfrände (`_nb_mem`, tolv tick,
+dödräknat), men det användes bara om platsen låg inom synvidden: det
+överbryggade synrundorna, inte en förlorad flock. Djuret som tappat de sina
+hade inget att gå efter, och i `oppen6-256` ser djuren ingen artfrände i
+36–60 % av besluten.
+
+- `Population._acquire_neighbours` skriver `_flock_sett[id] = (x, y,
+  kurs)` för varje kamrat det ser, bredvid affiniteten, och stryker posten
+  när affiniteten faller under golvet.
+- `Agent._flock_minne`: ser ett sällskapligt djur ingen går det mot platsen
+  för kamraten med starkast affinitet. Kohesionens vikt gånger
+  affiniteten väger dragningen. Ligger platsen inom synvidden och ingen syns
+  där stryks den, och nästa kamrat prövas.
+
+**Mätt** (`oppen6-256`, 400 tick, sammanhållningen över 250 tick):
+
+```
+                                       frö 1    frö 2    frö 3    frö 4
+par inom 50 m kvar efter 10 tick  0372  0,60     0,58     0,54     0,45
+                                  0373  0,65     0,64     0,48     0,64
+födslar                           0372    18       86       48       21
+                                  0373    11       78       45       45
+medelbestånd tick 100–400         0372  17,0     75,1     47,9     23,1
+                                  0373  18,9     61,3     51,4     34,4
+```
+
+Flocken vinner 20–44 % av besluten, varav 13–21 % ur minnet. Effekten är
+liten och ligger inom frönas spridning.
+
+**Försök före, inte byggt: socialt födosök (2A).** Födosökets, svältens
+och värmens bäring blandad med flockens termer, med behovets styrka som
+vikt. Utan minnet, mot 0372, frö 1–4: sammanhållningen oförändrad (frö
+2–4; frö 1 fick för få par), födslarna 173 → 116 och medelbeståndet 163 →
+141, mest i frö 1–2. Födosöket vinner när ingen syns, så blandningen hade
+lite att verka på. Prövas igen ovanpå minnet.
+
+**Rökprov** `oppen6` 400 tick: invariantsviten godkänd, fauna 40 → 12,
+13 födslar.
 
 ### Avsvalningen vid insättning (0372)
 

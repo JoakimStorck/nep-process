@@ -3593,6 +3593,9 @@ class Agent:
     _breed_phase_real: float = field(init=False, default=-1.0)
     # Medlemsviktad medelkurs i kroppsram, (x, y).
     _flock_align: object = field(init=False, default=None, repr=False, compare=False)
+    # id -> (x, y, kurs) där kamraten senast sågs (0373). Ägare:
+    # `Population._acquire_neighbours`; läsare: `_flock_minne`.
+    _flock_sett: object = field(init=False, default=None, repr=False, compare=False)
     # Temperatur per riktningssektor i kroppsram, satt av sensingpasset.
     _temp_sectors: object = field(init=False, default=None, repr=False, compare=False)
     # Sittande vinnare i arbitreringen, för hysteresen.
@@ -4351,6 +4354,44 @@ class Agent:
 
         return A
 
+    def _flock_minne(self):
+        """
+        Flockens minne (0373, `docs/synens-axlar.md` 11): när ingen artfrände
+        syns söker det sällskapliga djuret sig mot platsen där den kamrat det
+        har starkast affinitet till sågs senast. Ligger den platsen inom
+        synvidden utan att någon syns där är minnet fel, och platsen stryks;
+        då prövas nästa kamrat. Affiniteten väger dragningen och bleknar som
+        förut (`flock_decay` per synrunda), så minnet varar lika länge som
+        relationen.
+
+        Returnerar `(bäring, avstånd / synvidd, kurs, tillit, vikt)` eller None.
+        Platsen räknas inte framåt längs kamratens kurs: det är där den sågs,
+        inte där den är.
+        """
+        sett = getattr(self, "_flock_sett", None)
+        fl = getattr(self, "_flock", None)
+        if not sett or not fl:
+            return None
+        rf = float(self.AP.ray_len_front)
+        for cid in sorted(sett, key=lambda k: -fl.get(k, 0.0)):
+            aff = float(fl.get(cid, 0.0))
+            if aff <= 0.0:
+                sett.pop(cid, None)
+                continue
+            mx, my, mh = sett[cid]
+            dxm = mx - self.x
+            dym = my - self.y
+            if self.grid.torus:
+                ex, ey = float(self.grid.extent_x), float(self.grid.extent_y)
+                dxm -= ex * round(dxm / ex)
+                dym -= ey * round(dym / ey)
+            dm = math.hypot(dxm, dym)
+            if dm <= rf:
+                sett.pop(cid, None)
+                continue
+            return (math.atan2(dym, dxm), dm / max(rf, 1e-9), mh, 1.0, aff)
+        return None
+
     def _flock_anspravk(self, soc, N, Nu, Nd, neighbour_heading, neighbour_memory):
         """
         Reynolds tre regler som **ett** anspråk.
@@ -4363,11 +4404,16 @@ class Agent:
         undvikande. Under arbitrering finns ingen negativ styrka: beloppet hör
         till styrkan och tecknet vänder bäringen.
         """
+        vikt = 1.0
         if N > 0.5:
             a_hit = self.heading + (2.0 * math.pi * float(Nu))
             Nd_f = float(Nd)
             head_mem = neighbour_heading
             trust = 1.0
+        elif len(neighbour_memory) > 4:
+            # Flockens minne (0373): tilltron till platsen är full, och
+            # affiniteten väger dragningen.
+            a_hit, Nd_f, head_mem, trust, vikt = neighbour_memory
         else:
             a_hit, Nd_f, head_mem, trust = neighbour_memory
 
@@ -4411,11 +4457,11 @@ class Agent:
                                       / math.pi, -1.0, 1.0)
                         bidrag.append((abs(soc_bias) * styrning.alignment_vikt(wcoh),
                                        tecken * b_ali))
-            elif head_mem is not None and soc_bias > 0.0:
+            elif head_mem is not None and soc_bias > 0.0 and head_mem == head_mem:
                 errA = self._signed_angle(float(head_mem) - self.heading)
-                bidrag.append((abs(soc_bias) * styrning.alignment_vikt(wcoh),
+                bidrag.append((vikt * abs(soc_bias) * styrning.alignment_vikt(wcoh),
                                tecken * clamp(errA / math.pi, -1.0, 1.0)))
-            bidrag.append((abs(soc_bias) * wcoh, tecken * b_koh))
+            bidrag.append((vikt * abs(soc_bias) * wcoh, tecken * b_koh))
 
         bias, st = styrning.blanda(bidrag)
         if st <= 0.0:
@@ -5296,7 +5342,9 @@ class Agent:
                 m[1] += v * math.sin(m[2])
 
         nb_mem = None
-        if detected is None and self._nb_mem is not None and mem_lim > 0:
+        if detected is None and float(soc) > 0.5:
+            nb_mem = self._flock_minne()
+        if detected is None and nb_mem is None and self._nb_mem is not None and mem_lim > 0:
             mx, my, mh, mage = self._nb_mem
             dxm = mx - self.x
             dym = my - self.y

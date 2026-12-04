@@ -1249,6 +1249,23 @@ sällan är solitärer utan håller ihop i par eller flockar.
   kamraten senast sågs och vart den gick. Den som inte ser någon av de sina
   söker sig dit, och minnet bleknar som affiniteten.
 
+*(B) byggt i 0373* (`Agent._flock_minne`, `Population._acquire_neighbours`):
+`_flock_sett` håller id → (x, y, kurs) där kamraten senast sågs, med samma
+livslängd som affiniteten. Ser ett sällskapligt djur (`sociability > 0,5`)
+ingen artfrände går det mot platsen för den kamrat det har starkast
+affinitet till, med kohesionens vikt gånger affiniteten. Ligger platsen
+inom synvidden utan att någon syns där stryks den, och nästa kamrat prövas.
+Platsen räknas inte framåt längs kamratens kurs. *Mätt* (`oppen6-256`,
+frö 1–4, mot 0372): av paren inom 50 m står 0,60 kvar efter tio tick (0,54);
+flocken vinner 20–44 % av besluten, varav 13–21 % ur minnet; födslarna 179
+(173) och medelbeståndet över tick 100–400 summerat 166 (163). Effekten är
+liten och inom frönas spridning.
+
+*(A) prövat före (B), inte byggt:* utan minnet gav det sociala födosöket
+ingen mätbar sammanhållning (0,54 → 0,55 efter tio tick, frö 2–4) och färre
+födslar (173 → 116, mest frö 1–2), eftersom födosöket vinner när ingen
+syns. Prövas igen ovanpå (B).
+
 **Förbehåll:** i `oppen6` finns inga rovdjur, så flocken lönar sig i
 modellen nästan bara för parningen, och `sociability` är låst på 0,8 i
 scenarierna. Mekanismerna avgör hur ett sällskapligt djur håller ihop med
