@@ -58,9 +58,10 @@ state.konventioner.set("himmel", `klar himmel (molnen modelleras inte), sikt ${S
 const kamera = new Kamera(canvas, window.innerWidth / window.innerHeight);
 const djur = new Djur(scene, atm, kamera);
 state.djur = djur;
-state.konventioner.set("djur", "djuren som ellipsoider 0,33·M^(1/3) m, ritade en och en halv bildruta bakåt i modellens tid");
+state.konventioner.set("djur", "djuren efter förlagan (docs/djurens-anatomi.md 4): kroppen ur ram, mager massa, reserv och foster; trav efter sträckan; huvudet nere vid födosök; skugga i plantornas skuggkarta (50 m kring kameran); ritade en och en halv bildruta bakåt i modellens tid");
 const flora = new Flora(scene, atm, kamera);
 state.flora = flora;
+djur.kastaSkugga(flora.skuggScen);
 state.konventioner.set("flora", `varje planta till ${MELLAN_M / 1000} km som sina skott i modellens storlek (höjd, antal, bladyta, stjälkens diameter): blad omväxlande i två rader eller i spiral efter styvheten, längd/bredd 20 till 2,5, böjda nedåt; upp till 1 024 skott per planta inom 6 m, 256 till 25 m, 64 till 90 m, 16 bortom och 4 i mellanbandet, bladen breddade när färre ritas och resten av täckningen i markens ton; plats i cellen ur id, färg ur bladandel, struktur och ton`);
 state.kamera = kamera;
 state.scene = scene;

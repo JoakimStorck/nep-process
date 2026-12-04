@@ -420,8 +420,8 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    lika tunga djur åt. Ett ärftligt drag för rörelseapparaten vore en
    ändring i faunans kropp och inte i bilden.
    *Beslut 4 december (användaren):* formen är godtagbar, och `h = λ/2`
-   står kvar tills det finns bättre underlag. Nu följer
-   instrumentpatchen (kroppens delar i bildrutan), kroppen i klienten,
+   står kvar tills det finns bättre underlag. Instrumentpatchen (0364)
+   och kroppen i klienten med skuggan (0365) är klara. Nu följer
    delstegen, kadavren och D1. Dygnet väntar på
    tidsbudgeten i modellen.
 

@@ -1246,6 +1246,17 @@ Gallring i bitar som florans (9.13) behövs först vid tusentals djur.
 Ordningen: förlagan, instrumentpatchen med kroppens delar och delstegen,
 kroppen i klienten, kadavren, D1, och dygnet när tidsbudgeten är byggd.
 
+**Byggt i 0365** (4 december): kroppen ur delarna efter förlagan, tonen ur
+id, ungen vid modern, gångcykeln efter sträckan och hållningen vid födosök.
+Detaljnivåerna är två: inom 30 m tre benled med tassar, nos och svans, och
+längre bort ett segment per ben. Djuren kastar skugga i plantornas
+skuggkarta (9.14, 0355) inom 50 m. Kartans texel är 2,4 cm, så skuggan
+blir kantig och benen syns knappt i den. Kvar av förslaget:
+- delstegen;
+- flyktens och termoregleringens hållning;
+- den utdithrade nivån långt bort;
+- kadavren.
+
 **Förlagan och kroppens mått** står sedan 4 december i
 `docs/djurens-anatomi.md`: hur förlagan ritats, steget, halsen, varianterna
 och källorna om varför däggdjur skiljer sig. Bilden läser kroppen därifrån.

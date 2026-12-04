@@ -2790,6 +2790,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0362~~ | de stående döda på tråden: plantan som sitt stående skott, de dödas andel per planta och deras bladarealindex per cell (protokoll 25) | bilden, P9 | **klart**, se nedan — de döda är 22 % av plantans bladyta i median; bitprov noll skillnad |
 | ~~0363~~ | de stående döda i bilden: döda blad i halmens färg efter sin andel, betade blad kortare men inte bruna, kronskiktet stående | bilden, P9 | **klart**, se nedan |
 | ~~0364~~ | kroppens delar på tråden: mager massa, reserv, ram, foster, askandel och moderns id per djur (protokoll 26) | bilden, P9 | **klart**, se nedan. Bitprov noll skillnad; dräktighet och diande unge prövade med satta tillstånd, eftersom de korta körningarna inte gav några |
+| ~~0365~~ | kroppen i klienten: djuret ritat ur sina delar efter förlagan, trav efter sträckan, huvudet nere vid födosök, ungen vid modern, skugga i plantornas skuggkarta | bilden, P9 | **klart**, se nedan — självtest OK; 4,3 ms JavaScript per bildruta mot 0,8 på HEAD med 680 djur |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2928,6 +2929,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
 | — | faunan sätts ut med 12 djur i stället för scenariots 80 (`f6-256`, `oppen6`) och är nästan borta inom 300 tick, på HEAD 4 december; i p270 var det 80 vid start | ekologin, P5 | **öppen**, iakttagen i 0364:s prov, inte utredd |
+| — | kronskiktets lyft (0357) lägger den ritade marken 15–18 cm över `hojdM` vid djuren, så att ett betande djur syns nedsjunket i kronskiktets yta: ska djuren stå i kronskiktet, och ska lyftet tunnas ut nära kameran där plantorna ritas? | bilden, P9 | **öppen**, iakttagen i 0365 |
 
 
 ### Vad mätningarna ändrade i planen
@@ -3011,6 +3013,60 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kroppen i klienten (0365)
+
+*Klientpatch, P9 (`docs/bilden.md` 13.2, `docs/djurens-anatomi.md` 4).*
+`web/js/djur.js` ritar djuret ur protokoll 26:s delar efter förlagan
+(`djurets_forlaga.py`). Ellipsoiden från 0311 är borta.
+
+- **Kroppen:** bålens längd ur ramen och omfånget ur det som finns i bålen
+  nu (0,74 av det magra plus reserven och fostret, delat med densiteten).
+  Ett fett djur blir rundare och ett avmagrat smalare, men inget av dem blir
+  kortare. Steget är `λ = 0,325 · M^0,352` och höften står på `λ/2`.
+  Benen är tre segment i sicksack med förlagans vinklar, och deras bredd
+  följer benens volymandel. Askandelen gör de nedre delarna grövre. Halsen
+  är så lång att munnen når marken på räckvidden `0,5 · (M/60)^⅓` när
+  djuret betar. Vapnet ger en bredare skalle. Färgen är förlagans brunt,
+  ±20 % ur id.
+- **Hållningen och gången:** vid födosök (anspråk 6) sänks huvudet och
+  benen böjs, mjukt över bildrutorna. Annars står djuret. Benen går i trav
+  med en cykel per steglängd tillryggalagd sträcka, högst en femtedels
+  cykel per bildruta. Kedjans böjning söks så att dess längd når foten, och
+  kedjan vrids kring leden så att foten hamnar på marken. Flykt och termoreglering har ingen egen hållning
+  än.
+- **Ungen:** en unge som diar ritas vid moderns sida, så att kropparna
+  nätt och jämnt inte möts (halva bredden av var och en plus 2 cm), med
+  hennes riktning. I provet stod ungen (0,43 kg) 10 cm från modern
+  (1,49 kg).
+- **Skuggan:** varje delsamling har en tvilling i plantornas skuggscen
+  (0355), med samma geometri och samma instansmatriser. Djuret skuggar
+  alltså marken, plantorna, andra djur och sig självt inom 50 m från
+  kameran, och tar emot plantornas skugga. Kartans texel är 2,4 cm, så en
+  kropp på 25 cm blir en kantig skugga på omkring tio texlar, och de tunna
+  benen faller ofta mellan texlarna.
+- **Detaljnivåerna:** inom 30 m ritas bål, hals, huvud med nos, svans och
+  benen i tre segment med leder och tassar. Längre bort ritas bål, hals,
+  huvud och ett segment per ben. Den tredje nivån i 13.2, en utdithrad
+  ellipsoid bortom 200 m, är inte byggd.
+
+**Prövat** mot `liten6` i headless Firefox, pausat (bilder i `runs/bild3d/`):
+- `djur-sida0.png`: ett stående djur på 3,8 kg från sidan, jämfört med
+  förlagans panel A;
+- `djur-steg.png`: samma djur mitt i steget, med cykeln satt;
+- `djur-bete-utankron.png`: ett betande djur (2,4 kg) med munnen vid marken;
+- `djur-40m.png`: mellannivån;
+- `djur-unge.png`, `djur-unge-nara.png`: ungen vid modern;
+- `djur-skugga0.png`, `djur-skugga1.png`: skuggan utan och med floran.
+
+Självtestet godkänt. Med 680 djur och kameran över landskapet tar sidans
+JavaScript 4,3 ms per bildruta i median, mot 0,8 ms på HEAD (80 prov på 8 s
+vardera, iGPU:n). Bildtiden styrs av floran.
+
+**Iakttaget:** kronskiktets lyft (0357) lägger den ritade marken 15–18 cm
+över `hojdM` där djuren står. Djuren mäts mot `hojdM`, så ett betande djur
+syns nedsjunket i kronskiktets yta. Det är en fråga om vad kronskiktet är,
+inte om djuret, och står som öppen rad.
 
 ### Kroppens delar på tråden (0364)
 
