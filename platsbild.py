@@ -202,7 +202,7 @@ def rita(d, rad, kol, oga_m, yaw, pitch, fov, W, H, sla_m2=None):
     yta_z = np.where(wet > 0, elev + water, elev) * METER_PER_ENHET
 
     fl_cell = d["fl_cell"].astype(np.int64)
-    L, r, bladfrac, tack_c = vaxtgeometri(
+    L, r, bladfrac, tack_c, _ = vaxtgeometri(
         d["fl_mass"], d["fl_root"].astype(np.float64), d["fl_struct"].astype(np.float64),
         d["fl_deficit"].astype(np.float64), fl_cell, nc, sla, B_K, k)
 

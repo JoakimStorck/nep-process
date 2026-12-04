@@ -2787,6 +2787,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0359~~ | kronskiktets ljus: Li & Strahlers fyra andelar, och kronskiktet bär den bladyta som inte ritas, i stället för anspråkets gröna ton | bilden, P9 | **klart**, se nedan — hotspot och täckning enligt modellen; albedoprovet inte avgjort; kostnaden inom bruset |
 | ~~0360~~ | cellnätet: ett svagt nät längs cellgränserna på terrängen, på och av med N | bilden, P9 | **klart**, se nedan |
 | ~~0361~~ | stående döda: skottets förnafall står kvar på plantan och faller till förnan med 0,1 per månad | floran | **klart**, se nedan — levande flora oförändrad utan fauna på fem år; 8 700 kg stående döda, 28 % av det stående skottet; förnan −2,4 % |
+| ~~0362~~ | de stående döda på tråden: plantan som sitt stående skott, de dödas andel per planta och deras bladarealindex per cell (protokoll 25) | bilden, P9 | **klart**, se nedan — de döda är 22 % av plantans bladyta i median; bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3007,6 +3008,27 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### De stående döda på tråden (0362)
+
+*Instrumentpatch, P9 (`docs/bilden.md` 10.3).* Bilden ska rita de döda
+(0361) som bruna skott. `vaxtgeometri` räknar plantan som sitt stående
+skott, levande plus döda: höjden och skottens antal ur hela det stående
+skottet, och kronan ur den stående bladytan. De döda bladen är poolens
+massa minus dess strukturmassa. Varje planta bär de dödas andel av
+bladytan, och varje cell de dödas bladarealindex. Kronskiktets höjd, radie,
+struktur och bladandel vägs nu med den stående bladytan, medan Λ fortfarande
+är bara de levande bladen. Stillbilden (`platsbild.py`) anropar utan döda,
+som förut.
+
+**Mätt** i `oppen6-utan-fauna` efter två år (`runs/c1/dod_vf.py`):
+- de döda är 22 % av plantans bladyta i median (p5 0,10, p95 0,35);
+- höjden ändras knappt: medianen går från 0,490 till 0,492 m;
+- de döda har i medel Λ 0,19 mot de levandes 0,55 i celler med blad;
+- plantraderna avkodas med fel högst 0,002 i andelen
+  (`runs/c1/prov_plantrutor.py`);
+- `kronskikt` tar 2,0 ms;
+- bitprov på `liten6`: noll skillnad, invariantsviten godkänd.
 
 ### Stående döda (0361)
 

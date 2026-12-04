@@ -129,7 +129,12 @@ from phenotype import NERV_OMEGA, STJALK_TORRDENSITET, skott_hojd, skott_stod, s
 # kronradien som log2 (`kron_radie`), strukturen (`kron_struktur`) och
 # bladandelen (`kron_bladandel`), vägda med kronornas yta (0358). Med Λ och
 # höjden räcker de till Li & Strahlers geometrisk-optiska ljus.
-PROTOCOL_VERSION = 24
+# 25: de stående döda (0361) i bilden (0362): plantans skott räknas ur det
+# stående skottet, levande plus döda, och varje planta bär de dödas andel av
+# bladytan (`flora_nara_dod`, `dod` i `PLANT_SPEC`). Cellen bär de dödas
+# bladarealindex (`kron_dod`), och kronskiktets höjd, radie, struktur och
+# bladandel vägs med den stående bladytan.
+PROTOCOL_VERSION = 25
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -196,27 +201,38 @@ METER_PER_ENHET = 10.0
 CELLAREA_M2 = 100.0
 
 
-def vaxtgeometri(mass, root, struct, deficit, cell, n_cells, sla, B_K, k):
+def vaxtgeometri(mass, root, struct, deficit, cell, n_cells, sla, B_K, k, dod=None, dod_s=None):
     """
-    Höjd (m), kronradie (m), bladandel per planta och cellens täckning.
+    Höjd (m), kronradie (m), bladandel per planta, cellens täckning och de
+    dödas andel av bladytan.
 
     `mass`, `root` och `deficit` i kg, `struct` som andel, `cell` som
     cellindex, `sla` i cellareor per kg delat med B_K som i ljuspasset, `k`
-    ljusets utsläckningskoefficient.
+    ljusets utsläckningskoefficient. `dod` och `dod_s` är de stående dödas
+    massa och strukturmassa (0361): plantan ritas som sitt stående skott,
+    levande plus döda. Höjden och kronan räknas ur det, de döda bladen är
+    `dod − dod_s`, och bladandelen är den stående bladytans andel av den som
+    skulle stå utan bete. Utan `dod` är allt som före 0362.
     """
     m = np.maximum(1e-9, mass.astype(np.float64))
     shoot = np.maximum(0.0, m - root)
     blad = np.maximum(0.0, shoot * (1.0 - struct) - deficit)
-    lam_p = sla * blad / B_K                       # cellareor, som i ljuspasset
+    if dod is None:
+        dod = np.zeros_like(shoot)
+        dod_s = np.zeros_like(shoot)
+    dod = np.asarray(dod, dtype=np.float64)
+    dblad = np.maximum(0.0, dod - np.asarray(dod_s, dtype=np.float64))
+    lam_p = sla * (blad + dblad) / B_K             # cellareor, som i ljuspasset
     lam_c = np.bincount(cell, weights=lam_p, minlength=n_cells)
     tack_c = 1.0 - np.exp(-k * lam_c)
     andel = np.where(lam_c[cell] > 0, lam_p / np.maximum(lam_c[cell], 1e-30), 0.0)
     yta = tack_c[cell] * andel * CELLAREA_M2
-    L = skott_hojd(shoot, struct)
+    L = skott_hojd(shoot + dod, struct)
     r = np.sqrt(yta / math.pi)
-    full = shoot * (1.0 - struct)
-    bladfrac = np.where(full > 0, blad / np.maximum(full, 1e-30), 0.0)
-    return L, r, bladfrac, tack_c
+    full = shoot * (1.0 - struct) + dblad
+    bladfrac = np.where(full > 0, (blad + dblad) / np.maximum(full, 1e-30), 0.0)
+    dodfrac = np.where(blad + dblad > 0, dblad / np.maximum(blad + dblad, 1e-30), 0.0)
+    return L, r, bladfrac, tack_c, dodfrac
 
 
 # Plantans plats i cellen. Modellen har ingen: en planta har en cell och inget
@@ -272,16 +288,19 @@ def kronskikt(pop) -> dict[str, np.ndarray]:
       blad. Kronan är `vaxtgeometri`s: kronornas ytor delar cellens täckning
       `1 − e^(−kΛ)` i proportion till bladytan;
     - `kron_struktur`, `kron_bladandel`: plantornas struktur och bladandel,
-      vägda med kronans yta.
+      vägda med kronans yta;
+    - `kron_dod`: de stående dödas bladarealindex (0361), `sla · (dod − dod_s)
+      / B_K` summerat över cellen.
 
-    Kronans yta är proportionell mot bladytan inom en cell, så alla vikterna
-    utom radiens är bladytan.
+    Kronan är det stående skottet, levande plus döda (0362): höjden, radien,
+    strukturen och bladandelen vägs med den stående bladytan, som kronans yta
+    är proportionell mot inom en cell. Λ är bara de levande bladen.
     """
     store, grid = pop.store, pop.grid
     nc = int(grid.n_cells)
     ut = {"kron_lai": np.zeros(nc), "kron_hojd": np.full(nc, -8.0),
           "kron_radie": np.full(nc, -10.0), "kron_struktur": np.zeros(nc),
-          "kron_bladandel": np.zeros(nc)}
+          "kron_bladandel": np.zeros(nc), "kron_dod": np.zeros(nc)}
     fl = _flora_slots(store)
     if fl.size > 0:
         WP = pop.world.WP
@@ -289,26 +308,32 @@ def kronskikt(pop) -> dict[str, np.ndarray]:
         root = np.asarray(store.flora_root_mass[fl], dtype=np.float64)
         dfc = np.asarray(store.flora_leaf_deficit[fl], dtype=np.float64)
         cell = np.asarray(store.cell_idx[fl], dtype=np.int64)
-        L, r, bladfrac, _ = vaxtgeometri(
+        dod, dod_s = store.flora_dod[fl], store.flora_dod_struktur[fl]
+        L, r, bladfrac, _, _ = vaxtgeometri(
             store.mass[fl], root, struct, dfc, cell, nc, float(WP.leaf_area_per_kg),
-            float(WP.B_K), float(WP.light_extinction))
+            float(WP.B_K), float(WP.light_extinction), dod, dod_s)
         m = np.maximum(1e-9, np.asarray(store.mass[fl], dtype=np.float64))
         shoot = np.maximum(0.0, m - root)
-        lam = float(WP.leaf_area_per_kg) * np.maximum(0.0, shoot * (1.0 - struct) - dfc) / float(WP.B_K)
+        sla_bk = float(WP.leaf_area_per_kg) / float(WP.B_K)
+        lam = sla_bk * np.maximum(0.0, shoot * (1.0 - struct) - dfc)
+        lam_d = sla_bk * np.maximum(0.0, dod - dod_s)
+        lam_s = lam + lam_d
         lai = np.bincount(cell, weights=lam, minlength=nc)
-        har = lai > 0
-        def medel(x, w, tot):
+        tot = np.bincount(cell, weights=lam_s, minlength=nc)
+        har = tot > 0
+        def medel(x, w, t):
             v = np.bincount(cell, weights=w * x, minlength=nc)
-            return v[har] / tot[har]
+            return v[har] / t[har]
         ut["kron_lai"] = lai
-        ut["kron_hojd"][har] = np.log2(np.maximum(2.0 ** -8, medel(L, lam, lai)))
+        ut["kron_dod"] = np.bincount(cell, weights=lam_d, minlength=nc)
+        ut["kron_hojd"][har] = np.log2(np.maximum(2.0 ** -8, medel(L, lam_s, tot)))
         a = r * r
         asum = np.bincount(cell, weights=a, minlength=nc)
         har_a = har & (asum > 0)
         rr = np.bincount(cell, weights=a * r, minlength=nc)
         ut["kron_radie"][har_a] = np.log2(np.maximum(2.0 ** -10, rr[har_a] / asum[har_a]))
-        ut["kron_struktur"][har] = medel(struct, lam, lai)
-        ut["kron_bladandel"][har] = medel(bladfrac, lam, lai)
+        ut["kron_struktur"][har] = medel(struct, lam_s, tot)
+        ut["kron_bladandel"][har] = medel(bladfrac, lam_s, tot)
     return {k: v.astype(np.float32) for k, v in ut.items()}
 
 
@@ -353,7 +378,8 @@ def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
            "krona": np.zeros(0, np.float32), "blad": np.zeros(0, np.float32),
            "struktur": np.zeros(0, np.float32), "cell": np.zeros(0, np.int32),
            "ton": np.zeros(0, np.float32), "skott": np.zeros(0, np.float32),
-           "skott_yta": np.zeros(0, np.float32), "skott_d": np.zeros(0, np.float32)}
+           "skott_yta": np.zeros(0, np.float32), "skott_d": np.zeros(0, np.float32),
+           "dod": np.zeros(0, np.float32)}
     if nara_cells is None:
         return tom
     keep = np.asarray(nara_cells, dtype=np.int64)
@@ -368,13 +394,16 @@ def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
         return tom
     WP = pop.world.WP
     cell = np.asarray(store.cell_idx[s], dtype=np.int64)
-    L, r, bladfrac, _ = vaxtgeometri(
+    dod = store.flora_dod[s]
+    L, r, bladfrac, _, dodfrac = vaxtgeometri(
         store.mass[s], np.asarray(store.flora_root_mass[s], dtype=np.float64),
         np.asarray(store.structure[s], dtype=np.float64),
         np.asarray(store.flora_leaf_deficit[s], dtype=np.float64),
-        cell, nc, float(WP.leaf_area_per_kg), float(WP.B_K), float(WP.light_extinction))
+        cell, nc, float(WP.leaf_area_per_kg), float(WP.B_K), float(WP.light_extinction),
+        dod, store.flora_dod_struktur[s])
+    # Det stående skottet, levande plus döda (0362).
     skott = np.maximum(0.0, np.asarray(store.mass[s], dtype=np.float64)
-                       - np.asarray(store.flora_root_mass[s], dtype=np.float64))
+                       - np.asarray(store.flora_root_mass[s], dtype=np.float64)) + dod
     ids = np.asarray(store.id[s], dtype=np.int64)
     # Bladytan per kilo i m²: cellareor per kg delat med B_K, som i ljuspasset.
     yta, d = skott_form(L, float(WP.leaf_area_per_kg) * CELLAREA_M2 / float(WP.B_K))
@@ -388,7 +417,8 @@ def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
             "ton": hash01(ids, 3).astype(np.float32),
             "skott": np.log2(skott_antal(skott, L)).astype(np.float32),
             "skott_yta": np.log2(yta).astype(np.float32),
-            "skott_d": np.log2(d).astype(np.float32)}
+            "skott_d": np.log2(d).astype(np.float32),
+            "dod": dodfrac.astype(np.float32)}
 
 
 def _norm(x: np.ndarray, lo: float, hi: float) -> np.ndarray:
@@ -435,6 +465,8 @@ class ViewFrame:
     kron_radie: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     kron_struktur: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     kron_bladandel: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    # De stående dödas bladarealindex per cell (protokoll 25).
+    kron_dod: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     temperature: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     claimed: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
@@ -573,6 +605,8 @@ class ViewFrame:
     # som log2 (`skott_form`, protokoll 22).
     flora_nara_skott_yta: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     flora_nara_skott_d: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    # De stående dödas andel av plantans bladyta (protokoll 25).
+    flora_nara_dod: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
     # --- mellanbandets plantor (protokoll 17): samma rader för plantorna i de
     # rutor klienterna bett om med `plantrutor`, med cellen. Går i rutgruppen
@@ -591,6 +625,7 @@ class ViewFrame:
     plantor_skott: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     plantor_skott_yta: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
     plantor_skott_d: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
+    plantor_dod: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
 
     # --- HUD ---
     T_band: np.ndarray = field(default_factory=lambda: np.zeros(0, np.float32))
@@ -1006,6 +1041,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         kron_radie=ut(kron["kron_radie"], fyll=-10.0),
         kron_struktur=ut(kron["kron_struktur"]),
         kron_bladandel=ut(kron["kron_bladandel"]),
+        kron_dod=ut(kron["kron_dod"]),
         elevation01=ut(elev01),
         wet_kind=ut(wet),
         soil01=ut(soil01),
@@ -1056,6 +1092,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         flora_nara_skott=nf["skott"],
         flora_nara_skott_yta=nf["skott_yta"],
         flora_nara_skott_d=nf["skott_d"],
+        flora_nara_dod=nf["dod"],
         plantor_ny=mf is not None,
         plantor_rutor=(np.asarray(plantor[1], dtype=np.int32) if plantor is not None
                        else np.zeros(0, np.int32)),
@@ -1070,6 +1107,7 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         plantor_skott=mf["skott"] if mf is not None else np.zeros(0, np.float32),
         plantor_skott_yta=mf["skott_yta"] if mf is not None else np.zeros(0, np.float32),
         plantor_skott_d=mf["skott_d"] if mf is not None else np.zeros(0, np.float32),
+        plantor_dod=mf["dod"] if mf is not None else np.zeros(0, np.float32),
         # Klimatet är en skalär sedan latituden föll. Fältet behålls som en
         # array av längd ett tills viewerns HUD skrivs om — protokollet är
         # oförändrat, och profilen har bara krympt till sin sanna längd.
@@ -1234,6 +1272,7 @@ _WIRE_U8: dict[str, tuple[float, float]] = {
     "kron_radie": (-10.0, 4.0),
     "kron_struktur": (0.0, 1.0),
     "kron_bladandel": (0.0, 1.0),
+    "kron_dod": (0.0, 16.0),
     # -1 betyder "egen cell". Intervallet rymmer sentinelvärdet och ger
     # riktningen 1/128 varv, alltså knappt 3 grader — gott om upplösning
     # för sex grannriktningar.
@@ -1254,6 +1293,7 @@ _WIRE_U8: dict[str, tuple[float, float]] = {
     # stjälkens diameter (m): 2⁻¹⁶ (15 µm) till 0,25 m, steg 4 %.
     "flora_nara_skott_yta": (-24.0, 4.0),
     "flora_nara_skott_d": (-16.0, -2.0),
+    "flora_nara_dod": (0.0, 1.0),
 }
 
 # Fält som kvantiseras till uint16. Höjden ritas från marken, där 8 bitar ger
@@ -1503,7 +1543,7 @@ TILE_GROUPS: dict[str, tuple[str, ...]] = {
     "hojd": ("elevation01",),
     "mark": ("wet_kind", "soil01", "temperature", "detritus01", "vattenyta01"),
     "flora": ("flora_shoot01", "claimed", "kron_lai", "kron_hojd", "kron_radie",
-              "kron_struktur", "kron_bladandel"),
+              "kron_struktur", "kron_bladandel", "kron_dod"),
 }
 TILED_FIELDS: frozenset[str] = frozenset(n for g in TILE_GROUPS.values() for n in g)
 # Klassfält: nedskalas med den vanligaste klassen, och antalet klasser.
@@ -1530,11 +1570,12 @@ PLANT_SPEC: tuple[tuple[str, str, tuple[float, float]], ...] = (
     ("skott", "|u1", (0.0, 16.0)),
     ("skott_yta", "|u1", (-24.0, 4.0)),
     ("skott_d", "|u1", (-16.0, -2.0)),
+    ("dod", "|u1", (0.0, 1.0)),
 )
 PLANTOR_FIELDS: frozenset[str] = frozenset(
     {"plantor_ny", "plantor_rutor", "plantor_cell", "plantor_x", "plantor_y", "plantor_hojd",
      "plantor_krona", "plantor_blad", "plantor_struktur", "plantor_ton",
-     "plantor_skott", "plantor_skott_yta", "plantor_skott_d"})
+     "plantor_skott", "plantor_skott_yta", "plantor_skott_d", "plantor_dod"})
 
 
 def _plant_block(width: int, tid: int, rows: dict[str, np.ndarray]) -> bytes:
