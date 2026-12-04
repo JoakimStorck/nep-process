@@ -291,14 +291,18 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    hörs, medelbeståndet 156 → 192, födslarna oförändrade (100 → 98),
    sammanhållningen oförändrad. Ropet når 47 m och djuren står hundratals
    meter isär. Kvar: spaningens och ropets kostnad, ljudet i bilden (P9).
-5. **Djuren i tätare takt än växterna** (beslutat 4 december,
-   `docs/varldens-skala.md` 2.3): varje pass får en takt efter sitt
-   förlopps tidsskala, djurens rörelse och kontakt i timtakt. I ordning:
-   (a) inventering av allt som räknar i tick eller synrundor; (b) djurens
-   understeg som ram, bitlika vid ett understeg per dygn; (c) konstanterna
-   i tid, bitlika vid ett understeg; (d) timtakten som dynamikändring,
-   mätt i kostnad och flockning på fyra frön. Möten längs banan (nästa
-   punkt) prövas om efter (d).
+5. **Varje förlopp i sin takt** (beslutat 4 december,
+   `docs/varldens-skala.md` 2.3): ticken en timme för djurens snabba
+   funktioner; djurens långsamma och växternas snabba per dygn; växternas
+   långsamma per vecka; geologin per månad; i stora världar partitionerade
+   i block. I ordning: (a) inventering av allt som räknar i tick eller
+   synrundor; (b) takterna som ram, bitlika med dagens bana vid dygnstick;
+   (c) konstanterna i tid, bitlika; (d) florapasset delat i en snabb och en
+   långsam del, båda vägarna, mätt mot veckotakten; (e) timticken som
+   dynamikändring, mätt i kostnad och flockning på fyra frön; (f)
+   partitioneringen, med P8. Pingtakten är inte orsaken till utspridningen
+   (falsifierat 4 december). Möten längs banan (nästa punkt) prövas om
+   efter (e).
 6. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
 7. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371

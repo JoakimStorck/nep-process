@@ -181,22 +181,38 @@ plantor, koden vid 0376): 137 ms per dygnstick, varav floran 84 i medel
 per djur; synen 33 %, besluten 40 %, rörelsen 27 %), världen 6 och övrigt
 omkring 7.
 
-*Förslag till takter*, med kostnaden räknad ur passtiderna (inte mätt):
+**Takterna — *Beslutat* 4 december (användarens förslag):**
 
 | takt | förlopp |
 |---|---|
-| timme | rörelsen, siktlinjen till artfränder, möten och parning, kontaktropet |
-| några timmar (synrundan) | sektorperceptet av föda och värme, budgetens mål |
-| dygn | kroppen (ämnesomsättning, tillväxt, åldrande), världens pass |
-| vecka | floran (`flora_takt_dygn`, 2.4) |
-| månad och längre | långsamma markförlopp, när de byggs |
+| tick (timme) | djurens snabba funktioner: rörelsen, synen, besluten, möten och parning, kontaktropet |
+| dygn | djurens långsamma funktioner (ämnesomsättning, tillväxt, åldrande, budgetens mål); växternas snabba (ljuset, vattnet, näringsupptaget, betets bladförlust); världens vatten |
+| vecka | växternas långsamma funktioner (allokering, spridning och etablering, död och åldrande) |
+| månad | geologiska förlopp (vittring, sediment, erosion när den byggs) |
 
-Med allt i timtakt blir körningen omkring 24 gånger långsammare; med
-djuren i timtakt och resten som i dag omkring åtta gånger; med bara
-rörelse och kontakt i timtakt och synen och besluten var fjärde till
-sjätte timme 1,5–2,5 gånger. Varje konstant som i dag räknas i tick eller
-synrundor (`flock_decay`, `social_memory_ticks`, pingschemat, avsvalningen)
-skrivs om i tid, och varje pass prövas mot sitt tidssteg (2.1).
+**I stora världar partitioneras uppdateringarna**, så att inte alla
+plantor uppdateras i samma tick. Variant (c) i 2.4 valdes bort för att
+grannceller i olika fas konkurrerar om samma näring vid olika tider.
+*Förslag:* partitionera i stora sammanhängande block (P8, parallella
+rutor), så att bara blockens kanter ligger i olika fas; kanternas andel
+och utfallet mäts mot ett pass för alla.
+
+**Tre följder som avgörs vid byggandet:**
+
+1. **Florapasset delas i två.** I dag gör tillväxtkärnan allt på en gång
+   varje vecka, i både numpy- och numba-vägen. Den snabba delen i
+   dygnstakt bör ta ned förskjutningen som veckotakten gav (produktionen
+   −5 %, kvävet −10 %, 2.4).
+2. **Ticken är en timme.** Djurens snabba pass kostar i dag 0,48 ms per
+   djur och tick; i timtakt blir det 11,6 ms per djur och dygn. Räknat ur
+   passtiderna (inte mätt) blir `oppen6-256` med 81 djur omkring 1,1 s per
+   dygn mot 0,14 i dag, alltså åtta gånger, och 150 år omkring 17 timmar.
+   Hävstången är kostnaden per djur och tick, och tidsbudgetens sömn och
+   vila: ett djur som sover behöver inte fatta beslut varje timme.
+3. **Konstanterna i tid.** Allt som räknas i tick eller synrundor
+   (pingschemat, `flock_decay`, `flock_gain`, `social_memory_ticks`,
+   ropets och siktdragningarnas sannolikhet per synrunda) skrivs om i tid,
+   och varje pass prövas mot sitt tidssteg (2.1).
 
 ### 2.4 Florans takt — *Byggt som parameter i 0287, mätt* (1 december)
 
