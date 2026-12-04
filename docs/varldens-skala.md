@@ -258,7 +258,7 @@ längd:
 | per synrunda | flockens affinitet: `flock_gain` 0,25 per observation, `flock_decay` 0,90 per synrunda, golvet 0,05 — *i tid sedan 0379* | `Population._acquire_neighbours` |
 | per synrunda | häckningsfasens dragning mot kamraterna (`breed_pull`) | samma loop |
 | per synrunda | ropet, med sannolikheten `soc_bias` (0376) — *takt i tid sedan 0383* | `Population._kontaktrop` |
-| per synrunda | siktdragningen per kandidat (0375); budgetmålets dragning per cell varje tick | `_acquire_neighbours`, `_budget_mal` |
+| per synrunda | siktdragningen per kandidat (0375); budgetmålets dragning per cell varje tick — *fast tal per siktlinje sedan 0384* | `_acquire_neighbours`, `_budget_mal` |
 
 Det som redan räknas i tid och står kvar: kroppen (riskdöden
 `1 − exp(−h · dt)`, värmen `exp(−K · dt / C)`, skadorna `dt · …`),
@@ -286,9 +286,13 @@ medel (den når aldrig tio dygn, eftersom föda nästan alltid finns nära).
 dygn, kalibrerat mot sannolikheten `soc_bias` per synrunda vid synrundan
 1,9–2,2 dygn; ingen källa för takten fanns), och sannolikheten att djuret
 ropat sedan förra synrundan `1 − exp(−takt · Δt)`. Utfallet ligger inom
-bruset mellan frön (KRONIKA 0383). Kvar: siktdragningen, där förslaget är ett
-fast slumptal per geometri (τ ur bladen längs linjen, talet för den okända
-bladplaceringen inom cellerna).
+bruset mellan frön (KRONIKA 0383). *Siktdragningen byggd i 0384:* ett fast
+tal per siktlinje (τ ur bladen längs linjen, talet för den okända
+bladplaceringen inom cellerna). Linjen bestäms av ögats plats på 1 m och
+målet, så synen beror på rörelsen och inte på takten. Ett tal per cellpar
+prövades först och var för grovt: ett djur som rör sig inom sin cell
+skulle se samma blad hela tiden, och födslarna föll med en femtedel
+(KRONIKA 0384). Steg (c) är därmed klart.
 
 **Djuren i en händelsekalender — *Förslag* (4 december).** Ett blandat
 upplägg: världsfälten och floran går i fasta takter, eftersom fälten är

@@ -2813,6 +2813,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | separationszonen var 0,35 av synvidden, 25–42 m, utan källa: hälften av flockens förlorade beslut skedde innanför den | rörelsen, P5 | **klart** i 0381 |
 | ~~0382~~ | sällskapsbehovet som eget anspråk: kontakten är affiniteten till dem djuret ser eller hör, underskottet driver behovet med ett dygns tidskonstant, och anspråket `sällskap` siktar mot kamraterna | rörelsen, P5 | **klart**, se nedan — födslarna 87 → 125 och närmaste granne närmare (frö 1–4); `oppen6` frö 1 dör ut |
 | ~~0383~~ | kontaktropet som takt i tid: `soc_bias` rop per dygn, sannolikheten `1 − exp(−takt · Δt)` sedan förra synrundan i stället för `soc_bias` per synrunda | takterna, P5 punkt 5 (c) | **klart**, se nedan — inom bruset; `oppen6` frö 1 lever igen |
+| ~~0384~~ | siktdragningen som fast tal per siktlinje: ögats plats på 1 m och målet bestämmer talet, i stället för en ny dragning per synrunda och per tick för budgetmålet | takterna, P5 punkt 5 (c) | **klart**, se nedan — födslarna inom bruset, sammanhållningen bättre; tal per cellpar falsifierat (födslarna −21 %) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3038,6 +3039,64 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Siktdragningen som fast tal per siktlinje (0384)
+
+Det sista enhetsbytet i steg (c) (`docs/varldens-skala.md` 2.3). Före
+ändringen avgjordes om en artfrände syntes med en ny dragning mot
+genomsläppet `τ` i varje synrunda, och budgetmålets celler med en ny
+dragning varje tick. Synen berodde därmed på takten. Efter n dragningar ses
+en cell med sannolikheten `1 − (1 − τ)ⁿ`, så med timticken hade djuren sett
+nästan allt.
+
+**Mekanismen.** `τ` räknas ur bladen i cellerna längs linjen. Det som är
+okänt är var bladen sitter inom cellerna. Ett fast tal per siktlinje
+(`population._siktlinjens_tal`, splitmix64 över fröet och linjens
+ändpunkter, lika åt båda hållen) står för den placeringen, och linjen är
+öppen när talet är under `τ`. Ändpunkterna är ögats plats kvantiserad till
+`SIKT_KORR_M` = 1 m och målet: den andra artfrändens öga, eller målcellen
+för budgeten. 1 m är en storleksordning för en plantas krona. Vid
+dygnstick flyttar djuren 6–28 m per tick, långt över den längden.
+
+**Prövat först och förkastat: ett tal per cellpar.** Med cellerna som
+ändpunkter föll födslarna i `oppen6-256` frö 1–8 från 337 till 265 (−21 %)
+och medelbeståndet från 469 till 378. Ett prov där bara artfränderna fick
+det fasta talet och budgetmålet drogs som förut gav frö 5–8 236 födslar mot
+207. Hela minskningen kom alltså av budgetmålet. Ett djur som rör sig inom
+sin 10-meterscell ser med det talet samma blad hela tiden, vilket är fel
+geometri. Ögats plats på 1 m rättar det.
+
+**Utfall** (mot 0383):
+
+```
+oppen6-256, 400 tick                frö 1      frö 2      frö 3      frö 4
+medelbestånd tick 100–400           19 → 18    70 → 66    64 → 49    51 → 56
+födslar                              0 → 2     56 → 48    43 → 44    31 → 43
+artfrände i sikte vid besluten       5 → 6     25 → 23    23 → 23    14 → 21 %
+par kvar inom 50 m efter 10 tick   .15 → .30  .51 → .55  .36 → .47  .46 → .52
+närmaste granne p50 (tick 100–300) 275 → 124   70 → 83    71 → 77   105 → 85 m
+kamrat inom 10 m                   .00 → .00  .12 → .13  .08 → .10  .07 → .09
+
+oppen6-256, 400 tick                frö 5      frö 6      frö 7      frö 8
+medelbestånd tick 100–400           60 → 53    58 → 47    76 → 57    71 → 69
+födslar                             52 → 56    39 → 38    55 → 28    61 → 63
+
+oppen6, 400 tick                    frö 1      frö 2      frö 3      frö 4
+medelbestånd tick 100–400           27 → 30    37 → 50    38 → 38    31 → 39
+födslar                             17 → 11    16 → 33    38 → 18    23 → 20
+```
+
+Summerat över `oppen6-256` frö 1–8: födslarna 337 → 322 (inom bruset),
+medelbeståndet 469 → 415, lägre i sex av åtta frön. Sammanhållningen är
+bättre i alla fyra mätta frön (par kvar inom 50 m efter tio tick, summa
+1,48 → 1,84), och kamrat inom 10 m är oförändrad till något högre. I
+`oppen6` är födslarna 94 → 82 och medelbeståndet 133 → 157.
+
+**Förbehåll.** Det lägre medelbeståndet i `oppen6-256` är inte förklarat.
+Både invandringen in (1632 → 1476 i frö 5–8) och dödsfallen (364 → 413)
+ändras. Ett djur som står still ser nu inte födan bakom bladen förrän det
+flyttar sig, vilket är avsikten, men kostnaden i bestånd är inte isolerad
+från bruset.
 
 ### Kontaktropet som takt (0383)
 

@@ -558,6 +558,47 @@ def _minns(a, motstandare, utfall: str, levande_id: set) -> None:
             del m[k]
 
 
+# Ögats plats kvantiseras till den här längden när siktlinjens tal dras
+# (0384): flyttar ögat mindre än så ser det samma blad, mer ger ett nytt
+# mönster. *Storleksordning:* en plantas krona i ängen, decimeter till meter.
+# Vid dygnstick rör sig djuren 6–28 m per tick, långt över längden, så talet
+# är inte känsligt för den.
+SIKT_KORR_M = 1.0
+
+
+def _ogats_kod(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Heltalskod för ögats plats kvantiserad till `SIKT_KORR_M` (0384)."""
+    s = float(_ph.LENGTH_UNIT_M) / SIKT_KORR_M
+    qx = np.floor(np.asarray(x, dtype=np.float64) * s).astype(np.int64) & 0xFFFFF
+    qy = np.floor(np.asarray(y, dtype=np.float64) * s).astype(np.int64) & 0xFFFFF
+    return qx | (qy << 20) | (1 << 41)
+
+
+def _siktlinjens_tal(seed: int, ca: np.ndarray, cb: np.ndarray) -> np.ndarray:
+    """
+    Ett fast tal i [0, 1) för siktlinjen mellan ändpunkterna `ca` och `cb`
+    (0384, `docs/synens-axlar.md` 4). Genomsläppet τ räknas ur bladen i
+    cellerna längs linjen, men var bladen sitter inom cellerna är okänt.
+    Talet står för den okända placeringen: linjen är öppen när talet är
+    under τ. En ändpunkt är ett öga (`_ogats_kod`, platsen på
+    `SIKT_KORR_M`) eller en cell (cellindex). Talet är detsamma åt båda
+    hållen och ändras bara när någon ändpunkt flyttar, så synen hänger på
+    växterna och rörelsen, inte på hur ofta djuret tittar. Splitmix64 över
+    (frö, minsta ändpunkten, största).
+    """
+    a = np.asarray(ca, dtype=np.int64).astype(np.uint64)
+    b = np.asarray(cb, dtype=np.int64).astype(np.uint64)
+    lo = np.minimum(a, b); hi = np.maximum(a, b)
+    with np.errstate(over="ignore"):
+        x = (np.uint64(int(seed) & 0xFFFFFFFF) * np.uint64(0x9E3779B97F4A7C15)
+             + lo * np.uint64(0xBF58476D1CE4E5B9) + hi * np.uint64(0x94D049BB133111EB))
+        x = x + np.uint64(0x9E3779B97F4A7C15)
+        x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+        x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+        x = x ^ (x >> np.uint64(31))
+    return (x >> np.uint64(11)).astype(np.float64) * (1.0 / 9007199254740992.0)
+
+
 @dataclass
 class Population:
     # Skyddsnät för vandringen längs dräneringsnätet. Nätet är acykliskt, så
@@ -5085,12 +5126,17 @@ class Population:
         flat = np.repeat(lo - starts[:-1], cnt) + np.arange(tot, dtype=np.int64)
         cand_slot = fslots_s[flat]
         cand_row = np.repeat(rows, cnt)
-        # Siktlinjen (0375): en kandidat syns med sannolikheten genomsläppet
-        # till dess cell.
+        # Siktlinjen (0375): en kandidat syns när siktlinjens fasta tal är
+        # under genomsläppet till dess cell (0384; före 0384 en ny dragning
+        # per synrunda).
         cand_col = np.repeat(cols, cnt)
         _cs = self.grid.cells_within_many(cell0, r_top, spegel=True).astype(np.int64, copy=False)
         _tau = self._genomslapp(_cs, self._ogon(sub), r_top)
-        cand_syns = self.rng.random(cand_slot.size) < _tau[cand_row, cand_col]
+        _oga = _ogats_kod(xs, ys)
+        _bx = st.pos_x[cand_slot].astype(np.float64, copy=False)
+        _by = st.pos_y[cand_slot].astype(np.float64, copy=False)
+        cand_syns = (_siktlinjens_tal(self.seed, _oga[cand_row], _ogats_kod(_bx, _by))
+                     < _tau[cand_row, cand_col])
 
         ax = xs[cand_row]
         ay = ys[cand_row]
@@ -6781,7 +6827,8 @@ class Population:
             cells = G.cells_within_many(c0[ii], r, spegel=True).astype(np.int64)
             # Bara det djuret ser kan bli mål (0375); den egna cellen ses alltid.
             _tau = self._genomslapp(cells, self._ogon([ag[i] for i in ii]), r)
-            _syns = self.rng.random(_tau.shape) < _tau
+            _syns = _siktlinjens_tal(self.seed, _ogats_kod(xs[ii], ys[ii])[:, None],
+                                     np.maximum(cells, 0)) < _tau
             _syns[:, dist == 0] = True
             M = np.array([max(1e-6, ag[i].body.M_lean_wet()) for i in ii])[:, None]
             behov = np.array([ag[i].onskat_intag_kg(dt) for i in ii])[:, None]

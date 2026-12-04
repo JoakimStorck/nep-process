@@ -202,6 +202,15 @@ tillväxtpassets blad och höjd per planta, alltså samma krontak som ljuset
 delas i, och står still mellan florapassen. Tre läsare: sektorperceptet
 väger varje cell med `τ`, en artfrände syns med sannolikheten `τ` till
 dess cell, och budgetens mål (0374) väljs bara bland celler som syns.
+*Sedan 0384* avgörs synen av ett fast tal per siktlinje
+(`population._siktlinjens_tal`): linjen är öppen när talet är under `τ`.
+Talet står för den okända placeringen av bladen inom cellerna. Det beror
+på linjens ändpunkter, ögats plats kvantiserad till `SIKT_KORR_M` = 1 m
+(storleksordning: en plantas krona) och målet (den andra artfrändens öga
+eller målcellen). Det är lika åt båda hållen. Ett djur som står still ser
+alltså samma sak hur ofta det än tittar, och ett som rör sig ser nytt.
+Före 0384 drogs ett nytt tal varje synrunda och, för budgetens mål,
+varje tick.
 Ögonhöjden är `phenotype.ogonhojd_m`; den som vid förra synrundan inte
 såg någon artfrände spanar och ser från den högre höjden. **Spaningen
 kostar ännu ingenting** — tiden ur budgeten är inte byggd. Kostnaden är
