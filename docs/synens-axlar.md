@@ -145,6 +145,49 @@ stabiliseras den på 0,377, alltså nivå 1, genom tre fjärdedelar av körninge
 
 ---
 
+### Sikten skyms — *Beslutat* inriktning 4 december, *Mätt*
+
+Användarens iakttagelse: synfältet (strålarna, synvidden) sattes när
+världen var en öppen yta utan landskap. Nu finns terräng och växter, och
+ett djur ska inte se över eller igenom hinder framför sig. Flockande djur
+ska då hålla sig så nära varandra som landskapet kräver för att de ska se
+varandra. I dag skymmer ingenting: varje cell inom synvidden (70–120 m)
+ses, viktad med 1/(1 + avstånd).
+
+**Förslag till mekanism.** En siktlinje i ögonhöjd dämpas i varje cell den
+korsar med `exp(−k · LAD(z) · L)`, där `LAD(z)` är bladarean per m³ hos de
+plantor som når över linjens höjd (bladen jämnt fördelade från marken till
+plantans höjd) och `k` är ljusmodellens `light_extinction` (0,5): det som
+fångar ljuset skymmer också sikten. Terrängen stänger linjen där marken
+reser sig över den. Ögonhöjden är huvudets mitt i förlagans stående
+hållning (`djurets_forlaga.hallning`): 0,13 m vid 0,3 kg, 0,21 m vid 1 kg,
+0,26 m vid 2 kg.
+
+*Mätt* (`runs/randen/sikt.py`, prob, `oppen6-256` frö 2 efter 0374, tick
+1, 100 och 300):
+
+```
+                                        växter och terräng   bara terrängen
+djurens ögonhöjd, median                0,19–0,28 m
+plantornas höjd p10/p50/p90             0,24 / 0,54 / 1,25 m
+plantor högre än ögat                   84–100 %
+synlig andel av grannskapet, median     0,01                 0,23
+siktvidd (transmission ≥ 0,5), p50      under 10 m           10 m (p90 50 m)
+närmaste artfrände synlig (≥ 0,5)       5–49 %               85 %
+```
+
+**Djuren är blinda i ängen.** Nästan alla plantor är högre än djurens
+ögon, och genom en äng på en halv meter med bladarealindex omkring två ser
+ett djur på 0,2 m knappt en meter. Det är fysiskt riktigt för ett djur av
+den storleken: små betare i högt gräs håller kontakten med hörsel och
+lukt, reser sig för att spana, eller håller sig där betet är kort.
+Terrängen skymmer också, men mindre; dess del är grövre än den verkliga
+eftersom höjden är cellvis (10 m) och ett öga på 0,2 m skyms av en buckla
+på 0,2 m.
+
+**Beslut som väntar på användaren:** hur mekanismen ska byggas när den
+gör djuren nästan blinda. Se TODO, P5.
+
 ## 5. Pingschemat — *Byggt*
 
 `Agent._update_sensing_schedule`, satt i 0102 och ändrat i 0235–0236:

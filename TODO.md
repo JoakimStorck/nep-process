@@ -274,9 +274,16 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    7–32 m per tick (37–45), medelbeståndet +33 %, födslarna oförändrade,
    sammanhållningen något sämre. Kvar: betet ur tuggan (intaget), vilan
    och värmens mål.
-4. **Möten längs banan:** parningen på närmaste avstånd längs
+4. **Sikten skyms av terrängen och växterna** (användaren 4 december,
+   `docs/synens-axlar.md` 4): flockande djur ska hålla sig så nära varandra
+   som landskapet kräver för att se varandra. *Mätt med prob:* plantorna
+   (median 0,54 m) är högre än djurens ögon (0,19–0,28 m) i 84–100 % av
+   fallen, och med bladens dämpning ser djuren under 10 m; närmaste
+   artfrände syns i 5–49 % av fallen. Terrängen ensam: siktvidd 10 m i
+   median, närmaste artfrände synlig i 85 %. **Beslut väntar** (avsnitt 4).
+5. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
-5. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371
+6. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371
    blir en individ och dess flock.
 
 ### P6. Florans strategier (`docs/vaxternas-livscykel.md` 10.3, 10.5)
@@ -610,6 +617,7 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
+| sikten skyms: med växternas dämpning ser djuren (0,2–0,3 m ögonhöjd) under 10 m i ängen (plantor median 0,54 m). Byggs dämpningen rakt av, med spaning (djuret reser sig och betalar med tid), med en kontaktkanal för artfränderna (hörsel), eller väntar den på större djur och kortare bete? | P5 | synens-axlar 4 |
 
 ---
 

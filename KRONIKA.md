@@ -2941,6 +2941,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | kronskiktets lyft (0357) lägger den ritade marken 15–18 cm över `hojdM` vid djuren, så att ett betande djur syns nedsjunket i kronskiktets yta: ska djuren stå i kronskiktet, och ska lyftet tunnas ut nära kameran där plantorna ritas? | bilden, P9 | **öppen**, iakttagen i 0365 |
 | — | flocken håller inte ihop i den öppna regionen: den vinner 14–33 % av besluten i `oppen6-256` (53–59 % i `f6-256`), födosök och värme vinner även med en kamrat i sikte, ett möte inom 30 m varar en tick i median, och den som tappat kontakten har inget minne att söka efter | rörelsen, P5 | **öppen**, mätt 4 december — minnet byggt (0373), socialt födosök falsifierat; vidare i tidsbudgeten (punkt 3) |
 | — | invandrarna kommer in ensamma, fast en flock korsar en linje tillsammans | världen, P10 | **öppen**, beslutat 4 december — punkt 5 i paketet |
+| — | synen skyms inte: varje cell inom synvidden (70–120 m) ses genom terräng och växter. Mätt med prob: plantorna (median 0,54 m) är högre än djurens ögon (0,19–0,28 m), och med ljusmodellens dämpning ser djuren under 10 m; terrängen ensam ger 10 m i median | perceptionen, P5 | **öppen**, beslut väntar — användarens iakttagelse 4 december |
 
 
 ### Vad mätningarna ändrade i planen
