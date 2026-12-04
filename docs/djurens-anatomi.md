@@ -114,7 +114,13 @@ längdkonventionen, 0,415 mot 0,416 m vid 2 kg och 0,255 mot 0,262 m vid
 i förlagan: benet svänger en vinkel vi väljer, och steget bestämmer då
 benets längd.
 
-### 4.3 Förlagans mått — *Förslag*
+### 4.3 Förlagans mått — *Beslutat* (4 december)
+
+**Beslut (användaren, 4 december):** formen är godtagbar, och klienten
+ritar kroppen efter den. Höftens höjd `h = λ/2` står kvar tills det finns
+bättre underlag. Det underlaget vore Fischer m.fl. 2002 eller en annan källa
+om ledernas böjning hos små däggdjur.
+
 
 Förlagan finns i `docs/djurets-forlaga.svg` och
 `docs/djurens-varianter.svg`, genererade av `djurets_forlaga.py`. Bilderna spåras inte av git, eftersom
@@ -141,7 +147,7 @@ skelett, och ett avmagrat djur blir smalare men inte kortare. Vid 2 kg:
 | munnen | 11 mm | Illius & Gordon |
 | räckvidden r | 16,1 cm | `phenotype.rackvidd_m` |
 
-### 4.4 Halsen följer benen — *Förslag*
+### 4.4 Halsen följer benen — *Beslutat* (4 december, med förlagan)
 
 Halsen är så lång att munnen når marken på räckvidden när djuret betar
 med benen böjda till 80 % av h och huvudet pekande 65° nedåt. Båda vinklarna är konvention. Halsen är alltså inte en

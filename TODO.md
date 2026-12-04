@@ -419,8 +419,10 @@ i tre band ur samma plantor. Bygginstruktionen är `docs/bilden.md` 18.
    i modellen en funktion av massan, så ben ritade ur farten skiljer inte
    lika tunga djur åt. Ett ärftligt drag för rörelseapparaten vore en
    ändring i faunans kropp och inte i bilden.
-   Därefter följer instrumentpatchen (kroppens delar och delstegen i
-   bildrutan), kroppen i klienten, kadavren och D1. Dygnet väntar på
+   *Beslut 4 december (användaren):* formen är godtagbar, och `h = λ/2`
+   står kvar tills det finns bättre underlag. Nu följer
+   instrumentpatchen (kroppens delar i bildrutan), kroppen i klienten,
+   delstegen, kadavren och D1. Dygnet väntar på
    tidsbudgeten i modellen.
 
 Bilden ska inte ligga före dynamiken: skog ritas när modellen har skog.
