@@ -471,11 +471,13 @@ slumpmässigt har därför nollflöde över randen i förväntan:
 - **Djuren** behåller sin identitet, och för dem är spegeln ett utbyte och
   inte en reflektion. Ett djur som lämnar regionen är en **utvandrare**: det
   lämnar modellen och bokförs, men det dör inte. **Invandrare** kommer in
-  över randen i samma takt, som nya individer med nya id, med arvsmassa ur
-  randbandets fördelning. **Beslutat 3 december:** invandringen är en
-  Poissonprocess längs randen i utvandringens glidande medeltakt, med
-  arvsmassa ur randbandets fördelning. Medelvärdets tidsfönster är en
-  konstant som väljs när steget byggs.
+  över randen som nya individer med nya id. **Beslutat 4 december**
+  (ersätter beslutet 3 december om utvandringens medeltakt): invandringen
+  är ett flöde ur en population i omlandet, inte en spegel av utvandrarna.
+  Omlandets randband har eget tillstånd, och randen är sluten: en
+  utvandrare läggs till bandet, och en invandrare tas ur det. Bandets
+  täthet dras mot landskapets, ett årsmedel av regionens och bandets
+  täthet tillsammans. Invandrarna dras ur regionens levande djur.
 
   *Utvandringen byggd (0335):* ett djur vars förflyttning slutar utanför
   regionen står kvar på sin sista plats under resten av ticken. Det betar
@@ -488,7 +490,7 @@ slumpmässigt har därför nollflöde över randen i förväntan:
   redan första ticken, och efter 50 tick är 38 utvandrade och 2 döda.
   Regionen är liten mot djurens dagliga sträcka på 100–280 m.
 
-  *Invandringen byggd (0336):* takten är utvandringens glidande medel med
+  *Invandringen byggd (0336), ersatt av 0371:* takten är utvandringens glidande medel med
   fönstret `invandring_fonster_man` = 1 månad (valt), biaskorrigerat
   eftersom medlet startar från noll. Antalet per tick är Poissonfördelat.
   Platsen är en randcell vald jämnt längs randen, och en ny om cellen står
@@ -514,6 +516,61 @@ slumpmässigt har därför nollflöde över randen i förväntan:
   tick. Invandrarna är kopior av utvandrarnas kroppar och svälter på samma
   sätt (65 av 512 inom 9 tick). Spegeln bär in det bestånd som finns och
   kan inte rädda ett som svälter. Det är avsett.
+
+  *Omlandets randband byggt (0371,* `Population._step_invandring`*):*
+  - **Bandet** har ytan `A_ute = L · w` och tätheten `ρ_ute`. `L` är
+    omkretsen av den regelbundna sexhörning som har regionens yta, och
+    `w = √(4·D·τ)` är sträckan djuren sprider sig på τ, med
+    `D = ⟨d²⟩/(4·dt)` ur djurens förflyttning per tick (glidande medel med
+    fönstret τ). Det antar oberoende steg; kursens persistens gör `w` till
+    en underskattning. Mätt: `w` ≈ 300 m, bandet 0,7 km² kring `oppen6`
+    och 2,6–3,3 km² kring `oppen6-256`.
+  - **Randen är sluten.** Varje utvandrare ökar `ρ_ute` med `1/A_ute`, och
+    varje invandrare minskar den lika mycket.
+  - **Bandet är inte slutet.** Dess födslar, dödsfall och utbyte med
+    landskapet längre ut står som en relaxation mot landskapets täthet
+    `ρ_land` med τ = `invandring_fonster_man` (en månad, valt).
+  - **Landskapets täthet** är ett glidande medel över `landskap_tau_man`
+    (tolv månader, användarens val) av `(N_inne + ρ_ute·A_ute) /
+    (A_inne + A_ute)`. En utvandring ändrar den inte; födslar och dödsfall
+    gör det. Antagandet är att det osynliga landskapet i medel och på lång
+    sikt liknar regionen och bandet, och det brister när regionen inte
+    gör det: en fattig region får för lite påfyllning. Den riktiga
+    skattningen kommer med omlandets egen biologi (§6).
+  - **Inströmningen** är flödet över en linje från djur med slumpvis
+    riktning, `J = ρ_ute · d̄ / π` per längdenhet och tick, där `d̄` är
+    medelförflyttningen över alla djur. Hela randen får Poisson(`J·L`)
+    invandrare, högst bandets antal.
+  - **Invandraren** är en ny individ mallad på en slumpvis levande individ
+    i regionen: arvsmassan muterad som hos en avkomma, och massa, reserv,
+    slitage, skada och ålder kopierade. Är regionen tom tas mallen ur ett
+    dagligt stickprov över det senaste året. Platsen är en randcell vald
+    jämnt längs randen. Kursen är cosinusfördelad kring randcellens
+    inåtnormal, eftersom ett djur som korsar en linje har den
+    fördelningen.
+
+  *Mätt 4 december* (frö 1, 400 tick, `runs/randen/randen.py` och
+  mätskript för remsan innanför randen):
+  - **Utflödet följer samma lag som inflödet, men lokalt.** Djuren står
+    3,6 gånger tätare än medel inom 20 m från randen och 0,47 gånger
+    längre in än 400 m. Med medeltätheten ger formeln en tredjedel till en
+    femtedel av det uppmätta utflödet. Med tätheten vid randlinjen stämmer
+    den, och bandets täthet (5,7/km²) ligger nära remsans. Randen är
+    alltså i lokal balans, och regionen töms eller fylls inåt.
+  - **Det omedelbara studsandet är borta.** Av invandrarna gick 15 % ut
+    inom en tick (förut 53 %), men 76 % inom tio, i båda scenarierna. Ett
+    djur som korsar en linje i en slumpvandring korsar den med stor
+    sannolikhet tillbaka. Det gäller åt båda hållen och räknas med i
+    flödet, så det är inte ett fel.
+  - **Omsättningen** över randen sjönk till omkring en tredjedel: i
+    `oppen6` 825–1 103 in på 400 tick mot 1 243–3 020 på HEAD (frö 1–4).
+  - **Beståndet** i `oppen6`, medel över tick 100–400, är 20–27 djur mot
+    13–33 på HEAD (frö 1–4). I `oppen6-256` är det 14 och 36 mot 72 och
+    31 (frö 1–2). HEAD:s 72 i frö 1 bars av den gamla återkopplingen:
+    studsande invandrare räknades som utvandrare och höjde takten, så att
+    3 746 kom in. Med bandet töms `oppen6-256` frö 1 till 9 djur, eftersom
+    dödsfallen (38) och de få födslarna (3) inte bärs av randen. Landskapet
+    följer regionen nedåt med ett års fördröjning.
 
 En hård rand, en vägg som djuren studsar mot, görs inte (§8).
 

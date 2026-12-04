@@ -239,13 +239,15 @@ class PopParams:
     # utspridning över hela världen. Se `_fauna_spawn_pos`.
     fauna_spawn_radius: float = 0.0
     fauna_spawn_patches: int = 1
-    # Invandringen över den öppna regionens rand (P10 steg 6, varldens-skala
-    # 5.3 punkt 5): en Poissonprocess längs randen, i utvandringens glidande
-    # medeltakt med det här tidsfönstret i månader. Valt, inte uppmätt: en
-    # månad är långt över dygnets brus och kort mot årstiden och
-    # populationens förändring. Samma fönster avgör hur länge en utvandrares
-    # arvsmassa och kropp kan stå modell för en invandrare.
+    # Omlandets randband (0371, varldens-skala 5.3 punkt 5). `invandring_
+    # fonster_man` är τ, bandets tidskonstant mot landskapet längre ut, i
+    # månader; den avgör också bandets bredd w = √(4·D·τ) och fönstret för
+    # förflyttningens medel. Valt, inte uppmätt: en månad är långt över
+    # dygnets brus och kort mot årstiden. `landskap_tau_man` är fönstret för
+    # landskapets täthet, regionens och bandets tillsammans (användarens val
+    # 4 december: ett år).
     invandring_fonster_man: float = 1.0
+    landskap_tau_man: float = 12.0
     # Grupperna i traitrymden. `founder_group_sep` är avståndet mellan
     # gruppernas tyngdpunkter i logit-rymden, `founder_group_spread` en skala
     # på spridningen inom gruppen. 0 = alla ur samma fördelning.
@@ -691,16 +693,21 @@ class Population:
         # se check_death_cause_set i invariants.py.
         self._deaths_without_cause = 0
         # Djur som gått ut över den öppna regionens rand (P10 steg 6), och
-        # invandringen: den glidande medeltakten (djur per tick), ticken
-        # utvandringar och de senaste utvandrarnas tillstånd som förlagor.
+        # omlandets randband (0371): bandets täthet, landskapets täthet,
+        # förflyttningens glidande medel och regionens mallar för invandrare.
         self._n_utvandrare = 0
         self._n_invandrare = 0
         self._utv_tick = 0
-        self._invandring_takt = 0.0
-        self._invandring_rå = 0.0
-        self._invandring_vikt = 0.0
-        self._utv_forlagor: list = []
+        self._rho_ute = None          # bandets täthet, djur per längdenhet²
+        self._rho_land = None         # landskapets täthet, långsamt medel
+        self._band_yta = 0.0          # A_ute, längdenheter²
+        self._steg_d = 0.0            # glidande medel av förflyttningen per tick
+        self._steg_d2 = 0.0           # och av dess kvadrat
+        self._steg_vikt = 0.0         # biaskorrektionens vikt
+        self._steg_forra = None       # (id, x, y) per slot förra ticken
+        self._mallar: list = []       # regionens djur, ett per tick, för en tom region
         self._randceller = None
+        self._rand_inat = None        # inåtnormalens vinkel per randcell
 
         self._flora_summary_cache = None
 
@@ -5533,14 +5540,7 @@ class Population:
         b = a.body
         slot = int(a.store_slot)
         s = float(self.store.structure[slot]) if slot >= 0 else 0.25
-        # Förlagan till en invandrare: arvsmassan och kroppens tillstånd när
-        # djuret lämnade (`_step_invandring`).
-        self._utv_forlagor.append(dict(
-            t=float(self.t), genome=a.genome, M=float(b.M), M_fast=float(b.M_fast),
-            M_slow=float(b.M_slow), N_pool=float(getattr(b, "N_pool", 0.0)),
-            W=float(b.W), D=float(b.D),
-            alder=float(self.t) - float(a.birth_t),
-        ))
+        # Utvandraren går till omlandets randband (`_step_invandring`).
         self._utv_tick += 1
         p = 1.0 - min(1.0, max(0.0, s))
         N_body = float(b.M) * N_PER_KG_PROTEIN * p
@@ -5573,75 +5573,163 @@ class Population:
 
     def _step_invandring(self, ctx: "StepCtx") -> int:
         """
-        Invandringen över den öppna regionens rand (P10 steg 6, beslutad 3
-        december, varldens-skala 5.3 punkt 5). Returnerar antalet invandrare.
+        Invandringen över den öppna regionens rand, ur omlandets randband
+        (0371, beslutad 4 december, varldens-skala 5.3 punkt 5). Returnerar
+        antalet invandrare.
 
-        **Takten** är utvandringens glidande medelvärde,
-        m ← m + (e − m)·α med α = dt/τ, e utvandrarna den här ticken och τ =
-        `invandring_fonster_man`. Medlet startar från noll och delas därför
-        med vikten 1 − (1 − α)ⁿ efter n tick (biaskorrektion), så att de
-        första tickarnas utvandring inte späds ut av en historia som inte
-        fanns. Utan korrektionen gick 30 av 40 djur ut på fem tick i `oppen6`
-        medan takten bara nådde 0,9 per tick, och utbytet höll sedan 2–9 djur.
-        Antalet är Poissonfördelat med medel λ = m / (1 − (1 − α)ⁿ).
-        Omlandet är statistiskt likt randbandet, så det som går ut ersätts i
-        förväntan av lika mycket som kommer in.
+        **Omlandet är en population.** Utanför randen ligger ett band med
+        ytan `A_ute = L · w` och tätheten `ρ_ute`. Randen är sluten: varje
+        utvandrare läggs till bandet och varje invandrare tas ur det. Bandet
+        är inte slutet: dess födslar, dödsfall och utbyte med landskapet
+        längre ut syns inte och står som en relaxation mot landskapets
+        täthet `ρ_land` med tidskonstanten τ = `invandring_fonster_man`.
 
-        **Platsen** är en randcell vald jämnt längs randen, och en ny om
-        cellen står under vatten.
+        **Landskapets täthet** är ett långsamt medel (`landskap_tau_man`, ett
+        år) av regionens och bandets täthet tillsammans,
+        `(N_inne + ρ_ute·A_ute) / (A_inne + A_ute)`. En utvandring flyttar
+        bara ett djur från regionen till bandet och ändrar inte skattningen;
+        födslar och dödsfall gör det. Antagandet är att det osynliga
+        landskapet i medel och på lång sikt är som regionen och bandet.
 
-        **Arvsmassan och kroppen** tas ur randbandets fördelning, och den
-        fördelningen är de djur som nyss gått ut över randen. Invandraren är
-        en spegelbild av en slumpvis vald utvandrare från tidsfönstret: samma
-        ålder, massa, reserv, slitage och skada, och arvsmassan som hos en
-        avkomma (mutation som vid födsel). Den har ett nytt id och kön
-        dras på nytt. Kroppens kväve bokförs som tillfört över randen
-        (`World._nutrient_invandrat`, en del av `_nutrient_added_total`).
+        **Inströmningen** är flödet över en linje från djur med slumpvis
+        riktning: `J = ρ_ute · d̄ / π` per längdenhet rand och tick, där `d̄`
+        är förflyttningen per tick i medel över alla djur, stillastående
+        inräknade. Hela randen får Poisson(`J · L`) invandrare. Utflödet
+        följer samma lag med regionens täthet, så med lika täthet på båda
+        sidor balanserar flödena utan någon regel som säger det.
+
+        **Bandets bredd** är sträckan djuren sprider sig över på τ,
+        `w = √(4·D·τ)` med `D = ⟨d²⟩ / (4·dt)`. Det antar att ticksens steg
+        är oberoende; med kursens persistens sprider sig djuren längre, och
+        `w` är då en underskattning. `L` är omkretsen av den regelbundna
+        sexhörning som har regionens yta.
+
+        **Invandraren** är en ny individ med nytt id, mallad på en slumpvis
+        vald levande individ i regionen: arvsmassan som hos en avkomma
+        (mutation som vid födsel), kroppens massa, reserv, slitage, skada och
+        ålder. Är regionen tom tas mallen ur de senaste årets dagliga
+        stickprov. Platsen är en randcell vald jämnt längs randen, en ny om
+        cellen står under vatten. Kursen är inåt: ett djur som korsar en
+        linje har kursen cosinusfördelad runt linjens inåtnormal, så vinkeln
+        mot normalen dras som `arcsin(2u − 1)`. Kroppens kväve bokförs som
+        tillfört över randen (`World._nutrient_invandrat`).
         """
         if self.grid.torus:
             return 0
+        G = self.grid
+        S = self.store
         dt = float(ctx.dt)
         tau = max(dt, float(self.PP.invandring_fonster_man))
-        e = float(self._utv_tick)
-        self._utv_tick = 0
-        alfa = min(1.0, dt / tau)
-        self._invandring_rå += (e - self._invandring_rå) * alfa
-        self._invandring_vikt += (1.0 - self._invandring_vikt) * alfa
-        self._invandring_takt = self._invandring_rå / max(1e-12, self._invandring_vikt)
+        tau_land = max(dt, float(self.PP.landskap_tau_man))
         t_nu = float(self.t)
-        self._utv_forlagor = [f for f in self._utv_forlagor if t_nu - f["t"] <= tau]
-        if self._invandring_takt <= 0.0 or not self._utv_forlagor:
+
+        # (1) Förflyttningen per tick, för de djur som fanns förra ticken.
+        fs = np.asarray(self._fauna_slots(), dtype=np.int64)
+        ids = S.id[fs].astype(np.int64)
+        xs = S.pos_x[fs].astype(np.float64)
+        ys = S.pos_y[fs].astype(np.float64)
+        if self._steg_forra is not None and fs.size and self._steg_forra[0].size:
+            pid, px, py = self._steg_forra
+            j = np.minimum(np.searchsorted(pid, ids), pid.size - 1)
+            hit = pid[j] == ids
+            if hit.any():
+                d = np.hypot(xs[hit] - px[j[hit]], ys[hit] - py[j[hit]])
+                a_s = 1.0 - math.exp(-dt / tau)
+                self._steg_d += (float(d.mean()) - self._steg_d) * a_s
+                self._steg_d2 += (float((d * d).mean()) - self._steg_d2) * a_s
+                self._steg_vikt += (1.0 - self._steg_vikt) * a_s
+        o = np.argsort(ids)
+        self._steg_forra = (ids[o], xs[o], ys[o])
+
+        # Regionens mallar: ett stickprov per tick, för en tom region.
+        if self.agents:
+            m = self.agents[int(self.rng.integers(len(self.agents)))]
+            self._mallar.append(self._mall_ur(m))
+        self._mallar = [f for f in self._mallar if t_nu - f["t"] <= tau_land]
+
+        # (2) Geometrin: randens längd och bandets yta.
+        n = int(G.n_cells)
+        A_inne = float(n) * float(G.COL_SPACING) * float(G.ROW_SPACING)
+        L = 6.0 * math.sqrt(2.0 * A_inne / (3.0 * math.sqrt(3.0)))
+        if self._steg_vikt <= 0.0:
+            return 0          # ingen förflyttning mätt än; utvandrarna väntar
+        d_med = self._steg_d / self._steg_vikt
+        d2_med = self._steg_d2 / self._steg_vikt
+        w = math.sqrt(max(0.0, d2_med) * tau / dt)
+        A_ute = L * w
+        self._band_yta = A_ute
+        if A_ute <= 0.0:
             return 0
-        k = int(self.rng.poisson(self._invandring_takt))
+
+        # (3) Tätheterna. Bandet startar i regionens täthet när det första
+        # djuret finns: landskapet runt en region är som regionen.
+        N_inne = float(len(self.agents))
+        if self._rho_land is None:
+            if N_inne <= 0.0 and self._utv_tick == 0:
+                return 0
+            self._rho_land = self._rho_ute = N_inne / A_inne
+        e = int(self._utv_tick)
+        self._utv_tick = 0
+        self._rho_ute += e / A_ute
+        x_land = (N_inne + self._rho_ute * A_ute) / (A_inne + A_ute)
+        self._rho_land += (x_land - self._rho_land) * (1.0 - math.exp(-dt / tau_land))
+        self._rho_ute += (self._rho_land - self._rho_ute) * (1.0 - math.exp(-dt / tau))
+
+        # (4) Inströmningen.
+        lam = max(0.0, self._rho_ute) * d_med * L / math.pi
+        k = int(self.rng.poisson(lam)) if lam > 0.0 else 0
+        k = min(k, int(max(0.0, self._rho_ute) * A_ute))
         if k <= 0:
             return 0
         if self._randceller is None:
-            n = int(self.grid.n_cells)
-            self._randceller = np.flatnonzero(
-                (np.asarray(self.grid.neighbor_idx) >= n).any(axis=1)).astype(np.int64)
+            nb = np.asarray(G.neighbor_idx)
+            rc = np.flatnonzero((nb >= n).any(axis=1)).astype(np.int64)
+            ux = np.zeros(rc.size)
+            uy = np.zeros(rc.size)
+            for kk in range(nb.shape[1]):
+                ute = nb[rc, kk] >= n
+                ri = nb[rc[ute], kk] - n
+                ux[ute] += np.asarray(G.ring_center_x)[ri] - np.asarray(G.cell_center_x)[rc[ute]]
+                uy[ute] += np.asarray(G.ring_center_y)[ri] - np.asarray(G.cell_center_y)[rc[ute]]
+            self._randceller = rc
+            self._rand_inat = np.arctan2(-uy, -ux)
         rc = self._randceller
         made = 0
         for _ in range(k):
             if len(self.agents) >= int(self.PP.max_pop):
                 break
-            f = self._utv_forlagor[int(self.rng.integers(len(self._utv_forlagor)))]
+            if self.agents:
+                f = self._mall_ur(self.agents[int(self.rng.integers(len(self.agents)))])
+            elif self._mallar:
+                f = self._mallar[int(self.rng.integers(len(self._mallar)))]
+            else:
+                break
             for _ in range(_TORR_FORSOK):
-                c = int(rc[int(self.rng.integers(rc.size))])
-                x = float(self.grid.cell_center_x[c])
-                y = float(self.grid.cell_center_y[c])
+                ii = int(self.rng.integers(rc.size))
+                c = int(rc[ii])
+                x = float(G.cell_center_x[c])
+                y = float(G.cell_center_y[c])
                 if not self._ar_vatten(x, y):
                     break
             else:
                 continue
-            self._invandra(f, x, y)
+            kurs = float(self._rand_inat[ii]) + math.asin(2.0 * float(self.rng.random()) - 1.0)
+            self._invandra(f, x, y, kurs)
+            self._rho_ute -= 1.0 / A_ute
             made += 1
         return made
 
-    def _invandra(self, f: dict, x: float, y: float) -> None:
-        """Skapa en invandrare ur förlagan `f` på platsen (x, y)."""
+    def _mall_ur(self, a: Agent) -> dict:
+        """Mallen för en invandrare: arvsmassan och kroppens tillstånd hos `a`."""
+        b = a.body
+        return dict(t=float(self.t), genome=a.genome, M=float(b.M), M_fast=float(b.M_fast),
+                    M_slow=float(b.M_slow), N_pool=float(getattr(b, "N_pool", 0.0)),
+                    W=float(b.W), D=float(b.D), alder=float(self.t) - float(a.birth_t))
+
+    def _invandra(self, f: dict, x: float, y: float, kurs: float) -> None:
+        """Skapa en invandrare ur mallen `f` på platsen (x, y) med kursen `kurs`."""
         g = child_genome_from_parent(f["genome"], rng=self.rng, cfg=self.MC)
-        a = Agent(AP=self.AP, genome=g, x=x, y=y,
-                  heading=float(self.rng.uniform(-math.pi, math.pi)))
+        a = Agent(AP=self.AP, genome=g, x=x, y=y, heading=float(kurs))
         a.bind_grid(self.grid)
         a.bind_world(self.world)
         a.bind_store(self.store)

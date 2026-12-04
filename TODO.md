@@ -504,9 +504,11 @@ klart, före beslutet om erosionen.
    Scenariot `oppen6-utan-fauna` provar den.
 6. *Faunan vid randen: klar (0335–0336).* Utvandringen, synen bortom
    randen och invandringen. I `oppen6` (64²) byts ungefär 11 djur per tick,
-   och populationen står på 40–68. Invandringen är en Poissonprocess längs randen
-   i utvandringens glidande medeltakt, med arvsmassa ur randbandets
-   fördelning (beslutat 3 december).
+   och populationen står på 40–68. *Omlandets randband (0371, beslutat 4
+   december):* invandringen är ett flöde ur ett band utanför randen med
+   eget tillstånd. Randen är sluten, och bandet dras mot landskapets
+   täthet, ett årsmedel av regionen och bandet. Invandrarna är mallade på
+   regionens levande djur och kommer in med kurs inåt.
 7. **Bilden.** *Webbklienten klar (0337):* omlandet ritas bortom randen
    med sjöar och hav men utan biologi, kanten tonas till himlen och randen
    är en svag linje (bilden 11.3). **Nästa: användaren tittar på landskapet
@@ -625,8 +627,6 @@ finns i krönikan.
   grundare på 400 tick, och beståndet stod på 58–81. Kvar: 74 av 80
   grundare går ut över randen inom 10 tick, och födslarna är omkring 7 på
   400 tick.
-- P10: invandrarna studsar tillbaka över randen, hälften inom en tick
-  (mätt 4 december). Antalen balanserar, men få når in i regionen.
 - P6: plantor i sjöar svälter av torka i stället för att kvävas; 2,5 % av
   plantorna står i sjöceller efter två år (förslag i floran 10.10).
 - P6: frön gror i havsceller; 0,76 % av plantorna står i havet efter 300

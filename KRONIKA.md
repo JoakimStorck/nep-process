@@ -2796,6 +2796,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0368~~ | urvalet för provkörning på den öppna regionen: `oppen6-256`, `oppen6-256-utan-fauna` och `oppen6-1024-utan-fauna`, kring samma punkt som `oppen6` | scenarierna, P10 | **klart**, se nedan — alla startar med invariantsviten godkänd; faunan i `oppen6-256` 80 → 7 på 400 tick |
 | ~~0369~~ | grundarnas reserv ur kroppen: en andel av det egna reservtaket, fördelad efter den egna `fast_frac`, i stället för fasta `E0` klämt mot förvalstaket | faunan, P5 | **klart**, se nedan — `oppen6-256`: grundarna svälter efter 19 tick i stället för 8, 17 djur efter 400 tick i stället för 7 |
 | ~~0370~~ | grundarnas kost ur scenariot: `fauna.kost: vaxtatare` drar `diet` under gränsen där växtföda lönar sig bäst; `oppen6` och `oppen6-256` får den | faunan, scenarierna, P5 | **klart**, se nedan — `oppen6-256`: 1 av 80 grundare svalt på 400 tick (33 efter 0369), beståndet 80 → 71; stänger den öppna raden om grundarnas svält |
+| ~~0371~~ | omlandets randband: invandringen är ett flöde ur ett band utanför randen med eget tillstånd, i stället för en spegel av utvandrarna; randen sluten, bandet dras mot landskapets täthet (årsmedel), kurs inåt | varldens-skala 5.3, P10 | **klart**, se nedan — invandrarna som går ut inom en tick 53 % → 15 %, omsättningen en tredjedel; stänger den öppna raden om studsandet |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2933,7 +2934,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | rotarean har faktorn (1 − s), och `s` följer sedan 0344 av skottets höjd, så rötternas upptagande yta per kilo beror på skottens höjd | floran, P6 | **öppen** — iakttaget i 0345: (1 − s) 0,62 i median under 0,3 m och 0,20 över 1 m |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
-| — | invandrarna studsar tillbaka över randen: de sätts på en randcell med slumpvis riktning, och i `oppen6-256` gick hälften ut igen inom en tick och 79 % inom tio (441 av 512 under 400 tick); i `oppen6` 1 472 av 1 550, med en tick i median. Antalen balanserar (512 in, 468 ut), men få invandrare når in i regionen. Invandraren är en kopia av en utvandrares kropp och kan inte bära in friska djur till ett svältande bestånd, vilket är avsett | världen, P10 | **öppen**, mätt 4 december |
 | — | kronskiktets lyft (0357) lägger den ritade marken 15–18 cm över `hojdM` vid djuren, så att ett betande djur syns nedsjunket i kronskiktets yta: ska djuren stå i kronskiktet, och ska lyftet tunnas ut nära kameran där plantorna ritas? | bilden, P9 | **öppen**, iakttagen i 0365 |
 
 
@@ -3018,6 +3018,64 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Omlandets randband (0371)
+
+*Dynamikändring, världen (`docs/varldens-skala.md` 5.3 punkt 5).*
+Användarens beslut 4 december: invandringen ska inte spegla utvandrarna
+utan vara en ström ur en population utanför regionen, skattad ur
+tätheten. Första förslaget, landskapets täthet som ett långsamt medel av
+regionens, föll på användarens invändning att en utvandrare då sänker den
+antagna tätheten utanför fast den ökar antalet där. Därför har omlandet
+eget tillstånd, och randen är sluten.
+
+- **Bandet utanför randen**, ytan `L · w` med `w = √(4·D·τ)` ur djurens
+  uppmätta förflyttning (≈ 300 m). En utvandrare läggs till bandet och en
+  invandrare tas ur det. Bandet dras mot landskapets täthet med τ = en
+  månad, för det som händer där och inte syns.
+- **Landskapets täthet** är ett årsmedel av regionens och bandets täthet
+  tillsammans, så en utvandring ändrar den inte.
+- **Inströmningen** är Poisson(`ρ_ute · d̄ · L / π`) per tick, alltså
+  flödet över en linje från djur med slumpvis riktning.
+- **Invandraren** mallas på en slumpvis levande individ i regionen, inte
+  på en utvandrare, och kommer in med kursen cosinusfördelad kring
+  randcellens inåtnormal. Utvandrarnas förlagor och takten
+  (`_utv_forlagor`, `_invandring_takt`) är borta.
+
+**Mätt** (frö 1, 400 tick):
+
+| | `oppen6` HEAD | `oppen6` 0371 | `oppen6-256` HEAD | `oppen6-256` 0371 |
+|---|---|---|---|---|
+| invandrare ut inom en tick | — | 118 av 860 | 2 000 av 3 746 | 65 av 429 |
+| invandrare ut inom tio tick | — | 653 av 860 | — | 325 av 429 |
+| in / ut | 3 020 / 2 961 | 860 / 835 | 3 746 / 3 656 | 429 / 465 |
+| medelbestånd, tick 100–400 | 32,5 | 20,4 | 71,6 | 14,0 |
+
+Över fler frön är medelbeståndet i `oppen6` 13–33 på HEAD och 20–27 med
+bandet (frö 1–4), och i `oppen6-256` frö 2 31 på HEAD och 36 med bandet.
+HEAD:s 72 i `oppen6-256` frö 1 bars av den gamla återkopplingen, där
+studsande invandrare räknades som utvandrare och höjde takten.
+
+**Utflödet stämmer med formeln lokalt, inte i medel.** Djuren står 3,6
+gånger tätare än medel inom 20 m från randen. Med medeltätheten ger
+formeln en tredjedel till en femtedel av det uppmätta utflödet, med
+tätheten vid randlinjen stämmer den. Bandet ställer in sig nära remsans
+täthet (5,7/km² mot remsans omkring 5), så randen är i lokal balans, och
+regionens nedgång i `oppen6-256` frö 1 (80 → 9) kommer inifrån: 38
+dödsfall och 3 födslar.
+
+**Förbehåll:**
+- 76 % av invandrarna går ut igen inom tio tick. Det är slumpvandringens
+  återkorsningar, och de räknas med i flödet åt båda hållen.
+- `w` antar oberoende steg och underskattar bandet när kursen håller i
+  sig.
+- Landskapets täthet följer regionen, och en region som dör drar ned den
+  med ett års fördröjning. Omlandets egen biologi (§6) är den riktiga
+  skattningen.
+- Medelbeståndet är inte mätt över fler än två frön i `oppen6-256`.
+
+**Rökprov** `oppen6` 400 tick: invariantsviten godkänd, fauna 40 → 10
+(34 på HEAD; frö 1–4 ger 10–28 vid slutet).
 
 ### Grundarnas kost ur scenariot (0370)
 
