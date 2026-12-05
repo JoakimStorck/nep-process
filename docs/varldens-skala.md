@@ -515,12 +515,12 @@ dygnsrytmen, här styckvis konstanta: natt och dag.
 *Tidskonstanterna — Förslag.* Möss (Franken m.fl. 2001, tabell 1, sex
 inavlade stammar): τ_i 5,3–12,6 h, medel 8,3 h; τ_d 1,5–1,9 h, medel 1,7 h,
 lika över stammarna. Människa (Daan m.fl. 1984): 18,2 h och 4,2 h.
-Tvåpunktsallometri mellan musen (0,025 kg, antagen massa, står inte i
-artikeln) och människan (70 kg):
+Tvåpunktsallometri mellan musen (0,029 kg sedan 0394) och människan
+(70 kg, antagen):
 
 ```
-τ_v = 8,3 · (M / 0,025)^0,099 h      1,2 kg: 12,2 h
-τ_s = 1,7 · (M / 0,025)^0,114 h      1,2 kg: 2,64 h
+τ_v = 8,3 · (M / 0,029)^0,101 h      1,2 kg: 12,1 h
+τ_s = 1,7 · (M / 0,029)^0,116 h      1,2 kg: 2,62 h
 ```
 
 Musens massa är 0,029 kg sedan 0394: försök 1 vägde 24–35 g och försök 2
@@ -561,6 +561,55 @@ trycket, och uppvaknandet samlas i gryningen. På dagen sover 1 % av
 djuren: de som hållits vakna under natten, mest av svälten, sover
 återhämtningssömn in i dagen tills trycket fallit under H. Populationen
 ligger inom bruset mot 0392.
+
+**Källorna lästa 5 december** (`refs/franken-2001.pdf`, `refs/daan-1984.pdf`,
+`refs/borbely-1982.pdf`).
+
+*Det som bekräftar formen:*
+
+- **Trycket bara ur vaken tid** (beslut 3). Franken (Discussion, s. 2620):
+  "nonspecific factors that inevitably accompany the SD (e.g., increased
+  stress and activity) do not seem to be a major contributor to the
+  subsequent delta power rebound". Rebound är återhämtningen efter
+  sömnberövandet (SD).
+- **Liten återhämtning i tid.** Borbély (s. 199–200): efter sömnberövande
+  är trycket högre, men "due to the exponential decline of Process S,
+  sleep duration is not much prolonged". 0393 ger 0,75 h efter en hel
+  natt utan sömn.
+- **Uppvaknandet samlas mer än insomningen.** Daan (IIIC) får det ur
+  vinklarna där S skär trösklarna, inte inbyggt. Det syns också i 0393:
+  insomningen sprids 19–22, och uppvaknandet samlas i gryningen.
+
+*Där 0393 avviker från Daan:*
+
+1. **Tröskeln för att vakna.** Daan har två trösklar som båda följer
+   dygnsrytmen, en skev sinus med minimum kl. 05 och maximum kl. 14:
+   - L = 0,17 och H = L + 0,50 i medel;
+   - amplituden 0,12 (IIIA).
+
+   Sömnen slutar när S faller under L(t), och den stigande L-kurvan på
+   morgonen förankrar fasen. 0393 tar gränsfallet av en brant stigande L:
+   ingen L på natten och L = H på dagen. Ett djur som förlorat sömn sover
+   därför in i dagen bara om trycket är över H, medan det hos Daan sover
+   tills S < L(t). Med Borbélys iakttagelse ovan blir skillnaden i
+   sömnens längd liten. Daans tal gäller människans dynamiska omfång
+   (trycket faller från 0,62 till 0,09 under natten) och går inte att
+   föra över direkt. Hos djuret på 1,2 kg faller trycket från 0,71 till
+   0,02.
+2. **Brus i trösklarna.** Daan (IIIB) lägger autokorrelerat normalbrus på
+   trösklarna, sd 0,022 per halvtimme, för att efterlikna spridningen i
+   sömntider vid isolering. Motiveringen: "the response to fatigue is not
+   a fully deterministic process". Borbély (s. 199) nämner också brus i
+   trösklarna. Det är den källgrundade formen av individuell slump som
+   användaren frågade om. 0393 har inget brus.
+
+*Förbehåll ur Franken* (Discussion, s. 2619): deltaeffekten styr inte
+sömnens längd, och stammarna skiljer sig i sömnens längd utan att skilja
+sig i S. Det strider mot tvåprocessmodellens antagande att S bestämmer
+sömnens längd. 0393 låter S bestämma när djuret somnar, men sömnens
+längd i jämvikt kalibreras mot allometrin. Mössen är nattaktiva och
+sover i många pass, så tidskonstanterna gäller en annan sömnform än den
+samlade nattsömnen här.
 
 Invandringen faller med förflyttningen. Flödet över randen är
 `ρ · d̄ / π`, och den som sover går ingenstans. Det gäller också djuren
