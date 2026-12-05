@@ -3062,11 +3062,15 @@ class Population:
         # delar cell.
         tagna = take > 0.0
         if tagna.any():
-            np.add.at(self.store.flora_cell_mass,
-                      self.store.cell_idx[sl[tagna]],
-                      -take[tagna].astype(np.float32, copy=False))
-            np.maximum(self.store.flora_cell_mass, 0.0,
-                       out=self.store.flora_cell_mass)
+            _fcm = self.store.flora_cell_mass
+            _ci = self.store.cell_idx[sl[tagna]]
+            np.add.at(_fcm, _ci, -take[tagna].astype(np.float32, copy=False))
+            # Klämningen mot noll gäller bara de tuggade cellerna (0409).
+            # Den gick över hela fältet, ~65 000 celler i `oppen6-256`, per
+            # tugga. Övriga celler är redan ≥ 0 eller NaN: fältet skrivs bara
+            # av ombyggnaden ur floran (summor av icke-negativa blad) och av
+            # den här raden, och `np.maximum(x, 0)` lämnar dem orörda.
+            _fcm[_ci] = np.maximum(_fcm[_ci], 0.0)
 
         # Nås numera bara av plantor utan rotmassa alls. Betning kan inte längre
         # döda en planta med rot; svältdöden i tillväxtpasset tar den som betats

@@ -717,7 +717,8 @@ och med sluttillståndet bitvis.
    gav 32–34 ms av 360 per dygn, efterarbetet över alla djur 13 till.
 3. ~~**E2** rörelsen, `_integrate_motion`~~: *byggt* 0408, bitlikt, 25–33
    ms per dygn.
-4. **E3** betet, djur för djur i samma ordning.
+4. **E3** betet, djur för djur i samma ordning. Klämningen av cellfältet
+   gäller bara de tuggade cellerna (0409, 21 ms per dygn).
 5. **E4** besluten: anspråken, valet och vägkostnaden.
 6. **E5** ägarskapet till store; samlandet försvinner.
 ---

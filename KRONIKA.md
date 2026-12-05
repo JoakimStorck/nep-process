@@ -2840,6 +2840,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0406~~ | kroppens steg i en numbakärna över alla djur; `Body.step` står kvar som referensväg | P12 E1 | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis, 245 897 djurtick per djur), 360 → 328 ms per dygn i `oppen6-256` |
 | ~~0407~~ | kroppens efterarbete över alla djur: energiflödena summeras kolumnvis i djurens ordning, store skrivs med index | P12 E1 | **klart**, se nedan — bitlikt (fyra bitprov, pop-, liv- och världsloggen bytelika), 369 → 355 ms per dygn i `oppen6-256` |
 | ~~0408~~ | rörelsens integrering i en numbakärna över alla djur, före betet; `execute_action_plan` står kvar som referensväg | P12 E2 | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis, 245 903 djurtick per djur), 392 → 363 ms per dygn i `oppen6-256` |
+| ~~0409~~ | betets klämning mot noll gäller bara de tuggade cellerna, inte hela cellfältet per tugga | P12 E3 | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis, loggarna bytelika), 359 → 338 ms per dygn i `oppen6-256` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3066,6 +3067,35 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Betets klämning bara i de tuggade cellerna (0409)
+
+P12 etapp E3, första patchen. Prestandapatch, bitlik.
+
+**Mätt före.** Profilen över betet i `oppen6-256` (dygn 15–20) visade att
+`_consume_flora_from_store` stod för 0,33 av betets 0,56 s, och 0,21 av det
+var egen tid: 38 µs per tugga. Efter varje tugga klämdes hela
+`flora_cell_mass` mot noll med `np.maximum(…, out=…)`, alltså omkring 65 000
+celler i `oppen6-256`, för att de tuggade cellerna inte skulle bli negativa.
+
+**Ändringen.** Bara de tuggade cellerna kläms. Övriga celler är redan
+≥ 0 eller NaN, så `np.maximum(x, 0)` lämnar dem orörda. Fältet skrivs bara
+på två ställen:
+- av ombyggnaden ur floran, både kärnan och numpyvägen i
+  `organism_store.py`, som summerar blad klämda mot noll;
+- av betet självt.
+
+**Prövat.**
+- Invarianten: en tillfällig kontroll före klämningen i `oppen6-256` frö 2,
+  dygn 0–10, med veckans florapass inräknat. Inga negativa celler utanför
+  tuggan i någon av 9 704 tuggor.
+- Bitprovet mot 0408 (fyra körningar): noll skillnad utom tidtagningen.
+- `runs/takter/dumpkoll.sh` (nytt): sluttillståndet efter `oppen6-256` 720
+  tick och `oppen6` 2160 tick är bitlikt, och poplogg och livslogg är
+  bytelika.
+
+**Utfall.** `oppen6-256`, dygn 15–25, frö 2, tre omgångar: 364, 360 och 354
+ms per dygn före, 343, 332 och 340 efter. Vinsten är 14–28 ms, i medel 21.
 
 ### Rörelsen i en numbakärna (0408)
 
