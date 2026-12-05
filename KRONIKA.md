@@ -2815,6 +2815,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0383~~ | kontaktropet som takt i tid: `soc_bias` rop per dygn, sannolikheten `1 − exp(−takt · Δt)` sedan förra synrundan i stället för `soc_bias` per synrunda | takterna, P5 punkt 5 (c) | **klart**, se nedan — inom bruset; `oppen6` frö 1 lever igen |
 | ~~0384~~ | siktdragningen som fast tal per siktlinje: ögats plats på 1 m och målet bestämmer talet, i stället för en ny dragning per synrunda och per tick för budgetmålet | takterna, P5 punkt 5 (c) | **klart**, se nedan — födslarna inom bruset, sammanhållningen bättre; tal per cellpar falsifierat (födslarna −21 %) |
 | ~~0385~~ | florapasset delat i ett inkomstpass och ett tillväxtpass med ett kolförråd emellan (`flora_kol`, tak 0,20 · m, BASGRA och Martínez-Vilalta 2016); båda i veckotakt som förval | takterna, P5 punkt 5 (d) | **klart**, se nedan — produktionen +25 % i alla tre frön, kvävet oförändrat |
+| ~~0386~~ | skottets höjd utan numbas `np.interp` för ett tal, som allokerade per anrop: `_interp1` med samma aritmetik | prestanda, P5 punkt 5 (d) | **klart**, se nedan — bitlikt; inkomstkärnan 67 → 39 ms per tick i dygnstakt |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3040,6 +3041,35 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Skottets höjd utan allokering per planta (0386)
+
+En prestandapatch. Profilen av inkomstkärnan i dygnstakt (`oppen6-256-utan-fauna`,
+275 000 plantor, ledig maskin) gav 62 ms per anrop. Avsnitt 1, plantans kropp,
+tog 50 av dem, och skottets höjd tog 43. Höjden läser två tabeller med
+`np.interp`. Numbas `np.interp` för ett tal lägger talet i en array och
+allokerar per anrop.
+
+`flora_growth._interp1` gör samma räkning för ett tal: bisektion utan hopp
+och samma aritmetik som `numba.np.arraymath.np_interp_impl_inner`. Den
+används i `_skott_hojd`.
+
+**Mätt** (ms per tick, ledig maskin, inkomsten i dygnstakt):
+
+```
+                  totalt   inkomstkärnan   spridningen
+HEAD 0384, vecka     92          —              70
+0385                144         67              64
+0385 + 0386         116         39              64
+```
+
+Med förvalet i veckotakt blir besparingen en sjundedel av detta.
+
+**Bitprov** mot 0385:
+
+- `oppen6` 400 tick frö 1 och `oppen6-256` 60 tick frö 2: noll skillnad.
+- Med inkomsten i dygnstakt, där kärnans in- och utdata jämfördes direkt:
+  bitlikt i 40 av 40 anrop.
 
 ### Florapasset delat, med kolförrådet (0385)
 

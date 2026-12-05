@@ -166,11 +166,54 @@ def _store_down(x: float) -> float:
 
 
 @_njit(cache=True, nogil=True, inline="always")
+def _interp1(x, xp, fp):
+    """
+    `np.interp` för ett tal, med samma aritmetik som numbas implementation
+    (`numba.np.arraymath.np_interp_impl_inner`) och därmed bitlikt med den
+    (0386). Numbas väg för ett tal gör om det till en array, allokerar
+    resultatet och räknar lutningen per anrop; vid 260 000 plantor och två
+    anrop per planta var det 43 av dygnskärnans 62 ms.
+
+    Kräver att `xp` växer strikt, vilket skottets tabell gör (assert i
+    `phenotype.skott_tabell`); då är intervallet `xp[j] <= x < xp[j + 1]`
+    entydigt, och bisektionen här ger samma j som numbas sökning med gissning.
+    Sökningen är förgreningsfri, eftersom plantornas tal kommer i slumpvis
+    ordning och en förgrening per steg då gissas fel varannan gång.
+    """
+    if np.isnan(x):
+        return x
+    n = xp.shape[0]
+    if x > xp[n - 1]:
+        return fp[n - 1]
+    if x < xp[0]:
+        return fp[0]
+    # Förgreningsfri bisektion: största j med xp[j] <= x. Här gäller
+    # xp[0] <= x <= xp[n - 1], så j finns och är entydigt.
+    j = 0
+    m = n
+    while m > 1:
+        h = m >> 1
+        j = j + h if xp[j + h] <= x else j
+        m -= h
+    if j == n - 1:
+        return fp[j]
+    if xp[j] == x:
+        return fp[j]
+    slope = (fp[j + 1] - fp[j]) / (xp[j + 1] - xp[j])
+    r = slope * (x - xp[j]) + fp[j]
+    if np.isnan(r):
+        r = slope * (x - xp[j + 1]) + fp[j + 1]
+        if np.isnan(r) and fp[j] == fp[j + 1]:
+            r = fp[j]
+    return r
+
+
+@_njit(cache=True, nogil=True, inline="always")
 def _skott_hojd(shoot, su, skott_s, skott_ln_h, skott_ln_m):
     """Plantans höjd i meter (0344), som `phenotype.skott_hojd`."""
     m = shoot if shoot > 1e-30 else 1e-30
-    a = np.interp(su, skott_s, skott_ln_h)
-    b = np.interp(np.log(m), skott_ln_m, skott_ln_h)
+    a = _interp1(su, skott_s, skott_ln_h)
+    b = _interp1(np.log(m), skott_ln_m, skott_ln_h)
     return np.exp(a if a < b else b)
 
 
