@@ -3999,7 +3999,12 @@ class Agent:
         # Beräkningskostnaden är liten eftersom parningsläget är ovanligt —
         # ungefär 2 µs per agenttick i mätningen. Energikostnaden är oförändrad:
         # sinnena kostar per tick sedan 0232, oberoende av pingtakten.
-        if self._mating_mode:
+        #
+        # **Bara vaken (0401).** Ett djur som sover eller vilar kan inte para
+        # sig (0391), och med timtick var 44–45 % av parningslägets pingar
+        # deras (`runs/takter/episod.py`). Det vilande följer schemat ovan,
+        # och `build_inputs` låser på igen när det är vaket.
+        if self._mating_mode and not self._vilar:
             self._sense_cd = 0
             
     def build_inputs(self, world: World, rng: np.random.Generator,

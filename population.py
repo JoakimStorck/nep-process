@@ -5636,6 +5636,11 @@ class Population:
         for a in alive:
             a._mating_mode = self._mating_mode_slot(a.store_slot)
             a._repro_cd_s = float(self.store.repro_cd[int(a.store_slot)])
+            # Parningsläget låser på när djuret är vaket (0401): ett djur som
+            # vaknar i parningsläge pingar direkt, i stället för att vänta ut
+            # schemat från natten (`Agent._update_sensing_schedule`).
+            if a._mating_mode and not a._vilar:
+                a._sense_cd = 0
         
         if not alive:
             return SenseBatch(

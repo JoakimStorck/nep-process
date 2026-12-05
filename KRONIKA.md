@@ -2832,6 +2832,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0398~~ | timticken är förval: `world.TIMME`, `WorldParams.dt` och `dt` i `oppen6` och `oppen6-256`; scenarierna utan fauna behåller dygnet; rökprovet 2 160 tick | takterna, P5 punkt 5 (e) | **klart**, se nedan — mätt före beslutet (`runs/timtick/forval`): beståndet fördubblat, flockarna håller ihop längre, kostnaden 5,8 gånger per simulerat dygn |
 | ~~0399~~ | spatialindexet delat i flora och fauna: florans byggs om bara när florans medlemskap ändrats, `id -> slot` när den läses; betets kärna fogar ihop dem per cell | takterna B1, P5 punkt 5 (e) | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis), 13–20 ms av 520–570 per dygn i `oppen6-256` |
 | ~~0400~~ | `Grid.cell_of_many_spegel` i en numbakärna (`grid_karnor.py`), för alla anropare: fröregnet, synen, temperaturen, kadavren | takterna B2–B3, P5 punkt 5 (e) | **klart**, se nedan — bitlikt; fröpasset 233 → 214 ms, 4–5 ms per dygn i `oppen6-256` |
+| ~~0401~~ | parningsläget låser synen bara när djuret är vaket: sovande och vilande pingar efter schemat, och ett vaket djur i parningsläge pingar direkt | takterna T1, P5 punkt 5 (e) | **klart**, se nedan — 12 frön: inget mått skiljer sig signifikant (beståndet +6, t 1,9), kostnaden −14 % per djur |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3058,6 +3059,49 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Parningslägets syn bara när djuret är vaket (0401)
+
+Takternas T1 (`docs/varldens-skala.md` 2.3). Parningsläget låser synen
+på: pingschemat nollas efter varje ping (0236), så ett djur i
+parningsläge pingar varje tick. Regeln sattes när en tick var 14,6
+timmar. Med timtick betyder den en synrunda i timmen.
+
+**Mätt före** (`runs/takter/episod.py`, `oppen6`, frö 1–4, 60 dygn):
+- 44–45 % av parningslägets pingar gjordes av djur som sover eller vilar,
+  och de kan inte para sig (`_try_mating`, 0391);
+- de vakna djurens synepisoder, timmar i följd med en artfrände i synen,
+  är korta: median 1–3 timmar, och 40–63 % varar bara en timme.
+
+Att glesa ut de vakna djurens pingar skulle alltså tappa partner, och
+planens förslag "i tid" byggs inte.
+
+**Ändringen** (dynamik):
+- Låset gäller bara ett vaket djur.
+- Ett sovande eller vilande djur följer schemat (`_update_sensing_schedule`).
+- Ett vaket djur i parningsläge får `_sense_cd = 0` innan synlistan väljs
+  (`_step_sense_system`). Det pingar alltså direkt när det vaknar, och
+  också när det går in i parningsläge. Före 0401 väntade det då ut sin
+  nedräkning, vilket inte var avsikten i 0236.
+
+**Utfall** (`runs/takter/t1`, `oppen6`, timtick, frö 1–12, 150 dygn,
+`runs/takter/jamfor.py`). HEAD → 0401, parad skillnad och t:
+
+- medelbestånd 65,9 → 71,8 (+6,0, t 1,9);
+- födslar 48,2 → 53,8 (+5,6, t 1,2);
+- dödsfall 32,8 → 35,3 (t 1,5);
+- invandrare 126 → 134 (t 1,2);
+- assimilerat 27,6 → 25,9 g per djur och dygn (t −1,9);
+- massa p50 1,03 → 0,89 kg (t −1,3);
+- kvar inom 50 m efter tio dygn 0,59 → 0,57 (t −1,0);
+- andel sovande 0,38 → 0,39 (t 2,2);
+- kostnad 1 212 → 1 142 ms per dygn (24 processer samtidigt), per djur
+  18,4 → 15,9 ms, alltså −14 %.
+
+**Förbehåll:** ingen skillnad är signifikant, men beståndet, födslarna
+och intaget lutar åt samma håll: fler djur som äter något mindre var. Ett
+djur som går in i parningsläge och pingar direkt kan hitta en partner
+tidigare. Om lutningen håller syns den i milstolpens längre körning.
 
 ### Cellen för en punkt i en numbakärna (0400)
 
