@@ -438,6 +438,10 @@ kostnaden växer med det.
    affiniteten, alltså är det en dynamikändring. Väckningen kräver
    dessutom att flykt, kyla och svält prövas också för den som hoppas
    över.
+
+   **Beslutat 5 december (användaren): kalendern för de sovande byggs
+   inte.** I stället görs de vakna djurens beslut och rörelse billigare med
+   bitlika prestandapatchar. Därefter mäts timticken som förval.
 3. **Timticken som förval**, mätt i kostnad och flockning på fyra frön.
 4. **Flockningens steg c**, synkroniseringen (`docs/synens-axlar.md` 11).
    Gemensam sömn ger en del av den gratis.

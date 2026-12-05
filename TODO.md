@@ -331,7 +331,10 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    kilo återställt, födslarna 39 → 436 mot HEAD:s 509 utan sömn; *beslutat
    5 december:* sömnen ur tvåprocessmodellen, kronotypen senare, trycket
    bara ur vaken tid, *byggd i 0393*: djuren somnar 19–22 och vaknar i
-   gryningen, populationen inom bruset mot 0392. Nästa: kalendern); (f)
+   gryningen, populationen inom bruset mot 0392. Kalendern för de sovande
+   sparar 10–15 % och är inte bitlik; *beslutat 5 december:* den byggs inte.
+   Nästa: de vakna djurens beslut och rörelse billigare (bitlikt), sedan
+   timticken som förval); (f)
    partitioneringen, med P8. Pingtakten är inte orsaken till utspridningen
    (falsifierat 4 december). Möten längs banan (nästa punkt) blir en
    förutsedd händelse i kalendern.
