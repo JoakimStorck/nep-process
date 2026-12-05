@@ -2824,6 +2824,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | prestanda: fröregnets cellslag i en numbakärna (samma flyttal, bitlikt) — profilen under last gav 2 av spridningens 9 sekunder | prestanda, P8 | **falsifierat** 5 december, se nedan — 37,0 → 36,5 ms per tick, inom bruset; inte infört |
 | ~~0391~~ | sömnen: lugn från solnedgången, sömn de sista `somn_h_per_dygn` timmarna före soluppgången; bara flykt, nedkylning och svält väcker; inget rop, ingen parning | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick; med timtick intaget −34 %, födslarna 509 → 39: tarmens fyllnad saknas |
 | ~~0392~~ | tarmens fyllnad som tillstånd (form A): tömning med den effektiva uppehållstiden varje tick, också under sömnen, och intagets tak är det lediga utrymmet; smältningen kvar vid intaget | kroppen, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick; med timtick och sömn intaget per kilo återställt, födslarna 39 → 436 |
+| ~~0393~~ | sömnen ur tvåprocessmodellen: sömntrycket stiger vaket och klingar av i sömnen (mus–människa-allometri), tröskeln kalibrerad mot `somn_h_per_dygn`, natten sänker tröskeln och gryningen väcker | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick; insomningen sprids 19–22, populationen inom bruset |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3049,6 +3050,86 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Sömnen ur två processer (0393)
+
+Användaren frågade 5 december om djuren ska somna på ett klockslag, med
+slumpvariation eller efter trötthet. Svaret var tvåprocessmodellen
+(Borbély 1982; Daan, Beersma & Borbély 1984), utan kronotyp i första
+steget och med trycket bara ur vaken tid. 0391 lät alla djur av samma
+storlek somna på samma minut, och ett djur som väckts av ett hot bar ingen
+sömnskuld.
+
+**Mekanismen** (`docs/varldens-skala.md` 2.3):
+
+- **Sömntrycket** `S` är ett tal per djur. Vaket stiger det mot 1 med
+  `τ_v`, och i sömn klingar det av mot 0 med `τ_s` (Franken m.fl. 2001,
+  ekv. 1–2).
+- **Natten** sänker tröskeln. Djuret somnar när `S ≥ H` och vaknar inte av
+  sig självt. På dagen somnar det inte, och den som sover vaknar när
+  `S < H`.
+- **H** väljs per djur så att jämvikten ger `somn_h_per_dygn(M)` timmar
+  som slutar i gryningen.
+- **Tidskonstanterna** kommer ur tvåpunktsallometri mellan mus (Franken
+  tabell 1: 8,3 och 1,7 h) och människa (Daan: 18,2 och 4,2 h). Vid
+  1,2 kg blir de 12,2 och 2,64 h.
+- **En väckare** (flykt, kyla, svält) avbryter sömnen men inte
+  sömntillståndet. Trycket stiger medan djuret är vaket.
+
+**Prövat numeriskt före bygget** (`runs/p0393/tva.py`):
+
+- *Fast nedre tröskel* (Borbélys L): fasen är neutral, och djuren drev
+  från gryningen till att vakna 08:15. Förkastat.
+- *Gryningen väcker*: fasen dras tillbaka med faktorn ≈ 0,1 per dygn och
+  stabiliseras inom två dygn från vilket startvärde som helst.
+  - Två timmars störning ger 1,2 h tidigare insomning natten efter.
+  - En hel natt utan sömn ger 0,75 h, eftersom trycket mättas och
+    insomningen inte kan komma före solnedgången.
+  - Är natten kortare än sömnen sover djuret hela natten. Det ersätter
+    0391:s regel att sömnen går in i morgonen.
+
+**Bitprov vid dygnstick:** `oppen6` 400 tick frö 1 och `oppen6-256` 60
+tick frö 2, noll skillnad.
+
+**Utfall med timtick** (`runs/p0393`, `oppen6` frö 1–8, 150 dygn, mått
+från dygn 30, mot 0392):
+
+```
+                                   0392       0393
+sover, andel djurtimmar            0,434      0,384     (9,2 h)
+väckta, andel djurtimmar             —        0,014
+assimilerat g per djur och dygn    26,2       28,0
+               per frö 0393:  26,1 29,8 27,4 28,0 31,4 27,7 25,4 27,9
+massa p50, kg                      0,89       1,03
+födslar, summa                      436        440
+               per frö 0393:  63 79 37 42 47 44 68 60
+medelbestånd, summa                 571        560
+invandrare                         1073       1024
+par kvar inom 50 m efter 10 dygn   0,57       0,58
+kostnad ms per dygn                 608        550
+
+andel som sover per timme:
+19 h 0,49   20 h 0,65   21 h 0,94   22–04 h 1,00   05 h 0,04   06–18 h 0,01
+```
+
+**Tolkning:**
+
+- Insomningen sprids över tre timmar efter solnedgången, och uppvaknandet
+  samlas i gryningen.
+- Djuren sover 9,2 h per dygn, som kalibrerat. I 0392 sov de 10,4 h,
+  eftersom klockregeln inte drog av för djur som redan sovit.
+- På dagen sover 1 %. Det är djur som hållits vakna under natten, mest av
+  svälten, och de sover in i dagen tills trycket fallit under H.
+- Populationen och födslarna ligger inom bruset mot 0392.
+- Massan (0,89 → 1,03 kg) och intaget (+7 %) går åt samma håll som den
+  kortare sömnen, men skillnaden är inte prövad mot bruset.
+
+**Förbehåll:**
+
+- Tidskonstanterna är svagt förankrade.
+- Franken och Daan finns inte i `refs/`: automatisk hämtning nekades, och
+  talen är lästa ur PMC:s html (Franken) och ur andrahandskällor (Daan).
+- Musens massa, 0,025 kg, är antagen.
 
 ### Tarmens fyllnad som tillstånd (0392)
 

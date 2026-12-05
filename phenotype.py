@@ -1794,6 +1794,20 @@ def flora_fenotyp_batch(
 SOMN_H_REF = 9.47
 SOMN_EXP = -0.159
 
+# Sömntryckets tidskonstanter, tvåprocessmodellen (0393, `docs/varldens-skala.md`
+# 2.3). Mus: Franken, Chollet & Tafti 2001, J. Neurosci. 21: 2610, tabell 1,
+# medel av sex inavlade stammar: uppbyggnaden τ_i 8,3 h (5,3–12,6), avklingningen
+# τ_d 1,7 h (1,5–1,9, lika över stammarna); `refs/franken-2001.pdf`. Musens
+# massa 0,025 kg är antagen, den står inte i artikeln. Människa: Daan, Beersma &
+# Borbély 1984, Am. J. Physiol. 246: R161, 18,2 h och 4,2 h vid 70 kg;
+# `refs/daan-1984.pdf`. Exponenterna är tvåpunktsallometri mellan dem, svagt
+# förankrade (två arter, två mätmetoder).
+SOMN_M_MUS_KG = 0.025
+SOMN_TAU_V_MUS_H = 8.3
+SOMN_TAU_S_MUS_H = 1.7
+SOMN_TAU_V_EXP = math.log(18.2 / 8.3) / math.log(70.0 / 0.025)    # 0,099
+SOMN_TAU_S_EXP = math.log(4.2 / 1.7) / math.log(70.0 / 0.025)     # 0,114
+
 # Munnens bredd, framtändernas bredd hos betare: 8,6 · M^0,36 mm
 # (Illius & Gordon 1987, J. Anim. Ecol. 56: 989, 32 arter av idisslare).
 MUN_MM_REF = 8.6
@@ -1835,26 +1849,74 @@ def somn_h_per_dygn(M_kg):
     return SOMN_H_REF * np.maximum(1e-6, M_kg) ** SOMN_EXP
 
 
-def nattens_lage(timme, upp_h, ned_h, somn_h):
+def somn_tau_h(M_kg):
     """
-    Vila och sömn efter solen (0391, användarens beslut 5 december,
-    `docs/varldens-skala.md` 2.3): djuret blir lugnt vid solnedgången och
-    sover sedan. Från solnedgången är det lugnt, och det sover de sista
-    `somn_h` timmarna före soluppgången. Är natten kortare än sömnen börjar
-    sömnen vid solnedgången och går in i morgonen.
+    Sömntryckets tidskonstanter i timmar, `(τ_v, τ_s)`: uppbyggnaden när
+    djuret är vaket och avklingningen när det sover. Tvåpunktsallometri
+    mellan mus och människa, se `SOMN_TAU_V_MUS_H`. Vid 1,2 kg 12,2 h och
+    2,64 h. Skalär eller array.
+    """
+    m = np.maximum(1e-6, M_kg) / SOMN_M_MUS_KG
+    return SOMN_TAU_V_MUS_H * m ** SOMN_TAU_V_EXP, SOMN_TAU_S_MUS_H * m ** SOMN_TAU_S_EXP
 
-    `timme` är klockan i soltid, 0–24; `somn_h` per djur (array).
-    Returnerar `(vilar, sover)`: vilar är lugn eller sover, alltså hela
-    perioden då djuret varken betar eller förflyttar sig.
+
+def somn_troskel(T_h, tau_v, tau_s):
     """
-    somn = np.asarray(somn_h, dtype=np.float64)
-    natt = 24.0 - (float(ned_h) - float(upp_h))
-    sedan_ned = (float(timme) - float(ned_h)) % 24.0
-    somn_start = np.maximum(0.0, natt - somn)
-    slut = np.maximum(natt, somn)
-    vilar = sedan_ned < slut
-    sover = (sedan_ned >= somn_start) & vilar
-    return vilar, sover
+    Tröskeln H för att somna (0393, `docs/varldens-skala.md` 2.3), vald så att
+    ett ostört djur i jämvikt sover `T_h` timmar per dygn: trycket går från
+    `H · e^(−T/τ_s)` till H under de vakna `W = 24 − T` timmarna.
+    `H = (1 − e^(−W/τ_v)) / (1 − e^(−T/τ_s − W/τ_v))`. Kalibrerad mot
+    `somn_h_per_dygn`, alltså inte fri.
+    """
+    T = np.asarray(T_h, dtype=np.float64)
+    W = 24.0 - T
+    return (1.0 - np.exp(-W / tau_v)) / (1.0 - np.exp(-T / tau_s - W / tau_v))
+
+
+def somn_jamvikt(t_sedan_upp_h, dag_h, T_h, tau_v, tau_s, H):
+    """
+    Sömntrycket och sömnen för ett ostört djur i jämvikt, `t_sedan_upp_h`
+    timmar efter soluppgången (0393). Startvärde för ett djur som träder in
+    i världen. Djuret vaknar i gryningen med `H · e^(−T/τ_s)`, somnar när
+    trycket når H men inte före solnedgången (`dag_h` efter
+    soluppgången), och sover sedan. Returnerar `(S, sover)`.
+    """
+    t = np.asarray(t_sedan_upp_h, dtype=np.float64)
+    S_w = H * np.exp(-np.asarray(T_h) / tau_s)
+    t_in = np.maximum(24.0 - np.asarray(T_h), float(dag_h))
+    S_in = 1.0 - (1.0 - S_w) * np.exp(-t_in / tau_v)
+    sover = t >= t_in
+    S = np.where(sover,
+                 S_in * np.exp(-np.maximum(0.0, t - t_in) / tau_s),
+                 1.0 - (1.0 - S_w) * np.exp(-t / tau_v))
+    return S, sover
+
+
+def somn_steg(S, sov_forra, vackt, natt, dt_h, tau_v, tau_s, H):
+    """
+    Ett steg av tvåprocessmodellen (0393, användarens beslut 5 december,
+    `docs/varldens-skala.md` 2.3; Borbély 1982, Daan m.fl. 1984).
+
+    Först trycket under den förra ticken: det klingar av med `τ_s` för den
+    som sov och inte väcktes, och stiger mot 1 med `τ_v` för alla andra
+    (Franken m.fl. 2001, ekv. 1–2). Sedan övergångarna vid den här tickens
+    början: på natten somnar djuret när `S ≥ H` och vaknar inte av sig
+    självt; på dagen somnar det inte, och den som sover vaknar när `S < H`.
+    Ett djur som väcktes av hot, kyla eller svält lämnar inte
+    sömntillståndet.
+
+    Arrayer per djur; `natt` och `dt_h` gäller alla. Returnerar `(S, sover)`.
+    """
+    sov_forra = np.asarray(sov_forra, dtype=bool)
+    sov_t = sov_forra & ~np.asarray(vackt, dtype=bool)
+    S = np.where(sov_t,
+                 S * np.exp(-dt_h / tau_s),
+                 1.0 - (1.0 - S) * np.exp(-dt_h / tau_v))
+    if natt:
+        sover = sov_forra | (S >= H)
+    else:
+        sover = sov_forra & (S >= H)
+    return S, sover
 
 
 def munbredd_m(M_kg):

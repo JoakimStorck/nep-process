@@ -330,7 +330,8 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    är ett tillstånd; *tarmens fyllnad byggd, 0392*, form A: intaget per
    kilo återställt, födslarna 39 → 436 mot HEAD:s 509 utan sömn; *beslutat
    5 december:* sömnen ur tvåprocessmodellen, kronotypen senare, trycket
-   bara ur vaken tid, byggs i 0393. Sedan kalendern); (f)
+   bara ur vaken tid, *byggd i 0393*: djuren somnar 19–22 och vaknar i
+   gryningen, populationen inom bruset mot 0392. Nästa: kalendern); (f)
    partitioneringen, med P8. Pingtakten är inte orsaken till utspridningen
    (falsifierat 4 december). Möten längs banan (nästa punkt) blir en
    förutsedd händelse i kalendern.

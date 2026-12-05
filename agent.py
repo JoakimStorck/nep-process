@@ -3625,6 +3625,12 @@ class Agent:
     # Ägare: `Population._nattens_lage`; läsare: anspråken, ropet, parningen.
     _vilar: bool = field(init=False, default=False, repr=False, compare=False)
     _sover: bool = field(init=False, default=False, repr=False, compare=False)
+    # Sömntrycket (0393, tvåprocessmodellen), 0–1; negativt tills det satts.
+    # Ägare: `Population._nattens_lage`.
+    _somn_S: float = field(init=False, default=-1.0, repr=False, compare=False)
+    # Sovande djur som en väckare (flykt, kyla, svält) höll vaket den här
+    # ticken (0393). Ägare: `plan_actions`; läsare: `Population._nattens_lage`.
+    _vackt: bool = field(init=False, default=False, repr=False, compare=False)
     # Tarmens fyllnad, kg torrsubstans (0392, `docs/metabolismen.md` §3, form A).
     # Ägare: djuret själv — `tarm_tom` tömmer, `_perform_feeding` fyller.
     # Används bara när ticken är kortare än ett dygn.
@@ -5561,6 +5567,7 @@ class Agent:
             anskrav = [k for k in anskrav if k[0] in NATTENS_VACKARE]
         turn, thrust, explore_drive, _vinnare = self._valj_anspravk(
             anskrav, thrust, explore_drive)
+        self._vackt = bool(self._sover and _vinnare)
         if self._vilar and not _vinnare:
             thrust = 0.0
             allow_move = 0.0

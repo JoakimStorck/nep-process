@@ -328,3 +328,11 @@ egen katalog under `runs/`):
   en trend (fig. 6E). Sällskapsbehovets tidskonstant på ett dygn är alltså
   varken bekräftad eller motsagd. Effekten är störst hos dominanta djur
   (fig. 7).
+
+### 16. Sömnens två processer (`docs/varldens-skala.md` 2.3, 0393)
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `franken-2001.pdf` | Franken P, Chollet D, Tafti M (2001). The homeostatic regulation of sleep need is under genetic control. *J. Neurosci.* 21: 2610–2621 (PMC6762509, fri) | sömntryckets ekvationer (ekv. 1–2) och tidskonstanterna hos mus, τ_i 5,3–12,6 h och τ_d 1,5–1,9 h (tabell 1); läst ur PMC:s html 5 december | saknas — automatisk hämtning nekad |
+| `daan-1984.pdf` | Daan S, Beersma DGM, Borbély AA (1984). Timing of human sleep: recovery process gated by a circadian pacemaker. *Am. J. Physiol.* 246: R161–R183 | tvåprocessmodellen med trösklar som följer dygnsrytmen; människans 18,2 h och 4,2 h | saknas — talen är andrahandsuppgifter |
+| `borbely-1982.pdf` | Borbély AA (1982). A two process model of sleep regulation. *Hum. Neurobiol.* 1: 195–204 | modellens form | saknas, valfri |

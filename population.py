@@ -5137,8 +5137,13 @@ class Population:
         Vila och sömn efter solen (0391, användarens beslut 5 december,
         `docs/varldens-skala.md` 2.3). Klockan är soltid ur modellens tid,
         med dygnets början vid midnatt, läst i tickens mitt. Soluppgången och
-        solnedgången ur dagslängden (`klimat.solens_upp_och_nedgang`), sömnens
-        längd ur kroppen (`phenotype.somn_h_per_dygn`, mager våt massa).
+        solnedgången ur dagslängden (`klimat.solens_upp_och_nedgang`).
+
+        Sömnen ur tvåprocessmodellen (0393, `phenotype.somn_steg`): trycket
+        per djur, tröskeln kalibrerad mot `somn_h_per_dygn` (mager våt massa),
+        natten som sänker tröskeln och gryningen som väcker. Djuret vilar på
+        natten och medan det sover. Ett djur som träder in i världen får
+        jämviktens tryck för klockslaget (`somn_jamvikt`).
 
         Gäller bara när ticken är kortare än ett dygn. Vid dygnstick ryms
         natten i ticken som förut, och inget djur vilar: banan är bitlik.
@@ -5156,11 +5161,27 @@ class Population:
         timme = ((t_mitt / float(DYGN)) % 1.0) * 24.0
         upp, ned = _kl.solens_upp_och_nedgang(
             float(self.WP.latitud), t_mitt, float(self.WP.year_len))
-        M = np.array([a.body.M_lean_wet() for a in self.agents], dtype=np.float64)
-        vilar, sover = _ph.nattens_lage(timme, upp, ned, _ph.somn_h_per_dygn(M))
-        for a, v, s in zip(self.agents, vilar.tolist(), sover.tolist()):
-            a._vilar = bool(v)
-            a._sover = bool(s)
+        natt = not (upp <= timme < ned)
+        ag = self.agents
+        M = np.array([a.body.M_lean_wet() for a in ag], dtype=np.float64)
+        T = _ph.somn_h_per_dygn(M)
+        tv, ts = _ph.somn_tau_h(M)
+        H = _ph.somn_troskel(T, tv, ts)
+        S = np.array([a._somn_S for a in ag], dtype=np.float64)
+        sov = np.array([a._sover for a in ag], dtype=bool)
+        vackt = np.array([a._vackt for a in ag], dtype=bool)
+        S, sov = _ph.somn_steg(np.maximum(S, 0.0), sov, vackt, natt,
+                               dt / float(DYGN) * 24.0, tv, ts, H)
+        ny = np.array([a._somn_S < 0.0 for a in ag], dtype=bool)
+        if ny.any():
+            S0, sov0 = _ph.somn_jamvikt((timme - upp) % 24.0, ned - upp,
+                                        T[ny], tv[ny], ts[ny], H[ny])
+            S[ny] = S0
+            sov[ny] = sov0
+        for a, s_, v_ in zip(ag, S.tolist(), sov.tolist()):
+            a._somn_S = s_
+            a._sover = v_
+            a._vilar = v_ or natt
         self._natt_aktiv = True
 
     def _kontaktrop(self, alive: list, sensing: list, nb_row: dict) -> None:

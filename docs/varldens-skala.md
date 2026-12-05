@@ -477,7 +477,7 @@ ur trötthet, och beslöt:
 Inget slumpbrus. Spridningen mellan djuren kommer ur kroppen och ur
 djurets egen historia.
 
-*Formen — Förslag, byggs i 0393:*
+*Formen — Byggt i 0393, Mätt:*
 
 ```
 sömntrycket  S ∈ [0, 1], ett tal per djur
@@ -526,6 +526,36 @@ artikeln) och människan (70 kg):
 Två arter och två mätmetoder ger en svag exponent. Konstanterna avgör
 bara hur stark återhämtningen blir och hur fort fasen dras tillbaka, inte
 jämviktens sömn, som är kalibrerad.
+
+*Byggt* (0393): `phenotype.somn_tau_h`, `somn_troskel`, `somn_jamvikt` och
+`somn_steg`, anropade av `Population._nattens_lage`. Trycket ligger i
+`Agent._somn_S`, och `plan_actions` sätter `_vackt` när en väckare vinner
+över ett sovande djur. Ett djur som träder in i världen får jämviktens
+tryck för klockslaget. Formen prövades numeriskt före bygget
+(`runs/p0393/tva.py`).
+
+*Mätt med timtick* (`runs/p0393`, `oppen6` frö 1–8, 150 dygn, mått från
+dygn 30, mot 0392):
+
+```
+                                   0392 klockslag   0393 två processer
+sover, andel djurtimmar                0,434              0,384
+väckta, andel djurtimmar                 —                0,014
+assimilerat g per djur och dygn         26,2               28,0
+massa p50, kg                           0,89               1,03
+födslar, summa                           436                440
+medelbestånd, summa                      571                560
+kostnad ms per dygn                      608                550
+
+andel som sover per timme (0393):
+19 h 0,49   20 h 0,65   21 h 0,94   22–04 h 1,00   05 h 0,04   06–18 h 0,01
+```
+
+Insomningen sprids över tre timmar efter solnedgången, efter kroppen och
+trycket, och uppvaknandet samlas i gryningen. På dagen sover 1 % av
+djuren: de som hållits vakna under natten, mest av svälten, sover
+återhämtningssömn in i dagen tills trycket fallit under H. Populationen
+ligger inom bruset mot 0392.
 
 Invandringen faller med förflyttningen. Flödet över randen är
 `ρ · d̄ / π`, och den som sover går ingenstans. Det gäller också djuren
