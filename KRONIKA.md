@@ -2845,6 +2845,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0411~~ | nätets utdata avkodas för alla djur på en gång i beslutspasset; avkodningen i `plan_actions` står kvar som referens | P12 E4 | **klart**, se nedan — bitlikt, 288 → 284 ms per dygn (inom bruset) |
 | ~~0412~~ | värmens gradient och flockens sektorsummor räknas en gång per synrunda, inte varje tick; temperaturen slås upp en gång per djur | P12 E4 | **klart**, se nedan — bitlikt, 316 → 292 ms per dygn (omkring 8 %) |
 | ~~0413~~ | vägkostnaden samlad över alla djur i beslutspasset: **prövad och tillbakadragen**, ingen mätbar vinst | P12 E4 | **falsifierat**, se nedan — bitlikt men 300 → 295 ms per dygn över sex omgångar, inom bruset; ägarskapet i store (E5) bedömt olönsamt så länge besluten är Python |
+| ~~0414~~ | markörerna över djuren skyms av terrängen: bakom en höjd syns bara linjens övre del | bilden, instrument | **klart**, se nedan — 0,54 ms per bildruta för omkring 70 markörer |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3071,6 +3072,37 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Markörerna skyms av terrängen (0414)
+
+*Klientpatch, instrument (`docs/bilden.md` 14).* Användaren 5 december:
+markörerna ska inte synas genom skymmande kullar. Står djuret bakom en
+höjd ska bara linjens övre del synas, och det som ligger bakom kullen är
+dolt.
+
+Markörerna ritas på en 2D-yta ovanpå bilden och har inget djup.
+`Markorer.synligFran(x, z)` följer därför siktlinjen från kameran över
+markens höjd, en gång per cellbredd och högst 128 prov. Den ger den lägsta
+höjd vid djuret som syns över all terräng däremellan. Siktlinjen till
+punkten (x, y, z) går över marken g vid andelen f av vägen om
+`kp.y + f·(y − kp.y) > g`, alltså om `y > kp.y + (g − kp.y)/f`. Provet vid
+djuret självt räknas inte.
+- Linjen ritas från den höjden och uppåt.
+- Ligger hela linjen under den höjden ritas varken linjen eller
+  etiketten.
+- Etiketten ritas om linjens topp syns.
+
+Plantorna skymmer inte markören, eftersom den finns för att visa djuren
+genom växtligheten.
+
+**Prövat** mot `oppen6` frö 1 vid tick 4400, i headless Firefox:
+- Kameran ställdes i ögonhöjd 150 m från ett djur, där en höjd skymmer
+  linjens nedre del. Av 72 markörer i bilden var 21 hela, 46 delvis
+  skymda och 5 helt dolda.
+- I utsnittet (`runs/bild3d/p0414/skymd2-utsnitt.png`) slutar linjerna
+  bakom krönet vid krönets kant.
+- `rita()` tar 0,54 ms per bildruta (50 anrop i följd).
+- Självtestet är godkänt.
 
 ### Vägkostnaden samlad: prövad och tillbakadragen (0413)
 

@@ -196,7 +196,7 @@ document.addEventListener("keydown", (e) => {
   // Markörerna över djuren på och av.
   if (e.code === "KeyM") {
     markorer.vaxla();
-    if (markorer.pa) state.konventioner.set("markörer", "markörer över djuren (M): en lodrät linje på 36 bildpunkter från ryggen med id och våt massa, ovanpå allt, så att de syns genom terräng och plantor; en etikett som skulle täcka en närmare utelämnas");
+    if (markorer.pa) state.konventioner.set("markörer", "markörer över djuren (M): en lodrät linje på 36 bildpunkter från ryggen med id och våt massa; terrängen skymmer den del som ligger bakom en höjd, plantorna skymmer inte; en etikett som skulle täcka en närmare utelämnas");
     else state.konventioner.delete("markörer");
   }
   // Cellnätet på och av (0360).

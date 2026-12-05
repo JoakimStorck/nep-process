@@ -1278,9 +1278,11 @@ Bilden är ett mätinstrument, och vyn i realtid ska vara ett bättre sådant:
   bildpunkt på några hundra meters håll och skyms nära av plantorna. Med M
   får varje djur en tunn lodrät linje från ryggen och uppåt, 36 bildpunkter
   lång, med id och våt massa överst. Linjen sitter på den ritade kroppens
-  plats och följer djuret. Markörerna ritas ovanpå allt och syns genom
-  terräng och plantor. En etikett som skulle täcka en närmare utelämnas,
-  men linjen ritas ändå.
+  plats och följer djuret. Markörerna syns genom plantorna. Terrängen
+  skymmer dem sedan 0414 (användaren 5 december): bakom en höjd syns bara
+  den del av linjen som når över krönet, räknad längs siktlinjen över
+  markens höjd. Ligger hela linjen bakom krönet ritas ingenting. En
+  etikett som skulle täcka en närmare utelämnas, men linjen ritas ändå.
 
 - **Ljudet** (*Beslutat* 4 december, användaren, preciserat samma dag;
   *Förslag* form): det modellen låter, först kontaktropen

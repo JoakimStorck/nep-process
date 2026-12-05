@@ -6,13 +6,22 @@
 // är den ritade kroppens (djur.js, samma uppspelningsklocka och samma kopia
 // av torusen), så att markören följer djuret.
 //
-// Konventioner: linjen är 36 bildpunkter lång oavsett avstånd, markörerna
-// ritas ovanpå allt och syns alltså genom terräng och plantor, och en etikett
-// som skulle täcka en närmare utelämnas (linjen ritas ändå). Av och på med M.
+// Konventioner: linjen är 36 bildpunkter lång oavsett avstånd, och en
+// etikett som skulle täcka en närmare utelämnas (linjen ritas ändå). Av och
+// på med M.
+//
+// Terrängen skymmer markören (0414). Den del av linjen som ligger bakom en
+// höjd ritas inte: står djuret bakom en kulle syns bara linjens övre del, och
+// etiketten syns om linjens topp gör det. Siktlinjen från kameran provas över
+// markens höjd (`ground`) en gång per cellbredd, högst 128 prov, och ger den
+// lägsta höjd vid djuret som syns över all terräng däremellan. Plantorna
+// skymmer inte markören.
 
 import * as THREE from "three";
+import { CELL_DX } from "./geometri.js";
 
 const LINJE_PX = 36;
+const MAX_PROV = 128;     // siktlinjens prov per markör, högst
 const TEXT = "11px Menlo, 'DejaVu Sans Mono', monospace";
 const RUTA = 64;          // px, rutnätet för etiketternas krockprov
 
@@ -30,6 +39,23 @@ export class Markorer {
   }
 
   vaxla() { this.pa = !this.pa; }
+
+  // Den lägsta höjd vid (x, z) som syns från kameran över terrängen mellan
+  // dem, i meter: siktlinjen till (x, y, z) går över marken g vid andelen f
+  // av vägen om kp.y + f·(y − kp.y) > g, alltså om y > kp.y + (g − kp.y)/f.
+  // Provet vid djuret självt räknas inte.
+  synligFran(x, z) {
+    const kp = this.kamera.pos, ground = this.djur.ground;
+    const dx = x - kp.x, dz = z - kp.z, D = Math.hypot(dx, dz);
+    const n = Math.min(MAX_PROV, Math.ceil(D / CELL_DX));
+    let y = -Infinity;
+    for (let i = 1; i < n; i++) {
+      const f = i / n;
+      const yk = kp.y + (ground(kp.x + f * dx, kp.z + f * dz) - kp.y) / f;
+      if (yk > y) y = yk;
+    }
+    return y;
+  }
 
   rita() {
     const c = this.canvas, ctx = this.ctx;
@@ -57,13 +83,21 @@ export class Markorer {
       if (p.z > 1 || p.z < -1) continue;
       const sx = (p.x + 1) * 0.5 * w, sy = (1 - p.y) * 0.5 * h;
       if (sx < -50 || sx > w + 50 || sy < 0 || sy > h + LINJE_PX + 20) continue;
-      pt.push({ id, sx, sy, M: kr.M, d: Math.hypot(L.x - kp.x, y - kp.y, L.z - kp.z) });
+      // Linjen börjar där den syns över terrängen.
+      let s0 = sy;
+      const ys = this.synligFran(L.x, L.z);
+      if (ys > y) {
+        p.set(L.x, ys, L.z).project(cam);
+        s0 = p.z > 1 ? -Infinity : (1 - p.y) * 0.5 * h;
+        if (s0 <= sy - LINJE_PX) continue;      // helt skymd
+      }
+      pt.push({ id, sx, sy, s0, M: kr.M, d: Math.hypot(L.x - kp.x, y - kp.y, L.z - kp.z) });
     }
     pt.sort((a, b) => a.d - b.d);
 
     ctx.lineWidth = 1;
     ctx.beginPath();
-    for (const q of pt) { ctx.moveTo(q.sx + 0.5, q.sy); ctx.lineTo(q.sx + 0.5, q.sy - LINJE_PX); }
+    for (const q of pt) { ctx.moveTo(q.sx + 0.5, q.s0); ctx.lineTo(q.sx + 0.5, q.sy - LINJE_PX); }
     ctx.strokeStyle = "rgba(0,0,0,0.55)";
     ctx.lineWidth = 3;
     ctx.stroke();
