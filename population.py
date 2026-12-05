@@ -2143,7 +2143,7 @@ class Population:
         st.alive[slots] = True
         st.kind[slots] = 1
         st.cell_idx[slots] = cells
-        st.mark_index_dirty()
+        st.mark_flora_index_dirty()
         st.pos_x[slots] = self.grid.cell_center_x[cells]
         st.pos_y[slots] = self.grid.cell_center_y[cells]
 
@@ -2211,7 +2211,7 @@ class Population:
         self.store.alive[slot] = True
         self.store.kind[slot] = 1
         self.store.cell_idx[slot] = int(cell)
-        self.store.mark_index_dirty()
+        self.store.mark_flora_index_dirty()
         self.store.pos_x[slot] = self.grid.cell_center_x[int(cell)]
         self.store.pos_y[slot] = self.grid.cell_center_y[int(cell)]
     
@@ -2979,7 +2979,8 @@ class Population:
         # nedan står kvar i numpy.
         st_ = self.store
         sl, m, _st, _D0, take, n_ed = bete_uttag_kernel(
-            cells, st_.idx_cells, st_.idx_starts, st_.cell_slots, st_.alive,
+            cells, st_.flora_idx_cells, st_.flora_idx_starts, st_.flora_cell_slots,
+            st_.fauna_idx_cells, st_.fauna_idx_starts, st_.fauna_cell_slots, st_.alive,
             st_.kind, st_.mass, st_.flora_root_mass, st_.structure,
             st_.flora_leaf_deficit, float(amt), float(meristem_keep))
         if sl.size == 0 or n_ed == 0:
@@ -7067,7 +7068,7 @@ class Population:
             behov_c = behov_c[behov_c >= 0]
         else:
             behov_c = np.zeros((0,), dtype=np.int64)
-        fl = np.asarray(store.slots_in_cells(behov_c), dtype=np.int64)
+        fl = np.asarray(store.flora_slots_in_cells(behov_c), dtype=np.int64)
         fl = np.sort(fl[store.alive[fl] & (store.kind[fl] == 1)])
         keep = 1.0 + max(0.0, float(self.PP.flora_meristem_frac))
         _m = store.mass[fl].astype(np.float64)

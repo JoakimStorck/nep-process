@@ -798,6 +798,11 @@ finns i krönikan.
   `ray_eccentricity`, `n_rays`, `store.sense_radius`, `store.sense_rate` och
   `flood_tolerance`.
 - `check_sparse_fields` prövar inte `carcass`.
+- Betet skriver `store.energy` för djuren i den betade cellen med plantans
+  formel, `max(0, M · E_lab · (1 − s))`. Parningens grind läser fältet
+  (`_ready_to_reproduce_slot`), så ett djur som står där en senare betare
+  åt har fel energiandel tills nästa tick. Funnet i 0399; rättelsen är en
+  dynamikändring.
 - Kostens avvägning ligger på fel komponent (`_digest`).
 - Katabolismens behov räknas med `E_labile` och bryter ned 1,85 gånger för
   mycket.

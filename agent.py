@@ -3468,7 +3468,7 @@ class RaySensors:
                     continue
     
                 cell = int(self.grid.cell_of_spegel(float(self._xs[i, j]), float(self._ys[i, j])))
-                slots = store.slots_in_cell(cell)
+                slots = store.fauna_slots_in_cell(cell)
                 if slots.size == 0:
                     continue
     

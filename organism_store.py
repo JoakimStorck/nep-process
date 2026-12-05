@@ -45,16 +45,20 @@ _organism_id_counter = _itertools.count(1)
 # Store:n innehåller arrayer i tre olika indexdomäner. Bara den första växer
 # med slotkapaciteten.
 #
-#   slotindexerade   längd = capacity   (id, alive, mass, cell_slots, ...)
+#   slotindexerade   längd = capacity   (id, alive, mass, flora_cell_slots, ...)
 #   cellindexerade   längd = n_cells    (flora_cell_mass)
-#   glest cellvisa   längd = bebodda     (idx_cells, idx_starts)
+#   glest cellvisa   längd = bebodda     (flora_idx_cells, flora_idx_starts,
+#                                         fauna_idx_*, fauna_cell_slots)
 #   id-indexerade    egen tillväxt      (id_to_slot_arr)
 #
 # Nya fält som inte är slotindexerade MÅSTE läggas till här.
 _NON_SLOT_ARRAYS = frozenset({
     "id_to_slot_arr",
-    "idx_cells",
-    "idx_starts",
+    "flora_idx_cells",
+    "flora_idx_starts",
+    "fauna_idx_cells",
+    "fauna_idx_starts",
+    "fauna_cell_slots",
     "flora_cell_mass",
     "flora_cell_claimed",
     "flora_claim_slot",
@@ -255,8 +259,9 @@ class OrganismStore:
       perceptionsrepresentationer
     
     Härledda strukturer som byggs från store per tick:
-    - spatialindex: `cell_counts`, `cell_offsets`, `cell_slots`
-    - id->slot-lookup: `id_to_slot_arr`
+    - spatialindex: florans och faunans glesa CSR (`flora_idx_*`,
+      `fauna_idx_*`, 0399)
+    - id->slot-lookup: `id_to_slot_arr`, byggd när den läses
     - flora_cell_mass: summa flora-massa per cell, härledd från levande flora
     
     `flora_cell_mass` är inte source of truth.
@@ -278,12 +283,20 @@ class OrganismStore:
     pos_y: np.ndarray = field(init=False)
     cell_idx: np.ndarray = field(init=False)
 
-    # Glest CSR: `idx_cells` är de bebodda cellerna i stigande ordning och
-    # `idx_starts` deras startpositioner i `cell_slots`, med en avslutande
-    # totalsumma. Uppslag sker med `searchsorted` i stället för direkt
-    # indexering, vilket tar bort n_cells-termen ur bygget.
-    idx_cells: np.ndarray = field(init=False)
-    idx_starts: np.ndarray = field(init=False)
+    # Glest CSR, ett index per rike (0399): `*_idx_cells` är de bebodda
+    # cellerna i stigande ordning och `*_idx_starts` deras startpositioner i
+    # `*_cell_slots`, med en avslutande totalsumma. Inom en cell står
+    # slotarna i stigande ordning. Uppslag sker med `searchsorted` i stället
+    # för direkt indexering, vilket tar bort n_cells-termen ur bygget.
+    #
+    # Florans index byggs om när floran ändras (florapasset, nya plantor,
+    # döda), faunans när någon har ändrats alls. Faunans är litet och kostar
+    # 0,03 ms, florans 270 000 plantor omkring en millisekund.
+    flora_idx_cells: np.ndarray = field(init=False)
+    flora_idx_starts: np.ndarray = field(init=False)
+    fauna_idx_cells: np.ndarray = field(init=False)
+    fauna_idx_starts: np.ndarray = field(init=False)
+    fauna_cell_slots: np.ndarray = field(init=False)
     # Cellens anspråkade rotarea, summerad över de plantor som når in i den.
     # Cellarean är 1, så värdet är direkt jämförbart med 1: under betyder
     # bar mark, över betyder att marken är översökt och att varje planta
@@ -301,10 +314,16 @@ class OrganismStore:
     _flora_cells_prev: np.ndarray = field(init=False)
     _ids_prev: np.ndarray = field(init=False)
     # Cellmedlemskapet har ändrats sedan senaste indexbygge. Sätts av
-    # alloc/clear och av rörelse som faktiskt byter cell.
+    # alloc/clear och av rörelse som faktiskt byter cell. `_flora_index_dirty`
+    # är delmängden där florans medlemskap ändrats: en planta har kommit
+    # till eller släppts.
     _index_dirty: bool = field(init=False, default=True)
+    _flora_index_dirty: bool = field(init=False, default=True)
+    # `id_to_slot_arr` byggs när den läses (0399). Dess enda läsare är
+    # invariantsviten.
+    _id_uppslag_inaktuellt: bool = field(init=False, default=True)
     _csr_cursor: np.ndarray = field(init=False)
-    cell_slots: np.ndarray = field(init=False)
+    flora_cell_slots: np.ndarray = field(init=False)
 
     # Härlett perceptionsfält: summa flora-massa per cell.
     # Source of truth för flora ligger i levande store-slots.
@@ -460,16 +479,21 @@ class OrganismStore:
 
         self.kind = np.zeros(cap, dtype=np.int8)
 
-        self.idx_cells = np.zeros(0, dtype=np.int64)
-        self.idx_starts = np.zeros(1, dtype=np.int64)
+        self.flora_idx_cells = np.zeros(0, dtype=np.int64)
+        self.flora_idx_starts = np.zeros(1, dtype=np.int64)
+        self.fauna_idx_cells = np.zeros(0, dtype=np.int64)
+        self.fauna_idx_starts = np.zeros(1, dtype=np.int64)
+        self.fauna_cell_slots = np.zeros(0, dtype=np.int64)
         self.flora_cell_claimed = np.zeros(n_cells, dtype=np.float32)
         self.flora_claim_slot = np.zeros(0, dtype=np.int32)
         self.flora_claim_cell = np.zeros(0, dtype=np.int32)
         self.flora_claim_share = np.zeros(0, dtype=np.float32)
         self._flora_cells_prev = np.zeros(0, dtype=np.int64)
         self._index_dirty = True
+        self._flora_index_dirty = True
+        self._id_uppslag_inaktuellt = True
         self._csr_cursor = np.zeros(n_cells, dtype=np.int64)
-        self.cell_slots = np.zeros(cap, dtype=np.int32)
+        self.flora_cell_slots = np.zeros(cap, dtype=np.int32)
         self.flora_cell_mass = np.zeros(n_cells, dtype=np.float32)
 
         self.id_lookup_cap = cap + 1
@@ -599,11 +623,14 @@ class OrganismStore:
                 f"slot={_cl[0]}, cell={_cl[1]}, share={_cl[2]}"
             )
 
-        if int(self.idx_starts.shape[0]) != int(self.idx_cells.shape[0]) + 1:
-            raise AssertionError(
-                f"idx_starts har längd {int(self.idx_starts.shape[0])}, "
-                f"förväntat idx_cells + 1 = {int(self.idx_cells.shape[0]) + 1}"
-            )
+        for _rike in ("flora", "fauna"):
+            _c = getattr(self, f"{_rike}_idx_cells")
+            _s = getattr(self, f"{_rike}_idx_starts")
+            if int(_s.shape[0]) != int(_c.shape[0]) + 1:
+                raise AssertionError(
+                    f"{_rike}_idx_starts har längd {int(_s.shape[0])}, "
+                    f"förväntat {_rike}_idx_cells + 1 = {int(_c.shape[0]) + 1}"
+                )
     
         for f in fields(self):
             name = f.name
@@ -625,6 +652,15 @@ class OrganismStore:
         sällan är vem som ligger i vilken cell.
         """
         self._index_dirty = True
+
+    def mark_flora_index_dirty(self) -> None:
+        """
+        En planta har kommit till: florans index måste byggas om (0399).
+        Plantor flyttar inte, så det är det enda utöver `clear_slot` som
+        ändrar florans medlemskap.
+        """
+        self._index_dirty = True
+        self._flora_index_dirty = True
 
     def alloc_slot(self) -> int:
         if not self.free_slots:
@@ -695,6 +731,10 @@ class OrganismStore:
         
     def clear_slot(self, slot: int) -> None:
         self._index_dirty = True
+        # En planta som släpps ändrar florans medlemskap, levande eller ej
+        # (`_release_flora_slot` sätter `alive` innan den släpper).
+        if int(self.kind[slot]) == 1:
+            self._flora_index_dirty = True
         self.id[slot] = -1
         self.alive[slot] = False
         self.pos_x[slot] = 0.0
@@ -779,30 +819,38 @@ class OrganismStore:
 
     def rebuild_spatial_index(self, with_flora_fields: bool = True) -> None:
         """
-        Bygg gemensamt spatialindex för alla levande organismer.
+        Bygg spatialindexen för de levande organismerna: ett för floran och
+        ett för faunan (0399).
 
         Bygget gör tre saker med olika kadensbehov, och det var det som gjorde
         det till trettiotvå procent av takten vid 256x256: det kördes två
         gånger per tick och gjorde allt tre båda gångerna.
 
-        `id -> slot` och CSR-layouten ändras när någon föds, dör eller byter
-        cell. Det härledda florafältet `flora_cell_mass` (bladen sedan 0261)
-        ändras varje tick, eftersom florans massa gör
-        det — men bara i tillväxtpasset, och betningen håller dem uppdaterade
-        inkrementellt medan den äter.
+        CSR-layouten ändras när någon föds, dör eller byter cell. Det härledda
+        florafältet `flora_cell_mass` (bladen sedan 0261) ändras i
+        florapasset, och betningen håller det uppdaterat inkrementellt medan
+        den äter. `id -> slot` byggs när den läses (`slot_for_id`).
 
         Andra anropet per tick, efter faunapassen, behöver därför bara
         medlemskapet: `with_flora_fields=False`. Och har ingen flyttat sedan
         förra bygget är det anropet en ren no-op — vilket är hela ticken i en
         värld utan fauna.
 
-        Glest CSR-liknande layout:
-          - idx_cells[k]   = bebodda cell-ID, stigande
-          - idx_starts[k]  = startindex i cell_slots, med totalsumma sist
-          - cell_slots[..] = platt lista av slotindex, grupperade per cell
+        **Två index** (0399). Med timtick byter något djur cell varannan tick,
+        och ett gemensamt index sorterade då om 270 000 plantor för ett
+        hundratal djurs skull: 1,3 ms per bygge. Florans index byggs nu bara
+        när florans medlemskap har ändrats (`_flora_index_dirty`) eller när
+        florafälten ska räknas om. Faunans byggs vid varje bygge som det
+        gemensamma indexet gjorde, så båda är vid varje tidpunkt exakt
+        florans respektive faunans del av det gemensamma: slotarna inom en
+        cell står i stigande ordning i båda, och sammanfogade per cell ger de
+        det gemensamma indexets följd (det som betets uttag läser,
+        `fauna_karnor.bete_uttag_kernel`).
 
-        Samtidigt byggs snabb id->slot-lookup och det härledda
-        perceptionsfältet `flora_cell_mass`, som inte är source of truth.
+        Glest CSR-liknande layout:
+          - *_idx_cells[k]   = bebodda cell-ID, stigande
+          - *_idx_starts[k]  = startindex i *_cell_slots, med totalsumma sist
+          - *_cell_slots[..] = platt lista av slotindex, grupperade per cell
 
         Ingenting här skalar med n_cells. Den täta formen räknade och
         kumulerade över hela cellrymden, vilket vid en miljon celler och
@@ -815,9 +863,41 @@ class OrganismStore:
         """
         if not with_flora_fields and not self._index_dirty:
             return
+        bygg_flora = bool(with_flora_fields or self._flora_index_dirty)
         self._index_dirty = False
+        self._id_uppslag_inaktuellt = True
 
         n = int(self.n)
+        if bygg_flora:
+            self._flora_index_dirty = False
+            self._bygg_florans_index(n, bool(with_flora_fields))
+        self._bygg_faunans_index(n)
+
+    def _bygg_faunans_index(self, n: int) -> None:
+        """Faunans CSR: stabil argsort av de levande djurens celler."""
+        if n > 0:
+            fa = np.flatnonzero(self.alive[:n] & (self.kind[:n] == 0))
+            cells = self.cell_idx[fa].astype(np.int64, copy=False)
+            placed = cells >= 0
+            fa = fa[placed]
+            cells = cells[placed]
+        else:
+            fa = np.zeros(0, dtype=np.int64)
+            cells = fa
+        if fa.size == 0:
+            self.fauna_idx_cells = np.zeros(0, dtype=np.int64)
+            self.fauna_idx_starts = np.zeros(1, dtype=np.int64)
+            self.fauna_cell_slots = np.zeros(0, dtype=np.int64)
+            return
+        order = np.argsort(cells, kind="stable")
+        sorted_cells = cells[order]
+        self.fauna_cell_slots = fa[order].astype(np.int64, copy=False)
+        starts = _group_starts(sorted_cells)
+        self.fauna_idx_cells = sorted_cells[starts]
+        self.fauna_idx_starts = np.append(starts, np.int64(fa.size))
+
+    def _bygg_florans_index(self, n: int, with_flora_fields: bool) -> None:
+        """Florans CSR och, med `with_flora_fields`, florafälten."""
         empty_i64 = np.zeros(0, dtype=np.int64)
 
         # Nollställ bara det som var satt förra bygget.
@@ -825,54 +905,25 @@ class OrganismStore:
             self.flora_cell_mass[self._flora_cells_prev] = np.float32(0.0)
             self._flora_cells_prev = empty_i64
 
-        self.idx_cells = empty_i64
-        self.idx_starts = np.zeros(1, dtype=np.int64)
+        self.flora_idx_cells = empty_i64
+        self.flora_idx_starts = np.zeros(1, dtype=np.int64)
 
         if n <= 0:
-            self._clear_prev_id_entries()
             return
-
-        live = np.flatnonzero(self.alive[:n])
+        live = np.flatnonzero(self.alive[:n] & (self.kind[:n] == 1))
         if live.size == 0:
-            self._clear_prev_id_entries()
             return
 
-        # --- id -> slot ---
-        ids = self.id[live].astype(np.int64, copy=False)
-        max_live_id = int(ids.max())
-        if max_live_id >= 0:
-            self._ensure_id_lookup_capacity(max_live_id)
-        # Nollställ bara det som sattes förra bygget — samma mönster som
-        # florafälten ovan. `fill(-1)` gick över hela uppslagsvidden, och den
-        # dimensioneras efter högsta id någonsin: id återanvänds aldrig, så
-        # kostnaden växte med ackumulerade födslar i stället för med de
-        # levande — 0,30 ms per bygge vid 1,5 miljoner utdelade id, 2,05 vid
-        # tio, utan tak. Induktionen som gör det riktigt: varje bygge nollar
-        # exakt förra byggets poster innan det skriver sina egna, så allt
-        # utanför den aktuella mängden är -1 — antingen orört sedan
-        # allokeringen (kapacitetsväxten fyller sin svans med -1), eller
-        # nollat av bygget efter det som satte det. Ingen annan kod skriver
-        # tabellen.
-        self._clear_prev_id_entries()
-        ok_id = ids >= 0
-        if np.any(ok_id):
-            set_ids = ids[ok_id]
-            self.id_to_slot_arr[set_ids] = live[ok_id].astype(
-                self.id_to_slot_arr.dtype, copy=False
-            )
-            self._ids_prev = set_ids
-
-        # --- celltillhörighet och härledda florafält ---
         if _HAVE_NUMBA:
             idx_cells, idx_starts, fu = _csr_and_flora_fields(
                 live, self.cell_idx, self.kind, self.mass, self.flora_root_mass,
                 self.structure, self.flora_leaf_deficit, self._csr_cursor,
-                self.cell_slots, self.flora_cell_mass,
+                self.flora_cell_slots, self.flora_cell_mass,
                 bool(with_flora_fields),
             )
             if idx_starts.size > 1:
-                self.idx_cells = idx_cells
-                self.idx_starts = idx_starts
+                self.flora_idx_cells = idx_cells
+                self.flora_idx_starts = idx_starts
                 if with_flora_fields and fu.size:
                     self._flora_cells_prev = fu
             return
@@ -891,87 +942,102 @@ class OrganismStore:
         sorted_cells = cells_c[order]
         sorted_slots = live_c[order]
         m = int(sorted_slots.size)
-        self.cell_slots[:m] = sorted_slots.astype(self.cell_slots.dtype, copy=False)
+        self.flora_cell_slots[:m] = sorted_slots.astype(self.flora_cell_slots.dtype, copy=False)
 
         # Gruppgränserna läses ur den redan sorterade följden. `np.unique`
         # hade sorterat om, alltså gjort samma arbete en gång till.
         starts = _group_starts(sorted_cells)
-        self.idx_cells = sorted_cells[starts]
-        self.idx_starts = np.append(starts, np.int64(m))
+        self.flora_idx_cells = sorted_cells[starts]
+        self.flora_idx_starts = np.append(starts, np.int64(m))
 
         # --- härlett florafält ---
         if not with_flora_fields:
             return
-        is_flora = self.kind[sorted_slots] == 1
-        if np.any(is_flora):
-            fcells = sorted_cells[is_flora]
-            # Skottmassa, inte total. Rötterna är under jord: de kan varken
-            # ses eller ätas. Att fältet summerade hela växten betydde att
-            # sensorn rapporterade något fysiskt osynligt — och sedan 0071, då
-            # betningen stannar vid roten, att djuret såg två till tre gånger
-            # mer mat än det kunde få i sig. Det är inte en fråga om att
-            # sensorn ska bedöma ätbarhet; samma horisont definierar både vad
-            # som syns och vad som går att äta.
-            _fm_all = self.mass[sorted_slots][is_flora].astype(np.float64, copy=False)
-            _fr_all = self.flora_root_mass[sorted_slots][is_flora].astype(np.float64, copy=False)
-            fmass = np.maximum(0.0, _fm_all - _fr_all)
-            fstruct = self.structure[sorted_slots][is_flora].astype(np.float64, copy=False)
-            _fd_all = self.flora_leaf_deficit[sorted_slots][is_flora].astype(np.float64, copy=False)
-            # Bladen, inte hela skottet (0261): stammen äts inte och syns inte
-            # som föda.
-            fleaf = np.maximum(0.0, fmass * (1.0 - fstruct) - _fd_all)
-            fstarts = _group_starts(fcells)
-            fu = fcells[fstarts]
-            msum = np.add.reduceat(fleaf, fstarts)
-            self.flora_cell_mass[fu] = msum.astype(np.float32, copy=False)
-            self._flora_cells_prev = fu
+        fcells = sorted_cells
+        # Skottmassa, inte total. Rötterna är under jord: de kan varken
+        # ses eller ätas. Att fältet summerade hela växten betydde att
+        # sensorn rapporterade något fysiskt osynligt — och sedan 0071, då
+        # betningen stannar vid roten, att djuret såg två till tre gånger
+        # mer mat än det kunde få i sig. Det är inte en fråga om att
+        # sensorn ska bedöma ätbarhet; samma horisont definierar både vad
+        # som syns och vad som går att äta.
+        _fm_all = self.mass[sorted_slots].astype(np.float64, copy=False)
+        _fr_all = self.flora_root_mass[sorted_slots].astype(np.float64, copy=False)
+        fmass = np.maximum(0.0, _fm_all - _fr_all)
+        fstruct = self.structure[sorted_slots].astype(np.float64, copy=False)
+        _fd_all = self.flora_leaf_deficit[sorted_slots].astype(np.float64, copy=False)
+        # Bladen, inte hela skottet (0261): stammen äts inte och syns inte
+        # som föda.
+        fleaf = np.maximum(0.0, fmass * (1.0 - fstruct) - _fd_all)
+        fstarts = _group_starts(fcells)
+        fu = fcells[fstarts]
+        msum = np.add.reduceat(fleaf, fstarts)
+        self.flora_cell_mass[fu] = msum.astype(np.float32, copy=False)
+        self._flora_cells_prev = fu
 
-    def slots_in_cell(self, cell: int) -> np.ndarray:
+    def _bygg_id_uppslag(self) -> None:
         """
-        Slotarna i en cell. Tom array om cellen är obebodd.
-
-        Uppslaget går via `searchsorted` i listan över bebodda celler i
-        stället för direkt indexering i en array av världens längd. Det gör
-        bygget oberoende av n_cells, vilket är förutsättningen för miljoncells-
-        världen i Steg 3 — där bär annars indexet en term som skalar med
-        världen och inte med livet i den.
+        `id -> slot` för de levande (0399: byggs när den läses, inte vid
+        varje indexbygge; den enda läsaren är invariantsviten).
         """
-        cells = self.idx_cells
-        if cells.size == 0:
-            return self.cell_slots[0:0]
-        i = int(np.searchsorted(cells, int(cell)))
-        if i >= cells.size or int(cells[i]) != int(cell):
-            return self.cell_slots[0:0]
-        return self.cell_slots[int(self.idx_starts[i]):int(self.idx_starts[i + 1])]
+        self._id_uppslag_inaktuellt = False
+        n = int(self.n)
+        # Nollställ bara det som sattes förra bygget. `fill(-1)` gick över
+        # hela uppslagsvidden, och den dimensioneras efter högsta id någonsin:
+        # id återanvänds aldrig, så kostnaden växte med ackumulerade födslar i
+        # stället för med de levande — 0,30 ms per bygge vid 1,5 miljoner
+        # utdelade id, 2,05 vid tio, utan tak. Induktionen som gör det riktigt:
+        # varje bygge nollar exakt förra byggets poster innan det skriver sina
+        # egna, så allt utanför den aktuella mängden är -1 — antingen orört
+        # sedan allokeringen (kapacitetsväxten fyller sin svans med -1), eller
+        # nollat av bygget efter det som satte det. Ingen annan kod skriver
+        # tabellen.
+        self._clear_prev_id_entries()
+        if n <= 0:
+            return
+        live = np.flatnonzero(self.alive[:n])
+        if live.size == 0:
+            return
+        ids = self.id[live].astype(np.int64, copy=False)
+        max_live_id = int(ids.max())
+        if max_live_id >= 0:
+            self._ensure_id_lookup_capacity(max_live_id)
+        ok_id = ids >= 0
+        if np.any(ok_id):
+            set_ids = ids[ok_id]
+            self.id_to_slot_arr[set_ids] = live[ok_id].astype(
+                self.id_to_slot_arr.dtype, copy=False
+            )
+            self._ids_prev = set_ids
 
-    def slots_in_cells(self, cells: np.ndarray) -> np.ndarray:
+    @staticmethod
+    def _slots_in_cells(idx, starts, cell_slots, cells: np.ndarray) -> np.ndarray:
         """
-        Slotarna i flera celler, sammanslagna i cellernas ordning.
+        Slotarna i flera celler ur ett CSR-index, sammanslagna i cellernas
+        ordning.
 
-        Samma uppslag som `slots_in_cell` men med **ett** `searchsorted` för
-        hela mängden och en enda konkatenering. Skälet är mätt: betningen
-        arbetade cell för cell, och med ett tjugotal plantor per cell blev
-        numpy-anropens fasta kostnad — omkring trettiofem mikrosekunder per
-        cell — större än arbetet. Sju celler i ett svep gör den kostnaden till
-        en sjundedel.
+        Ett `searchsorted` för hela mängden och en enda konkatenering. Skälet
+        är mätt: betningen arbetade cell för cell, och med ett tjugotal
+        plantor per cell blev numpy-anropens fasta kostnad — omkring
+        trettiofem mikrosekunder per cell — större än arbetet. Sju celler i
+        ett svep gör den kostnaden till en sjundedel.
         """
         c = np.asarray(cells, dtype=np.int64).ravel()
-        idx = self.idx_cells
         if c.size == 0 or idx.size == 0:
-            return self.cell_slots[0:0]
+            return cell_slots[0:0]
         i = np.searchsorted(idx, c)
         ok = (i < idx.size)
         i_ok = np.where(ok, i, 0)
         ok &= (idx[i_ok] == c)
         if not ok.any():
-            return self.cell_slots[0:0]
+            return cell_slots[0:0]
         i = i[ok]
-        a = self.idx_starts[i]
-        b = self.idx_starts[i + 1]
+        a = starts[i]
+        b = starts[i + 1]
         n = b - a
         keep = n > 0
         if not keep.any():
-            return self.cell_slots[0:0]
+            return cell_slots[0:0]
         a = a[keep]
         n = n[keep]
         # Bygg indexvektorn utan Python-loop: repetera varje start och lägg på
@@ -980,9 +1046,31 @@ class OrganismStore:
         rep = np.repeat(a.astype(np.int64), n)
         offs = np.arange(tot, dtype=np.int64) - np.repeat(
             np.concatenate(([0], np.cumsum(n)[:-1])).astype(np.int64), n)
-        return self.cell_slots[rep + offs]
+        return cell_slots[rep + offs]
+
+    def flora_slots_in_cells(self, cells: np.ndarray) -> np.ndarray:
+        """Plantorna i flera celler, i cellernas ordning (florans index)."""
+        return self._slots_in_cells(self.flora_idx_cells, self.flora_idx_starts,
+                                    self.flora_cell_slots, cells)
+
+    def fauna_slots_in_cell(self, cell: int) -> np.ndarray:
+        """
+        Djuren i en cell (faunans index). Tom array om cellen saknar djur.
+
+        Uppslaget går via `searchsorted` i listan över bebodda celler i
+        stället för direkt indexering i en array av världens längd.
+        """
+        cells = self.fauna_idx_cells
+        if cells.size == 0:
+            return self.fauna_cell_slots[0:0]
+        i = int(np.searchsorted(cells, int(cell)))
+        if i >= cells.size or int(cells[i]) != int(cell):
+            return self.fauna_cell_slots[0:0]
+        return self.fauna_cell_slots[int(self.fauna_idx_starts[i]):int(self.fauna_idx_starts[i + 1])]
 
     def slot_for_id(self, id_: int) -> int:
+        if self._id_uppslag_inaktuellt:
+            self._bygg_id_uppslag()
         oid = int(id_)
         if oid < 0 or oid >= self.id_lookup_cap:
             return -1
@@ -993,6 +1081,8 @@ class OrganismStore:
         Vektoriserad lookup: biologiska id -> slotindex.
         Ogiltiga eller okända id ger -1.
         """
+        if self._id_uppslag_inaktuellt:
+            self._bygg_id_uppslag()
         ids = np.asarray(ids, dtype=np.int32)
         out = np.full(ids.shape, -1, dtype=np.int32)
     

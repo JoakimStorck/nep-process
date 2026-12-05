@@ -208,77 +208,62 @@ def check_finite_and_nonnegative(pop) -> list[Violation]:
 
 
 def check_spatial_index(pop) -> list[Violation]:
-    """Glest CSR-index ska innehålla exakt de levande, placerade slotarna."""
+    """
+    Florans och faunans glesa CSR-index (0399) ska innehålla exakt de
+    levande, placerade slotarna av sitt rike.
+    """
     store = pop.store
     out: list[Violation] = []
-
-    cells = np.asarray(store.idx_cells)
-    starts = np.asarray(store.idx_starts)
-
-    if starts.size != cells.size + 1:
-        out.append(Violation(
-            "spatial_index",
-            f"idx_starts har {starts.size} element, förväntat {cells.size + 1}",
-        ))
-        return out
-
-    if int(starts[0]) != 0:
-        out.append(Violation("spatial_index", f"idx_starts[0]={int(starts[0])}, förväntat 0"))
-
-    if cells.size and not np.all(np.diff(cells) > 0):
-        out.append(Violation("spatial_index", "idx_cells är inte strikt stigande"))
-        return out
-
-    if starts.size > 1 and not np.all(np.diff(starts) > 0):
-        out.append(Violation("spatial_index", "idx_starts är inte strikt stigande"))
-        return out
-
-    total = int(starts[-1])
     live = _live_slots(store)
-    live_placed = int(np.count_nonzero(store.cell_idx[live] >= 0)) if live.size else 0
-    if total != live_placed:
-        out.append(Violation(
-            "spatial_index",
-            f"indexet rymmer {total} slotar, {live_placed} levande med giltig cell",
-        ))
+    for rike, kod, slots_arr in (("flora", 1, store.flora_cell_slots),
+                                 ("fauna", 0, store.fauna_cell_slots)):
+        cells = np.asarray(getattr(store, f"{rike}_idx_cells"))
+        starts = np.asarray(getattr(store, f"{rike}_idx_starts"))
 
-    packed = np.asarray(store.cell_slots)[:total]
-    if packed.size:
-        if not np.all(store.alive[packed]):
-            dead = packed[~store.alive[packed]]
-            out.append(Violation("spatial_index", f"döda slotar i indexet: {dead[:MAX_EXAMPLES].tolist()}"))
-
-        counts = np.diff(starts)
-        cell_of_packed = np.repeat(cells, counts)
-        mismatch = packed[store.cell_idx[packed] != cell_of_packed]
-        if mismatch.size:
+        if starts.size != cells.size + 1:
             out.append(Violation(
                 "spatial_index",
-                f"slotar i fel cellbucket: {mismatch[:MAX_EXAMPLES].tolist()}",
+                f"{rike}_idx_starts har {starts.size} element, förväntat {cells.size + 1}",
+            ))
+            continue
+
+        if int(starts[0]) != 0:
+            out.append(Violation("spatial_index", f"{rike}_idx_starts[0]={int(starts[0])}, förväntat 0"))
+
+        if cells.size and not np.all(np.diff(cells) > 0):
+            out.append(Violation("spatial_index", f"{rike}_idx_cells är inte strikt stigande"))
+            continue
+
+        if starts.size > 1 and not np.all(np.diff(starts) > 0):
+            out.append(Violation("spatial_index", f"{rike}_idx_starts är inte strikt stigande"))
+            continue
+
+        total = int(starts[-1])
+        lr = live[store.kind[live] == kod] if live.size else live
+        live_placed = int(np.count_nonzero(store.cell_idx[lr] >= 0)) if lr.size else 0
+        if total != live_placed:
+            out.append(Violation(
+                "spatial_index",
+                f"{rike}s index rymmer {total} slotar, {live_placed} levande med giltig cell",
             ))
 
-    return out
+        packed = np.asarray(slots_arr)[:total].astype(np.int64, copy=False)
+        if packed.size:
+            if not np.all(store.alive[packed]):
+                dead = packed[~store.alive[packed]]
+                out.append(Violation("spatial_index", f"döda slotar i {rike}s index: {dead[:MAX_EXAMPLES].tolist()}"))
+            fel_rike = packed[store.kind[packed] != kod]
+            if fel_rike.size:
+                out.append(Violation("spatial_index", f"fel rike i {rike}s index: {fel_rike[:MAX_EXAMPLES].tolist()}"))
 
-    total = int(offsets[n_cells])
-    live = _live_slots(store)
-    live_placed = int(np.count_nonzero(store.cell_idx[live] >= 0)) if live.size else 0
-    if total != live_placed:
-        out.append(
-            Violation("spatial_index", f"indexet rymmer {total} slotar, {live_placed} levande med giltig cell")
-        )
-
-    packed = np.asarray(store.cell_slots)[:total]
-    if packed.size:
-        if not np.all(store.alive[packed]):
-            dead = packed[~store.alive[packed]]
-            out.append(Violation("spatial_index", f"döda slotar i indexet: {dead[:MAX_EXAMPLES].tolist()}"))
-
-        cell_of_packed = np.repeat(np.arange(n_cells, dtype=np.int64), counts)
-        mismatch = packed[store.cell_idx[packed] != cell_of_packed]
-        if mismatch.size:
-            out.append(
-                Violation("spatial_index", f"slotar i fel cellbucket: {mismatch[:MAX_EXAMPLES].tolist()}")
-            )
+            counts = np.diff(starts)
+            cell_of_packed = np.repeat(cells, counts)
+            mismatch = packed[store.cell_idx[packed] != cell_of_packed]
+            if mismatch.size:
+                out.append(Violation(
+                    "spatial_index",
+                    f"slotar i fel cellbucket i {rike}s index: {mismatch[:MAX_EXAMPLES].tolist()}",
+                ))
 
     return out
 

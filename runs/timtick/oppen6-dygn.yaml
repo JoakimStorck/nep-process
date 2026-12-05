@@ -1,0 +1,39 @@
+# oppen6: floran och faunan på den öppna regionen (P10 steg 6).
+#
+# Som `liten6`, men regionen är ett utsnitt ur planeten med frö 1
+# vid 30° N, 8,5° O: 166 km från kusten och 33 m över havet. Terrängen är
+# fältet på klotet med skorpan (0329, 0330), och omlandet är 128 celler.
+#
+namn: oppen6
+varld:
+  radie: 36          # sexhörning om 3 997 celler, nära 64² (0339)
+  rand: oppen
+  dt: 0.03285488408386209   # ett dygn (bitprov)
+  bordighet: 4.0
+  latitud: 30.0
+  longitud: 8.5
+  kontinentalitet: 0.55
+  terrang:
+    seed: 1
+    lambda_min: 3.0
+    lambda_max: 100000.0
+    beta: 1.4
+    beta_kort: 1.85
+    lambda_bryt: 100.0
+    max_modes: 8192
+    sd_ref: 0.443
+    omland: 128
+flora:
+  sadd: jamvikt      # starten ur jämviktsmodellen (0272), inte liten6:s överfulla sådd (0340)
+  plantmassa: 1.32
+fauna:
+  antal: 40
+  insatts_vid: start
+  flackar: 2
+  flackradie: 12.0
+  max_antal: 1024
+  kost: vaxtatare    # grundarnas diet under växtätargränsen (0370)
+fysiologi:
+  fartskala: 1.0
+  sociability: 0.8
+  sociability_sd: 0.5

@@ -2830,6 +2830,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0396~~ | prestanda: vägkostnaden i en numbakärna (`fauna_karnor.kostnad_vag_kernel`), samma uttryck prov för prov | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick och timtick; 0,054 → 0,007 ms per anrop, `oppen6-256` med timtick 663 → 613 ms per dygn |
 | ~~0397~~ | prestanda: betets uppslag, det ätbara och den giriga tuggan i en numbakärna (`fauna_karnor.bete_uttag_kernel`); summorna och skrivningarna kvar i numpy | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick och timtick; uttaget 80 → 50 ms per dygn, `oppen6-256` med timtick 613 → 588 ms per dygn |
 | ~~0398~~ | timticken är förval: `world.TIMME`, `WorldParams.dt` och `dt` i `oppen6` och `oppen6-256`; scenarierna utan fauna behåller dygnet; rökprovet 2 160 tick | takterna, P5 punkt 5 (e) | **klart**, se nedan — mätt före beslutet (`runs/timtick/forval`): beståndet fördubblat, flockarna håller ihop längre, kostnaden 5,8 gånger per simulerat dygn |
+| ~~0399~~ | spatialindexet delat i flora och fauna: florans byggs om bara när florans medlemskap ändrats, `id -> slot` när den läses; betets kärna fogar ihop dem per cell | takterna B1, P5 punkt 5 (e) | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis), 13–20 ms av 520–570 per dygn i `oppen6-256` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2972,6 +2973,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | invandrarna kommer in ensamma, fast en flock korsar en linje tillsammans | världen, P10 | **öppen**, beslutat 4 december — punkt 5 i paketet |
 | — | djuren håller inte kontakten genom ängen: med siktlinjen (0375) syns en artfrände i 6–25 % av besluten, och kontaktropet (0376) når 47 m medan djuren står hundratals meter isär; födslarna halverade mot 0374 | perceptionen, P5 | **öppen**, mätt 4 december |
 | — | beslutsintervallet binder: djuren går 6–22 m per dygnstick och ser under 10 m i ängen, så kamrater tappar varandra inom en tick | världen, P5 | **öppen**, beslutat 4 december — djuren i tätare takt än växterna, varje pass i sin takt (`docs/varldens-skala.md` 2.3) |
+| — | betet skriver `store.energy` för djuren i den betade cellen med plantans formel, och parningens grind läser fältet | betet, P5 | **öppen**, funnen i 0399 |
 
 
 ### Vad mätningarna ändrade i planen
@@ -3055,6 +3057,65 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Spatialindexet delat i flora och fauna (0399)
+
+Takternas B1 (`docs/varldens-skala.md` 2.3). Med timtick byter något djur
+cell i ungefär varannan tick (0,51 smutsiga slutbyggen per tick i
+`oppen6-256`). Det gemensamma indexet sorterade då om 262 000 plantor för
+ett hundratal djurs skull.
+
+Ett bygge kostade 1,3 ms (`runs/takter/idx.py`):
+- CSR-kärnan 0,58 ms;
+- `id -> slot` 0,23 ms;
+- `flatnonzero` över `alive` 0,09 ms;
+- resten i nollningar och kopior.
+
+Faunans eget index kostar 0,03 ms.
+
+**Ändringen** (prestanda):
+
+- `OrganismStore` har två glesa CSR-index: `flora_idx_cells`,
+  `flora_idx_starts` och `flora_cell_slots`, samt `fauna_idx_cells`,
+  `fauna_idx_starts` och `fauna_cell_slots`.
+- Florans index byggs om när florafälten ska räknas om (florapasset) eller
+  när `_flora_index_dirty` är satt. Flaggan sätts av
+  `mark_flora_index_dirty` (nya plantor) och av `clear_slot` för en planta.
+- Faunans index byggs om vid varje bygge som det gemensamma gjorde, alltså
+  när `_index_dirty` är satt.
+- Båda är därför vid varje tidpunkt exakt sin del av det gemensamma
+  indexet. Inom en cell står slotarna i stigande ordning.
+- `id_to_slot_arr` byggs när den läses (`slot_for_id`). Dess enda läsare
+  är invariantsviten.
+- `bete_uttag_kernel` fogar ihop florans och faunans slotar per cell i
+  stigande ordning. Djurens slotar ger inget ätbart, men de står kvar i
+  följden, så att `take.sum()` och energisumman har samma längd och
+  ordning som förut.
+- `budget_mal` läser florans index (`flora_slots_in_cells`) och siktens
+  strålar faunans (`fauna_slots_in_cell`). Båda filtrerade redan på rike.
+- `check_spatial_index` prövar båda indexen, och att varje slot står i
+  rätt rike.
+
+**Bitprov** mot ren HEAD (filtret i CLAUDE.md), noll skillnad i alla fyra:
+- `oppen6`, timtick, 2 160 tick, frö 1;
+- `oppen6` med dygnstick (`runs/timtick/oppen6-dygn.yaml`), 400 tick;
+- `oppen6-256`, 360 tick, frö 2;
+- `oppen6-utan-fauna`, 400 tick.
+
+Sluttillståndet efter 720 tick i `oppen6` med frö 3 är dessutom bitlikt i
+15 arrayer (`runs/takter/dump.py`), bland dem massan, energin,
+bladunderskottet, `flora_cell_mass` och djurens läge och kropp.
+
+**Tid** (`runs/takter/fart.py`, `oppen6-256`, dygn 10–30, HEAD och patchen
+samtidigt): frö 2 567 → 554 ms per dygn, frö 3 522 → 502.
+
+**Funnet på vägen:** betet skriver `store.energy[sl]` för alla slotar i
+följden, också djurens, med plantans formel `max(0, M · E_lab · (1 − s))`.
+Parningens grind (`_ready_to_reproduce_slot`) läser `store.energy`, så ett
+djur som står i en cell där en senare betare åt bär fel energiandel tills
+sin nästa skrivning. Felet är äldre än 0397 och står kvar här, eftersom
+patchen är bitlik. Det är en öppen punkt, och rättelsen är en
+dynamikändring.
 
 ### Timticken är förval (0398)
 

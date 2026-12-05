@@ -155,13 +155,19 @@ def kostnad_vag_kernel(x, y, ca, sa, R, n_prov, CS, RS, W, H, rc_cell,
 
 
 @njit(cache=True)
-def bete_uttag_kernel(cells, idx_cells, idx_starts, cell_slots, alive, kind,
+def bete_uttag_kernel(cells, idx_cells, idx_starts, cell_slots,
+                      fidx_cells, fidx_starts, fcell_slots, alive, kind,
                       mass, root, structure, deficit, amt, meristem_keep):
     """
     Uppslaget och den giriga tuggan i `Population._consume_flora_from_store`
     (prestanda, bitlikt med numpyvägen):
 
-    - slotarna i `cells` i cellernas ordning, som `OrganismStore.slots_in_cells`;
+    - slotarna i `cells` i cellernas ordning. Inom en cell sammanfogas
+      florans index (`idx_*`, `cell_slots`) och faunans (`fidx_*`,
+      `fcell_slots`) i stigande slotordning, vilket är det gemensamma
+      indexets följd före 0399. Djurens slotar ger inget ätbart men står
+      kvar i följden, så att summorna över den (`take.sum()` hos anroparen)
+      har samma längd och ordning;
     - det ätbara per planta, `max(0, max(0, max(0, m − min(m, rot)) · (1 − s)
       − D) − rot · (keep − 1))`, noll för döda, icke-växter och `m ≤ 1e-12`;
     - uttaget: tuggan fylls ur plantorna i tur och ordning tills `amt` är
@@ -173,21 +179,37 @@ def bete_uttag_kernel(cells, idx_cells, idx_starts, cell_slots, alive, kind,
     numpy, så att summeringsordningen är oförändrad.
     """
     nidx = idx_cells.shape[0]
+    nfidx = fidx_cells.shape[0]
+    nc = cells.shape[0]
+    a0 = np.zeros(nc, dtype=np.int64)
+    a1 = np.zeros(nc, dtype=np.int64)
+    b0 = np.zeros(nc, dtype=np.int64)
+    b1 = np.zeros(nc, dtype=np.int64)
     tot = 0
-    for ci in range(cells.shape[0]):
+    for ci in range(nc):
         c = cells[ci]
         i = np.searchsorted(idx_cells, c)
         if i < nidx and idx_cells[i] == c:
-            tot += idx_starts[i + 1] - idx_starts[i]
+            a0[ci] = idx_starts[i]
+            a1[ci] = idx_starts[i + 1]
+        i = np.searchsorted(fidx_cells, c)
+        if i < nfidx and fidx_cells[i] == c:
+            b0[ci] = fidx_starts[i]
+            b1[ci] = fidx_starts[i + 1]
+        tot += (a1[ci] - a0[ci]) + (b1[ci] - b0[ci])
     sl = np.empty(tot, dtype=np.int64)
     p = 0
-    for ci in range(cells.shape[0]):
-        c = cells[ci]
-        i = np.searchsorted(idx_cells, c)
-        if i < nidx and idx_cells[i] == c:
-            for k in range(idx_starts[i], idx_starts[i + 1]):
-                sl[p] = cell_slots[k]
-                p += 1
+    for ci in range(nc):
+        ka = a0[ci]
+        kb = b0[ci]
+        while ka < a1[ci] or kb < b1[ci]:
+            if kb >= b1[ci] or (ka < a1[ci] and cell_slots[ka] < fcell_slots[kb]):
+                sl[p] = cell_slots[ka]
+                ka += 1
+            else:
+                sl[p] = fcell_slots[kb]
+                kb += 1
+            p += 1
     m = np.empty(tot, dtype=np.float64)
     s = np.empty(tot, dtype=np.float64)
     D0 = np.empty(tot, dtype=np.float64)
