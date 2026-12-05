@@ -2855,6 +2855,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0421~~ | kronskiktets lyft (0357) låg 10–16 cm över `hojdM` även intill kameran sedan 0359, så djur och plantor syntes nedsjunkna och följekameran hamnade under ytan (öppen punkt sedan 0365) | bilden | **klart**, se nedan — lyftet tonas in mellan 15 och 120 m igen, som i 0357 |
 | ~~0422~~ | räknaren i bilden räknade inte flödena över randen: `born` och `dead` var bara födslar och dödsfall i regionen, så `pop` gick inte att stämma av; invandrade och utvandrade på tråden, raden på svenska | bilden | **klart**, se nedan — protokoll 27; bitprov noll skillnad |
 | ~~0423~~ | betesvandringen (0418) drog ett djur som gått under ticken tillbaka till plantan det stod vid, i 69 % av fallen till exakt startpunkten och utan kostnad; bara det stående djuret går nu till betet | betet, rörelsen | **klart**, se nedan — svältdöden 394 (0417) → 142 (0418) → 273; hälften av 0418:s minskning var bindningen |
+| ~~0424~~ | betet ur tuggan: intaget under ticken är Shipleys intagstakt i djurets cell gånger betestiden, i stället för Hollings typ II med svept yta | betet, P5 punkt 3 | **klart**, se nedan — svälten 273 → 343, slutbeståndet 80 → 66 på ett år; flock, sällskap och värme får 21–27 % av aptiten |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2990,6 +2991,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | frön gror i havsceller och plantorna står kvar och svälter; havet torkar aldrig ut | floran, P6 | **öppen** — sett i bilden (0320): 0,76 % av plantorna i havet efter 300 dygn i `f6-256-utan-fauna-jamvikt`, median 39 g, andelen växer; floran 10.10 |
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
 | — | rotarean har faktorn (1 − s), och `s` följer sedan 0344 av skottets höjd, så rötternas upptagande yta per kilo beror på skottens höjd | floran, P6 | **öppen** — iakttaget i 0345: (1 − s) 0,62 i median under 0,3 m och 0,20 över 1 m |
+| — | flocken flyttar inte till nytt bete som grupp: med betet ur tuggan (0424) betar djur under flockens, sällskapets och värmens anspråk där gruppen står, ofta på avbetad mark, och lämnar gruppen först när hungern vinner | faunan, P5 | **öppen**, observerad i 0424 |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
 | — | flocken håller inte ihop i den öppna regionen: den vinner 14–33 % av besluten i `oppen6-256` (53–59 % i `f6-256`), födosök och värme vinner även med en kamrat i sikte, ett möte inom 30 m varar en tick i median, och den som tappat kontakten har inget minne att söka efter | rörelsen, P5 | **öppen**, mätt 4 december — minnet byggt (0373), socialt födosök falsifierat; vidare i tidsbudgeten (punkt 3) |
@@ -3081,6 +3083,77 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Betet ur tuggan (0424)
+
+Steg 3 i planen efter 0422 (användaren 5 december), P5 punkt 3. Formen
+beslutades 25 september och skrevs ut 28 november
+(`docs/synens-axlar.md` 10, "Ätandet").
+
+**Före:**
+- Uttaget av växtmassa kapades av Hollings typ II mot massan i en svept
+  kapsel, `2·r·L + π·r²`, med bansträckan 868 m per tick.
+- Konstanterna `graze_take_frac` och `graze_handle_h` var kalibrerade mot
+  en sjucellsskiva och medianmassan 1,2 kg (0171–0176).
+- Kapseln täckte omkring sju cellareor. Därför fick ett djur nästan full
+  aptit var det än stod.
+
+**Nu:**
+- Uttaget är högst `I(M, ρ_åtk) · t_bete`.
+- `I` är Shipleys intagstakt (`phenotype.intagstakt_kg_min`).
+- `ρ_åtk` är bladen ovanför meristemrefugen i djurets cell, per m², läst
+  färskt vid varje tugga.
+- `t_bete` är ticken minus tiden att gå tickens sträcka i färdfart.
+- Det är samma intagstakt och täthet som tidsbudgeten väljer målet med
+  sedan 0374.
+- `graze_take_frac`, `graze_handle_h`, `graze_reach_k` och `_svept_yta`
+  utgick.
+- `forage_path_rate` står kvar för rörelsearbetet.
+- Taket räknas före vägvalet mellan numpy och kärnan, så båda vägarna får
+  samma `amt`. `tuggkoll.py`: 17 591 tuggor, fel 0.
+
+**Mätt:** `oppen6`, ett år, sex frön, `runs/takter/betesmatt.py`, mot 0423.
+Rökprovet och invariantsviten är godkända.
+
+| | 0423 | 0424 |
+|---|---|---|
+| svältdöd, summa | 273 | 343 |
+| skada i strid | 189 | 153 |
+| slutbestånd, medel | 80 | 66 |
+| intag per djur och tick, g | 1,65 | 1,51 |
+| rörelsens steg per djur och tick, cellbredder | 0,047 | 0,034 |
+| tuggor där taket binder | 3,5 % | 28 % |
+| tuggor under halva aptiten | 4,1 % | 20 % |
+
+- Svälten per frö (0423 → 0424): 41 → 59, 56 → 70, 53 → 31, 34 → 69,
+  27 → 48, 62 → 66.
+- Slutbeståndet per frö: 81 → 85, 100 → 100, 55 → 25, 74 → 50, 67 → 59,
+  100 → 74.
+- `ρ_åtk` vid tuggan är 30–40 g/m² i median och 1,6–14 g/m² i den tionde
+  percentilen.
+- Betestiden är 60 minuter i median: färden tar sekunder.
+
+**Vem som får för lite** (frö 1, ett kvartal, intaget genom aptiten,
+0423 → 0424):
+
+| | 0423 | 0424 |
+|---|---|---|
+| står och betar (budgeten) | 0,98 | 0,78 |
+| går till målet (budgeten) | 0,94 | 0,47 |
+| flock | 0,82 | 0,21 |
+| sällskap | 0,92 | 0,27 |
+| värme | 0,96 | 0,24 |
+
+Djur under flockens, sällskapets och värmens anspråk står 41 % av
+tuggorna. De betar där gruppen står, och där är betet ofta uppätet. Att
+flocken flyttar till nytt bete som grupp finns inte. Det står som öppen
+punkt.
+
+**Förbehåll:**
+- Ticken i rökprovet tog 21,1 ms mot 19,2 ms för 0423, en körning var.
+  Tätheten räknas med numpy för plantorna i cellen vid varje tugga.
+  Skillnaden är inte mätt mot bruset.
+- Cellens yta räknas som `LENGTH_UNIT_M²`, samma som budgeten.
 
 ### Bara det stående djuret går till betet (0423)
 

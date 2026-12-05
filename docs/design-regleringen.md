@@ -469,8 +469,10 @@ hjälper bara om det finns orört bete att vandra till.
 
 ### 11.6 Växternas refugier — *Förslag*
 
-Rötterna är redan oätliga och betet har ett typ II-svar (söktidsbegränsat,
-`graze_take_frac`, `graze_handle_h`). Ett typ III-svar eller oätliga delar
+Rötterna är redan oätliga. Betet har sedan 0424 Shipleys intagstakt i
+stället för ett typ II-svar: intaget är proportionellt mot den åtkomliga
+tätheten i den glesa regimen och mättas vid munnens tak
+(`docs/synens-axlar.md` 10, "Ätandet"). Ett typ III-svar eller oätliga delar
 prövas efter 11.2, som verkar på djuren. Hör till floran
 (`docs/vaxternas-livscykel.md`) om det byggs på växtsidan.
 

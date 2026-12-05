@@ -639,8 +639,8 @@ parametriserad med `t ∈ [0, 1]`. Kursen väljs fortfarande en gång, vid
    `t*` — det enda stället där banan ändras inne i ticken. **Öppet:** om en
    bana som ändras ska omvärderas mot redan beräknade möten, eller om
    förloraren bara avslutar ticken där den står.
-4. **Betet längs banan.** Den svepta ytan (`_svept_yta`, kapseln 2·r·L + πr²)
-   läggs längs den riktade sträckan i stället för kring slutpunkten, och
+4. **Betet längs banan.** Den svepta ytan (`_svept_yta`, kapseln 2·r·L + πr²;
+   utgick i 0424, se "Ätandet") läggs längs den riktade sträckan i stället för kring slutpunkten, och
    intaget fördelas på cellerna efter tiden i dem. **Öppet:** betesbanans 868 m
    slingrar inom ett område som är mycket mindre än sin längd, och den riktade
    sträckan är 20–40 m. Kapselns geometri för mötena — om mötesytan ska följa
@@ -902,9 +902,8 @@ synvidden**, inte bara i den vinnande sektorn.
 `behov` ur tarmen (`onskat_intag_kg`), Shipleys intagstakt och
 `v_färd = 1,09 · M^0,222` m/s. Den egna cellen bäst: djuret står kvar och
 betar där. Annars går det rakt till målcellen. Mätt djur står kvar.
-Värmen, flocken och de andra anspråken rör sig som förut, och intaget
-(svept yta, Hollings tak) är oförändrat; det är "betet ur tuggan" i
-byggplanen. *Mätt* (`oppen6-256`, frö 1–4, 400 tick, mot 0373):
+Värmen, flocken och de andra anspråken rör sig som förut. Intaget
+(svept yta, Hollings tak) byttes mot tuggan i 0424 ("Ätandet" nedan). *Mätt* (`oppen6-256`, frö 1–4, 400 tick, mot 0373):
 förflyttningen per tick 7–32 m (37–45), medelbeståndet över tick 100–400
 summerat 220 (166), födslar 187 (179), utvandrare 225–510 (519–711). Av
 paren inom 50 m står 0,56 kvar efter tio tick i frö 2–4 (0,59): varje djur
@@ -1287,7 +1286,7 @@ den.
 betet ta 28–40 timmar. Med ett behov i storleksordningen 3–5 % av
 kroppsvikten (nedan) tar det 3–6 timmar.
 
-### Ätandet — *Förslag* (28 november)
+### Ätandet — *Byggt* 0424 utom vilan, *Förslag* (28 november)
 
 Ätandet som helhet: hur stor tuggan blir, hur lång tid den tar, hur mycket
 djuret vill ha och hur länge det betar. Allt räknas ur storheter med källa.
@@ -1337,6 +1336,56 @@ Approximationen gäller så länge behovet är litet mot cellens åtkomliga mass
 **Strövfarten** följer av ätplatsen (±10°, beslutat) som förut, men ytan
 som betas av per tid är `b² / t_t` oavsett vinkel.
 
+**Byggt i 0424** (`Agent._perform_feeding`,
+`Population._consume_flora_from_store`):
+- Uttaget av växtmassa under ticken är högst `I(M, ρ_åtk) · t_bete`.
+- `ρ_åtk` är bladen ovanför meristemrefugen i den cell djuret står i, per
+  m², läst färskt vid varje tugga. Det är samma täthet som budgeten väljer
+  målet med.
+- `M` är den magra våta massan.
+- `t_bete` är ticken minus tiden att gå tickens sträcka i färdfart.
+- Aptiten ur tarmen är oförändrad.
+- `graze_take_frac`, `graze_handle_h`, `graze_reach_k` och `_svept_yta`
+  utgick.
+- `forage_path_rate` står kvar, eftersom rörelsearbetet läser den genom
+  `_bansträcka`. Det är strövfartens plats, en egen ändring.
+- Vilan, alltså att djuret slutar beta när behovet är täckt, och den fria
+  tiden är inte byggda. Ticken är en timme, och aptiten är tickens.
+
+*Mätt* (`oppen6`, ett år, sex frön, `runs/takter/betesmatt.py`, mot 0423):
+
+| | 0423 | 0424 |
+|---|---|---|
+| svältdöd, summa | 273 | 343 |
+| skada i strid | 189 | 153 |
+| slutbestånd, medel | 80 | 66 |
+| intag per djur och tick, g | 1,65 | 1,51 |
+| tuggor där taket binder | 3,5 % | 28 % |
+| tuggor under halva aptiten | 4,1 % | 20 % |
+
+`ρ_åtk` i djurets cell vid tuggan är 30–40 g/m² i median och 1,6–14 g/m² i
+den tionde percentilen.
+
+Intaget följer nu tätheten där djuret står (frö 1, ett kvartal, intaget
+genom aptiten, 0423 → 0424):
+
+| anspråk och budget | 0423 | 0424 |
+|---|---|---|
+| står och betar (budgeten) | 0,98 | 0,78 |
+| går till målet (budgeten) | 0,94 | 0,47 |
+| flock | 0,82 | 0,21 |
+| sällskap | 0,92 | 0,27 |
+| värme | 0,96 | 0,24 |
+
+- Med den svepta ytan fick ett djur nästan hela sin aptit var det än stod,
+  också på avbetad mark.
+- Nu betar djur som flockas, söker sällskap eller värme där gruppen står,
+  och där är betet ofta uppätet.
+- Hungern låter födosöket vinna, och budgeten flyttar djuret, som
+  avsnittet ovan förutsåg. Det kostar svält.
+- Att flocken flyttar till nytt bete som grupp finns inte i modellen. Det
+  är en öppen fråga (`TODO.md`).
+
 ### Byggplan — *Förslag*, omritad 28 november
 
 Den första byggplanen (godkänd 26 september) föll vid sin första mätning
@@ -1378,6 +1427,8 @@ var `runs/p250`.
    förbrukningen räknas i sina egna tätheter i stället för `E_labile`
    (fälla 9).
 4. **0262 — sömnen och betet ur tuggan.** Dynamik, enligt ätandet ovan.
+   *Sömnen byggd i 0391–0393, betet ur tuggan i 0424; `forage_path_rate`
+   står kvar för rörelsearbetet.*
    **Utgår:** `forage_path_rate`, `graze_take_frac`, `graze_handle_h`,
    `_svept_yta`. Mäts: andel tick där ticken inte räcker, florans biomassa,
    strid och förtur vid betet (förutsägelse: födan blir lokalt knapp, och 0248

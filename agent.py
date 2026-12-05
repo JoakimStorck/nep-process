@@ -20,6 +20,7 @@ from phenotype import (
     direction_tau,
     body_depth,
     balens_langd_m,
+    fardfart_m_min,
     LENGTH_UNIT_M,
     NUTRIENT_PER_KG_LABILE,
     NUTRIENT_PER_KG_STRUCT,
@@ -662,80 +663,17 @@ class AgentParams:
     # och axeln köper uppskjuten död i stället för ingenting — vilket är
     # anledningen till att den selekterades nedåt, 0,554 till 0,312, i den
     # uppmätta körningen.
-    # --- Betningens funktionella respons -----------------------------------
+    # --- Betets tak ----------------------------------------------------------
     #
-    # Betaren tog tidigare exakt sin efterfrågan ur cellerna inom räckhåll,
-    # utan söktid och utan hanteringstid: `take = min(m, amt)`. Den sista
-    # plantan i grannskapet var därmed lika lätt att hitta och äta som den
-    # första, och intaget föll inte förrän den lokala biomassan understeg
-    # aptiten — då tvärt till noll. Bytet hade ingen lågtäthetsrefug.
-    #
-    # Hollings typ II följer av att betandet tar tid. Under en tick fördelas
-    # tiden mellan att söka och att beta:
-    #
-    #     intag = dt · a · B / (1 + a · h · B)
-    #
-    # där B är tillgänglig växtmassa inom räckhåll, `a` är sökeffektiviteten
-    # och `h` hanteringstiden per kilo. Vid stor B går intaget mot dt/h, alltså
-    # samma tak som förut; vid liten B faller det proportionellt mot B i
-    # stället för att ligga kvar på aptiten.
-    #
-    # **Formen var inte tidsstegsinvariant.** `a` har enheten 1/månad och `B`
-    # är massan inom räckhåll. Sedan 0172 är `B = täthet · svept yta` och ytan
-    # växer med `dt`, så `dt · a · B` växer som **`dt²`**: att halvera
-    # tidssteget fjärdedelar intaget. Tiden räknades två gånger — en gång i
-    # `dt` och en gång i den yta söktiden hunnit täcka.
-    #
-    # Härledd ur tidsbudgeten med svept yta som sökmekanism blir formen
-    #
-    #     N = φ·B / (1 + h·φ·B/dt)
-    #
-    # där `φ` är den **andel av beståndet inom den svepta ytan som betas av
-    # under en passage** — dimensionslös, och därmed en egenskap hos djuret och
-    # inte hos tidssteget. Vid liten `B` går intaget mot `φ·B`, vid stor mot
-    # `dt/h`; **båda skalar som `dt¹`**, vilket är vad en storhet per tidsenhet
-    # ska göra.
-    #
-    # `φ = dt · a` gör uttrycket algebraiskt identiskt med det gamla vid
-    # `dt = 0,02`. Patchen ändrar alltså ingenting nu och allt vid ett
-    # kadensbyte.
-    graze_take_frac: float = 0.09    # andel av beståndet som betas per passage
+    # Hollings typ II med en svept yta (`graze_take_frac`, `graze_handle_h`,
+    # `_svept_yta`, 0171–0172) utgick i 0424. Intaget under ticken är Shipleys
+    # intagstakt vid den åtkomliga tätheten där djuret står, gånger den tid
+    # av ticken som inte gick åt till att gå (`Agent._perform_feeding`,
+    # `Population._consume_flora_from_store`, `docs/synens-axlar.md` 10).
 
-    # Hanteringstid per kilo. **`h` och `eat_rate` var samma tal** (`eat_rate`
-    # utgick i 0260; `h` står kvar till betet räknas ur tuggan). Kommentaren
-    # sade det själv: *h är satt så att taket blir 1,8 kg per tick, vilket är
-    # den uppmätta maximala aptiten*. Och `1 / eat_rate = 1 / 90 = 0,0111`
-    # exakt. Mättnadsasymptoten är alltså inte en hanteringstid utan aptiten
-    # skriven en andra gång, och de två kan inte motsäga varandra eftersom den
-    # ena härleddes ur den andra.
-    #
-    # En verklig hanteringstid för ett litet betesdjur är omkring en timme per
-    # kilo — bett på ungefär ett gram, ett bett i sekunden, plus tuggning.
-    # 0,0111 månader är **8,1 timmar** per kilo, alltså åtta gånger för långsamt.
-    #
-    # Rättas den blir hanteringsasymptoten 14,6 kg per tick och binder aldrig;
-    # djuret blir söktidsbegränsat över hela det relevanta intervallet och
-    # aptiten blir det enda taket. Det är sannolikt rätt fysiologi — ett
-    # betesdjur på god mark är magbegränsat, inte tuggbegränsat — men det är en
-    # beteendeändring och hör till en egen patch tillsammans med `eat_rate`.
-    graze_handle_h: float = 0.0111   # månader per kg
-
-    # Betesgrannskapets radie i celler: fönstret som **tätheten** skattas ur.
-    # Den säger var organismen är, inte hur mycket den hinner beta av — det
-    # senare är den svepta ytan nedan. Radie 1 mätte bäst i 0171 och är
-    # oförändrad.
+    # Betesgrannskapets radie i celler: de celler tuggan tas ur, närmaste
+    # plantan först (0418). Radie 1 mätte bäst i 0171 och är oförändrad.
     graze_reach_cells: int = 1
-
-    # Beteräckvidden som andel av kroppens linjära skala, `phenotype.body_depth`.
-    # Fyra kroppslängder ger 48 cm för en tvåkilos kropp — så långt den sträcker
-    # sig ut från sin ståplats för att nypa av.
-    #
-    # Dimensionslös och kroppsskalad av samma skäl som djupmåttet i 7023: ett
-    # större djur når längre, och det ska följa av massan i stället för av ett
-    # tal. Det ger också en allometrisk axel som saknats — betesytan växer som
-    # `M^⅓` medan behovet växer som `M^¾`, vilket är varför stora betare behöver
-    # större hemområden.
-    graze_reach_k: float = 4.0
 
     # **Bansträckan under födosök**, i längdenheter per månad.
     #
@@ -805,9 +743,9 @@ class AgentParams:
     # Vid den massan är banan alltså oförändrad, och allt annat följer kroppen.
     # Betesytan går då som `M^0,58` och gradienten från M^−0,42 till M^−0,17.
     #
-    # Storheten läses på två ställen — betesytan i `_svept_yta` och
-    # rörelsearbetet i `_integrate_motion` — och båda går genom
-    # `Agent._bansträcka` så att de inte kan glida isär.
+    # Storheten läste på två ställen, betesytan i `_svept_yta` och
+    # rörelsearbetet i `_integrate_motion`. Betesytan utgick i 0424; kvar är
+    # rörelsearbetet, genom `Agent._bansträcka`.
     forage_ref_mass_kg: float = 1.2
     forage_mass_exp: float = 0.25
 
@@ -5269,35 +5207,6 @@ class Agent:
         return max(0.0, float(self.AP.forage_path_rate) * float(dt) * skala
                    * float(self.body.funktionell_andel()))
 
-    def _svept_yta(self, dt: float) -> float:
-        """
-        Ytan organismen betar av under ett tick, i cellareor.
-
-        En kapsel: bansträckan svept med beteräckvidden, plus halvcirkeln kring
-        ståplatsen.
-
-            A = 2 · r · L  +  π · r²
-
-        `L` är **bansträckan** och inte förflyttningen — se
-        `AgentParams.forage_path_rate` för varför de skiljer sig med två
-        tiopotenser. Ett stillastående djur får `π r²`, alltså vad det når utan
-        att flytta sig.
-
-        Det gör ytan till en storhet med enhet i stället för ett antal celler
-        som geometrin råkar lämna över, och det är den storheten
-        `graze_take_frac` verkar på. Framför allt: den **följer av
-        `dt`**. Ett dygnstick ger en 1,6 gånger längre bana och därmed 1,6
-        gånger ytan, utan att någon konstant behöver sättas om.
-
-        Sedan 0223 följer den också av **massan**: `r ∝ M^⅓` som förut, men
-        `L ∝ M^0,25` i stället för att vara massfri, så att ytan går som
-        `M^0,58` och inte `M^⅓`. Se `Agent._bansträcka`.
-        """
-        r = float(self.AP.graze_reach_k) * body_depth(
-            self.body.M_lean_wet(), float(getattr(self.pheno, "structure", 0.25)))
-        L = self._bansträcka(dt)
-        return 2.0 * r * L + math.pi * r * r
-
     def energibehov_kg(self) -> float:
         """
         Rå föda som energin kräver, i kilo, utan tak.
@@ -5411,7 +5320,7 @@ class Agent:
         world: World,
         dt: float,
         allow_eat: float,
-        gick: bool = False,
+        fart: float = 0.0,
     ) -> tuple[float, float, float, float, float, float, float, float, float, float]:
         """
         Returnerar (kg_levande, kg_detritus, energi_levande_J, energi_detritus_J,
@@ -5458,13 +5367,22 @@ class Agent:
         # `allow_eat` och födoanspråkets styrka. Den behöver inte längre också
         # bestämma mängden.
         diet = float(getattr(self.pheno, "diet", 0.5))
+        # **Betestiden** (0424, `docs/synens-axlar.md` 10, "Ätandet"): ticken
+        # minus tiden det tog att gå tickens sträcka i färdfart. Intaget
+        # under den tiden är Shipleys intagstakt vid den åtkomliga tätheten
+        # där djuret står (`Population._consume_flora_from_store`).
+        M_kg = max(1e-6, float(self.body.M_lean_wet()))
+        t_tick = float(dt) / float(DYGN) * 1440.0
+        t_fard = abs(float(fart)) * float(dt) * LENGTH_UNIT_M / float(fardfart_m_min(M_kg))
+        t_bete = max(0.0, t_tick - t_fard)
         got_l, got_d, e_l, e_d, betesplats = world.consume_food(
             self.x,
             self.y,
             amount=want_kg,
             diet=diet,
             reach=int(self.AP.graze_reach_cells),
-            svept=self._svept_yta(dt),
+            M_kg=M_kg,
+            t_bete_min=t_bete,
         )
         # **Betesvandringen** (0418, `docs/synens-axlar.md`). Djuret betar av
         # plantorna närmast först och står efter tuggan vid den sista det
@@ -5477,7 +5395,7 @@ class Agent:
         # står kvar där. Förut drog betet det tillbaka: närmaste plantan var
         # ofta den det stod vid, och i 69 % av fallen efter en förflyttning
         # gick det tillbaka till exakt sin startpunkt, utan kostnad.
-        if betesplats is not None and not gick:
+        if betesplats is not None and not float(fart) > 0.0:
             self._ga_till_betet(float(betesplats[0]), float(betesplats[1]))
 
         herb_eff, scav_eff = diet_efficiency(diet)
@@ -5889,7 +5807,7 @@ class Agent:
             world=world,
             dt=dt,
             allow_eat=float(plan.allow_eat),
-            gick=float(speed) > 0.0,
+            fart=float(speed),
         )
     
         activity = self._activity_proxy(

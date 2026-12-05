@@ -131,12 +131,11 @@ Jästa andelar: 11 % vid 100 g, 26 % vid 2 kg, 70 % vid 500 kg, mot uppmätta
 
 ### Hur mycket djuret äter
 
-- **Betesytan** `A = 2rL + πr²`, med `r = graze_reach_k · body_depth(M_lean_wet)`
-  (∝ M^⅓) och bansträckan `L = forage_path_rate · dt · (M/1,2 kg)^0,25 ·
-  funktionell_andel()` (0223, 0229). Ytan går som M^0,58.
-- **Hollings typ II** mot tillgänglig massa, `graze_handle_h = 0,0111` mån/kg,
-  samma tal som `eat_rate = 90` kg/mån (0176). Kadaver har ingen funktionell
-  respons (öppet, F5).
+- **Tuggans tak** (0424, `docs/synens-axlar.md` 10, "Ätandet"): Shipleys
+  intagstakt `I(M, ρ_åtk)` i den cell djuret står i, gånger betestiden, som är
+  ticken minus tiden att gå tickens sträcka i färdfart. Ersatte betesytan
+  `2rL + πr²` och Hollings typ II (`graze_take_frac`, `graze_handle_h`,
+  0171–0176). Kadaver har ingen funktionell respons (öppet, F5).
 - **Aptiten** (`Agent.onskat_intag_kg`): reservens återstående utrymme plus
   förra tickens förbrukning, delat med senast uppmätta assimilationsandel,
   kapat vid `eat_rate · dt` (0189). **Den räknar utrymme och förbrukning i

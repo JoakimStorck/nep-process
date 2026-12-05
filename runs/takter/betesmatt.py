@@ -6,7 +6,8 @@ skriptet kopplar in sig i en körning och mäter per djur och tick.
 
 Per tugga (`_consume_flora_from_store`):
   vill   den begärda mängden (aptiten, `amount`)
-  tak    Hollings tak ur grannskapets skottmassa och den svepta ytan
+  tak    tuggans tak: Hollings med svept yta före 0424, Shipleys
+         intagstakt i egna cellen gånger betestiden från 0424
   ätbart bladen ovanför meristemrefugen i betesfönstret
   fick   det som togs
   gräns  'mätt' (fick ≥ 0,99 vill), 'tak' (taket < vill och fick ≥ 0,99 tak),
@@ -40,25 +41,39 @@ dygn_fick = {}
 orig_tugga = popmod.Population._consume_flora_from_store
 
 
-def tugga(self, x, y, amount, max_radius=1, svept=0.0):
+def tugga(self, x, y, amount, max_radius=1, M_kg=0.0, t_bete_min=0.0, svept=None):
     st = self.store
     cell0 = int(self.grid.cell_of(float(x), float(y)))
     cells = np.asarray(self.grid.cells_within(cell0, int(max_radius)), dtype=np.int64)
-    av = st.flora_cell_mass[cells]
-    B = float(av.mean()) * float(svept) if (svept > 0.0 and av.size) else float(av.sum())
-    AP = self.AP
-    phi, h_t = float(AP.graze_take_frac), float(AP.graze_handle_h)
-    dt_ = max(1e-12, float(self.WP.dt))
-    tak = phi * B / (1.0 + h_t * phi * B / dt_) if B > 0.0 else 0.0
-    fl = np.asarray(st.flora_slots_in_cells(cells), dtype=np.int64)
-    fl = fl[st.alive[fl] & (st.kind[fl] == 1)]
     keep = 1.0 + max(0.0, float(self.PP.flora_meristem_frac))
-    m = st.mass[fl].astype(np.float64)
-    r = st.flora_root_mass[fl].astype(np.float64)
-    bl = np.maximum(0.0, np.maximum(0.0, m - np.minimum(m, r)) * (1.0 - st.structure[fl])
-                    - st.flora_leaf_deficit[fl])
-    atb = float(np.maximum(0.0, bl - (keep - 1.0) * r).sum())
-    got, e = orig_tugga(self, x, y, amount, max_radius=max_radius, svept=svept)
+
+    def atbart(cc):
+        fl = np.asarray(st.flora_slots_in_cells(np.asarray(cc, dtype=np.int64)), dtype=np.int64)
+        fl = fl[st.alive[fl] & (st.kind[fl] == 1)]
+        m = st.mass[fl].astype(np.float64)
+        r = st.flora_root_mass[fl].astype(np.float64)
+        bl = np.maximum(0.0, np.maximum(0.0, m - np.minimum(m, r)) * (1.0 - st.structure[fl])
+                        - st.flora_leaf_deficit[fl])
+        return float(np.maximum(0.0, bl - (keep - 1.0) * r).sum())
+    if svept is not None:
+        # Före 0424: Hollings tak ur grannskapets skottmassa och den svepta ytan.
+        av = st.flora_cell_mass[cells]
+        B = float(av.mean()) * float(svept) if (svept > 0.0 and av.size) else float(av.sum())
+        AP = self.AP
+        phi, h_t = float(AP.graze_take_frac), float(AP.graze_handle_h)
+        dt_ = max(1e-12, float(self.WP.dt))
+        tak = phi * B / (1.0 + h_t * phi * B / dt_) if B > 0.0 else 0.0
+        kw = {"svept": svept}
+    else:
+        # 0424: Shipleys intagstakt i den egna cellen gånger betestiden.
+        import phenotype as _ph
+        rho = atbart([cell0]) / (_ph.LENGTH_UNIT_M ** 2)
+        tak = float(_ph.intagstakt_kg_min(max(1e-6, M_kg), rho)) * max(0.0, t_bete_min)
+        T.setdefault("rho_g_m2", []).append(1000.0 * rho)
+        T.setdefault("t_bete", []).append(t_bete_min)
+        kw = {"M_kg": M_kg, "t_bete_min": t_bete_min}
+    atb = atbart(cells)
+    got, e = orig_tugga(self, x, y, amount, max_radius=max_radius, **kw)
     vill = float(amount)
     T["vill"].append(vill); T["tak"].append(tak); T["atbart"].append(atb); T["fick"].append(float(got))
     if got >= 0.99 * vill:
@@ -161,6 +176,8 @@ res = {
     "atbart_vid_brist_g": kv(1000 * np.asarray(T.get("atbart_vid_brist", [0.0]))),
     "brist_utanfor": int(sum(1 for c in T.get("cell0_vid_brist", []) if c < 0)),
     "djur_slut": len(pop.agents),
+    "rho_g_m2": kv(T.get("rho_g_m2", [])),
+    "t_bete_min": kv(T.get("t_bete", [])),
 }
 json.dump(res, open(ut, "w"), ensure_ascii=False, indent=1)
 print(json.dumps(res, ensure_ascii=False))

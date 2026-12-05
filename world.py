@@ -2115,7 +2115,8 @@ class World:
     def consume_food(self, x: float, y: float, amount: float,
                      diet: float = 0.5,
                      reach: int = 1,
-                     svept: float = 0.0) -> Tuple[float, float, float, float]:
+                     M_kg: float = 0.0,
+                     t_bete_min: float = 0.0) -> Tuple[float, float, float, float]:
         """
         Reservkonsumtion i World när ingen hook är satt: bara kadaver.
 
@@ -2124,9 +2125,9 @@ class World:
         via `consume_food_hook`; utan hook finns bara kadaverpoolen, som World
         äger själv.
 
-        `reach` är betesgrannskapets radie i celler — fönstret tätheten skattas
-        ur. `svept` är den yta organismen hinner beta av under ticket, i
-        cellareor; se `Agent._svept_yta`.
+        `reach` är betesgrannskapets radie i celler. `M_kg` och `t_bete_min`
+        sätter tuggans tak på växtmassan (0424); se
+        `Population._consume_flora_from_store`.
 
         Returnerar (kg_levande, kg_detritus, energi_levande_J, energi_detritus_J,
         betesplats), där betesplatsen är platsen för den sista planta djuret
@@ -2134,7 +2135,7 @@ class World:
         """
         hook = getattr(self, "consume_food_hook", None)
         if hook is not None:
-            return hook(x, y, amount, diet, reach, svept)
+            return hook(x, y, amount, diet, reach, M_kg, t_bete_min)
     
         amt = float(amount)
         if not math.isfinite(amt) or amt <= 0.0:

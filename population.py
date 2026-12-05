@@ -2991,13 +2991,19 @@ class Population:
         return created
 
     def _consume_flora_from_store(self, x: float, y: float, amount: float,
-                                  max_radius: int = 1,
-                                  svept: float = 0.0) -> tuple[float, float]:
+                                  max_radius: int = 1, M_kg: float = 0.0,
+                                  t_bete_min: float = 0.0) -> tuple[float, float]:
         """
         Konsumera växtmassa från diskret flora i OrganismStore via gemensamt spatialindex.
 
         Returnerar (kg, energi_J). Varje betad individ bidrar med energi enligt
         sin egen strukturandel, så en seg växt ger mindre per kilo än en mjuk.
+
+        **Betet ur tuggan** (0424, `docs/synens-axlar.md` 10, "Ätandet").
+        Uttaget är högst Shipleys intagstakt `I(M, ρ_åtk)` gånger betestiden
+        `t_bete_min`, där `ρ_åtk` är bladen ovanför meristemrefugen i den cell
+        djuret står i, per m². Det är samma täthet och samma intagstakt som
+        tidsbudgeten väljer målet med (`_budget_mal`).
 
         Plantorna betas närmast först, och platsen för den sista plantan som
         djuret betade läggs i `self._betesplats` (0418); `consume_food` lämnar
@@ -3016,62 +3022,38 @@ class Population:
         # `cells_within` ger ringarna i ordning utan dubbletter.
         ordered_cells = self.grid.cells_within(cell0, int(max_radius))
 
-        # Funktionell respons av Hollings typ II, härledd ur att betandet tar
-        # tid. Tillgänglig massa inom räckhåll räknas först; efterfrågan kapas
-        # sedan av vad söktid och hanteringstid medger under en tick. Se
-        # AgentParams.graze_handle_h för härledningen av talen.
-        #
-        # Tillgängligheten läses ur `store.flora_cell_mass`, som redan är
-        # summan av `max(0, massa - rotmassa)` per cell — alltså exakt det
-        # skottförråd betningshorisonten ser. Den byggdes förut om plantvis i
-        # en Python-loop vid varje tugga: 13,5 plantor och 12,5 celluppslag per
-        # anrop, 91 av betningens 101 mikrosekunder, för ett tal som redan låg
-        # färdigt. Fältet är fräscht under faunapassen eftersom bara betningen
-        # ändrar floramassa efter florapasset, och betningen skriver av sig
-        # nedan.
         cells = np.asarray(ordered_cells, dtype=np.int64)
-        cell_avail = self.store.flora_cell_mass[cells]
-
-        # **Tillgången är täthet gånger svept yta.**
-        #
-        # Summan över en cellmängd hängde på hur många celler geometrin råkade
-        # lämna över, och den funktionella responsen var kalibrerad mot det —
-        # kommentaren där namnger sjucellsskivans "omkring 76 kg" i klartext.
-        # När 0170 bytte skivan mot vägen föll antalet till 1,5 och beståndet
-        # med det. Ett tak som flyttar sig när geometrin ändras är inte en
-        # funktionell respons.
-        #
-        # Nu skattas **tätheten** ur grannskapet och **mängden** ur den yta
-        # organismen hinner svepa. Vid dagens fart ger det 7,0 cellareor, alltså
-        # samma tal som 0171 — men det talet följer nu av `dt` och av kroppens
-        # räckvidd i stället för av ett cellantal.
-        if svept > 0.0 and cell_avail.size:
-            B = float(cell_avail.mean()) * float(svept)
-        else:
-            B = float(cell_avail.sum())
-        if B > 0.0:
-            AP = self.AP
-            # Tidsstegsinvariant Hollings typ II; se `AgentParams.graze_take_frac`.
-            # `phi·B` är vad som betas av per passage, `dt/h` hanteringstakets
-            # gräns, och båda skalar som `dt` eftersom `B` bär tickets svepta
-            # yta sedan 0172.
-            phi = float(AP.graze_take_frac)
-            h_t = float(AP.graze_handle_h)
-            dt_ = max(1e-12, float(self.WP.dt))
-            cap = phi * B / (1.0 + h_t * phi * B / dt_)
-            if cap < amt:
-                amt = cap
-        if amt <= 1e-12:
-            return 0.0, 0.0
-
-        # Girigheten är oförändrad men slås upp lat. Hollings tak gör tuggan
-        # liten mot vad som står inom räckhåll, och mätt rör den 1,22 plantor
-        # per anrop. Att slå upp alla tolv cellernas slotar för att sedan bryta
-        # i den första var tolv gånger för mycket arbete. Tomma celler hoppas
-        # över på fältet i stället för via spatialindexet.
+        st_ = self.store
         # Refugen ligger i skottet men mäts mot roten; se
         # `PopParams.flora_meristem_frac`.
         meristem_keep = 1.0 + max(0.0, float(self.PP.flora_meristem_frac))
+
+        # **Tuggans tak** (0424). Ersätter Hollings typ II med svept yta
+        # (0171–0172), vars konstanter var kalibrerade mot en sjucellsskiva
+        # och en median­massa. Shipleys form har källor för varje del: tuggan
+        # är det munnen når i den glesa regimen och munnens tak i den täta,
+        # tiden per tugga bitet plus tuggningen (`phenotype.intagstakt_kg_min`).
+        # Tätheten läses färsk vid varje tugga, så djur som betat cellen
+        # tidigare i ticken har redan sänkt den.
+        _fc = np.asarray(st_.flora_slots_in_cells(np.array([cell0], dtype=np.int64)),
+                         dtype=np.int64)
+        _fc = _fc[st_.alive[_fc] & (st_.kind[_fc] == 1)]
+        if _fc.size:
+            _m = st_.mass[_fc].astype(np.float64)
+            _r = st_.flora_root_mass[_fc].astype(np.float64)
+            _bl = np.maximum(0.0, np.maximum(0.0, _m - np.minimum(_m, _r))
+                             * (1.0 - st_.structure[_fc].astype(np.float64))
+                             - st_.flora_leaf_deficit[_fc].astype(np.float64))
+            rho = float(np.maximum(0.0, _bl - (meristem_keep - 1.0) * _r).sum()) \
+                / (_ph.LENGTH_UNIT_M ** 2)
+        else:
+            rho = 0.0
+        cap = float(_ph.intagstakt_kg_min(max(1e-6, float(M_kg)), rho)) \
+            * max(0.0, float(t_bete_min))
+        if cap < amt:
+            amt = cap
+        if amt <= 1e-12:
+            return 0.0, 0.0
 
         # **Uttaget görs cellvis och vektoriserat.**
         #
@@ -3114,7 +3096,6 @@ class Population:
         # prestanda, bitlik): ett tjugotal numpyanrop på ett hundratal plantor
         # kostade 0,076 ms per anrop vid timtick. Summorna och skrivningarna
         # nedan står kvar i numpy.
-        st_ = self.store
         if BETE_I_KARNA:
             # Hela tuggan i en kärna (0410, prestanda, bitlik med numpyvägen
             # nedan, som står kvar som referens).
@@ -4553,8 +4534,8 @@ class Population:
         return out
         
     def consume_food(self, x: float, y: float, amount: float,
-                     diet: float = 0.5, reach: int = 1,
-                     svept: float = 0.0) -> tuple[float, float, float, float]:
+                     diet: float = 0.5, reach: int = 1, M_kg: float = 0.0,
+                     t_bete_min: float = 0.0) -> tuple[float, float, float, float]:
         """
         Konsumera upp till `amount` kg, från det mest värdefulla först.
 
@@ -4575,10 +4556,9 @@ class Population:
         `diet` är alltså bara en avvägning mellan verkningsgrader, inte
         dessutom en smakriktning.
 
-        `reach` är fönstret **tätheten** skattas ur; `svept` är den yta
-        organismen hinner beta av under ticket. De två är olika storheter och
-        det är hela poängen: var den är, mot hur mycket mark den hinner möta.
-        Se `Agent._svept_yta` och `AgentParams.forage_path_rate`.
+        `reach` är betesgrannskapets radie i celler. `M_kg` och `t_bete_min`
+        är djurets magra massa och betestiden under ticken; de sätter tuggans
+        tak på växtmassan (0424, `_consume_flora_from_store`).
 
         **Förnan är inte föda.** `detritus` är nedbrytningssubstrat: dött
         organiskt material på väg mot `nutrient`, och dess konsumenter är
@@ -4632,7 +4612,8 @@ class Population:
             if want <= 0.0:
                 return 0.0
             g, e = self._consume_flora_from_store(x, y, want, max_radius=int(reach),
-                                                  svept=float(svept))
+                                                  M_kg=float(M_kg),
+                                                  t_bete_min=float(t_bete_min))
             got_l += g
             e_l += e
             return float(g)
@@ -7627,8 +7608,7 @@ class Population:
 
         Skriver `Agent._mal`: None (budgeten styr inte), `()` (står kvar) eller
         `(x, y)`. Ägare: det här passet; läsare: rörelsen i `Agent`.
-        Intaget är oförändrat: den svepta ytan och Hollings tak räknas som
-        förut, nu kring den plats djuret står på.
+        Intaget räknas med samma intagstakt där djuret står (0424).
         """
         ag = [a for a in self.agents if a.body.alive]
         for a in ag:

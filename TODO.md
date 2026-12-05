@@ -287,8 +287,13 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    plantorna står där fröet landade, djuret går till en planta i målcellen,
    betar de närmaste först och står vid den sista om det står och betar;
    svältdöden −31 % på ett år, striderna +33 % (0423 rättade 0418:s
-   bindning vid plantan, som stod för hälften av minskningen). Kvar: betet ur tuggan (intaget), vilan och värmens
-   mål.
+   bindning vid plantan, som stod för hälften av minskningen). *Betet ur
+   tuggan klart (0424):* Shipleys intagstakt i djurets cell gånger
+   betestiden. Svälten 273 → 343 och slutbeståndet 80 → 66 på ett år.
+   Djur under flockens, sällskapets och värmens anspråk får nu 21–27 % av
+   sin aptit, mot 82–96 % med den svepta ytan. **Öppet:** att flocken flyttar
+   till nytt bete som grupp, i stället för att varje djur lämnar den när
+   hungern vinner. Kvar: vilan och värmens mål.
 4. **Sikten skyms av terrängen och växterna** (användaren 4 december,
    `docs/synens-axlar.md` 4): flockande djur ska hålla sig så nära varandra
    som landskapet kräver för att se varandra. *Mätt med prob:* plantorna
