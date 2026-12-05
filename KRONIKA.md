@@ -2828,6 +2828,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0394~~ | sömnen: musens massa 0,029 kg ur Franken 2001 (Methods), inte antagen 0,025 kg | takterna, P5 punkt 5 (e) | **klart**, se nedan — tidskonstanterna ändras omkring 1 %, utfallet med timtick identiskt i åtta frön |
 | ~~0395~~ | prestanda: budgetens mål räknar bladtätheten bara i cellerna inom de betandes synvidd, inte för hela floran varje tick | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick och timtick; `oppen6-256` med timtick 72 → 49 ms per dygn i passet |
 | ~~0396~~ | prestanda: vägkostnaden i en numbakärna (`fauna_karnor.kostnad_vag_kernel`), samma uttryck prov för prov | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick och timtick; 0,054 → 0,007 ms per anrop, `oppen6-256` med timtick 663 → 613 ms per dygn |
+| ~~0397~~ | prestanda: betets uppslag, det ätbara och den giriga tuggan i en numbakärna (`fauna_karnor.bete_uttag_kernel`); summorna och skrivningarna kvar i numpy | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick och timtick; uttaget 80 → 50 ms per dygn, `oppen6-256` med timtick 613 → 588 ms per dygn |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3053,6 +3054,48 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Betets uttag i en numbakärna (0397)
+
+Prestandapatch, bitlik. `Population._consume_flora_from_store` gjorde ett
+tjugotal numpyanrop på ett hundratal plantor:
+
+- uppslaget i spatialindexet (`slots_in_cells`);
+- sex hämtningar med typbyte;
+- det ätbara, den kumulativa summan och gränsen.
+
+Med timtick i `oppen6-256` kostade det 0,076 ms per anrop och 80 ms per
+simulerat dygn.
+
+**Ändringen.** `fauna_karnor.bete_uttag_kernel` gör uppslaget, det
+ätbara och tuggan i en kärna:
+
+- slotarna i cellernas ordning, som `slots_in_cells`;
+- det ätbara med samma uttryck;
+- tuggan med samma löpande summa som `np.cumsum` och samma gräns som
+  `searchsorted(side="left")`. När allt ätbart ryms tas det orört, som
+  förut.
+
+Summorna (`take.sum()`, energin) och skrivningarna till store:n står kvar
+i numpy. Numpys parvisa summering är därför oförändrad.
+
+**Prövat:**
+
+- *Direkt jämförelse* (`runs/p0397/betekoll.py`): kärnan mot numpyvägen
+  anrop för anrop, med slotarna, massan, strukturen, D och uttaget bit för
+  bit. Alla lika i 27 151 anrop (`oppen6` med timtick, 1 000 tick) och
+  7 992 anrop (`oppen6` vid dygnstick, 300 tick, frö 3).
+- *Bitprov*, noll skillnad:
+  - `oppen6` 400 tick frö 1;
+  - `oppen6-256` 60 tick frö 2;
+  - `oppen6` med timtick 720 tick frö 1;
+  - `oppen6-256` med timtick 360 tick frö 2.
+
+**Vinst** (`runs/p0395/tid.py`, `oppen6-256` med timtick, frö 2, dygn
+15–25):
+
+- uttaget 80 → 50 ms per dygn (0,076 → 0,047 ms per anrop);
+- hela dygnet 613 → 588 ms.
 
 ### Vägkostnaden i en numbakärna (0396)
 

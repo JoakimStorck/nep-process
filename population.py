@@ -25,6 +25,7 @@ import json
 import time as _time
 
 import phenotype as _ph
+from fauna_karnor import bete_uttag_kernel
 from phenotype import (
     _T_SOC,
     _T_DIET,
@@ -2963,38 +2964,26 @@ class Population:
         # konkatenering, så de sju cellernas hundrafyrtio plantor blir en
         # array-operation i stället för sjuttio små.
         E_lab = float(self.WP.E_labile_J_per_kg)
-        sl = self.store.slots_in_cells(cells)
-        if sl.size == 0:
-            return 0.0, 0.0
-        sl = np.asarray(sl, dtype=np.int64)
-
-        m = self.store.mass[sl].astype(np.float64, copy=False)
-        ok = (self.store.alive[sl]) & (self.store.kind[sl] == 1) & (m > 1e-12)
         # **Betet tar bladen** (0261, docs/vaxternas-livscykel.md 10.1). Det
         # ätbara är bladen, `skott · (1 − s) − D`, minus refugen `meristem ·
         # rot`, som ligger kvar i skottets bas. Stammen äts inte.
-        _rot = self.store.flora_root_mass[sl].astype(np.float64, copy=False)
-        _st = self.store.structure[sl].astype(np.float64, copy=False)
-        _D0 = self.store.flora_leaf_deficit[sl].astype(np.float64, copy=False)
-        _blad = np.maximum(0.0, np.maximum(0.0, m - np.minimum(m, _rot)) * (1.0 - _st) - _D0)
-        ed = _blad - _rot * (meristem_keep - 1.0)
-        ed = np.where(ok, ed, 0.0)
-        np.maximum(ed, 0.0, out=ed)
-        if not ed.any():
-            return 0.0, 0.0
-
+        #
         # Girigheten i samma ordning som förut: fyll tuggan ur den första
         # plantan, sedan nästa, tills den är full. `slots_in_cells` bevarar
         # cellernas ordning, och `cells_within` ger ringarna inifrån och ut, så
         # ordningen är densamma som den gamla nästlade loopens.
-        cs = np.cumsum(ed)
-        if cs[-1] <= amt:
-            take = ed
-        else:
-            k = int(np.searchsorted(cs, amt, side="left"))
-            take = ed.copy()
-            take[k + 1:] = 0.0
-            take[k] = amt - (cs[k - 1] if k > 0 else 0.0)
+        #
+        # Uppslaget, det ätbara och tuggan räknas i en numbakärna (0397,
+        # prestanda, bitlik): ett tjugotal numpyanrop på ett hundratal plantor
+        # kostade 0,076 ms per anrop vid timtick. Summorna och skrivningarna
+        # nedan står kvar i numpy.
+        st_ = self.store
+        sl, m, _st, _D0, take, n_ed = bete_uttag_kernel(
+            cells, st_.idx_cells, st_.idx_starts, st_.cell_slots, st_.alive,
+            st_.kind, st_.mass, st_.flora_root_mass, st_.structure,
+            st_.flora_leaf_deficit, float(amt), float(meristem_keep))
+        if sl.size == 0 or n_ed == 0:
+            return 0.0, 0.0
 
         tot_take = float(take.sum())
         if tot_take <= 1e-12:

@@ -152,3 +152,76 @@ def kostnad_vag_kernel(x, y, ca, sa, R, n_prov, CS, RS, W, H, rc_cell,
                 forsta = False
         out[i] = max(best, 0.0)
     return out
+
+
+@njit(cache=True)
+def bete_uttag_kernel(cells, idx_cells, idx_starts, cell_slots, alive, kind,
+                      mass, root, structure, deficit, amt, meristem_keep):
+    """
+    Uppslaget och den giriga tuggan i `Population._consume_flora_from_store`
+    (prestanda, bitlikt med numpyvägen):
+
+    - slotarna i `cells` i cellernas ordning, som `OrganismStore.slots_in_cells`;
+    - det ätbara per planta, `max(0, max(0, max(0, m − min(m, rot)) · (1 − s)
+      − D) − rot · (keep − 1))`, noll för döda, icke-växter och `m ≤ 1e-12`;
+    - uttaget: tuggan fylls ur plantorna i tur och ordning tills `amt` är
+      nådd, med samma löpande summa som `np.cumsum` och samma gräns som
+      `searchsorted(side="left")`.
+
+    Returnerar `(sl, m, s, D0, take, n_ätbart)`, där `n_ätbart` är antalet
+    plantor med något ätbart. Summorna och skrivningarna gör anroparen i
+    numpy, så att summeringsordningen är oförändrad.
+    """
+    nidx = idx_cells.shape[0]
+    tot = 0
+    for ci in range(cells.shape[0]):
+        c = cells[ci]
+        i = np.searchsorted(idx_cells, c)
+        if i < nidx and idx_cells[i] == c:
+            tot += idx_starts[i + 1] - idx_starts[i]
+    sl = np.empty(tot, dtype=np.int64)
+    p = 0
+    for ci in range(cells.shape[0]):
+        c = cells[ci]
+        i = np.searchsorted(idx_cells, c)
+        if i < nidx and idx_cells[i] == c:
+            for k in range(idx_starts[i], idx_starts[i + 1]):
+                sl[p] = cell_slots[k]
+                p += 1
+    m = np.empty(tot, dtype=np.float64)
+    s = np.empty(tot, dtype=np.float64)
+    D0 = np.empty(tot, dtype=np.float64)
+    ed = np.zeros(tot, dtype=np.float64)
+    n_ed = 0
+    for k in range(tot):
+        j = sl[k]
+        mk = np.float64(mass[j])
+        rk = np.float64(root[j])
+        sk = np.float64(structure[j])
+        dk = np.float64(deficit[j])
+        m[k] = mk
+        s[k] = sk
+        D0[k] = dk
+        blad = max(0.0, max(0.0, mk - min(mk, rk)) * (1.0 - sk) - dk)
+        e = blad - rk * (meristem_keep - 1.0)
+        if alive[j] and kind[j] == 1 and mk > 1e-12 and e > 0.0:
+            ed[k] = e
+            n_ed += 1
+    take = ed.copy()
+    if n_ed > 0 and tot > 0:
+        # `cs[-1] <= amt`: allt ätbart tas, som numpyvägen.
+        cs = 0.0
+        for k in range(tot):
+            cs = cs + ed[k]
+        if not (cs <= amt):
+            # Första k där den löpande summan når `amt` (searchsorted, left).
+            cs = 0.0
+            for k in range(tot):
+                cs_forra = cs
+                cs = cs + ed[k]
+                if cs >= amt:
+                    take[k] = amt - (cs_forra if k > 0 else 0.0)
+                    for kk in range(k + 1, tot):
+                        take[kk] = 0.0
+                    break
+    return sl, m, s, D0, take, n_ed
