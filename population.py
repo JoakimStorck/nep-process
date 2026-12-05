@@ -6137,15 +6137,28 @@ class Population:
             self._rand_inat = np.arctan2(-uy, -ux)
         rc = self._randceller
         made = 0
+        # **Invandring i grupp** (0390, användarens beslut 4 december,
+        # `docs/varldens-skala.md` 5.3 punkt 5): en flock korsar linjen
+        # tillsammans. Mallen är en levande individ och dess flock
+        # (`_grupp_ur`), och gruppen kommer in vid samma randcell med samma
+        # kurs. Antalet `k` är individer som förut, och den sista gruppen
+        # kortas till det som återstår, så att bandets bokföring är
+        # oförändrad: varje medlem tas ur bandet. Ett varv per grupp; ett
+        # varv där randcellen står under vatten är förbrukat, som förut.
         for _ in range(k):
-            if len(self.agents) >= int(self.PP.max_pop):
+            if made >= k or len(self.agents) >= int(self.PP.max_pop):
                 break
             if self.agents:
-                f = self._mall_ur(self.agents[int(self.rng.integers(len(self.agents)))])
+                grupp = self._grupp_ur(self.agents[int(self.rng.integers(len(self.agents)))])
+                mallar = [self._mall_ur(g) for g in grupp]
             elif self._mallar:
-                f = self._mallar[int(self.rng.integers(len(self._mallar)))]
+                # En tom region har bara stickproven, och deras flockar finns
+                # inte kvar: gruppen är en individ.
+                grupp = None
+                mallar = [self._mallar[int(self.rng.integers(len(self._mallar)))]]
             else:
                 break
+            mallar = mallar[:k - made]
             for _ in range(_TORR_FORSOK):
                 ii = int(self.rng.integers(rc.size))
                 c = int(rc[ii])
@@ -6156,10 +6169,71 @@ class Population:
             else:
                 continue
             kurs = float(self._rand_inat[ii]) + math.asin(2.0 * float(self.rng.random()) - 1.0)
-            self._invandra(f, x, y, kurs)
-            self._rho_ute -= 1.0 / A_ute
-            made += 1
+            nya = []
+            for j, f in enumerate(mallar):
+                if len(self.agents) >= int(self.PP.max_pop):
+                    break
+                xj, yj = x, y
+                if j > 0:
+                    # Medlemmarna står inom randcellen kring den första: en
+                    # skiva med cellens inre radie, som ryms i cellen.
+                    rr = 0.5 * float(G.COL_SPACING) * math.sqrt(float(self.rng.random()))
+                    th = 2.0 * math.pi * float(self.rng.random())
+                    xj = x + rr * math.cos(th)
+                    yj = y + rr * math.sin(th)
+                nya.append(self._invandra(f, xj, yj, kurs))
+                self._rho_ute -= 1.0 / A_ute
+                made += 1
+            if grupp is not None and len(nya) > 1:
+                self._knyt_grupp(grupp[:len(nya)], nya)
         return made
+
+    def _grupp_ur(self, mall: Agent) -> list:
+        """
+        Mallen och dess flock (0390). Varje levande kamrat i mallens
+        `_flock` följer med sannolikheten lika med mallens affinitet till
+        den: bandet är lika starkt som sannolikheten att gå tillsammans, och
+        ingen tröskel behöver väljas. Kamraterna dras i id-ordning, så att
+        samma frö ger samma grupp. Mallen står först.
+        """
+        fl = getattr(mall, "_flock", None) or {}
+        if not fl:
+            return [mall]
+        av_id = {int(q.id): q for q in self.agents if q.body.alive}
+        grupp = [mall]
+        for cid in sorted(fl):
+            q = av_id.get(int(cid))
+            if q is None or q is mall:
+                continue
+            if float(self.rng.random()) < float(fl[cid]):
+                grupp.append(q)
+        return grupp
+
+    def _knyt_grupp(self, forlagor: list, nya: list) -> None:
+        """
+        De nya i en grupp känner varandra som förlagorna gjorde (0390):
+        affiniteten från `nya[i]` till `nya[j]` är förlagornas, och var
+        kamraten sågs senast är platsen där gruppen kom in. Utan det vore
+        gruppen främlingar som råkar stå i samma cell.
+        """
+        for i, a in enumerate(nya):
+            fl_o = getattr(forlagor[i], "_flock", None) or {}
+            fl = getattr(a, "_flock", None)
+            if fl is None:
+                fl = {}
+                a._flock = fl
+            sett = getattr(a, "_flock_sett", None)
+            if sett is None:
+                sett = {}
+                a._flock_sett = sett
+            for j, b in enumerate(nya):
+                if j == i:
+                    continue
+                w = float(fl_o.get(int(forlagor[j].id), 0.0))
+                if w <= 0.0:
+                    continue
+                fl[int(b.id)] = w
+                sett[int(b.id)] = (float(b.x), float(b.y), float(b.heading))
 
     def _mall_ur(self, a: Agent) -> dict:
         """Mallen för en invandrare: arvsmassan och kroppens tillstånd hos `a`."""
@@ -6168,7 +6242,7 @@ class Population:
                     M_slow=float(b.M_slow), N_pool=float(getattr(b, "N_pool", 0.0)),
                     W=float(b.W), D=float(b.D), alder=float(self.t) - float(a.birth_t))
 
-    def _invandra(self, f: dict, x: float, y: float, kurs: float) -> None:
+    def _invandra(self, f: dict, x: float, y: float, kurs: float) -> Agent:
         """Skapa en invandrare ur mallen `f` på platsen (x, y) med kursen `kurs`."""
         g = child_genome_from_parent(f["genome"], rng=self.rng, cfg=self.MC)
         a = Agent(AP=self.AP, genome=g, x=x, y=y, heading=float(kurs))
@@ -6221,6 +6295,7 @@ class Population:
         self.agents.append(a)
         self._n_invandrare += 1
         self._fauna_slots(rebuild=True)
+        return a
 
     def _flush_body_outputs(self, a: Agent) -> None:
         """

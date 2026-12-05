@@ -843,6 +843,34 @@ slumpmässigt har därför nollflöde över randen i förväntan:
   och dess flock, och gruppen kommer in tillsammans vid samma randcell.
   Bandets bokföring är oförändrad: varje medlem tas ur bandet.
 
+  *Byggt i 0390* (`Population._grupp_ur`, `_knyt_grupp`):
+  - **Gruppen.** Varje levande kamrat i mallens `_flock` följer med, med
+    sannolikheten lika med mallens affinitet till den. Bandet är alltså
+    lika starkt som sannolikheten att gå tillsammans, och ingen tröskel
+    behöver väljas. Kamraterna dras i id-ordning.
+  - **Antalet.** Poisson(`J·L`) räknar individer som förut, och den sista
+    gruppen kortas till det som återstår.
+  - **Platsen och kursen.** Gruppen har samma randcell och samma kurs.
+    Mallen står i cellens mitt och de andra i en skiva med cellens inre
+    radie kring den.
+  - **Relationerna.** De nya känner varandra som förlagorna gjorde:
+    affiniteten kopieras, och var kamraten sågs senast är platsen där
+    gruppen kom in.
+  - **En tom region** har bara stickproven, och deras flockar finns inte
+    kvar. Där är gruppen en individ.
+
+  *Mätt* (`runs/p0390`, 400 tick, mot HEAD 0389):
+  - **Grupperna:** 1,1–1,4 djur i medel och högst 7. 21–46 % av
+    invandrarna kom i en grupp (`oppen6-256` frö 1–4).
+  - **Födslarna:** 341 → 294 i `oppen6` frö 1–12 och 256 → 226 i
+    `oppen6-256` frö 1–8.
+  - **Bruset:** frönas sd är 13 födslar per frö, så skillnaden mellan två
+    summor har sd 65 respektive 52. Skillnaden ligger inom den.
+  - **Kontrollerna** ger också färre födslar: grupper där medlemmarna inte
+    känner varandra 269, och samma medlemmar vid var sin randcell 304.
+  - **Sammanhållningen** i `oppen6-256` frö 1–4: par kvar inom 50 m efter
+    tio tick, summerat, 1,71 → 1,92.
+
 En hård rand, en vägg som djuren studsar mot, görs inte (§8).
 
 **6. Massbalansen blir öppen med konton.** Den hårda invarianten (näringen

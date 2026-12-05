@@ -336,8 +336,10 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    alltså efter takterna (punkt 5, steg c–e).
 6. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
-7. **Invandring i grupp** (`docs/varldens-skala.md` 5.3): mallen i 0371
-   blir en individ och dess flock.
+7. ~~**Invandring i grupp**~~ (`docs/varldens-skala.md` 5.3): *klart,
+   0390*. Mallen och dess flock, där kamraten följer med med sannolikheten
+   lika med affiniteten. Födslarna ligger inom bruset, och sammanhållningen
+   är något bättre.
 
 ### P6. Florans strategier (`docs/vaxternas-livscykel.md` 10.3, 10.5)
 
@@ -727,7 +729,7 @@ finns i krönikan.
   vinner 14–33 % av besluten, födosök och värme vinner även med en kamrat
   i sikte, och den som tappat kontakten har inget minne att söka efter
   (paketet, punkt 2).
-- P10, *ny 4 december:* invandrarna kommer in ensamma (paketet, punkt 5).
+- ~~P10, *ny 4 december:* invandrarna kommer in ensamma (paketet, punkt 5).~~ Rättat i 0390.
 - P6: plantor i sjöar svälter av torka i stället för att kvävas; 2,5 % av
   plantorna står i sjöceller efter två år (förslag i floran 10.10).
 - P6: frön gror i havsceller; 0,76 % av plantorna står i havet efter 300

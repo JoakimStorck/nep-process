@@ -2820,6 +2820,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0387~~ | cellen för en punkt i regionen utan speglingens arrayväg: speglingen är identiteten där, och en punkt räknas i ren Python | prestanda, P5 punkt 5 (e) | **klart**, se nedan — bitlikt; 498 → 425 µs per djur och tick vid timtick |
 | ~~0388~~ | speglingen över randen element för element i ren Python för högst 64 punkter, i stället för numpys väg per varv | prestanda, P5 punkt 5 (e) | **klart**, se nedan — bitlikt; med 0387 388 → 290 µs per djur och tick vid timtick |
 | ~~0389~~ | fröregnets celler speglar bara fröna utanför regionen, samma räkning som 0387 | prestanda, P8 | **klart**, se nedan — bitlikt; spridningen 114 → 47 ms per tick, hela ticken 144 → 69 i `oppen6-256-utan-fauna` |
+| ~~0390~~ | invandring i grupp: mallen och dess flock, där varje kamrat följer med med sannolikheten lika med affiniteten, vid samma randcell med samma kurs och med relationerna kopierade | randen, P5 punkt 7 | **klart**, se nedan — födslarna och beståndet inom frönas brus, sammanhållningen något bättre |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3045,6 +3046,55 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Invandring i grupp (0390)
+
+Användaren beslöt 4 december att en flock korsar en linje tillsammans
+(`docs/varldens-skala.md` 5.3 punkt 5). Förut kom varje invandrare in för
+sig, mallad på en slumpvis levande individ.
+
+**Mekanismen:**
+
+- **Gruppen** (`Population._grupp_ur`). Varje levande kamrat i mallens
+  `_flock` följer med, med sannolikheten lika med mallens affinitet till
+  den. Kamraterna dras i id-ordning.
+- **Antalet.** Poisson(`J·L`) räknar individer som förut, och den sista
+  gruppen kortas till det som återstår. Bandets bokföring är oförändrad.
+- **Platsen och kursen.** Gruppen har samma randcell och samma kurs. Mallen
+  står i cellens mitt och de andra i en skiva med cellens inre radie.
+- **Relationerna** (`_knyt_grupp`). De nya får förlagornas affinitet till
+  varandra, och var kamraten sågs senast är platsen där gruppen kom in.
+- **En tom region** har bara årets stickprov, och deras flockar finns inte
+  kvar. Där är gruppen en individ.
+
+**Utfall** (`runs/p0390`, 400 tick, mot HEAD 0389):
+
+```
+                                   HEAD    0390
+oppen6 frö 1–12   födslar           341     294    fler i 3 av 12
+                  medelbestånd      440     376    summa över fröna
+                  dödsfall          899     767
+oppen6-256 frö 1–8 födslar          256     226    fler i 3 av 8
+                  medelbestånd      367     379
+oppen6-256 frö 1–4 par kvar inom 50 m efter 10 tick, summa   1,71 → 1,92
+                  kamrat inom 10 m  .02 .07 .07 .11 → .03 .09 .08 .05
+grupper (oppen6-256 frö 1–4)        1,14–1,41 djur i medel, högst 7;
+                                    21–46 % av invandrarna i grupp
+```
+
+**Bruset.** Födslarna per frö har sd 13 i båda scenarierna. Skillnaden
+mellan två summor har då sd 65 över tolv frön och 52 över åtta. −47 och
+−30 ligger inom det.
+
+**Kontroller** (`runs/p0390/jfr_var.py`, `oppen6` frö 1–12):
+
+- grupper där medlemmarna inte känner varandra: 269 födslar;
+- samma medlemmar, men var och en vid en egen randcell: 304 födslar.
+
+Alla tre varianterna ligger under HEAD:s 341 och inom samma brus.
+Riktningen är inte avgjord. Att även de som kommer var för sig ger färre
+pekar på sammansättningen, alltså att mallarnas kamrater blir mallar
+oftare, snarare än på att gruppen anländer tillsammans. Det är inte mätt.
 
 ### Fröregnet speglar bara fröna utanför regionen (0389)
 
