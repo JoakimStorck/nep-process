@@ -29,7 +29,7 @@ import json
 import time as _time
 
 import phenotype as _ph
-from fauna_karnor import bete_uttag_kernel, genomslapp_kernel
+from fauna_karnor import bete_uttag_kernel, bete_tugga_kernel, genomslapp_kernel
 from phenotype import (
     _T_SOC,
     _T_DIET,
@@ -499,6 +499,9 @@ KROPP_I_KARNA = True
 # **Rörelsen i kärnan (0408).** `False` kör `Agent.execute_action_plan` djur
 # för djur, referensvägen.
 RORELSE_I_KARNA = True
+# **Tuggan i kärnan (0410).** `False` kör numpyvägen i
+# `_consume_flora_from_store`, referensvägen.
+BETE_I_KARNA = True
 # Instrumentet för reservuttagen (`run_headless.instrument_reserv`) sätter en
 # funktion `(etikett, begärt, givet, reserven före)` här; kärnan bokför då
 # uttagen och passet lämnar dem i stegets ordning.
@@ -3030,6 +3033,25 @@ class Population:
         # kostade 0,076 ms per anrop vid timtick. Summorna och skrivningarna
         # nedan står kvar i numpy.
         st_ = self.store
+        if BETE_I_KARNA:
+            # Hela tuggan i en kärna (0410, prestanda, bitlik med numpyvägen
+            # nedan, som står kvar som referens).
+            got, energy, doda, skrev = bete_tugga_kernel(
+                cells, st_.flora_idx_cells, st_.flora_idx_starts,
+                st_.flora_cell_slots, st_.fauna_idx_cells, st_.fauna_idx_starts,
+                st_.fauna_cell_slots, st_.alive, st_.kind, st_.mass,
+                st_.flora_root_mass, st_.structure, st_.flora_leaf_deficit,
+                float(amt), float(meristem_keep), E_lab, st_.cell_idx,
+                st_.flora_cell_mass, st_.energy)
+            if not skrev:
+                return 0.0, 0.0
+            if doda.size:
+                self._staende_dod_faller(doda)
+            for s_dead in doda:
+                self._release_flora_slot(int(s_dead))
+            if got > 0.0:
+                self._flora_summary_cache = None
+            return float(got), float(energy)
         sl, m, _st, _D0, take, n_ed = bete_uttag_kernel(
             cells, st_.flora_idx_cells, st_.flora_idx_starts, st_.flora_cell_slots,
             st_.fauna_idx_cells, st_.fauna_idx_starts, st_.fauna_cell_slots, st_.alive,

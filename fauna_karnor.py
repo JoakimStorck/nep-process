@@ -11,7 +11,8 @@ Cellen för en punkt på den öppna regionen räknas i `grid_karnor` (0400).
 
 Allt som kärnorna läser kommer som argument. Inga konstanter importeras, så
 numbacachen kan inte baka in ett gammalt tal (se CLAUDE.md, "Numba-cachen
-bakar in importerade konstanter").
+bakar in importerade konstanter"). Funktionen `_cell_spegel` importeras och
+bakas in på samma sätt: ändras den, ska cachen för den här modulen tas bort.
 """
 from __future__ import annotations
 
@@ -199,3 +200,169 @@ def genomslapp_kernel(t_cell, elev, eyes, d_m, par, ring, ordning):
             else:
                 tau[a, i] = tau[a, i] * 0.0
     return tau
+
+
+@njit(inline="always")
+def _parvis_blad(a, lo, n):
+    # Bladet i numpys `pairwise_sum` (n ≤ 128), som `organism_store._pairwise_sum`.
+    if n < 8:
+        res = 0.0
+        for i in range(n):
+            res += a[lo + i]
+        return res
+    if n <= 128:
+        r0 = a[lo]
+        r1 = a[lo + 1]
+        r2 = a[lo + 2]
+        r3 = a[lo + 3]
+        r4 = a[lo + 4]
+        r5 = a[lo + 5]
+        r6 = a[lo + 6]
+        r7 = a[lo + 7]
+        i = 8
+        end = n - (n % 8)
+        while i < end:
+            r0 += a[lo + i]
+            r1 += a[lo + i + 1]
+            r2 += a[lo + i + 2]
+            r3 += a[lo + i + 3]
+            r4 += a[lo + i + 4]
+            r5 += a[lo + i + 5]
+            r6 += a[lo + i + 6]
+            r7 += a[lo + i + 7]
+            i += 8
+        res = ((r0 + r1) + (r2 + r3)) + ((r4 + r5) + (r6 + r7))
+        while i < n:
+            res += a[lo + i]
+            i += 1
+        return res
+
+
+@njit(cache=True)
+def _parvis_summa(a):
+    """
+    `a.sum()` för en sammanhängande float64-array, bit för bit: numpys
+    reduktion börjar från noll och lägger till `pairwise_sum` av hela
+    arrayen (prövat mot numpy 2.4.2, 20 000 slumpade längder 1–400).
+    `reduceat` börjar i stället från första elementet, se
+    `organism_store._pairwise_sum`.
+
+    Samma träd som numpys rekursion, men med en explicit stack. Den
+    rekursiva funktionen gick inte att ladda ur numbacachen när den anropades
+    från en annan cachad kärna (0410: "Symbol not found" och segfault).
+    """
+    n = a.shape[0]
+    if n <= 128:
+        return 0.0 + _parvis_blad(a, 0, n)
+    s_lo = np.empty(64, dtype=np.int64)
+    s_n = np.empty(64, dtype=np.int64)
+    s_st = np.zeros(64, dtype=np.int64)
+    v = np.empty(64, dtype=np.float64)
+    top = 0
+    nv = 0
+    s_lo[0] = 0
+    s_n[0] = n
+    s_st[0] = 0
+    while top >= 0:
+        lo = s_lo[top]
+        m = s_n[top]
+        if m <= 128:
+            v[nv] = _parvis_blad(a, lo, m)
+            nv += 1
+            top -= 1
+            continue
+        n2 = m // 2
+        n2 -= n2 % 8
+        if s_st[top] == 0:
+            s_st[top] = 1
+            top += 1
+            s_lo[top] = lo
+            s_n[top] = n2
+            s_st[top] = 0
+        elif s_st[top] == 1:
+            s_st[top] = 2
+            top += 1
+            s_lo[top] = lo + n2
+            s_n[top] = m - n2
+            s_st[top] = 0
+        else:
+            v[nv - 2] = v[nv - 2] + v[nv - 1]
+            nv -= 1
+            top -= 1
+    return 0.0 + v[0]
+
+
+@njit(inline="always")
+def _npmax0(x):
+    # `np.maximum(0.0, x)`: noll om inte x är större; NaN släpps igenom.
+    return 0.0 if 0.0 >= x else x
+
+
+@njit(cache=True)
+def bete_tugga_kernel(cells, idx_cells, idx_starts, cell_slots,
+                      fidx_cells, fidx_starts, fcell_slots, alive, kind,
+                      mass, root, structure, deficit, amt, meristem_keep,
+                      E_lab, cell_idx, flora_cell_mass, energy):
+    """
+    Hela tuggan i `Population._consume_flora_from_store` efter
+    betesbudgeten (0410, prestanda, bitlik med numpyvägen där): uttaget
+    (`bete_uttag_kernel`), skrivningarna till store och summorna.
+
+    Samma operationer som numpyvägen, element för element:
+    - plantans nya massa och bladunderskott som float32;
+    - `energy` som `max(0, ny massa · E_lab · (1 − s))`, också för djurens
+      slotar i följden, som numpyvägen;
+    - cellfältet minskas i float32 i följdens ordning (`np.add.at`) och
+      kläms sedan mot noll i de tuggade cellerna.
+
+    Summorna `take.sum()` och energins följer numpys parvisa summering
+    (`_parvis_summa`).
+
+    Returnerar `(tugga, energi, döda slotar, skrev)`; `skrev` är falskt när
+    numpyvägen återvände före skrivningarna.
+    """
+    sl, m, st, D0, take, n_ed = bete_uttag_kernel(
+        cells, idx_cells, idx_starts, cell_slots, fidx_cells, fidx_starts,
+        fcell_slots, alive, kind, mass, root, structure, deficit, amt,
+        meristem_keep)
+    tot = sl.shape[0]
+    tom = np.empty(0, dtype=np.int64)
+    if tot == 0 or n_ed == 0:
+        return 0.0, 0.0, tom, False
+    tot_take = _parvis_summa(take)
+    if tot_take <= 1e-12:
+        return 0.0, 0.0, tom, False
+    lab = np.empty(tot, dtype=np.float64)
+    nyM = np.empty(tot, dtype=np.float64)
+    for k in range(tot):
+        j = sl[k]
+        nm = m[k] - take[k]
+        nyM[k] = nm
+        mass[j] = np.float32(nm)
+        d1 = np.float32(D0[k] + take[k] * st[k])
+        deficit[j] = d1
+        labk = take[k] * (1.0 - st[k]) + (np.float64(d1) - D0[k])
+        e_kg = E_lab * (1.0 - st[k])
+        energy[j] = np.float32(_npmax0(nm * e_kg))
+        lab[k] = _npmax0(labk) * E_lab
+    E_sum = _parvis_summa(lab)
+    for k in range(tot):
+        if take[k] > 0.0:
+            c = cell_idx[sl[k]]
+            flora_cell_mass[c] = flora_cell_mass[c] + (-np.float32(take[k]))
+    n_dod = 0
+    for k in range(tot):
+        if take[k] > 0.0:
+            c = cell_idx[sl[k]]
+            v = flora_cell_mass[c]
+            if not (v >= 0.0 or v != v):
+                flora_cell_mass[c] = np.float32(0.0)
+            if nyM[k] <= 1e-12:
+                n_dod += 1
+    doda = np.empty(n_dod, dtype=np.int64)
+    q = 0
+    for k in range(tot):
+        if take[k] > 0.0 and nyM[k] <= 1e-12:
+            doda[q] = sl[k]
+            q += 1
+    return tot_take, E_sum, doda, True

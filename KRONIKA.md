@@ -2841,6 +2841,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0407~~ | kroppens efterarbete över alla djur: energiflödena summeras kolumnvis i djurens ordning, store skrivs med index | P12 E1 | **klart**, se nedan — bitlikt (fyra bitprov, pop-, liv- och världsloggen bytelika), 369 → 355 ms per dygn i `oppen6-256` |
 | ~~0408~~ | rörelsens integrering i en numbakärna över alla djur, före betet; `execute_action_plan` står kvar som referensväg | P12 E2 | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis, 245 903 djurtick per djur), 392 → 363 ms per dygn i `oppen6-256` |
 | ~~0409~~ | betets klämning mot noll gäller bara de tuggade cellerna, inte hela cellfältet per tugga | P12 E3 | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis, loggarna bytelika), 359 → 338 ms per dygn i `oppen6-256` |
+| ~~0410~~ | hela tuggan i en numbakärna: uttaget, skrivningarna till store och summorna; numpyvägen står kvar som referens | P12 E3 | **klart**, se nedan — bitlikt (tuggkoll 96 000 tuggor, fyra bitprov, sluttillståndet bitvis), 308 → 287 ms per dygn i `oppen6-256` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3067,6 +3068,49 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Tuggan i en numbakärna (0410)
+
+P12 etapp E3, andra patchen. Prestandapatch, bitlik.
+
+**Mätt före.** Efter 0409 stod `_consume_flora_from_store` fortfarande för
+0,24 s av betets 0,45 s i profilen (`oppen6-256`, dygn 15–20). Uppslaget och
+den giriga tuggan låg redan i en kärna (0397). Efter kärnan gjordes ett
+tjugotal numpyanrop på ett hundratal plantor per tugga.
+
+**Ändringen.** `fauna_karnor.bete_tugga_kernel` gör hela tuggan efter
+betesbudgeten: uttaget (`bete_uttag_kernel`), plantornas nya massa,
+bladunderskott och energi, cellfältets avdrag och klämning, och de två
+summorna. Numpyvägen står kvar som referens (`BETE_I_KARNA = False`).
+
+**Två fällor.** Båda är värda att minnas.
+- **`ndarray.sum()` summerar inte som `reduceat`.** Reduktionen börjar från
+  noll och lägger till numpys `pairwise_sum` av hela arrayen. `reduceat`,
+  som `organism_store._pairwise_sum` efterliknar, börjar i stället från
+  första elementet. Med `reduceat`s ordning skilde var tredje tugga i sista
+  biten (tuggkollen). Prövat mot numpy 2.4.2 på 20 000 slumpade längder
+  0–5000: `0 + pairwise(hela)` träffar alla, `första + pairwise(resten)`
+  54 %.
+- **En rekursiv numbafunktion går inte att ladda ur cachen** när den
+  anropas från en cachad kärna i en annan modul. Det gav "LLVM ERROR: Symbol
+  not found" och segfault vid andra körningen. Kopian i samma modul
+  kraschade också. Summan skrivs därför utan rekursion, med en explicit
+  stack över numpys träd (`_parvis_summa`).
+
+**Prövat.**
+- **Tuggkollen** (`runs/takter/tuggkoll.py`, ny): numpyvägen på kopior av
+  fälten, tugga för tugga, jämförd bitvis med kärnan. Svaren, `mass`,
+  `flora_leaf_deficit`, `energy`, `flora_cell_mass` och de döda slotarna
+  jämfördes. Utfallet var 5 116 tuggor i `oppen6` frö 1 över 240 tick
+  (både vid kompileringen och ur cachen), 59 091 i `oppen6` frö 3 över
+  2160 tick och 31 769 i `oppen6-256` frö 2 över 720 tick. Inga fel. Ingen
+  tugga dödade en planta: den vägen nås bara av plantor utan rot.
+- **Bitprovet** mot 0408 (fyra körningar; 0409 är bitlik med 0408): noll
+  skillnad utom tidtagningen.
+- **Sluttillståndet** är bitlikt, och poplogg och livslogg är bytelika.
+
+**Utfall.** `oppen6-256`, dygn 15–25, frö 2, tre omgångar: 307, 311 och 305
+ms per dygn före (0409), 289, 289 och 284 efter. Vinsten är omkring 20 ms.
 
 ### Betets klämning bara i de tuggade cellerna (0409)
 
