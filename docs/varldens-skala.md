@@ -932,6 +932,77 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
+### 2.5 Faunans kärna i arrayer (P12) — *Förslag* 5 december
+
+Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
+över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
+
+**Varför.** Efter 0399–0404 kostar ett simulerat dygn i `oppen6-256`
+omkring 450 ms, och två tredjedelar av det är per djur och tick i
+Python:
+
+| pass | ms per dygn |
+|---|---|
+| förflyttningen | 123 |
+| besluten | 114 → omkring 90 efter 0404 |
+| kroppen | 74 |
+
+Profilen är platt (`runs/takter/cprof256.py`):
+- `Body.step` står för omkring 38 µs per djurtick under profilering;
+- `builtins.max` anropas 140 gånger per djurtick och `getattr` lika ofta.
+
+Ingen enskild punkt dominerar.
+
+**Mätt: kärnan måste gå över alla djur** (mikroprov 5 december, femton
+fält och åtta resultat):
+
+| variant | µs per djur |
+|---|---|
+| Python | 0,45 |
+| kompilerad kärna anropad per djur | 0,57 |
+| kompilerad kärna över alla djur, tillståndet i arrayer | 0,012 |
+
+Anropet per djur kostar lika mycket som räkningen det ersätter. En
+kärna per djur lönar sig bara för en mycket stor bit. Arrayvägen är 40
+gånger snabbare.
+
+**Vägen.** Ett pass i taget, utan att röra resten av koden:
+
+1. Passets tillstånd samlas från djuren till arrayer vid passets början.
+2. En numbakärna räknar alla djur i en slinga, i samma ordning som förut.
+3. Resultatet skrivs tillbaka vid passets slut.
+
+Samlandet och tillbakaskrivningen kostar omkring 50 ns per fält och djur,
+alltså 10–15 ms per dygn för kroppens omkring 60 fält. När flera pass har
+flyttat flyttas ägarskapet till arrayerna (store-first, krönikans gamla
+"Steg 6b"), och de kostnaderna försvinner.
+
+**Bitlikhet.** Varje etapp är en prestandapatch och ska vara bitlik:
+- Kärnan gör samma operationer i samma ordning.
+- `math.exp`, `math.cos` och de andra går till libm både i CPython och i
+  numba, så det skalära Python-uttrycket och kärnans ger samma tal.
+- Där Python-vägen använde numpy (SIMD) stannar det i numpy, som i
+  0396–0402.
+- Varje etapp prövas tre gånger:
+  - tillståndet per djur och tick jämförs med den gamla vägen på verklig
+    data, som `runs/takter/gskoll.py`;
+  - bitprovet;
+  - sluttillståndet bitvis.
+
+**Etapperna**, i den ordning de byggs:
+
+| | pass | innehåll | kostnad nu |
+|---|---|---|---|
+| E0 | verktyget | jämförelsen per pass: den gamla och den nya vägen på samma tillstånd, fält för fält | — |
+| E1 | kroppen | `Body.step` (1 100 rader, energin, värmen, fostret, kvävet, tillväxten, skadan, åldrandet) i en kärna över djuren. Diagnostikens ordböcker (`last_repair_terms` m.fl.) blir först arrayer i en egen instrumentpatch | 74 ms |
+| E2 | rörelsen | `_integrate_motion`: kraftbalansen, vattnet och lutningen, med celluppslagen i kärnan | ~45 ms |
+| E3 | betet | `_perform_feeding` och `_consume_flora_from_store` djur för djur i en kärna, i samma ordning, så att den som betar efter ser det som redan är uppätet | ~40 ms |
+| E4 | besluten | anspråken, valet och vägkostnaden | ~90 ms |
+| E5 | ägarskapet | fälten flyttar till store, samlandet och tillbakaskrivningen försvinner, `Agent` blir en vy | samlandet |
+
+Etapperna E1–E4 ger var för sig vinsten minus samlandet. Det stora
+steget i kostnad kommer först med E5.
+
 ## 3. Världens position och årstiden — *Byggt*
 
 **Världen ligger *på* en breddgrad; den spänner inte över flera.** Scenariot

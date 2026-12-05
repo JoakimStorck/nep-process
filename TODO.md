@@ -697,6 +697,27 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
    några rutor; sjöandelen ur HydroLAKES. Plattorna, som relief längs
    gränserna, kommer efter skorpan.
 
+
+### P12. Faunans kärna i arrayer (`docs/varldens-skala.md` 2.5)
+
+*Användarens beslut 5 december:* besluten, rörelsen och kroppen räknas
+över alla djur på en gång, som ett eget paket, efter takternas väg (a)
+(0403–0404).
+
+*Mätt:* en kärna per djur är inte snabbare än Python (0,57 mot 0,45 µs),
+medan en kärna över alla djur är det (0,012 µs). Tillståndet samlas
+därför till arrayer per pass, och ägarskapet flyttar sist.
+
+Varje etapp är bitlik, prövad per pass på verklig data, med bitprovet
+och med sluttillståndet bitvis.
+
+1. **E0** jämförelseverktyget per pass.
+2. **E1** kroppen, `Body.step`. Först diagnostikens ordböcker som arrayer
+   (instrument), sedan kärnan.
+3. **E2** rörelsen, `_integrate_motion`.
+4. **E3** betet, djur för djur i samma ordning.
+5. **E4** besluten: anspråken, valet och vägkostnaden.
+6. **E5** ägarskapet till store; samlandet försvinner.
 ---
 
 ## 4. Beslut som väntar på användaren
