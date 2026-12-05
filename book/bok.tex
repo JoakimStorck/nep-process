@@ -1,0 +1,66 @@
+% Bokens huvudfil. Bygg med `make` (latexmk, LuaLaTeX, biber).
+\documentclass[
+  paper=170mm:240mm,  % bokformat; ändras fritt
+  fontsize=11pt,
+  DIV=10,
+  BCOR=8mm,
+  twoside=true,
+  headings=normal,
+  parskip=false,
+  bibliography=totoc,
+  index=totoc,
+  numbers=noenddot,
+]{scrbook}
+
+\usepackage{fontspec}
+\usepackage[swedish]{babel}
+\usepackage[autostyle]{csquotes}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\sisetup{locale=FR, group-minimum-digits=4, output-decimal-marker={,}}
+\usepackage{booktabs}
+\usepackage{marginnote}
+\usepackage[
+  backend=biber,
+  style=authoryear-comp,
+  maxcitenames=2,
+  maxbibnames=10,
+  uniquename=false,
+  dashed=false,
+]{biblatex}
+\addbibresource{litteratur.bib}
+\addbibresource{bok-egen.bib}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figurer/}}
+
+% ---- Bokens egna makron ---------------------------------------------------
+% Läget: vilken patch ett kapitel beskriver. Modellen ändras medan boken skrivs.
+\newcommand{\laget}[1]{\marginnote{\footnotesize\textsf{Läget vid #1}}}
+% Statusordet för en mekanism, som i grunddokumenten.
+\newcommand{\status}[1]{\marginnote{\footnotesize\textsf{\textit{#1}}}}
+% Kod och filnamn i löptexten.
+\newcommand{\kod}[1]{\texttt{#1}}
+% Arbetsanteckning som syns i utkast men inte i tryck: \utkasttrue / \utkastfalse
+\newif\ifutkast \utkasttrue
+\newcommand{\anm}[1]{\ifutkast\textcolor{red!60!black}{\footnotesize[#1]}\fi}
+
+\title{Arbetstitel}
+\subtitle{En simulerad värld och verkligheten den bygger på}
+\author{Joakim Storck}
+\date{Utkast, \today}
+
+\begin{document}
+\frontmatter
+\maketitle
+\tableofcontents
+
+\mainmatter
+\input{kapitel/innehall}
+
+\backmatter
+\printbibliography[title={Litteratur}]
+\end{document}
