@@ -2846,6 +2846,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0412~~ | värmens gradient och flockens sektorsummor räknas en gång per synrunda, inte varje tick; temperaturen slås upp en gång per djur | P12 E4 | **klart**, se nedan — bitlikt, 316 → 292 ms per dygn (omkring 8 %) |
 | ~~0413~~ | vägkostnaden samlad över alla djur i beslutspasset: **prövad och tillbakadragen**, ingen mätbar vinst | P12 E4 | **falsifierat**, se nedan — bitlikt men 300 → 295 ms per dygn över sex omgångar, inom bruset; ägarskapet i store (E5) bedömt olönsamt så länge besluten är Python |
 | ~~0414~~ | markörerna över djuren skyms av terrängen: bakom en höjd syns bara linjens övre del | bilden, instrument | **klart**, se nedan — 0,54 ms per bildruta för omkring 70 markörer |
+| ~~0415~~ | kameran i ett valt djurs ögon: klick på djuret eller dess markör vid siktet, V tillbaka till huvudkameran | bilden, instrument | **klart**, se nedan — prövat i headless Firefox: valet, följandet och återgången |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3072,6 +3073,44 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kameran i djurets ögon (0415)
+
+*Klientpatch, instrument (`docs/bilden.md` 14).* Användaren 5 december:
+kameran ska kunna placeras hos ett valfritt djur genom att det aktiveras
+med ett klick när djuret eller dess markör är i fokus. Bilden visar sedan
+det djuret ser, tills vyn tas tillbaka till huvudkameran.
+
+**Valet** (`Markorer.valj`). Ett klick väljer det djur vars markör eller
+kropp ligger närmast, inom 14 bildpunkter. Med låst mus gäller bildens
+mitt, och där ritas ett litet sikte. Annars gäller pekaren. Markören
+räknas som linjen från ryggen och 36 bildpunkter upp, också när
+markörerna är av, och bara den del som terrängen inte skymmer (0414). Ett
+klick utan träff låser musen som förut.
+
+**Vyn** (`Kamera.folj`, `Djur._oga`):
+- Kameran sitter i djurets öga: huvudets mitt flyttad en fjärdedel av
+  huvudets längd fram och en tredjedel av dess bredd upp. Det är en
+  konvention, eftersom förlagan inte ritar några ögon.
+- Ögat följer huvudet och sänks alltså när djuret betar.
+- Blicken går längs djurets kurs, 0,1 rad under horisonten. Musen vrider
+  den inom ±150° åt sidorna och ±60° upp och ned, ungefär en växtätares
+  synfält.
+- Bildvinkeln är 90° lodrätt och det närmaste planet 5 cm.
+- Djurets egen hals, huvud och nos ritas inte. Bålen och benen syns om
+  djuret ser ned.
+- Huvudkamerans läge sparas och återställs med V. Försvinner djuret, i
+  30 bilder i följd, tar huvudkameran över.
+- HUD:en visar `ser med djur …`, och bildtexten får konventionen.
+
+**Prövat** mot `oppen6` frö 1 i headless Firefox (`runs/bild3d/p0415/`):
+- Ett klick på en markör valde djur 20110. Ögat satt 0,2 m över marken,
+  eftersom djuret väger under ett kilo (`oga.png`).
+- Ögat följde djuret 57 m på 8 s medan servern gick.
+- V gav tillbaka huvudkameran på exakt samma plats och med 70°.
+- Självtestet var godkänt.
+- Det enda felet i konsolen var att musen inte går att låsa i en
+  webbläsare utan fönster.
 
 ### Markörerna skyms av terrängen (0414)
 

@@ -1284,6 +1284,14 @@ Bilden är ett mätinstrument, och vyn i realtid ska vara ett bättre sådant:
   markens höjd. Ligger hela linjen bakom krönet ritas ingenting. En
   etikett som skulle täcka en närmare utelämnas, men linjen ritas ändå.
 
+- **Djurets ögon** (*Byggt* i 0415, användaren 5 december): ett klick på ett
+  djur eller dess markör, vid siktet när musen är låst och annars under
+  pekaren, sätter kameran i djurets öga. Blicken går längs djurets kurs
+  strax under horisonten, och musen vrider den inom ±150° och ±60°.
+  Bildvinkeln är 90°. Djurets hals och huvud ritas inte. V ger tillbaka
+  huvudkameran där den var. Ögats plats i huvudet och synfältets gränser
+  är konvention.
+
 - **Ljudet** (*Beslutat* 4 december, användaren, preciserat samma dag;
   *Förslag* form): det modellen låter, först kontaktropen
   (`docs/synens-axlar.md` 4), spelas i klienten, och det som hörs beror på

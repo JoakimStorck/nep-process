@@ -62,6 +62,31 @@ state.djur = djur;
 // Markörerna över djuren (M), ovanpå bilden.
 const markorer = new Markorer(document.getElementById("markor"), kamera, djur);
 state.markorer = markorer;
+// Kameran i ett djurs ögon (0415): klicket väljer djuret vars markör eller
+// kropp ligger vid siktet (musen låst) eller under pekaren; V tillbaka.
+kamera.oga = () => (djur.foljd !== null ? djur.oga : null);
+kamera.klick = (e) => {
+  const last = document.pointerLockElement === canvas;
+  const r = canvas.getBoundingClientRect();
+  const id = last ? markorer.valj(r.width / 2, r.height / 2)
+                  : markorer.valj(e.clientX - r.left, e.clientY - r.top);
+  if (id === null) return false;
+  foljDjur(id);
+  return last;
+};
+function foljDjur(id) {
+  djur.foljd = id;
+  kamera.folj(id);
+  state.konventioner.set("djurets ögon", `kameran i djur ${id}s ögon: huvudets mitt en fjärdedel av huvudet fram och en tredjedel upp, blicken längs kursen strax under horisonten, musen vrider inom ±150° och ±60°, bildvinkel 90°; djurets hals och huvud ritas inte (V: tillbaka)`);
+}
+function slappDjur() {
+  djur.foljd = null;
+  djur.oga = null;
+  kamera.slapp();
+  state.konventioner.delete("djurets ögon");
+}
+state.foljDjur = foljDjur;
+state.slappDjur = slappDjur;
 state.konventioner.set("djur", "djuren efter förlagan (docs/djurens-anatomi.md 4): kroppen ur ram, mager massa, reserv och foster; trav efter sträckan; huvudet nere vid födosök; skugga i plantornas skuggkarta (50 m kring kameran); ritade en och en halv bildruta bakåt i modellens tid");
 const flora = new Flora(scene, atm, kamera);
 state.flora = flora;
@@ -199,6 +224,8 @@ document.addEventListener("keydown", (e) => {
     if (markorer.pa) state.konventioner.set("markörer", "markörer över djuren (M): en lodrät linje på 36 bildpunkter från ryggen med id och våt massa; terrängen skymmer den del som ligger bakom en höjd, plantorna skymmer inte; en etikett som skulle täcka en närmare utelämnas");
     else state.konventioner.delete("markörer");
   }
+  // Tillbaka till huvudkameran (0415).
+  if (e.code === "KeyV" && kamera.foljer) slappDjur();
   // Cellnätet på och av (0360).
   if (e.code === "KeyN" && state.terrang) state.terrang.uNat.value = 1 - state.terrang.uNat.value;
   if (e.code === "BracketLeft" || e.code === "BracketRight") {
@@ -272,8 +299,11 @@ function hudLines() {
 let hudT = 0;
 function hud(now) {
   const k = kamera.state;
-  const kam = `kamera x=${f(k.x, 0)} z=${f(k.z, 0)} y=${f(k.y, 0)} m  ${k.fly ? "flyger" : "går"}`
-    + `  fart ${f(k.speed, 0)} m/s  plantor ${flora.antal} nära, ${flora.antalMellan} längre bort   [klick: mus  WASD  mellanslag/C  G  hjul  [ ] klockan  N nätet  M djuren]`;
+  const kam = (kamera.foljer
+    ? `ser med djur ${kamera.foljer.id}  öga x=${f(k.x, 0)} z=${f(k.z, 0)} y=${f(k.y, 1)} m   [mus: blicken  V: tillbaka till kameran]`
+    : `kamera x=${f(k.x, 0)} z=${f(k.z, 0)} y=${f(k.y, 0)} m  ${k.fly ? "flyger" : "går"}`
+      + `  fart ${f(k.speed, 0)} m/s`)
+    + `  plantor ${flora.antal} nära, ${flora.antalMellan} längre bort   [klick: mus, eller välj djuret vid siktet  WASD  mellanslag/C  G  hjul  [ ] klockan  N nätet  M djuren]`;
   const s = state.sol;
   const solrad = s ? `sol kl ${f(state.klocka, 1)} (konvention): höjd ${f(s.hojd * 180 / Math.PI, 1)}°  `
     + `dagslängd ${f(s.dagslangd, 1)} h  solsken ${f(100 * s.nN, 0)} % (visas, används inte)` : "";
@@ -310,6 +340,8 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   kamera.update(dt);
+  // Djuret dog eller lämnade bilden: huvudkameran tar över (0415).
+  if (!kamera.foljer && djur.foljd !== null) slappDjur();
   atm.update(kamera.pos);
   if (state.terrang) {
     state.terrang.update(kamera.pos, state.nyaRutor);

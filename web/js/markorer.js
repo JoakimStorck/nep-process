@@ -22,6 +22,7 @@ import { CELL_DX } from "./geometri.js";
 
 const LINJE_PX = 36;
 const MAX_PROV = 128;     // siktlinjens prov per markör, högst
+const VALJ_PX = 14;      // klickets räckvidd kring markören, bildpunkter
 const TEXT = "11px Menlo, 'DejaVu Sans Mono', monospace";
 const RUTA = 64;          // px, rutnätet för etiketternas krockprov
 
@@ -57,26 +58,15 @@ export class Markorer {
     return y;
   }
 
-  rita() {
-    const c = this.canvas, ctx = this.ctx;
-    const dpr = window.devicePixelRatio || 1;
-    const W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr);
-    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; this._tomt = true; }
-    if (!this.pa || !this.djur.lage) {
-      if (!this._tomt) { ctx.clearRect(0, 0, W, H); this._tomt = true; }
-      this.antal = this.etiketter = 0;
-      return;
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    ctx.scale(dpr, dpr);
-    this._tomt = false;
-    const w = c.clientWidth, h = c.clientHeight;
+  // Skärmpunkterna för de djur som syns, närmast först: ryggens punkt
+  // (sx, sy) och linjens synliga början s0.
+  punkter(w, h) {
     const cam = this.kamera.cam, kp = this.kamera.pos, p = this._p, ground = this.djur.ground;
-
-    // Skärmpunkterna, närmast först.
+    const foljd = this.kamera.foljer ? this.kamera.foljer.id : null;
     const pt = [];
+    if (!this.djur.lage) return pt;
     for (const [id, L] of this.djur.lage) {
+      if (id === foljd) continue;
       const kr = L.t.k;
       const y = ground(L.x, L.z) + kr.h + kr.H;
       p.set(L.x, y, L.z).project(cam);
@@ -94,6 +84,51 @@ export class Markorer {
       pt.push({ id, sx, sy, s0, M: kr.M, d: Math.hypot(L.x - kp.x, y - kp.y, L.z - kp.z) });
     }
     pt.sort((a, b) => a.d - b.d);
+    return pt;
+  }
+
+  // Djuret vars markör eller kropp ligger närmast skärmpunkten (px, py), inom
+  // VALJ_PX bildpunkter; vid lika avstånd det närmaste djuret. Markören
+  // räknas som linjen från ryggen och 36 bildpunkter upp, också när
+  // markörerna är av, och bara den del som syns.
+  valj(px, py) {
+    const c = this.canvas;
+    let bast = null, bd = VALJ_PX;
+    for (const q of this.punkter(c.clientWidth, c.clientHeight)) {
+      const y0 = Math.min(q.s0, q.sy + 6), y1 = q.sy - LINJE_PX;
+      const dy = py > y0 ? py - y0 : py < y1 ? y1 - py : 0;
+      const d = Math.hypot(px - q.sx, dy);
+      if (d < bd) { bd = d; bast = q.id; }
+    }
+    return bast;
+  }
+
+  rita() {
+    const c = this.canvas, ctx = this.ctx;
+    const dpr = window.devicePixelRatio || 1;
+    const W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; this._tomt = true; }
+    const sikte = document.pointerLockElement === this.kamera.dom;
+    if ((!this.pa || !this.djur.lage) && !sikte) {
+      if (!this._tomt) { ctx.clearRect(0, 0, W, H); this._tomt = true; }
+      this.antal = this.etiketter = 0;
+      return;
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.scale(dpr, dpr);
+    this._tomt = false;
+    const w = c.clientWidth, h = c.clientHeight;
+    // Siktet i bildens mitt när musen är låst: där klicket väljer djur.
+    if (sikte) {
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - 6, h / 2); ctx.lineTo(w / 2 + 6, h / 2);
+      ctx.moveTo(w / 2, h / 2 - 6); ctx.lineTo(w / 2, h / 2 + 6);
+      ctx.strokeStyle = "rgba(0,0,0,0.6)"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = "#f0e0a0"; ctx.lineWidth = 1; ctx.stroke();
+    }
+    if (!this.pa || !this.djur.lage) { this.antal = this.etiketter = 0; return; }
+    const pt = this.punkter(w, h);
 
     ctx.lineWidth = 1;
     ctx.beginPath();

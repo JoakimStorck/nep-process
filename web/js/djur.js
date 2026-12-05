@@ -347,6 +347,10 @@ export class Djur {
     // Per id: kroppen, hållningen och gångcykeln mellan bildrutorna.
     this.till = new Map();
     this._ben = new Float64Array(8);
+    // Djuret vars ögon kameran sitter i (kamera.js, 0415), och ögats plats
+    // och riktning i den senaste bilden.
+    this.foljd = null;
+    this.oga = null;
   }
 
   // Djuren kastar skugga i plantornas skuggkarta (flora.js, 0355): samma
@@ -477,10 +481,13 @@ export class Djur {
       const beteMal = L.b[ANSPRAK] === FODOSOK ? 1 : 0;
       t.bete += (beteMal - t.bete) * Math.min(1, 2 * dt);
       const nara = Math.hypot(L.x - k.x, L.z - k.z, this.ground(L.x, L.z) - k.y) < NARA;
-      this._rita(L.x, L.z, this.ground(L.x, L.z), L.rikt, kr, t, nara);
+      const egen = id === this.foljd;
+      this._rita(L.x, L.z, this.ground(L.x, L.z), L.rikt, kr, t, nara, egen);
+      if (egen) this.oga = this._oga(L.x, L.z, this.ground(L.x, L.z), L.rikt, kr, t);
       if (this.spar && id === this.spar.id) this.spar.punkter.push([nu, L.x, L.z, this.spelTick, s]);
       n++;
     }
+    if (this.foljd !== null && !lage.has(this.foljd)) this.oga = null;
     // Djur som inte finns längre glöms.
     if (this.till.size > 2 * lage.size + 64) for (const id of this.till.keys()) if (!lage.has(id)) this.till.delete(id);
     for (const d of [this.bal, this.klot, this.cyl]) d.sluta();
@@ -489,8 +496,29 @@ export class Djur {
     this.lage = lage;
   }
 
+  // Ögat hos djuret kameran följer (0415), i världen: huvudets mitt flyttad
+  // en fjärdedel av huvudets längd framåt och en tredjedel av dess bredd uppåt
+  // längs huvudet (konvention; förlagan ritar inga ögon). Huvudet sänks när
+  // djuret betar, och ögat följer med.
+  _oga(X0, Z0, Y0, rikt, kr, t) {
+    const fx = Math.cos(rikt), fz = Math.sin(rikt);
+    const g = t.bete;
+    const hc = kr.h * (1 - (1 - K.bete_huk) * g);
+    const phi = STA_PHI + (kr.phiBete - STA_PHI) * g;
+    const psi = STA_PSI + (K.bete_psi - STA_PSI) * g;
+    const cy = hc + 0.05 * kr.Href;
+    const hbx = 0.40 * kr.L, hby = cy + 0.15 * kr.Href;
+    const nex = hbx + kr.Lhals * Math.cos(phi), ney = hby + kr.Lhals * Math.sin(phi);
+    const wx = Math.cos(psi), wy = Math.sin(psi);
+    const ex = nex + 0.45 * kr.Lh * wx - 0.33 * kr.huvB * wy;
+    const ey = ney + 0.45 * kr.Lh * wy + 0.33 * kr.huvB * wx;
+    return { x: X0 + fx * ex, y: Y0 + ey, z: Z0 + fz * ex, rikt };
+  }
+
   // Ett djur: profilens punkter (x framåt, y uppåt, z åt sidan) i världen.
-  _rita(X0, Z0, Y0, rikt, kr, t, nara) {
+  // `egen` är djuret kameran sitter i: dess hals, huvud och nos ritas inte,
+  // eftersom ögat sitter i huvudet (0415).
+  _rita(X0, Z0, Y0, rikt, kr, t, nara, egen = false) {
     const fx = Math.cos(rikt), fz = Math.sin(rikt);       // framåt
     const sx = -Math.sin(rikt), sz = Math.cos(rikt);      // åt sidan
     const P = (x, y, z) => [X0 + fx * x + sx * z, Y0 + y, Z0 + fz * x + sz * z];
@@ -510,13 +538,17 @@ export class Djur {
     const nex = hbx + kr.Lhals * Math.cos(phi), ney = hby + kr.Lhals * Math.sin(phi);
     const wx = Math.cos(psi), wy = Math.sin(psi);
     const Cx = nex + 0.2 * kr.Lh * wx, Cy = ney + 0.2 * kr.Lh * wy;
-    this._segment(P(hbx, hby, 0), P(nex, ney, 0), 0.75 * kr.dHals, 0.5, tn);
-    this.klot.lagg(V(0.42 * kr.Lh * wx, 0.42 * kr.Lh * wy, 0), V(-0.5 * kr.huvB * wy, 0.5 * kr.huvB * wx, 0),
-                   V(0, 0, 0.5 * kr.huvB), P(Cx, Cy, 0), 1, tn);
+    if (!egen) {
+      this._segment(P(hbx, hby, 0), P(nex, ney, 0), 0.75 * kr.dHals, 0.5, tn);
+      this.klot.lagg(V(0.42 * kr.Lh * wx, 0.42 * kr.Lh * wy, 0), V(-0.5 * kr.huvB * wy, 0.5 * kr.huvB * wx, 0),
+                     V(0, 0, 0.5 * kr.huvB), P(Cx, Cy, 0), 1, tn);
+    }
     if (nara) {
-      this.klot.lagg(V(0.375 * kr.dHals, 0, 0), [0, 0.375 * kr.dHals, 0], V(0, 0, 0.375 * kr.dHals),
-                     P(nex, ney, 0), 1, tn);
-      this._segment(P(Cx, Cy, 0), P(Cx + kr.nos * wx, Cy + kr.nos * wy, 0), 0.40 * kr.huvB, 0.4, tn);
+      if (!egen) {
+        this.klot.lagg(V(0.375 * kr.dHals, 0, 0), [0, 0.375 * kr.dHals, 0], V(0, 0, 0.375 * kr.dHals),
+                       P(nex, ney, 0), 1, tn);
+        this._segment(P(Cx, Cy, 0), P(Cx + kr.nos * wx, Cy + kr.nos * wy, 0), 0.40 * kr.huvB, 0.4, tn);
+      }
       // Svansen: förlagans båge i tre delar.
       const sl = kr.svans, dm = Math.sqrt(4 * kr.Vsvans / (Math.PI * sl));
       const b0x = -0.47 * L, b0y = cy + 0.18 * kr.H;
