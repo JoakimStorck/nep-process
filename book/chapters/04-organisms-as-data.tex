@@ -1,21 +1,229 @@
 % Organisms as Data. Material: material/04-organisms-as-data.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Organisms as Data}\label{ch:organisms-as-data}
+\asof{0425}
+
+Three hundred thousand plants and a hundred animals have to fit in a
+computer and be reckoned in a fraction of a second, again and again, for
+centuries of simulated time. How they are laid out in the machine's memory
+decides whether that is possible. This chapter is about that layout:
+organisms as columns of numbers rather than as objects, an identity that
+is never reused, neighbours that are looked up locally, a slow path that
+can be understood beside a fast one that must give the same bits, and the
+discipline of finding out where the time goes before trying to save it.
 
 \section{One ontology for plants and animals}
-% (text)
+
+The natural way to program a simulated ecosystem is to give each kind of
+creature a class of its own: a grass, a rabbit, a fox, each with its own
+rules. The alternative is a single description for everything alive, in
+which the difference lies in the values of a number of properties. It is
+the same thought as the \emph{trait-based ecology} that describes a plant
+community not by its species but by leaf thickness, seed size, wood
+density.\note{source needed: McGill et al.\ 2006; Violle et al.\ 2007}
+Game engines arrived at something similar from another direction, building
+each entity from components instead of from a family tree of
+classes.\note{source needed: entity--component--system; Nystrom 2014}
+
+\begin{inmodel}[Built]
+The project's founding document says that the world does not contain
+``agents and resources''. It contains organisms and abiotic matter, and
+what separates a plant from a predator is not the class it belongs to but
+its profile of capacities.
+
+Some of this is real today. Plants and animals live in one table and share
+one series of identity numbers. They share the \emph{structural fraction},
+the same number for wood and for bone, which governs how much energy a
+kilogram holds, what a grazer gets out of it and how fast it rots. They
+share the index of who is where, and the same end: a dead organism of
+either kind becomes litter or carcass in its cell.
+
+Some of it is not. A flag still says whether a row is a plant or an
+animal. The plants' whole state lies in the table, while the animals carry
+much of theirs in objects that the table mirrors, a remnant of how the
+model was rebuilt in stages and not a choice. And several of the
+capacities are written down but read by nothing yet.
+\end{inmodel}
 
 \section{Columns instead of objects}
-% (text)
+
+There are two ways to store a population. One keeps a record per
+individual, with all its properties together: an array of structures. The
+other keeps an array per property, with all individuals side by side: a
+structure of arrays. A computation that needs two properties of every
+individual reads, in the second layout, just those two arrays, contiguous
+in memory, and the processor's cache and its instructions for doing
+several additions at once can be used to the full.\note{source needed:
+Drepper 2007; Fabian 2018; Acton 2014} It is the reasoning behind
+column-oriented databases, and in a language like Python the gain is
+larger still, because every visit to an object costs tens of nanoseconds
+while an operation on a whole array runs in compiled
+code.\note{source needed: Harris et al.\ 2020, ``Array programming with
+NumPy''}
+
+\figplaceholder{04-1}{Objects against columns: three organisms as objects,
+and the same three as rows in a table of columns, with a computation that
+reads two of the columns.}
+
+\begin{inmodel}[Measured]
+The model's table has one column per property: identity, alive or not,
+position, cell, mass, structural fraction, thirty-two inherited traits,
+and for the plants their root mass, sugar store, nitrogen reserve and so
+on. The rule for anything that runs often is that it must be an operation
+on columns, never a loop that visits one organism at a time. Such loops
+are tolerated only for rare events.
+
+The difference has been measured more than once. Sowing a world of a
+million cells plant by plant took 93 per cent of a start-up of 124
+seconds; done as columns in one sweep, with the same random numbers in the
+same order, the start-up took 37 seconds and gave the same table bit for
+bit. For the animals' bodies a small trial compared three ways of doing
+the hourly arithmetic for one animal: 0.45 microseconds in plain Python,
+0.57 as a compiled routine called once per animal, and 0.012 as a compiled
+routine over all animals with their state in arrays. The array path was
+forty times faster, and calling compiled code animal by animal was slower
+than not compiling at all.
+\end{inmodel}
 
 \section{Identity and place}
-% (text)
+
+A table that never shrinks must reuse its rows: when an organism dies its
+row becomes free and the next one born moves in. The row is then no longer
+the same thing as the individual, and a program that confuses the two will
+one day take a newborn for the animal that died there. Game engines, which
+recycle memory in the same way, hand out separate handles for the same
+reason.\note{source needed: Nystrom 2014, ``Object Pool''; Gregory 2018}
+
+\figplaceholder{04-2}{Row and identity: one row of the table reused over
+time by three different individuals.}
+
+\begin{inmodel}[Built]
+A row number is reused; an identity number never is. Anything that follows
+an individual over time uses the identity. The test suite that runs before
+every change checks that free rows are not alive, that living identities
+are unique, and that the cell recorded for an organism is the cell its
+position lies in.
+
+An identity can also do quiet work. A plant sown at the start of a world
+needs a place within its cell, and gets one by scrambling its identity
+number into a point in the hexagon. Because the identity is never reused
+the plant stands still all its life, and nothing has to be stored. Plants
+born later stand where their seed landed. Across the boundary an
+immigrant gets a new identity, and an emigrant leaves the model with its
+own.
+\end{inmodel}
 
 \section{Neighbourhoods and local perception}
-% (text)
+
+Finding out who is near whom by comparing every pair costs a number of
+comparisons that grows with the square of the population. Simulations
+therefore divide space into cells and keep a list of who is in each, so
+that a search touches only the nearest cells; physicists who simulate
+liquids and programmers of games do the same.\note{source needed: Allen \&
+Tildesley 1987; Samet 2006} In a model of living things the local search
+is more than an economy. It is a rule about the world: Craig Reynolds's
+simulated birds respond only to neighbours within a radius, and that is
+why they flock.\note{source needed: Reynolds 1987}
+
+\begin{inmodel}[Built]
+It is forbidden in the model for any biological process to run through all
+organisms in search of prey, partners or threats. A predator does not find
+its prey by searching a global list. It finds it because the two are in
+the same part of the world.
+
+The index of who is where is a compact list over inhabited cells only, so
+that an empty landscape costs nothing. There is one for plants and one for
+animals. The plants' index is rebuilt only when plants have been born or
+died; the animals' is rebuilt as they move, at a cost of three hundredths
+of a millisecond. Before the two were separated, 270\,000 plants were
+sorted afresh for the sake of a hundred animals, and that was a third of
+the model's running time.
+
+What an animal perceives is built from the same index. Every cell within
+its range is gathered into one of six sectors, one for each neighbouring
+direction of the hexagonal grid, with nearer cells counting for more.
+Leaves and terrain block the view, and a call carries 47 metres
+\parencite{green-2020} (Chapter~\ref{ch:senses-and-decisions}).
+\end{inmodel}
 
 \section{Computing fast: reference path and kernel}
-% (text)
+
+Scientific programmers know the two-language problem: a program is first
+written in a slow, readable language and then, when it must be fast,
+rewritten in another. A compiler that turns a subset of Python into
+machine code softens the problem but does not remove it, since there are
+still two versions of the same computation.\note{source needed: Lam,
+Pitrou \& Seibert 2015 (Numba)} And two correct versions need not agree.
+Floating-point addition is not associative: the sum of a long list depends
+on the order in which it is added, and two programs that add in different
+orders may differ in the last binary digit.\note{source needed: Goldberg
+1991; Higham 2002} The remedy is differential testing: run both on the
+same input and compare.\note{source needed: McKeeman 1998}
+
+\begin{inmodel}[Built]
+The model keeps two versions of its heaviest computations, on purpose. One
+is the \emph{reference path}, written to be read, and it owns the meaning.
+The other is the \emph{kernel}, compiled, and it must give the same
+result. If the computation is changed, both are changed.
+
+For the plants the two agree to the sixteenth decimal place; the remainder
+is the last digit of an exponential and the order of three sums. For the
+animals that is not good enough. Their paths are chaotic, and the smallest
+deviation would grow until the two versions described different worlds
+(Chapter~\ref{ch:knowing-it-is-right}). The animals' kernels are therefore
+identical to the reference bit for bit, which requires the same operations
+in the same order, expression by expression, the same mathematical
+library, and all random numbers drawn outside the kernel in the animals'
+order. A tool runs both versions side by side for every animal and every
+hour: in 245\,897 animal-hours, including sixteen deaths, there was not
+one differing bit. One kernel even reproduces the order in which the
+array library adds up a long list, so as to land on the same last digit.
+\end{inmodel}
+
+There is a trap in this arrangement that cost a day. The compiled kernels
+are saved between runs, and a saved kernel remembers the constants it was
+compiled with. When a constant was changed in another file the kernel went
+on using the old one, and the symptom was a leak of nitrogen in time with
+the plants' weekly accounts.
 
 \section{Where the time goes}
-% (text)
 
+Gene Amdahl pointed out in 1967 that if only part of a job can be speeded
+up, the part that cannot sets the limit: make half the work infinitely
+fast and the whole is merely twice as fast.\note{source needed: Amdahl
+1967} Donald Knuth's remark that premature optimisation is the root of all
+evil says the same thing as advice: measure first, and work on the few per
+cent of the program that carry the time.\note{source needed: Knuth 1974}
+
+\figplaceholder{04-7}{Where the time goes in the reference world: the cost
+of a simulated day divided among the animals' sight, decisions, movement
+and bodies, the plants and the world.}
+
+\begin{inmodel}[Measured]
+The project's rule is to measure before building, at realistic scale and
+on the machine in question. With hourly steps a simulated day in the
+reference world first cost 536 milliseconds with 87 animals, and nine
+tenths of that was the animals: about 120 milliseconds for movement, 115
+for decisions, 77 for sight and 73 for the body. The water, for all its
+physics, was cheap. A series of changes, each tested for identical bits,
+brought the day down to about 290 milliseconds.\note{check against the
+current cost per day}
+
+The failures were as instructive. An attempt to run the plants' growth on
+twelve processor cores at once gave nothing: to keep the sums in their
+order, most of the work had been left serial, and the parallel version was
+one per cent slower than the serial one. Amdahl's sum could have been done
+in advance and was not. Ratios did not carry between machines either: a
+kernel that was 2.1 times faster on one computer was 1.3 times faster on
+another. A later change, gathering one cost over all animals, moved the
+day from 300 to 295 milliseconds, within the noise, and was withdrawn.
+And a plan to skip sleeping animals altogether would have saved 10--15 per
+cent, but sleeping animals still draw random numbers, so the world would
+no longer have been the same one; it was not built.
+\end{inmodel}
+
+The animals' state still lies partly in objects, and their decisions are
+not yet a kernel. Moving both into columns is the next step, and it is
+taken the same way as the others: one computation at a time, each with its
+old version kept as the reference it must match.

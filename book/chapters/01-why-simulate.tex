@@ -1,15 +1,255 @@
 % Why Simulate a World. Material: material/01-why-simulate.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Why Simulate a World}\label{ch:why-simulate}
+\asof{0425}
+
+Somewhere in the memory of an ordinary desktop computer there are six and a
+half square kilometres of grassland. Rain falls on it and runs off into
+streams and lakes. Three hundred thousand plants compete for light, water
+and nitrogen, and among them walk about a hundred small grazing animals
+that sleep at night, keep company by day, give birth, fight and starve. No
+one drew the streams or placed the herds. They are there because water
+runs downhill and because an animal that is alone grows uneasy.
+
+This book is about that world: how it is built, what in the real world
+each part of it is built on, and how one knows whether any of it is right.
+This first chapter asks the question that comes before all the others. Why
+build a world at all, when the real one is outside the window?
 
 \section{Models and reality}
-% (text)
+
+A model is a deliberate simplification made to answer a question, and its
+worth is measured against the question, not against how much of reality it
+contains. The statistician George Box put it in a phrase that has been
+quoted ever since: all models are wrong, but some are
+useful.\note{source needed: Box 1976, ``Science and statistics''; the
+phrase itself in Box 1979, ``Robustness in the strategy of scientific model
+building''} Jorge Luis Borges made the same point as a fable. In his empire
+the cartographers grew so exact that they drew a map as large as the empire
+itself, which coincided with it point for point; later generations found it
+useless and left it to the weather.\note{source needed: Borges 1946, ``Del
+rigor en la ciencia''} A model that leaves nothing out explains nothing.
+
+What to leave out is the craft. The population biologist Richard Levins
+argued in 1966 that a model can seldom be general, realistic and precise
+all at once, and that the modeller must choose which of the three to give
+up.\note{source needed: Levins 1966, ``The strategy of model building in
+population biology''} A weather forecast gives up generality for precision.
+A textbook equation for predators and prey gives up realism for generality.
+
+Ecology has two traditions of modelling, and they sit at different corners
+of Levins's triangle. The older one writes equations for whole populations:
+so many hares, so many lynxes, and rates at which each changes the other.
+The younger one, which grew up with the computer in the 1970s and 1980s,
+follows individuals. In 1972 Daniel Botkin, James Janak and James Wallis
+described a forest in which every tree on a small plot was tracked
+separately, shaded by its taller neighbours and growing according to its
+own light, and the composition of the forest was whatever came of
+that.\note{source needed: Botkin, Janak \& Wallis 1972 (JABOWA); Huston,
+DeAngelis \& Post 1988} In such a model the behaviour of the population is
+not written down. It arises from the individuals, and the computer run
+that produces it is something between a theory and an experiment: an
+experiment on a world one has built oneself.\note{source needed: Winsberg
+2010; Peck 2004} Chapter~\ref{ch:ecology-in-silico} tells that history.
+
+\begin{inmodel}[Built]
+The model in this book is individual-based throughout. Every plant and
+every animal is an organism of its own, with a genome, a body and a place.
+The world around them is a mosaic of cells, each carrying its height, its
+soil water, its dissolved nutrients, its litter and its carcasses.
+
+It does not answer a single question, and it is not a picture of a real
+place. It lies on an invented planet with the Earth's radius, at a chosen
+latitude, and it uses the Earth's physics and the numbers of the scientific
+literature wherever they exist. The aim, set down when the project began,
+is a world in which the vegetation is alive rather than a green background,
+in which ecological structure arises from below without being written in
+from above, and in which complexity has a cost. It is a model for
+explaining, not for forecasting.
+
+The line between what is modelled and what is merely assumed is kept in
+the open. Every part of the model's documentation carries a status word,
+\emph{Built}, \emph{Measured}, \emph{Decided}, \emph{Proposed} or
+\emph{Falsified}, and those words head the boxes in this book
+(Chapter~\ref{ch:mechanism-and-source}).
+\end{inmodel}
+
+\figplaceholderwide{01-1}{The world on one sheet: the region on its planet,
+the hexagon of cells, and the surrounding land beyond the boundary, with a
+scale bar.}
 
 \section{Mechanism and pattern}
-% (text)
+
+There are two ways to make a model show a pattern. One is to describe the
+pattern: fit a curve through the data and write the curve into the model.
+The other is to build the processes that produce it and see whether the
+pattern appears. The first kind of model, called phenomenological, is
+honest inside the range of its data and unreliable outside it. The second
+kind, mechanistic, can be taken to places where no one has measured,
+because what it carries there is the cause and not the
+curve.\note{source needed: Levins 1966; Kirchner 2006}
+
+When a pattern at the level of the whole appears from local rules that
+never mention it, it is called \emph{emergent}. A flock of simulated birds
+arises from three rules about a bird's nearest neighbours; a traffic jam
+arises from drivers who each only watch the car in front. Some emergent
+patterns can be derived in no other way than by running the simulation and
+looking.\note{source needed: Bedau 1997, ``Weak emergence''; Reynolds 1987}
+
+Emergence is seductive, and there is a trap in it. A model that reproduces
+one pattern may do so for the wrong reasons: many different structures,
+and many settings of the same structure, can give the same result. The
+hydrologist Keith Beven named this
+\emph{equifinality}.\note{source needed: Beven 2006} The remedy proposed
+by Volker Grimm and his colleagues is to test an individual-based model
+against several independent patterns at once, at different levels: the
+sizes of individuals, their arrangement in space, the course of the
+population over time. A wrong mechanism may pass one such test by luck; it
+seldom passes five.\note{source needed: Grimm et al.\ 2005,
+``Pattern-oriented modeling of agent-based complex systems''}
+
+\begin{inmodel}[Measured]
+The first principle of the project is that code shall model a process, not
+produce a desired outcome. Several of the patterns in the model's world
+were therefore never written. Streams, channels and lakes follow from the
+terrain and the rain; in the smallest test world there are 27 lakes
+covering 18 per cent of the surface. Plants under different shortages are
+selected in different directions: towards less supporting tissue where
+water is short, towards more where nitrogen is. And how well a herd holds
+together turned out to depend on how often its members make decisions
+(Chapter~\ref{ch:day-and-herd}).
+
+The vegetation is tested against several patterns in one table: its yearly
+production, the share of its mass below ground, its leaf area, the light
+that reaches the soil, its nitrogen content, the water it spends per
+kilogram grown, and its seasons \parencite{scurlock-2002, monsi-1953,
+booth-2005, steduto-2012, wingler-2016}. The table shows how patterns can
+part company. The price of carbon in water is right, 200--204 kilograms of
+water per kilogram of dry matter against 180--300 in the field. The leaf
+area above a square metre of ground is a tenth of a real meadow's
+(Chapter~\ref{ch:plants-and-light}).
+\end{inmodel}
+
+That a pattern emerges does not make it the right pattern. More than once
+an emergent feature of this world has turned out to depend on how finely
+time was chopped rather than on any biology
+(Chapter~\ref{ch:space-and-time}).
+
+\figplaceholder{01-5}{Patterns against the field: the vegetation's
+benchmarks as pairs of bars, model and reality, on a logarithmic axis.}
 
 \section{What a simulation can show, and what it cannot}
-% (text)
+
+A simulation can show that a mechanism is \emph{enough}. If a few local
+rules, set running, produce the pattern, then nothing more is needed to
+explain it. Joshua Epstein and Robert Axtell, who grew whole artificial
+societies in this way, made that the test of an explanation: can you grow
+it?\note{source needed: Epstein \& Axtell 1996; Epstein 1999} What such a
+demonstration cannot show is that the mechanism is the one at work in
+nature. Sufficiency is not proof.
+
+A simulation can also show that a mechanism is \emph{not} enough, and this
+is often the more valuable result, because it sends the modeller looking
+for what is missing.
+
+What a simulation of an open natural system cannot be is verified, in the
+strict sense in which a proof is verified. Naomi Oreskes and her
+colleagues argued that the most such a model can earn is confirmation: it
+agrees with what has been observed so far, and
+may yet fail.\note{source needed: Oreskes, Shrader-Frechette \& Belitz
+1994; Rykiel 1996} And where the system is chaotic, as weather is and as a
+population of wandering animals is, single runs carry little. Edward
+Lorenz showed in 1963 that two computed weathers starting a hair apart end
+up wholly different.\note{source needed: Lorenz 1963} Two runs of this
+model that differ in one random number diverge in the same way, and only
+the statistics over many runs mean anything.
+
+\begin{inmodel}[Measured]
+What the model can do today is compare two variants of a mechanism in the
+same worlds, started from the same random seeds, and report the direction
+and size of the difference. It can show that a mechanism does not suffice:
+an early way of letting animals immigrate across the boundary, by
+mirroring those that left, could carry in the population that existed but
+could not rescue one that was starving.
+
+What it cannot do is listed as plainly. It can say nothing about balance
+before the vegetation has settled, which takes 75--140 simulated years;
+shorter measurements have turned out to be transients. It cannot resolve
+small effects in the animals: an effect of 10 per cent in the number of
+births needs about 150 runs to be seen through the noise. It cannot say how
+much vegetation a real grassland in the same climate would carry, because
+its own is about ten times too sparse above ground. And it cannot yet say
+what regulates the animal population, because the population in the
+reference world was long kept up by immigrants.
+
+The project keeps a list of what makes a conclusion invalid: measuring
+during the run-in, trusting a single seed, averaging over a skewed
+distribution, changing the time step without a test.
+\end{inmodel}
 
 \section{This world in brief}
-% (text)
 
+The \emph{place} is a small window on a planet. One number, the seed,
+determines the planet's whole surface, and the region lies inland at
+30 degrees north.\note{decision pending: the climate normals in use are
+those of 46--50° N; see material/contradictions.md} Its climate follows
+from the latitude and the distance to the sea: a yearly mean of about
+22\,°C, with the coldest month near 13 and the warmest near
+30 (Chapter~\ref{ch:climate}).
+
+The \emph{space} is a hexagon made of hexagonal cells of 100 square metres
+each. It comes in three sizes: a test world of 3\,997 cells, less than half
+a square kilometre, which runs in under a minute; the reference world of
+65\,269 cells, 6.5 square kilometres, about three kilometres across; and a
+world of a million cells, 105 square kilometres, so far without animals.
+It is a landscape, not a continent.
+
+The \emph{time} is counted in months and stepped in hours. The animals
+move, see and decide every hour; the water and the soil are reckoned once a
+day; the plants do their accounts once a week
+(Chapter~\ref{ch:space-and-time}).
+
+The \emph{parts} follow the order of this book's third part. A planet and
+its terrain (Chapter~\ref{ch:planet-and-landscape}) receive a climate
+(Chapter~\ref{ch:climate}). Rain becomes soil water, groundwater, streams
+and lakes (Chapter~\ref{ch:water}). Rock weathers and the air gives
+nitrogen, which circulates through plants, animals, litter and decomposers
+until it is washed to the sea (Chapter~\ref{ch:nutrients}). Plants turn
+light into carbon, choose a shape, set seed and die
+(Chapters~\ref{ch:plants-and-light}--\ref{ch:plant-lives}). Animals have a
+body with an energy budget, a gut and an age
+(Chapter~\ref{ch:animal-body}), a build that follows from their mass
+(Chapter~\ref{ch:animal-form}), senses and a small neural network that
+decides what to do (Chapter~\ref{ch:senses-and-decisions}), a day and a
+herd (Chapter~\ref{ch:day-and-herd}), and two sexes, rank and offspring
+(Chapter~\ref{ch:population}). Finally there is the image: the landscape
+seen from a chosen camera, used as an instrument
+(Chapter~\ref{ch:image}).
+
+\figplaceholder{01-2}{The parts and their couplings: climate, water,
+nutrients, plants, animals and litter, with arrows for the flows between
+them.}
+
+A year in the small test world gives a sense of the traffic. It began with
+16\,190 plants weighing 33 tonnes together and ended with 20\,795 weighing
+46. Forty animals became 77, by way of 67 births and 98 deaths; in all, 376
+different individuals lived there during the year, most of them passing
+through. The water budget of the whole year closed to sixteen decimal
+places.\note{numbers from one run at patch 0417, seed 1; rerun before
+print} In the reference world a simulated day takes about a third of a
+second to compute, so that a year passes in two minutes and a century in
+three or four hours.\note{check against the current cost per day}
+
+\figplaceholder{01-3}{The landscape in first person: a still from the web
+client.}
+
+The rest of this first part is about method: how a simulation differs from
+a game (Chapter~\ref{ch:simulation-and-games}), how space and time are
+divided (Chapter~\ref{ch:space-and-time}), how hundreds of thousands of
+organisms are held in a computer (Chapter~\ref{ch:organisms-as-data}), how
+one knows that the arithmetic is right (Chapter~\ref{ch:knowing-it-is-right}),
+and what it means to build from mechanisms and sources
+(Chapter~\ref{ch:mechanism-and-source}). The second part places the model
+in the history of artificial life, the third walks through the world, and
+the fourth tells how it was built.

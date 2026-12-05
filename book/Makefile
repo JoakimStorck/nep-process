@@ -14,4 +14,4 @@ skeleton:
 
 clean:
 	latexmk -C book.tex
-	rm -f book.bbl book.run.xml
+	rm -f book.bbl book.run.xml chapters/*.aux

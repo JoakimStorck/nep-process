@@ -2,7 +2,7 @@
 % DRAFT lifted from the material notes (6 December 2026). To be reworked by
 % the author into his own voice. Working notes appear as \note{...}.
 \chapter{The Day and the Herd}\label{ch:day-and-herd}
-\asof{0424}
+\asof{0425}
 
 Towards evening a flock of sheep on a hillside grows quiet. The animals
 graze less, lie down one after another, and by dark the whole flock is
@@ -181,8 +181,9 @@ The body-length limit replaced a zone of separation of 25--42 metres
 without a source, inside which only repulsion acted. Correcting it raised
 the share of pairs still within 50 metres of each other ten steps later
 from 0.31 to 0.54. The largest effect, though, came from time. When the step
-was shortened from a day to an hour, the mean population in the larger
-reference world doubled, from 209 to 409, and births rose from 102 to 343.
+was shortened from a day to an hour, the mean population of four runs of
+the larger reference world, added together, doubled from 209 to 409, and
+births rose from 102 to 343.
 Pairs held together better, from 0.42 to 0.58, and the traffic across the
 region's boundary halved. With a day-long step an animal chose
 its course once and held it for a day, walking in straight lines out of
@@ -194,6 +195,21 @@ flock's heading into the search for food---was tried and failed: the
 animals found worse food and held together no better. What holds a grazing
 flock together is that it stands still while it grazes, and that is the
 time budget, not a blend of courses.
+
+Departures now follow Pillot's sheep. An animal whose time budget sends it
+to another cell \emph{breaks away}. A waking, sociable animal that is doing
+nothing urgent and sees a companion break away follows with the probability
+that Pillot's rate gives over an hour, where those who have gone and those
+who stay are counted by affinity, so that a close companion pulls harder
+than a stranger. Following runs as a chain through the group within the
+same hour: one who follows is itself a departure for those who see it. The
+follower walks to an edible plant in the cell its closest companion chose.
+Over a year in six worlds there was about one follower for every four
+departures. The
+groups grew tighter: the median distance to the nearest conspecific fell
+from 19 to 15 metres, and the nearest quarter stood within one metre
+instead of four. Deaths from starvation did not change, 336 against 343,
+which is within the noise between worlds.
 \end{inmodel}
 
 \figplaceholder{23-8}{Holding together at daily and hourly steps: the
@@ -203,13 +219,16 @@ The boids' forces remain only until their replacement has been measured;
 the decision has been taken that they do not belong in the model. Each
 animal attends to a single neighbour, not to Ballerini's six or seven.
 There is no packing under threat, because there are no real predators in
-today's worlds. And there is a newly visible gap. Since intake became a
-matter of bite rate and grazing time, animals that follow the flock graze
-where the group stands, and that pasture is often eaten. Animals under the
-flock's claim got about a fifth of their appetite.\note{one run, one
-quarter; measured at 0424} A flock
- that moves to
-fresh pasture together, as Pillot's sheep do, does not yet exist.
+today's worlds. And there is a gap that following did not close. Since
+intake became a matter of bite rate and grazing time, animals that keep to
+the flock graze where the group stands, and that pasture is often eaten:
+under the claims of flock, company and warmth they get a fifth to a quarter
+of their appetite.\note{one run, one quarter; measured at 0425} The flock
+can now move to fresh pasture together, but it seldom has a reason to.
+Hunger in the model reads the body's reserves, not the meagre bite of the
+last hour, so an animal on eaten ground does not break away until its
+reserves are spent, and until one breaks away there is nothing to
+follow.\status{Open}
 
 \section{Company as a need}
 
@@ -254,9 +273,9 @@ animal-hours and is present in a third.
 A first version gave nothing at all. The measurement showed why: half the
 flock's lost decisions happened inside the old separation zone of 25--42
 metres, where only repulsion acted. The zone was corrected first, then the
-need was built. The rest of the plan waits its turn: synchronised activity
-and departure at Pillot's rate, an individual distance that comes from
-grazing, and finally the boids' forces removed.
+need was built. Departure at Pillot's rate followed. The rest of the plan
+waits its turn: synchronised rest and grazing, an individual distance that
+comes from grazing, and finally the boids' forces removed.
 \end{inmodel}
 
 \section*{A day and a herd from needs}
@@ -264,5 +283,6 @@ grazing, and finally the boids' forces removed.
 Neither the night nor the flock is written into the model as a pattern.
 Both come from needs that grow and are met: sleep pressure against a
 threshold set by the sun, the wish for company against the contact an
-animal can see and hear. What the model still lacks is the herd that moves
-as one, and that, too, is meant to come from a rule measured in real sheep.
+animal can see and hear. The herd that moves off together comes from a rule
+measured in real sheep. What it still lacks is a hunger that notices an
+empty pasture before the body does.

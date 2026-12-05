@@ -1,21 +1,226 @@
 % A Simulation Is Not a Game. Material: material/02-simulation-and-games.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{A Simulation Is Not a Game}\label{ch:simulation-and-games}
+\asof{0425}
+
+Anyone who sees the model's landscape on a screen, with grass on the
+hills, water in the hollows and small animals moving about, asks the same
+question: is it a game? It looks like one, and it borrows a great deal
+from games: the grid, the time step, the terrain grown from a seed, the
+camera. But a game and a simulation answer to different masters. A game
+has to be experienced; a simulation has to be right. This chapter goes
+through four differences that follow from that, each of which has shaped
+the model, and ends with what the two nevertheless share.
 
 \section{The game world serves the player}
-% (text)
+
+A game's world exists to be experienced, and what is not experienced need
+not be computed. Game engines routinely simulate only the surroundings of
+the player and freeze, simplify or remove what is out of
+sight.\note{source needed: Gregory 2018, \emph{Game Engine Architecture}}
+Difficulty and drama are managed. In Valve's \emph{Left 4 Dead} of 2008 an
+``AI director'' sends in enemies according to how the players are faring,
+and racing games let those who fall behind catch up, a device known as
+rubber banding.\note{source needed: Booth 2009, ``The AI Systems of Left 4
+Dead''} Even in games where the simulation is the game, such as
+\emph{SimCity}, it is tuned to be legible and playable rather than
+correct (Chapter~\ref{ch:games}).
+
+\begin{inmodel}[Built]
+The model's world is computed alike everywhere, whether or not anyone is
+looking. The whole region is stepped every hour, and the camera affects
+nothing. The viewer is never allowed to slow the simulation: a finished
+frame is put on a shelf and packed in a thread of its own, once however
+many are watching and not at all if no one is, and a slow client simply
+skips frames. An old picture is worthless and a dropped one is free.
+
+Nor does the picture change the course of events. A run with the image is
+identical, bit for bit, to the same run without it. And there is no
+dramaturgy. No rule keeps a population alive because it would be more
+interesting that way; in the test world the animals are allowed to
+dwindle, and sometimes do.
+\end{inmodel}
 
 \section{Conservation instead of budgets}
-% (text)
+
+Designers of game economies speak of \emph{faucets} and \emph{sinks}.
+Resources pour into the world from nowhere, as rewards or as a vein of ore
+that refills, and drain out again through fees and wear, and the designer
+adjusts the taps until the economy feels right.\note{source needed:
+Castronova 2005, \emph{Synthetic Worlds}}
+
+Physical simulation rests on conservation laws instead. Mass, energy and
+momentum change only by flowing across a boundary or through a source or
+sink that is named. Numerically this gives \emph{conservative schemes}:
+every flow is subtracted from one cell and added to its neighbour in the
+same step, so that the total is kept exactly, apart from the rounding of
+the last digit.\note{source needed: LeVeque 2002; Patankar 1980} The
+alternative is not harmless. Early coupled climate models drifted over
+long runs unless the fluxes between ocean and atmosphere were corrected by
+hand, and much effort went into schemes that do not
+leak.\note{source needed: flux adjustment in coupled climate models;
+Arakawa 1966}
+
+\figplaceholder{02-2}{Faucets and sinks against conservation: a game
+economy beside the model's nitrogen cycle, with its named inflows
+(weathering, the air) and outflows (leaching, the boundary).}
+
+\begin{inmodel}[Built]
+Flows in the model are computed from the state before the step and applied
+together as net changes. Diffusing nutrients are exchanged between
+neighbours so that each pair gives and takes the same amount; after two
+thousand rounds the total had moved in the sixteenth decimal place.
+
+Not every quantity is closed, and the difference is instructive.
+\emph{Nitrogen} is a closed cycle, checked as an invariant: what is free
+in the soil, bound in plants and animals, lying in litter and carcasses,
+or on its way between them, must equal what has been added minus what has
+been lost. The additions are physical, weathering rock and nitrogen fixed
+from the air. \emph{Water} is closed in the same way across a boundary
+that lets it run out. \emph{Carbon} cannot be closed: plants build their
+tissue from the carbon of the air and animals breathe theirs out again, so
+carbon is an open flow where nitrogen is a cycle. \emph{Energy} is booked
+animal by animal, each body keeping a ledger of its own.
+
+Nothing disappears in a gap between two rules. Seeds that fail to establish
+become litter in the cell where they fell. An animal that walks out of the
+region takes its nitrogen with it and is entered in the books as an
+export.
+\end{inmodel}
 
 \section{Nothing comes from nothing}
-% (text)
+
+Games use \emph{spawn rules}. Enemies, animals and resources are put in
+where and when the game needs them, often just outside the camera, and
+taken away when no one sees them.\note{source needed: Gregory 2018;
+Nystrom 2014} The ecological counterpart is immigration, and an ecologist
+treats it as a boundary condition: a flow of individuals across an edge,
+from a population that exists somewhere.\note{source needed: Hanski 1999;
+Pulliam 1988} How large such a flow should be is a question physics can
+answer. For walkers moving at random, the number crossing a line per unit
+length and time is their density times their mean speed, divided by
+$\pi$; it is the kinetic theory of gases, laid flat.\note{source needed:
+Berg 1993, \emph{Random Walks in Biology}}
+
+\begin{inmodel}[Built]
+There are no spawn rules. The founders are set out once, plants and
+animals both. After that a plant arises only from a seed and an animal
+only from a birth or by walking in.
+
+Immigration is a flow out of a population, not a refill. Around the region
+lies a band of surrounding land, about 300 metres wide, with an area and a
+density of animals of its own. The boundary is closed in the bookkeeping
+sense: every emigrant is added to the band and every immigrant taken from
+it. The inflow is the band's density times the animals' mean hourly
+displacement, divided by $\pi$, and herds come in together. An immigrant is
+a new individual, modelled on a living one in the region, with a mutated
+genome. An animal that leaves does not die; it leaves the model, and is
+booked.
+
+The band's density is drawn towards that of the wider landscape with a
+time constant of a month, and that number is chosen, not derived. So is
+the assumption that the landscape outside resembles the region, which
+fails when the region is poor: it then gets too little replenishment.
+\end{inmodel}
+
+The first version of immigration was a mirror: for each animal that left,
+one came in. Measurement showed that the immigrants bounced. Of 1\,550
+that entered the small test world, 1\,472 walked out again, half of them
+at the very next step, and the exchange was mostly the same animals going back
+and forth. The band with a state of its own replaced it.
 
 \section{Fixed time and frame time}
-% (text)
+
+A game draws at the rate of its frames, which varies with the machine and
+the scene. Physics stepped at a variable rate becomes unstable and depends
+on the speed of the computer, so the standard solution is a fixed physics
+step, with the picture interpolated between two physical
+states.\note{source needed: Fiedler, ``Fix Your Timestep!''; Nystrom 2014}
+Game physics favours stability and speed over accuracy. In scientific
+simulation the step is set by the time scales of the processes and by
+conditions of stability, never by the screen.\note{source needed: Courant,
+Friedrichs \& Lewy 1928}
+
+\figplaceholder{02-1}{The game loop against the simulation loop: a fixed
+physics step with an interpolated picture, against fixed ticks and a
+server that publishes the latest frame.}
+
+\begin{inmodel}[Built]
+A step of the model has a fixed length in the model's own time, one hour,
+and the wall clock never affects it. The picture, on the other hand, keeps
+wall-clock time: the simulation may run a thousand steps a second without
+anyone needing to draw a thousand pictures. A pause falls between two
+steps, never inside one.
+
+The simulation is not in real time. A day in the reference world takes
+about a third of a second, so the world runs some three hundred thousand
+times faster than the real one.\note{check against the current cost per
+day} The picture shows the vegetation as it stood at the plants' last
+weekly reckoning, and it does not interpolate between hours.
+\end{inmodel}
 
 \section{The image as an instrument}
-% (text)
+
+In science a picture is a tool of analysis. The eye sees deviations of
+shape and proportion that summary statistics hide; Francis Anscombe's four
+small data sets, identical in mean, variance and correlation and wholly
+different when plotted, are the standard
+demonstration.\note{source needed: Anscombe 1973; Tufte 1983} Game
+graphics are made for impression instead, and are full of effects that
+correspond to nothing in the state of the game.
+
+\begin{inmodel}[Built]
+The model's image is a measuring instrument. The tables say how much
+stands in a cell; the image says whether it looks like vegetation. It
+catches errors of proportion, height against width or leaf area against
+mass, that hide in a row of averages.
+
+Everything drawn is therefore either a quantity in the model, such as the
+height of the terrain, the height of a plant or the number of its shoots,
+or a stated convention, such as the shape of an animal's body or the haze
+in the air. The conventions in use are listed on the screen. Wind in the
+grass is not drawn, because the model has no wind that varies.
+
+Once the image found a fault in the model. A plant had a cell but no place
+within it, and the picture scattered each plant over a disc that reached
+into the neighbouring cells. Giving the plant a place, the spot where its
+seed had landed, turned out to change the dynamics: fewer seeds fell in
+the mother's own cell, and the plants became 1.8 per cent more numerous
+(Chapter~\ref{ch:image}).
+\end{inmodel}
+
+\figplaceholder{02-5}{The image with its conventions: a screen from the
+web client, with the list of what is drawn by convention.}
 
 \section{Where simulations and games meet}
-% (text)
 
+The two crafts share more than they differ in. \emph{Procedural
+generation} is one meeting place: games build terrain from noise and a
+seed, so that the same seed always gives the same world, a technique that
+goes back to Ken Perlin's noise function of
+1985.\note{source needed: Perlin 1985; Ebert et al.\ 2003}
+\emph{Determinism} is another. Strategy games that send only the players'
+commands over the network require every machine to compute exactly the
+same thing, bit for bit; the makers of \emph{Age of Empires} described
+what that demands.\note{source needed: Bettner \& Terrano 2001, ``1500
+Archers on a 28.8''} And the way of laying out data that
+Chapter~\ref{ch:organisms-as-data} describes was worked out in game
+engines.
+
+\begin{inmodel}[Built]
+The model's terrain is procedural: one seed is one planet. The difference
+from a game is that the roughness of the land is fitted to the statistics
+of real elevation data \parencite{perron-2008, amante-2009}
+(Chapter~\ref{ch:planet-and-landscape}). The viewer is game technology
+through and through, a three-dimensional scene in a web browser with
+detailed plants nearby, flat stand-ins at middle distance and a canopy far
+away. The strategy games' demand for identical bits is the model's daily
+test (Chapter~\ref{ch:knowing-it-is-right}). And the camera can be placed
+in an animal's eye, twenty centimetres above the ground for an animal
+under a kilogram, which is as near to a game as the model comes.
+\end{inmodel}
+
+The borrowing goes one way in technique and the other in discipline. From
+games the model has its tools; from physics it has the rule that nothing
+may appear, vanish or happen because it would look better.

@@ -1,18 +1,219 @@
 % Knowing That It Is Right. Material: material/05-knowing-it-is-right.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Knowing That It Is Right}\label{ch:knowing-it-is-right}
+\asof{0425}
+
+A simulated world produces numbers without complaint, whether they are
+right or wrong. A bridge that is miscalculated falls down; a model that is
+miscalculated goes on running and delivers a plausible meadow. How, then,
+does one know that the simulation computes what one believes it computes?
+
+There are two questions hidden in that one, and they are usually kept
+apart. \emph{Verification} asks whether the program solves the model's
+equations correctly; \emph{validation} asks whether the model resembles
+the world. In Patrick Roache's phrase, the first is solving the equations
+right and the second is solving the right equations.\note{source needed:
+Roache 1998; Sargent 2013} The comparison with the real world fills the
+third part of this book. This chapter is about the first question, and
+about five tools the project uses to answer it: books that must balance,
+assertions checked while the model runs, a seed that makes chance
+repeatable, a trajectory that must not change by a single bit, and the
+statistics that tell an effect from noise.
 
 \section{Bookkeeping: what must not vanish}
-% (text)
+
+Those who model the Earth's cycles of water, carbon and nitrogen present
+budgets: every pool, every flow in and out, and a remainder that should be
+nought. The global nitrogen budget, with its entries for lightning,
+bacteria, fertiliser factories and rivers, is a famous example
+\parencite{galloway-2004}. A budget that does not close is the first sign
+of an error, in a model as in a firm. The likeness to double-entry
+bookkeeping is exact: every transaction is entered in two accounts, and
+the two entries cancel.
+
+\figplaceholderwide{05-1}{The nitrogen budget of a model landscape:
+weathering and the air coming in, the turnover through plants, litter and
+decomposers, and leaching and sediment going out.}
+
+\begin{inmodel}[Built]
+The model keeps such books for nitrogen. The pools are what lies free in
+the soil, what is bound in plants (tissue, reserve, seeds in the making,
+dead leaves still standing), what is bound in animals (lean tissue, the
+body's nitrogen pool, unborn young), and what lies in litter and
+carcasses. The accounts are what has been added, by weathering, from the
+air and with immigrants, and what has been lost, dissolved across the
+boundary, as sediment, or with emigrants. The remainder must be nought to
+within the rounding of the numbers.
+
+One entry in the books has a story. Animals' bodies have no direct access
+to the ground; what they excrete is placed in a buffer that is emptied
+into the cell once per step. Predation happened after the emptying and
+refilled the buffers. For a while the balance drifted by a small, steady
+amount, and the drift turned out to be exactly what the buffers held. The
+invariant had been measuring the moment of emptying and not the model. An
+entry for nitrogen ``in transit'' closed the books.
+
+Water is booked the same way, and over a year in the test world it
+balances to sixteen decimal places. Energy is booked per animal. Carbon
+and total mass do not close, on purpose: plants take carbon from the air
+and animals breathe it out.
+
+The books also tell what the landscape lives on. In a world without
+animals, weathering supplied 12 kilograms of nitrogen a month and the
+decay of litter 164, while the plants took up 187. Decay gives fourteen
+times what the rock gives. The plants live on their own litter
+(Chapter~\ref{ch:nutrients}).\note{measured at an early patch; rerun}
+\end{inmodel}
 
 \section{Invariants}
-% (text)
+
+An \emph{invariant} is a statement that must always hold: no mass is
+negative, every living organism has a unique identity, the books balance.
+Checking such statements while the program runs is an old idea in
+software, sometimes called design by contract.\note{source needed: Meyer
+1992} Ecological modellers have their own tradition of documenting how a
+model was tested alongside how it was built.\note{source needed: Grimm et
+al.\ 2014 (TRACE)}
+
+\begin{inmodel}[Built]
+The model's suite has seventeen checks, all of which only read and none of
+which changes anything. They fall into four groups. One group is the
+bookkeeping of rows and identities (Chapter~\ref{ch:organisms-as-data}).
+One is geometry: every organism is in the cell its position says, the
+index of who is where is true, water always has somewhere to run. One is
+physics: the nitrogen and water budgets, and no quantity anywhere infinite
+or negative. One is biology: plants do not claim more soil than there is,
+and every death has a cause.
+
+That last check once found something. It demands that each death be
+booked under a cause, and predation booked none. The deaths with cause
+``unknown'' in three earlier analyses, 38 in all, were every one of them
+kills, and on the strength of those analyses predation had been described
+as dead code.
+
+Before any change is accepted the smallest world is run for ninety
+simulated days with the suite applied every tenth day. It takes about
+forty seconds.
+\end{inmodel}
 
 \section{Determinism and seeds}
-% (text)
+
+A computer's random numbers are not random. A generator produces a long
+sequence that looks random and is completely determined by a starting
+number, the \emph{seed}: the same seed gives the same
+sequence.\note{source needed: O'Neill 2014 (PCG); Matsumoto \& Nishimura
+1998} This is what makes a stochastic simulation repeatable, but the seed
+is not enough. Repeating a run also takes the same program, the same
+libraries, the same order of the random draws and the same floating-point
+operations.\note{source needed: Peng 2011; Sandve et al.\ 2013} And since
+the system is chaotic, two runs that differ in anything at all soon differ
+in everything.
+
+\begin{inmodel}[Built]
+The model has two seeds with two tasks. One determines the planet. The
+other determines everything random in the population: where the founders
+stand, each mutation, each chance meeting. When this book says that
+something was measured ``in four worlds'' it usually means one planet and
+four different peoplings of it. That choice makes comparisons cleaner, and
+hides how much the terrain matters.
+
+The order of the draws is part of the model. This is why sleeping animals
+cannot simply be skipped to save time: asleep, they still draw random
+numbers, and skipping them would shift the sequence for everyone else.
+Some randomness is arranged to use no sequence at all. A sown plant's
+place within its cell is scrambled out of its identity number, so giving
+plants a place changed no other event in the world.
+
+Every run records where it came from: the exact version of the program,
+whether that version had uncommitted changes, and the scenario.
+\end{inmodel}
 
 \section{The bit-identical trajectory}
-% (text)
+
+Programmers test for regressions by keeping the output of a known good
+run and comparing the output after each change. In climate modelling it
+is established practice to demand identical bits after a restart or a
+change in the number of processors.\note{source needed: bit-for-bit
+testing in climate models} The demand is hard to meet across compilers
+and machines, where the same formula may be rounded
+differently.\note{source needed: Monniaux 2008}
+
+\figplaceholder{05-5}{Two trajectories that differ in one bit: the
+population over time in two runs whose starting states differ in the
+sixteenth decimal place of one number.}
+
+\begin{inmodel}[Built]
+Changes to the model are of two kinds, and they are never mixed. A change
+to the \emph{dynamics} is meant to alter what happens; it gets a run of
+its own, and the measured outcome is written down with the change. A
+change of \emph{instrument} or \emph{speed} is meant to alter nothing, and
+its yardstick is the bit-identical trajectory. The old program and the new
+are run with the same seed, in four different worlds, and everything they
+print is compared except the timings. No difference is allowed. When in
+doubt the final state itself is compared, array by array, bit by bit.
+
+The strictness is forced by chaos. A difference in the last digit of one
+number becomes, within a few hundred steps, a different history: other
+animals meet, other young are born. After that an intended effect can no
+longer be told from an accident. A rewriting of the grazing formula that
+was algebraically identical to the old one still shuffled every
+trajectory, through rounding alone.
+
+The test has a blind spot, and the project knows it. Where a computation
+exists in two versions, reference and kernel, a run uses one of them, and
+a change made to only one will not show. Hence the tools that run both
+side by side (Chapter~\ref{ch:organisms-as-data}).
+\end{inmodel}
 
 \section{Noise, transients and statistics}
-% (text)
 
+A simulation that starts far from its settled state needs time before its
+averages mean anything, and the data from that run-in are thrown away;
+vegetation and climate models are spun up for centuries for this
+reason.\note{source needed: Law 2015} Independent replicates, runs with
+different seeds, give the variance, and the number needed grows with the
+square of the ratio between the noise and the effect sought. Significance
+tests are of little use here, because with enough runs every difference
+becomes ``significant''; the size of the effect and its uncertainty are
+what count.\note{source needed: White et al.\ 2014} And skewed
+distributions are better described by their percentiles than by their
+mean.
+
+\figplaceholder{05-6}{The vegetation's run-in: total plant mass over 500
+years from two different starts, converging after about a century.}
+
+\begin{inmodel}[Measured]
+The run-in is long. The vegetation takes 75--140 simulated years to
+settle, and measurements once made at 25 years turned out to describe
+transients. Starting the plants from a computed equilibrium instead of
+from an arbitrary sowing reduced the drift in their mass from 165 to 49
+per cent.
+
+A single seed says nothing about the animals. In one early experiment the
+population died out in four worlds, at months 82, 91, 102 and 128, and
+lived on in the fifth. The noise is large: the number of births in a
+year varies between seeds with a standard deviation of 13 around a mean of
+about 28. Compare two variants of the model in four worlds each, and only
+an effect of more than about 60 per cent stands out; an effect of 10 per
+cent would need some 150 worlds.
+
+The plants are quieter. Production varies by 0.9 per cent between seeds
+and nitrogen by 2.2, which is why a 5 per cent loss of production from the
+weekly rhythm could be seen at all (Chapter~\ref{ch:space-and-time}). And
+averages can mislead outright: in one measurement the mean of the
+nutrient pool lay eight times above its median.
+
+The working rules follow from these numbers. Population trends need at
+least three seeds, changes to the dynamics five, and a full evaluation
+runs for about 150 years. An outcome ``within the noise'' is reported
+together with the size of the noise. The thresholds are rules of thumb,
+chosen and not derived.
+\end{inmodel}
+
+None of these tools says that the model resembles the world. They say
+that it is the model one thinks it is: that nothing leaks, that what is
+claimed always to hold does hold, that a run can be repeated, that a
+change which should alter nothing altered nothing, and that a difference
+is larger than chance. Only on that ground is the comparison with nature
+worth making.

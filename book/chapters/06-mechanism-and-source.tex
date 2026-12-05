@@ -1,18 +1,236 @@
 % Mechanism, Source and Licence. Material: material/06-mechanism-and-source.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Mechanism, Source and Licence}\label{ch:mechanism-and-source}
+\asof{0425}
+
+A model of a landscape contains hundreds of numbers: how fast a leaf
+respires, how far a call carries, how much rain a hillside catches. Where
+do they come from? Some are physics and could not be otherwise. Some were
+read from a table in a scientific paper. Some were adjusted until the
+model behaved, and some were simply chosen. From the outside they all look
+alike. This chapter is about telling them apart: the rule that a mechanism
+goes before a rule of thumb, the way the project keeps track of the
+standing of every claim, and the liberties the model takes, stated openly
+so that they are not mistaken for results.
 
 \section{Mechanism before heuristic}
-% (text)
+
+A model that has been adjusted to give the right result for the wrong
+reason gives the wrong result as soon as conditions change. The
+hydrologist James Kirchner called the requirement getting the right
+answers for the right reasons.\note{source needed: Kirchner 2006} Climate
+modelling has a well-known example of the opposite. For years, coupled
+models of ocean and atmosphere were kept from drifting by an artificial
+term, the flux adjustment, which added and removed heat and water at the
+sea surface as needed. It was a counterforce built to reach a desired
+outcome, and it was retired as the models improved.\note{source needed:
+IPCC AR4 (2007), WG1 ch.~8, on flux adjustments}
+
+\begin{inmodel}[Decided]
+The project's first principle reads, in full: code shall model a process,
+not produce a desired outcome. Constants are derived physically; a
+calibrated constant is marked as such, with what it was calibrated
+against. Never build a new counterforce to reach a desired outcome; find
+the missing mechanism instead.
+
+In November the constants, formulas and rules of the climate, the water,
+the nutrients and the plants were audited, about 180 of them, and each was
+put in one of four classes: derived from physics, empirical with a source,
+calibrated against the model's own behaviour, or heuristic with neither
+mechanism nor source. Four patterns recurred. Missing mechanisms had been
+replaced by calibrated stand-ins. Rates lacked sources and were often
+suspiciously round. Some formulas looked physical but had the wrong scale:
+the rain's dependence on height had been normalised to the highest point
+in the world, so that 53 metres of relief gave 60 per cent more rain. And
+some numbers had been tuned to whatever gave the most animals.
+
+The audit mattered because of what the work on water had just shown. Time
+after time the outcome had been decided by a constant without a source,
+and when such constants were exchanged for physics and data the vegetation
+moved by a factor of two or more. The water a plant spent per kilogram of
+growth went from 1\,740 kilograms to 200, level with the 180--300 of
+field crops \parencite{steduto-2012}.
+\end{inmodel}
+
+\figplaceholder{06-4}{The price of carbon in water before and after the
+sourceless constants were replaced: from 1\,740 to 200 kilograms of water
+per kilogram of dry matter, against the range measured in the field.}
+
+One stand-in remains, and the rule about it is strict. Seedlings in the
+model are held back by a crowding term that does the work of a mechanism
+not yet built: the cost a plant pays merely to keep its tissue alive. A
+heuristic is not removed before the mechanism that replaces it exists and
+has been measured, so the crowding term goes last.
+
+A quantity without a unit deserves a special warning. It looks like a
+number and behaves like a number, but it cannot be held against anything
+outside the model, and so it cannot be set wrongly in a way that anyone
+notices. The model's heights were once unitless, and the fall of
+temperature with altitude was chosen for what it did to the plants'
+growth instead of the 6.5 degrees per kilometre of the real atmosphere.
 
 \section{Numbers from the literature}
-% (text)
+
+Much of what physiology knows about animals comes as \emph{allometries}:
+power laws in body mass. Max Kleiber found in 1932 that metabolic rate
+rises with mass to the power of about three quarters, from rat to
+steer, and the same form has since been fitted to stride, lifespan, gut
+and sleep.\note{source needed: Kleiber 1932; Peters 1983} An allometry is
+an empirical line through many species, with scatter around it. And every
+number from a source has a domain of validity, the species, sizes and
+climates it was measured in. Carrying it outside that domain is a liberty,
+not an anchoring.
+
+\begin{inmodel}[Built]
+The sources are kept in full text beside the model, and the documents
+refer to them by file. A number read from a source is marked with where it
+stands: the equation, the table, or ``read off the figure''. A few
+examples show the range. The speed of an animal's trot is 1.09 metres per
+second times its mass in kilograms to the power 0.222
+\parencite[table~3]{heglund-1988}. Its need for sleep falls with mass
+\parencite{savage-2007}, and the width of its mouth rises with it
+\parencite{illius-1987}. What it costs to carry a kilogram one metre
+follows from the length of the leg
+\parencite[fig.~2A, table~4]{pontzer-2007}. Temperate grassland fixes
+0.23--0.31 grams of nitrogen per square metre and year from the air
+\parencite[table~5b]{cleveland-1999}. A stream's flow between rains decays
+by 8 per cent a day \parencite[table~4]{beck-2013}. The climate rests on
+astronomy, on the standard equation for evaporation
+\parencite{allen-1998} and on a gridded climatology of the Earth
+\parencite{new-2002}.
+
+The gaps are written down as well. The density of the model's animals has
+been compared only with a rule of thumb for which no source has been
+found, and the documents say so. Allometries measured on animals from
+tens of grams to tonnes are applied to animals of about a kilogram, well
+inside their range, but where a source does not cover the model's range
+that is noted. The audit states of itself that no page reference in it
+has been made up, and candidates not yet checked are marked ``source to
+be found''.
+\end{inmodel}
+
+\figplaceholder{06-3}{From number to source: the speed of a trot, from the
+table in Heglund and Taylor's paper, by way of the list of sources and the
+model's code, to an animal moving in the image.}
 
 \section{Derived, calibrated and chosen}
-% (text)
+
+Modellers usually sort their parameters into physical constants, measured
+values, calibrated values, which have been adjusted until the model hits
+some data, and free ones. A sensitivity analysis shows which of them
+matter.\note{source needed: Saltelli et al.\ 2008} One kind of calibration
+is circular: a number tuned against the model's own behaviour, rather
+than against independent data, can only reproduce what it was tuned
+to.\note{source needed: Hartig et al.\ 2011}
+
+\begin{inmodel}[Built]
+Some of the model's numbers are \emph{derived} and could not be
+otherwise. The distance between the centres of two cells follows from the
+cell's area. The height of the sun, the length of the day and the
+radiation at the top of the atmosphere follow from the latitude, as exact
+astronomy without a single adjusted constant. The flow of immigrants
+across the boundary follows from their density and their movement
+(Chapter~\ref{ch:simulation-and-games}).
+
+Some have a \emph{source}, as in the examples above.
+
+Some are \emph{calibrated}, and marked. The base rates of nutrient supply
+were fitted to an equilibrium measured in an earlier version of the model,
+and that they scale in proportion to fertility is assumed, not measured.
+The time constants with which animals grow used to one another, 7.6 and
+19 days, were set to reproduce an earlier formulation. The rate of the
+contact call, one a day, was fitted to an older rule because no source for
+the rate could be found. The formula that gives a place its yearly mean
+temperature was fitted once to seventeen weather stations.
+
+And some are \emph{chosen}. The cell of 100 square metres is a choice. So
+are the latitude of the region and its distance from the sea. The
+fertility of the worlds has no derivation; it was inherited from smaller
+worlds. The time constants of the land beyond the boundary were picked.
+\end{inmodel}
+
+A rule keeps the chosen numbers in their place. The file that describes a
+world states intentions, and the code derives numbers from them. The test
+of what belongs in such a file is whether two different values could both
+be right in two different runs. Fertility, yes: there are rich lands and
+poor. The area of a cell, no.
 
 \section{Built, measured, decided, proposed, falsified}
-% (text)
+
+Science advances by discarding hypotheses, and it has a bad habit of
+forgetting which ones it discarded. Negative results are seldom published;
+they end in the file drawer, and the knowledge of what does not work is
+lost and paid for again.\note{source needed: Platt 1964; Rosenthal 1979}
+Software engineers meet the same problem and answer it by recording each
+decision together with its context. Ecological modellers have developed
+standard forms for describing a model and for documenting how it was
+developed and tested (Chapter~\ref{ch:ecology-in-silico}).\note{source
+needed: Grimm et al.\ 2006 (ODD), 2014 (TRACE)}
+
+\figplaceholder{06-1}{The life of a claim: proposed, decided, built,
+measured, with the branches to falsified and withdrawn.}
+
+\begin{inmodel}[Built]
+Every section of the model's documents carries one of five words.
+\emph{Built} describes the code as it is. \emph{Measured} reports an
+outcome, with the run that produced it. \emph{Decided} is a direction that
+has been fixed and is not reopened during the building. \emph{Proposed}
+is not yet decided: the form and the anchored constants are settled by
+the author before anything is built. \emph{Falsified} has been tried and
+rejected, and is not to be tried again.
+
+The usual path runs from proposed, by a decision, to built and then
+measured. But a proposal can be falsified without being built, or be
+built, measured and withdrawn. The parallel version of the plants' growth
+was one such, and so was the gathered cost of the animals' paths
+(Chapter~\ref{ch:organisms-as-data}). So was the idea of thinning out the
+water computation: measurement showed that it was already cheap.
+
+There is one document per area of the model, and it is the truth in force
+for that area. Beside the documents stand a plan, which is kept short, and
+a chronicle, in which every change has a number, a row and a section;
+there were more than four hundred when this chapter was written. Failures are entered there
+as carefully as successes, so that a falsified hypothesis is not tested
+twice. The project does not use the modellers' standard forms. The
+documents with their status words and the chronicle do the same work.
+\end{inmodel}
 
 \section{The model's liberties}
-% (text)
 
+Every model abstracts. What matters is whether the abstractions are
+stated. The project's founding document says of its own list of
+inconsistencies that writing them out is deliberate: an inconsistency
+that stands in the manifesto is an open question, while one that exists
+only in the code is a hidden source of error.
+
+\begin{inmodel}[Built]
+The liberties are of four kinds. The \emph{technical} ones are the
+subject of this first part: hexagonal cells, hourly steps, plants reckoned
+weekly, water solved to rest once a day, a region cut out of a planet that
+is described and not simulated, a plant treated as an individual without
+a decision on what it corresponds to in a meadow, an animal's decisions
+made by a small neural network. The \emph{stand-ins} are heuristics that
+hold the place of missing mechanisms, such as the crowding of seedlings.
+The \emph{chosen numbers} were listed above. And the \emph{conventions of
+the image} are everything drawn that the model does not compute: the
+shape of an animal's body, the form of a plant picked from a library, the
+haze, the thirty kilometres of visibility.
+
+Some liberties are refused. Wind in the grass is not drawn. There are no
+spawn rules, no hard wall at the edge, no latitude that varies from cell
+to cell in a world three kilometres across.
+
+Now and then a liberty turns into model. The place of a plant within its
+cell was a convention of drawing until the image showed that it mattered;
+it was then made a property of the plant, and the seeds began to land
+somewhere in particular (Chapter~\ref{ch:simulation-and-games}).
+\end{inmodel}
+
+The chapters of the third part follow the same order every time. First
+comes how a thing works in nature, with the names of those who found it
+out. Then comes the model's version, in a box, under its status word. And
+at the end of the box, or just after it, come the liberties: what was
+simplified, what was calibrated, what was merely chosen. A reader who
+skips the boxes gets a natural history. A reader who reads only the last
+lines of each gets the list of what remains to be done.
