@@ -1,3 +1,171 @@
 % Quantities, Units and Terms. Material: material/B-quantities.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author. Numbers are the model's where that helps; check them against
+% the chapters before print.
 \chapter{Quantities, Units and Terms}\label{app:quantities}
-% (text)
+
+The numbers after an entry give the chapters where the term is carried.
+The model's own code counts in units of ten metres and in months; the
+book converts to metres, days and years.
+
+\section*{Space and time}
+\begin{description}
+\item[are] 100 square metres, ten metres by ten. One cell is one are; a
+  thousand cells are ten hectares. (\ref{ch:space-and-time})
+\item[cell] The smallest area of the world: a hexagon of 100 square
+  metres, 10.7 metres from its neighbours centre to centre. Water,
+  nutrients and litter are kept per cell; an animal's position is
+  continuous. (\ref{ch:space-and-time}, \ref{ch:organisms-as-data})
+\item[region] The simulated world, a hexagon of cells: 0.4, 6.5 or 105
+  square kilometres. (\ref{ch:why-simulate}, \ref{ch:space-and-time})
+\item[boundary, surrounding land] The landscape outside the region has
+  terrain and water but no life. The boundary is an outlet for water and
+  a mirror for what spreads; animals come in from a band with a state of
+  its own. (\ref{ch:simulation-and-games}, \ref{ch:space-and-time},
+  \ref{ch:population})
+\item[torus] The old shape of the world, in which what leaves in the east
+  enters in the west. (\ref{ch:space-and-time}, \ref{ch:iteration})
+\item[tick] The model's time step, one hour. (\ref{ch:space-and-time})
+\item[month] The model's unit of time, a twelfth of a year: 30.44 days.
+\item[rhythm] How often a process is reckoned: animals every hour, the
+  world every day, plants every week. (\ref{ch:space-and-time})
+\item[time-step invariance] That the outcome should not depend on the
+  length of the tick; measured, and not met everywhere.
+  (\ref{ch:space-and-time})
+\item[row, identity] An organism's row in the table is reused when it
+  dies; its identity number never is. (\ref{ch:organisms-as-data})
+\end{description}
+
+\section*{Knowing that it is right}
+\begin{description}
+\item[invariant] Something that must always hold, for instance that
+  nitrogen neither vanishes nor appears; checked while the model runs.
+  (\ref{ch:knowing-it-is-right})
+\item[bit-identical trajectory] The same seed run on the old program and
+  the new must print the same to the last bit: the test for changes that
+  are not meant to change what happens. (\ref{ch:knowing-it-is-right})
+\item[seed] The number that starts the random generator; the same seed
+  gives the same run. Not to be confused with the seed of a plant. A
+  ``world'' in this book's measurements is usually one seed.
+  (\ref{ch:knowing-it-is-right})
+\item[transient, run-in] What a run goes through before it has settled;
+  the vegetation takes 75--140 years. (\ref{ch:knowing-it-is-right})
+\item[status words] \emph{Built}, \emph{Measured}, \emph{Decided},
+  \emph{Proposed}, \emph{Falsified}. (\ref{ch:mechanism-and-source})
+\item[calibrated constant] A number set against the model's own behaviour
+  rather than derived or read from a source.
+  (\ref{ch:mechanism-and-source})
+\item[heuristic] A rule with neither mechanism nor source.
+  (\ref{ch:mechanism-and-source})
+\end{description}
+
+\section*{Landscape, climate and water}
+\begin{description}
+\item[hypsographic curve] The distribution of heights over a planet's
+  surface, from the deep sea to the mountains.
+  (\ref{ch:planet-and-landscape})
+\item[Hurst exponent] A measure of how the roughness of a landscape grows
+  with scale. (\ref{ch:planet-and-landscape})
+\item[lapse rate] The fall of temperature with height, about 6.5\,°C per
+  kilometre. (\ref{ch:climate})
+\item[PAR] Photosynthetically active radiation, the light between 400 and
+  700 nanometres that plants can use. (\ref{ch:climate},
+  \ref{ch:plants-and-light})
+\item[reference evaporation] How much water the air would take from a
+  well-watered lawn, in millimetres per day. (\ref{ch:climate},
+  \ref{ch:water})
+\item[millimetre of water] One litre per square metre. (\ref{ch:water})
+\item[total available water] The water in the root zone that a plant can
+  use; 150 millimetres in the model. (\ref{ch:water})
+\item[transpiration] A plant's evaporation through its leaves;
+  \emph{evapotranspiration} adds the evaporation from the soil.
+  (\ref{ch:water})
+\item[price of carbon in water] The kilograms of water a plant spends per
+  kilogram of dry matter grown; about 200. (\ref{ch:water},
+  \ref{ch:plants-and-light})
+\end{description}
+
+\section*{Nutrients}
+\begin{description}
+\item[dry matter] Mass without water. All plant mass in the model, and
+  the chemistry of the animals, is counted in dry matter.
+  (\ref{ch:plants-and-light}, \ref{ch:animal-body})
+\item[C:N] The ratio of carbon to nitrogen in a tissue; the lower, the
+  more nourishment per kilogram. (\ref{ch:nutrients})
+\item[litter] Dead plant material on and in the ground, which decays and
+  releases nutrients. (\ref{ch:nutrients})
+\item[humus] The slow store of organic matter in soil, turned over in
+  years to centuries; not built in the model. (\ref{ch:nutrients},
+  \ref{ch:what-is-missing})
+\item[mineralisation] The release, by decay, of nutrients in a form that
+  plants can take up. (\ref{ch:nutrients})
+\item[nitrogen fixation, deposition] Nitrogen taken from the air by
+  bacteria, or falling with the rain. (\ref{ch:nutrients})
+\end{description}
+
+\section*{The plant}
+\begin{description}
+\item[gross and net primary production] All the carbon the plants bind,
+  and what is left after their own respiration.
+  (\ref{ch:plants-and-light})
+\item[light-use efficiency] Dry matter or carbon produced per megajoule of
+  light absorbed. (\ref{ch:plants-and-light})
+\item[leaf area index] Square metres of leaf per square metre of ground;
+  about 0.5 in the model, several times more in a closed meadow.
+  (\ref{ch:plants-and-light})
+\item[extinction coefficient] How fast light fades through leaves: the
+  share intercepted is $1 - e^{-k\Lambda}$ for a leaf area index
+  $\Lambda$. (\ref{ch:plants-and-light})
+\item[compensation point] The light level at which a leaf earns as much
+  as it costs. (\ref{ch:plants-and-light}, \ref{ch:plant-form})
+\item[structural fraction] The share of a plant's mass that is support
+  rather than living tissue. (\ref{ch:plants-and-light},
+  \ref{ch:plant-form})
+\item[shoot] A stem with leaves, of the plant's inherited height; a plant
+  is a number of shoots. (\ref{ch:plant-form})
+\item[establishment] That a seed which has landed becomes a plant that
+  pays its way. (\ref{ch:plant-lives})
+\item[carbon store] The plant's store of sugars between income and
+  growth. (\ref{ch:plants-and-light})
+\end{description}
+
+\section*{The animal}
+\begin{description}
+\item[allometry] How a property scales with body mass, usually as a
+  power, $M^b$. (\ref{ch:animal-body}, \ref{ch:animal-form})
+\item[Kleiber's law] Basal metabolism grows as mass to the power three
+  quarters; 3.4 watts for an animal of one kilogram.
+  (\ref{ch:animal-body})
+\item[lean mass, reserve] The body without its fat; the fat as a buffer.
+  (\ref{ch:animal-body})
+\item[digestibility] The share of the food that the gut can take up.
+  (\ref{ch:animal-body})
+\item[retention time] How long food stays in the gut.
+  (\ref{ch:animal-body})
+\item[template] The drawn pattern of an animal's body, which the image
+  fills with the model's measures. (\ref{ch:animal-form}, \ref{ch:image})
+\item[locus, trait, phenotype] An inherited number in the genome; its
+  expression in the body. (\ref{ch:population})
+\item[sectors] The six directions into which an animal's view is
+  gathered. (\ref{ch:senses-and-decisions})
+\item[ladder of needs] The order among an animal's claims, from emergency
+  to everyday. (\ref{ch:senses-and-decisions})
+\item[two-process model] Sleep governed by a pressure that builds while
+  awake and by the rhythm of the day. (\ref{ch:day-and-herd})
+\item[scramble, contest] Two forms of competition: all get equally
+  little, or some win and others lose. (\ref{ch:population})
+\item[boom and bust] A population grows fast and collapses when the food
+  is gone. (\ref{ch:population})
+\end{description}
+
+\section*{The image}
+\begin{description}
+\item[albedo] The share of incoming light that a surface throws back,
+  over all directions. (\ref{ch:image})
+\item[hotspot] The bright patch around the viewer's own shadow, where
+  shadows hide behind what casts them. (\ref{ch:image})
+\item[visibility] The distance at which contrast against the sky has
+  fallen to 2 per cent; 30 kilometres in the image. (\ref{ch:image})
+\item[convention] Something drawn without the model having a quantity
+  for it, and therefore stated. (\ref{ch:image})
+\end{description}

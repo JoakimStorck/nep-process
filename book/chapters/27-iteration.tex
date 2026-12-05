@@ -1,15 +1,208 @@
 % Iteration. Material: material/27-iteration.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Iteration}\label{ch:iteration}
+\asof{0425}
+
+The world described in the third part of this book was not designed and
+then built. No one could have specified it in advance: which process would
+turn out to matter, which constant would turn out to decide everything,
+which missing piece would bring a population down. It was built by going
+round and round, and the order of the work was set by the problems rather
+than by the plan. This chapter is about that way of working, and about the
+working rules, each of which was the answer to a particular mistake.
 
 \section{Plans and what happened}
-% (text)
+
+Building in short cycles, each of which leaves something that can be
+tried, is the established way to make software when the requirements
+cannot be fixed beforehand.\note{source needed: iterative and incremental
+development} Research programming adds a twist. The goal is a question
+and not a function; the program is an instrument for finding something
+out, and what one finds out changes what should be built
+next.\note{source needed: research software engineering}
+
+The record of the project is its history of changes, some seven hundred
+of them between February and December of one year, and the first thing it
+shows is a rhythm. The work came in five bursts with four long pauses
+between them. Two weeks in February gave a first working version, with
+inheritance, temperature and seasons. Two weeks in April gave sexual
+reproduction, predation and the founding document with its phases. Then
+nothing for sixteen weeks. Three weeks from late July gave the test suite,
+the hexagonal grid, the closed nitrogen cycle, the life cycle of plants,
+perception and the first geology and water: 94 changes in the first week
+and 132 in the second. After five weeks' pause came two weeks in
+September with mating, fighting and rank; after seven more, the last week
+of November and the first of December, with the gut, the leaves, water in
+millimetres, the image in real time, the open region, the planet, sleep
+and the hourly step: more than 230 changes in a single week.
+
+\figplaceholderwide{27-1}{Changes per week from February to December,
+with the four pauses.}
+
+Each burst began with something that changed the way of working, and each
+had a plan. The plan of April listed phases and was overtaken while the
+second phase was still under way. The plan of July was more careful. It
+began by stating what was wrong, that the model's capacities existed as
+columns of numbers and drove nothing, and that the world had fields
+without dynamics and without anyone to use them, and it settled the order
+of the work by argument instead of by timetable. The nitrogen cycle
+before the water, since the water had no consumers yet. The hexagonal grid
+before any ecology, since everything calibrated on a square grid would
+otherwise have to be calibrated twice. The hexagons arrived on the first
+day. After that the steps of the plan acquired letters as they split, 4b
+to 4l, 5a to 5i, and the step for geology and water grew into a table
+with hundreds of rows. By the end of November the plan was 9\,700 lines
+long, with 183 points done and 84 open, and what to do next could no
+longer be read out of it. It was renamed the chronicle, and a new plan
+was written: seven packages of work on a few pages. Within a week there
+were twelve.
+
+Some things were built and taken away again. The world was a torus from
+July to December. A first viewer was written in February and retired in
+December. And the time step went through four lives: a second, then a
+fiftieth of a month by inheritance from the seconds, then a day, then an
+hour (Chapter~\ref{ch:space-and-time}).
 
 \section{The missing mechanism}
-% (text)
+
+The rule that did most to set the order of the work is the one against
+counterforces: never build something to push the outcome where you want
+it; find the mechanism that is missing
+(Chapter~\ref{ch:mechanism-and-source}). In practice it has meant that a
+problem was often solved somewhere other than where it showed.
+
+The clearest case is the gut. The animals' appetite had been a constant,
+and it was to be replaced by physiology: the time food stays in the gut
+and the flow through it, with numbers measured on real herbivores
+\parencite[table~5]{muller-2013}. The first trial was unambiguous. All
+eighty founders starved to death within five weeks, in all five worlds.
+The tempting response would have been to enlarge the gut or lower the
+costs until they survived. But the gut's numbers were measurements, and
+so were the costs. What differed from nature was the food. The animals
+were eating the average of a plant, most of it stem, and getting a third
+of its energy out. Small herbivores do not eat like that; they pick
+leaves. The trial was withdrawn and never entered the model. Instead the
+plants were given leaves as a state of their own, grazing was made to
+take the leaves, regrowth to restore them, and only then was the gut
+tried again. This time the animals lived, in three worlds of five, and
+the appetite was kept, since it now had a mechanism and a source. A
+question about the stomach of an animal had been settled in the anatomy
+of a plant (Chapters~\ref{ch:plants-and-light}
+and~\ref{ch:animal-body}).
+
+\figplaceholder{27-2}{The gut and the leaves: the chain of changes, with
+the withdrawn trial in the middle.}
+
+The hourly step was a chain of the same kind. With hours instead of days
+the animals ate round the clock, so sleep was needed. With sleep their
+intake fell by a third, because nothing in the body said how full the
+stomach was: an animal that woke hungry could not make up for the night.
+So the filling of the gut was built, then sleep after the two-process
+model of sleep research \parencite{borbely-1982, daan-1984}, and only
+then could the hour become the standard step
+(Chapter~\ref{ch:day-and-herd}).
+
+Sometimes the missing mechanism was found by looking. Seen from high
+above, the model's world showed the same lakes and hills again and again,
+which was to be expected of a torus drawn many times over. The picture
+was corrected first. But the measurement that followed showed something
+worse than repetition. The standard terrain had a sea basin in the
+middle, which made the seam of the torus a ridge all round the world: the
+world was a bowl with the sea at the bottom, a closed catchment, and
+unrolled it was a regular lattice of identical inland seas 2.7 kilometres
+apart. The torus had been carrying a closed water balance, a gene flow
+that went round into itself and a sea that grew with the world. The open
+region and the planet were decided the same day. A visual impression had
+led to a new model of the boundary (Chapter~\ref{ch:image}).
+
+\figplaceholder{27-3}{The torus seen from above, and the seam as a ridge
+in the height profile.}
+
+The rule does not always win. Some stand-ins wait for their mechanisms,
+there is still a technical ceiling on the number of animals, and several
+decisions are simply open.
 
 \section{Documents as memory}
-% (text)
+
+A project that comes in bursts, with months between them, forgets. What
+it knows has to be written down, and the order among the model's
+documents grew piece by piece, each piece in answer to a problem.
+
+In July the plan and its reasons needed somewhere to stand, so there was
+a plan, and design sketches beside it. The next day a section headed
+``Handover'' was added, written, as it said, so that the conversation in
+which the work was being done could be replaced by a new one without loss
+(Chapter~\ref{ch:working-with-ai}). In August a document appeared on what
+makes a run invalid. In September came the working rules: the principles,
+the test to run before every change, and a number in the title of every
+change, because a number survives the rewriting of history and a
+generated code does not. A week later it had become clear that several
+documents said different things about the same matter. The remedy was one
+foundation document per area, declared the truth in force for that area;
+twelve older documents went into an archive, each with a line at the top
+saying that it was history and not truth, and the five status words were
+introduced at the same time. In late November the sources were gathered
+in full text under a naming rule, 25 of them then and about 150 a week
+later, so that every number from the literature could be checked. The
+day after, the overgrown plan was split into plan and chronicle. Then
+came reports of experiments, written in the form of scientific papers and
+expressly \emph{not} the truth in force; and a place for ideas that were
+neither plan nor truth.
+
+\figplaceholder{27-4}{The roles of the documents: truth, plan, history,
+experiment, idea and source, and how a claim moves between them.}
+
+The order that resulted is simple to state. The foundation document is
+the truth. The plan is the plan and nothing else. The chronicle is the
+history. A report describes one experiment. An idea is a thought. One
+revises in place and does not write a new document beside the old. A
+change is not finished until its row and its section stand in the
+chronicle, and a failure is written up as carefully as a success, so
+that it is not tried again. The chronicle is now some fifteen thousand
+lines long and the foundation documents eleven thousand; nobody holds
+them in the head, and nobody has to.
 
 \section{Measuring before building}
-% (text)
 
+The second principle is that nothing is optimised and no mechanism is
+changed without a measurement first. Its standing example is the parallel
+growth of the plants, tried in August: one per cent slower on twelve
+cores than on one, for a reason that Amdahl's law would have given in
+advance had anyone done the sum (Chapter~\ref{ch:organisms-as-data}). The
+same measurement taught a second lesson. Compiling the routine made it
+1.3 times faster on the machine where the model actually runs and 2.1
+times faster in the environment where it was being developed. Ratios do
+not travel between machines, and decisions about speed are since taken on
+measurements made at realistic scale on the machine in question.
+
+Measuring first has saved several pieces of building. A soil depth for
+the model was computed on paper before any code was written, and failed
+one of its requirements. Running the water computation on many processor
+cores gave nothing at any number of cores; with twenty-four, starting the
+threads cost ten times the computation. A new rule for how roots share
+the soil around each plant has had its effect calculated beforehand and
+will have its premise measured in a running stand before it is built.
+
+The same attitude governs how changes are tested, and what it costs. A
+full evaluation after every change would make every cycle too long, since
+the vegetation alone needs a century to settle. So each change gets the
+quick tests: the ninety-day run with the invariants, the comparison of
+bits if nothing was meant to change, a short measurement in a couple of
+worlds if something was (Chapter~\ref{ch:knowing-it-is-right}). At
+milestones the model gets a proper experiment instead, about 150 years in
+at least three worlds, written up as a report. Five hundred years is never
+a routine test, only an experiment with a motive; it takes an afternoon
+of computing.
+
+The comparison of bits had a finding of its own. With a certain compiler
+option for fast arithmetic and with loops running in parallel, the last
+digit of the trajectory depended on the number of processor cores: the
+same program and the same seed gave different worlds on a machine with one
+core and a machine with twenty-four. The option was turned off, and the
+comparison is made on a single thread.
+
+None of this was planned as a method. Each rule was written down after
+something had gone wrong, and the list is still growing. That may be the
+most general thing the project has to say about building a world: the
+method is itself built by iteration, and is tested the same way.
