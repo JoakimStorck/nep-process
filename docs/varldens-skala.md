@@ -379,6 +379,59 @@ källa. Ordningen mellan djur som vaknar samma tick är fast, så att samma
 frö ger samma bana, och intaget under en betesperiod ska bli detsamma
 oavsett periodens längd.
 
+**Vad kalendern behöver först — *Förslag* 5 december.** Mätningen
+(KRONIKA, "Mätt: timticken mot dygnsticken") visar att modellen inte har
+något att hoppa över. Djuren varken sover eller vilar i dynamiken:
+
+- `födosök` vinner 58 % av djurtickarna;
+- djuret står still i två tredjedelar av dem och betar;
+- sömnen räknas bara i skuggan (`phenotype.somn_h_per_dygn`, 9,2 h per dygn
+  vid 1,2 kg, Allison & Cicchetti 1976 och Savage & West 2007).
+
+Användaren beslöt 26 september att djuren sover och att sömnen är budgetens
+första del (`docs/synens-axlar.md` 10b).
+
+*Kostnaden efter 0387–0388*, räknad med 0,29 ms per djur och timme (mätt i
+`oppen6`): `oppen6-256` med 81 djur kostar 0,56 s per dygn mot 0,14 vid
+dygnstick, alltså fyra gånger, och 150 år blir omkring 8,5 timmar. Om
+sömnen hoppas över blir det 15 vakna timmar, 0,35 s per dygn och 2,5
+gånger. Beståndet blev dessutom större med timtick (+60 % i `oppen6`), och
+kostnaden växer med det.
+
+*Byggordning, en ändring per commit:*
+
+1. **Sömnen i dynamiken.** Djuret sover `somn_h_per_dygn` timmar i ett
+   block. Under sömnen räknas kroppen (ämnesomsättning, värme, matsmältning)
+   men inte synen, besluten eller rörelsen. Blocket gäller bara när ticken
+   är kortare än sömnen. Vid dygnstick är banan bitlik, eftersom sömnen där
+   ryms i ticken som i dag.
+2. **Kalendern för de sovande.** De hoppas över i syn, beslut och rörelse
+   tills de vaknar eller väcks. Bitlik med steg 1, eftersom den bara slutar
+   räkna det som steg 1 redan gjort verkningslöst.
+3. **Timticken som förval**, mätt i kostnad och flockning på fyra frön.
+4. **Flockningens steg c**, synkroniseringen (`docs/synens-axlar.md` 11).
+   Gemensam sömn ger en del av den gratis.
+
+*Frågor till användaren:*
+
+- **När på dygnet sover djuret?**
+  - (A) På natten, efter solen. Dagslängden finns redan i `klimat.py`
+    (solnedgångens timvinkel, FAO-56 ekv. 25), och sömnen läggs kring
+    nattens mitt. *Rekommenderat:* synen räknas ur blad och terräng utan
+    någon ljusnivå, alltså förutsätter den dagsljus. Bilden visar då också
+    djuren vakna i dagsljus.
+  - (B) Nattaktivt, med sömnen kring dagens mitt. Det passar många små
+    gnagare, men då behöver synen en ljusnivå.
+  - (C) Varje djur får sin egen fas, och synkroniseringen (steg c) drar
+    faserna samman.
+- **Vad väcker ett sovande djur?** *Rekommenderat:* hot inom syn eller
+  hörhåll, och kyla eller svält över en tröskel. Inte kontaktropet, för
+  ett sovande djur ropar inte och svarar inte.
+- **Ska världen få dygnsvariation** i temperatur och ljus när ticken är en
+  timme? I dag är natten lika varm som dagen. *Rekommenderat:* inte nu.
+  Det är en egen ändring, efter sömnen och med en källa för
+  dygnsamplituden.
+
 ### 2.4 Florans takt — *Byggt som parameter i 0287, mätt* (1 december)
 
 **Profilen** (`runs/prof/f6_jamvikt_2ar.prof`, f6-256 utan fauna, två år
