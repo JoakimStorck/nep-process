@@ -1835,6 +1835,28 @@ def somn_h_per_dygn(M_kg):
     return SOMN_H_REF * np.maximum(1e-6, M_kg) ** SOMN_EXP
 
 
+def nattens_lage(timme, upp_h, ned_h, somn_h):
+    """
+    Vila och sömn efter solen (0391, användarens beslut 5 december,
+    `docs/varldens-skala.md` 2.3): djuret blir lugnt vid solnedgången och
+    sover sedan. Från solnedgången är det lugnt, och det sover de sista
+    `somn_h` timmarna före soluppgången. Är natten kortare än sömnen börjar
+    sömnen vid solnedgången och går in i morgonen.
+
+    `timme` är klockan i soltid, 0–24; `somn_h` per djur (array).
+    Returnerar `(vilar, sover)`: vilar är lugn eller sover, alltså hela
+    perioden då djuret varken betar eller förflyttar sig.
+    """
+    somn = np.asarray(somn_h, dtype=np.float64)
+    natt = 24.0 - (float(ned_h) - float(upp_h))
+    sedan_ned = (float(timme) - float(ned_h)) % 24.0
+    somn_start = np.maximum(0.0, natt - somn)
+    slut = np.maximum(natt, somn)
+    vilar = sedan_ned < slut
+    sover = (sedan_ned >= somn_start) & vilar
+    return vilar, sover
+
+
 def munbredd_m(M_kg):
     """Munnens bredd i meter."""
     return MUN_MM_REF * 1e-3 * np.maximum(1e-6, M_kg) ** MUN_EXP

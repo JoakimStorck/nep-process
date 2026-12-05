@@ -761,6 +761,7 @@ class Population:
         # förflyttningens glidande medel och regionens mallar för invandrare.
         self._n_utvandrare = 0
         self._n_invandrare = 0
+        self._natt_aktiv = False      # har `_nattens_lage` satt någon vila (0391)
         self._utv_tick = 0
         self._rho_ute = None          # bandets täthet, djur per längdenhet²
         self._rho_land = None         # landskapets täthet, långsamt medel
@@ -1855,6 +1856,9 @@ class Population:
         if b_slot < 0:
             return
         if not self._ready_to_reproduce_slot(b_slot):
+            return
+        # Ingen parning under natten (0391): båda är lugna eller sover.
+        if agent._vilar or best._vilar:
             return
     
         if self._slot_distance(a_slot, b_slot, squared=True) > float(self.PP.mating_radius) ** 2:
@@ -5128,6 +5132,37 @@ class Population:
         self._sector_cache[key] = cached
         return cached
 
+    def _nattens_lage(self, ctx: "StepCtx") -> None:
+        """
+        Vila och sömn efter solen (0391, användarens beslut 5 december,
+        `docs/varldens-skala.md` 2.3). Klockan är soltid ur modellens tid,
+        med dygnets början vid midnatt, läst i tickens mitt. Soluppgången och
+        solnedgången ur dagslängden (`klimat.solens_upp_och_nedgang`), sömnens
+        längd ur kroppen (`phenotype.somn_h_per_dygn`, mager våt massa).
+
+        Gäller bara när ticken är kortare än ett dygn. Vid dygnstick ryms
+        natten i ticken som förut, och inget djur vilar: banan är bitlik.
+        """
+        dt = float(ctx.dt)
+        if dt >= float(DYGN) * (1.0 - 1e-9) or not self.agents:
+            if self._natt_aktiv:
+                for a in self.agents:
+                    a._vilar = False
+                    a._sover = False
+                self._natt_aktiv = False
+            return
+        import klimat as _kl
+        t_mitt = float(ctx.t) - 0.5 * dt
+        timme = ((t_mitt / float(DYGN)) % 1.0) * 24.0
+        upp, ned = _kl.solens_upp_och_nedgang(
+            float(self.WP.latitud), t_mitt, float(self.WP.year_len))
+        M = np.array([a.body.M_lean_wet() for a in self.agents], dtype=np.float64)
+        vilar, sover = _ph.nattens_lage(timme, upp, ned, _ph.somn_h_per_dygn(M))
+        for a, v, s in zip(self.agents, vilar.tolist(), sover.tolist()):
+            a._vilar = bool(v)
+            a._sover = bool(s)
+        self._natt_aktiv = True
+
     def _kontaktrop(self, alive: list, sensing: list, nb_row: dict) -> None:
         """
         Kontaktkanalen (0376, `docs/synens-axlar.md` 4): ett sällskapligt djur
@@ -5149,6 +5184,9 @@ class Population:
             dt_r = (t_nu - t_forra) if t_forra is not None else float(self.WP.dt)
             a._rop_t = t_nu
             if nb_row.get(i) is not None:
+                continue
+            # Det lugna eller sovande djuret ropar inte (0391).
+            if a._vilar:
                 continue
             sb = 2.0 * float(getattr(a.pheno, "sociability", 0.0)) - 1.0
             if sb > 0.0 and self.rng.random() < 1.0 - math.exp(-sb * takt * dt_r):
@@ -5173,6 +5211,9 @@ class Population:
         self._n_rop += len(rop)
         self._n_hort += int(hor.sum())
         for k in np.flatnonzero(hor):
+            # Det lugna eller sovande djuret svarar inte (0391).
+            if alive[k]._vilar:
+                continue
             alive[k]._hort = (float(rx[b[k]]), float(ry[b[k]]), int(rid[b[k]]))
 
     def _acquire_neighbours(self, alive: list, idx: list) -> dict:
@@ -7190,6 +7231,7 @@ class Population:
         dM_growth_flora, flora_established, flora_dispersed_mass = self._step_world_and_flora()
 
         self._step_metabolism_system(ctx)
+        self._nattens_lage(ctx)
         sense_batch = self._step_sense_system(ctx)
         decision_batch = self._step_decision_system(ctx, sense_batch)
         self._budget_mal(ctx)

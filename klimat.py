@@ -231,6 +231,19 @@ def solnedgangsvinkel(latitud: float, deklination: float) -> float:
     return math.acos(max(-1.0, min(1.0, x)))
 
 
+def solens_upp_och_nedgang(latitud: float, t_manad: float, year_len: float = 12.0) -> tuple[float, float]:
+    """
+    Soluppgången och solnedgången i timmar soltid, (upp, ned), ur dagslängden
+    `N = 24 · ωs / π` (FAO-56 ekv. 34, `refs/allen-1998.pdf`) kring
+    middagen klockan 12. Polarnatt ger (12, 12) och midnattssol (0, 24).
+    Läses av sömnen (0391, `docs/varldens-skala.md` 2.3).
+    """
+    yl = float(year_len) if float(year_len) > 1e-9 else 12.0
+    ws = solnedgangsvinkel(latitud, solens_deklination(t_manad, yl))
+    N = 24.0 * ws / math.pi
+    return 12.0 - 0.5 * N, 12.0 + 0.5 * N
+
+
 def extraterrestrisk_stralning(latitud: float, t_manad: float, year_len: float = 12.0) -> float:
     """
     Strålningen vid atmosfärens topp, MJ per m² och dygn, FAO-56 ekv. 21–25

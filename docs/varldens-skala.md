@@ -424,6 +424,48 @@ kostnaden växer med det.
    inte.
 3. **Världens dygnsvariation** i temperatur och ljus väntar.
 
+**Sömnen — *Byggt* i 0391, *Mätt*.** Klockan är soltid ur modellens tid,
+med dygnets början vid midnatt, och den läses i tickens mitt. Soluppgången
+och solnedgången kommer ur dagslängden (`klimat.solens_upp_och_nedgang`,
+FAO-56 ekv. 34), och läget per djur ur `phenotype.nattens_lage`
+(`Population._nattens_lage`). Det lugna eller sovande djuret (`_vilar`)
+gör följande:
+
+- bara flykt, nedkylning och svält kan vinna anspråken
+  (`agent.NATTENS_VACKARE`);
+- vinner inget av dem står det stilla och betar inte;
+- det ropar inte, och det svarar inte på ett rop;
+- ingen av två parter som vilar parar sig.
+
+Sömnen gäller bara när ticken är kortare än ett dygn, så banan är bitlik
+vid dygnstick (`oppen6` 400 tick, `oppen6-256` 60 tick).
+
+*Mätt med timtick* (`runs/p0391`, `oppen6` frö 1–8, 150 dygn, mått från
+dygn 30, mot HEAD med timtick):
+
+```
+                                   HEAD      sömn
+vilar / sover, andel djurtimmar     —        0,44 / 0,40
+assimilerat, g per djur och dygn   33,1      21,7     −34 %
+födslar, summa                     509        39
+medelbestånd, summa                631       240
+invandrare, summa                 1593       347
+par kvar inom 50 m efter 10 dygn   0,52      0,69
+kostnad, ms per dygn              1150       670
+```
+
+**Tarmen binder.** Intagets tak per tick är tarmens genomflöde gånger
+`dt` (`docs/metabolismen.md` §3). Djuret äter bara de vakna timmarna, så
+intaget per dygn faller med nattens andel. Grunddokumentet förutsåg det:
+magens fyllnad måste bli ett tillstånd när ticken är kortare än
+uppehållstiden, som är 17–23 h vid 1 kg. Ett verkligt djur fyller magen
+under dagen och smälter under natten. Timticken blir alltså inte förval
+förrän tarmens fyllnad finns.
+
+Invandringen faller med förflyttningen. Flödet över randen är
+`ρ · d̄ / π`, och den som sover går ingenstans. Det gäller också djuren
+utanför randen, så det är inte ett fel.
+
 *Frågorna som de ställdes:*
 
 - **När på dygnet sover djuret?**

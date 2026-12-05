@@ -127,6 +127,12 @@ MINUTER_PER_MANAD = 60.0 * 24.0 * 365.25 / 12.0   # 43 830
 # -------------------------
 # Params
 # -------------------------
+
+# Anspråken som väcker ett lugnt eller sovande djur (0391, användarens
+# beslut 5 december): hot inom syn eller hörhåll, kyla och svält över sina
+# trösklar. Inte kontaktropet.
+NATTENS_VACKARE = frozenset(("flykt", "nedkylning", "svält"))
+
 @dataclass
 class AgentParams:
     # ------------------------
@@ -3614,6 +3620,10 @@ class Agent:
     # `Population._acquire_neighbours`; läsare: `_flock_minne`.
     _flock_sett: object = field(init=False, default=None, repr=False, compare=False)
     _hort: object = field(init=False, default=None, repr=False, compare=False)   # senast hörda kontaktrop (x, y), 0376
+    # Natten (0391): `_vilar` är lugn eller sover, `_sover` bara sömnen.
+    # Ägare: `Population._nattens_lage`; läsare: anspråken, ropet, parningen.
+    _vilar: bool = field(init=False, default=False, repr=False, compare=False)
+    _sover: bool = field(init=False, default=False, repr=False, compare=False)
     # Tidsbudgetens mål (0374): None, () för att stå kvar, eller (x, y).
     # Ägare: `Population._budget_mal`; läsare: rörelsen.
     _mal: object = field(init=False, default=None, repr=False, compare=False)
@@ -5514,8 +5524,19 @@ class Agent:
             neighbour_heading=(float(detected.heading) if detected is not None else None),
             neighbour_memory=nb_mem,
         )
+        # **Natten** (0391, `docs/varldens-skala.md` 2.3, användarens beslut
+        # 5 december). Det lugna eller sovande djuret fattar inga vardagliga
+        # beslut: bara hot, kyla och svält väcker det. Vinner inget av dem
+        # står det stilla och betar inte.
+        if self._vilar:
+            anskrav = [k for k in anskrav if k[0] in NATTENS_VACKARE]
         turn, thrust, explore_drive, _vinnare = self._valj_anspravk(
             anskrav, thrust, explore_drive)
+        if self._vilar and not _vinnare:
+            thrust = 0.0
+            allow_move = 0.0
+            allow_eat = 0.0
+            explore_drive = 0.0
 
         # Utforskningens dämpning av att stå på föda man vill ha. Den rör inte
         # kursen, bara persistensen, och hör därför inte till anspråken.

@@ -2822,6 +2822,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0389~~ | fröregnets celler speglar bara fröna utanför regionen, samma räkning som 0387 | prestanda, P8 | **klart**, se nedan — bitlikt; spridningen 114 → 47 ms per tick, hela ticken 144 → 69 i `oppen6-256-utan-fauna` |
 | ~~0390~~ | invandring i grupp: mallen och dess flock, där varje kamrat följer med med sannolikheten lika med affiniteten, vid samma randcell med samma kurs och med relationerna kopierade | randen, P5 punkt 7 | **klart**, se nedan — födslarna och beståndet inom frönas brus, sammanhållningen något bättre |
 | ~~—~~ | prestanda: fröregnets cellslag i en numbakärna (samma flyttal, bitlikt) — profilen under last gav 2 av spridningens 9 sekunder | prestanda, P8 | **falsifierat** 5 december, se nedan — 37,0 → 36,5 ms per tick, inom bruset; inte infört |
+| ~~0391~~ | sömnen: lugn från solnedgången, sömn de sista `somn_h_per_dygn` timmarna före soluppgången; bara flykt, nedkylning och svält väcker; inget rop, ingen parning | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick; med timtick intaget −34 %, födslarna 509 → 39: tarmens fyllnad saknas |
+| — | magens fyllnad är inget tillstånd: med timtick och sömn äter djuret bara de vakna timmarna, och intaget per dygn faller med nattens andel (`docs/metabolismen.md` §3) | kroppen, P5 punkt 5 (e) | **öppen**, nästa — funnen i 0391 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3047,6 +3049,68 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Sömnen efter solen (0391)
+
+Användaren beslöt 5 december: djuren blir lugna vid solens nedgång och
+sover sedan. Hot, kyla och svält väcker dem, och kontaktropet gör det inte
+(`docs/varldens-skala.md` 2.3).
+
+**Mekanismen:**
+
+- **Klockan** är soltid ur modellens tid, med dygnets början vid midnatt,
+  och den läses i tickens mitt.
+- **Solen.** `klimat.solens_upp_och_nedgang` ger soluppgången och
+  solnedgången ur dagslängden `24 · ωs / π` (FAO-56 ekv. 34).
+- **Läget per djur** (`phenotype.nattens_lage`). Djuret är lugnt från
+  solnedgången och sover de sista `somn_h_per_dygn` timmarna före
+  soluppgången, räknat på den magra våta massan (9,2 h vid 1,2 kg). Är
+  natten kortare än sömnen börjar sömnen vid solnedgången och går in i
+  morgonen.
+- **Det lugna eller sovande djuret** (`Agent._vilar`, ägare
+  `Population._nattens_lage`):
+  - bara `flykt`, `nedkylning` och `svält` kan vinna anspråken;
+  - vinner inget av dem står det stilla och betar inte;
+  - det ropar inte, och ett rop det hör sparas inte;
+  - ingen av två parter som vilar parar sig.
+- **Vid dygnstick** gäller inget av detta: natten ryms i ticken som förut.
+
+**Bitprov vid dygnstick:** `oppen6` 400 tick frö 1 och `oppen6-256` 60
+tick frö 2, noll skillnad.
+
+**Utfall med timtick** (`runs/p0391/tim2.py`, `oppen6` frö 1–8, 150 dygn,
+mått från dygn 30, mot HEAD med timtick):
+
+```
+frö                          1     2     3     4     5     6     7     8
+assimilerat g/djurdygn HEAD 31,6  38,6  34,7  31,7  33,3  32,0  32,7  30,2
+                       sömn 20,4  22,6  20,7  22,6  20,3  22,3  23,3  21,5
+födslar               HEAD   86    49    15    71    52    58    69   109
+                       sömn   5     7     0     9     6     0     4     8
+medelbestånd          HEAD  90    78    52    85    72    78    75   101
+                       sömn  28    29    32    31    32    25    30    34
+par kvar inom 50 m efter 10 dygn
+                      HEAD  .50   .47   .70   .51   .54   .48   .45   .49
+                       sömn .66   .80   .54   .77   .68   .65   .64   .79
+kostnad ms/dygn       HEAD 1209  1146   924  1140  1035  1039  1169  1371
+                       sömn 573   734   693   644   607   699   772   643
+```
+
+Djuren vilar 44 % av timmarna och sover 40 %. Invandrarna faller från
+1 593 till 347: flödet över randen följer förflyttningen, och den som sover
+går ingenstans, utanför randen lika väl som innanför.
+
+**Tolkning.** Intaget faller med nattens andel. Taket per tick är tarmens
+genomflöde gånger `dt`, och djuret äter bara de vakna timmarna. Ett
+verkligt djur fyller magen under dagen och smälter under natten.
+`docs/metabolismen.md` §3 förutsåg detta: magens fyllnad måste bli ett
+tillstånd när ticken är kortare än uppehållstiden, 17–23 h vid 1 kg.
+Svälten i mätningen är alltså den saknade mekanismen, inte sömnen.
+Timticken blir inte förval före den.
+
+**Kostnaden** per dygn halveras redan nu, eftersom de stillastående
+djuren betar och rör sig mindre. Kalendern, som slutar räkna dem, är
+nästa steg efter tarmen.
 
 ### Falsifierat: fröregnets cellslag i numba (5 december)
 
