@@ -68,6 +68,11 @@ def main():
 
     type(pop.world).add_carcass = carc
 
+    # Mätningen lindar in `Body.step`; kroppens kärna (0406) anropar den inte,
+    # så passet körs här på referensvägen.
+    import population as _popmod
+    _popmod.KROPP_I_KARNA = False
+
     orig_step = Body.step
 
     def bstep(self, ctx, **kw):

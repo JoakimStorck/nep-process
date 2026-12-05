@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Förslag* 5 december
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0406
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1002,6 +1002,39 @@ flyttat flyttas ägarskapet till arrayerna (store-first, krönikans gamla
 
 Etapperna E1–E4 ger var för sig vinsten minus samlandet. Det stora
 steget i kostnad kommer först med E5.
+
+**E1 byggt (0405–0406).** Två patchar:
+- **0405:** diagnostikens ordböcker blev tupler som byggs till ordböcker
+  först när någon läser dem.
+- **0406:** steget i `kropp_karna.py`.
+
+Hur kärnan är byggd:
+- `Body.step` står kvar och äger semantiken.
+  `Population._step_body_system_python` kör den djur för djur, och
+  `KROPP_I_KARNA = False` väljer den vägen.
+- Kärnan tar tillståndet (31 fält), parametrarna (75 fält) och indata
+  (17 fält) som arrayer. Parametrarna cachas på kroppen så länge
+  fenotypen och `AP` är samma objekt.
+- Slumpdraget för den slumpmässiga döden görs efter kärnan, i djurens
+  ordning. Ett djur som dör av slumpen får tillbaka tillståndet före
+  svansen, som kärnan har sparat.
+- Ett djur som vakterna stoppar före räkningen går genom `Body.step`.
+- Instrumentet för reservuttagen (`--stats`) får sina tal ur kärnan per
+  ändamål.
+
+Jämförelseverktyget E0 (`runs/takter/kroppkoll.py`) kör `Body.step` på
+kopior av kropparna före varje pass och jämför bitvis:
+- 245 897 djurtick i `oppen6` (frö 1 och 3) och `oppen6-256` (frö 2);
+- 16 döda;
+- noll avvikelser, slumpströmmen inräknad.
+
+Utfall: 360 ms per dygn i `oppen6-256` blir 328, alltså 32–34 ms av
+kroppens 74. Resten ligger i efterarbetet per djur:
+- energiflödenas 26 summor;
+- cellen för utflödet;
+- store.
+
+Efterarbetet är nästa bit att flytta.
 
 ## 3. Världens position och årstiden — *Byggt*
 

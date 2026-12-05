@@ -2837,6 +2837,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0403~~ | arbitreringens statistik räknar bara de anspråk som tävlar: hos det vilande djuret väckarna | instrument, takterna (a) | **klart**, se nedan — banan oförändrad, närvaron i `oppen6` 3,12 → 1,70 anspråk per agenttick |
 | ~~0404~~ | den vilandes beslut räknar bara väckarna; födans och värmens bäring bara när svälten respektive nedkylningen har styrka | takterna (a), P5 punkt 5 (e) | **klart**, se nedan — bitlikt mot 0403 (fem bitprov, sluttillståndet bitvis), 18–31 ms av 470–493 per dygn i `oppen6-256` |
 | ~~0405~~ | kroppens diagnostik lagras som rader och blir ordbok först när någon läser den | P12 E1 | **klart**, se nedan — bitlikt (fyra bitprov), 2–6 ms av 363 per dygn i `oppen6-256` |
+| ~~0406~~ | kroppens steg i en numbakärna över alla djur; `Body.step` står kvar som referensväg | P12 E1 | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis, 245 897 djurtick per djur), 360 → 328 ms per dygn i `oppen6-256` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3063,6 +3064,90 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kroppens steg i en numbakärna (0406)
+
+P12 etapp E1 (`docs/varldens-skala.md` 2.5). Prestandapatch, bitlik.
+
+**Mekanismen.** `kropp_karna.kropp_kernel` gör `Body.step` för alla djur i
+en slinga, i samma ordning som förut. Tillståndet (31 fält), parametrarna
+(75) och indata (17) samlas till arrayer i `Population._step_body_system`,
+och resultatet skrivs tillbaka djur för djur. Efterarbetet följer i samma
+ordning som förut och är utbrutet till `_efter_kroppen`:
+- utflödet till cellen;
+- energiflödena;
+- store.
+
+`Body.step` står kvar och äger semantiken, som numpyvägen i floran.
+Referensvägen heter `_step_body_system_python` och väljs med
+`KROPP_I_KARNA = False`. `measure_leak.py` kör den, eftersom den mätningen
+lindar in `Body.step`.
+
+**Det som höll bitlikheten:**
+- **Uttrycken skrivna i samma ordning.** Python räknar `a * b * c` som
+  `(a * b) * c`.
+- **`max` och `min` med Pythons semantik.** `max(a, b)` ger `a` om inte
+  `b > a`, och argumentordningen följer originalet.
+- **`math.exp`, `math.log` och `**`** går till samma libm i CPython och i
+  numba när `fastmath` är av.
+- **Slumpdraget efter kärnan.** Den slumpmässiga döden drar ett tal per djur
+  som har skada. Kärnan räknar sannolikheten och sparar tillståndet före
+  svansen (klämningarna och ledgern). Passet drar sedan alla tal på en gång
+  i djurens ordning, och `rng.random(k)` ger samma ström som k enskilda
+  drag (prövat). Ett djur som dör av slumpen får tillbaka tillståndet före
+  svansen, som i `Body.step`, där det återvänder före den.
+- **Vakterna före räkningen.** Ett djur med icke-ändligt tillstånd eller
+  icke-ändliga indata går genom `Body.step`, eftersom det inte drar något
+  slumptal.
+- **Reservinstrumentet.** `--stats` räknar uttagen ur reserven genom att
+  linda in `Body._take_reserve_energy` och läsa anropsplatsen ur stacken.
+  Kärnan anropar inte metoden. Den bokför i stället samma tal per ändamål
+  (begärt, givet och reserven före) och lämnar dem till instrumentet i
+  stegets ordning (`KROPP_RESERV_MATT`). Utan det skilde bitprovets
+  uttagstabell, och bara den.
+
+**Jämförelseverktyget** (E0, `runs/takter/kroppkoll.py`) kör `Body.step` på
+grunda kopior av kropparna före varje pass, med en klon av
+slumpgeneratorn. Det jämför sedan varje fält, varje diagnostiktupel,
+dödsorsaken, utflödet och slumpgeneratorns tillstånd bitvis.
+
+| körning | dygn | djurtick | döda | avvikelser |
+|---|---|---|---|---|
+| `oppen6` frö 1 | 0–90 | 116 295 | 10 | 0 |
+| `oppen6` frö 3 | 0–60 | 66 843 | 4 | 0 |
+| `oppen6-256` frö 2 | 0–30 | 62 759 | 2 | 0 |
+
+Alla tillståndsfält var Python-flyttal, heltal eller sanningsvärden, så
+inga float32-värden smög in i den gamla vägens räkning.
+
+**Bitprov** mot ren HEAD (0405) med `runs/takter/bitprov.sh`:
+- `oppen6` 2160 tick;
+- `oppen6-dygn` 400 tick;
+- `oppen6-256` 720 tick;
+- `oppen6-utan-fauna` 400 tick.
+
+Noll skillnad utom tidtagningen. Sluttillståndet efter `oppen6-256` 720
+tick och `oppen6` 2160 tick är bitlikt (`runs/takter/dump.py`, 15 arrayer
+var).
+
+**Utfall.** `oppen6-256`, dygn 15–20, frö 2, två omgångar: 360 och 362 ms
+per dygn före, 328 och 328 efter.
+
+Under profilering gick passet från 1,21 till 0,35 s på fem dygn. Av det
+som är kvar är 0,21 s efterarbetet per djur:
+- 26 energiflöden summeras ett i taget;
+- cellen för utflödet slås upp per djur;
+- kroppens yta skrivs till store.
+
+Det är nästa bit att flytta.
+
+**Förbehåll.**
+- Kärnan och `Body.step` måste ändras tillsammans. En ändring i steget som
+  inte förs in i kärnan syns inte i bitprovet mot sig själv, bara i
+  `kroppkoll.py` eller med `KROPP_I_KARNA = False`.
+- De sällsynta vägarna är inte prövade på verklig data, eftersom de inte
+  inträffade. Det gäller vakterna efter räkningen (klämningen,
+  `guard_post`) och vakterna före. De två senare går genom `Body.step`.
 
 ### Kroppens diagnostik som rader (0405)
 

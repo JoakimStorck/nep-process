@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import operator
 import random
 from dataclasses import dataclass, field, replace
 from typing import List, Optional, Tuple
@@ -10,6 +11,7 @@ import numpy as np
 from world import World, WorldParams, DYGN
 from mlp import MLPGenome
 from agent import Agent, AgentParams, DIAG_FLUX_INDEX, DIAG_LEDGER_INDEX
+import kropp_karna as kk
 from genetics import (
     child_genome_from_parent,
     recombine,
@@ -489,6 +491,41 @@ _EFL_FLOW_KEYS = (
 #   E_step_store = E_store + E_from_catabolism − E_out_drain − E_build_gestation
 #                  − E_loss_repair − E_material − E_overflow − E_build_growth
 _EFL_LEDGER_KEYS = ("E_store", "E_out_drain", "E_material", "E_overflow")
+# **Kroppens pass i kärnan (0406).** `False` kör `Body.step` djur för djur,
+# referensvägen; kärnan är bitlik med den.
+KROPP_I_KARNA = True
+# Instrumentet för reservuttagen (`run_headless.instrument_reserv`) sätter en
+# funktion `(etikett, begärt, givet, reserven före)` här; kärnan bokför då
+# uttagen och passet lämnar dem i stegets ordning.
+KROPP_RESERV_MATT = None
+_KROPP_S_HAMTA = operator.attrgetter(*kk.S_NAMN)
+_KROPP_K = kk.konstanter()
+_KROPP_DODSORSAK = {kk.ST_DAMAGE: "damage", kk.ST_STARVATION: "starvation",
+                    kk.ST_HAZARD: "hazard"}
+_KROPP_FLYT = tuple(i for i in range(kk.S_L_STEPS) if i != kk.S_UNDERSKOTT)
+
+
+def _skriv_kroppen(b, rad: list) -> None:
+    """
+    Kärnans tillstånd tillbaka till kroppen (0406). `gestating`,
+    `gest_M_target` och `_n_pool_cap_frac` läses bara och skrivs inte.
+    Räknarna är heltal och underskottsflaggan ett sanningsvärde, som i
+    `Body.step`.
+    """
+    d = b.__dict__
+    namn = kk.S_NAMN
+    for i in _KROPP_FLYT:
+        d[namn[i]] = rad[i]
+    d["_i_underskott_last_step"] = rad[kk.S_UNDERSKOTT] != 0.0
+    d["ledger_steps"] = int(rad[kk.S_L_STEPS])
+    d["ledger_bad_steps"] = int(rad[kk.S_L_BAD])
+    d["ledger_max_abs"] = rad[kk.S_L_MAX_ABS]
+    d["ledger_max_rel"] = rad[kk.S_L_MAX_REL]
+    d["guard_steps"] = int(rad[kk.S_G_STEPS])
+    d["guard_killed"] = int(rad[kk.S_G_KILLED])
+    d["guard_clamp_steps"] = int(rad[kk.S_G_CLAMP])
+
+
 # Nycklarnas plats i kroppens diagnostiktupler (0405).
 _EFL_FLOW_INDEX = tuple((k, DIAG_FLUX_INDEX[k]) for k in _EFL_FLOW_KEYS)
 _EFL_LEDGER_INDEX = tuple((k, DIAG_LEDGER_INDEX[k]) for k in _EFL_LEDGER_KEYS)
@@ -6398,6 +6435,162 @@ class Population:
         body_batch: BodyBatch,
     ) -> None:
         """
+        Kroppens pass över alla djur i en numbakärna (P12 E1, 0406).
+
+        `Body.step` äger semantiken och körs fortfarande av
+        `_step_body_system_python`; kärnan i `kropp_karna.py` gör samma räkning
+        för alla djur på en gång och är bitlik med den. Tillståndet samlas
+        från kropparna till arrayer, kärnan räknar, och resultatet skrivs
+        tillbaka djur för djur i samma ordning som förut, följt av samma
+        efterarbete (`_efter_kroppen`).
+
+        Djuren är oberoende av varandra i steget: inget djur läser något ett
+        annat djurs steg skrivit. Det enda som binder dem är slumpströmmen för
+        den slumpmässiga döden, och den dras här i djurens ordning efter
+        kärnan. Ett djur som kärnans vakter stoppar före räkningen (icke-ändligt
+        tillstånd eller indata) går genom `Body.step` som förut.
+        """
+        if not KROPP_I_KARNA or bool(getattr(self.AP, "assert_ledger", False)):
+            return self._step_body_system_python(ctx, body_batch)
+        body_inputs = body_batch.body_inputs
+        body_slots = body_batch.body_slots
+        if not body_inputs:
+            return
+
+        rader = []
+        for i, (a, body_in) in enumerate(body_inputs):
+            if not a.body.alive:
+                continue
+            rader.append((i, a, body_in))
+        n = len(rader)
+        if n == 0:
+            return
+
+        _hamta = _KROPP_S_HAMTA
+        dpm = self._diande_per_mor
+        store_age = self.store.age
+        S = np.empty((n, kk.NS), dtype=np.float64)
+        Pm = np.empty((n, kk.NP), dtype=np.float64)
+        I = np.empty((n, kk.NI), dtype=np.float64)
+        E_pre = []
+        slots = []
+        for k, (i, a, body_in) in enumerate(rader):
+            b = a.body
+            slot = int(body_slots[i])
+            slots.append(slot)
+            age_s = float(store_age[slot]) if slot >= 0 else 0.0
+            E_pre.append(float(b.E_total()))
+            buren = 0.0
+            if dpm:
+                buren = float(dpm.get(int(a.id), 0.0))
+            S[k] = _hamta(b)
+            Pm[k] = kk.parametrar(b, a.pheno)
+            I[k] = (
+                body_in.speed, body_in.activity, body_in.food_bio_kg,
+                body_in.food_carcass_kg, body_in.food_bio_J,
+                body_in.food_carcass_J, body_in.assim_bio_kg,
+                body_in.assim_carcass_kg, body_in.assim_bio_J,
+                body_in.assim_carcass_J, body_in.assim_bio_N,
+                body_in.assim_carcass_N, body_in.E_move, body_in.Tloc,
+                a._water_factor(), age_s, buren,
+            )
+
+        T = np.empty_like(S)
+        status = np.empty(n, dtype=np.int64)
+        p_haz = np.empty(n, dtype=np.float64)
+        dra = np.empty(n, dtype=np.bool_)
+        klamp = np.empty(n, dtype=np.bool_)
+        varst = np.empty(n, dtype=np.bool_)
+        DMG = np.zeros((n, kk.NDMG), dtype=np.float64)
+        REP = np.zeros((n, kk.NREP), dtype=np.float64)
+        LED = np.zeros((n, kk.NLED), dtype=np.float64)
+        FLX = np.zeros((n, kk.NFLX), dtype=np.float64)
+        rng = ctx.rng
+        matt = KROPP_RESERV_MATT is not None
+        RM = np.zeros((n if matt else 1, kk.NRES, 4), dtype=np.float64)
+        kk.kropp_kernel(S, Pm, I, _KROPP_K, float(ctx.dt), rng is not None,
+                        T, status, p_haz, dra, klamp, varst,
+                        DMG, REP, LED, FLX, matt, RM)
+
+        # Den slumpmässiga döden: ett drag per flaggat djur som klarat den
+        # bestämda döden, i djurens ordning, som i `Body.step`.
+        if rng is not None:
+            idx = np.flatnonzero(dra & ((status == kk.ST_KLAR)
+                                        | (status == kk.ST_GUARD_POST)))
+            if idx.size:
+                u = rng.random(idx.size)
+                dog = idx[u < p_haz[idx]]
+                status[dog] = kk.ST_HAZARD
+
+        S_l = S.tolist()
+        T_l = T.tolist()
+        st_l = status.tolist()
+        for k, (i, a, body_in) in enumerate(rader):
+            b = a.body
+            st = st_l[k]
+            if st == kk.ST_GUARD_PRE or st == kk.ST_GUARD_IN:
+                b.step(
+                    ctx,
+                    speed=body_in.speed,
+                    activity=body_in.activity,
+                    food_bio_kg=body_in.food_bio_kg,
+                    food_carcass_kg=body_in.food_carcass_kg,
+                    food_bio_J=body_in.food_bio_J,
+                    food_carcass_J=body_in.food_carcass_J,
+                    assim_bio_kg=body_in.assim_bio_kg,
+                    assim_carcass_kg=body_in.assim_carcass_kg,
+                    assim_bio_J=body_in.assim_bio_J,
+                    assim_carcass_J=body_in.assim_carcass_J,
+                    assim_bio_N=body_in.assim_bio_N,
+                    assim_carcass_N=body_in.assim_carcass_N,
+                    pheno=a.pheno,
+                    extra_drain=body_in.E_move,
+                    T_env=body_in.Tloc,
+                    submersion=float(I[k, kk.I_SUBM]),
+                    age_s=float(I[k, kk.I_AGE]),
+                    carried_kg=float(I[k, kk.I_CARRIED]),
+                )
+            else:
+                if matt:
+                    for c in range(kk.NRES):
+                        if RM[k, c, 0] != 0.0:
+                            KROPP_RESERV_MATT(kk.RES_ETIKETT[c],
+                                              float(RM[k, c, 1]),
+                                              float(RM[k, c, 2]),
+                                              float(RM[k, c, 3]))
+                rad = T_l[k] if st == kk.ST_HAZARD else S_l[k]
+                _skriv_kroppen(b, rad)
+                b._d_damage = tuple(DMG[k].tolist())
+                b._d_repair = tuple(REP[k].tolist())
+                if st == kk.ST_KLAR or st == kk.ST_GUARD_POST:
+                    if klamp[k]:
+                        b.guard_last = b._guard_snapshot("post_clamp")
+                if st == kk.ST_KLAR:
+                    led = LED[k].tolist()
+                    led[0] = led[0] != 0.0
+                    led[36] = led[36] != 0.0
+                    b._d_ledger = tuple(led)
+                    b._d_flux = tuple(FLX[k].tolist())
+                    if varst[k]:
+                        b._d_ledger_worst = b._d_ledger
+                elif st == kk.ST_GUARD_POST:
+                    b.guard_last = b._guard_snapshot("post_state")
+                    b.death_cause = "guard_post"
+                    b.alive = False
+                else:
+                    b.death_cause = _KROPP_DODSORSAK[st]
+                    b.alive = False
+            self._efter_kroppen(a, slots[k], body_in, E_pre[k])
+
+    def _step_body_system_python(
+        self,
+        ctx: "StepCtx",
+        body_batch: BodyBatch,
+    ) -> None:
+        """
+        Kroppens pass i Python, djur för djur: referensvägen som äger
+        semantiken (0406). `_step_body_system` går genom kärnan.
+
         Kör fysiologisk kroppsdynamik som eget pass efter move_system.
     
         Detta håller fortfarande Body.step() intakt, men flyttar subsystemgränsen
@@ -6443,41 +6636,49 @@ class Population:
                 carried_kg=buren,
             )
 
-            self._flush_body_outputs(a)
+            self._efter_kroppen(a, slot, body_in, _E_pre)
 
-            # Ett djur som dör i steget lämnar det före ledgern, och dess
-            # `last_flux` är då förra tickens. Reservens förändring bokförs
-            # ändå, men odelad.
-            _dE = float(a.body.E_total()) - _E_pre
-            if a.body.alive:
-                self._efl_add("E_step_store", _dE)
-                # Kroppens diagnostik är en tupel i nycklarnas ordning sedan
-                # 0405 och läses utan att ordboken byggs.
-                fl = a.body._d_flux
-                if isinstance(fl, tuple):
-                    for k, j in _EFL_FLOW_INDEX:
-                        self._efl_add(k, float(fl[j]))
-                elif isinstance(fl, dict):
-                    for k in _EFL_FLOW_KEYS:
-                        self._efl_add(k, float(fl.get(k, 0.0)))
-                led = a.body._d_ledger
-                if isinstance(led, tuple):
-                    for k, j in _EFL_LEDGER_INDEX:
-                        self._efl_add(k, float(led[j]))
-                elif isinstance(led, dict):
-                    for k in _EFL_LEDGER_KEYS:
-                        self._efl_add(k, float(led.get(k, 0.0)))
-            else:
-                self._efl_add("E_step_store_dying", _dE)
+    def _efter_kroppen(self, a: Agent, slot: int, body_in, _E_pre: float) -> None:
+        """
+        Det som följer på kroppens steg för ett djur: utflödena till cellen,
+        energiflödena, store och dräktigheten. Gemensamt för kärnan och
+        Python-vägen (0406), i samma ordning som förut.
+        """
+        self._flush_body_outputs(a)
 
-            self._write_alive_to_store(slot, a.body.alive)
-            self._write_body_surface_to_store(slot, a)
-            
-            a.last_B0 = float(body_in.B0)
-            a.last_C0 = float(body_in.C0)
-            
-            if slot >= 0:
-                self._write_gestation_to_store(slot, a)
+        # Ett djur som dör i steget lämnar det före ledgern, och dess
+        # `last_flux` är då förra tickens. Reservens förändring bokförs
+        # ändå, men odelad.
+        _dE = float(a.body.E_total()) - _E_pre
+        if a.body.alive:
+            self._efl_add("E_step_store", _dE)
+            # Kroppens diagnostik är en tupel i nycklarnas ordning sedan
+            # 0405 och läses utan att ordboken byggs.
+            fl = a.body._d_flux
+            if isinstance(fl, tuple):
+                for k, j in _EFL_FLOW_INDEX:
+                    self._efl_add(k, float(fl[j]))
+            elif isinstance(fl, dict):
+                for k in _EFL_FLOW_KEYS:
+                    self._efl_add(k, float(fl.get(k, 0.0)))
+            led = a.body._d_ledger
+            if isinstance(led, tuple):
+                for k, j in _EFL_LEDGER_INDEX:
+                    self._efl_add(k, float(led[j]))
+            elif isinstance(led, dict):
+                for k in _EFL_LEDGER_KEYS:
+                    self._efl_add(k, float(led.get(k, 0.0)))
+        else:
+            self._efl_add("E_step_store_dying", _dE)
+
+        self._write_alive_to_store(slot, a.body.alive)
+        self._write_body_surface_to_store(slot, a)
+        
+        a.last_B0 = float(body_in.B0)
+        a.last_C0 = float(body_in.C0)
+        
+        if slot >= 0:
+            self._write_gestation_to_store(slot, a)
 
     def _step_interaction_system(self, ctx: "StepCtx") -> None:
         """

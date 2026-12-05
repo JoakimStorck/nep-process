@@ -468,6 +468,26 @@ def instrument_reserv() -> None:
     def _plats(f) -> tuple:
         return (_os.path.basename(f.f_code.co_filename), f.f_lineno)
 
+    def _bokfor(namn, want, ut, Mr_fore):
+        e = _M.get(namn)
+        if e is None:
+            e = [0, 0, 0.0, 0.0]      # anrop, strypta, begärt, givet
+            _M[namn] = e
+        e[0] += 1
+        e[2] += want
+        e[3] += float(ut)
+        if ut < want * 0.999 and Mr_fore > want:
+            e[1] += 1
+
+    def _bokfor_karnan(namn, want, ut, Mr_fore):
+        # Kroppens kärna (0406) anropar inte metoden; den bokför samma tal
+        # per ändamål och lämnar dem här, i stegets ordning.
+        if want > 1e-15:
+            _bokfor(namn, want, ut, Mr_fore)
+
+    import population as _pop
+    _pop.KROPP_RESERV_MATT = _bokfor_karnan
+
     def wrapped(self, amount_J, dt=1.0, **kw):
         # **Reserven läses före uttaget.** Kriteriet stod efter `orig` och läste
         # därmed den *återstående* reserven, vilket krävde att den räckte till

@@ -711,9 +711,11 @@ därför till arrayer per pass, och ägarskapet flyttar sist.
 Varje etapp är bitlik, prövad per pass på verklig data, med bitprovet
 och med sluttillståndet bitvis.
 
-1. **E0** jämförelseverktyget per pass.
-2. **E1** kroppen, `Body.step`. Först diagnostikens ordböcker som arrayer
-   (instrument), sedan kärnan.
+1. ~~**E0** jämförelseverktyget per pass~~: `runs/takter/kroppkoll.py` för
+   kroppen (0406).
+2. ~~**E1** kroppen, `Body.step`~~: *byggt* 0405–0406, bitlikt, 32–34 ms
+   av 360 per dygn. Kvar av passet: efterarbetet per djur (energiflödena,
+   utflödets cell, store).
 3. **E2** rörelsen, `_integrate_motion`.
 4. **E3** betet, djur för djur i samma ordning.
 5. **E4** besluten: anspråken, valet och vägkostnaden.
