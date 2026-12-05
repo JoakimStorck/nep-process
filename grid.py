@@ -555,13 +555,33 @@ class Grid:
         if self.torus:
             return self.cell_of_many(xs, ys)
         r, c = self._pos_to_rowcol(xs, ys)
-        r, c = self._spegla_rc(r, c)
-        return self._i_rutan(r, c).astype(np.int32, copy=False)
+        # Speglingen är identiteten för en cell i regionen (uppmätt för alla
+        # celler i `oppen6` och `oppen6-256`: `rc_cell ≥ 0` precis där
+        # `_spegla_rc` inte flyttar cellen), och den räknas element för
+        # element. Bara punkterna utanför behöver den (0387).
+        cell = np.asarray(self._i_rutan(r, c))
+        ute = cell < 0
+        if ute.any():
+            if cell.ndim == 0:
+                r, c = self._spegla_rc(r, c)
+                cell = np.asarray(self._i_rutan(r, c))
+            else:
+                r2, c2 = self._spegla_rc(r[ute], c[ute])
+                cell[ute] = self._i_rutan(r2, c2)
+        return cell.astype(np.int32, copy=False)
 
     def cell_of_spegel(self, x: float, y: float) -> int:
-        """`cell_of_many_spegel` för en punkt."""
+        """
+        `cell_of_many_spegel` för en punkt. En punkt i regionen tas med
+        `cell_of` i ren Python, som räknar samma tal som `_pos_to_rowcol`
+        (samma uttryck och samma avrundning till jämnt); bara en punkt
+        utanför går vägen över arrayerna och speglingen (0387).
+        """
         if self.torus:
             return int(self.cell_of(x, y))
+        c = self.cell_of(x, y)
+        if c >= 0:
+            return c
         return int(self.cell_of_many_spegel(np.asarray([float(x)]), np.asarray([float(y)]))[0])
 
     def cell_of_many_speglad(self, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:

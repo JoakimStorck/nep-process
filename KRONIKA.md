@@ -2817,6 +2817,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0385~~ | florapasset delat i ett inkomstpass och ett tillväxtpass med ett kolförråd emellan (`flora_kol`, tak 0,20 · m, BASGRA och Martínez-Vilalta 2016); båda i veckotakt som förval | takterna, P5 punkt 5 (d) | **klart**, se nedan — produktionen +25 % i alla tre frön, kvävet oförändrat |
 | ~~0386~~ | skottets höjd utan numbas `np.interp` för ett tal, som allokerade per anrop: `_interp1` med samma aritmetik | prestanda, P5 punkt 5 (d) | **klart**, se nedan — bitlikt; inkomstkärnan 67 → 39 ms per tick i dygnstakt |
 | ~~—~~ | mätning: timticken mot dygnsticken, `oppen6` frö 1–4, 150 dygn | takterna, P5 punkt 5 (e) | **klart**, se nedan — 21 gånger dyrare per dygn; kroppen och intaget tidsstegsoberoende; beståndet +60 % genom att färre lämnar regionen |
+| ~~0387~~ | cellen för en punkt i regionen utan speglingens arrayväg: speglingen är identiteten där, och en punkt räknas i ren Python | prestanda, P5 punkt 5 (e) | **klart**, se nedan — bitlikt; 498 → 425 µs per djur och tick vid timtick |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3042,6 +3043,42 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Cellen för en punkt i regionen utan speglingen (0387)
+
+En prestandapatch. Profilen med timtick (`oppen6`, frö 1, tick 480–1200,
+55 djur) visade att 7,3 av 30 sekunder gick till `grid.cell_of_many_spegel`,
+med 135 000 anrop. Uppslagen gällde en enda punkt eller några få:
+
+- `World.temperature_at`, två gånger per djur och tick;
+- `sample_flora_local` och `sample_carcass`;
+- vägkostnaden `Agent._kostnad_vag`, en liten array per djur och tick.
+
+Varje anrop gick genom numpys väg för små arrayer och speglade alla punkter
+över randen.
+
+**Ändringen:**
+
+- Speglingen (`_spegla_rc`) är identiteten för en cell i regionen. Det är
+  uppmätt för alla celler i `oppen6` (3 997) och `oppen6-256` (65 269):
+  `rc_cell ≥ 0` precis där speglingen inte flyttar cellen, och den räknas
+  element för element. `cell_of_many_spegel` speglar därför bara punkterna
+  utanför.
+- `cell_of_spegel` tar en punkt i regionen med `cell_of` i ren Python. Den
+  räknar samma uttryck med samma avrundning till jämnt som
+  `_pos_to_rowcol`.
+
+**Bitprov:**
+
+- 500 000 slumpade punkter i och omkring `oppen6`, gamla och nya vägen:
+  lika, och samma dtype.
+- `oppen6` 400 tick frö 1 och `oppen6-256` 60 tick frö 2: noll skillnad
+  mot HEAD.
+- `oppen6` med timtick 720 tick frö 1: noll skillnad.
+
+**Mätt** (timtick, tick 240–720, 51 djur, båda körningarna samtidigt):
+498 → 425 µs per djur och tick. Besluten gick från 312 till 242 µs och
+synen från 35 till 30.
 
 ### Mätt: timticken mot dygnsticken (5 december)
 
