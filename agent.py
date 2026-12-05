@@ -117,6 +117,8 @@ def sigmoid(x: float) -> float:
         return 1.0
     return 1.0 / (1.0 + math.exp(-x))
 
+from fauna_karnor import kostnad_vag_kernel
+
 # Generic helpers
 def _clamp01(x: float) -> float:
     return 0.0 if x < 0.0 else 1.0 if x > 1.0 else x
@@ -4710,6 +4712,19 @@ class Agent:
         # `cell_of_many` finns sedan tidigare och gör samma sak vektoriserat.
         # Fyrtioåtta anrop blir ett.
         _b = np.asarray(baringar, dtype=np.float64) * math.pi + h
+        _G = world.grid
+        if not _G.torus:
+            # Numbakärnan (prestanda, bitlik): samma uttryck prov för prov,
+            # utan numpys fasta kostnad per anrop för 48 punkter. Cosinus och
+            # sinus räknas i numpy som förut.
+            _xm, _zm = _G._mitt_xz
+            ut = kostnad_vag_kernel(
+                float(self.x), float(self.y), np.cos(_b), np.sin(_b), R, np_prov,
+                float(_G.COL_SPACING), float(_G.ROW_SPACING), int(_G.width),
+                int(_G.height), _G.rc_cell, int(_G.radie), int(_xm), int(_zm),
+                world.water, float(world.WP.submerged_threshold), float(ref),
+                float(hind))
+            return ut.tolist()
         _frak = (np.arange(np_prov, dtype=np.float64) + 1.0) / np_prov
         _ca = np.cos(_b)[:, None]
         _sa = np.sin(_b)[:, None]

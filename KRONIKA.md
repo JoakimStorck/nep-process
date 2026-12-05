@@ -2827,6 +2827,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0393~~ | sömnen ur tvåprocessmodellen: sömntrycket stiger vaket och klingar av i sömnen (mus–människa-allometri), tröskeln kalibrerad mot `somn_h_per_dygn`, natten sänker tröskeln och gryningen väcker | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick; insomningen sprids 19–22, populationen inom bruset |
 | ~~0394~~ | sömnen: musens massa 0,029 kg ur Franken 2001 (Methods), inte antagen 0,025 kg | takterna, P5 punkt 5 (e) | **klart**, se nedan — tidskonstanterna ändras omkring 1 %, utfallet med timtick identiskt i åtta frön |
 | ~~0395~~ | prestanda: budgetens mål räknar bladtätheten bara i cellerna inom de betandes synvidd, inte för hela floran varje tick | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick och timtick; `oppen6-256` med timtick 72 → 49 ms per dygn i passet |
+| ~~0396~~ | prestanda: vägkostnaden i en numbakärna (`fauna_karnor.kostnad_vag_kernel`), samma uttryck prov för prov | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick och timtick; 0,054 → 0,007 ms per anrop, `oppen6-256` med timtick 663 → 613 ms per dygn |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3052,6 +3053,48 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Vägkostnaden i en numbakärna (0396)
+
+Prestandapatch, bitlik. `Agent._kostnad_vag` slår upp sex prov längs
+varje bäring, alltså 48 punkter för åtta bäringar, genom omkring tjugo
+små numpyanrop. Med timtick i `oppen6-256` blev det 0,054 ms per anrop
+och 58 ms per simulerat dygn. Numpys fasta kostnad per anrop överväger
+arbetet.
+
+**Ändringen.** `fauna_karnor.kostnad_vag_kernel` gör samma räkning
+punkt för punkt:
+
+- positionen till cellen som `_pos_to_rowcol` och `_axial_round`
+  (avrundning till jämnt med `np.rint`);
+- regionens uppslag som `_i_rutan`;
+- spegelcellen över randen som `_spegla_rc_sma` (sexhörningen) eller
+  `_spegla_index` (rektangeln);
+- hindret med uttrycken i samma ordning.
+
+Cosinus och sinus räknas i numpy som förut, eftersom numpys vektoriserade
+cosinus kan skilja en ulp från libm. Torusen går den gamla vägen.
+Kärnan läser allt som argument och importerar inga konstanter.
+
+**Prövat:**
+
+- *Direkt jämförelse* (`runs/p0396/vagkoll.py`): kärnan mot numpyvägen
+  anrop för anrop, värde och tecken. Den omfattar 20 726 anrop och
+  165 128 bäringar (32 370 skilda från noll) under 720 tick i `oppen6`
+  med timtick, och 3 000 slumpade lägen inom och utanför regionen. Alla
+  är lika.
+- *Bitprov*, noll skillnad:
+  - `oppen6` 400 tick frö 1;
+  - `oppen6-256` 60 tick frö 2;
+  - `oppen6` med timtick 720 tick frö 1;
+  - `oppen6-256` med timtick 360 tick frö 2.
+
+**Vinst** (`runs/p0395/tid.py`, `oppen6-256` med timtick, frö 2, dygn
+15–25):
+
+- vägkostnaden 58 → 7 ms per dygn (0,054 → 0,007 ms per anrop);
+- `plan_actions` 157 → 97 ms per dygn;
+- hela dygnet 663 → 613 ms.
 
 ### Budgetens mål räknar bara synvidden (0395)
 
