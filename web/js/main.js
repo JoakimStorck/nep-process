@@ -91,7 +91,7 @@ state.konventioner.set("djur", "djuren efter förlagan (docs/djurens-anatomi.md 
 const flora = new Flora(scene, atm, kamera);
 state.flora = flora;
 djur.kastaSkugga(flora.skuggScen);
-state.konventioner.set("flora", `varje planta till ${MELLAN_M / 1000} km som sina skott i modellens storlek (höjd, antal, bladyta, stjälkens diameter): blad omväxlande i två rader eller i spiral efter styvheten, längd/bredd 20 till 2,5, böjda nedåt; upp till 1 024 skott per planta inom 6 m, 256 till 25 m, 64 till 90 m, 16 bortom och 4 i mellanbandet, bladen breddade när färre ritas och resten av täckningen i markens ton; plats i cellen ur id, färg ur bladandel, struktur och ton`);
+state.konventioner.set("flora", `varje planta till ${MELLAN_M / 1000} km som sina skott i modellens storlek (höjd, antal, bladyta, stjälkens diameter): blad omväxlande i två rader eller i spiral efter styvheten, längd/bredd 20 till 2,5, böjda nedåt; upp till 1 024 skott per planta inom 6 m, 256 till 25 m, 64 till 90 m, 16 bortom och 4 i mellanbandet, bladen breddade när färre ritas och resten av täckningen i markens ton; färg ur bladandel, struktur och ton (platsen i cellen är modellens)`);
 state.kamera = kamera;
 state.scene = scene;
 state.renderer = renderer;

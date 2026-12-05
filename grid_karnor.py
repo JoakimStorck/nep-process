@@ -131,3 +131,57 @@ def celler_spegel_kernel(xs, ys, CS, RS, W, H, rc_cell, Rhex, xm, zm):
     for i in range(n):
         out[i] = _cell_spegel(xs[i], ys[i], CS, RS, W, H, rc_cell, Rhex, xm, zm)
     return out
+
+
+@njit(cache=True, inline="always")
+def _hash01(i, salt):
+    """
+    Likformigt tal i [0, 1) ur organism-id och salt (splitmix64), samma tal
+    som `viewframe.hash01`.
+    """
+    x = (np.uint64(i) + np.uint64(salt)) * np.uint64(0x9E3779B97F4A7C15)
+    x ^= x >> np.uint64(30)
+    x *= np.uint64(0xBF58476D1CE4E5B9)
+    x ^= x >> np.uint64(27)
+    x *= np.uint64(0x94D049BB133111EB)
+    x ^= x >> np.uint64(31)
+    return np.float64(x >> np.uint64(11)) / 9007199254740992.0
+
+
+@njit(cache=True, inline="always")
+def plantans_plats(i, cx, cy, CS):
+    """
+    Plantans plats i cellen (0416, `docs/vaxternas-livscykel.md`), i
+    längdenheter: likformigt över cellens sexhörning kring mittpunkten
+    (cx, cy), ur organismens id. Plantan har ingen plats som tillstånd;
+    platsen är en funktion av id, som aldrig återanvänds, och står därför
+    still hela livet.
+
+    Sexhörningen är rutnätets Voronoicell: spetsarna pekar längs y, den
+    inskrivna radien är CS/2 och den omskrivna CS/√3. En av de sex
+    trianglerna mellan mitten och två grannhörn väljs (salt 5), och en punkt
+    tas likformigt i den (salt 1 och 2, speglad om a + b > 1).
+    """
+    R = CS / math.sqrt(3.0)
+    k = int(6.0 * _hash01(i, 5))
+    a = _hash01(i, 1)
+    b = _hash01(i, 2)
+    if a + b > 1.0:
+        a = 1.0 - a
+        b = 1.0 - b
+    t0 = (0.5 + k / 3.0) * math.pi
+    t1 = t0 + math.pi / 3.0
+    return (cx + R * (a * math.cos(t0) + b * math.cos(t1)),
+            cy + R * (a * math.sin(t0) + b * math.sin(t1)))
+
+
+@njit(cache=True)
+def plantplatser_kernel(ids, cells, cx, cy, CS):
+    """`plantans_plats` för många plantor: id, cell och cellernas mittpunkter."""
+    n = ids.shape[0]
+    xs = np.empty(n, dtype=np.float64)
+    ys = np.empty(n, dtype=np.float64)
+    for j in range(n):
+        c = cells[j]
+        xs[j], ys[j] = plantans_plats(ids[j], cx[c], cy[c], CS)
+    return xs, ys

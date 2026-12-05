@@ -37,6 +37,8 @@ import math
 
 import numpy as np
 
+from grid import Grid
+from grid_karnor import plantplatser_kernel
 from phenotype import LEAN_DM_FRAC, NERV_OMEGA, STJALK_TORRDENSITET, skott_hojd, skott_stod, skott_tabell
 
 # 4: klienten förhandlar sitt synliga utsnitt med `cmd: "view"`, och servern
@@ -241,13 +243,12 @@ def vaxtgeometri(mass, root, struct, deficit, cell, n_cells, sla, B_K, k, dod=No
     return L, r, bladfrac, tack_c, dodfrac
 
 
-# Plantans plats i cellen. Modellen har ingen: en planta har en cell och inget
-# mer. Konventionen strör ut den i en skiva med radien 0,53 cellbredder kring
-# cellens centrum, likformigt över ytan, ur organismens id (stabil mellan
-# bilder, eftersom id aldrig återanvänds). Stillbilden och vyn i realtid
-# använder samma funktion, så samma planta står på samma ställe i båda
-# (flyttad från `platsbild.py` i 0315).
-PLATS_RADIE = 0.53
+# Plantans plats i cellen är modellens sedan 0416 (`grid_karnor.plantans_plats`,
+# `docs/vaxternas-livscykel.md`): likformigt i cellens sexhörning, ur
+# organismens id, och därmed stilla hela plantans liv. Betet läser samma
+# funktion när djuret går till plantan det betar (0417). Före 0416 var platsen
+# bildens konvention, en skiva med radien 0,53 cellbredder som nådde in i
+# grannens cell. Stillbilden och vyn i realtid använder samma funktion.
 
 
 def hash01(ids, salt):
@@ -262,11 +263,11 @@ def hash01(ids, salt):
 
 
 def plats_i_cellen(ids, cell, center_x, center_y):
-    """Plantans plats i längdenheter (inte vikt kring torusen)."""
-    ux, uy = hash01(ids, 1), hash01(ids, 2)
-    rr = PLATS_RADIE * np.sqrt(ux)
-    th = 2 * math.pi * uy
-    return center_x[cell] + rr * np.cos(th), center_y[cell] + rr * np.sin(th)
+    """Plantans plats i längdenheter (inte vikt kring torusen), modellens."""
+    return plantplatser_kernel(
+        np.asarray(ids, dtype=np.int64), np.asarray(cell, dtype=np.int64),
+        np.asarray(center_x, dtype=np.float64), np.asarray(center_y, dtype=np.float64),
+        float(Grid.COL_SPACING))
 
 
 def skott_antal(shoot_mass, hojd):

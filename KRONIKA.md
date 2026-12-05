@@ -2847,6 +2847,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0413~~ | vägkostnaden samlad över alla djur i beslutspasset: **prövad och tillbakadragen**, ingen mätbar vinst | P12 E4 | **falsifierat**, se nedan — bitlikt men 300 → 295 ms per dygn över sex omgångar, inom bruset; ägarskapet i store (E5) bedömt olönsamt så länge besluten är Python |
 | ~~0414~~ | markörerna över djuren skyms av terrängen: bakom en höjd syns bara linjens övre del | bilden, instrument | **klart**, se nedan — 0,54 ms per bildruta för omkring 70 markörer |
 | ~~0415~~ | kameran i ett valt djurs ögon: klick på djuret eller dess markör vid siktet, V tillbaka till huvudkameran | bilden, instrument | **klart**, se nedan — prövat i headless Firefox: valet, följandet och återgången |
+| ~~0416~~ | plantans plats i cellen blir modellens: en funktion av id, likformigt i cellens sexhörning, i stället för bildens skiva som nådde in i grannens cell | floran, bilden | **klart**, se nedan — simuleringen bitlik (ingen läser platsen än); 16 190 av 16 190 plantor i egen cell |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3073,6 +3074,39 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Plantans plats i cellen blir modellens (0416)
+
+Första steget mot att djuren står där de betar (användaren 5 december,
+0417). Simuleringen är bitlik, eftersom ingen i modellen läser platsen än.
+Bilden ändras.
+
+Plantan hade en cell men ingen plats i den. Bilden strödde ut den i en
+skiva kring cellens mitt, med radien 0,53 cellbredder, ur id
+(`viewframe.plats_i_cellen`, 0315). Skivan hade samma yta som cellen men
+nådde in i grannarnas celler, så en planta kunde ritas i fel cell.
+
+Nu är platsen modellens: `grid_karnor.plantans_plats(id, cx, cy, CS)`.
+- Platsen är likformig över cellens sexhörning, som är rutnätets
+  Voronoicell, med spetsarna längs y och inskriven radie CS/2.
+- En av sex trianglerna mellan mitten och två grannhörn väljs ur id
+  (salt 5), och en punkt tas likformigt i den (salt 1 och 2).
+- Det är samma splitmix64 som förut. Salt 3 och 4 är plantans ton.
+- Platsen är en funktion och inget fält. Id återanvänds aldrig, så plantan
+  står still hela livet, och inget behöver skrivas vid födseln.
+- `viewframe.plats_i_cellen` och stillbilden anropar samma kärna.
+
+**Prövat:**
+- `oppen6` frö 1 vid start: alla 16 190 plantor ligger i sin egen cell
+  enligt `Grid.cell_of`. Medelavståndet till mitten är 0,378
+  cellenheter och det största 0,618, mot sexhörningens omskrivna radie
+  0,620.
+- Andelen inom en fjärdedels cellbredd är 22,3 % mot väntade 22,7 %.
+- Hashen är bitlik med `viewframe.hash01` på 200 000 id.
+- Bitprovet mot 0415 (fyra körningar): noll skillnad.
+- I headless Firefox ovanifrån med cellnätet på
+  (`runs/bild3d/p0416/ovanifran.png`) står plantorna inne i sina
+  sexhörningar. Självtestet godkänt.
 
 ### Kameran i djurets ögon (0415)
 

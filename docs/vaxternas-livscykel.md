@@ -91,6 +91,17 @@ Lignin och fiber läses av faunans matsmältning (0217), inte av floran själv.
 Seg vävnad är alltså billig i näring, långlivad och omsätts långsamt, men bär
 mindre blad och rot per kilo (avsnitt 3.3) och är sämre föda.
 
+**Platsen i cellen** (*Byggt* 0416). Plantan har en cell och, sedan 0416, en
+plats i cellen. Platsen är inget tillstånd utan en funktion av organismens
+id (`grid_karnor.plantans_plats`): likformigt över cellens sexhörning, som
+är rutnätets Voronoicell. Eftersom id aldrig återanvänds står plantan på
+samma punkt hela livet, och punkten ligger alltid i den egna cellen. Floran
+själv läser inte platsen. Ljuset, vattnet och näringen räknas fortfarande
+per cell. Betet läser platsen: djuret tar de närmaste plantorna först och
+går till dem (0417, `docs/synens-axlar.md`). Bilden ritar plantan på samma
+punkt (`viewframe.plats_i_cellen`). Före 0416 var platsen bara bildens
+konvention, en skiva som nådde in i grannens cell.
+
 ---
 
 ## 3. Tickens livscykel — *Byggt*
