@@ -688,8 +688,16 @@ def instrument_steering() -> None:
     orig_samla = Agent._samla_anspravk
     orig_valj = Agent._valj_anspravk
 
+    from agent import NATTENS_VACKARE
+
     def wrapped_samla(self, *ar, **kw):
         A = orig_samla(self, *ar, **kw)
+        # Bara de anspråk som tävlar räknas (0403): hos det vilande djuret
+        # väcker bara hot, kyla och svält (0391), och de andra filtreras bort
+        # i `plan_actions` innan valet. Närvaron var annars de vilandes
+        # vardagsanspråk, som inte kan vinna.
+        if bool(getattr(self, "_vilar", False)):
+            A = [a for a in A if a[0] in NATTENS_VACKARE]
         _S["tick"] += 1
         _S_W[0] += 1
         _S["n_anskrav"] += len(A)

@@ -2834,6 +2834,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0400~~ | `Grid.cell_of_many_spegel` i en numbakärna (`grid_karnor.py`), för alla anropare: fröregnet, synen, temperaturen, kadavren | takterna B2–B3, P5 punkt 5 (e) | **klart**, se nedan — bitlikt; fröpasset 233 → 214 ms, 4–5 ms per dygn i `oppen6-256` |
 | ~~0401~~ | parningsläget låser synen bara när djuret är vaket: sovande och vilande pingar efter schemat, och ett vaket djur i parningsläge pingar direkt | takterna T1, P5 punkt 5 (e) | **klart**, se nedan — 12 frön: inget mått skiljer sig signifikant (beståndet +6, t 1,9), kostnaden −14 % per djur |
 | ~~0402~~ | siktens genomsläpp (`_genomslapp`) förs ut ring för ring i en numbakärna; växternas `exp` stannar i numpy | takterna B3, P5 punkt 5 (e) | **klart**, se nedan — bitlikt (981 anrop på verklig data, tre bitprov), 13–15 ms av 485–505 per dygn i `oppen6-256` |
+| ~~0403~~ | arbitreringens statistik räknar bara de anspråk som tävlar: hos det vilande djuret väckarna | instrument, takterna (a) | **klart**, se nedan — banan oförändrad, närvaron i `oppen6` 3,12 → 1,70 anspråk per agenttick |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3060,6 +3061,34 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Arbitreringens statistik räknar de anspråk som tävlar (0403)
+
+Instrument, förberedelse för takternas väg (a), den vilandes beslut
+(användarens beslut 5 december, `docs/varldens-skala.md` 2.3).
+
+`run_headless.instrument_steering` räknade närvaron och styrkan för varje
+anspråk som `_samla_anspravk` byggde. Hos det vilande djuret filtrerar
+`plan_actions` sedan bort allt utom väckarna (`NATTENS_VACKARE`, 0391),
+så statistiken räknade vardagsanspråk som inte kan vinna. Termoregleringen
+stod som närvarande i 100 % av agenttickarna, varav omkring hälften på
+natten.
+
+**Ändringen:** hos ett vilande djur räknas bara väckarna, samma filter som
+`plan_actions`.
+
+**Utfall** (`oppen6`, timtick, 2 160 tick, frö 1, mot HEAD): bara
+arbitreringens rader skiljer sig.
+- 3,12 → 1,70 anspråk per agenttick.
+- Närvaron:
+  - födosöket 85,3 → 42,7 %;
+  - flocken 68,7 → 38,6 %;
+  - termoregleringen 100 → 55,6 %;
+  - sällskapet 57,0 → 32,1 %;
+  - parningen 0,4 → 0,2 %.
+- Vinstandelarna och alla andra rader är oförändrade.
+
+Loggen ligger i `runs/takter/0403-instr-tim.log`.
 
 ### Siktens genomsläpp i en numbakärna (0402)
 
