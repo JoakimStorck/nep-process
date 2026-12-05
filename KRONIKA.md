@@ -2816,6 +2816,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0384~~ | siktdragningen som fast tal per siktlinje: ögats plats på 1 m och målet bestämmer talet, i stället för en ny dragning per synrunda och per tick för budgetmålet | takterna, P5 punkt 5 (c) | **klart**, se nedan — födslarna inom bruset, sammanhållningen bättre; tal per cellpar falsifierat (födslarna −21 %) |
 | ~~0385~~ | florapasset delat i ett inkomstpass och ett tillväxtpass med ett kolförråd emellan (`flora_kol`, tak 0,20 · m, BASGRA och Martínez-Vilalta 2016); båda i veckotakt som förval | takterna, P5 punkt 5 (d) | **klart**, se nedan — produktionen +25 % i alla tre frön, kvävet oförändrat |
 | ~~0386~~ | skottets höjd utan numbas `np.interp` för ett tal, som allokerade per anrop: `_interp1` med samma aritmetik | prestanda, P5 punkt 5 (d) | **klart**, se nedan — bitlikt; inkomstkärnan 67 → 39 ms per tick i dygnstakt |
+| ~~—~~ | mätning: timticken mot dygnsticken, `oppen6` frö 1–4, 150 dygn | takterna, P5 punkt 5 (e) | **klart**, se nedan — 21 gånger dyrare per dygn; kroppen och intaget tidsstegsoberoende; beståndet +60 % genom att färre lämnar regionen |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3041,6 +3042,66 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Mätt: timticken mot dygnsticken (5 december)
+
+Mätningen görs före steg (e) i takternas plan (`docs/varldens-skala.md`
+2.3, följd 2). `runs/timtick/tim.py` kör `oppen6` med samma kod (0385) och
+samma frön, en gång med dygnstick och en gång med timtick (`dt` = DYGN/24,
+scenariot `runs/timtick/oppen6-tim.yaml`). Varje mått räknas per simulerat
+dygn, från dygn 30 till dygn 150.
+
+```
+frö                                1      2      3      4
+medelbestånd       dygn          50,1   48,7   38,5   45,8
+                   timme         76,3   82,7   63,7   76,3
+födslar            dygn            52     23     29     28
+                   timme           58     75     45     46
+assimilerat g/djurdygn  dygn     30,7   40,7   27,0   28,6
+                   timme         31,2   33,9   32,0   29,1
+par kvar inom 50 m efter 10 dygn
+                   dygn          0,38   0,22   0,37   0,31
+                   timme         0,52   0,52   0,58   0,53
+kostnad ms/dygn    dygn            54     61     56     61
+                   timme         1244   1268   1177   1316
+```
+
+Utvandrarna är räknade ur balansen: födda − döda + invandrare − ändringen
+i beståndet. I medel är de 197 vid dygnstick och 167 vid timtick, alltså
+4,3 och 2,2 per djur i medelbeståndet. Födslarna per djur är 0,72 och
+0,75, och dödsfallen per djur 0,58 och 0,40.
+
+**Tolkning:**
+
+- Kroppen och intaget är tidsstegsoberoende. Det har steg (c) gett.
+- Skillnaden ligger i rörelsen. Vid dygnstick väljs kursen en gång per
+  dygn och hålls hela dygnet, och då lämnar fler djur regionen genom
+  randen. Med beslut varje timme håller paren ihop dubbelt så länge.
+- Det större beståndet kommer av att färre utvandrar, inte av
+  fortplantningen.
+
+**Var tiden går** (`--pass-timing`, timtick, frö 1, tick 480–1440, 56
+djur): 31 ms per tick, varav 0,48 ms per djur och tick. Fördelningen är
+synen 0,07, besluten 0,23, rörelsen 0,13 och kroppen 0,05. Världen och
+floran tar under en millisekund per tick. Kostnaden blir 21 gånger
+dygnstickens, inte åtta som räknat i 2.3, eftersom beståndet också är
+större. Per djur och dygn är den 11,6 ms, som räknat.
+
+**Vad kalendern kan hoppa över:**
+
+| andel av djurtickarna | dygnstick | timtick |
+|---|---|---|
+| djuret förflyttar sig inte | 62 % | 67 % |
+| `födosök` vinner | 58 % | 59 % |
+| `flock` vinner | 15 % | 18 % |
+| `sällskap` vinner | 14 % | 11 % |
+| `termoreglering` vinner | 5 % | 12 % |
+| `nedkylning` vinner | 6 % | 0 % |
+
+Kalendern hoppar över djur som sover eller vilar, men modellen har varken
+sömn eller vila i dynamiken. Sömnen räknas bara i skuggan
+(`phenotype.somn_h_per_dygn`). Kalendern har alltså inget att hoppa över
+förrän sömnen finns i rörelsen.
 
 ### Skottets höjd utan allokering per planta (0386)
 

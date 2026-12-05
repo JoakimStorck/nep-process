@@ -236,6 +236,39 @@ och utfallet mäts mot ett pass för alla.
    dygn mot 0,14 i dag, alltså åtta gånger, och 150 år omkring 17 timmar.
    Hävstången är kostnaden per djur och tick, och tidsbudgetens sömn och
    vila: ett djur som sover behöver inte fatta beslut varje timme.
+
+   *Mätt 5 december* (`runs/timtick`, koden vid 0385, `oppen6` frö 1–4,
+   150 dygn, timticken med `dt` = DYGN/24 mot dygnsticken, mått per
+   simulerat dygn från dygn 30):
+
+   ```
+                                      dygnstick        timtick
+   kostnad, ms per dygn               54–61            1 180–1 320    21 gånger
+   ms per djur och tick                —               0,48           (syn 0,07, beslut 0,23, rörelse 0,13, kropp 0,05)
+   medelbestånd                       38–50            64–83          +60 %
+   födslar per 150 dygn               23–52            45–75
+   födslar per djur i medel           0,72             0,75           oförändrat
+   utvandrare per djur i medel        4,3              2,2            halverat
+   assimilerat, g per djur och dygn   27–41            29–34          oförändrat
+   djurtick utan förflyttning         62 %             67 %
+   par inom 50 m, kvar efter 10 dygn  0,22–0,38        0,52–0,58
+   ```
+
+   Kroppen och intaget är tidsstegsoberoende: assimilationen per djur och
+   dygn och födslarna per djur är desamma. Det som ändras är rörelsen.
+   Med beslut varje timme lämnar färre djur regionen genom randen, och
+   paren håller ihop längre. Vid dygnstick väljs kursen en gång och hålls
+   ett dygn, och det ger raka sträckor ut ur flocken. Beståndet växer av
+   det, inte av fortplantningen. Det är upplösningen som avses, inte ett fel
+   i timticken.
+
+   Kostnaden är 21 gånger, inte åtta, eftersom beståndet också är större.
+   Per djur och dygn är den 11,6 ms som räknat. Två tredjedelar av
+   djurtickarna står djuret still och betar (`födosök` vinner 58 %), och
+   modellen har ingen sömn eller vila. Kalendern har alltså inget att hoppa
+   över förrän sömnen finns i dynamiken: den finns i skuggan
+   (`phenotype.somn_h_per_dygn`, 9,2 h per dygn vid 1,2 kg) men inte i
+   rörelsen.
 3. **Konstanterna i tid.** Allt som räknas i tick eller synrundor
    (pingschemat, `flock_decay`, `flock_gain`, `social_memory_ticks`,
    ropets och siktdragningarnas sannolikhet per synrunda) skrivs om i tid,
