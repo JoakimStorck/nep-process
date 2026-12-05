@@ -529,6 +529,13 @@ def _skriv_kroppen(b, rad: list) -> None:
 # Nycklarnas plats i kroppens diagnostiktupler (0405).
 _EFL_FLOW_INDEX = tuple((k, DIAG_FLUX_INDEX[k]) for k in _EFL_FLOW_KEYS)
 _EFL_LEDGER_INDEX = tuple((k, DIAG_LEDGER_INDEX[k]) for k in _EFL_LEDGER_KEYS)
+# Kärnans väg summerar flödena kolumnvis (0407): nycklarna i den ordning
+# `_efter_kroppen` lägger till dem, och kolumnerna i kärnans diagnostik.
+_EFL_LEVANDE = ("E_step_store",) + _EFL_FLOW_KEYS + _EFL_LEDGER_KEYS
+_EFL_DOENDE = ("E_step_store_dying",)
+_EFL_ALLA = _EFL_LEVANDE + _EFL_DOENDE
+_EFL_FLOW_KOL = np.array([j for _, j in _EFL_FLOW_INDEX], dtype=np.int64)
+_EFL_LEDGER_KOL = np.array([j for _, j in _EFL_LEDGER_INDEX], dtype=np.int64)
 # Reservens förändringar, i J, som tillsammans ska vara lika med förändringen
 # av `E_store_sum` mellan två poster. Tecknet är reservens: negativt är uttag.
 #   E_step_store        Body.step för djur som fullföljde steget
@@ -6580,7 +6587,93 @@ class Population:
                 else:
                     b.death_cause = _KROPP_DODSORSAK[st]
                     b.alive = False
-            self._efter_kroppen(a, slots[k], body_in, E_pre[k])
+            self._flush_body_outputs(a)
+            a.last_B0 = float(body_in.B0)
+            a.last_C0 = float(body_in.C0)
+
+        self._efter_kropparna(rader, slots, S, T, status, Pm, E_pre, LED, FLX)
+
+    def _efter_kropparna(self, rader, slots, S, T, status, Pm, E_pre,
+                         LED, FLX) -> None:
+        """
+        `_efter_kroppen` över alla djur på en gång, för kärnans väg (0407):
+        energiflödena och store. Utflödet till cellen och `last_B0`/`last_C0`
+        görs djur för djur i passet.
+
+        **Energiflödena** summeras per nyckel i djurens ordning med
+        `np.add.accumulate`, som är en löpande summa, `((acc + v1) + v2) …`,
+        alltså samma tal som `_efl_add` djur för djur. Nycklar som saknas
+        läggs in med noll i den ordning djuren först rör dem, så att
+        ordbokens ordning blir densamma. **Store** skrivs med index; varje
+        djur har sin egen slot, och inget i passet läser det som skrivs.
+        """
+        n = len(rader)
+        # Sluttillståndet per djur: kärnans rad, raden före svansen för den
+        # som dog av slumpen, och kroppen själv för den som gick genom
+        # `Body.step`.
+        F = S.copy()
+        haz = status == kk.ST_HAZARD
+        if haz.any():
+            F[haz] = T[haz]
+        fall = (status == kk.ST_GUARD_PRE) | (status == kk.ST_GUARD_IN)
+        levande = status == kk.ST_KLAR
+        if fall.any():
+            for k in np.flatnonzero(fall).tolist():
+                b = rader[k][1].body
+                F[k] = _KROPP_S_HAMTA(b)
+                levande[k] = bool(b.alive)
+        K = _KROPP_K
+        E_tot = F[:, kk.S_M_FAST] * K[kk.K_E_GLY] + F[:, kk.S_M_SLOW] * K[kk.K_E_LIP]
+
+        # Energiflödena.
+        efl = self._efl
+        dE = E_tot - np.asarray(E_pre, dtype=np.float64)
+        if not all(k in efl for k in _EFL_ALLA):
+            for k in range(n):
+                for nyckel in (_EFL_LEVANDE if levande[k] else _EFL_DOENDE):
+                    if nyckel not in efl:
+                        efl[nyckel] = 0.0
+        iv = np.flatnonzero(levande)
+        if iv.size:
+            V = np.empty((iv.size + 1, len(_EFL_LEVANDE)), dtype=np.float64)
+            V[0] = [efl[nyckel] for nyckel in _EFL_LEVANDE]
+            V[1:, 0] = dE[iv]
+            V[1:, 1:1 + len(_EFL_FLOW_INDEX)] = FLX[iv][:, _EFL_FLOW_KOL]
+            V[1:, 1 + len(_EFL_FLOW_INDEX):] = LED[iv][:, _EFL_LEDGER_KOL]
+            summa = np.add.accumulate(V, axis=0)[-1].tolist()
+            for nyckel, v in zip(_EFL_LEVANDE, summa):
+                efl[nyckel] = v
+        idd = np.flatnonzero(~levande)
+        if idd.size:
+            V = np.empty(idd.size + 1, dtype=np.float64)
+            V[0] = efl["E_step_store_dying"]
+            V[1:] = dE[idd]
+            efl["E_step_store_dying"] = float(np.add.accumulate(V)[-1])
+
+        # Store.
+        st = self.store
+        sl = np.asarray(slots, dtype=np.int64)
+        ok = (sl >= 0) & (sl < int(st.n))
+        if not ok.all():
+            sl = sl[ok]
+            F = F[ok]
+            E_tot = E_tot[ok]
+            levande = levande[ok]
+            Pm = Pm[ok]
+        M_l = F[:, kk.S_M] / K[kk.K_LEAN]
+        rc = F[:, kk.S_RES_CAP]
+        cap = np.where(rc != 0.0, rc, Pm[:, kk.P_E_CAP_PER_M])
+        E_cap = cap * np.where(M_l > 1e-9, M_l, 1e-9)
+        st.alive[sl] = levande
+        st.mass[sl] = F[:, kk.S_M].astype(np.float32)
+        st.energy[sl] = E_tot.astype(np.float32)
+        st.energy_cap[sl] = E_cap.astype(np.float32)
+        st.damage[sl] = F[:, kk.S_D].astype(np.float32)
+        st.wear[sl] = F[:, kk.S_W].astype(np.float32)
+        st.gestating[sl] = F[:, kk.S_GESTATING] != 0.0
+        st.gest_M[sl] = F[:, kk.S_GEST_M].astype(np.float32)
+        st.gest_E_J[sl] = F[:, kk.S_GEST_E].astype(np.float32)
+        st.gest_M_target[sl] = F[:, kk.S_GEST_TGT].astype(np.float32)
 
     def _step_body_system_python(
         self,

@@ -2838,6 +2838,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0404~~ | den vilandes beslut räknar bara väckarna; födans och värmens bäring bara när svälten respektive nedkylningen har styrka | takterna (a), P5 punkt 5 (e) | **klart**, se nedan — bitlikt mot 0403 (fem bitprov, sluttillståndet bitvis), 18–31 ms av 470–493 per dygn i `oppen6-256` |
 | ~~0405~~ | kroppens diagnostik lagras som rader och blir ordbok först när någon läser den | P12 E1 | **klart**, se nedan — bitlikt (fyra bitprov), 2–6 ms av 363 per dygn i `oppen6-256` |
 | ~~0406~~ | kroppens steg i en numbakärna över alla djur; `Body.step` står kvar som referensväg | P12 E1 | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis, 245 897 djurtick per djur), 360 → 328 ms per dygn i `oppen6-256` |
+| ~~0407~~ | kroppens efterarbete över alla djur: energiflödena summeras kolumnvis i djurens ordning, store skrivs med index | P12 E1 | **klart**, se nedan — bitlikt (fyra bitprov, pop-, liv- och världsloggen bytelika), 369 → 355 ms per dygn i `oppen6-256` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3064,6 +3065,54 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kroppens efterarbete över alla djur (0407)
+
+P12 E1, fortsättning på 0406. Prestandapatch, bitlik.
+
+Efter kärnan gick passet djur för djur genom `_efter_kroppen`. Under
+profilering var det 0,21 av passets 0,35 s på fem dygn i `oppen6-256`.
+Per djur gjordes:
+- 26 anrop till `_efl_add`;
+- tre funktioner som skriver tio skalärer till store;
+- utflödet till cellen.
+
+**Ändringen.** Kärnans väg gör efterarbetet över alla djur i
+`_efter_kropparna`. Python-vägen har kvar `_efter_kroppen`.
+- **Energiflödena:** en matris per pass, en kolumn per nyckel, och
+  `np.add.accumulate` längs djuren. Det är en löpande summa,
+  `((acc + v1) + v2) …`, alltså samma tal som `_efl_add` djur för djur.
+  Saknade nycklar läggs in med noll i den ordning djuren först rör dem, så
+  att ordbokens ordning blir densamma.
+- **Store:** skrivs med index ur sluttillståndet. Sluttillståndet är
+  kärnans rad, raden före svansen för den som dog av slumpen och kroppen
+  själv för den som gick genom `Body.step`. Reservens tak räknas som i
+  `E_cap`. Varje djur har sin egen slot, och inget i passet läser det som
+  skrivs.
+- **Utflödet till cellen** och `last_B0`/`last_C0` görs djur för djur som
+  förut. `world.add_nutrient` lägger till i cellen i djurens ordning, och
+  `grid.cell_of` är en egen skalär implementation som jag inte bytt mot
+  vektorvägen.
+
+**Bitprov** mot 0406 med `runs/takter/bitprov.sh`: noll skillnad utom
+tidtagningen. Konsolen visar inte energiflödena, så poploggen jämfördes
+också.
+
+| körning | loggar | utfall |
+|---|---|---|
+| `oppen6` 2160 tick | pop-, liv-, världs- och budgetloggen | bytelika utom budgetloggens `ms_per_tick` |
+| `oppen6-256` 720 tick, `--pop-every 0.05` | 20 posters poplogg och livsloggen | bytelika |
+
+**Utfall.** `oppen6-256`, dygn 15–25, frö 2, tre omgångar:
+
+| | omgång 1 | omgång 2 | omgång 3 |
+|---|---|---|---|
+| före, ms per dygn | 374 | 366 | 364 |
+| efter, ms per dygn | 355 | 354 | 356 |
+
+Vinsten är 8–19 ms per dygn, i medel 13. Ett kortare fönster, dygn 15–20,
+gav 331 → 319 och 328 → 336: bruset är av samma storlek som vinsten över
+fem dygn.
 
 ### Kroppens steg i en numbakärna (0406)
 

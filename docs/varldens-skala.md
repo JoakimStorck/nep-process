@@ -1034,7 +1034,9 @@ kroppens 74. Resten ligger i efterarbetet per djur:
 - cellen för utflödet;
 - store.
 
-Efterarbetet är nästa bit att flytta.
+Efterarbetet över alla djur (0407): energiflödena summeras kolumnvis med
+`np.add.accumulate` i djurens ordning, och store skrivs med index. Det gav
+369 → 355 ms per dygn. Utflödet till cellen görs fortfarande djur för djur.
 
 ## 3. Världens position och årstiden — *Byggt*
 
