@@ -2826,6 +2826,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0392~~ | tarmens fyllnad som tillstånd (form A): tömning med den effektiva uppehållstiden varje tick, också under sömnen, och intagets tak är det lediga utrymmet; smältningen kvar vid intaget | kroppen, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick; med timtick och sömn intaget per kilo återställt, födslarna 39 → 436 |
 | ~~0393~~ | sömnen ur tvåprocessmodellen: sömntrycket stiger vaket och klingar av i sömnen (mus–människa-allometri), tröskeln kalibrerad mot `somn_h_per_dygn`, natten sänker tröskeln och gryningen väcker | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick; insomningen sprids 19–22, populationen inom bruset |
 | ~~0394~~ | sömnen: musens massa 0,029 kg ur Franken 2001 (Methods), inte antagen 0,025 kg | takterna, P5 punkt 5 (e) | **klart**, se nedan — tidskonstanterna ändras omkring 1 %, utfallet med timtick identiskt i åtta frön |
+| ~~0395~~ | prestanda: budgetens mål räknar bladtätheten bara i cellerna inom de betandes synvidd, inte för hela floran varje tick | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick och timtick; `oppen6-256` med timtick 72 → 49 ms per dygn i passet |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3051,6 +3052,36 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Budgetens mål räknar bara synvidden (0395)
+
+Prestandapatch, bitlik. `Population._budget_mal` räknade bladtätheten
+ovanför meristemrefugen per cell för hela floran varje tick: 272 000
+plantor i `oppen6-256`. Med timtick blev det 3 ms per tick och 72 ms per
+simulerat dygn, 10 % av tiden. Målet läser bara cellerna inom de betande
+djurens synvidd.
+
+**Ändringen:**
+
+- Synviddens celler räknas först per räckvidd, och unionen av dem slås
+  upp i spatialindexet.
+- Plantorna sorteras på slot, så att `bincount` summerar varje cell i
+  samma ordning som förut.
+
+**Prövat:**
+
+- *Direkt jämförelse* (`runs/p0395/rhokoll.py`, `oppen6` med timtick,
+  1 500 tick): tätheten ur delmängden är bit för bit lika med tätheten ur
+  hela floran i 1,8 miljoner cellvärden, i 1 020 tick med mål.
+- *Bitprov*, noll skillnad:
+  - `oppen6` 400 tick frö 1;
+  - `oppen6-256` 60 tick frö 2;
+  - `oppen6` med timtick 720 tick frö 1;
+  - `oppen6-256` med timtick 360 tick frö 2.
+
+**Vinst** (`runs/p0395/tid.py`, `oppen6-256` med timtick, frö 2, dygn
+15–25, mot HEAD): passet 72 → 49 ms per dygn (3,0 → 2,1 ms per tick),
+hela dygnet 716 → 663 ms.
 
 ### Musens massa ur källan (0394)
 

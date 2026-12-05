@@ -7055,8 +7055,31 @@ class Population:
         store = self.store
         G = self.grid
         nc = int(G.n_cells)
-        n = int(store.n)
-        fl = np.flatnonzero(store.alive[:n] & (store.kind[:n] == 1))
+        dt = float(ctx.dt)
+        steg_m = _ph.LENGTH_UNIT_M
+        xs = np.array([a.x for a in ag]); ys = np.array([a.y for a in ag])
+        c0 = G.cell_of_many(xs, ys).astype(np.int64)
+        per_r: dict = {}
+        for i, a in enumerate(ag):
+            if c0[i] < 0:
+                continue
+            r = max(1, int(round(float(a.AP.ray_len_front))))
+            per_r.setdefault(r, []).append(i)
+        cells_r = {r: G.cells_within_many(c0[np.asarray(ii, dtype=np.int64)], r,
+                                          spegel=True).astype(np.int64)
+                   for r, ii in per_r.items()}
+        # Bladtätheten bara i cellerna inom synvidden (prestanda, bitlikt).
+        # Förut räknades den för hela floran varje tick, 272 000 plantor i
+        # `oppen6-256` och 2–3 ms per tick vid timtick. Plantorna i de
+        # behövda cellerna tas ur spatialindexet och sorteras på slot, så att
+        # `bincount` summerar varje cell i samma ordning som förut.
+        if cells_r:
+            behov_c = np.unique(np.concatenate([c.ravel() for c in cells_r.values()]))
+            behov_c = behov_c[behov_c >= 0]
+        else:
+            behov_c = np.zeros((0,), dtype=np.int64)
+        fl = np.asarray(store.slots_in_cells(behov_c), dtype=np.int64)
+        fl = np.sort(fl[store.alive[fl] & (store.kind[fl] == 1)])
         keep = 1.0 + max(0.0, float(self.PP.flora_meristem_frac))
         _m = store.mass[fl].astype(np.float64)
         _r = store.flora_root_mass[fl].astype(np.float64)
@@ -7068,16 +7091,6 @@ class Population:
         ok = ci >= 0
         rho_cell = np.bincount(ci[ok], weights=atk[ok], minlength=nc)[:nc] \
             / (_ph.LENGTH_UNIT_M ** 2)
-        dt = float(ctx.dt)
-        steg_m = _ph.LENGTH_UNIT_M
-        xs = np.array([a.x for a in ag]); ys = np.array([a.y for a in ag])
-        c0 = G.cell_of_many(xs, ys).astype(np.int64)
-        per_r: dict = {}
-        for i, a in enumerate(ag):
-            if c0[i] < 0:
-                continue
-            r = max(1, int(round(float(a.AP.ray_len_front))))
-            per_r.setdefault(r, []).append(i)
         cx_all = np.asarray(G.cell_center_x, dtype=np.float64)
         cy_all = np.asarray(G.cell_center_y, dtype=np.float64)
         for r, ii in per_r.items():
@@ -7086,7 +7099,7 @@ class Population:
             gx = float(G.COL_SPACING) * (dq + 0.5 * dr)
             gy = float(G.ROW_SPACING) * dr
             d_m = np.hypot(gx, gy) * steg_m
-            cells = G.cells_within_many(c0[ii], r, spegel=True).astype(np.int64)
+            cells = cells_r[r]
             # Bara det djuret ser kan bli mål (0375); den egna cellen ses alltid.
             _tau = self._genomslapp(cells, self._ogon([ag[i] for i in ii]), r)
             _syns = _siktlinjens_tal(self.seed, _ogats_kod(xs[ii], ys[ii])[:, None],
