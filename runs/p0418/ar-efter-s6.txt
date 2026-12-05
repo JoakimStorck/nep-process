@@ -1,0 +1,87 @@
+scenario 'oppen6': terräng frö 1 relief 1 öppen region, band 3–100000 β1.4 H0.64 position 30°, 8.5°, sexhörning radie 36 (3997 celler), bördighet 4 (nutrient_input 1.840e-04), flora bördighetens tak a 1.32 kg, 40 djur i 2 fläck(ar) radie 12 vid tick 0, gruppavstånd 0/spridning 1, kost vaxtatare, fartskala 1
+[jämvikt] VARNING: 100 % av landcellerna har W utanför träningens 0.408–0.55 (median 1.430); skattningen klämmer W och gäller inte för den här världen
+[flora] start ur jämviktsskattningen: 16211 plantor, 33277 kg (skattat 34366), förna 84736 kg, fri näring 10123 kg på land
+START headless: ticks=8766 värld=73x73 (3997 celler) dt=0.001368953503494254 init_pop=40 max_pop=1024 seed=6
+[klimat] latitud +30.0° kontinentalitet 0.55  ->  årsmedel 21.7 °C  amplitud ±8.2  (kallast 13.4, varmast 29.9)  eftersläpning 0.8 mån
+[terräng] hav 0.0 %  sjö 18.0 % (27 st, störst 577 celler)  land 82.0 %  största flod 2691 celler  grindviktad areaförlust 18.0 %
+[höjdklimat] höjdgradient -1.1 °C på högsta punkten  tillväxtgrind p10/median/p90 0.86/0.87/0.87
+tick    2190  t=     3.0  n_fauna=  95  n_flora= 17021  rotandel=0.51  M_fauna=   30.0  M_flora=3.659e+04  M_förna=1.786e+05  M_kadaver=   3.10  N_fri=   11382  N_flora=    366  N_förna=    561  n_föd=  42  n_död=  10  dräkt=  2.9/ 10    byten=10.8%  36.58 ms/tick (medel 36.58)
+tick    4380  t=     6.0  n_fauna=  99  n_flora= 18273  rotandel=0.51  M_fauna=   25.5  M_flora=3.755e+04  M_förna=1.656e+05  M_kadaver=   9.15  N_fri=   11415  N_flora=    414  N_förna=    508  n_föd=  64  n_död=  35  dräkt=  4.9/  7    byten=11.0%  29.86 ms/tick (medel 33.22)
+tick    6570  t=     9.0  n_fauna=  88  n_flora= 19725  rotandel=0.51  M_fauna=   21.9  M_flora=3.965e+04  M_förna=1.636e+05  M_kadaver=  11.58  N_fri=   11358  N_flora=    479  N_förna=    530  n_föd=  79  n_död=  64  dräkt=  1.8/  6    byten=10.0%  22.95 ms/tick (medel 29.80)
+tick    8760  t=    12.0  n_fauna=  86  n_flora= 20987  rotandel=0.51  M_fauna=   25.3  M_flora=4.376e+04  M_förna=1.644e+05  M_kadaver=   8.71  N_fri=   11285  N_flora=    542  N_förna=    568  n_föd=  79  n_död=  72  dräkt=  0.2/  3    byten=9.4%  15.94 ms/tick (medel 26.33)
+tick    8766  t=    12.0  n_fauna=  86  n_flora= 20987  rotandel=0.51  M_fauna=   25.3  M_flora=4.376e+04  M_förna=1.644e+05  M_kadaver=   8.65  N_fri=   11285  N_flora=    542  N_förna=    567  n_föd=  79  n_död=  72  dräkt=  3.0/  3    byten=0.8%  7.89 ms/tick (medel 26.32)
+[hydro] markfukt p10/median/p90 0.02/0.09/0.74  fåror 0.00 %  sjömagasin 511082 av 1240114 mm·celler  vattenbalans 5.0e-16 rel
+[näring] fri per landcell: rygg 2.9416  dal 3.0108  kvot 1.02x   vittrat 12425.4 kg  förlorat 28.7 kg
+[förna] per cell: land 34.98 kg  vatten 101.87 kg  andel i vatten 22.7 %
+[flora] begränsande resurs: vatten 0.258  ljus 0.166  (resten näring)
+SLUT: 8766 tick på 230.7s (26.32 ms/tick), uppstart 23.5s, totalt 254.3s, invariantsvit godkänd
+
+--- sammanfattning ---
+  bestånd      fauna    40 -> 86      flora  16211 -> 20987 
+  massa (kg)   fauna   17.493 -> 25.299   flora 33276.82 -> 43762.24  kvot 1729.8x
+  omsättning   79 födslar, 72 dödsfall, 288 unika individer (start 40)
+
+  utbredning   avstånd till närmaste artfrände: medel 2.92, median 1.95
+               100.0 % har någon inom synhåll (12), mot 100.0 % vid slumpmässig fördelning
+               medelavstånd 2.92 mot 3.41 vid slump; synellipsen täcker 452 av 3997 celler
+
+  kontakt      5908 avslutade möten, 5.784 per djur och månad
+               längd median 0.00 mån, p90 0.14, max 2.8
+               sällskap 26.7 % av agenttickarna
+
+  reproduktion 12.1 % av agenttickarna är klara
+    ser ingen alls  79.8 %   utanför parningsradie   2.7 %
+    parningar         30     såg partner men parade inte 15741
+    täthet 21.52 agenter per 1000 celler
+    bärarandel 0.465 av 86   (0,500 ± 0.054 vid lika dödlighet)
+
+  arbitrering  746127 agenttick, 1.47 anspråk per tick
+    byte av vinnare  10.27 % av tickarna
+      födosök         vann  18.7 %  av  32.2 % närvaro   styrka median 0.426  medel 0.412
+      flock           vann  12.3 %  av  34.7 % närvaro   styrka median 0.340  medel 0.377
+      termoreglering  vann   9.7 %  av  49.4 % närvaro   styrka median 0.118  medel 0.160
+      sällskap        vann   8.6 %  av  29.7 % närvaro   styrka median 0.399  medel 0.359
+      svält           vann   1.1 %  av   1.1 % närvaro   styrka median 0.063  medel 0.141
+      nedkylning      vann   0.0 %  av   0.0 % närvaro   styrka median 0.046  medel 0.071
+      parning         vann   0.0 %  av   0.0 % närvaro   styrka median 0.217  medel 0.261
+      jakt            vann   0.0 %  av   0.0 % närvaro   styrka median 0.925  medel 0.778
+
+  drift        746127 agenttick, 0.43 % i vatten, 0.001 % flytande
+    steg         median 9.00   p90 13.56   max 13.47 cellbredder
+    slutade      hav   0.0 %   strand   3.6 %   lugnvatten  96.4 %   budget   0.0 %
+    vägen        längst 13 celler
+
+  riktning     375984 agenttick, 6.0 sektorer per tick   (i styrkeenheter)
+    spridning    p10 1.715   median 1.929   p90 1.986
+    marginal     p10 0.012   median 0.059   p90 0.167
+    likvärdiga   1.22 sektorer av 6.0 inom marginalen från toppen   (20.3 %)
+    toppandel    p10 0.205   median 0.248   p90 0.322   (jämn fördelning = 0.167)
+      vid kust   median 0.239   av 20.9 % av tickarna   — tre sektorer mot hav kan inte ge en jämn profil
+
+  sektorer     746127 tick, 6.0 sektorer per tick
+    tvekan       näst bästa sektorn är 86 % av bästa i median
+    vatten         5.6 % av sektorerna leder i vatten två cellbredder fram
+    våt topp       5.9 % av tickarna pekar födotoppen i vatten
+      av dem har  92.9 % en torr sektor med minst halva toppens värde
+
+  reservuttag                      anrop   strypta    begärt MJ    givet MJ   andel given
+    underhåll                      745997      0.0 %   1.179e+04   1.177e+04       99.8 %
+    trimning                       148841      0.0 %        1292        1292      100.0 %
+    tillväxt: byggarbete           635405      0.0 %       113.1       113.1      100.0 %
+    reparation                     745997      0.0 %        91.8        91.8      100.0 %
+    rad population.py:7273          18259      0.0 %       61.21       61.21      100.0 %
+    underhåll: efter katabolism      8204      0.0 %       24.13       24.13      100.0 %
+    reproduktion: överföring           74     58.1 %       17.12       9.415       55.0 %
+    dräktighet: byggarbete          18104      0.0 %        6.68        6.68      100.0 %
+    rad population.py:6340            476      0.4 %      0.1373      0.1369       99.7 %
+    rad population.py:7134              2      0.0 %    0.009991    0.009991      100.0 %
+
+  näring (kg)  fri 11285.45  flora 541.71  fauna 2.04  förna 567.46  kadaver 0.05  i transit 0.0000
+               andelar   fri 91 %  flora 4 %  död 5 %
+               tillfört 12425.43102  förlorat 28.72113  summa 12396.70986
+               takt: +11.15971 -2.39338 = +8.76633 kg/mån   tidskonstant 1414 mån
+               förlust   löst 0.00000 (0 %)  förna 0.00000 (0 %)  mineralisering 3.82702 (13 %)
+               omsättning 0.003 varv/mån, 13 varv innan förlust
+               drift -2.13e-09 rel (störst under körningen 2.13e-09)
+
+  takt         26.32 ms/tick, 1.25 us per floraindivid

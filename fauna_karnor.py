@@ -62,7 +62,8 @@ def kostnad_vag_kernel(x, y, ca, sa, R, n_prov, CS, RS, W, H, rc_cell,
 @njit(cache=True)
 def bete_uttag_kernel(cells, idx_cells, idx_starts, cell_slots,
                       fidx_cells, fidx_starts, fcell_slots, alive, kind,
-                      mass, root, structure, deficit, amt, meristem_keep):
+                      mass, root, structure, deficit, amt, meristem_keep,
+                      x, y, pos_x, pos_y):
     """
     Uppslaget och den giriga tuggan i `Population._consume_flora_from_store`
     (prestanda, bitlikt med numpyvägen):
@@ -82,6 +83,11 @@ def bete_uttag_kernel(cells, idx_cells, idx_starts, cell_slots,
     Returnerar `(sl, m, s, D0, take, n_ätbart)`, där `n_ätbart` är antalet
     plantor med något ätbart. Summorna och skrivningarna gör anroparen i
     numpy, så att summeringsordningen är oförändrad.
+
+    **Närmast först** (0418). Följden sorteras efter avståndet från djuret
+    i (x, y) till plantans plats (`store.pos_x`/`pos_y`), stabilt.
+    Djurens slotar sist. Djuret betar alltså av plantorna i den ordning det
+    når dem, och anroparen flyttar det till den sista det betade.
     """
     nidx = idx_cells.shape[0]
     nfidx = fidx_cells.shape[0]
@@ -115,6 +121,16 @@ def bete_uttag_kernel(cells, idx_cells, idx_starts, cell_slots,
                 sl[p] = fcell_slots[kb]
                 kb += 1
             p += 1
+    d2 = np.empty(tot, dtype=np.float64)
+    for k in range(tot):
+        j = sl[k]
+        if kind[j] == 1:
+            px = np.float64(pos_x[j]) - x
+            py = np.float64(pos_y[j]) - y
+            d2[k] = px * px + py * py
+        else:
+            d2[k] = np.inf
+    sl = sl[np.argsort(d2, kind="mergesort")]
     m = np.empty(tot, dtype=np.float64)
     s = np.empty(tot, dtype=np.float64)
     D0 = np.empty(tot, dtype=np.float64)
@@ -302,7 +318,8 @@ def _npmax0(x):
 def bete_tugga_kernel(cells, idx_cells, idx_starts, cell_slots,
                       fidx_cells, fidx_starts, fcell_slots, alive, kind,
                       mass, root, structure, deficit, amt, meristem_keep,
-                      E_lab, cell_idx, flora_cell_mass, energy):
+                      E_lab, cell_idx, flora_cell_mass, energy,
+                      x, y, pos_x, pos_y):
     """
     Hela tuggan i `Population._consume_flora_from_store` efter
     betesbudgeten (0410, prestanda, bitlik med numpyvägen där): uttaget
@@ -318,20 +335,28 @@ def bete_tugga_kernel(cells, idx_cells, idx_starts, cell_slots,
     Summorna `take.sum()` och energins följer numpys parvisa summering
     (`_parvis_summa`).
 
-    Returnerar `(tugga, energi, döda slotar, skrev)`; `skrev` är falskt när
-    numpyvägen återvände före skrivningarna.
+    Returnerar `(tugga, energi, döda slotar, skrev, bx, by)`; `skrev` är
+    falskt när numpyvägen återvände före skrivningarna. (bx, by) är platsen
+    för den sista plantan djuret betade (0418), dit det går.
     """
     sl, m, st, D0, take, n_ed = bete_uttag_kernel(
         cells, idx_cells, idx_starts, cell_slots, fidx_cells, fidx_starts,
         fcell_slots, alive, kind, mass, root, structure, deficit, amt,
-        meristem_keep)
+        meristem_keep, x, y, pos_x, pos_y)
     tot = sl.shape[0]
     tom = np.empty(0, dtype=np.int64)
     if tot == 0 or n_ed == 0:
-        return 0.0, 0.0, tom, False
+        return 0.0, 0.0, tom, False, x, y
     tot_take = _parvis_summa(take)
     if tot_take <= 1e-12:
-        return 0.0, 0.0, tom, False
+        return 0.0, 0.0, tom, False, x, y
+    bx, by = x, y
+    for k in range(tot - 1, -1, -1):
+        if take[k] > 0.0:
+            j = sl[k]
+            bx = np.float64(pos_x[j])
+            by = np.float64(pos_y[j])
+            break
     lab = np.empty(tot, dtype=np.float64)
     nyM = np.empty(tot, dtype=np.float64)
     for k in range(tot):
@@ -365,4 +390,4 @@ def bete_tugga_kernel(cells, idx_cells, idx_starts, cell_slots,
         if take[k] > 0.0 and nyM[k] <= 1e-12:
             doda[q] = sl[k]
             q += 1
-    return tot_take, E_sum, doda, True
+    return tot_take, E_sum, doda, True, bx, by

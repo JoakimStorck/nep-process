@@ -2128,7 +2128,9 @@ class World:
         ur. `svept` är den yta organismen hinner beta av under ticket, i
         cellareor; se `Agent._svept_yta`.
 
-        Returnerar (kg_levande, kg_detritus, energi_levande_J, energi_detritus_J).
+        Returnerar (kg_levande, kg_detritus, energi_levande_J, energi_detritus_J,
+        betesplats), där betesplatsen är platsen för den sista planta djuret
+        betade (0418), eller None.
         """
         hook = getattr(self, "consume_food_hook", None)
         if hook is not None:
@@ -2136,10 +2138,10 @@ class World:
     
         amt = float(amount)
         if not math.isfinite(amt) or amt <= 0.0:
-            return 0.0, 0.0, 0.0, 0.0
+            return 0.0, 0.0, 0.0, 0.0, None
     
         got_d, e_d = self._consume_from_field(self.carcass, x, y, amt)
-        return 0.0, float(got_d), 0.0, float(e_d)
+        return 0.0, float(got_d), 0.0, float(e_d), None
 
     def excrete_at(self, x: float, y: float, amount_kg: float, structure: float,
                    n_kg: float | None = None) -> float:

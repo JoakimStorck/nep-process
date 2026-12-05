@@ -33,6 +33,7 @@ def kollad(self, *a, **k):
     finally:
         popmod.BETE_I_KARNA = True
     efter_np = {f: getattr(st, f).copy() for f in FALT}
+    plats_np = getattr(self, "_betesplats", None)
     for f in FALT:
         getattr(st, f)[:] = fore[f]
     d_np = list(doda); doda.clear()
@@ -44,6 +45,8 @@ def kollad(self, *a, **k):
     fel = []
     if b(r_np[0]) != b(r_k[0]) or b(r_np[1]) != b(r_k[1]):
         fel.append(("svar", r_np, r_k))
+    if plats_np != getattr(self, "_betesplats", None):   # 0418
+        fel.append(("betesplats", plats_np, getattr(self, "_betesplats", None)))
     for f in FALT:
         x, y = efter_np[f], getattr(st, f)
         if x.tobytes() != y.tobytes():

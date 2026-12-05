@@ -2849,6 +2849,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0415~~ | kameran i ett valt djurs ögon: klick på djuret eller dess markör vid siktet, V tillbaka till huvudkameran | bilden, instrument | **klart**, se nedan — prövat i headless Firefox: valet, följandet och återgången |
 | ~~0416~~ | plantans plats i cellen blir modellens: en funktion av id, likformigt i cellens sexhörning, i stället för bildens skiva som nådde in i grannens cell | floran, bilden | **klart**, se nedan — simuleringen bitlik (ingen läser platsen än); 16 190 av 16 190 plantor i egen cell |
 | ~~0417~~ | fröet står där det landade: spridningen räknade en landningspunkt men behöll bara cellen, och plantan fick cellens mitt | floran, bilden | **klart**, se nedan — plantorna +1,8 % i alla sex frön efter ett år, massan oförändrad; frön i moderns cell 32,9 → 27,5 % |
+| ~~0418~~ | djuren står där de betar: målet är en planta i målcellen i stället för cellens mitt, betet tar de närmaste plantorna först och djuret står vid den sista | betet, rörelsen | **klart**, se nedan — svältdöden 394 → 142 och skadorna 142 → 190 på ett år över sex frön; effekten ur betesvandringen, inte ur målplantan |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3076,6 +3077,71 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Djuren står där de betar (0418)
+
+Användarens punkt 1 (5 december): djuren stod i cellens mitt ett dygn i
+taget och vände sig åt olika håll medan de betade. Det var modellen och
+inte bilden. Tidsbudgeten (0374) satte målet i målcellens mitt. Djuret
+rörde sig inte medan det betade, och kursens brus vred det på stället.
+Betesytan räknade samtidigt med en bansträcka (`_bansträcka`) som
+positionen aldrig gick.
+
+Plantorna har en plats sedan 0416–0417. Användaren (b): när djuren går
+ska de gå till en planta i cellen de går till, inte till cellens mitt.
+
+**Ändringen**, tre delar:
+1. **Målet är en planta.** `_budget_mal` väljer målcellen som förut och
+   sätter målet på den planta i cellen som har blad ovanför
+   meristemrefugen och står närmast djuret. För en speglad cell läggs
+   plantans läge relativt cellens mitt på platsen djuret ser cellen på.
+2. **Betet tar de närmaste plantorna först.** `bete_uttag_kernel`
+   sorterar plantorna inom betesfönstret efter avståndet till djuret,
+   stabilt; djurens slotar sist. Tuggans storlek och fördelning är
+   oförändrade. Numpyvägen och kärnan delar uppslaget, och `tuggkoll.py`
+   jämför nu även betesplatsen: 6 567 tuggor i `oppen6` och 1 040 i
+   `oppen6-256`, inga fel.
+3. **Djuret står vid den sista plantan det betade.** `consume_food`
+   lämnar betesplatsen som femte värde, och `Agent._ga_till_betet` flyttar
+   djuret dit. Kursen vänds längs steget, och steget räknas in i
+   `path_len` och `disp_*`. Arbetet är redan betalt genom
+   `_bansträcka`, som både rörelsekostnaden och betesytan läser.
+   Uppmätt på 1 440 tick, 39 457 vandringar: steget är 0,09 cellbredder
+   i median, p90 0,32 och högst 1,58, mot en betald bansträcka på 5,1 i
+   median. Det överskred den aldrig.
+
+**Mätt:** `oppen6`, ett år, sex frön, mot 0417, med dödsorsaker ur
+`--life-log`. Rökprovet och invariantsviten godkända.
+
+| | 0417 | 0418 | variant: målet i cellens mitt |
+|---|---|---|---|
+| svältdöd, summa | 394 | 142 | 139 |
+| skada i strid | 142 | 190 | 198 |
+| predation | 15 | 9 | 10 |
+| slutbestånd, medel | 81 | 87 | 104 |
+| faunans massa, medel kg | 25,9 | 30,7 | 35,8 |
+| sällskap, andel agenttick | 45 % | 26 % | — |
+
+- Svältdöden sjunker i fem frön av sex. I det sjätte är den oförändrad,
+  22 mot 22.
+- Varianten (del 2–3 utan del 1) visar att minskningen kommer ur
+  betesvandringen och inte ur målplantan. Varför ett djur som står vid
+  plantorna svälter mindre är inte isolerat. En hypotes, inte prövad:
+  nästa ticks betesfönster och budget räknas från där födan faktiskt
+  fanns, i stället för från en mittpunkt.
+- Striderna ökar. Det kan följa av fler överlevande, men det är inte
+  isolerat.
+- Sällskapsmåttet räknar samma närmaste kamrat tick efter tick, och det
+  faller från 45 till 26 %. Mötena blir fler och kortare, och avståndet
+  till närmaste artfrände är oförändrat (2,0–4,5 mot 2,2–3,2
+  cellbredder). Djur som valde samma cell stod förut på samma punkt.
+- Takten i `oppen6-256`: 344 ms per dygn för 0417 mot 320 för 0418, med
+  96 mot 86 djur. Ingen mätbar kostnad.
+- I bilden (`runs/bild3d/p0418/nara.png`, 2,5 m över ett djur) står
+  djuret vid en plantas stjälk, under kronan. Självtestet godkänt.
+
+**Förbehåll:** sex frön under ett år. Strid och svält har inte mätts
+vid en milstolpe.
 
 ### Fröet står där det landade (0417)
 

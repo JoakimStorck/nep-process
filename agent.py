@@ -5382,6 +5382,30 @@ class Agent:
         return (float(_AP.anfall_effektfaktor) * _basal
                 * float(_AP.anfall_minuter) / MINUTER_PER_MANAD)
 
+    def _ga_till_betet(self, px: float, py: float) -> None:
+        """
+        Flytta djuret till plantan det betade sist (0418). Kursen vänds längs
+        steget, och sträckan räknas in i bansträckan och nettoförflyttningen
+        som rörelsens. Arbetet är redan räknat: rörelsekostnaden och
+        betesytan läser båda födosökets bansträcka (`_bansträcka`).
+        """
+        px, py = self.grid.wrap_pos(px, py)
+        dx = px - float(self.x)
+        dy = py - float(self.y)
+        if self.grid.torus:
+            ex, ey = float(self.grid.extent_x), float(self.grid.extent_y)
+            dx -= ex * round(dx / ex)
+            dy -= ey * round(dy / ey)
+        d = math.hypot(dx, dy)
+        if d <= 0.0:
+            return
+        self.heading = math.atan2(dy, dx)
+        self.x = px
+        self.y = py
+        self.path_len += d
+        self.disp_x += dx
+        self.disp_y += dy
+
     def _perform_feeding(
         self,
         world: World,
@@ -5433,7 +5457,7 @@ class Agent:
         # `allow_eat` och födoanspråkets styrka. Den behöver inte längre också
         # bestämma mängden.
         diet = float(getattr(self.pheno, "diet", 0.5))
-        got_l, got_d, e_l, e_d = world.consume_food(
+        got_l, got_d, e_l, e_d, betesplats = world.consume_food(
             self.x,
             self.y,
             amount=want_kg,
@@ -5441,6 +5465,13 @@ class Agent:
             reach=int(self.AP.graze_reach_cells),
             svept=self._svept_yta(dt),
         )
+        # **Betesvandringen** (0418, `docs/synens-axlar.md`). Djuret betar av
+        # plantorna närmast först och står efter tuggan vid den sista det
+        # betade. Före 0418 stod det kvar där rörelsen lämnat det, i
+        # målcellens mitt, medan betesytan räknade med en bansträcka som
+        # positionen aldrig gick.
+        if betesplats is not None:
+            self._ga_till_betet(float(betesplats[0]), float(betesplats[1]))
 
         herb_eff, scav_eff = diet_efficiency(diet)
 

@@ -901,7 +901,7 @@ synvidden**, inte bara i den vinnande sektorn.
 `Agent`). När födosöket eller svälten vinner väljs målcellen som ovan, med
 `behov` ur tarmen (`onskat_intag_kg`), Shipleys intagstakt och
 `v_färd = 1,09 · M^0,222` m/s. Den egna cellen bäst: djuret står kvar och
-betar där. Annars går det rakt till målcellens mitt. Mätt djur står kvar.
+betar där. Annars går det rakt till målcellen. Mätt djur står kvar.
 Värmen, flocken och de andra anspråken rör sig som förut, och intaget
 (svept yta, Hollings tak) är oförändrat; det är "betet ur tuggan" i
 byggplanen. *Mätt* (`oppen6-256`, frö 1–4, 400 tick, mot 0373):
@@ -909,6 +909,33 @@ förflyttningen per tick 7–32 m (37–45), medelbeståndet över tick 100–40
 summerat 220 (166), födslar 187 (179), utvandrare 225–510 (519–711). Av
 paren inom 50 m står 0,56 kvar efter tio tick i frö 2–4 (0,59): varje djur
 väljer sin egen bästa cell inom synvidden, upp till 120 m bort.
+
+**Platsen i cellen** (*Byggt* 0418, användaren 5 december: djuren ska stå
+där plantorna de betar står, och gå till en planta i cellen de går till,
+inte till cellens mitt). Plantan har en plats i cellen sedan 0417
+(`docs/vaxternas-livscykel.md` 2).
+- **Målet är en planta.** Budgeten väljer målcellen som ovan, och djuret
+  går till den planta i målcellen som har blad ovanför meristemrefugen och
+  står närmast djuret. Förut gick det till cellens mitt.
+- **Betet tar de närmaste plantorna först.** Tuggan delas som förut, men
+  plantorna inom betesfönstret tas i avståndsordning från djuret i stället
+  för i cellernas och slotarnas ordning (`bete_uttag_kernel`).
+- **Djuret står vid den sista plantan det betade.** Kursen vänds längs
+  steget, och steget räknas in i bansträckan och nettoförflyttningen
+  (`Agent._ga_till_betet`). Arbetet är redan betalt: rörelsekostnaden och
+  betesytan läser födosökets bansträcka (`_bansträcka`). Uppmätt är
+  steget 0,09 cellbredder i median och högst 1,6, mot en betald
+  bansträcka på 5,1 i median, och det har aldrig överskridit den.
+
+*Mätt* (`oppen6`, ett år, sex frön, mot 0417, dödsorsaker ur
+`--life-log`): svältdöden 394 → 142, skadorna i strid 142 → 190, slutbeståndet
+81 → 87 djur och massan 25,9 → 30,7 kg i medel. En variant med cellens mitt
+som mål gav svält 139 och skador 198: minskningen kommer ur betesvandringen
+och inte ur målplantan. Varför djuret svälter mindre när det står vid
+plantorna är inte isolerat. Sällskapsmåttet (samma närmaste kamrat tick
+efter tick) föll från 45 till 26 %, medan avståndet till närmaste
+artfrände är oförändrat: djur som valde samma cell stod förut på samma
+punkt.
 
 ### Tuggningen — *Beslutat* att den räknas, *Förslag* form
 

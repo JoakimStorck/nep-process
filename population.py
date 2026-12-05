@@ -2998,7 +2998,12 @@ class Population:
 
         Returnerar (kg, energi_J). Varje betad individ bidrar med energi enligt
         sin egen strukturandel, så en seg växt ger mindre per kilo än en mjuk.
+
+        Plantorna betas närmast först, och platsen för den sista plantan som
+        djuret betade läggs i `self._betesplats` (0418); `consume_food` lämnar
+        den vidare till djuret. Utan tugga är den None.
         """
+        self._betesplats = None
         amt = float(amount)
         if not math.isfinite(amt) or amt <= 0.0:
             return 0.0, 0.0
@@ -3113,15 +3118,17 @@ class Population:
         if BETE_I_KARNA:
             # Hela tuggan i en kärna (0410, prestanda, bitlik med numpyvägen
             # nedan, som står kvar som referens).
-            got, energy, doda, skrev = bete_tugga_kernel(
+            got, energy, doda, skrev, bx, by = bete_tugga_kernel(
                 cells, st_.flora_idx_cells, st_.flora_idx_starts,
                 st_.flora_cell_slots, st_.fauna_idx_cells, st_.fauna_idx_starts,
                 st_.fauna_cell_slots, st_.alive, st_.kind, st_.mass,
                 st_.flora_root_mass, st_.structure, st_.flora_leaf_deficit,
                 float(amt), float(meristem_keep), E_lab, st_.cell_idx,
-                st_.flora_cell_mass, st_.energy)
+                st_.flora_cell_mass, st_.energy,
+                float(x), float(y), st_.pos_x, st_.pos_y)
             if not skrev:
                 return 0.0, 0.0
+            self._betesplats = (float(bx), float(by))
             if doda.size:
                 self._staende_dod_faller(doda)
             for s_dead in doda:
@@ -3133,13 +3140,18 @@ class Population:
             cells, st_.flora_idx_cells, st_.flora_idx_starts, st_.flora_cell_slots,
             st_.fauna_idx_cells, st_.fauna_idx_starts, st_.fauna_cell_slots, st_.alive,
             st_.kind, st_.mass, st_.flora_root_mass, st_.structure,
-            st_.flora_leaf_deficit, float(amt), float(meristem_keep))
+            st_.flora_leaf_deficit, float(amt), float(meristem_keep),
+            float(x), float(y), st_.pos_x, st_.pos_y)
         if sl.size == 0 or n_ed == 0:
             return 0.0, 0.0
 
         tot_take = float(take.sum())
         if tot_take <= 1e-12:
             return 0.0, 0.0
+        _sista = np.flatnonzero(take > 0.0)
+        if _sista.size:
+            _j = int(sl[_sista[-1]])
+            self._betesplats = (float(st_.pos_x[_j]), float(st_.pos_y[_j]))
 
         new_m = m - take
         self.store.mass[sl] = new_m.astype(np.float32, copy=False)
@@ -4586,9 +4598,10 @@ class Population:
         finns inte i energiomvandlingen — där avgör strukturandelen, oavsett
         varifrån materialet kom.
         """
+        self._betesplats = None
         amt = float(amount)
         if not math.isfinite(amt) or amt <= 0.0:
-            return 0.0, 0.0, 0.0, 0.0
+            return 0.0, 0.0, 0.0, 0.0, None
 
         cell = int(self.grid.cell_of(float(x), float(y)))
         herb_eff, scav_eff = diet_efficiency(float(diet))
@@ -4638,7 +4651,7 @@ class Population:
                 break
             left -= take(left)
 
-        return float(got_l), float(got_d), float(e_l), float(e_d)
+        return float(got_l), float(got_d), float(e_l), float(e_d), self._betesplats
 
     @staticmethod
     def _flora_quantiles(store, fl) -> dict:
@@ -7605,6 +7618,13 @@ class Population:
         långt i varje cell, eller är djuret mätt, gäller dagens rörelse
         respektive stillastående.
 
+        **Målet är en planta** (0418). Djuret går inte till målcellens mitt
+        utan till den planta i målcellen som har något ätbart ovanför
+        meristemrefugen och står närmast djuret. Väl där betar det de
+        närmaste plantorna först (`_consume_flora_from_store`). För en
+        speglad cell läggs plantans läge relativt cellens mitt på den
+        speglade cellens plats, som djuret ser den.
+
         Skriver `Agent._mal`: None (budgeten styr inte), `()` (står kvar) eller
         `(x, y)`. Ägare: det här passet; läsare: rörelsen i `Agent`.
         Intaget är oförändrat: den svepta ytan och Hollings tak räknas som
@@ -7657,6 +7677,12 @@ class Population:
             / (_ph.LENGTH_UNIT_M ** 2)
         cx_all = np.asarray(G.cell_center_x, dtype=np.float64)
         cy_all = np.asarray(G.cell_center_y, dtype=np.float64)
+        # De ätbara plantorna per cell, för målets planta (0418).
+        _ed = ok & (atk > 0.0)
+        _ord = np.argsort(ci[_ed], kind="stable")
+        _p_c = ci[_ed][_ord]
+        _p_x = store.pos_x[fl[_ed][_ord]].astype(np.float64)
+        _p_y = store.pos_y[fl[_ed][_ord]].astype(np.float64)
         for r, ii in per_r.items():
             ii = np.asarray(ii, dtype=np.int64)
             dq, dr, dist, _, _ = self._sector_tables(r, 6)
@@ -7686,7 +7712,18 @@ class Population:
                     ag[i]._mal = ()
                 else:
                     c = int(c0[i])
-                    ag[i]._mal = (float(cx_all[c] + gx[jj]), float(cy_all[c] + gy[jj]))
+                    mx = float(cx_all[c] + gx[jj])
+                    my = float(cy_all[c] + gy[jj])
+                    tc = int(cells[k, jj])
+                    a0 = int(np.searchsorted(_p_c, tc, side="left"))
+                    a1 = int(np.searchsorted(_p_c, tc, side="right"))
+                    if a1 > a0:
+                        ox = _p_x[a0:a1] - cx_all[tc]
+                        oy = _p_y[a0:a1] - cy_all[tc]
+                        q = int(np.argmin((mx + ox - xs[i]) ** 2 + (my + oy - ys[i]) ** 2))
+                        mx += float(ox[q])
+                        my += float(oy[q])
+                    ag[i]._mal = (mx, my)
 
     def _budget_i_skugga(self, ctx: "StepCtx") -> None:
         """

@@ -283,8 +283,11 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    djur står i princip stilla där maten finns och rör sig sakta mot det de
    ser ett par steg bort. *Målet för födan klart (0374):* förflyttningen
    7–32 m per tick (37–45), medelbeståndet +33 %, födslarna oförändrade,
-   sammanhållningen något sämre. Kvar: betet ur tuggan (intaget), vilan
-   och värmens mål.
+   sammanhållningen något sämre. *Platsen i cellen klar (0416–0418):*
+   plantorna står där fröet landade, djuret går till en planta i målcellen,
+   betar de närmaste först och står vid den sista; svältdöden −64 % på ett
+   år, striderna +34 %. Kvar: betet ur tuggan (intaget), vilan och värmens
+   mål.
 4. **Sikten skyms av terrängen och växterna** (användaren 4 december,
    `docs/synens-axlar.md` 4): flockande djur ska hålla sig så nära varandra
    som landskapet kräver för att se varandra. *Mätt med prob:* plantorna
