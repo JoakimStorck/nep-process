@@ -1673,7 +1673,7 @@ sektorperceptet (`_soc_sectors`).
 |---|---|---|
 | a | separationen som kollisionsgräns, en bållängd — *byggt, 0381* | vid dygnstick |
 | b | kontakten och sällskapsbehovet som anspråk, med kohesionen kvar så länge — *byggt, 0382* | vid dygnstick |
-| c | aktiviteten synkroniseras och uppbrotten följs (4–5) | med timticken och kalendern (steg e) |
+| c | aktiviteten synkroniseras och uppbrotten följs (4–5) — *uppbrotten byggda, 0425*; vilans och betets synkronisering inte | med timticken |
 | d | individavståndet ur betet (3) | med ätplatserna |
 | e | boidskrafterna bort | när a–c är mätta |
 
@@ -1719,6 +1719,52 @@ besluten, eftersom affiniteten sällan når högt när djuren ser varandra
 under 10 m och tar ett steg på 6–22 m per dygn. Sällskapet vinner 10–21 %
 av besluten. Kontakten är alltså behovets gräns vid dygnstick;
 synkroniseringen och uppbrotten (steg c) behöver timticken.
+
+*Steg c, uppbrotten, byggt (0425)* (`Population._folj_uppbrotten`, efter
+budgetens mål och före rörelsen):
+- **Uppbrottet.** Ett djur som budgeten skickar till en annan cell bryter
+  upp, alltså ur det egna behovet (punkt 5).
+- **Vem som kan följa.** Ett vaket, sällskapligt djur som inte själv bryter
+  upp och vars vinnande anspråk är vardagens: födosök där det står,
+  termoreglering, flock, sällskap eller inget.
+- **Kontakten.** Kamraten står inom djurets synvidd och siktlinjen är
+  öppen just nu, med samma prov som synrundan. Kamrater är de djuret har
+  affinitet till; en främling följs inte.
+- **Takten.** Pillots `μ = 0,19 · D^1,16 / S^0,6` per sekund, kontrollerad
+  mot originalet (ekvation 1, figur 3G). D är summan av affiniteten till de
+  kamrater djuret ser gå. S är ett plus affiniteten till dem det ser stå
+  kvar. Sannolikheten att ha följt inom ticken är `1 − exp(−μ · 3600 s)`.
+- **Kedjan.** Den som följer räknas som gången, så följandet sprider sig
+  genom gruppen. Dragningen är ett fast tal per djur och tick (splitmix,
+  utan populationens slumpström), så utfallet är kedjans fixpunkt.
+- **Målet.** Följaren går mot kamraten med starkast affinitet bland dem
+  den ser gå, till den ätbara planta i kamratens målcell som står närmast
+  följaren.
+
+*Mätt* (`oppen6`, ett år, sex frön, `betesmatt.py`, mot 0424; närheten
+var 24:e tick):
+
+| | 0424 | 0425 |
+|---|---|---|
+| uppbrott per tick | 0,83 | 0,83 |
+| följare per tick | — | 0,20 |
+| närmaste artfrände, kvartiler, m | 4,1 / 18,6 / 45 | 1,0 / 15 / 40 |
+| kamrat (affinitet ≥ 0,5) inom 10 m | 14 % | 18 % |
+| artfrände inom 10 m | 38 % | 43 % |
+| svältdöd, summa | 343 | 336 |
+| slutbestånd, medel | 66 | 65 |
+| intag per djur och tick, g | 1,51 | 1,42 |
+
+Grupperna står tätare, men svälten är oförändrad. Djur under flock,
+sällskap och värme får fortfarande 20–27 % av aptiten (frö 1, ett kvartal).
+Det är inte uppbrotten som saknas. Den flockande som betar för lite bryter
+inte upp:
+- Bland flockande, sällskapssökande och värmesökande djur som fick under
+  halva aptiten fanns ett födosöksanspråk i 97 % av fallen.
+- Dess styrka var hungern, 0,24 i median, mot det vinnande anspråkets
+  0,51 (frö 1, ett kvartal).
+- Hungern (`Body.hunger`) läser reserven och kroppen, inte att tickens
+  tugga blev för liten. Djuret stannar hos gruppen tills reserven tömts.
 
 **Måttet ändras med algoritmen.** "Par inom 50 m" mäter avståndet i boids.
 Det nya måttet är andelen djur med en kamrat i kontakt, fördelningen av

@@ -291,9 +291,9 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    tuggan klart (0424):* Shipleys intagstakt i djurets cell gånger
    betestiden. Svälten 273 → 343 och slutbeståndet 80 → 66 på ett år.
    Djur under flockens, sällskapets och värmens anspråk får nu 21–27 % av
-   sin aptit, mot 82–96 % med den svepta ytan. **Öppet:** att flocken flyttar
-   till nytt bete som grupp, i stället för att varje djur lämnar den när
-   hungern vinner. Kvar: vilan och värmens mål.
+   sin aptit, mot 82–96 % med den svepta ytan. Att flocken följer uppbrotten
+   byggdes i 0425 (punkt 5 nedan), utan verkan på svälten. Kvar: vilan och
+   värmens mål.
 4. **Sikten skyms av terrängen och växterna** (användaren 4 december,
    `docs/synens-axlar.md` 4): flockande djur ska hålla sig så nära varandra
    som landskapet kräver för att se varandra. *Mätt med prob:* plantorna
@@ -374,8 +374,13 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    sällskapsbehovet som anspråk, födslarna 87 → 125, närmaste granne
    närmare; behovet är nästan alltid fullt, eftersom kontakten binder vid
    dygnstick; `oppen6` frö 1 dog ut, men lever igen efter 0383 (brus
-   mellan frön). Nästa: steg c med timticken,
-   alltså efter takterna (punkt 5, steg c–e).
+   mellan frön). *Steg c, uppbrotten, klart (0425):* den som ser en
+   kamrat bryta upp följer med Pillots takt. Grupperna står tätare (kamrat
+   inom 10 m 14 → 18 %), men svälten är oförändrad (343 → 336). **Öppet:**
+   hungern läser reserven och inte att tuggan blev för liten. Flockande
+   djur som får under halva aptiten har födosöket med styrkan 0,24 mot
+   flockens 0,51, så den hungrige bryter inte upp. Synkroniseringen av
+   vila och bete (punkt 4 i grunddokumentet) är inte byggd. Kvar: d–e.
 6. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
 7. ~~**Invandring i grupp**~~ (`docs/varldens-skala.md` 5.3): *klart,

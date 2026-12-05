@@ -2856,6 +2856,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0422~~ | räknaren i bilden räknade inte flödena över randen: `born` och `dead` var bara födslar och dödsfall i regionen, så `pop` gick inte att stämma av; invandrade och utvandrade på tråden, raden på svenska | bilden | **klart**, se nedan — protokoll 27; bitprov noll skillnad |
 | ~~0423~~ | betesvandringen (0418) drog ett djur som gått under ticken tillbaka till plantan det stod vid, i 69 % av fallen till exakt startpunkten och utan kostnad; bara det stående djuret går nu till betet | betet, rörelsen | **klart**, se nedan — svältdöden 394 (0417) → 142 (0418) → 273; hälften av 0418:s minskning var bindningen |
 | ~~0424~~ | betet ur tuggan: intaget under ticken är Shipleys intagstakt i djurets cell gånger betestiden, i stället för Hollings typ II med svept yta | betet, P5 punkt 3 | **klart**, se nedan — svälten 273 → 343, slutbeståndet 80 → 66 på ett år; flock, sällskap och värme får 21–27 % av aptiten |
+| ~~0425~~ | flocken följer uppbrotten: den som ser en kamrat bryta upp följer med Pillots takt (2011), i kedja genom gruppen, till kamratens målcell; ersätter den öppna punkten från 0424 | flockningen, steg c | **klart**, se nedan — grupperna tätare, svälten oförändrad 343 → 336 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2991,7 +2992,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | frön gror i havsceller och plantorna står kvar och svälter; havet torkar aldrig ut | floran, P6 | **öppen** — sett i bilden (0320): 0,76 % av plantorna i havet efter 300 dygn i `f6-256-utan-fauna-jamvikt`, median 39 g, andelen växer; floran 10.10 |
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
 | — | rotarean har faktorn (1 − s), och `s` följer sedan 0344 av skottets höjd, så rötternas upptagande yta per kilo beror på skottens höjd | floran, P6 | **öppen** — iakttaget i 0345: (1 − s) 0,62 i median under 0,3 m och 0,20 över 1 m |
-| — | flocken flyttar inte till nytt bete som grupp: med betet ur tuggan (0424) betar djur under flockens, sällskapets och värmens anspråk där gruppen står, ofta på avbetad mark, och lämnar gruppen först när hungern vinner | faunan, P5 | **öppen**, observerad i 0424 |
+| — | hungern läser reserven och inte intagets underskott: flockande djur som får under halva aptiten har födosöket med styrkan 0,24 mot flockens 0,51 och bryter inte upp förrän reserven tömts (0425) | faunan, P5 | **öppen**, mätt i 0425 |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
 | — | flocken håller inte ihop i den öppna regionen: den vinner 14–33 % av besluten i `oppen6-256` (53–59 % i `f6-256`), födosök och värme vinner även med en kamrat i sikte, ett möte inom 30 m varar en tick i median, och den som tappat kontakten har inget minne att söka efter | rörelsen, P5 | **öppen**, mätt 4 december — minnet byggt (0373), socialt födosök falsifierat; vidare i tidsbudgeten (punkt 3) |
@@ -3083,6 +3084,62 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Flocken följer uppbrotten (0425)
+
+Användaren 6 december: bygg flocken som flyttar till nytt bete som grupp.
+Det var den öppna punkten från 0424, och den är steg c i flockningen ur
+beteenden (`docs/synens-axlar.md` 11, punkt 4–5, beslutat 4 december).
+
+**Källan kontrollerad.** Pillot m.fl. 2011 (`refs/pillot-2011.pdf`),
+ekvation 1 och figur 3G: `μ(D, S) = α · D^β / S^γ` med α = 0,19 s⁻¹,
+β = 1,16 och γ = 0,6. S räknar den som väljer, så i ett par är D = S = 1.
+95 % följde inom tolv sekunder.
+
+**Byggt** (`Population._folj_uppbrotten`, efter `_budget_mal`):
+- Ett djur som budgeten skickar till en annan cell bryter upp.
+- Ett vaket, sällskapligt djur med ett vardagligt vinnande anspråk, som
+  ser en kamrat bryta upp, följer med sannolikheten `1 − exp(−μ · 3600 s)`.
+- D och S viktas med affiniteten.
+- Kontakten är synvidden och siktlinjen just nu.
+- Följandet går i kedja genom gruppen, med ett fast tal per djur och tick
+  (splitmix, `_folj_tal`), till fixpunkten.
+- Följaren går till den ätbara planta i målcellen hos den kamrat den har
+  starkast affinitet till, närmast sig själv.
+
+**Mätt** (`oppen6`, ett år, sex frön, `runs/takter/betesmatt.py`, mot
+0424; närheten var 24:e tick). Rökprovet och invariantsviten är godkända.
+
+| | 0424 | 0425 |
+|---|---|---|
+| uppbrott per tick | 0,83 | 0,83 |
+| följare per tick | — | 0,20 |
+| närmaste artfrände, kvartiler, m | 4,1 / 18,6 / 45 | 1,0 / 15 / 40 |
+| kamrat (affinitet ≥ 0,5) inom 10 m | 14 % | 18 % |
+| svältdöd, summa | 343 | 336 |
+| skada i strid | 153 | 160 |
+| slutbestånd, medel | 66 | 65 |
+| intag per djur och tick, g | 1,51 | 1,42 |
+
+- Svälten per frö (0424 → 0425): 59 → 27, 70 → 62, 31 → 62, 69 → 55,
+  48 → 35, 66 → 95. Inom bruset.
+- Under flock, sällskap och värme är intaget genom aptiten oförändrat
+  0,20–0,27 (frö 1, ett kvartal).
+
+**Varför det inte hjälper** (frö 1, ett kvartal):
+- Bland flockande, sällskapssökande och värmesökande djur som fick under
+  halva aptiten fanns ett födosöksanspråk i 97 % av fallen.
+- Dess styrka var 0,24 i median mot vinnarens 0,51.
+- Födosökets styrka är `Body.hunger`, som läser reserven och kroppen och
+  inte att tickens tugga blev för liten.
+- Den som betar för lite bryter alltså inte upp, och då finns inget
+  uppbrott att följa. Det står som öppen punkt.
+
+**Förbehåll:**
+- Synkroniseringen av vila och bete (punkt 4) är inte byggd, bara
+  uppbrotten.
+- Avståndet räknas utan torusvikning. De öppna scenarierna har ingen
+  torus.
 
 ### Betet ur tuggan (0424)
 

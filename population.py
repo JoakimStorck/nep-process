@@ -634,6 +634,34 @@ def _minns(a, motstandare, utfall: str, levande_id: set) -> None:
 SIKT_KORR_M = 1.0
 
 
+# Följandet vid ett uppbrott (0425, `docs/synens-axlar.md` 11, steg c).
+# Pillot m.fl. 2011 (`refs/pillot-2011.pdf`), ekvation 1 och figur 3G: takten
+# att följa är `μ(D, S) = α · D^β / S^γ` per sekund, där D är antalet som
+# gått och S antalet som står kvar, den som väljer medräknad. Får i grupper
+# om 2–8; 95 % följde inom tolv sekunder.
+FOLJ_ALFA_PER_S = 0.19
+FOLJ_BETA = 1.16
+FOLJ_GAMMA = 0.6
+
+
+def _folj_tal(seed: int, ids: np.ndarray, tick: int) -> np.ndarray:
+    """
+    Ett fast tal i [0, 1) per djur och tick för följandet (0425). Splitmix64
+    över (frö, id, tick), så att dragningen inte tar ur populationens
+    slumpström.
+    """
+    i = np.asarray(ids, dtype=np.int64).astype(np.uint64)
+    with np.errstate(over="ignore"):
+        x = (np.uint64(int(seed) & 0xFFFFFFFF) * np.uint64(0x9E3779B97F4A7C15)
+             + i * np.uint64(0xBF58476D1CE4E5B9)
+             + np.uint64(int(tick) & 0xFFFFFFFF) * np.uint64(0x94D049BB133111EB)
+             + np.uint64(0x5851F42D4C957F2D))
+        x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+        x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+        x = x ^ (x >> np.uint64(31))
+    return (x >> np.uint64(11)).astype(np.float64) * (1.0 / 9007199254740992.0)
+
+
 def _ogats_kod(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     """Heltalskod för ögats plats kvantiserad till `SIKT_KORR_M` (0384)."""
     s = float(_ph.LENGTH_UNIT_M) / SIKT_KORR_M
@@ -7705,6 +7733,144 @@ class Population:
                         my += float(oy[q])
                     ag[i]._mal = (mx, my)
 
+    # Anspråk som lämnar djuret fritt att följa ett uppbrott (0425): vardagens.
+    # Flykt, svält, nedkylning och parning går före.
+    _FOLJ_ANSPRAK = frozenset(("", "födosök", "termoreglering", "flock", "sällskap"))
+
+    def _folj_uppbrotten(self, ctx: "StepCtx") -> None:
+        """
+        Flocken följer ett uppbrott (0425, `docs/synens-axlar.md` 11, steg c,
+        punkt 4–5).
+
+        **Uppbrottet** kommer ur det egna behovet: ett djur som budgeten
+        skickar till en annan cell (`_mal = (x, y)`, `_budget_mal`) bryter upp.
+        Den hungrigaste går först (Rands m.fl. 2008, Fischhoff m.fl. 2007).
+
+        **Följandet** är Pillots regel. Ett djur som ser kamrater bryta upp
+        följer med takten `μ = α · D^β / S^γ` per sekund, där D är summan av
+        affiniteten till de kamrater det ser gå och S är ett (djuret självt)
+        plus affiniteten till dem det ser stå kvar. Viktningen med
+        affiniteten är vårt tillägg, inte källans. Sannolikheten att ha följt
+        inom ticken är `1 − exp(−μ · Δt)`. Takten är i sekunder, så inom en
+        timtick följer i praktiken varje kamrat som ser uppbrottet.
+
+        Den som följer blir själv en som gått, så följandet sprider sig genom
+        gruppen tills ingen ny följer. Talet djuret drar är fast under ticken
+        (`_folj_tal`), och sannolikheten växer med D och sjunker med S, så
+        utfallet är fixpunkten av kedjan.
+
+        **Vart.** Den som följer går mot den kamrat det har starkast
+        affinitet till bland dem det ser gå, inte efter en medelkurs. Målet är
+        den ätbara planta i den kamratens målcell som står närmast följaren
+        (som budgeten, 0418); saknas en sådan, kamratens mål.
+
+        **Vem kan följa:** ett vaket, sällskapligt djur (`sociability > 0,5`)
+        som inte själv bryter upp och vars vinnande anspråk är vardagens
+        (`_FOLJ_ANSPRAK`). Kontakten är synen i ögonblicket: kamraten står
+        inom djurets synvidd och siktlinjen är öppen (`_genomslapp`,
+        `_siktlinjens_tal`, samma prov som synrundan). Kamraterna är de
+        djuret har affinitet till (`_flock`); en främling följs inte.
+
+        Skriver `Agent._mal` för följarna. Ägare: det här passet efter
+        `_budget_mal`; läsare: rörelsen.
+        """
+        ag = [a for a in self.agents if a.body.alive and not getattr(a, "utvandrad", False)]
+        if not ag:
+            return
+        gar = {int(a.id): a for a in ag
+               if isinstance(getattr(a, "_mal", None), tuple) and len(a._mal) == 2}
+        if not gar:
+            return
+        per_id = {int(a.id): a for a in ag}
+        kand = [a for a in ag
+                if int(a.id) not in gar
+                and not a._vilar
+                and float(getattr(a.pheno, "sociability", 0.0)) > 0.5
+                and getattr(a, "_sittande", "") in self._FOLJ_ANSPRAK
+                and getattr(a, "_flock", None)]
+        if not kand:
+            return
+        G = self.grid
+        # Kamraterna varje kandidat ser just nu: (kamrat-id, affinitet).
+        ser: list = [[] for _ in kand]
+        xs = np.fromiter((a.x for a in kand), dtype=np.float64, count=len(kand))
+        ys = np.fromiter((a.y for a in kand), dtype=np.float64, count=len(kand))
+        c0 = G.cell_of_many(xs, ys).astype(np.int64)
+        per_r: dict = {}
+        for k, a in enumerate(kand):
+            if c0[k] >= 0:
+                per_r.setdefault(max(1, int(round(float(a.AP.ray_len_front)))), []).append(k)
+        for r, kk in per_r.items():
+            kk = np.asarray(kk, dtype=np.int64)
+            cells = G.cells_within_many(c0[kk], r, spegel=True).astype(np.int64)
+            tau = self._genomslapp(cells, self._ogon([kand[k] for k in kk]), r)
+            for q, k in enumerate(kk):
+                a = kand[int(k)]
+                r_eg = float(a.AP.ray_len_front)
+                par = [(cid, w, per_id[cid]) for cid, w in a._flock.items() if cid in per_id]
+                if not par:
+                    continue
+                bx = np.array([b.x for _, _, b in par]); by = np.array([b.y for _, _, b in par])
+                d = np.hypot(bx - xs[k], by - ys[k])
+                cb = G.cell_of_many(bx, by).astype(np.int64)
+                for j, (cid, w, b) in enumerate(par):
+                    if d[j] > r_eg or cb[j] < 0:
+                        continue
+                    col = np.flatnonzero(cells[q] == cb[j])
+                    if col.size == 0:
+                        continue
+                    t_ = _siktlinjens_tal(self.seed, _ogats_kod(xs[k:k + 1], ys[k:k + 1]),
+                                          _ogats_kod(bx[j:j + 1], by[j:j + 1]))[0]
+                    if t_ < tau[q, int(col[0])]:
+                        ser[int(k)].append((cid, float(w)))
+        u = _folj_tal(self.seed, np.array([int(a.id) for a in kand], dtype=np.int64),
+                      int(self._tick))
+        dt_s = float(ctx.dt) / float(DYGN) * 86400.0
+        mal_cell = {cid: a._mal for cid, a in gar.items()}
+        foljer: dict = {}
+        andrad = True
+        while andrad:
+            andrad = False
+            for k, a in enumerate(kand):
+                aid = int(a.id)
+                if aid in foljer or not ser[k]:
+                    continue
+                D = sum(w for cid, w in ser[k] if cid in mal_cell)
+                if D <= 0.0:
+                    continue
+                S = 1.0 + sum(w for cid, w in ser[k] if cid not in mal_cell)
+                mu = FOLJ_ALFA_PER_S * D ** FOLJ_BETA / S ** FOLJ_GAMMA
+                if u[k] < 1.0 - math.exp(-mu * dt_s):
+                    led = max((t for t in ser[k] if t[0] in mal_cell), key=lambda t: t[1])[0]
+                    foljer[aid] = (k, led)
+                    mal_cell[aid] = mal_cell[led]
+                    andrad = True
+        if not foljer:
+            return
+        st = self.store
+        keep = 1.0 + max(0.0, float(self.PP.flora_meristem_frac))
+        for aid, (k, led) in foljer.items():
+            a = kand[k]
+            mx, my = mal_cell[aid]
+            tc = int(G.cell_of(float(mx), float(my)))
+            if tc >= 0:
+                fl = np.asarray(st.flora_slots_in_cells(np.array([tc], dtype=np.int64)),
+                                dtype=np.int64)
+                fl = fl[st.alive[fl] & (st.kind[fl] == 1)]
+                if fl.size:
+                    _m = st.mass[fl].astype(np.float64)
+                    _r = st.flora_root_mass[fl].astype(np.float64)
+                    _bl = np.maximum(0.0, np.maximum(0.0, _m - np.minimum(_m, _r))
+                                     * (1.0 - st.structure[fl].astype(np.float64))
+                                     - st.flora_leaf_deficit[fl].astype(np.float64))
+                    ed = fl[np.maximum(0.0, _bl - (keep - 1.0) * _r) > 0.0]
+                    if ed.size:
+                        px = st.pos_x[ed].astype(np.float64)
+                        py = st.pos_y[ed].astype(np.float64)
+                        q = int(np.argmin((px - float(a.x)) ** 2 + (py - float(a.y)) ** 2))
+                        mx, my = float(px[q]), float(py[q])
+            a._mal = (float(mx), float(my))
+
     def _budget_i_skugga(self, ctx: "StepCtx") -> None:
         """
         Räkna fram varje djurs tidsbudget utan att tillämpa den (0252).
@@ -7854,6 +8020,7 @@ class Population:
         sense_batch = self._step_sense_system(ctx)
         decision_batch = self._step_decision_system(ctx, sense_batch)
         self._budget_mal(ctx)
+        self._folj_uppbrotten(ctx)
         self._budget_i_skugga(ctx)
         body_batch = self._step_move_system(ctx, decision_batch)
         self._step_body_system(ctx, body_batch)

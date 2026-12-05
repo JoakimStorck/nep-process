@@ -128,6 +128,37 @@ def move(self, ctx, decision_batch):
 
 popmod.Population._step_move_system = move
 
+F = {"tick": 0, "uppbrott": 0, "foljare": 0, "grupp": []}
+if hasattr(popmod.Population, "_folj_uppbrotten"):
+    orig_folj = popmod.Population._folj_uppbrotten
+
+    def folj(self, ctx):
+        fore = {id(a): getattr(a, "_mal", None) for a in self.agents}
+        n_gar = sum(1 for m in fore.values() if isinstance(m, tuple) and len(m) == 2)
+        out = orig_folj(self, ctx)
+        n_f = sum(1 for a in self.agents
+                  if isinstance(getattr(a, "_mal", None), tuple) and len(a._mal) == 2
+                  and not (isinstance(fore.get(id(a)), tuple) and len(fore[id(a)]) == 2))
+        F["tick"] += 1; F["uppbrott"] += n_gar; F["foljare"] += n_f
+        return out
+    popmod.Population._folj_uppbrotten = folj
+
+
+def narhet(pop):
+    """Var 24:e tick: avståndet till närmaste artfrände och till närmaste kamrat (affinitet ≥ 0,5), m."""
+    ag = [a for a in pop.agents if a.body.alive]
+    if len(ag) < 2:
+        return
+    x = np.array([a.x for a in ag]); y = np.array([a.y for a in ag])
+    d = np.hypot(x[:, None] - x[None, :], y[:, None] - y[None, :]) * 10.0
+    np.fill_diagonal(d, np.inf)
+    ids = [int(a.id) for a in ag]
+    for i, a in enumerate(ag):
+        fl = getattr(a, "_flock", None) or {}
+        km = [j for j, b in enumerate(ids) if fl.get(b, 0.0) >= 0.5]
+        F["grupp"].append((float(d[i].min()), float(d[i, km].min()) if km else float("inf")))
+
+
 D = {}
 orig_deaths = popmod.Population._step_deaths
 
@@ -147,6 +178,8 @@ n_djurtick = 0
 for k in range(nt):
     n0 = len(T["fick"])
     pop.step()
+    if k % 24 == 0:
+        narhet(pop)
     summa_fick += sum(T["fick"][n0:])
     n_djurtick += len(pop.agents)
 
@@ -177,6 +210,11 @@ res = {
     "brist_utanfor": int(sum(1 for c in T.get("cell0_vid_brist", []) if c < 0)),
     "djur_slut": len(pop.agents),
     "rho_g_m2": kv(T.get("rho_g_m2", [])),
+    "uppbrott_per_tick": F["uppbrott"] / max(1, F["tick"]),
+    "foljare_per_tick": F["foljare"] / max(1, F["tick"]),
+    "narmaste_m": kv([g[0] for g in F["grupp"]], (25, 50, 75)),
+    "kamrat_inom_10m": float(np.mean([g[1] <= 10.0 for g in F["grupp"]])) if F["grupp"] else 0.0,
+    "artfrande_inom_10m": float(np.mean([g[0] <= 10.0 for g in F["grupp"]])) if F["grupp"] else 0.0,
     "t_bete_min": kv(T.get("t_bete", [])),
 }
 json.dump(res, open(ut, "w"), ensure_ascii=False, indent=1)
