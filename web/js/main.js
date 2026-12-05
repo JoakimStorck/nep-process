@@ -340,8 +340,6 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   kamera.update(dt);
-  // Djuret dog eller lämnade bilden: huvudkameran tar över (0415).
-  if (!kamera.foljer && djur.foljd !== null) slappDjur();
   atm.update(kamera.pos);
   if (state.terrang) {
     state.terrang.update(kamera.pos, state.nyaRutor);
@@ -351,6 +349,10 @@ function loop(now) {
   flora.begar(conn);
   flora.update();
   djur.update(now);
+  // Följekameran i samma bilds öga (0420).
+  kamera.foljSteg();
+  // Djuret dog eller lämnade bilden: huvudkameran tar över (0415).
+  if (!kamera.foljer && djur.foljd !== null) slappDjur();
   for (const u of state.uppdaterare) u(dt, now);
   flora.skugga(renderer);
   renderer.render(scene, kamera.cam);

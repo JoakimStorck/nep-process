@@ -1292,7 +1292,8 @@ Bilden är ett mätinstrument, och vyn i realtid ska vara ett bättre sådant:
   pekaren, sätter kameran i djurets öga. Blicken går längs djurets kurs
   strax under horisonten, och musen vrider den inom ±150° och ±60°.
   Bildvinkeln är 90°. Djurets hals och huvud ritas inte. Ögats plats i
-  huvudet och synfältets gränser är konvention.
+  huvudet och synfältets gränser är konvention. Kameran ställs i samma
+  bilds öga, efter att djuren ställts (0420).
 - **Tillbaka till huvudkameran** (0419, användaren 5 december): V lämnar
   huvudkameran i ögats plats och blickriktning i ögonblicket för bytet, i
   flygläget, och djuret går vidare utan den. Bildvinkeln blir 70° igen.

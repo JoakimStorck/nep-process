@@ -2851,6 +2851,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0417~~ | fröet står där det landade: spridningen räknade en landningspunkt men behöll bara cellen, och plantan fick cellens mitt | floran, bilden | **klart**, se nedan — plantorna +1,8 % i alla sex frön efter ett år, massan oförändrad; frön i moderns cell 32,9 → 27,5 % |
 | ~~0418~~ | djuren står där de betar: målet är en planta i målcellen i stället för cellens mitt, betet tar de närmaste plantorna först och djuret står vid den sista | betet, rörelsen | **klart**, se nedan — svältdöden 394 → 142 och skadorna 142 → 190 på ett år över sex frön; effekten ur betesvandringen, inte ur målplantan |
 | ~~0419~~ | V lämnar huvudkameran i djurets öga, med samma plats och blickriktning, i stället för där den var före valet | bilden | **klart**, se nedan — plats och rotation lika före och efter bytet, 6 cm över marken |
+| ~~0420~~ | följekameran låg en bildruta efter djuret, upp till 7 m när djuret flyttade sig, och såg då djurets egen kropp framför sig | bilden | **klart**, se nedan — eftersläpningen 0 i 2 400 bilder |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3078,6 +3079,30 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Följekameran i samma bilds öga (0420)
+
+Användaren 5 december: när kameran följer ett djur syns ofta ett djur i
+bild, och det kan vara djuret självt.
+
+**Felet:** bildslingan ställde kameran (`kamera.update`) före djuren
+(`djur.update`). Följekameran läste därför förra bildens öga och låg en
+bild efter djuret. Klienten spelar modellens tid i 67–83 tick per sekund,
+så ett djur som flyttar sig går långt på en bild.
+
+Mätt i headless Firefox, `oppen6` frö 1, två djur under 20 s vardera,
+med avståndet mellan kameran och samma bilds öga efter att djuren ställts:
+- före: median 5 cm, p90 1,4–1,5 m, högst 6,5–7,4 m;
+- efter: 0 i alla 2 400 bilder.
+
+Med kameran meter bakom ögat ser den djurets kropp utan huvud framför sig.
+Det var djuret självt användaren såg.
+
+**Ändringen:** `Kamera.update` rör inte kameran medan den följer.
+`Kamera.foljSteg()` ställer den i ögat och anropas i slingan direkt efter
+`djur.update`, och kontrollen att djuret finns kvar flyttas dit. Terrängen
+och floran läser kamerans plats före djuren och får förra bildens plats;
+det var de redan förut. Självtestet godkänt.
 
 ### Tillbaka till huvudkameran i djurets öga (0419)
 

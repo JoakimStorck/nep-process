@@ -121,10 +121,16 @@ export class Kamera {
   }
 
   update(dt) {
+    if (this.foljer) return;   // följekameran ställs av foljSteg, efter djuren
+    this._fri(dt);
+  }
+
+  // Följekameran i ögat (0420): anropas efter att djuren ställts i bilden,
+  // så att ögat är samma bilds. Före 0420 ställdes kameran före djuren och
+  // låg en bild efter, upp till flera meter när djuret flyttade sig.
+  // Saknas ögat i 30 bilder i följd finns djuret inte längre.
+  foljSteg() {
     if (this.foljer) {
-      // Ögat räknas av djuren efter kameran i varje bild; den första bilden
-      // efter valet har det inte än. Saknas det i 30 bilder i följd finns
-      // djuret inte längre.
       const o = this.oga();
       if (!o) { if (++this.foljer.saknas > 30) this.slapp(); return; }
       this.foljer.saknas = 0;
@@ -135,8 +141,10 @@ export class Kamera {
       this.foljer.blick = { yaw, pitch };
       this.cam.position.copy(this.pos);
       this.cam.rotation.set(pitch, yaw, 0);
-      return;
     }
+  }
+
+  _fri(dt) {
     const k = this.keys, run = k.has("ShiftLeft") || k.has("ShiftRight") ? 4 : 1;
     const v = (this.fly ? this.speed : Math.min(this.speed, 6)) * run * dt;
     const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
