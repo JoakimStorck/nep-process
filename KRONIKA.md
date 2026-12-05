@@ -2835,6 +2835,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0401~~ | parningsläget låser synen bara när djuret är vaket: sovande och vilande pingar efter schemat, och ett vaket djur i parningsläge pingar direkt | takterna T1, P5 punkt 5 (e) | **klart**, se nedan — 12 frön: inget mått skiljer sig signifikant (beståndet +6, t 1,9), kostnaden −14 % per djur |
 | ~~0402~~ | siktens genomsläpp (`_genomslapp`) förs ut ring för ring i en numbakärna; växternas `exp` stannar i numpy | takterna B3, P5 punkt 5 (e) | **klart**, se nedan — bitlikt (981 anrop på verklig data, tre bitprov), 13–15 ms av 485–505 per dygn i `oppen6-256` |
 | ~~0403~~ | arbitreringens statistik räknar bara de anspråk som tävlar: hos det vilande djuret väckarna | instrument, takterna (a) | **klart**, se nedan — banan oförändrad, närvaron i `oppen6` 3,12 → 1,70 anspråk per agenttick |
+| ~~0404~~ | den vilandes beslut räknar bara väckarna; födans och värmens bäring bara när svälten respektive nedkylningen har styrka | takterna (a), P5 punkt 5 (e) | **klart**, se nedan — bitlikt mot 0403 (fem bitprov, sluttillståndet bitvis), 18–31 ms av 470–493 per dygn i `oppen6-256` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3061,6 +3062,53 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Den vilandes beslut räknar bara väckarna (0404)
+
+Takternas väg (a), användarens beslut 5 december (`docs/varldens-skala.md`
+2.3).
+
+Det vilande djuret, alltså det som sover eller vilar vaket (0391), kan
+bara väckas av hot, kyla eller svält. `plan_actions` filtrerade fram de
+anspråken ur alla som `_samla_anspravk` byggt.
+
+Mätt med `runs/takter/vilbeslut.py` (`oppen6-256`, frö 2):
+- besluten kostade 44 µs per vilande djurtick;
+- anspråken stod för 25 µs av dem;
+- flocken för 6 µs;
+- sällskapet för 2 µs.
+
+Omkring 46 av 90 djur vilar i varje tick.
+
+**Ändringen** (prestanda): `_samla_anspravk` får `vilar`.
+
+- Hos den vilande räknas bara flykten, svälten och nedkylningen.
+- Födans bäring räknas bara när `_svalt_andel > 0`, värmens bara när
+  `styrka_nedkylning(Tb, Tb_min) > 0`.
+- Jakten, födosöket, termoregleringen, flocken och sällskapet räknas
+  inte.
+- Det som har sidoeffekter görs ändå:
+  - parningsgrenen, som sätter `_mate_search` (den höjer
+    utforskningsdriften även hos den vilande) och `last_mate_terms`;
+  - sällskapets strykning i flockens minne, `_flock_minne`, under samma
+    villkor som i `_sallskap_anspravk`.
+
+De utelämnade delarna är rena: `attack_score`, `hunger`,
+`temperature_at` och styrningens funktioner läser bara.
+
+**Prov** mot 0403, vars statistik räknar samma anspråk:
+- bitprovet i `oppen6` med timtick, frö 1, 3 och 5 i 4 320 tick (180
+  dygn), i `oppen6` med dygnstick och i `oppen6-256` (720 tick): noll
+  skillnad;
+- sluttillståndet i `oppen6` efter 1 440 tick med frö 3 är bitlikt i 15
+  arrayer.
+
+Väckarna vinner i omkring 1 % av djurtimmarna, så den lata vägen har
+prövats.
+
+**Tid** (`oppen6-256`, dygn 10–30, 0403 och patchen samtidigt): 493 → 462
+och 470 → 452 ms per dygn. Uppskattningen var 40 ms; flocken, sällskapet
+och bäringarna var mindre än hela anspråkskostnaden.
 
 ### Arbitreringens statistik räknar de anspråk som tävlar (0403)
 

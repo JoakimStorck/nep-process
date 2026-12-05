@@ -343,8 +343,9 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    - T2 falsifierad;
    - 536 → 472 ms per dygn, −18 % per djur.
 
-   Kvar, större än en patch och *väntar på beslut* (avsnitt 4): den
-   vilandes beslut, T3 kroppens dygnsdel, och besluten vektoriserade); (f)
+   Användarens beslut 5 december: (a) den vilandes beslut först, byggt
+   0403–0404, sedan (c), besluten och rörelsen vektoriserade, som ett eget
+   paket. T3, kroppens dygnsdel, väntar); (f)
    partitioneringen, med P8. Pingtakten är inte orsaken till utspridningen
    (falsifierat 4 december). Möten längs banan (nästa punkt) blir en
    förutsedd händelse i kalendern.
@@ -708,7 +709,6 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
-| takternas nästa steg: (a) den vilandes beslut utan sidoeffekter, ~40 ms per dygn; (b) T3 kroppens långsamma delar dagligen, 20–30 ms; (c) besluten och rörelsen vektoriserade över djuren, halva tiden, ett eget paket | P5 | varldens-skala 2.3, "Mätt efter 0399–0402" |
 
 ---
 

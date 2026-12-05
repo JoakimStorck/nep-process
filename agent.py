@@ -4190,9 +4190,19 @@ class Agent:
         best_mate,
         neighbour_heading: float | None = None,
         neighbour_memory=None,
+        vilar: bool = False,
     ) -> list:
         """
         Bygg samtliga anspråk på rörelseriktningen.
+
+        **Den vilande** (`vilar`, 0403): bara väckarna (`NATTENS_VACKARE`:
+        flykt, svält, nedkylning) kan vinna, och de andra anspråken filtreras
+        bort av `plan_actions`. De räknas därför inte. Födans och värmens
+        bäring räknas bara när svältens respektive nedkylningens styrka är
+        positiv. Det som har sidoeffekter görs ändå: parningsgrenen
+        (`_mate_search`, `last_mate_terms`) och sällskapets strykning i
+        flockens minne (`_flock_minne`). Utfallet är bitlikt med att räkna
+        allt och filtrera.
 
         Varje sensoriskt intryck med påverkan på kursen lämnar ett förslag —
         **(bäring, nivå, styrka)** — och ingen av dem skriver i `turn`. Alla
@@ -4231,6 +4241,9 @@ class Agent:
         # --- födans bäring: delas av svält och födosök ---------------------
         bias_food = None
         sensors = getattr(self, "sensors", None)
+        # Den vilande behöver bäringen bara om svälten har styrka (0403).
+        if vilar and not float(getattr(self.body, "_svalt_andel", 0.0)) > 0.0:
+            sensors = None
         if sensors is not None:
             accB = getattr(sensors, "_acc_dir_B", None)
             accC = getattr(sensors, "_acc_dir_C", None)
@@ -4260,6 +4273,10 @@ class Agent:
         bias_varme = None
         _stress = 0.0
         _ts = getattr(self, "_temp_sectors", None)
+        # Den vilande behöver bäringen bara om nedkylningen har styrka (0403).
+        if vilar and not styrning.styrka_nedkylning(
+                float(self.body.Tb), float(self.AP.Tb_min)) > 0.0:
+            _ts = None
         if _ts is not None and len(_ts):
             _Tloc = float(world.temperature_at(self.x, self.y)) \
                 if hasattr(world, "temperature_at") else float(np.mean(_ts))
@@ -4282,7 +4299,8 @@ class Agent:
 
         # --- nivå 4: jakt ---------------------------------------------------
         if (
-            best_prey is not None
+            not vilar
+            and best_prey is not None
             and hunt_eff >= float(self.AP.predator_trait_min)
             and best_prey_score > float(self.AP.hunt_score_min)
         ):
@@ -4359,6 +4377,16 @@ class Agent:
         # --- nivå 6: vardagen -------------------------------------------------
         # Föda, flock, termoreglering och utforskning avgörs på styrka allena.
         # Nivåer skiljer nödlägen från vardag, inte vardag från vardag.
+        if vilar:
+            # Vardagen väcker inte (0403). Sällskapets anspråk stryker i
+            # flockens minne när det söker sitt mål där; det görs ändå.
+            if (float(getattr(self, "_sallskapsbehov", None) or 0.0)
+                    * (2.0 * float(soc) - 1.0) > 0.0
+                    and getattr(self, "_sallskap", None) is None
+                    and getattr(self, "_hort", None) is None):
+                self._flock_minne()
+            return A
+
         if bias_food is not None:
             # `sig` valde bäringen, den bär inte styrkans belopp: avstånd till
             # mat minskar inte hungern, det säger bara var maten troligen finns.
@@ -5578,6 +5606,7 @@ class Agent:
             best_mate=best_mate,
             neighbour_heading=(float(detected.heading) if detected is not None else None),
             neighbour_memory=nb_mem,
+            vilar=bool(self._vilar),
         )
         # **Natten** (0391, `docs/varldens-skala.md` 2.3, användarens beslut
         # 5 december). Det lugna eller sovande djuret fattar inga vardagliga

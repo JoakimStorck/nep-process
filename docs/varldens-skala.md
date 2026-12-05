@@ -608,6 +608,16 @@ Det som återstår är per djur och tick i Python. Tre vägar, alla större
 
   Sidoeffekterna måste först flyttas ut ur anspråken. Vinsten är omkring
   40 ms per dygn.
+
+  *Byggt* 0403–0404 (användarens beslut 5 december, väg a före c):
+  - Det vilande djuret räknar bara väckarna.
+  - Bäringarna för föda och värme räknas bara när svältens respektive
+    nedkylningens styrka är positiv.
+  - Sidoeffekterna görs ändå: parningsgrenen och sällskapets strykning i
+    flockens minne.
+  - Mätt: anspråken kostade 25 av besluten 44 µs per vilande djurtick
+    (`runs/takter/vilbeslut.py`), och vinsten blev 18–31 ms per dygn, inte
+    40.
 - **T3, kroppens långsamma delar dagligen.** `Body.step` kostar 25 µs per
   djur och tick oavsett tillstånd. Energin och värmen måste gå varje
   timme, men fostret, kvävet, tillväxten, skadorna och åldrandet har
