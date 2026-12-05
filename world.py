@@ -530,6 +530,15 @@ class WorldParams:
     rm_rot_q10: float = 2.0
     # Tillväxtrespirationens andel av nettoproduktionen.
     tillvaxtresp_andel: float = 0.25
+    # Kolförrådets tak (0385), kg per kg plantmassa: plantans icke-strukturella
+    # kolhydrater (`docs/vaxternas-livscykel.md` 3.5 och 10.7). *Storleksordning
+    # ur källor:* vallens vattenlösliga kolhydrater i december–januari 13–28 %
+    # av biomassan, 0,15 i medel (BASGRA:s fältdata, Höglind m.fl. 2016, rad
+    # 335–337, refs/hoglind-2016.pdf); över alla växtformer omkring 10 % i
+    # medel med säsongens minimum 46 % av maximum, alltså maximum ≈ 14 %, och
+    # örterna högre (Martínez-Vilalta m.fl. 2016, sammanfattningen och fig. 3,
+    # refs/martinezvilalta-2016.pdf). 0,20 är mitten av vallens vinterintervall.
+    kolforrad_tak: float = 0.20
 
     # --- Kvävet ur luften (0269) ---------------------------------------------
     #

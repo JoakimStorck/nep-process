@@ -95,10 +95,26 @@ mindre blad och rot per kilo (avsnitt 3.3) och är sämre föda.
 
 ## 3. Tickens livscykel — *Byggt*
 
-`Population._growth_system_flora_numpy` **äger semantiken**;
-`flora_growth._growth_kernel_impl` (numba, standard via
-`PopParams.flora_growth_backend`) ger samma utfall med dokumenterad avvikelse
-kring 1e-16 per element. Ändras passet ändras båda. Ordningen:
+**Två pass sedan 0385** (`docs/varldens-skala.md` 2.3), var och ett i sin
+takt, båda en vecka som förval:
+
+- **Tillväxtpasset** (`flora_takt_dygn` = 7): förnafall och rotens återgång
+  (3.1), kolskulden (3.8), död (3.2), allokeringen ur kolförrådet (3.5) och
+  tillväxt (3.8). Därefter spridningen (4).
+- **Inkomstpasset** (`flora_inkomst_takt_dygn` = 7): anspråk (3.3), näringens
+  inkomst (3.4) och dess delning (3.5), ljus (3.6), vatten (3.7) och
+  underhållsrespirationen, med nettot till kolförrådet. Det ändrar ingen
+  vävnad, så spatialindexet står still mellan tillväxtpassen. Det går efter
+  tillväxtpasset samma dygn. Floran räknas alltså inte oftare än före
+  delningen (användaren 5 december); inkomsten i dygnstakt (1) är ett val
+  för milstolparna.
+
+`Population._tillvaxt_flora_numpy` och `_inkomst_flora_numpy` **äger
+semantiken**; `flora_growth.tillvaxt_kernel` och `inkomst_kernel` (numba, standard
+via `PopParams.flora_growth_backend`) ger samma utfall med dokumenterad
+avvikelse kring 1e-16 per element. Ändras ett pass ändras båda vägarna.
+Före 0385 gick allt i ett pass i veckotakt, och fotosyntat som inte byggdes
+in samma pass gick förlorat. Ordningen inom passen:
 
 ### 3.1 Förnafall och rotens återgång
 
@@ -185,9 +201,55 @@ Temperaturgrinden verkar **bara på upptaget**, inte på ljuset.
 ### 3.5 Allokering
 
 `alloc = repro_alloc · repro_capacity`. Andelen `alloc` av upptaget går till
-`flora_repro_pool`, resten till reserven. Samma andel av ljusinkomsten går
-till kolpoolen, med tak vid `flora_max_seeds_per_tick · fröets massa` (64
-frön); kol som inte ryms går till kropp.
+`flora_repro_pool`, resten till reserven, i inkomstpasset.
+
+**Kolförrådet (0385).** Kolinkomsten `A` (3.7) går i inkomstpasset till
+plantans förråd `flora_kol` av icke-strukturella kolhydrater. Tillväxtpasset
+delar förrådet: andelen `alloc` till kolpoolen, med tak vid
+`flora_max_seeds_per_tick · fröets massa` (64 frön), och resten till kroppen
+(3.8). Det som inte byggs in står kvar i förrådet.
+
+```
+förråd  += A                                  inkomstpasset, om ljus ≥ andning
+förråd  −= andning − ljus                     inkomstpasset, annars (kan bli negativt: skulden)
+förråd  ≤ kolforrad_tak · m                   kolforrad_tak = 0,20
+```
+
+- **Taket** är en storleksordning ur källor: vallens vattenlösliga
+  kolhydrater är 13–28 % av biomassan i december–januari och 0,15 i medel
+  (BASGRA, Höglind m.fl. 2016, `refs/hoglind-2016.pdf`), och över alla
+  växtformer omkring 10 % i medel med säsongens minimum vid 46 % av
+  maximum, örterna högre (Martínez-Vilalta m.fl. 2016,
+  `refs/martinezvilalta-2016.pdf`). 0,20 är mitten av vallens
+  vinterintervall. Kol som inte ryms tas inte upp, eftersom ackumulerat
+  socker hämmar fotosyntesen (10.7); vattnet transpireras ändå.
+- **Vid död** går förrådet förlorat som kol, utan näring, som kolpoolen.
+- **Massan:** förrådet räknas inte i `m`, och faunan äter det inte.
+- **Det förrådet inte gör än:** plantan håller det inte över ett golv
+  (källan säger att det sällan töms), och inbyggnaden bromsas inte av
+  kylan (10.7).
+
+**Utfallet — *Mätt* 5 december** (`runs/p0385`, `oppen6-256-utan-fauna`,
+frö 1–3, 20 år från jämviktsstarten, år 10–20, båda passen i veckotakt mot
+HEAD 0384 i veckotakt; `runs/p0385/jamfor.py`):
+
+```
+                          0384     0385
+produktion g/m²·år        66,4     83,2    +25 %   (frö för frö +23, +29, +25 %)
+stående massa g/m²       136,5    170,5    +25 %
+bladarealindex            0,38     0,48    +25 %
+plantor/m²               0,075    0,081     +8 %
+kväve g/m², fritt         32,5     31,1     −4 %   (frönas sd 6,5 %)
+kväve g/m², allt          39,0     38,8      0 %
+rotandel, strukturandel  0,455    0,455, 0,584 → 0,582
+produktion per kvartal   52 47 78 89 → 76 68 87 103   (från vårdagjämningen)
+```
+
+Spridningen mellan frön är stor (sd 38 % av produktionen), men skillnaden
+går åt samma håll med samma storlek i alla tre fröna. Mest ökar våren och
+försommaren (+45 %): kol som förut gick förlorat när tillväxten var
+begränsad av reserven eller den vuxna storleken står nu kvar och byggs in
+när näringen räcker. Kvävet är oförändrat, och egenskaperna rör sig inte.
 
 ### 3.6 Ljus
 
@@ -218,8 +280,9 @@ torrsubstans per MJ absorberad PAR, ur Ruimy m.fl. 1995 (10.2). Taket
 `light_input` på 1,5 kg vävnad per cell och månad, konstant över året, utgick.
 Konkurrensen om ljus är storleksasymmetrisk, om näring symmetrisk — den
 uppdelning litteraturen stöder (Schwinning & Weiner 1998, Weiner 1990).
-Kolet lagras bara i kolpoolen; fotosyntat som varken byggs in eller avsätts
-samma tick är borta.
+Sedan 0385 går kolet till kolförrådet (3.5); före det lagrades det bara i
+kolpoolen, och fotosyntat som varken byggdes in eller avsattes samma pass
+gick förlorat.
 
 ### 3.7 Vatten
 
@@ -242,8 +305,14 @@ rotdjup finns.
 ### 3.8 Tillväxt
 
 ```
-dm = min(vuxenmassa − m,  reserv / näring_per_kg(s),  A − kol_till_fröpoolen)
+dm = min(vuxenmassa − m,  reserv / näring_per_kg(s),  förråd − kol_till_fröpoolen)
 ```
+
+Tillväxten går i tillväxtpasset ur kolförrådet (0385). **Kolskulden:** ett
+förråd som inkomstpassens andning gjort negativt betalas i tillväxtpasset med
+vävnad, som svälten i 0294: plantan krymper proportionellt i alla fack,
+strukturandelen står kvar, och vävnadens kväve går till reserven. Skulden
+betalas före svältgolvets prov (3.2).
 
 Liebigs minimumlag. Tillskottet delas `ρ : 1 − ρ` på rot och skott enligt
 `flora_root_alloc`; kroppens sammansättning är integralen av besluten.
@@ -1605,7 +1674,8 @@ Kurvan når 1 vid 17 °C, där Peacock också mätte sin högsta takt (dag/natt
 **Vad kurvan begränsar, och två beslut som återstår.** `f(T)` gäller
 inbyggnaden av vävnad, alltså sink-förmågan, och inte kolinkomsten.
 
-1. **Vart kolet tar vägen när tillväxten bromsas.** I dag försvinner kol som
+1. **Vart kolet tar vägen när tillväxten bromsas.** *Förrådet byggt i 0385
+   (3.5), utan bromsen `f(T)`; taket 0,20.* Före 0385 försvann kol som
    varken byggs in eller går till fröpoolen samma tick. Utan ett förråd
    betyder `f(T)` på inbyggnaden samma sak som en grind på kolet, och den är
    struken. Med ett kolförråd i plantan (källan: fruktaner som lagras under

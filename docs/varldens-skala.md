@@ -208,6 +208,10 @@ omkring 7.
 | vecka | växternas långsamma funktioner (allokering, spridning och etablering, död och åldrande) |
 | månad | geologiska förlopp (vittring, sediment, erosion när den byggs) |
 
+**Ändrat 5 december (användaren):** växternas snabba funktioner går också i
+veckotakt, så att floran inte räknas oftare än före delningen; dygnstakten
+är ett val för milstolparna (följd 1 nedan).
+
 **I stora världar partitioneras uppdateringarna**, så att inte alla
 plantor uppdateras i samma tick. Variant (c) i 2.4 valdes bort för att
 grannceller i olika fas konkurrerar om samma näring vid olika tider.
@@ -217,10 +221,15 @@ och utfallet mäts mot ett pass för alla.
 
 **Tre följder som avgörs vid byggandet:**
 
-1. **Florapasset delas i två.** I dag gör tillväxtkärnan allt på en gång
-   varje vecka, i både numpy- och numba-vägen. Den snabba delen i
-   dygnstakt bör ta ned förskjutningen som veckotakten gav (produktionen
-   −5 %, kvävet −10 %, 2.4).
+1. **Florapasset delas i två — *Byggt* i 0385.** Inkomsten (anspråk,
+   upptag, ljus, vatten och andning) går till ett kolförråd i plantan, och
+   tillväxtpasset bygger in det (`docs/vaxternas-livscykel.md` 3.5). Båda
+   passen går i veckotakt som förval (`flora_inkomst_takt_dygn` = 7,
+   användaren 5 december: floran ska inte räknas oftare än förut).
+   Inkomsten i dygnstakt tar ned förskjutningen som veckotakten gav
+   (produktionen −5 %, kvävet −10 %, 2.4) och kan väljas vid
+   milstolparna; den kostade 67 ms per tick i `oppen6-256` med 275 000
+   plantor före 0386 och 39 efter.
 2. **Ticken är en timme.** Djurens snabba pass kostar i dag 0,48 ms per
    djur och tick; i timtakt blir det 11,6 ms per djur och dygn. Räknat ur
    passtiderna (inte mätt) blir `oppen6-256` med 81 djur omkring 1,1 s per

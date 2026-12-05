@@ -832,6 +832,7 @@ _FLORA_SUBPASSES = (
     "_drift_system",
     "_growth_system_flora",
     "_dispersal_system_flora",
+    "_inkomst_system_flora",
 )
 # Anropen inuti florapassen och spatialindexet, som (ägare, metod). Ägaren
 # "fg" är modulen `flora_growth`: kärnan slås upp som modulattribut vid varje
@@ -841,10 +842,13 @@ _FLORA_SUBPASSES = (
 # det första och summerar alla anrop; anropskolumnen visar hur många.
 _FLORA_INNER = {
     "_growth_system_flora": (
-        ("fg", "growth_kernel"),
-        ("world", "temperature_of_cells"),
+        ("fg", "tillvaxt_kernel"),
         ("world", "excrete_cells"),
         ("pop", "_release_flora_slot"),
+    ),
+    "_inkomst_system_flora": (
+        ("fg", "inkomst_kernel"),
+        ("world", "temperature_of_cells"),
         ("store", "set_flora_claims"),
         ("pop", "_flora_cell_buffers"),
     ),
@@ -2150,7 +2154,7 @@ def bench_flora_growth(a: argparse.Namespace, seed: int, warmup: int,
 _VERIFY_STORE_FIELDS = (
     "mass", "energy", "alive", "cell_idx",
     "flora_root_mass", "flora_leaf_deficit", "flora_reserve", "flora_repro_pool",
-    "flora_carbon_pool", "flora_dod", "flora_dod_struktur", "flora_dod_n",
+    "flora_carbon_pool", "flora_kol", "flora_dod", "flora_dod_struktur", "flora_dod_n",
     "flora_cell_claimed", "flora_claim_share", "flora_claim_cell",
 )
 _VERIFY_WORLD_FIELDS = ("nutrient", "detritus", "detritus_structure", "detritus_n", "soil_water")

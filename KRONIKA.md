@@ -2814,6 +2814,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0382~~ | sällskapsbehovet som eget anspråk: kontakten är affiniteten till dem djuret ser eller hör, underskottet driver behovet med ett dygns tidskonstant, och anspråket `sällskap` siktar mot kamraterna | rörelsen, P5 | **klart**, se nedan — födslarna 87 → 125 och närmaste granne närmare (frö 1–4); `oppen6` frö 1 dör ut |
 | ~~0383~~ | kontaktropet som takt i tid: `soc_bias` rop per dygn, sannolikheten `1 − exp(−takt · Δt)` sedan förra synrundan i stället för `soc_bias` per synrunda | takterna, P5 punkt 5 (c) | **klart**, se nedan — inom bruset; `oppen6` frö 1 lever igen |
 | ~~0384~~ | siktdragningen som fast tal per siktlinje: ögats plats på 1 m och målet bestämmer talet, i stället för en ny dragning per synrunda och per tick för budgetmålet | takterna, P5 punkt 5 (c) | **klart**, se nedan — födslarna inom bruset, sammanhållningen bättre; tal per cellpar falsifierat (födslarna −21 %) |
+| ~~0385~~ | florapasset delat i ett inkomstpass och ett tillväxtpass med ett kolförråd emellan (`flora_kol`, tak 0,20 · m, BASGRA och Martínez-Vilalta 2016); båda i veckotakt som förval | takterna, P5 punkt 5 (d) | **klart**, se nedan — produktionen +25 % i alla tre frön, kvävet oförändrat |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3039,6 +3040,82 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Florapasset delat, med kolförrådet (0385)
+
+Steg (d) i takternas plan (`docs/varldens-skala.md` 2.3). Tillväxtkärnan
+gjorde förut allt på en gång var sjunde dygn. Den är nu två pass, i både
+numpy-vägen och numba-vägen:
+
+- **Inkomstpasset** (`Population._inkomst_flora_numpy`,
+  `flora_growth.inkomst_kernel`) räknar anspråk, upptag, ljus, vatten och
+  underhållsrespiration. Nettot går till ett nytt fält, `flora_kol`, som är
+  plantans förråd av icke-strukturella kolhydrater. Det tar inget mer upp
+  än taket `kolforrad_tak · m`, med taket 0,20. Det ändrar ingen vävnad.
+- **Tillväxtpasset** (`_tillvaxt_flora_numpy`, `tillvaxt_kernel`) räknar
+  förnafall, död och kolskuld. Därefter delar det förrådet mellan kolpoolen
+  och kroppen. Det som inte byggs in står kvar till nästa pass.
+- **Kolskulden.** Har plantan andats mer än ljuset gav blir förrådet
+  negativt, och skulden betalas med vävnad, som svälten i 0294.
+
+Taket kommer ur vallens vinterlager, 13–28 % av biomassan med 0,15 i medel
+(Höglind m.fl. 2016), och ur Martínez-Vilalta m.fl. 2016: omkring 10 % över
+alla växtformer, örterna högre, och säsongens minimum vid 46 % av maximum.
+Källan finns som `refs/martinezvilalta-2016.pdf`. Grunddokument:
+`docs/vaxternas-livscykel.md` 3 och 3.5.
+
+**Takten.** Inkomsten gick först varje dygn, efter takttabellen tolkad
+bokstavligt vid dygnstick. Användaren avgjorde 5 december att floran inte
+ska räknas oftare än förut. Båda passen går därför var sjunde dygn som
+förval (`flora_inkomst_takt_dygn` = 7), och dygnstakten är ett val för
+milstolparna. Inkomstpasset går efter tillväxtpasset samma tick.
+
+**Verifiering:**
+
+- `--verify-flora-growth` 60 tick: alla fält ≤ 3e-16 relativt, `flora_kol`
+  inräknat.
+- Med inkomsten i dygnstakt dessutom 30 och 120 tick, ≤ 1,4e-15.
+- Rökprovet `oppen6` 400 tick är godkänt.
+
+**Utfall** (`runs/p0385`, `oppen6-256-utan-fauna`, frö 1–3, 20 år från
+jämviktsstarten, år 10–20, mot HEAD 0384 med floran i veckotakt):
+
+```
+                          0384     0385
+produktion g/m²·år        66,4     83,2    +25 %   frö för frö +23, +29, +25 %
+stående massa g/m²       136,5    170,5    +25 %
+bladarealindex            0,38     0,48    +25 %
+plantor/m²               0,075    0,081     +8 %
+fritt kväve g/m²          32,5     31,1     −4 %   frönas sd 6,5 %
+allt kväve g/m²           39,0     38,8      0 %
+rotandel                 0,455    0,455
+strukturandel            0,584    0,582
+produktion per kvartal   52 47 78 89 → 76 68 87 103   från vårdagjämningen
+```
+
+Produktionen ökar mest under våren och försommaren, med omkring 45 %. Förut
+gick kol förlorat när tillväxten var begränsad av reserven eller av den
+vuxna storleken. Nu står det kvar och byggs in när näringen räcker.
+
+**Förbehåll:**
+
+- Spridningen mellan fröna är stor: produktionen 41–87 g/m²·år, sd 38 %.
+  Det som bär slutsatsen är att skillnaden har samma tecken och samma
+  storlek i alla tre fröna.
+- Vattenbudgetens sond som `runs/takt` använde finns inte längre i koden,
+  så markvatten och transpiration mättes inte. Landytan i
+  `runs/p0385/jamfor.py` är tagen ur facit, 52 429 celler. Kvoterna beror
+  inte på den.
+- Det förrådet ännu inte gör: hålla ett golv, och bromsa inbyggnaden i
+  kyla (`docs/vaxternas-livscykel.md` 10.7).
+
+**Kostnad.** Mätt med inkomsten i dygnstakt, ledig maskin, 275 000 plantor:
+144 ms per tick mot 92. Inkomstkärnan tog 67 ms, och 0386 rättar det. Med
+förvalet i veckotakt kostar de två passen tillsammans, mätt under last,
+lika mycket som det gamla passet: 22 mot 24 ms och 33 mot 32 ms per tick i
+två omgångar. Spridningen var 50–60 ms högre per tick i samma omgångar. Det
+är inte avgjort om det beror på lasten eller på att fler plantor når
+fröpoolens grind.
 
 ### Siktdragningen som fast tal per siktlinje (0384)
 

@@ -357,6 +357,14 @@ class PopParams:
     # och kvävet 10 % lägre än med dygnstakt. Milstolpar och mätningar av
     # kvävets nivå körs med dygnstakt (`--flora-takt 1`).
     flora_takt_dygn: int = 7
+    # Inkomstens takt (0385, `docs/varldens-skala.md` 2.3): anspråken,
+    # upptaget, ljuset, vattnet och andningen till kolförrådet går var
+    # `flora_inkomst_takt_dygn`:e dygn; förnafallet, döden, allokeringen och
+    # spridningen i `flora_takt_dygn` ovan. Förval en vecka, som
+    # tillväxten, så att floran inte räknas oftare än före delningen
+    # (användaren 5 december). Dygnstakt (1) tar ned veckotaktens
+    # förskjutning i kvävet och produktionen och kan väljas vid milstolparna.
+    flora_inkomst_takt_dygn: int = 7
     # Världens takt i dygn (0377, `docs/varldens-skala.md` 2.3): vattnet,
     # näringen, förnan och temperaturen. Passet går var `takt_varld_dygn`:e
     # dygn med passets tid som tidssteg; vid dygnstick är det varje tick.
@@ -671,6 +679,10 @@ class Population:
     # noll eller ett är den ena resursen inert och kalibreringen fel.
     _last_flora_light_limited: float = 0.0
     _last_flora_water_limited: float = 0.0
+    # Plantdygn med kolinkomst, och de av dem som vattnet satte, sedan förra
+    # tillväxtpasset (0385, `_satt_begransning`).
+    _flora_n_pos: int = 0
+    _flora_n_vatten: int = 0
     # Hur många plantor som passerar varje reproduktionsgrind var för sig.
     # Summan av poolen kan inte skilja en tom median från en annan flaskhals.
     _last_gate_alive: int = 0
@@ -2147,6 +2159,7 @@ class Population:
         st.flora_reserve[slots] = 0.0
         st.flora_repro_pool[slots] = 0.0
         st.flora_carbon_pool[slots] = 0.0
+        st.flora_kol[slots] = 0.0
         st.flora_temp_opt[slots] = ph["temp_opt"].astype(np.float32)
         st.flora_temp_width[slots] = ph["temp_width"].astype(np.float32)
         appar = ph["apparatus"].astype(np.float32)
@@ -2213,6 +2226,7 @@ class Population:
         self.store.flora_reserve[slot] = 0.0
         self.store.flora_repro_pool[slot] = 0.0
         self.store.flora_carbon_pool[slot] = 0.0
+        self.store.flora_kol[slot] = 0.0
         self.store.flora_temp_opt[slot] = t_opt
         self.store.flora_temp_width[slot] = t_width
         self.store.flora_apparatus[slot] = appar
@@ -3091,6 +3105,10 @@ class Population:
         """Florapassens tidssteg: `dt` gånger florans takt i tick (P8, 0377)."""
         return float(self.WP.dt) * self._takt_tick(self.PP.flora_takt_dygn)
 
+    def _dt_flora_inkomst(self) -> float:
+        """Det snabba florapassets tidssteg (0385): `dt` gånger dess takt i tick."""
+        return float(self.WP.dt) * self._takt_tick(self.PP.flora_inkomst_takt_dygn)
+
     def _fro_tak(self) -> float:
         """Taket på frön per planta och florapass: taket per tick gånger
         florans takt, så att fröflödet per tid inte beror på takten."""
@@ -3116,65 +3134,50 @@ class Population:
                 ).astype(np.int64, copy=False)
         return self._flora_slots_cache
 
-    def _growth_system_flora_numpy(self) -> tuple[float, float, float]:
+    def _tillvaxt_flora_numpy(self) -> tuple[float, float, float]:
         """
-        Florans livscykel i ett pass: förnafall, död, upptag, allokering, tillväxt.
+        Florans långsamma pass (0385, `docs/varldens-skala.md` 2.3):
+        förnafall, kolskulden, åldrande och svält, och allokeringen ur
+        kolförrådet. Går i veckotakt (`flora_takt_dygn`); inkomsten till
+        förrådet räknas av `_inkomst_flora_numpy` i sin egen takt.
 
-        Referensimplementationen. `_growth_system_flora_numba` gör samma sak
-        med en kompilerad kärna och ska ge samma utfall; se `flora_growth.py`.
+        Referensimplementationen. `_tillvaxt_flora_numba` gör samma sak med en
+        kompilerad kärna och ska ge samma utfall; se `flora_growth.py`.
 
-        **Inkomst skild från allokering.** En planta tog tidigare upp exakt den
-        näring den i samma tick kunde omsätta till massa, och kunde därför
-        varken spara, underhålla eller avsätta. Nu går inkomsten till en reserv,
-        `flora_reserve`, och en andel `flora_repro_alloc` av den viks av till
-        `flora_repro_pool`, som spridningen betalar ur. Reserven är florans
-        motsvarighet till faunans energireserv.
+        **Förnafallet** är underhållsflödet: en levande planta fäller förna i
+        en takt som avtar med strukturandelen, så att näring cirkulerar utan
+        att någon behöver dö och `structure` blir en verklig långsam–snabb-axel.
 
-        **Förnafallet** är det underhållsflöde som saknades. En levande planta
-        fäller förna varje tick i en takt som avtar med strukturandelen — tunna
-        billiga blad omsätts fort, seg vävnad långsamt. Det ger tre saker på en
-        gång: en underhållskostnad, näring som cirkulerar utan att någon behöver
-        dö, och `structure` som verklig långsam–snabb-axel i stället för bara en
-        näringsrabatt.
+        **Kolskulden** (0385): det inkomstpassen andades mer än ljuset gav, och
+        som förrådet inte räckte till, står som negativt förråd. Den betalas
+        här med vävnad, som svälten i 0294.
 
-        **Döden** har två vägar. Åldrandet är en hazard ur `flora_lifespan`,
-        härledd ur strukturandelen i stället för ur en konstant: `flora_mortality`
-        på 2e-5 per månad gav en medellivslängd på 4 167 år. Svälten är
-        emergent — den som inte kan växa snabbare än sitt förnafall krymper, och
-        under `flora_min_mass_frac · B_K` räknas den som död. Det ersätter den
-        påslagna groddplanterisken med en mekanism.
+        **Döden** har två vägar. Åldrandet är en risk ur `flora_lifespan`,
+        gånger förnans klimat i cellen (0295). Svälten är emergent: den som
+        inte kan växa snabbare än sitt förnafall och sin andning krymper, och
+        under svältgolvet räknas den som död.
 
-        **Semelpari** faller ut som ytterligheten av allokeringsandelen: den som
-        lägger nästan allt på frön kan inte betala sitt förnafall och dör efter
-        att ha reproducerat sig. Ingen artgräns kodas.
+        **Allokeringen** delar kolförrådet: andelen `flora_repro_alloc` till
+        kolpoolen som fröna betalas ur, upp till dess tak, och resten till
+        kroppen, så långt reserven och vuxenmassan räcker. Det som blir över
+        står kvar i förrådet, högst `kolforrad_tak` gånger massan.
 
-        Ordningen är förnafall, åldrande, anspråk, inkomst, allokering, tillväxt,
-        svältdöd. Anspråket räknas efter förnafallet, så en krympande planta
-        släpper mark samma tick som den tappar massa.
+        Ordningen är förnafall, kolskuld, åldrande och svält, allokering.
 
-        Returnerar (producerad kg, upptagen näring kg, död massa kg).
+        Returnerar (producerad kg, använd näring kg, död massa kg).
         """
         dt = self._dt_flora()
         BK = float(self.WP.B_K)
         if BK <= 0.0 or dt <= 0.0:
-            self.store.clear_flora_claims()
             return 0.0, 0.0, 0.0
 
         fl = self._flora_slots(rebuild=True)
         if fl.size == 0:
-            self.store.clear_flora_claims()
             return 0.0, 0.0, 0.0
 
         world = self.world
         store = self.store
-        grid = self.grid
-        u_area = float(self.WP.uptake_rate_max)
-        # Svältgolvet är relativt fröet plantan kom ur, inte bara absolut. En
-        # groddplanta som tappat halva sitt förråd är död; en fullvuxen ligger
-        # tiopotenser över sitt eget frö och berörs inte. Utan den relativa
-        # termen krymper en groddplanta med förnafallets takt och lever i
-        # storleksordningen åttio månader utan att någonsin växa, vilket fyller
-        # store:n med ett groddplantslager som varken dör eller producerar.
+        # Svältgolvet är relativt fröet plantan kom ur, inte bara absolut.
         m_floor_abs = float(self.PP.flora_min_mass_frac) * BK
 
         m = store.mass[fl].astype(np.float64, copy=False)
@@ -3254,7 +3257,41 @@ class Population:
         self._forna_och_staende_dod(fl, cells, shed, D_rem, resorb, sh_fall, struct)
         m = stored_left64
 
-        # --- 2. åldrande och svält -------------------------------------------
+        # --- 2. kolskulden (0385) ---------------------------------------------
+        # Samma uttryck som svälten i 0294 och som kärnan: plantan krymper
+        # proportionellt i alla fack, strukturandelen står kvar, och den
+        # förbrukade vävnadens kväve går till reserven.
+        kol = store.flora_kol[fl].copy()
+        skuld = kol < 0.0
+        under = skuld & (m > 0.0)
+        self._last_flora_svalt = 0.0
+        if np.any(under):
+            ui = np.flatnonzero(under)
+            m_u = m[ui]
+            ny = np.maximum(0.0, m_u + kol[ui])
+            ny32 = ny.astype(np.float32)
+            upp = ny32.astype(np.float64) > ny
+            if np.any(upp):
+                ny32[upp] = np.nextafter(ny32[upp], np.float32(0.0))
+            ny64 = ny32.astype(np.float64)
+            f = (m_u - ny64) / m_u
+            sl_u = fl[ui]
+            Dk = store.flora_leaf_deficit[sl_u].astype(np.float64)
+            n_vav = np.maximum(0.0, m_u * cost[ui] - Dk * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT))
+            store.flora_reserve[sl_u] += f * n_vav
+            store.flora_root_mass[sl_u] = (store.flora_root_mass[sl_u].astype(np.float64) * (1.0 - f)).astype(np.float32)
+            store.flora_leaf_deficit[sl_u] = (Dk * (1.0 - f)).astype(np.float32)
+            store.mass[sl_u] = ny32
+            store.energy[sl_u] = (ny64 * float(self.WP.E_labile_J_per_kg)
+                                  * (1.0 - struct[ui])).astype(np.float32)
+            self._last_flora_svalt = float((m_u - ny64).sum())
+            m = m.copy()
+            m[ui] = ny64
+        if np.any(skuld):
+            kol[skuld] = 0.0
+            store.flora_kol[fl] = kol
+
+        # --- 3. åldrande och svält -------------------------------------------
         # Röterisken (0295): referensrisken gånger klimatet i plantans cell.
         hazard = (dt / np.maximum(1e-6, flora_lifespan(struct))
                   * self._rot_klimat(cells))
@@ -3282,7 +3319,8 @@ class Population:
                 # Den döda plantans faktiska sammansättning, `s + D / m` (0261).
                 world.excrete_cells(
                     cells[dying][keep], dm[keep],
-                    struct[dying][keep] + D_new[dying][keep] / dm[keep],
+                    struct[dying][keep]
+                    + store.flora_leaf_deficit[fl[dying]][keep].astype(np.float64) / dm[keep],
                 )
                 died += float(dm[keep].sum())
             self._staende_dod_faller(fl[dying])
@@ -3292,250 +3330,27 @@ class Population:
         alive_mask = np.ones(fl.size, dtype=bool)
         alive_mask[dying] = False
 
-        T = world.temperature_of_cells(cells).astype(np.float64, copy=False)
-        Topt = store.flora_temp_opt[fl].astype(np.float64, copy=False)
-        Twid = np.maximum(1e-6, store.flora_temp_width[fl].astype(np.float64, copy=False))
-        gate = np.exp(-0.5 * ((T - Topt) / Twid) ** 2)
-
-        # --- 3. anspråk: en rad per planta och berörd cell ---------------------
-        # Rotarean följer aktuell massa, A = m / B_K, och är härledd varje tick.
-        # Fullvuxna plantor ingår men tar ingenting: marken är upptagen även av
-        # den som slutat växa, och det är den mekanismen som låter ett bestånd
-        # hålla undan groddplantor.
+        # --- 4. allokeringen ur kolförrådet (0385) ----------------------------
         holds = alive_mask & (cells >= 0) & (m > 0.0)
-        vi = np.flatnonzero(holds)
-        if vi.size == 0:
-            store.clear_flora_claims()
-            if died > 0.0:
-                self._flora_summary_cache = None
-            return 0.0, 0.0, float(died)
-
-        n_cells = int(world.nutrient.shape[0])
-
-        # Kroppen har en sammansättning. Ytorna följer av vad den består av,
-        # och båda skalas med (1 − s): grov rot absorberar lika lite som ved
-        # fotosyntetiserar. Strukturandelen får därmed sin andra nedsida.
-        root = np.minimum(m, store.flora_root_mass[fl].astype(np.float64, copy=False))
-        shoot = np.maximum(0.0, m - root)
-        sra = float(self.WP.root_area_per_kg)
-        a_root = sra * root * (1.0 - struct) / BK
-
-        A = a_root[vi]
-
-        row_plant = vi
-        row_cell = cells[vi]
-        row_claim = np.minimum(A, 1.0)
-
-        # Överskjutande area fördelas jämnt över de sex grannarna. Att en enda
-        # ring räcker följer av FloraRanges.adult_mass_k_max: med taket 4,0
-        # blir A högst 4, alltså ett överskott på 3 mot ringens kapacitet 6.
-        big = np.flatnonzero(A > 1.0)
-        if big.size:
-            nb = grid.neighbor_idx_spegel[row_cell[big]].astype(np.int64, copy=False)
-            per = np.minimum(1.0, (A[big] - 1.0) / float(nb.shape[1]))
-            row_plant = np.concatenate((row_plant, np.repeat(vi[big], nb.shape[1])))
-            row_cell = np.concatenate((row_cell, nb.reshape(-1)))
-            row_claim = np.concatenate((row_claim, np.repeat(per, nb.shape[1])))
-
-        claimed = np.bincount(row_cell, weights=row_claim, minlength=n_cells)[:n_cells]
-        # Marginalen på en ulp håller summan strikt under det som finns, så att
-        # poolen aldrig kan bli negativ av avrundning.
-        share_row = row_claim / np.maximum(1.0, claimed)[row_cell] * (1.0 - 1e-12)
-
-        # Ytfördelningen behålls i stället för att kastas. `claimed` säger var
-        # marken är full och `share_row` vad varje planta faktiskt håller —
-        # samma tal som näringsandelen räknas ur nedan. Ingen annan kod ska
-        # härleda dem på nytt; se OrganismStore.set_flora_claims.
-        store.set_flora_claims(claimed, fl[row_plant], row_cell, share_row)
-        avail_row = share_row * world.nutrient[row_cell]
-        access = np.bincount(row_plant, weights=avail_row, minlength=fl.size)[:fl.size]
-
-        # --- 4. inkomst -------------------------------------------------------
-        # Taket är per areaenhet och grindas av temperaturen: upptag är arbete,
-        # och arbetet avstannar i kyla. Efterfrågan är vad reserven ännu har
-        # plats för — en planta som redan står vid vuxenmassa med full reserv
-        # tar inget, men den behåller sin mark.
-        A_full = a_root
-        reserve = store.flora_reserve[fl].copy()
-        head = np.maximum(0.0, (m_adult - m) * cost - reserve)
-        cap = (np.maximum(0.0, store.uptake_capacity[fl].astype(np.float64, copy=False))
-               * u_area * A_full * gate * dt)
-
-        take = np.where(holds & (gate > 1e-6),
-                        np.minimum(np.minimum(cap, access), np.maximum(head, 0.0)),
-                        0.0)
-        if np.any(take > 0.0):
-            frac = np.zeros(fl.size, dtype=np.float64)
-            ok = access > 0.0
-            frac[ok] = np.minimum(1.0, take[ok] / access[ok])
-            draw = frac[row_plant] * avail_row
-            world.nutrient -= np.bincount(
-                row_cell, weights=draw, minlength=n_cells
-            )[:n_cells]
-
-        # --- 5. allokering ----------------------------------------------------
-        # Andelen viks av från inkomsten, inte från reserven. Den som avsätter
-        # mycket får därför mindre kvar att växa och underhålla sig med, vilket
-        # är hela avvägningen.
         alloc = np.clip(store.flora_repro_alloc[fl].astype(np.float64, copy=False)
                         * store.repro_capacity[fl].astype(np.float64, copy=False), 0.0, 1.0)
-        to_pool = take * alloc
-        reserve = reserve + (take - to_pool)
-        store.flora_repro_pool[fl] += to_pool
-
-        # --- 6. ljus som andra begränsande resurs -----------------------------
-        #
-        # Bara labil vävnad fotosyntetiserar, så bladarean följer m · (1 − s)
-        # medan rotarean följer hela massan. Det är strukturandelens motkraft,
-        # och den är mekanism och inte kostnadsparameter: en vedartad planta
-        # bygger billigt i näring men bär mindre blad per kilo.
-        #
-        # Höjden är stjälkens höjd i meter ur mekaniken (0341), och skuggan är
-        # Beer–Lambert i bladarean ovanför varje höjd (0342). Det ersätter den
-        # relativa rangen mot cellens medelhöjd med `light_height_ref`, som
-        # saknade källa.
-        k_ext = float(self.WP.light_extinction)
-        # Cellens inkomst vid full ljusfångst, kg vävnad per tick (0267).
-        I_full = self._ljus_full_cell(dt)
-
-        sla = float(self.WP.leaf_area_per_kg)
-        # Bladen är skottets labila del minus bladunderskottet (10.1). Termen
-        # dras av efteråt, så att en planta med D = 0 får exakt samma tal som
-        # före fältet.
-        leaf = np.maximum(
-            0.0,
-            sla * shoot * (1.0 - struct) / BK
-            - sla * store.flora_leaf_deficit[fl].astype(np.float64, copy=False) / BK,
-        )
-        # Höjden i meter ur skottets mekanik (0344, `phenotype.skott_hojd`):
-        # skottets ärvda höjd, eller lägre så länge plantan inte väger ett helt
-        # skott. Ljuset delas efter den i skikt (0342, `_ljus_i_skikt`): varje
-        # planta får det som bladen ovanför släpper igenom. `eff` är plantans
-        # andel av cellens ljus, och summan per cell är fångsten `1 − exp(−k Λ)`.
-        height = skott_hojd(shoot, struct)
-        # Krontaket som siktlinjen ser (0375): samma blad och höjd som ljuset.
-        self._kron = (cells[vi], leaf[vi], height[vi])
-
-        lam = np.bincount(cells[vi], weights=leaf[vi], minlength=n_cells)[:n_cells]
-        eff = np.zeros(fl.size, dtype=np.float64)
-        eff[vi] = _ljus_i_skikt(cells[vi], height[vi], leaf[vi], k_ext)
-
-        # Ljuset ur instrålningen (0267, Monteith): cellen fångar
-        # `1 − exp(−k Λ)` av PAR, och fångsten delas efter blad · skugga.
-        eff_cell = np.bincount(cells[vi], weights=eff[vi], minlength=n_cells)[:n_cells]
-        fang = 1.0 - np.exp(-k_ext * lam)
-        light = np.where(
-            holds & (eff_cell[cells] > 0.0),
-            I_full * fang[cells] * eff / np.where(eff_cell > 0.0, eff_cell, 1.0)[cells]
-            * (1.0 - 1e-12),
-            0.0,
-        )
-
-        # Allokeringen delar **båda** inkomsterna. Kolet gick tidigare enbart
-        # till kropp, så en bladrik planta kunde inte omsätta sin ljusfördel i
-        # frön — och eftersom fröet dessutom kostade näring efter moderns
-        # struktur betalade den snabba strategin 4,5 gånger mer per frö än den
-        # vedartade. Avvägningen var vänd bakochfram.
-        # Kolpoolen har tak. Utan det ackumulerar den obegränsat — uppmätt
-        # 8 310 kg mot näringspoolens 40 efter 8 000 tick — eftersom fröet är
-        # näringsrikt och därför nästan alltid näringsbegränsat. Kol som inte
-        # ryms går till kropp i stället för att gå förlorat, vilket är samma
-        # fel som den låsta näringspoolen var före 0059.
-        # --- 6b. vattnet ------------------------------------------------------
-        # Transpirationen ur bladtäckningen (0285; FAO-56 dubbla Kc, ekv. 69
-        # och 84, och AquaCrop, refs/allen-1998.pdf, refs/steduto-2012.pdf):
-        # cellens potentiella transpiration är Kcb · täckning · ET₀, och
-        # rotzonens stressfaktor Ks = markvatten / ((1 − p) · TAW) drar ned den
-        # när marken torkar. Plantans del följer blad · skugga, som ljuset, och
-        # den transpireras oavsett om plantan växer. Ersätter uttaget
-        # `water_extract_rate` (0,25 per månad, utan källa) och transpirationen
-        # som följde använt kol.
-        #
-        # Havsceller och sjöceller har `soil_water = 0` och därmed ingen
-        # transpiration. Det är hela regeln för att växter inte står i vatten.
-        w_avail = np.zeros(fl.size, dtype=np.float64)
-        soil = np.asarray(world.soil_water, dtype=np.float64)
-        w_per_kg = self._water_per_kg_effective()
-        if w_per_kg > 0.0:
-            tr_full, ks_taw = self._transpiration_skalarer(dt)
-            sw = np.maximum(soil[:n_cells], 0.0)
-            ks = np.minimum(1.0, sw / ks_taw) if ks_taw > 0.0 else np.ones_like(sw)
-            tp = tr_full * fang * ks
-            tr_c = np.where(eff_cell > 0.0, np.minimum(tp, sw), 0.0)
-            w_avail = np.where(
-                holds & (eff_cell[cells] > 0.0),
-                tr_c[cells] * eff / np.where(eff_cell > 0.0, eff_cell, 1.0)[cells]
-                * (1.0 - 1e-12),
-                0.0,
-            )
-
-        # Vattnet begränsar kolets inkomst, inte bara tillväxten (0270,
-        # docs/vaxternas-livscykel.md 10.6). Klyvöppningarna släpper ut vatten
-        # för varje kol de tar in, så kolet plantan får är det mindre av vad
-        # ljuset ger och vad vattnet räcker till: `A = min(ljus, vatten /
-        # vattnets pris)`. A går till kolpoolen och kroppen, så en vattenbunden
-        # planta får också färre frön. Noll i `w_per_kg` betyder att vatten
-        # inte är en resurs i den här världen — se `_water_per_kg_effective`.
-        if w_per_kg > 0.0:
-            w_cap = np.maximum(0.0, w_avail) / w_per_kg
-        else:
-            w_cap = np.full(fl.size, np.inf, dtype=np.float64)
-        # Nettoproduktionen (0293): bruttoproduktionen minus
-        # underhållsrespirationen, gånger 1/(1 + tillväxtrespirationen). Ett
-        # underskott ger noll; svälten är en egen ändring. Vattnets pris (WP*)
-        # avser biomassa och begränsar alltså nettot.
-        blad_m = np.maximum(0.0, shoot * (1.0 - struct)
-                            - store.flora_leaf_deficit[fl].astype(np.float64, copy=False))
-        resp = np.where(holds, self._respiration(blad_m, root * (1.0 - struct), T, dt), 0.0)
-        # Svälten (0294): ett underskott betalas med vävnad. Plantan krymper
-        # proportionellt i alla fack, strukturandelen står kvar, och den
-        # förbrukade vävnadens kväve går till reserven. Samma uttryck som
-        # kärnan.
-        under = holds & (light < resp) & (m > 0.0)
-        self._last_flora_svalt = 0.0
-        if np.any(under):
-            ui = np.flatnonzero(under)
-            m_u = m[ui]
-            ny = np.maximum(0.0, m_u + (light[ui] - resp[ui]))
-            ny32 = ny.astype(np.float32)
-            upp = ny32.astype(np.float64) > ny
-            if np.any(upp):
-                ny32[upp] = np.nextafter(ny32[upp], np.float32(0.0))
-            ny64 = ny32.astype(np.float64)
-            f = (m_u - ny64) / m_u
-            sl_u = fl[ui]
-            Dk = store.flora_leaf_deficit[sl_u].astype(np.float64)
-            n_vav = np.maximum(0.0, m_u * cost[ui] - Dk * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT))
-            # Reserven ligger i den lokala `reserve` tills passet skriver
-            # tillbaka den.
-            reserve[ui] += f * n_vav
-            store.flora_root_mass[sl_u] = (store.flora_root_mass[sl_u].astype(np.float64) * (1.0 - f)).astype(np.float32)
-            store.flora_leaf_deficit[sl_u] = (Dk * (1.0 - f)).astype(np.float32)
-            store.mass[sl_u] = ny32
-            store.energy[sl_u] = (ny64 * float(self.WP.E_labile_J_per_kg)
-                                  * (1.0 - struct[ui])).astype(np.float32)
-            self._last_flora_svalt = float((m_u - ny64).sum())
-            m = m.copy()
-            m[ui] = ny64
-        netto = np.maximum(0.0, light - resp) / (1.0 + float(self.WP.tillvaxtresp_andel))
-        self._last_flora_resp = float(resp.sum())
-        vatten_satte = w_cap < netto
-        kol_in = np.minimum(netto, w_cap)
-
+        C = np.where(holds, np.maximum(store.flora_kol[fl], 0.0), 0.0)
         c_cap = self._fro_tak() * store.flora_seed_mass[fl].astype(
             np.float64, copy=False
         )
         head_c = np.maximum(0.0, c_cap - store.flora_carbon_pool[fl])
-        to_carbon = np.minimum(kol_in * alloc, head_c)
+        to_carbon = np.where(holds, np.minimum(C * alloc, head_c), 0.0)
         store.flora_carbon_pool[fl] += to_carbon
-        light_growth = kol_in - to_carbon
+        kol_vaxt = C - to_carbon
+        reserve = store.flora_reserve[fl].copy()
+        root = np.minimum(m, store.flora_root_mass[fl].astype(np.float64, copy=False))
 
-        # --- 7. tillväxt: min() över resurser ---------------------------------
-        # Näring ur reserven och kol ur ljuset och vattnet. Liebigs minimumlag:
-        # den knappaste sätter takten. Kolet lagras bara i reproduktionspoolen —
-        # fotosyntat som varken byggs in eller avsätts samma tick är borta.
+        # --- 5. tillväxt: min() över resurser ---------------------------------
+        # Näring ur reserven och kol ur förrådet. Liebigs minimumlag: den
+        # knappaste sätter takten. Det kol som inte byggs in står kvar i
+        # förrådet upp till taket (0385).
         can_grow = (holds & (m < m_adult) & (reserve > 0.0)
-                    & (light_growth > 0.0))
+                    & (kol_vaxt > 0.0))
         room = np.where(can_grow, m_adult - m, 0.0)
         # Återväxten går till bladen först (0262): så länge bladunderskottet
         # finns byggs skottets del som blad, som kostar `(1 − ρ) · s · ΔN` mer
@@ -3547,7 +3362,7 @@ class Population:
         dm_nutrient = np.where(can_grow, reserve / np.maximum(cost_eff, 1e-12), 0.0)
         dm_want = np.minimum(
             room,
-            np.minimum(dm_nutrient, np.where(can_grow, light_growth, 0.0)),
+            np.minimum(dm_nutrient, np.where(can_grow, kol_vaxt, 0.0)),
         )
 
         target = m + dm_want
@@ -3592,6 +3407,288 @@ class Population:
                 * (1.0 - struct[g])
             ).astype(np.float32)
 
+        # Det kol som inte byggdes in står kvar i förrådet, högst taket.
+        kvar = np.where(grew, kol_vaxt - dm, kol_vaxt)
+        m_ny = np.where(grew, stored.astype(np.float64), m)
+        kt = float(self.WP.kolforrad_tak) * m_ny
+        if np.any(holds):
+            hi = np.flatnonzero(holds)
+            store.flora_kol[fl[hi]] = np.where(kvar[hi] < kt[hi], kvar[hi], kt[hi])
+
+        n_grow = int(np.count_nonzero(can_grow))
+        n_kol = int(np.count_nonzero(can_grow & (kol_vaxt < dm_nutrient)))
+        self._satt_begransning(n_grow, n_kol)
+
+        produced = float(dm[grew].sum()) if np.any(grew) else 0.0
+        taken = float(spent.sum())
+        self._skugga_produktion += produced
+
+        if produced > 0.0 or died > 0.0 or np.any(shedding):
+            self._flora_summary_cache = None
+
+        return float(produced), float(taken), float(died)
+
+    def _satt_begransning(self, n_grow: int, n_kol: int) -> None:
+        """
+        Andelen av de växande plantorna som ljuset respektive vattnet band
+        (0385). Tillväxtpasset vet vilka kolet band; inkomstpassen räknar hur stor
+        andel av plantdygnen med kolinkomst som vattnet satte, och den andelen
+        delar kolets plantor mellan ljus och vatten. Diagnostik, inget i banan.
+        """
+        pos = int(self._flora_n_pos)
+        fw = float(self._flora_n_vatten) / pos if pos > 0 else 0.0
+        if n_grow > 0:
+            k = float(n_kol) / float(n_grow)
+            self._last_flora_light_limited = k * (1.0 - fw)
+            self._last_flora_water_limited = k * fw
+        else:
+            self._last_flora_light_limited = 0.0
+            self._last_flora_water_limited = 0.0
+        self._flora_n_pos = 0
+        self._flora_n_vatten = 0
+
+    def _inkomst_flora_numpy(self) -> None:
+        """
+        Florans snabba pass (0385, `docs/varldens-skala.md` 2.3): anspråken på
+        marken, näringsupptaget, ljuset i skikt, vattnet och
+        underhållsrespirationen. Går i `flora_inkomst_takt_dygn`, förval en vecka.
+        Kolet går till kolförrådet `flora_kol`; vävnaden ändras inte här, så
+        spatialindexets florafält står still mellan tillväxtpassen.
+
+        Referensimplementationen; `_inkomst_flora_numba` är samma pass i en
+        kompilerad kärna.
+
+        **Inkomst skild från allokering.** Näringen går till reserven, och en
+        andel `flora_repro_alloc` viks av till `flora_repro_pool`, som
+        spridningen betalar ur. Kolet går till förrådet, och tillväxtpasset
+        allokerar det.
+
+        **Förrådet** (0385) är plantans icke-strukturella kolhydrater: i
+        medel omkring 10 % av torrvikten och sällan tömt (Martínez-Vilalta
+        m.fl. 2016, `refs/martinezvilalta-2016.pdf`). Nettot `ljus −
+        andning` går dit, gånger `1/(1 + tillväxtrespirationen)` när det är
+        positivt och begränsat av vattnet; ett underskott dras ur förrådet,
+        och det som förrådet inte räcker till blir en skuld som tillväxtpasset
+        betalar med vävnad. Taket är `kolforrad_tak` gånger massan.
+        """
+        dt = self._dt_flora_inkomst()
+        BK = float(self.WP.B_K)
+        if BK <= 0.0 or dt <= 0.0:
+            self.store.clear_flora_claims()
+            return
+
+        fl = self._flora_slots(rebuild=True)
+        if fl.size == 0:
+            self.store.clear_flora_claims()
+            return
+
+        world = self.world
+        store = self.store
+        grid = self.grid
+        u_area = float(self.WP.uptake_rate_max)
+
+        m = store.mass[fl].astype(np.float64, copy=False)
+        struct = store.structure[fl].astype(np.float64, copy=False)
+        m_adult = np.maximum(1e-12, store.flora_adult_mass[fl].astype(np.float64, copy=False))
+        cells = store.cell_idx[fl].astype(np.int64, copy=False)
+        cost = nutrient_content_array(struct)
+
+        # --- 1. anspråk: en rad per planta och berörd cell ---------------------
+        # Rotarean följer aktuell massa och är härledd varje pass. Fullvuxna
+        # plantor ingår men tar ingenting: marken är upptagen även av den som
+        # slutat växa.
+        holds = (cells >= 0) & (m > 0.0)
+        vi = np.flatnonzero(holds)
+        if vi.size == 0:
+            store.clear_flora_claims()
+            return
+
+        T = world.temperature_of_cells(cells).astype(np.float64, copy=False)
+        Topt = store.flora_temp_opt[fl].astype(np.float64, copy=False)
+        Twid = np.maximum(1e-6, store.flora_temp_width[fl].astype(np.float64, copy=False))
+        gate = np.exp(-0.5 * ((T - Topt) / Twid) ** 2)
+
+        n_cells = int(world.nutrient.shape[0])
+
+        # Kroppen har en sammansättning. Ytorna följer av vad den består av,
+        # och båda skalas med (1 − s): grov rot absorberar lika lite som ved
+        # fotosyntetiserar. Strukturandelen får därmed sin andra nedsida.
+        root = np.minimum(m, store.flora_root_mass[fl].astype(np.float64, copy=False))
+        shoot = np.maximum(0.0, m - root)
+        sra = float(self.WP.root_area_per_kg)
+        a_root = sra * root * (1.0 - struct) / BK
+
+        A = a_root[vi]
+
+        row_plant = vi
+        row_cell = cells[vi]
+        row_claim = np.minimum(A, 1.0)
+
+        # Överskjutande area fördelas jämnt över de sex grannarna. Att en enda
+        # ring räcker följer av FloraRanges.adult_mass_k_max: med taket 4,0
+        # blir A högst 4, alltså ett överskott på 3 mot ringens kapacitet 6.
+        big = np.flatnonzero(A > 1.0)
+        if big.size:
+            nb = grid.neighbor_idx_spegel[row_cell[big]].astype(np.int64, copy=False)
+            per = np.minimum(1.0, (A[big] - 1.0) / float(nb.shape[1]))
+            row_plant = np.concatenate((row_plant, np.repeat(vi[big], nb.shape[1])))
+            row_cell = np.concatenate((row_cell, nb.reshape(-1)))
+            row_claim = np.concatenate((row_claim, np.repeat(per, nb.shape[1])))
+
+        claimed = np.bincount(row_cell, weights=row_claim, minlength=n_cells)[:n_cells]
+        # Marginalen på en ulp håller summan strikt under det som finns, så att
+        # poolen aldrig kan bli negativ av avrundning.
+        share_row = row_claim / np.maximum(1.0, claimed)[row_cell] * (1.0 - 1e-12)
+
+        # Ytfördelningen behålls i stället för att kastas. `claimed` säger var
+        # marken är full och `share_row` vad varje planta faktiskt håller —
+        # samma tal som näringsandelen räknas ur nedan. Ingen annan kod ska
+        # härleda dem på nytt; se OrganismStore.set_flora_claims.
+        store.set_flora_claims(claimed, fl[row_plant], row_cell, share_row)
+        avail_row = share_row * world.nutrient[row_cell]
+        access = np.bincount(row_plant, weights=avail_row, minlength=fl.size)[:fl.size]
+
+        # --- 2. inkomst -------------------------------------------------------
+        # Taket är per areaenhet och grindas av temperaturen: upptag är arbete,
+        # och arbetet avstannar i kyla. Efterfrågan är vad reserven ännu har
+        # plats för — en planta som redan står vid vuxenmassa med full reserv
+        # tar inget, men den behåller sin mark.
+        A_full = a_root
+        reserve = store.flora_reserve[fl].copy()
+        head = np.maximum(0.0, (m_adult - m) * cost - reserve)
+        cap = (np.maximum(0.0, store.uptake_capacity[fl].astype(np.float64, copy=False))
+               * u_area * A_full * gate * dt)
+
+        take = np.where(holds & (gate > 1e-6),
+                        np.minimum(np.minimum(cap, access), np.maximum(head, 0.0)),
+                        0.0)
+        if np.any(take > 0.0):
+            frac = np.zeros(fl.size, dtype=np.float64)
+            ok = access > 0.0
+            frac[ok] = np.minimum(1.0, take[ok] / access[ok])
+            draw = frac[row_plant] * avail_row
+            world.nutrient -= np.bincount(
+                row_cell, weights=draw, minlength=n_cells
+            )[:n_cells]
+
+        # --- 3. inkomstens delning ------------------------------------------
+        # Andelen viks av från inkomsten, inte från reserven. Den som avsätter
+        # mycket får därför mindre kvar att växa och underhålla sig med.
+        alloc = np.clip(store.flora_repro_alloc[fl].astype(np.float64, copy=False)
+                        * store.repro_capacity[fl].astype(np.float64, copy=False), 0.0, 1.0)
+        to_pool = take * alloc
+        store.flora_reserve[fl] = reserve + (take - to_pool)
+        store.flora_repro_pool[fl] += to_pool
+
+        # --- 4. ljuset i skikt -----------------------------------------------
+        #
+        # Bara labil vävnad fotosyntetiserar, så bladarean följer m · (1 − s)
+        # medan rotarean följer hela massan. Höjden är stjälkens höjd ur
+        # mekaniken (0341), och skuggan är Beer–Lambert i bladarean ovanför
+        # varje höjd (0342).
+        k_ext = float(self.WP.light_extinction)
+        # Cellens inkomst vid full ljusfångst, kg vävnad per tick (0267).
+        I_full = self._ljus_full_cell(dt)
+
+        sla = float(self.WP.leaf_area_per_kg)
+        # Bladen är skottets labila del minus bladunderskottet (10.1). Termen
+        # dras av efteråt, så att en planta med D = 0 får exakt samma tal som
+        # före fältet.
+        leaf = np.maximum(
+            0.0,
+            sla * shoot * (1.0 - struct) / BK
+            - sla * store.flora_leaf_deficit[fl].astype(np.float64, copy=False) / BK,
+        )
+        # Höjden i meter ur skottets mekanik (0344, `phenotype.skott_hojd`):
+        # skottets ärvda höjd, eller lägre så länge plantan inte väger ett helt
+        # skott. Ljuset delas efter den i skikt (0342, `_ljus_i_skikt`): varje
+        # planta får det som bladen ovanför släpper igenom. `eff` är plantans
+        # andel av cellens ljus, och summan per cell är fångsten `1 − exp(−k Λ)`.
+        height = skott_hojd(shoot, struct)
+        # Krontaket som siktlinjen ser (0375): samma blad och höjd som ljuset.
+        self._kron = (cells[vi], leaf[vi], height[vi])
+
+        lam = np.bincount(cells[vi], weights=leaf[vi], minlength=n_cells)[:n_cells]
+        eff = np.zeros(fl.size, dtype=np.float64)
+        eff[vi] = _ljus_i_skikt(cells[vi], height[vi], leaf[vi], k_ext)
+
+        # Ljuset ur instrålningen (0267, Monteith): cellen fångar
+        # `1 − exp(−k Λ)` av PAR, och fångsten delas efter blad · skugga.
+        eff_cell = np.bincount(cells[vi], weights=eff[vi], minlength=n_cells)[:n_cells]
+        fang = 1.0 - np.exp(-k_ext * lam)
+        light = np.where(
+            holds & (eff_cell[cells] > 0.0),
+            I_full * fang[cells] * eff / np.where(eff_cell > 0.0, eff_cell, 1.0)[cells]
+            * (1.0 - 1e-12),
+            0.0,
+        )
+
+        # --- 5. vattnet ------------------------------------------------------
+        # Transpirationen ur bladtäckningen (0285; FAO-56 dubbla Kc, ekv. 69
+        # och 84, och AquaCrop, refs/allen-1998.pdf, refs/steduto-2012.pdf):
+        # cellens potentiella transpiration är Kcb · täckning · ET₀, och
+        # rotzonens stressfaktor Ks = markvatten / ((1 − p) · TAW) drar ned den
+        # när marken torkar. Plantans del följer blad · skugga, som ljuset, och
+        # den transpireras oavsett om plantan växer. Ersätter uttaget
+        # `water_extract_rate` (0,25 per månad, utan källa) och transpirationen
+        # som följde använt kol.
+        #
+        # Havsceller och sjöceller har `soil_water = 0` och därmed ingen
+        # transpiration. Det är hela regeln för att växter inte står i vatten.
+        w_avail = np.zeros(fl.size, dtype=np.float64)
+        soil = np.asarray(world.soil_water, dtype=np.float64)
+        w_per_kg = self._water_per_kg_effective()
+        if w_per_kg > 0.0:
+            tr_full, ks_taw = self._transpiration_skalarer(dt)
+            sw = np.maximum(soil[:n_cells], 0.0)
+            ks = np.minimum(1.0, sw / ks_taw) if ks_taw > 0.0 else np.ones_like(sw)
+            tp = tr_full * fang * ks
+            tr_c = np.where(eff_cell > 0.0, np.minimum(tp, sw), 0.0)
+            w_avail = np.where(
+                holds & (eff_cell[cells] > 0.0),
+                tr_c[cells] * eff / np.where(eff_cell > 0.0, eff_cell, 1.0)[cells]
+                * (1.0 - 1e-12),
+                0.0,
+            )
+
+        # Vattnet begränsar kolets inkomst, inte bara tillväxten (0270,
+        # docs/vaxternas-livscykel.md 10.6). Klyvöppningarna släpper ut vatten
+        # för varje kol de tar in, så kolet plantan får är det mindre av vad
+        # ljuset ger och vad vattnet räcker till: `A = min(ljus, vatten /
+        # vattnets pris)`. A går till kolförrådet (0385) och därifrån till
+        # kolpoolen och kroppen, så en vattenbunden planta får också färre frön. Noll i `w_per_kg` betyder att vatten
+        # inte är en resurs i den här världen — se `_water_per_kg_effective`.
+        if w_per_kg > 0.0:
+            w_cap = np.maximum(0.0, w_avail) / w_per_kg
+        else:
+            w_cap = np.full(fl.size, np.inf, dtype=np.float64)
+
+        # --- 6. nettot till kolförrådet (0385) -------------------------------
+        # Underhållsrespirationen (0293) dras från ljuset. Ett underskott dras
+        # ur förrådet och kan göra det negativt; ett överskott går dit gånger
+        # 1/(1 + tillväxtrespirationen), begränsat av vattnet. Samma uttryck
+        # som kärnan.
+        blad_m = np.maximum(0.0, shoot * (1.0 - struct)
+                            - store.flora_leaf_deficit[fl].astype(np.float64, copy=False))
+        resp = np.where(holds, self._respiration(blad_m, root * (1.0 - struct), T, dt), 0.0)
+        self._last_flora_resp = float(resp.sum())
+        kol = store.flora_kol[fl].copy()
+        netto_r = light - resp
+        neg = holds & (netto_r < 0.0)
+        kol[neg] = kol[neg] + netto_r[neg]
+        pos = holds & ~(netto_r < 0.0)
+        netto = netto_r / (1.0 + float(self.WP.tillvaxtresp_andel))
+        vatten_satte = w_cap < netto
+        kol_in = np.minimum(netto, w_cap)
+        ny = kol + kol_in
+        kt = float(self.WP.kolforrad_tak) * m
+        ny = np.where(ny > kt, np.where(kt > kol, kt, kol), ny)
+        kol = np.where(pos, ny, kol)
+        store.flora_kol[fl] = kol
+        rakna = pos & (netto > 0.0)
+        self._flora_n_pos += int(np.count_nonzero(rakna))
+        self._flora_n_vatten += int(np.count_nonzero(rakna & vatten_satte))
+
         # Transpirationen lämnar marken och bokförs i vattenledgern: bladens
         # transpiration, oavsett tillväxt (0285).
         if w_per_kg > 0.0:
@@ -3600,25 +3697,8 @@ class Population:
             if np.any(tar):
                 world.take_soil_water(cells[tar], vatten_ut[tar])
 
-        if np.any(can_grow):
-            lg = light_growth[can_grow]
-            dn = dm_nutrient[can_grow]
-            vs = vatten_satte[can_grow]
-            self._last_flora_light_limited = float(np.mean((lg < dn) & ~vs))
-            self._last_flora_water_limited = float(np.mean((lg < dn) & vs))
-        else:
-            self._last_flora_light_limited = 0.0
-            self._last_flora_water_limited = 0.0
-
-        produced = float(dm[grew].sum()) if np.any(grew) else 0.0
-        taken = float(spent.sum())
-        self._skugga_monteith(lam, produced, dt)
+        self._skugga_monteith(lam, 0.0, dt)
         self._skriv_bladtackning(lam)
-
-        if produced > 0.0 or died > 0.0 or np.any(shedding):
-            self._flora_summary_cache = None
-
-        return float(produced), float(taken), float(died)
 
     # Skuggans enda antagande (0265): Wrights bladyta, 20 m² per kg blad, LMA
     # ~50 g/m² för örter (Wright m.fl. 2004, refs/wright-2004.pdf; medianen per
@@ -3746,57 +3826,65 @@ class Population:
             self._flora_cell_buf = buf
         return buf
 
-    def _growth_system_flora(self) -> tuple[float, float, float]:
-        """
-        Florans tillväxtpass. Väljer väg och delegerar.
-
-        Semantiken ägs av `_growth_system_flora_numpy`; `_growth_system_flora_numba`
-        är samma pass med aritmetiken i en kompilerad kärna. Valet görs en gång
-        och faller tillbaka på den snabbaste byggda vägen om den begärda
-        saknas i miljön — se `flora_growth.available_backends`.
-        """
+    def _flora_vag(self) -> str:
+        """Vald väg för florans pass, numpy eller numba, en gång per körning."""
         if self._flora_growth_mode is None:
             want = str(getattr(self.PP, "flora_growth_backend", "numba")).strip().lower()
             ok = flora_growth.available_backends()
             self._flora_growth_mode = want if want in ok else ok[-1]
-        if self._flora_growth_mode == "numpy":
-            return self._growth_system_flora_numpy()
-        return self._growth_system_flora_numba()
+        return self._flora_growth_mode
 
-    def _growth_system_flora_numba(self) -> tuple[float, float, float]:
+    def _growth_system_flora(self) -> tuple[float, float, float]:
+        """
+        Florans tillväxtpass (0385): förnafall, kolskuld, död och
+        allokering. Väljer väg och delegerar.
+
+        Semantiken ägs av `_tillvaxt_flora_numpy`; `_tillvaxt_flora_numba` är samma
+        pass med aritmetiken i en kompilerad kärna. Valet faller tillbaka på
+        den snabbaste byggda vägen om den begärda saknas i miljön — se
+        `flora_growth.available_backends`.
+        """
+        if self._flora_vag() == "numpy":
+            return self._tillvaxt_flora_numpy()
+        return self._tillvaxt_flora_numba()
+
+    def _inkomst_system_flora(self) -> None:
+        """
+        Florans inkomstpass (0385): anspråk, upptag, ljus, vatten
+        och andning till kolförrådet. Väljer väg som `_growth_system_flora`.
+        """
+        if self._flora_vag() == "numpy":
+            self._inkomst_flora_numpy()
+        else:
+            self._inkomst_flora_numba()
+
+    def _tillvaxt_flora_numba(self) -> tuple[float, float, float]:
         """
         Tillväxtpasset som skal, kärna och efterspel.
 
-        Skalet plockar ut slots och celltillstånd, kärnan i `flora_growth.py`
-        räknar per planta, och efterspelet deponerar till detritus och skriver
-        tillbaka. Uppdelningen följer av att kärnan inte får göra världsanrop:
-        `world.temperature_of_cells()` hissas hit, och `world.excrete_cells()`
-        skjuts till efterspelet. Det senare är säkert eftersom passet aldrig
-        läser `detritus` — bara `nutrient`, som kärnan muterar på plats i den
-        ordning numpy-vägen gör det, så att näring från en död planta hinner
-        bli tillgänglig för grannarna samma tick.
+        Skalet plockar ut slots, kärnan i `flora_growth.py` räknar per
+        planta, och efterspelet deponerar till detritus och skriver tillbaka.
+        `world.excrete_cells()` skjuts till efterspelet; det är säkert
+        eftersom passet aldrig läser `detritus`, bara `nutrient`, som kärnan
+        muterar på plats i den ordning numpy-vägen gör det.
 
-        Returnerar (producerad kg, upptagen näring kg, död massa kg).
+        Returnerar (producerad kg, använd näring kg, död massa kg).
         """
         dt = self._dt_flora()
         BK = float(self.WP.B_K)
         if BK <= 0.0 or dt <= 0.0:
-            self.store.clear_flora_claims()
             return 0.0, 0.0, 0.0
 
         fl = self._flora_slots(rebuild=True)
         if fl.size == 0:
-            self.store.clear_flora_claims()
             return 0.0, 0.0, 0.0
 
         world = self.world
         store = self.store
         n = int(fl.size)
-        n_cells = int(world.nutrient.shape[0])
 
         cells = store.cell_idx[fl].astype(np.int64, copy=False)
         struct32 = store.structure[fl]
-        temp = world.temperature_of_cells(cells).astype(np.float64, copy=False)
         draws = self.rng.random(n)
         # Skottets del av förnafallet, ur massan före kärnan och med samma
         # uttryck som numpy-vägen, för de stående döda (0361).
@@ -3806,10 +3894,6 @@ class Population:
         sw_fore = np.minimum(m_fore, flora_turnover_rate(st_fore) * dt * m_fore)
         sh_fall = np.where(m_fore > 0.0, sw_fore * sh0_fore / np.maximum(m_fore, 1e-300), 0.0)
 
-        # Kärnan läser och skriver store:ns arrayer direkt via `fl` (0206);
-        # här allokeras bara det som är per anrop och inte har en ägare i
-        # store:n. `cells` och `struct32` behövs ändå i skalet, för
-        # temperaturen och för förnafallets sammansättning.
         shed_out = np.empty(n, dtype=np.float64)
         dying_out = np.zeros(n, dtype=np.uint8)
         dm_out = np.empty(n, dtype=np.float64)
@@ -3818,59 +3902,34 @@ class Population:
         dshed_out = np.zeros(n, dtype=np.float64)
         # Det kväve plantan återtog vid förnafallet (0291).
         resorb_out = np.zeros(n, dtype=np.float64)
-        # Vävnad som andades bort i svälten (0294).
+        # Vävnad som andades bort i kolskulden (0294, 0385).
         svalt_out = np.zeros(n, dtype=np.float64)
-        claimed, lam, cellacc = self._flora_cell_buffers(n_cells)
 
-        skott_ln_h, skott_s, skott_ln_m = skott_tabell()
-        (shed_total, n_age, n_starve, produced, taken, died, light_lim,
-         water_lim, transpired,
-         row_plant, row_cell, row_share, k_leaf, k_height) = flora_growth.growth_kernel(
+        (shed_total, n_age, n_starve, produced, taken, died,
+         n_grow, n_kol) = flora_growth.tillvaxt_kernel(
             fl,
             store.mass, store.structure, store.flora_adult_mass,
             store.flora_root_mass, store.flora_leaf_deficit,
             store.flora_seed_mass, store.energy,
-            store.flora_temp_opt, store.flora_temp_width,
-            store.uptake_capacity, store.flora_repro_alloc,
-            store.repro_capacity, store.flora_root_alloc,
+            store.flora_repro_alloc, store.repro_capacity, store.flora_root_alloc,
             store.flora_reserve, store.flora_repro_pool,
-            store.flora_carbon_pool, store.flora_lifespan,
-            cells, temp, draws, self._rot_klimat(cells),
-            world.nutrient, self.grid.neighbor_idx_spegel, world.soil_water,
-            dt, BK,
-            float(self.WP.uptake_rate_max),
-            float(self.WP.root_area_per_kg),
-            float(self.WP.leaf_area_per_kg),
-            float(self.WP.light_extinction),
-            self._ljus_full_cell(dt),
-            self._water_per_kg_effective(),
-            *self._transpiration_skalarer(dt),
-            float(self.WP.rm_blad_20) * float(dt) / float(DYGN),
-            float(self.WP.rm_rot_20) * float(dt) / float(DYGN),
-            float(self.WP.rm_rot_q10),
-            1.0 / (1.0 + float(self.WP.tillvaxtresp_andel)),
+            store.flora_carbon_pool, store.flora_lifespan, store.flora_kol,
+            cells, draws, self._rot_klimat(cells),
+            world.nutrient,
+            dt,
             float(self.PP.flora_min_mass_frac) * BK,
             float(self.PP.flora_seedling_floor),
             self._fro_tak(),
             float(self.WP.E_labile_J_per_kg),
             float(self.PP.flora_root_dieback),
             float(self.PP.flora_kvave_atertagning),
+            float(self.WP.kolforrad_tak),
             shed_out, dying_out, dm_out, grow_out, dshed_out, resorb_out, svalt_out,
-            claimed, lam, cellacc,
-            skott_s, skott_ln_h, skott_ln_m,
         )
-        # Krontaket som siktlinjen ser (0375): samma blad och höjd som ljuset.
-        _v = (k_leaf > 0.0) & (cells >= 0)
-        self._kron = (cells[_v], k_leaf[_v], k_height[_v])
-
-        # Kärnan har redan dragit transpirationen ur `world.soil_water`, i
-        # samma ordning som numpy-vägen. Här bokförs den bara i vattenledgern.
-        world.book_transpiration(float(transpired))
+        self._last_flora_svalt = float(svalt_out.sum())
 
         # Förnafallet först, kadavret sedan: strukturandelen blandas massviktat
         # per cell, och ordningen mellan de två deponeringarna följer med.
-        # `excrete_cells` filtrerar själv bort noll och negativa, så hela
-        # vektorn kan skickas in — urvalet blir detsamma.
         D_new_k = store.flora_leaf_deficit[fl].astype(np.float64)
         self._forna_och_staende_dod(fl, cells, shed_out, dshed_out, resorb_out, sh_fall, st_fore)
         self._last_flora_shed = float(shed_total)
@@ -3887,26 +3946,84 @@ class Population:
             )
             self._staende_dod_faller(fl[dyi])
             for slot in fl[dyi]:
-                # Reserven och poolen är redan återförda av kärnan, i rätt läge
-                # i passet. Här återstår bara bokföringen i store:n.
+                # Reserven, poolen och förrådet är redan återförda eller
+                # nollade av kärnan. Här återstår bokföringen i store:n.
                 self._release_flora_slot(int(slot), return_nutrient=False)
 
-        if row_plant.size == 0:
-            store.clear_flora_claims()
-            if died > 0.0:
-                self._flora_summary_cache = None
-            return 0.0, 0.0, float(died)
-
-        store.set_flora_claims(claimed, fl[row_plant], row_cell, row_share)
-        self._skugga_monteith(lam, float(produced), dt)
-        self._skriv_bladtackning(lam)
-        self._last_flora_light_limited = float(light_lim)
-        self._last_flora_water_limited = float(water_lim)
+        self._satt_begransning(int(n_grow), int(n_kol))
+        self._skugga_produktion += float(produced)
 
         if produced > 0.0 or died > 0.0 or shed_total > 0.0:
             self._flora_summary_cache = None
 
         return float(produced), float(taken), float(died)
+
+    def _inkomst_flora_numba(self) -> None:
+        """
+        Inkomstpasset som skal och kärna. `world.temperature_of_cells()` hissas
+        hit, eftersom kärnan inte får göra världsanrop.
+        """
+        dt = self._dt_flora_inkomst()
+        BK = float(self.WP.B_K)
+        if BK <= 0.0 or dt <= 0.0:
+            self.store.clear_flora_claims()
+            return
+
+        fl = self._flora_slots(rebuild=True)
+        if fl.size == 0:
+            self.store.clear_flora_claims()
+            return
+
+        world = self.world
+        store = self.store
+        n_cells = int(world.nutrient.shape[0])
+        cells = store.cell_idx[fl].astype(np.int64, copy=False)
+        temp = world.temperature_of_cells(cells).astype(np.float64, copy=False)
+        claimed, lam, cellacc = self._flora_cell_buffers(n_cells)
+
+        skott_ln_h, skott_s, skott_ln_m = skott_tabell()
+        (transpired, n_pos, n_vatten,
+         row_plant, row_cell, row_share, k_leaf, k_height) = flora_growth.inkomst_kernel(
+            fl,
+            store.mass, store.structure, store.flora_adult_mass,
+            store.flora_root_mass, store.flora_leaf_deficit,
+            store.flora_temp_opt, store.flora_temp_width,
+            store.uptake_capacity, store.flora_repro_alloc, store.repro_capacity,
+            store.flora_reserve, store.flora_repro_pool, store.flora_kol,
+            cells, temp,
+            world.nutrient, self.grid.neighbor_idx_spegel, world.soil_water,
+            dt, BK,
+            float(self.WP.uptake_rate_max),
+            float(self.WP.root_area_per_kg),
+            float(self.WP.leaf_area_per_kg),
+            float(self.WP.light_extinction),
+            self._ljus_full_cell(dt),
+            self._water_per_kg_effective(),
+            *self._transpiration_skalarer(dt),
+            float(self.WP.rm_blad_20) * float(dt) / float(DYGN),
+            float(self.WP.rm_rot_20) * float(dt) / float(DYGN),
+            float(self.WP.rm_rot_q10),
+            1.0 / (1.0 + float(self.WP.tillvaxtresp_andel)),
+            float(self.WP.kolforrad_tak),
+            claimed, lam, cellacc,
+            skott_s, skott_ln_h, skott_ln_m,
+        )
+        if row_plant.size == 0:
+            store.clear_flora_claims()
+            return
+        # Krontaket som siktlinjen ser (0375): samma blad och höjd som ljuset.
+        _v = (k_leaf > 0.0) & (cells >= 0)
+        self._kron = (cells[_v], k_leaf[_v], k_height[_v])
+
+        # Kärnan har redan dragit transpirationen ur `world.soil_water`, i
+        # samma ordning som numpy-vägen. Här bokförs den i vattenledgern.
+        world.book_transpiration(float(transpired))
+
+        store.set_flora_claims(claimed, fl[row_plant], row_cell, row_share)
+        self._flora_n_pos += int(n_pos)
+        self._flora_n_vatten += int(n_vatten)
+        self._skugga_monteith(lam, 0.0, dt)
+        self._skriv_bladtackning(lam)
 
     def _forna_och_staende_dod(self, fl, cells, shed, d_rem, resorb, sh_fall, struct) -> None:
         """
@@ -3980,8 +4097,10 @@ class Population:
                 self.world.add_nutrient(cell, held)
         self.store.flora_reserve[s] = 0.0
         self.store.flora_repro_pool[s] = 0.0
-        # Kolpoolen är inte näring och har ingen ledger att återföras till.
+        # Kolpoolen och kolförrådet är inte näring och har ingen ledger att
+        # återföras till.
         self.store.flora_carbon_pool[s] = 0.0
+        self.store.flora_kol[s] = 0.0
         # De stående döda har redan fallit (`_staende_dod_faller`).
         self.store.flora_dod[s] = 0.0
         self.store.flora_dod_struktur[s] = 0.0
@@ -4688,6 +4807,12 @@ class Population:
             self.store.rebuild_spatial_index()
         else:
             dM_growth_flora, flora_established, flora_dispersed_mass = 0.0, 0, 0.0
+        # Det snabba passet (0385) efter det långsamma, så att plantorna som
+        # dog släppt sin mark och näring och de nya plantorna gör anspråk
+        # samma dygn. Det ändrar ingen vävnad, så indexet står kvar.
+        n_dygn = self._takt_tick(self.PP.flora_inkomst_takt_dygn)
+        if n_dygn == 1 or (self._tick - 1) % n_dygn == 0:
+            self._inkomst_system_flora()
 
         self._flora_summary_cache = None
     

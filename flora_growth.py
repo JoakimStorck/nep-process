@@ -174,85 +174,59 @@ def _skott_hojd(shoot, su, skott_s, skott_ln_h, skott_ln_m):
     return np.exp(a if a < b else b)
 
 
-def _growth_kernel_impl(
+def _tillvaxt_kernel_impl(
     # --- store:ns arrayer, lästa och skrivna via slotindex --------------
     fl,
     mass, structure, adult_mass, root_mass, leaf_deficit, seed_mass, energy,
-    temp_opt, temp_width, uptake_cap, repro_alloc, repro_cap, root_alloc,
-    reserve, pool, carbon, lifespan,
+    repro_alloc, repro_cap, root_alloc,
+    reserve, pool, carbon, lifespan, kol,
     # --- per planta, i `fl`-ordning ---------------------------------------
-    cells, temp, draws, rot_klimat,
+    cells, draws, rot_klimat,
     # --- värld -----------------------------------------------------------
-    nutrient, neighbor_idx, soil_water,
+    nutrient,
     # --- skalärer --------------------------------------------------------
-    dt, BK, u_area, sra, sla, k_ext, L_cell,
-    w_per_kg, tr_full, ks_taw, rm_blad_dt, rm_rot_dt, rm_rot_q10, npp_frac,
-    m_floor_abs, seedling_floor, seed_cap_mult, e_labile, root_dieback,
-    resorb,
+    dt, m_floor_abs, seedling_floor, seed_cap_mult, e_labile, root_dieback,
+    resorb, kol_tak,
     # --- utdata per planta, i `fl`-ordning -------------------------------
     shed_out, dying_out, dm_out, grow_out, dshed_out, resorb_out, svalt_out,
-    # --- skrivbuffertar med längd n_cells --------------------------------
-    claimed, lam, cellacc,
-    # --- skottets tabell (0344, `phenotype.skott_tabell`) ----------------
-    skott_s, skott_ln_h, skott_ln_m,
 ):
     """
-    Florans livscykel per planta: förnafall, död, anspråk, upptag, allokering,
-    ljus, tillväxt.
+    Florans långsamma pass (0385, `docs/varldens-skala.md` 2.3): förnafall,
+    kolskulden, åldrande och svält, och allokeringen ur kolförrådet till
+    kolpoolen och kroppen. Går i `flora_takt_dygn` (förval en vecka);
+    inkomsten till förrådet räknas av `inkomst_kernel` i sin egen takt.
 
-    Semantiken är oförändrad mot `Population._growth_system_flora_numpy`; se
-    dess docstring för biologin.
+    Semantiken är oförändrad mot `Population._tillvaxt_flora_numpy`; se dess
+    docstring för biologin.
 
-    **Store:n läses och skrivs på plats (0206).** Kärnan fick tidigare femton
-    arrayer gathrade ur store:n och sex utdata som skalet strödde tillbaka,
-    alltså 21 svep över floran utöver kärnans egna. Nu tar den `fl` och
-    store:ns arrayer och indexerar via `s = fl[i]`. Det är säkert eftersom
-    varje planta läser sina indata i svep 1 innan dess utdata skrivs på samma
-    index, och de senare svepen läste redan utdata; för döende plantor läses
-    reserven och poolen i det seriella svepet innan de nollas, som förut.
-    Aritmetiken är densamma, så resultatet är bitidentiskt.
+    **Store:n läses och skrivs på plats (0206).** Kärnan tar `fl` och
+    store:ns arrayer och indexerar via `s = fl[i]`. Varje planta läser sina
+    indata innan dess utdata skrivs på samma index.
 
-    **Livslängden läses ur store:n (0209).** `pow` i `_lifespan` kostade
-    1,4 av 15 ms vid 214 000 plantor, fast strukturandelen den beror på är
-    fast under plantans liv. Den räknas nu en gång i `_init_flora_slot`, med
-    samma hjälpare, och läses här.
+    **Livslängden läses ur store:n (0209)**, räknad en gång i
+    `_init_flora_slot`.
 
-    **Formen är delad efter vad som ackumulerar och vad som inte gör det.** De
-    stora loopar som räknar per planta skriver bara egna index; summor, räknare
-    och de utströdda additionerna till cellfälten ligger i korta svep emellan.
-    Uppdelningen kom till för en parallellisering som visade sig inte löna sig
-    (se `TODO.md`, 0119), men den är behållen på egna meriter: reduktionerna
-    har en fast ordning, så `np.bincount`-avrundningen följer med och den
-    elementvisa jämförelsen mot numpy-vägen står kvar.
+    **Formen är delad efter vad som ackumulerar och vad som inte gör det.**
+    Looparna per planta skriver bara egna index; summor, räknare och
+    näringen som återförs ligger i seriella svep i slotordning, så att
+    avrundningen följer numpy-vägen.
 
-    Returnerar `(shed_total, n_age, n_starve, produced, taken, died,
-    light_limited, water_limited, transpired, row_plant, row_cell, row_share)`.
+    Returnerar `(shed_total, n_age, n_starve, produced, taken, died, n_grow,
+    n_kol)`, där `n_grow` är plantorna som kunde växa och `n_kol` de av dem
+    som kolet band.
     """
     n = fl.shape[0]
     n_cells = nutrient.shape[0]
-    k_nb = neighbor_idx.shape[1]
 
     m = np.empty(n, np.float64)
     cost = np.empty(n, np.float64)
-    a_root = np.empty(n, np.float64)
-    gate = np.empty(n, np.float64)
-    leaf = np.empty(n, np.float64)
-    height = np.empty(n, np.float64)
-    access = np.zeros(n, np.float64)
-    w_avail = np.zeros(n, np.float64)
-    resp = np.zeros(n, np.float64)
-    take = np.empty(n, np.float64)
-    eff = np.empty(n, np.float64)
-    # Kolet som gick till kolpoolen per planta, för transpirationens summa (0270).
-    wc_out = np.zeros(n, np.float64)
-    alloc = np.empty(n, np.float64)
     holds = np.zeros(n, np.bool_)
 
-    # --- 1. förnafall, åldrande och svält, per planta ---------------------
+    # --- 1. förnafall, kolskuld, åldrande och svält, per planta ----------
     for i in range(n):
         # Strukturandelen används i två former, precis som i numpy-vägen:
         # klippt i näringsinnehåll, omsättning och livslängd, oklippt i
-        # areorna och i energitätheten.
+        # energitätheten.
         sl = fl[i]
         su = np.float64(structure[sl])
         s = su
@@ -272,17 +246,11 @@ def _growth_kernel_impl(
         # Förnafallet fäller proportionellt ur båda facken.
         keep = m_after / m0 if m0 > 0.0 else 1.0
         root_t = np.float64(root_mass[sl]) * keep
-        # Bladunderskottet följer förnafallet i proportion (0261). Samma
-        # uttryck som numpy-vägen; förnans sammansättning räknas i skalet.
+        # Bladunderskottet följer förnafallet i proportion (0261).
         _d0 = np.float64(leaf_deficit[sl])
         leaf_deficit[sl] = np.float32(_d0 * keep)
-        # Det förnafallet tog av underskottet; skalet ger förnan dess
-        # sammansättning (0262: tillväxten minskar D senare i kärnan).
         dshed_out[i] = _d0 - np.float64(leaf_deficit[sl])
-        # Kväveåtertagning vid bladens förnafall (0291): andelen `resorb` av
-        # bladens labila kväve går till reserven. Bladdelen är skottets andel
-        # av det proportionella förnafallet, minus det bladunderskott som
-        # följde med. Samma uttryck som numpy-vägen.
+        # Kväveåtertagning vid bladens förnafall (0291).
         sh0 = m0 - root0
         if sh0 < 0.0:
             sh0 = 0.0
@@ -293,11 +261,7 @@ def _growth_kernel_impl(
         resorb_out[i] = rz
         reserve[sl] = reserve[sl] + rz
 
-        # Rotens återgång mot plantans egen `flora_root_alloc`. Utan den
-        # behåller en nedbetad planta hela sitt anspråk, eftersom anspråket
-        # räknas ur rotmassan och betningen inte rör roten. Den exakta
-        # återställningen är (rot - rho*m)/(1 - rho), vilket för en hårt betad
-        # planta är merparten av den, så takten begränsar steget.
+        # Rotens återgång mot plantans egen `flora_root_alloc`.
         rho = np.float64(root_alloc[sl])
         if rho < 0.0:
             rho = 0.0
@@ -320,8 +284,32 @@ def _growth_kernel_impl(
         rm = root_t - (m_after - left)
         if rm < 0.0:
             rm = 0.0
-        rm = np.float64(np.float32(rm))
         root_mass[sl] = np.float32(rm)
+
+        # Kolskulden (0385): det inkomstpassen andades mer än ljuset gav, och
+        # som förrådet inte räckte till, betalas med vävnad som svälten i
+        # 0294: plantan krymper proportionellt i alla fack, strukturandelen
+        # står kvar, och den förbrukade vävnadens kväve går till reserven.
+        # Samma uttryck som numpy-vägen.
+        kk = kol[sl]
+        svalt_out[i] = 0.0
+        if kk < 0.0:
+            if left > 0.0:
+                ny = _store_down(left + kk if left + kk > 0.0 else 0.0)
+                f = (left - ny) / left
+                Dk = np.float64(leaf_deficit[sl])
+                n_vav = left * cost[i] - Dk * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT)
+                if n_vav < 0.0:
+                    n_vav = 0.0
+                reserve[sl] = reserve[sl] + f * n_vav
+                root_mass[sl] = np.float32(np.float64(root_mass[sl]) * (1.0 - f))
+                leaf_deficit[sl] = np.float32(Dk * (1.0 - f))
+                mass[sl] = np.float32(ny)
+                energy[sl] = np.float32(ny * e_labile * (1.0 - su))
+                svalt_out[i] = left - ny
+                left = ny
+                m[i] = ny
+            kol[sl] = 0.0
 
         floor = seedling_floor * np.float64(seed_mass[sl])
         if floor < m_floor_abs:
@@ -330,10 +318,6 @@ def _growth_kernel_impl(
         if ls < 1e-6:
             ls = 1e-6
 
-        gate[i] = 0.0
-        a_root[i] = 0.0
-        leaf[i] = 0.0
-        height[i] = 0.0
         # Röterisken (0295): referensrisken gånger klimatfaktorn i plantans
         # cell, samma som förnans nedbrytning.
         if draws[i] < dt / ls * rot_klimat[i]:
@@ -342,44 +326,16 @@ def _growth_kernel_impl(
             dying_out[i] = 2          # svält
         else:
             dying_out[i] = 0
-            g = np.float64(temp[i]) - np.float64(temp_opt[sl])
-            w = np.float64(temp_width[sl])
-            if w < 1e-6:
-                w = 1e-6
-            gate[i] = np.exp(-0.5 * (g / w) * (g / w))
             if cells[i] >= 0 and left > 0.0:
                 holds[i] = True
-                if rm > left:
-                    rm = left
-                shoot = left - rm
-                if shoot < 0.0:
-                    shoot = 0.0
-                # Underhållsrespirationen (0293, MOD17): bladen och de fina
-                # rötterna, med var sin Q10. Samma uttryck som numpy-vägen.
-                bm = shoot * (1.0 - su) - np.float64(leaf_deficit[sl])
-                if bm < 0.0:
-                    bm = 0.0
-                Ti = np.float64(temp[i])
-                ql = 3.22 - 0.046 * Ti
-                if ql < 1.0:
-                    ql = 1.0
-                resp[i] = (bm * rm_blad_dt * ql ** ((Ti - 20.0) / 10.0)
-                           + rm * (1.0 - su) * rm_rot_dt * rm_rot_q10 ** ((Ti - 20.0) / 10.0))
-                a_root[i] = sra * rm * (1.0 - su) / BK
-                lf = (sla * shoot * (1.0 - su) / BK
-                      - sla * np.float64(leaf_deficit[sl]) / BK)
-                leaf[i] = lf if lf > 0.0 else 0.0
-                height[i] = _skott_hojd(shoot, su, skott_s, skott_ln_h, skott_ln_m)
 
-    # Seriellt: räknare, summa och näringen som återförs när en planta dör.
-    # Ordningen är stigande slotindex, alltså densamma som numpy-vägens loop
-    # över `fl[dying]` — näringen ska hinna bli tillgänglig för grannarna
-    # samma tick, så detta måste ske före anspråken.
+    # Seriellt: räknare, summa och näringen som återförs när en planta dör,
+    # i stigande slotindex som numpy-vägens loop över `fl[dying]`. Näringen
+    # ska hinna bli tillgänglig för grannarna samma tick, i inkomstpasset som
+    # följer.
     shed_total = 0.0
     n_age = 0
     n_starve = 0
-    n_holds = 0
-    n_big = 0
     for i in range(n):
         shed_total += shed_out[i]
         d = dying_out[i]
@@ -396,23 +352,216 @@ def _growth_kernel_impl(
             reserve[sl] = 0.0
             pool[sl] = 0.0
             carbon[sl] = 0.0
-        elif holds[i]:
+            kol[sl] = 0.0
+
+    # --- 2. allokeringen ur kolförrådet ----------------------------------
+    for i in range(n):
+        dm_out[i] = 0.0
+        grow_out[i] = 0
+        if not holds[i]:
+            continue
+        sl = fl[i]
+        al = np.float64(repro_alloc[sl]) * np.float64(repro_cap[sl])
+        if al < 0.0:
+            al = 0.0
+        elif al > 1.0:
+            al = 1.0
+        C = kol[sl]
+        if C < 0.0:
+            C = 0.0
+        c_cap = seed_cap_mult * np.float64(seed_mass[sl])
+        head_c = c_cap - carbon[sl]
+        if head_c < 0.0:
+            head_c = 0.0
+        to_carbon = C * al
+        if to_carbon > head_c:
+            to_carbon = head_c
+        carbon[sl] = carbon[sl] + to_carbon
+        kol_vaxt = C - to_carbon
+        kvar = kol_vaxt
+
+        res = reserve[sl]
+        adult = np.float64(adult_mass[sl])
+        if adult < 1e-12:
+            adult = 1e-12
+        if m[i] < adult and res > 0.0 and kol_vaxt > 0.0:
+            cst = cost[i]
+            # Återväxten går till bladen först (0262).
+            Di = np.float64(leaf_deficit[sl])
+            rho_g = np.float64(root_alloc[sl])
+            if rho_g < 0.0:
+                rho_g = 0.0
+            elif rho_g > 1.0:
+                rho_g = 1.0
+            s_g = np.float64(structure[sl])
+            if Di > 0.0:
+                cst = cst + (1.0 - rho_g) * s_g * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT)
+            if cst < 1e-12:
+                cst = 1e-12
+            dm_nutrient = res / cst
+            # Vem som band: 1 näring, 2 kolet.
+            if kol_vaxt < dm_nutrient:
+                grow_out[i] = 2
+            else:
+                grow_out[i] = 1
+            want = adult - m[i]
+            if dm_nutrient < want:
+                want = dm_nutrient
+            if kol_vaxt < want:
+                want = kol_vaxt
+            stored = _store_down(m[i] + want)
+            dm = stored - m[i]
+            if dm > 0.0:
+                dm_out[i] = dm
+                kvar = kol_vaxt - dm
+                dD = (1.0 - rho_g) * dm * s_g
+                if dD > Di:
+                    dD = Di
+                Dn = Di - dD
+                Dn32 = np.float32(Dn)
+                if np.float64(Dn32) < Dn:
+                    Dn32 = np.nextafter(Dn32, np.float32(np.inf))
+                leaf_deficit[sl] = Dn32
+                reserve[sl] = (res - dm * cost[i]
+                               - (Di - np.float64(Dn32))
+                               * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT))
+                rm = np.float64(root_mass[sl])
+                if rm > m[i]:
+                    rm = m[i]
+                root_mass[sl] = np.float32(rm + np.float64(root_alloc[sl]) * dm)
+                mass[sl] = np.float32(stored)
+                energy[sl] = np.float32(
+                    stored * e_labile * (1.0 - np.float64(structure[sl]))
+                )
+                m[i] = stored
+        # Förrådets tak följer massan (0385).
+        kt = kol_tak * m[i]
+        kol[sl] = kvar if kvar < kt else kt
+
+    # --- 3. summorna, seriellt och i slotordning -------------------------
+    produced = 0.0
+    taken = 0.0
+    died = 0.0
+    n_grow = 0
+    n_kol = 0
+    for i in range(n):
+        produced += dm_out[i]
+        taken += dm_out[i] * cost[i]
+        g = grow_out[i]
+        if g != 0:
+            n_grow += 1
+            if g == 2:
+                n_kol += 1
+        if dying_out[i] != 0:
+            dv = np.float64(mass[fl[i]])
+            if dv > 0.0:
+                died += dv
+    return (shed_total, n_age, n_starve, produced, taken, died, n_grow, n_kol)
+
+
+tillvaxt_kernel = _njit(cache=True, nogil=True)(_tillvaxt_kernel_impl)
+
+
+def _inkomst_kernel_impl(
+    # --- store:ns arrayer, lästa och skrivna via slotindex --------------
+    fl,
+    mass, structure, adult_mass, root_mass, leaf_deficit,
+    temp_opt, temp_width, uptake_cap, repro_alloc, repro_cap,
+    reserve, pool, kol,
+    # --- per planta, i `fl`-ordning ---------------------------------------
+    cells, temp,
+    # --- värld -----------------------------------------------------------
+    nutrient, neighbor_idx, soil_water,
+    # --- skalärer --------------------------------------------------------
+    dt, BK, u_area, sra, sla, k_ext, L_cell,
+    w_per_kg, tr_full, ks_taw, rm_blad_dt, rm_rot_dt, rm_rot_q10, npp_frac,
+    kol_tak,
+    # --- skrivbuffertar med längd n_cells --------------------------------
+    claimed, lam, cellacc,
+    # --- skottets tabell (0344, `phenotype.skott_tabell`) ----------------
+    skott_s, skott_ln_h, skott_ln_m,
+):
+    """
+    Florans snabba pass (0385, `docs/varldens-skala.md` 2.3): anspråken,
+    näringsupptaget, ljuset, vattnet och underhållsrespirationen. Kolet går
+    till förrådet `kol`; vävnaden ändras inte här, utan i `tillvaxt_kernel`.
+    Går i `flora_inkomst_takt_dygn`, förval en vecka som tillväxtpasset.
+
+    Semantiken är oförändrad mot `Population._inkomst_flora_numpy`. Ordningen
+    i summorna följer numpy-vägen som i 0206.
+
+    Returnerar `(transpired, n_pos, n_vatten, row_plant, row_cell,
+    row_share, leaf, height)`; `n_pos` är plantorna med kolinkomst och
+    `n_vatten` de av dem vars inkomst vattnet satte.
+    """
+    n = fl.shape[0]
+    n_cells = nutrient.shape[0]
+    k_nb = neighbor_idx.shape[1]
+
+    m = np.empty(n, np.float64)
+    cost = np.empty(n, np.float64)
+    a_root = np.zeros(n, np.float64)
+    gate = np.zeros(n, np.float64)
+    leaf = np.zeros(n, np.float64)
+    height = np.zeros(n, np.float64)
+    access = np.zeros(n, np.float64)
+    w_avail = np.zeros(n, np.float64)
+    resp = np.zeros(n, np.float64)
+    take = np.empty(n, np.float64)
+    eff = np.empty(n, np.float64)
+    wc_out = np.zeros(n, np.float64)
+    alloc = np.empty(n, np.float64)
+    holds = np.zeros(n, np.bool_)
+
+    # --- 1. kroppen som den står, per planta -----------------------------
+    n_holds = 0
+    n_big = 0
+    for i in range(n):
+        sl = fl[i]
+        su = np.float64(structure[sl])
+        s = su
+        if s < 0.0:
+            s = 0.0
+        elif s > 1.0:
+            s = 1.0
+        cost[i] = _nutrient_content(s)
+        mi = np.float64(mass[sl])
+        m[i] = mi
+        if cells[i] >= 0 and mi > 0.0:
+            holds[i] = True
             n_holds += 1
+            g = np.float64(temp[i]) - np.float64(temp_opt[sl])
+            w = np.float64(temp_width[sl])
+            if w < 1e-6:
+                w = 1e-6
+            gate[i] = np.exp(-0.5 * (g / w) * (g / w))
+            rm = np.float64(root_mass[sl])
+            if rm > mi:
+                rm = mi
+            shoot = mi - rm
+            if shoot < 0.0:
+                shoot = 0.0
+            # Underhållsrespirationen (0293, MOD17): bladen och de fina
+            # rötterna, med var sin Q10. Samma uttryck som numpy-vägen.
+            bm = shoot * (1.0 - su) - np.float64(leaf_deficit[sl])
+            if bm < 0.0:
+                bm = 0.0
+            Ti = np.float64(temp[i])
+            ql = 3.22 - 0.046 * Ti
+            if ql < 1.0:
+                ql = 1.0
+            resp[i] = (bm * rm_blad_dt * ql ** ((Ti - 20.0) / 10.0)
+                       + rm * (1.0 - su) * rm_rot_dt * rm_rot_q10 ** ((Ti - 20.0) / 10.0))
+            a_root[i] = sra * rm * (1.0 - su) / BK
             if a_root[i] > 1.0:
                 n_big += 1
+            lf = (sla * shoot * (1.0 - su) / BK
+                  - sla * np.float64(leaf_deficit[sl]) / BK)
+            leaf[i] = lf if lf > 0.0 else 0.0
+            height[i] = _skott_hojd(shoot, su, skott_s, skott_ln_h, skott_ln_m)
 
     if n_holds == 0:
-        for i in range(n):
-            dm_out[i] = 0.0
-            grow_out[i] = 0
-        died = 0.0
-        for i in range(n):
-            if dying_out[i] != 0:
-                dv = np.float64(mass[fl[i]])
-                if dv > 0.0:
-                    died += dv
-        return (shed_total, n_age, n_starve, 0.0, 0.0, died, 0.0, 0.0, 0.0,
-                np.empty(0, np.int32), np.empty(0, np.int32),
+        return (0.0, 0, 0, np.empty(0, np.int32), np.empty(0, np.int32),
                 np.empty(0, np.float64), leaf, height)
 
     # --- 2. anspråk: en rad per planta och berörd cell --------------------
@@ -429,8 +578,8 @@ def _growth_kernel_impl(
             a = a_root[i]
             row_claim[r] = a if a < 1.0 else 1.0
             r += 1
-    # Överskjutande area fördelas jämnt över grannarna. Raderna läggs efter
-    # samtliga egna celler, precis som concatenate gör i numpy-vägen.
+    # Överskjutande area fördelas jämnt över grannarna, efter samtliga egna
+    # celler, som concatenate gör i numpy-vägen.
     for i in range(n):
         if holds[i] and a_root[i] > 1.0:
             per = (a_root[i] - 1.0) / np.float64(k_nb)
@@ -503,27 +652,7 @@ def _growth_kernel_impl(
         for c in range(n_cells):
             nutrient[c] -= cellacc[c]
 
-    # --- 3b. vattnet per planta ------------------------------------------
-    #
-    # Samma delning som näringen: rotarean mot cellens totala anspråk. Bara
-    # egen cell — vatten spiller inte till grannringen som näringen gör,
-    # eftersom marken redan har flyttat det åt oss i hydros återinfiltration.
-    #
-    # Havsceller och sjöceller har `soil_water = 0` och därmed noll vattentak.
-    # Det är hela regeln för att växter inte står i vatten: ingen artgräns,
-    # ingen etableringsspärr, bara en resurs som saknas. Plantan som ändå
-    # hamnar där växer inte, faller under svältgränsen och dör — samma väg ut
-    # som torkan ger.
-    for i in range(n):
-        w_avail[i] = 0.0
-
     # --- 4. bladarean per cell och ljuset i skikt (0342) ------------------
-    #
-    # Samma skiktning som numpy-vägens `population._ljus_i_skikt`: bladen
-    # jämnt från marken till höjden, Beer i bladarean ovanför, och skiktens
-    # fångst delad efter bladtätheten. Plantorna grupperas per cell i
-    # stigande ordning och sorteras stabilt efter fallande höjd, alltså samma
-    # ordning som `np.lexsort`, så att summorna går i samma ordning.
     for c in range(n_cells):
         lam[c] = 0.0
     start = np.zeros(n_cells + 1, np.int64)
@@ -581,7 +710,7 @@ def _growth_kernel_impl(
             S += gp[p]
             eff[i] = leaf[i] / hh[i] * S
 
-    # --- 5. allokering -------------------------------------------------
+    # --- 5. inkomstens delning: näringen till reserven och poolen --------
     for i in range(n):
         sl = fl[i]
         al = np.float64(repro_alloc[sl]) * np.float64(repro_cap[sl])
@@ -601,10 +730,7 @@ def _growth_kernel_impl(
         if holds[i]:
             cellacc[cells[i]] += eff[i]
 
-    # Transpirationen per cell (0285, FAO-56 dubbla Kc och AquaCrop): bladens
-    # täckning gånger Kcb · ET₀, gånger rotzonens stressfaktor
-    # Ks = markvatten / ((1 − p) · TAW), högst 1, och högst det vatten som
-    # finns. Räknas ur markvattnet före plantornas uttag, som numpy-vägen.
+    # Transpirationen per cell (0285, FAO-56 dubbla Kc och AquaCrop).
     tr_c = np.zeros(n_cells, np.float64)
     if w_per_kg > 0.0:
         for c in range(n_cells):
@@ -618,28 +744,22 @@ def _growth_kernel_impl(
                 tp = tr_full * (1.0 - np.exp(-k_ext * lam[c])) * ks
                 tr_c[c] = tp if tp < sw else sw
 
-    # --- 6. ljus och tillväxt --------------------------------------------
+    # --- 6. ljuset och vattnet till kolförrådet --------------------------
+    n_pos = 0
+    n_vatten = 0
     for i in range(n):
-        dm_out[i] = 0.0
-        grow_out[i] = 0
         if not holds[i]:
             continue
         sl = fl[i]
         c = cells[i]
-        # Ljuset ur instrålningen (0267): cellen fångar 1 − exp(−k Λ) av
-        # `L_cell`, som nu är inkomsten vid full fångst, och fångsten delas
-        # efter blad · skugga. Samma uttryck som numpy-vägen.
+        # Ljuset ur instrålningen (0267), delat efter blad · skugga.
         d = cellacc[c]
         if d > 0.0:
             light = L_cell * (1.0 - np.exp(-k_ext * lam[c])) * eff[i] / d * (1.0 - 1e-12)
         else:
             light = 0.0
-
-        # Vattnet begränsar kolets inkomst (0270): A = min(ljus, Tr /
-        # w_per_kg). Plantans transpiration Tr är cellens delad efter
-        # blad · skugga, som ljuset (0285). Den transpireras oavsett om plantan
-        # växer. w_per_kg <= 0 betyder att vatten inte är en resurs i den här
-        # världen (platt värld utan hydrologi). Samma uttryck som numpy-vägen.
+        # Vattnet begränsar kolets inkomst (0270), och transpireras oavsett
+        # om plantan växer (0285).
         if w_per_kg > 0.0:
             if d > 0.0:
                 wa = tr_c[c] * eff[i] / d * (1.0 - 1e-12)
@@ -652,139 +772,34 @@ def _growth_kernel_impl(
                 wc_out[i] = wa
         else:
             w_cap = 1e300
-        # Nettoproduktionen (0293): brutto minus underhållsrespirationen,
-        # gånger 1/(1 + tillväxtrespirationen). Samma uttryck som numpy-vägen.
+        # Nettot (0293) till förrådet (0385). Ett underskott dras ur förrådet
+        # och kan göra det negativt: skulden betalas med vävnad i tillväxtpasset.
         netto = light - resp[i]
         if netto < 0.0:
-            # Svälten (0294): underskottet betalas med vävnad. Plantan krymper
-            # proportionellt i alla fack, strukturandelen står kvar, och den
-            # förbrukade vävnadens kväve går till reserven. Samma uttryck som
-            # numpy-vägen.
-            m_i = m[i]
-            if m_i > 0.0:
-                ny = _store_down(m_i + netto if m_i + netto > 0.0 else 0.0)
-                f = (m_i - ny) / m_i
-                Dk = np.float64(leaf_deficit[sl])
-                n_vav = m_i * cost[i] - Dk * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT)
-                if n_vav < 0.0:
-                    n_vav = 0.0
-                reserve[sl] = reserve[sl] + f * n_vav
-                root_mass[sl] = np.float32(np.float64(root_mass[sl]) * (1.0 - f))
-                leaf_deficit[sl] = np.float32(Dk * (1.0 - f))
-                mass[sl] = np.float32(ny)
-                energy[sl] = np.float32(ny * e_labile * (1.0 - np.float64(structure[sl])))
-                svalt_out[i] = m_i - ny
-                m[i] = ny
-            netto = 0.0
+            kol[sl] = kol[sl] + netto
+            continue
         netto = netto * npp_frac
         vatten_satte = w_cap < netto
         kol_in = w_cap if vatten_satte else netto
+        if netto > 0.0:
+            n_pos += 1
+            if vatten_satte:
+                n_vatten += 1
+        k0 = kol[sl]
+        ny = k0 + kol_in
+        kt = kol_tak * m[i]
+        if ny > kt:
+            ny = kt if kt > k0 else k0
+        kol[sl] = ny
 
-        c_cap = seed_cap_mult * np.float64(seed_mass[sl])
-        head_c = c_cap - carbon[sl]
-        if head_c < 0.0:
-            head_c = 0.0
-        to_carbon = kol_in * alloc[i]
-        if to_carbon > head_c:
-            to_carbon = head_c
-        carbon[sl] = carbon[sl] + to_carbon
-        light_growth = kol_in - to_carbon
-
-        res = reserve[sl]
-        adult = np.float64(adult_mass[sl])
-        if adult < 1e-12:
-            adult = 1e-12
-        if not (m[i] < adult and res > 0.0 and light_growth > 0.0):
-            continue
-        cst = cost[i]
-        # Återväxten går till bladen först (0262): så länge bladunderskottet
-        # finns byggs skottets del som blad, labil vävnad, som kostar
-        # `(1 − ρ) · s · ΔN` mer näring per kilo än plantans medel.
-        Di = np.float64(leaf_deficit[sl])
-        rho_g = np.float64(root_alloc[sl])
-        if rho_g < 0.0:
-            rho_g = 0.0
-        elif rho_g > 1.0:
-            rho_g = 1.0
-        s_g = np.float64(structure[sl])
-        if Di > 0.0:
-            cst = cst + (1.0 - rho_g) * s_g * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT)
-        if cst < 1e-12:
-            cst = 1e-12
-        dm_nutrient = res / cst
-        # Vem som band: 1 näring, 2 ljus, 3 vatten. Kolet (ljus och vatten)
-        # mot näringen; vatten när vattnet satte kolets inkomst (0270).
-        if light_growth < dm_nutrient:
-            grow_out[i] = 3 if vatten_satte else 2
-        else:
-            grow_out[i] = 1
-        want = adult - m[i]
-        if dm_nutrient < want:
-            want = dm_nutrient
-        if light_growth < want:
-            want = light_growth
-        stored = _store_down(m[i] + want)
-        dm = stored - m[i]
-        if dm <= 0.0:
-            continue
-        dm_out[i] = dm
-        # Bladunderskottet minskar med skottets tillskott gånger s, och det
-        # lagrade värdet avrundas uppåt så att det bokförda tillskottet av
-        # blad aldrig överstiger det reserven betalade för.
-        dD = (1.0 - rho_g) * dm * s_g
-        if dD > Di:
-            dD = Di
-        Dn = Di - dD
-        Dn32 = np.float32(Dn)
-        if np.float64(Dn32) < Dn:
-            Dn32 = np.nextafter(Dn32, np.float32(np.inf))
-        leaf_deficit[sl] = Dn32
-        reserve[sl] = (res - dm * cost[i]
-                       - (Di - np.float64(Dn32))
-                       * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT))
-        rm = np.float64(root_mass[sl])
-        if rm > m[i]:
-            rm = m[i]
-        root_mass[sl] = np.float32(rm + np.float64(root_alloc[sl]) * dm)
-        mass[sl] = np.float32(stored)
-        energy[sl] = np.float32(
-            stored * e_labile * (1.0 - np.float64(structure[sl]))
-        )
-
-    # --- 7. summorna, seriellt och i slotordning -------------------------
-    produced = 0.0
-    taken = 0.0
-    died = 0.0
-    n_grow = 0
-    light_lim = 0
-    water_lim = 0
     transpired = 0.0
-    for i in range(n):
-        produced += dm_out[i]
-        taken += dm_out[i] * cost[i]
-        if w_per_kg > 0.0:
+    if w_per_kg > 0.0:
+        for i in range(n):
             transpired += wc_out[i]
-        g = grow_out[i]
-        if g != 0:
-            n_grow += 1
-            if g == 2:
-                light_lim += 1
-            elif g == 3:
-                water_lim += 1
-        if dying_out[i] != 0:
-            dv = np.float64(mass[fl[i]])
-            if dv > 0.0:
-                died += dv
-
-    ll = np.float64(light_lim) / np.float64(n_grow) if n_grow > 0 else 0.0
-    wl = np.float64(water_lim) / np.float64(n_grow) if n_grow > 0 else 0.0
-    # Bladen och höjden per planta går ut till siktlinjen (0375,
-    # `Population._lad_vid`); döende plantor har noll.
-    return (shed_total, n_age, n_starve, produced, taken, died, ll, wl,
-            transpired, row_plant, row_cell, row_share, leaf, height)
+    return (transpired, n_pos, n_vatten, row_plant, row_cell, row_share, leaf, height)
 
 
-growth_kernel = _njit(cache=True, nogil=True)(_growth_kernel_impl)
+inkomst_kernel = _njit(cache=True, nogil=True)(_inkomst_kernel_impl)
 
 
 # ---------------------------------------------------------------------------
