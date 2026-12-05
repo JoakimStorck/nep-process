@@ -30,6 +30,7 @@ import time as _time
 
 import phenotype as _ph
 from fauna_karnor import bete_uttag_kernel, bete_tugga_kernel, genomslapp_kernel
+from grid_karnor import plantans_plats, plantplatser_kernel
 from phenotype import (
     _T_SOC,
     _T_DIET,
@@ -2202,8 +2203,11 @@ class Population:
         st.kind[slots] = 1
         st.cell_idx[slots] = cells
         st.mark_flora_index_dirty()
-        st.pos_x[slots] = self.grid.cell_center_x[cells]
-        st.pos_y[slots] = self.grid.cell_center_y[cells]
+        # Plantor utan förälder står likformigt i cellen, ur id (0417).
+        _c = np.asarray(cells, dtype=np.int64)
+        _cx, _cy, _CS = self._cellmitter()
+        _x, _y = plantplatser_kernel(ids, _c, _cx, _cy, _CS)
+        st.pos_x[slots], st.pos_y[slots] = self._flora_plats32(_c, _x, _y)
 
         m = np.asarray(mass, dtype=np.float64)
         st.mass[slots] = m.astype(np.float32)
@@ -2243,13 +2247,77 @@ class Population:
         st.buoyancy[slots] = ph["buoyancy"].astype(np.float32)
         return slots
 
+    def _landningsplats(self, px, py, targets):
+        """
+        Fröets plats i målcellen ur landningspunkten (px, py) (0417). På
+        torusen är punkten redan vikt. På den öppna regionen läggs punktens
+        läge relativt mitten av cellen i det obegränsade rutnätet på
+        målcellens mitt; för punkter inne i regionen är det samma punkt.
+        """
+        g = self.grid
+        if g.torus:
+            return np.asarray(px, dtype=np.float64), np.asarray(py, dtype=np.float64)
+        r, c = g._pos_to_rowcol(px, py)
+        CS = float(g.COL_SPACING)
+        RS = float(g.ROW_SPACING)
+        ox = (c + 0.5 * (r & 1)) * CS + 0.5 * CS
+        oy = r * RS + 0.5 * RS
+        cx, cy, _ = self._cellmitter()
+        t = np.asarray(targets, dtype=np.int64)
+        px = np.asarray(px, dtype=np.float64)
+        py = np.asarray(py, dtype=np.float64)
+        inne = g._i_rutan(r, c) == t
+        return (np.where(inne, px, cx[t] + (px - ox)),
+                np.where(inne, py, cy[t] + (py - oy)))
+
+    def _cellmitter(self):
+        """Cellernas mittpunkter i float64 och kolumnavståndet, för
+        `grid_karnor.plantans_plats`. Cachade; rutnätet ändras inte."""
+        c = getattr(self, "_cellmitter_c", None)
+        if c is None:
+            g = self.grid
+            c = (np.ascontiguousarray(g.cell_center_x, dtype=np.float64),
+                 np.ascontiguousarray(g.cell_center_y, dtype=np.float64),
+                 float(g.COL_SPACING))
+            self._cellmitter_c = c
+        return c
+
+    def _flora_plats32(self, cells, x, y):
+        """
+        Plantornas platser som `store.pos_x`/`pos_y` lagrar dem, i float32,
+        i sina celler (0417). Avrundningen till float32 kan flytta en punkt
+        som ligger på en cellgräns över den; en sådan dras mot cellens mitt
+        tills `Grid.cell_of` ger den egna cellen igen (invarianten
+        `check_cell_idx`). Det rör punkter inom ~1e-5 längdenheter från
+        gränsen.
+        """
+        cells = np.asarray(cells, dtype=np.int64)
+        cx, cy, _ = self._cellmitter()
+        x = np.asarray(x, dtype=np.float64)
+        y = np.asarray(y, dtype=np.float64)
+        x32 = x.astype(np.float32)
+        y32 = y.astype(np.float32)
+        f = 1.0
+        for _ in range(8):
+            fel = np.flatnonzero(self.grid.cell_of_many(x32, y32) != cells)
+            if fel.size == 0:
+                break
+            f *= 0.999
+            c = cells[fel]
+            x32[fel] = (cx[c] + f * (x[fel] - cx[c])).astype(np.float32)
+            y32[fel] = (cy[c] + f * (y[fel] - cy[c])).astype(np.float32)
+        return x32, y32
+
     def _init_flora_slot(
         self,
         slot: int,
         cell: int,
         mass: float,
         traits: np.ndarray,
+        plats: tuple[float, float] | None = None,
     ) -> None:
+        """`plats` är fröets landningspunkt (0417); utan den står plantan
+        likformigt i cellen ur id (`grid_karnor.plantans_plats`)."""
         # Strukturandelen följer av skottets höjd (0344), och energin sitter i
         # den labila delen, som i `flora_fenotyp_batch`.
         struct = flora_struktur(traits)
@@ -2270,8 +2338,14 @@ class Population:
         self.store.kind[slot] = 1
         self.store.cell_idx[slot] = int(cell)
         self.store.mark_flora_index_dirty()
-        self.store.pos_x[slot] = self.grid.cell_center_x[int(cell)]
-        self.store.pos_y[slot] = self.grid.cell_center_y[int(cell)]
+        if plats is None:
+            _cx, _cy, _CS = self._cellmitter()
+            plats = plantans_plats(int(self.store.id[slot]), _cx[int(cell)],
+                                   _cy[int(cell)], _CS)
+        _x, _y = self._flora_plats32(np.array([int(cell)]), np.array([plats[0]]),
+                                     np.array([plats[1]]))
+        self.store.pos_x[slot] = _x[0]
+        self.store.pos_y[slot] = _y[0]
     
         m = float(mass)
         self.store.mass[slot] = np.float32(m)
@@ -3116,8 +3190,10 @@ class Population:
         cell: int,
         add_mass: float,
         traits: np.ndarray | None = None,
+        plats: tuple[float, float] | None = None,
     ) -> int:
-        """Returnerar den nya individens slot, eller -1 om den inte kunde skapas."""
+        """Returnerar den nya individens slot, eller -1 om den inte kunde skapas.
+        `plats` är fröets landningspunkt i cellen (0417)."""
         dm = float(add_mass)
         if not math.isfinite(dm) or dm <= 0.0:
             return -1
@@ -3146,7 +3222,7 @@ class Population:
                 mode="flora",
             )
 
-        self._init_flora_slot(slot, int(cell), dm, traits)
+        self._init_flora_slot(slot, int(cell), dm, traits, plats=plats)
         self._flora_summary_cache = None
         return int(slot)
 
@@ -4344,6 +4420,12 @@ class Population:
         px = store.pos_x[slots].astype(np.float64) + d * np.cos(th)
         py = store.pos_y[slots].astype(np.float64) + d * np.sin(th)
         targets = grid.cell_of_many_speglad(px, py).astype(np.int64, copy=False)
+        # Fröets plats i målcellen (0417): landningspunkten. Ett frö som
+        # landar utanför den öppna regionen speglas på cellen (se
+        # `Grid.cell_of_many_speglad`); det behåller sin plats relativt
+        # mitten av cellen det landade i, flyttad till den speglade cellen.
+        # Inne i regionen är det landningspunkten själv.
+        lx, ly = self._landningsplats(px, py, targets)
 
         # Trängseln fröregnet faktiskt möter, som kvantiler och inte som
         # världsmedel: spridningsskalan är ett par cellbredder, så fröna faller
@@ -4392,7 +4474,8 @@ class Population:
                 store.traits[mother, :], self.rng, sigma=0.05, p=0.10, clip=2.5,
             )
             child_slot = self._add_or_create_flora_in_cell(
-                target, float(seed_m[j]), traits=child_traits
+                target, float(seed_m[j]), traits=child_traits,
+                plats=(float(lx[j]), float(ly[j])),
             )
             if child_slot < 0:
                 continue

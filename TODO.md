@@ -797,6 +797,10 @@ finns i krönikan.
 - ~~P10, *ny 4 december:* invandrarna kommer in ensamma (paketet, punkt 5).~~ Rättat i 0390.
 - P6: plantor i sjöar svälter av torka i stället för att kvävas; 2,5 % av
   plantorna står i sjöceller efter två år (förslag i floran 10.10).
+- P6: rotarean (floran 3.3) är en heuristik från florans första bygge och
+  antar rötter kant i kant; med plantans plats (0417) kan rötterna bli
+  skivor kring stjälken: etableringen där fröet landar, sedan andelen ur
+  överlappet (förslag i floran 10.12, mät täckningen först).
 - P6: frön gror i havsceller; 0,76 % av plantorna står i havet efter 300
   dygn, och andelen växer (sett i bilden, 0320; floran 10.10).
 - P6: bilden ritar varje planta som om den vore lika styv: böjliga plantor

@@ -91,16 +91,23 @@ Lignin och fiber läses av faunans matsmältning (0217), inte av floran själv.
 Seg vävnad är alltså billig i näring, långlivad och omsätts långsamt, men bär
 mindre blad och rot per kilo (avsnitt 3.3) och är sämre föda.
 
-**Platsen i cellen** (*Byggt* 0416). Plantan har en cell och, sedan 0416, en
-plats i cellen. Platsen är inget tillstånd utan en funktion av organismens
-id (`grid_karnor.plantans_plats`): likformigt över cellens sexhörning, som
-är rutnätets Voronoicell. Eftersom id aldrig återanvänds står plantan på
-samma punkt hela livet, och punkten ligger alltid i den egna cellen. Floran
-själv läser inte platsen. Ljuset, vattnet och näringen räknas fortfarande
-per cell. Betet läser platsen: djuret tar de närmaste plantorna först och
-går till dem (0417, `docs/synens-axlar.md`). Bilden ritar plantan på samma
-punkt (`viewframe.plats_i_cellen`). Före 0416 var platsen bara bildens
-konvention, en skiva som nådde in i grannens cell.
+**Platsen i cellen** (*Byggt* 0416–0417). Plantan har en cell och en plats
+i den, `store.pos_x`/`pos_y`. Platsen skrivs bara vid födseln:
+- **Ett frö står där det landade** (0417). Spridningen drar en punkt kring
+  moderns plats (avsnitt 4). Tidigare behölls bara cellen, och plantan
+  fick cellens mitt, så alla frön spreds från mittpunkter. Ett frö som
+  landar utanför den öppna regionen speglas på cellen; det behåller sin
+  plats relativt mitten av cellen det landade i.
+- **En planta utan förälder** står likformigt över cellens sexhörning, ur
+  id (`grid_karnor.plantans_plats`, 0416). Det gäller sådden och starten ur
+  jämvikten.
+
+Plantan flyttar sig aldrig, och platsen ligger alltid i den egna cellen
+(invarianten `check_cell_idx`; ett frö på en cellgräns som float32 för
+över dras mot mitten). Floran själv läser inte platsen utöver spridningen:
+ljuset, vattnet, näringen och rotarean räknas per cell (3.3, och 10.12 om
+vad en plats skulle kunna bära). Bilden ritar plantan på platsen. Före 0416
+var platsen bildens konvention, en skiva som nådde in i grannens cell.
 
 ---
 
@@ -185,6 +192,13 @@ till cellen **före** anspråksberäkningen, så grannarna kan ta upp den samma
 tick.
 
 ### 3.3 Anspråk: rotarean
+
+*Ursprung (användaren 5 december):* regeln är en heuristik från florans
+första bygge, inte en vetenskapligt förankrad konkurrensmodell. Den skulle
+begränsa hur många plantor som får plats i en cell och frigöra utrymme när
+en planta dör. Den antar dessutom att rotarean lägger sig kant i kant utan
+överlapp tills cellen är full, vilket är ett antagande om plantornas
+läge; se 10.12 för vad platserna (0417) gör möjligt.
 
 ```
 A_rot = SRA · rot · (1 − s) / B_K               SRA = root_area_per_kg = 6,7
@@ -2358,6 +2372,32 @@ det stämmer med Givnish. Förbehåll:
   ett vedtal; med 200–250 är Givnish och Niklas samstämmiga, punkt 1);
 - vindlasten på växter: vindprofilen i och över bestånd och
   luftmotståndet mot bladverk.
+
+### 10.12 Rötterna kring plantans plats — *Förslag* (5 december)
+
+Sedan 0417 står plantan där fröet landade. Rotarean `A_rot` (3.3) kan då
+läsas som en skiva kring stjälken med arean `A_rot · cellarean`. Det ger två
+mekanismer i stället för heuristiken i 3.3, i den här ordningen:
+
+1. **Etableringen där fröet landar.** Ett frö som landar inne i en annan
+   plantas rotskiva möter den plantans rötter; ett frö på bar mark gör det
+   inte. Utrymmet frigörs när plantan dör, eftersom skivan försvinner med
+   den. Det är den egentliga avsikten med 3.3 och knyter an till
+   etableringens trängsel (avsnitt 4, `ESTABLISH_CROWD`). `ESTABLISH_CROWD`
+   är protes för underhållsrespirationen och avvecklas i sin ordning
+   (CLAUDE.md); det här steget får inte ta bort den på vägen.
+2. **Andelen ur överlappet.** Varje plantas andel av cellens näring och
+   vatten ur hur mycket dess skiva överlappar grannarnas, som i
+   zone-of-influence-modellerna (Weiner 1990, `refs/weiner-1990.pdf`;
+   Schwinning & Weiner 1998, `refs/schwinning-1998.pdf`; båda listade i
+   `refs/README.md` utan fulltext). Det som når över cellkanten går till den granncell
+   skivan faktiskt når, inte jämnt till alla sex. Kostnaden är parvis inom
+   cellen och grannarna.
+
+Skillnaden mot 3.3 går att räkna i förväg: utströdda skivor täcker
+`1 − exp(−ΣA)` av marken (en Booleanmodell), alltså 63 % vid ΣA = 1, där
+3.3 räknar med 100 %. Mätning före bygge: täckningen och överlappen i ett
+körande bestånd, ur platserna och rotareorna.
 
 ## 11. Vad som inte görs
 

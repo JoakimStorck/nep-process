@@ -80,6 +80,8 @@ def spara_underlag(pop, path: str) -> None:
         detritus=np.asarray(w.detritus, dtype=np.float32),
         fl_id=st.id[fl].astype(np.int64),
         fl_cell=st.cell_idx[fl].astype(np.int32),
+        fl_x=st.pos_x[fl].astype(np.float32),
+        fl_y=st.pos_y[fl].astype(np.float32),
         fl_mass=st.mass[fl].astype(np.float32),
         fl_root=st.flora_root_mass[fl].astype(np.float32),
         fl_struct=st.structure[fl].astype(np.float32),
@@ -248,7 +250,10 @@ def rita(d, rad, kol, oga_m, yaw, pitch, fov, W, H, sla_m2=None):
     # Plantornas närområde: där ritas de en och en, och marken under visar jord.
     R_PLANTA = 160.0
     pid = d["fl_id"]
-    px_e, py_e = plats_i_cellen(pid, fl_cell, g.cell_center_x, g.cell_center_y)
+    if "fl_x" in d:     # plantans plats i modellen (0417)
+        px_e, py_e = d["fl_x"].astype(np.float64), d["fl_y"].astype(np.float64)
+    else:               # underlag från före 0417
+        px_e, py_e = plats_i_cellen(pid, fl_cell, g.cell_center_x, g.cell_center_y)
     PX, PY = lokal(px_e, py_e)
     dist_p = np.hypot(PX, PY)
     nara = np.flatnonzero(dist_p < R_PLANTA)

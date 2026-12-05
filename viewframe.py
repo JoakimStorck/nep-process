@@ -243,12 +243,12 @@ def vaxtgeometri(mass, root, struct, deficit, cell, n_cells, sla, B_K, k, dod=No
     return L, r, bladfrac, tack_c, dodfrac
 
 
-# Plantans plats i cellen är modellens sedan 0416 (`grid_karnor.plantans_plats`,
-# `docs/vaxternas-livscykel.md`): likformigt i cellens sexhörning, ur
-# organismens id, och därmed stilla hela plantans liv. Betet läser samma
-# funktion när djuret går till plantan det betar (0417). Före 0416 var platsen
-# bildens konvention, en skiva med radien 0,53 cellbredder som nådde in i
-# grannens cell. Stillbilden och vyn i realtid använder samma funktion.
+# Plantans plats i cellen är modellens: `store.pos_x`/`pos_y`, satt vid
+# födseln (0417, `docs/vaxternas-livscykel.md` 2). Ett frö står där det
+# landade; en planta utan förälder likformigt i cellens sexhörning ur id
+# (`grid_karnor.plantans_plats`, 0416). `plats_i_cellen` nedan är den senare
+# regeln och läses bara av stillbilden för underlag sparade före 0417. Före
+# 0416 var platsen bildens konvention, en skiva med radien 0,53 cellbredder.
 
 
 def hash01(ids, salt):
@@ -263,7 +263,7 @@ def hash01(ids, salt):
 
 
 def plats_i_cellen(ids, cell, center_x, center_y):
-    """Plantans plats i längdenheter (inte vikt kring torusen), modellens."""
+    """Plantans plats ur id (längdenheter), regeln för plantor utan förälder."""
     return plantplatser_kernel(
         np.asarray(ids, dtype=np.int64), np.asarray(cell, dtype=np.int64),
         np.asarray(center_x, dtype=np.float64), np.asarray(center_y, dtype=np.float64),
@@ -414,8 +414,8 @@ def _nara_flora(pop, nara_cells) -> dict[str, np.ndarray]:
     ids = np.asarray(store.id[s], dtype=np.int64)
     # Bladytan per kilo i m²: cellareor per kg delat med B_K, som i ljuspasset.
     yta, d = skott_form(L, float(WP.leaf_area_per_kg) * CELLAREA_M2 / float(WP.B_K))
-    x, y = plats_i_cellen(ids, cell, np.asarray(grid.cell_center_x, dtype=np.float64),
-                          np.asarray(grid.cell_center_y, dtype=np.float64))
+    x = np.asarray(store.pos_x[s], dtype=np.float64)
+    y = np.asarray(store.pos_y[s], dtype=np.float64)
     return {"id": ids, "x": x.astype(np.float32), "y": y.astype(np.float32),
             "hojd": L.astype(np.float32), "krona": r.astype(np.float32),
             "blad": bladfrac.astype(np.float32),

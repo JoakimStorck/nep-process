@@ -2848,6 +2848,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0414~~ | markörerna över djuren skyms av terrängen: bakom en höjd syns bara linjens övre del | bilden, instrument | **klart**, se nedan — 0,54 ms per bildruta för omkring 70 markörer |
 | ~~0415~~ | kameran i ett valt djurs ögon: klick på djuret eller dess markör vid siktet, V tillbaka till huvudkameran | bilden, instrument | **klart**, se nedan — prövat i headless Firefox: valet, följandet och återgången |
 | ~~0416~~ | plantans plats i cellen blir modellens: en funktion av id, likformigt i cellens sexhörning, i stället för bildens skiva som nådde in i grannens cell | floran, bilden | **klart**, se nedan — simuleringen bitlik (ingen läser platsen än); 16 190 av 16 190 plantor i egen cell |
+| ~~0417~~ | fröet står där det landade: spridningen räknade en landningspunkt men behöll bara cellen, och plantan fick cellens mitt | floran, bilden | **klart**, se nedan — plantorna +1,8 % i alla sex frön efter ett år, massan oförändrad; frön i moderns cell 32,9 → 27,5 % |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2991,6 +2992,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | djuren håller inte kontakten genom ängen: med siktlinjen (0375) syns en artfrände i 6–25 % av besluten, och kontaktropet (0376) når 47 m medan djuren står hundratals meter isär; födslarna halverade mot 0374 | perceptionen, P5 | **öppen**, mätt 4 december |
 | — | beslutsintervallet binder: djuren går 6–22 m per dygnstick och ser under 10 m i ängen, så kamrater tappar varandra inom en tick | världen, P5 | **öppen**, beslutat 4 december — djuren i tätare takt än växterna, varje pass i sin takt (`docs/varldens-skala.md` 2.3) |
 | — | betet skriver `store.energy` för djuren i den betade cellen med plantans formel, och parningens grind läser fältet | betet, P5 | **öppen**, funnen i 0399 |
+| — | rotarean (floran 3.3) är en heuristik från florans första bygge (användaren 5 december) och antar rötter kant i kant utan överlapp; med plantans plats (0417) kan rötterna bli skivor kring stjälken: etableringen där fröet landar, sedan andelen ur överlappet | floran, P6 | **öppen**, förslag i `docs/vaxternas-livscykel.md` 10.12 |
 
 
 ### Vad mätningarna ändrade i planen
@@ -3074,6 +3076,58 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fröet står där det landade (0417)
+
+Användarens nivå 1 (5 december), och första dynamikändringen på vägen mot att
+djuren står vid plantorna de betar (0418).
+
+**Felet:** spridningen drog en landningspunkt kring moderns plats
+(`d = L · E^(1/0,7)`, vinkel likformig) men behöll bara cellen. Plantan
+fick cellens mitt i `pos_x`/`pos_y`, så alla frön spreds från mittpunkter.
+I 0416 blev platsen en funktion av id, men bara bilden läste den.
+
+**Ändringen:** platsen skrivs i `store.pos_x`/`pos_y` vid födseln, och
+plantan flyttar sig aldrig.
+- Ett frö får sin landningspunkt (`_landningsplats`). Landar det utanför
+  den öppna regionen speglas cellen som förut, och fröet behåller sitt
+  läge relativt mitten av cellen det landade i.
+- En planta utan förälder (sådden, starten ur jämvikten) får 0416:s
+  likformiga plats i sexhörningen ur id.
+- `_flora_plats32` lagrar platsen i float32 och drar en punkt som
+  avrundningen för över en cellgräns mot mitten. På 400 000 provpunkter
+  kring och utanför regionen behövdes det ingen gång.
+- Bilden läser fältet. Stillbilden sparar `fl_x`/`fl_y` i underlaget och
+  faller tillbaka på id-regeln för äldre underlag.
+
+**Mätt:** `oppen6`, ett år (8 766 tick), sex frön, mot 0416. Rökprovet
+godkänt, och invariantsviten håller `check_cell_idx` för alla plantor.
+
+| frö | plantor 0416 | 0417 | M_flora 0416 | 0417 | djur 0416 | 0417 |
+|---|---|---|---|---|---|---|
+| 1 | 20 273 | 20 795 | 45 200 | 45 940 | 95 | 77 |
+| 2 | 20 426 | 20 764 | 45 590 | 45 290 | 89 | 134 |
+| 3 | 20 342 | 20 651 | 42 910 | 42 730 | 51 | 53 |
+| 4 | 20 058 | 20 300 | 42 570 | 42 800 | 74 | 69 |
+| 5 | 20 120 | 20 492 | 46 020 | 45 730 | 70 | 72 |
+| 6 | 20 582 | 21 041 | 42 960 | 44 080 | 121 | 81 |
+
+- Plantorna blir fler i alla sex frön, i medel 20 300 → 20 674 (+1,8 %).
+  Massan är oförändrad (44 375 → 44 428 kg), så plantorna blir något
+  mindre i medel.
+- Orsaken, prövad på startbeståndet med 20 dragningar per planta:
+  spridningsskalan är 2,1 cellbredder i median. Från cellens mitt föll
+  32,9 % av fröna i moderns egen cell, från plantans plats 27,5 %. Färre
+  frön möter moderns egen trängsel vid etableringen (`ESTABLISH_CROWD`).
+- Djuren skiljer sig åt åt båda håll mellan frön. Banorna divergerar, och
+  sex frön över ett år skiljer inte ut någon verkan där.
+- Takten är oförändrad inom bruset (24–30 ms/tick på 12 samtidiga körningar).
+
+**Förbehåll:** rotarean i 3.3 läser fortfarande inte platsen. Användaren
+konstaterade samtidigt att 3.3 är en heuristik från florans första bygge.
+Vad platserna gör möjligt står som förslag i `docs/vaxternas-livscykel.md`
+10.12: etableringen där fröet landar, och sedan andelen ur rotskivornas
+överlapp.
 
 ### Plantans plats i cellen blir modellens (0416)
 

@@ -439,9 +439,10 @@ konvention, och formen väljs steglöst ur talen:
   mot brunt när bladandelen faller. Kronan mörknar mot sin bas (0,55),
   konvention för självskugga. Ljuset är markens plus återkastet från marken
   på nedåtvända ytor (albedo 0,2); utan det var undersidorna svarta.
-- **Platsen** i cellen är modellens sedan 0416 (`grid_karnor.plantans_plats`,
-  `docs/vaxternas-livscykel.md` 2), likformigt i cellens sexhörning ur id.
-  `viewframe.plats_i_cellen` anropar den, och stillbilden likaså.
+- **Platsen** i cellen är modellens, `store.pos_x`/`pos_y`
+  (`docs/vaxternas-livscykel.md` 2): där fröet landade, eller likformigt i
+  sexhörningen ur id för en planta utan förälder (0416–0417). Vyn och
+  stillbilden läser fältet.
   Marken under plantan läses ur terrängens yta.
 - **Kanten** tonas ut med dithering över de sista 60 m. Inom bandet ritar
   marken inte täckningens gröna ton, eftersom plantorna själva bär den där.
