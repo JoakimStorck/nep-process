@@ -2850,6 +2850,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0416~~ | plantans plats i cellen blir modellens: en funktion av id, likformigt i cellens sexhörning, i stället för bildens skiva som nådde in i grannens cell | floran, bilden | **klart**, se nedan — simuleringen bitlik (ingen läser platsen än); 16 190 av 16 190 plantor i egen cell |
 | ~~0417~~ | fröet står där det landade: spridningen räknade en landningspunkt men behöll bara cellen, och plantan fick cellens mitt | floran, bilden | **klart**, se nedan — plantorna +1,8 % i alla sex frön efter ett år, massan oförändrad; frön i moderns cell 32,9 → 27,5 % |
 | ~~0418~~ | djuren står där de betar: målet är en planta i målcellen i stället för cellens mitt, betet tar de närmaste plantorna först och djuret står vid den sista | betet, rörelsen | **klart**, se nedan — svältdöden 394 → 142 och skadorna 142 → 190 på ett år över sex frön; effekten ur betesvandringen, inte ur målplantan |
+| ~~0419~~ | V lämnar huvudkameran i djurets öga, med samma plats och blickriktning, i stället för där den var före valet | bilden | **klart**, se nedan — plats och rotation lika före och efter bytet, 6 cm över marken |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3077,6 +3078,35 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Tillbaka till huvudkameran i djurets öga (0419)
+
+Användaren 5 december, efter att ha provat 0415: när kameran kopplas loss
+från djuret ska huvudkameran få exakt den plats och riktning som djuret hade
+vid bytet. Förut gick huvudkameran tillbaka dit den var före valet.
+
+**Ändringen** (`web/js/kamera.js`):
+- Följekameran sparar sin blick (yaw och pitch, djurets kurs plus musens
+  vridning) i varje bild.
+- `slapp()` ställer huvudkameran i ögats plats med den blicken, i
+  flygläget. Bildvinkeln går tillbaka till 70°.
+- Flygläget har ett golv 1,7 m över marken, och ögat sitter centimeter
+  över den. Utan ändring skulle kameran ha lyfts. Golvet sänks därför till
+  ögats höjd och det närmaste planet till 5 cm, och båda står kvar tills
+  kameran flugits upp över 1,7 m eller G trycks.
+- Fanns inget öga än (djuret valt men aldrig ritat), går kameran som förut
+  tillbaka dit den var.
+
+**Prövat** i headless Firefox mot `oppen6` frö 1:
+- Djuret följdes med blicken vriden 0,7 rad åt sidan och 0,3 nedåt. Plats
+  och rotation var bitlika före och efter bytet.
+- Kameran stod 6,3 cm över marken, med golvet 6,3 cm och det närmaste
+  planet 0,05 m.
+- Efter 3 m uppåt och 10 m nedåt var golvet 1,7 m och planet 0,3 m igen.
+
+Provet fann ingen bugg, men en fälla i provet: `fauna_id` är en
+BigInt-array. Ett id som skickas därifrån till `foljDjur` matchar inget
+djur, och kameran släpper efter 30 bilder. Klicket ger ett vanligt tal.
 
 ### Djuren står där de betar (0418)
 

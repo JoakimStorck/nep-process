@@ -8,8 +8,12 @@
 // `set` ställer kameran utifrån, för en fast kamera i prov (`webbprov.py`).
 //
 // Djurets ögon (0415): `folj(id)` sätter kameran i ögat hos ett djur, som
-// `oga()` ger varje bild (djur.js), och sparar huvudkamerans läge; `slapp()`
-// återställer det. Kameran följer djurets kurs med blicken strax under
+// `oga()` ger varje bild (djur.js). `slapp()` lämnar huvudkameran där ögat
+// var, med samma blickriktning, i flygläget (0419; före 0419 gick den
+// tillbaka dit den var före valet). Ögat sitter centimeter över marken, så
+// flygningens golv sänks till ögats höjd och det närmaste planet till 5 cm,
+// tills kameran flugits upp över den vanliga ögonhöjden eller G trycks.
+// Kameran följer djurets kurs med blicken strax under
 // horisonten, och musen vrider blicken inom ±150° åt sidorna och ±60° upp
 // och ned, ungefär en växtätares synfält (konvention). Bildvinkeln är 90°
 // lodrätt, mot huvudkamerans 70°, och det närmaste planet 5 cm. WASD gör
@@ -34,6 +38,7 @@ export class Kamera {
     this.yaw = 0;          // radianer; 0 tittar mot −z
     this.pitch = -0.3;
     this.fly = true;
+    this.golvM = EYE_M;    // flygningens lägsta höjd över marken (0419)
     this.speed = 40;       // m/s
     this.extent = [1, 1];
     this.ground = () => 0; // marken i meter under (x, z); sätts av terrängen
@@ -56,7 +61,7 @@ export class Kamera {
     });
     document.addEventListener("keydown", (e) => {
       this.keys.add(e.code);
-      if (e.code === "KeyG") this.fly = !this.fly;
+      if (e.code === "KeyG") { this.fly = !this.fly; this._golvAter(); }
     });
     document.addEventListener("keyup", (e) => this.keys.delete(e.code));
     dom.addEventListener("wheel", (e) => {
@@ -78,22 +83,41 @@ export class Kamera {
     this.update(0);
   }
 
-  // Kameran i djurets ögon; huvudkamerans läge sparas.
+  // Kameran i djurets ögon; huvudkamerans läge sparas för det fall att
+  // ögat aldrig hann ritas.
   folj(id) {
     if (!this.foljer) this._huvud = this.state;
-    this.foljer = { id, yaw: 0, pitch: 0, saknas: 0 };
+    this.foljer = { id, yaw: 0, pitch: 0, saknas: 0, blick: null };
+    this.golvM = EYE_M;
     this.cam.fov = FOLJ_FOV; this.cam.near = FOLJ_NEAR;
     this.cam.updateProjectionMatrix();
   }
 
-  // Tillbaka till huvudkameran, där den var.
+  // Tillbaka till huvudkameran, i ögats plats och blickriktning (0419).
   slapp() {
     if (!this.foljer) return;
+    const blick = this.foljer.blick;
     this.foljer = null;
     const h = this._huvud;
     this.cam.fov = FOV; this.cam.near = NEAR;
     this.cam.updateProjectionMatrix();
-    if (h) { this.speed = h.speed; this.set(h); }
+    if (h) this.speed = h.speed;
+    if (blick) {
+      const ovan = this.pos.y - this.ground(this.pos.x, this.pos.z);
+      if (ovan < EYE_M) {
+        this.golvM = Math.max(0.01, ovan);
+        this.cam.near = FOLJ_NEAR; this.cam.updateProjectionMatrix();
+      }
+      this.set({ x: this.pos.x, z: this.pos.z, y: this.pos.y,
+                 yaw: blick.yaw, pitch: Math.max(-1.55, Math.min(1.55, blick.pitch)), fly: true });
+    } else if (h) this.set(h);
+  }
+
+  // Det vanliga golvet och planet tillbaka.
+  _golvAter() {
+    if (this.golvM === EYE_M) return;
+    this.golvM = EYE_M;
+    this.cam.near = NEAR; this.cam.updateProjectionMatrix();
   }
 
   update(dt) {
@@ -108,6 +132,7 @@ export class Kamera {
       this.pos.set(o.x, o.y, o.z);
       const yaw = -o.rikt - Math.PI / 2 + this.foljer.yaw;
       const pitch = FOLJ_BLICK + this.foljer.pitch;
+      this.foljer.blick = { yaw, pitch };
       this.cam.position.copy(this.pos);
       this.cam.rotation.set(pitch, yaw, 0);
       return;
@@ -132,8 +157,9 @@ export class Kamera {
       this.pos.z = ((this.pos.z % H) + H) % H;
     }
     const g = this.ground(this.pos.x, this.pos.z);
+    if (this.golvM < EYE_M && this.pos.y - g >= EYE_M) this._golvAter();
     if (!this.fly) this.pos.y = g + EYE_M;
-    else this.pos.y = Math.max(this.pos.y, g + EYE_M);
+    else this.pos.y = Math.max(this.pos.y, g + this.golvM);
     this.cam.position.copy(this.pos);
     this.cam.rotation.set(this.pitch, this.yaw, 0);
   }
