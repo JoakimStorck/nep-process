@@ -3446,6 +3446,11 @@ Både invandringen in (1632 → 1476 i frö 5–8) och dödsfallen (364 → 413)
 flyttar sig, vilket är avsikten, men kostnaden i bestånd är inte isolerad
 från bruset.
 
+*Tillägg 5 december:* medelbeståndet i `oppen6-256` varierar med sd 11
+per frö (`runs/p0390`, frö 1–8 vid 0389). Skillnaden mellan två summor
+över åtta frön har då sd omkring 43, och −54 är 1,3 standardavvikelser.
+Sänkningen är alltså förenlig med bruset och kräver ingen egen förklaring.
+
 ### Kontaktropet som takt (0383)
 
 Steg (c) i takternas plan (`docs/varldens-skala.md` 2.3): konstanter som
