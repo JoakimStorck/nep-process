@@ -2825,6 +2825,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0391~~ | sömnen: lugn från solnedgången, sömn de sista `somn_h_per_dygn` timmarna före soluppgången; bara flykt, nedkylning och svält väcker; inget rop, ingen parning | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick; med timtick intaget −34 %, födslarna 509 → 39: tarmens fyllnad saknas |
 | ~~0392~~ | tarmens fyllnad som tillstånd (form A): tömning med den effektiva uppehållstiden varje tick, också under sömnen, och intagets tak är det lediga utrymmet; smältningen kvar vid intaget | kroppen, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick; med timtick och sömn intaget per kilo återställt, födslarna 39 → 436 |
 | ~~0393~~ | sömnen ur tvåprocessmodellen: sömntrycket stiger vaket och klingar av i sömnen (mus–människa-allometri), tröskeln kalibrerad mot `somn_h_per_dygn`, natten sänker tröskeln och gryningen väcker | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick; insomningen sprids 19–22, populationen inom bruset |
+| ~~0394~~ | sömnen: musens massa 0,029 kg ur Franken 2001 (Methods), inte antagen 0,025 kg | takterna, P5 punkt 5 (e) | **klart**, se nedan — tidskonstanterna ändras omkring 1 %, utfallet med timtick identiskt i åtta frön |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3050,6 +3051,24 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Musens massa ur källan (0394)
+
+0393 antog musens massa till 0,025 kg i tvåpunktsallometrin för
+sömntryckets tidskonstanter. Franken m.fl. 2001 står nu i `refs/`, och
+massan står där: försök 1, där tidskonstanterna skattades, vägde 24–35 g,
+och försök 2 vägde 29,3 ± 1,1 g (Methods, s. 2611). Massan är nu
+0,029 kg.
+
+Exponenterna går från 0,099 till 0,101 och från 0,114 till 0,116. Vid
+1,2 kg blir τ_v 12,08 h (förut 12,2) och τ_s 2,62 h (förut 2,64).
+
+**Utfall med timtick** (`runs/p0394`, `oppen6` frö 1–8, 150 dygn): samma
+utskrift som 0393 i alla frön, till sista decimal. Tröskeln H räknas om
+med konstanterna, så jämviktens sömn är densamma, och djuren byter läge
+i samma timtick.
+
+Dygnstick: oppen6 400 tick, noll skillnad.
 
 ### Sömnen ur två processer (0393)
 

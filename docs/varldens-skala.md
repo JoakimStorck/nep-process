@@ -523,6 +523,11 @@ artikeln) och människan (70 kg):
 τ_s = 1,7 · (M / 0,025)^0,114 h      1,2 kg: 2,64 h
 ```
 
+Musens massa är 0,029 kg sedan 0394: försök 1 vägde 24–35 g och försök 2
+29,3 ± 1,1 g (Franken, Methods s. 2611). Före 0394 var den antagen till
+0,025 kg. Daan avsnitt IIA ger avklingningen 0,238 per timme och
+uppbyggnaden 0,055 per timme, alltså 4,2 h och 18,2 h.
+
 Två arter och två mätmetoder ger en svag exponent. Konstanterna avgör
 bara hur stark återhämtningen blir och hur fort fasen dras tillbaka, inte
 jämviktens sömn, som är kalibrerad.

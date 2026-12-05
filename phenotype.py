@@ -1798,15 +1798,17 @@ SOMN_EXP = -0.159
 # 2.3). Mus: Franken, Chollet & Tafti 2001, J. Neurosci. 21: 2610, tabell 1,
 # medel av sex inavlade stammar: uppbyggnaden τ_i 8,3 h (5,3–12,6), avklingningen
 # τ_d 1,7 h (1,5–1,9, lika över stammarna); `refs/franken-2001.pdf`. Musens
-# massa 0,025 kg är antagen, den står inte i artikeln. Människa: Daan, Beersma &
-# Borbély 1984, Am. J. Physiol. 246: R161, 18,2 h och 4,2 h vid 70 kg;
-# `refs/daan-1984.pdf`. Exponenterna är tvåpunktsallometri mellan dem, svagt
-# förankrade (två arter, två mätmetoder).
-SOMN_M_MUS_KG = 0.025
+# massa 0,029 kg: försök 1 vägde 24–35 g, försök 2 29,3 ± 1,1 g (Methods,
+# s. 2611). Människa: Daan, Beersma & Borbély 1984, Am. J. Physiol. 246: R161,
+# avsnitt IIA: avklingningen 0,238 per timme och uppbyggnaden 0,055 per timme,
+# alltså 4,2 h och 18,2 h; massan 70 kg är antagen; `refs/daan-1984.pdf`.
+# Exponenterna är tvåpunktsallometri mellan dem, svagt förankrade (två arter,
+# två mätmetoder).
+SOMN_M_MUS_KG = 0.029
 SOMN_TAU_V_MUS_H = 8.3
 SOMN_TAU_S_MUS_H = 1.7
-SOMN_TAU_V_EXP = math.log(18.2 / 8.3) / math.log(70.0 / 0.025)    # 0,099
-SOMN_TAU_S_EXP = math.log(4.2 / 1.7) / math.log(70.0 / 0.025)     # 0,114
+SOMN_TAU_V_EXP = math.log(18.2 / 8.3) / math.log(70.0 / SOMN_M_MUS_KG)    # 0,101
+SOMN_TAU_S_EXP = math.log(4.2 / 1.7) / math.log(70.0 / SOMN_M_MUS_KG)     # 0,116
 
 # Munnens bredd, framtändernas bredd hos betare: 8,6 · M^0,36 mm
 # (Illius & Gordon 1987, J. Anim. Ecol. 56: 989, 32 arter av idisslare).
