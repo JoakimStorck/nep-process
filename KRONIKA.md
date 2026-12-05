@@ -2818,6 +2818,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0386~~ | skottets höjd utan numbas `np.interp` för ett tal, som allokerade per anrop: `_interp1` med samma aritmetik | prestanda, P5 punkt 5 (d) | **klart**, se nedan — bitlikt; inkomstkärnan 67 → 39 ms per tick i dygnstakt |
 | ~~—~~ | mätning: timticken mot dygnsticken, `oppen6` frö 1–4, 150 dygn | takterna, P5 punkt 5 (e) | **klart**, se nedan — 21 gånger dyrare per dygn; kroppen och intaget tidsstegsoberoende; beståndet +60 % genom att färre lämnar regionen |
 | ~~0387~~ | cellen för en punkt i regionen utan speglingens arrayväg: speglingen är identiteten där, och en punkt räknas i ren Python | prestanda, P5 punkt 5 (e) | **klart**, se nedan — bitlikt; 498 → 425 µs per djur och tick vid timtick |
+| ~~0388~~ | speglingen över randen element för element i ren Python för högst 64 punkter, i stället för numpys väg per varv | prestanda, P5 punkt 5 (e) | **klart**, se nedan — bitlikt; med 0387 388 → 290 µs per djur och tick vid timtick |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3043,6 +3044,40 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Speglingen element för element för få punkter (0388)
+
+En prestandapatch som följer 0387. Profilen efter 0387 visade att
+`grid._spegla_rc` fortfarande tog 2,6 av 26 sekunder, med 26 600 anrop.
+Det är punkterna utanför regionen som vägkostnaden slår upp för djur nära
+randen. Varje varv i speglingen staplar tre små arrayer, söker största
+värdet och gör nio `np.where`, och numpys omkostnad per varv dominerar för
+några få punkter.
+
+`_spegla_rc_sma` räknar samma heltal element för element i ren Python:
+
+- den koordinat som ligger längst ut speglas först, och vid lika den första,
+  som `argmax` gör;
+- en spegling per varv;
+- varje element för sig, som i arrayvägen.
+
+Den används för högst `_SPEGLA_SMA` = 64 punkter. Spridningens fröregn går
+fortfarande arrayvägen.
+
+**Mätt** på den här maskinen, punkter upp till två radier utanför: 6 punkter
+tar 3,7 µs mot 46, och 64 punkter 24 µs mot 84.
+
+**Bitprov:**
+
+- 15 000 slumpade fall med 1–32 punkter, upp till fem radier ut och flera
+  speglingar, samt 0-d-fallet: lika, med samma dtype och form.
+- `oppen6` 400 tick frö 1 och `oppen6-256` 60 tick frö 2: noll skillnad.
+- `oppen6` med timtick 720 tick frö 1: noll skillnad mot koden före 0387.
+
+**Mätt** (timtick, tick 240–720, 51 djur, båda körningarna samtidigt, mot
+koden före 0387): 388 → 290 µs per djur och tick för 0387 och 0388
+tillsammans. Besluten gick från 209 till 118 µs, och hela ticken från 23,0
+till 18,0 ms.
 
 ### Cellen för en punkt i regionen utan speglingen (0387)
 

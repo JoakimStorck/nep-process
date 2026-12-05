@@ -6,6 +6,13 @@ import math
 
 _SQRT3 = math.sqrt(3.0)
 
+# Högst så många punkter speglas element för element i ren Python i stället
+# för i arrayvägen (0388). Mätt på den här maskinen, punkter upp till två
+# radier utanför: 6 punkter 3,7 mot 46 µs, 64 punkter 24 mot 84 µs.
+# Vägkostnadens och temperaturens uppslag har under tio punkter utanför
+# regionen; spridningens fröregn går fortfarande arrayvägen.
+_SPEGLA_SMA = 64
+
 import numpy as np
 
 
@@ -509,6 +516,8 @@ class Grid:
             return (self._spegla_index(r, int(self.height)),
                     self._spegla_index(c, int(self.width)))
         xm, zm = self._mitt_xz
+        if r.size <= _SPEGLA_SMA:
+            return self._spegla_rc_sma(r, c, R, int(xm), int(zm))
         x = c - ((r - (r & 1)) // 2) - xm
         z = r - zm
         v = [x, -x - z, z]
@@ -532,6 +541,59 @@ class Grid:
         r2 = z2
         c2 = v[0] + xm + ((r2 - (r2 & 1)) // 2)
         return r2, c2
+
+    @staticmethod
+    def _spegla_rc_sma(r, c, R: int, xm: int, zm: int):
+        """
+        `_spegla_rc` element för element i ren Python, för få punkter (0388).
+        Samma heltalsräkning: den koordinat som ligger längst ut speglas
+        först (den första vid lika, som `argmax`), en spegling per varv, och
+        varje element för sig, som i arrayvägen. Numpys omkostnad per varv
+        dominerade för de få punkter utanför regionen som vägkostnaden och
+        temperaturen slår upp.
+        """
+        rr = r.ravel().tolist()
+        cc = c.ravel().tolist()
+        ut_r = []
+        ut_c = []
+        for ri, ci in zip(rr, cc):
+            x = ci - ((ri - (ri & 1)) // 2) - xm
+            z = ri - zm
+            v0, v1, v2 = x, -x - z, z
+            for _ in range(256):
+                a0, a1, a2 = abs(v0), abs(v1), abs(v2)
+                if a0 >= a1 and a0 >= a2:
+                    k, m = 0, a0
+                elif a1 >= a2:
+                    k, m = 1, a1
+                else:
+                    k, m = 2, a2
+                if m <= R:
+                    break
+                # (A, B, C) = (v[k], v[k+1], v[k+2]) cykliskt
+                if k == 0:
+                    A, B, C = v0, v1, v2
+                elif k == 1:
+                    A, B, C = v1, v2, v0
+                else:
+                    A, B, C = v2, v0, v1
+                if A > 0:
+                    A2, B2, C2 = 2 * R + 1 - A, -C - R - 1, -B - R
+                else:
+                    A2, B2, C2 = -2 * R - 1 - A, -C + R + 1, -B + R
+                if k == 0:
+                    v0, v1, v2 = A2, B2, C2
+                elif k == 1:
+                    v1, v2, v0 = A2, B2, C2
+                else:
+                    v2, v0, v1 = A2, B2, C2
+            else:
+                raise RuntimeError("_spegla_rc: speglingen konvergerade inte")
+            r2 = v2 + zm
+            ut_r.append(r2)
+            ut_c.append(v0 + xm + ((r2 - (r2 & 1)) // 2))
+        return (np.asarray(ut_r, dtype=np.int64).reshape(r.shape),
+                np.asarray(ut_c, dtype=np.int64).reshape(r.shape))
 
     @staticmethod
     def _spegla_index(i, n: int):
