@@ -442,7 +442,55 @@ kostnaden växer med det.
    **Beslutat 5 december (användaren): kalendern för de sovande byggs
    inte.** I stället görs de vakna djurens beslut och rörelse billigare med
    bitlika prestandapatchar. Därefter mäts timticken som förval.
+
+   *Byggt 0395–0397*, bitlikt. I `oppen6-256` med timtick gick dygnet
+   från 716 till omkring 590 ms (frö 2, dygn 15–25, en process):
+   - budgetens mål räknar bara synvidden (0395);
+   - vägkostnaden räknas i en numbakärna (0396);
+   - betets uttag räknas i en numbakärna (0397).
+
+   Det som återstår är utspritt: ett tiotal poster på 15–110 ms per dygn,
+   där ingen ensam bär mer än en tiondel.
+
 3. **Timticken som förval**, mätt i kostnad och flockning på fyra frön.
+
+   *Mätt 5 december* (`runs/timtick/forval`,
+   `oppen6-256`, frö 1–4, 365 dygn, mått från dygn 30, efter 0397). Åtta
+   processer gick samtidigt, så kostnaden är under last.
+
+   ```
+                                         dygnstick     timtick
+   medelbestånd, summa av fyra frön         209          409
+   per frö                           24 71 53 61    73 117 114 105
+   slutbestånd                       12 49 24 26    55 112 105  94
+   födslar, summa                           102          343
+   dödsfall, summa                          247          414
+   invandrare, summa                       1270          577
+   assimilerat g per djur och dygn         35,3         28,0
+   massa p50, kg                           1,57         1,09
+   par kvar inom 50 m efter 1/5/10 dygn  0,78 0,54 0,42   0,90 0,71 0,58
+   kostnad ms per simulerat dygn            119          695
+   ```
+
+   - **Beståndet** fördubblas med timtick, och födslarna tredubblas. Vid
+     dygnstick krymper beståndet under året i alla fyra frön, och vid
+     timtick står det nära sin nivå.
+   - **Invandrarna halveras**, eftersom flödet över randen följer
+     förflyttningen och djuren sover.
+   - **Flockarna håller ihop längre**: 0,58 mot 0,42 kvar inom 50 m efter
+     tio dygn.
+   - **Intaget per djur är lägre** och djuren mindre. Per kilo kropp är
+     intaget 25,7 mot 22,5 g.
+   - **Kostnaden** per simulerat dygn är 5,8 gånger så hög, och per djur
+     och dygn omkring tre gånger. 150 år i `oppen6-256` blir omkring
+     9–11 timmar mot knappt 2.
+
+   Skillnaden är upplösningen, inte ett fel i någon av tickarna: vid
+   dygnstick väljs kursen en gång och hålls ett dygn, och sömnen, tarmens
+   fyllnad och flockens möten finns bara med timtick. Rökprovet
+   (`oppen6` 400 tick) täcker 17 dygn med timtick, mot 13 månader med
+   dygnstick.
+
 4. **Flockningens steg c**, synkroniseringen (`docs/synens-axlar.md` 11).
    Gemensam sömn ger en del av den gratis.
 

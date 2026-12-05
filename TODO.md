@@ -333,8 +333,10 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    bara ur vaken tid, *byggd i 0393*: djuren somnar 19–22 och vaknar i
    gryningen, populationen inom bruset mot 0392. Kalendern för de sovande
    sparar 10–15 % och är inte bitlik; *beslutat 5 december:* den byggs inte.
-   Nästa: de vakna djurens beslut och rörelse billigare (bitlikt), sedan
-   timticken som förval); (f)
+   De vakna djurens kostnad sänkt i 0395–0397 (bitlikt, 716 → omkring
+   590 ms per dygn i `oppen6-256`). *Timticken som förval mätt:* beståndet
+   fördubblas, födslarna tredubblas, flockarna håller ihop längre, och
+   kostnaden är 5,8 gånger per simulerat dygn; *beslut väntar*, avsnitt 4); (f)
    partitioneringen, med P8. Pingtakten är inte orsaken till utspridningen
    (falsifierat 4 december). Möten längs banan (nästa punkt) blir en
    förutsedd händelse i kalendern.
@@ -692,6 +694,7 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 
 | beslut | paket | var det står |
 |---|---|---|
+| timticken som förval: byta scenariernas `dt` till en timme (kostnad 5,8 gånger per simulerat dygn, beståndet fördubblat), och vad rökprovet ska täcka | P5 | varldens-skala 2.3 punkt 3 |
 | granskningens åtgärdslista: H0–H6 klara (0282–0286), 0281 avvisad; H7–H11 i P4 (skissat i geologin 7.10, bygget godkänt 1 december); H12 har källa (Reich 2008) | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
