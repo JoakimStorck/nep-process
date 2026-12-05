@@ -2849,11 +2849,12 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0415~~ | kameran i ett valt djurs ögon: klick på djuret eller dess markör vid siktet, V tillbaka till huvudkameran | bilden, instrument | **klart**, se nedan — prövat i headless Firefox: valet, följandet och återgången |
 | ~~0416~~ | plantans plats i cellen blir modellens: en funktion av id, likformigt i cellens sexhörning, i stället för bildens skiva som nådde in i grannens cell | floran, bilden | **klart**, se nedan — simuleringen bitlik (ingen läser platsen än); 16 190 av 16 190 plantor i egen cell |
 | ~~0417~~ | fröet står där det landade: spridningen räknade en landningspunkt men behöll bara cellen, och plantan fick cellens mitt | floran, bilden | **klart**, se nedan — plantorna +1,8 % i alla sex frön efter ett år, massan oförändrad; frön i moderns cell 32,9 → 27,5 % |
-| ~~0418~~ | djuren står där de betar: målet är en planta i målcellen i stället för cellens mitt, betet tar de närmaste plantorna först och djuret står vid den sista | betet, rörelsen | **klart**, se nedan — svältdöden 394 → 142 och skadorna 142 → 190 på ett år över sex frön; effekten ur betesvandringen, inte ur målplantan |
+| ~~0418~~ | djuren står där de betar: målet är en planta i målcellen i stället för cellens mitt, betet tar de närmaste plantorna först och djuret står vid den sista | betet, rörelsen | **klart**, se nedan — svältdöden 394 → 142 och skadorna 142 → 190 på ett år över sex frön; effekten ur betesvandringen, inte ur målplantan; hälften var en bugg, rättad i 0423 |
 | ~~0419~~ | V lämnar huvudkameran i djurets öga, med samma plats och blickriktning, i stället för där den var före valet | bilden | **klart**, se nedan — plats och rotation lika före och efter bytet, 6 cm över marken |
 | ~~0420~~ | följekameran låg en bildruta efter djuret, upp till 7 m när djuret flyttade sig, och såg då djurets egen kropp framför sig | bilden | **klart**, se nedan — eftersläpningen 0 i 2 400 bilder |
 | ~~0421~~ | kronskiktets lyft (0357) låg 10–16 cm över `hojdM` även intill kameran sedan 0359, så djur och plantor syntes nedsjunkna och följekameran hamnade under ytan (öppen punkt sedan 0365) | bilden | **klart**, se nedan — lyftet tonas in mellan 15 och 120 m igen, som i 0357 |
 | ~~0422~~ | räknaren i bilden räknade inte flödena över randen: `born` och `dead` var bara födslar och dödsfall i regionen, så `pop` gick inte att stämma av; invandrade och utvandrade på tråden, raden på svenska | bilden | **klart**, se nedan — protokoll 27; bitprov noll skillnad |
+| ~~0423~~ | betesvandringen (0418) drog ett djur som gått under ticken tillbaka till plantan det stod vid, i 69 % av fallen till exakt startpunkten och utan kostnad; bara det stående djuret går nu till betet | betet, rörelsen | **klart**, se nedan — svältdöden 394 (0417) → 142 (0418) → 273; hälften av 0418:s minskning var bindningen |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3080,6 +3081,72 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Bara det stående djuret går till betet (0423)
+
+Steg 2 i planen efter 0422 (användaren 5 december): förstå varför
+svältdöden föll med två tredjedelar i 0418, innan betet ur tuggan byggs.
+
+**Mätverktyget** `runs/takter/betesmatt.py` kopplar in sig i en körning
+utan att ändra den. Dödsorsaker och slutbestånd blev desamma som i de
+vanliga körningarna. Per tugga mäter det aptiten, Hollings tak, det
+ätbara i betesfönstret och det som togs. Per djur och tick mäter det
+rörelsepassets förflyttning, uppdelad efter vinnande anspråk och
+tidsbudgetens beslut.
+
+**Fynd 1, fönstret.** Med 0417 tog fönstret slut före taket i 2,5 % av
+tuggorna, och det ätbara i fönstret var då 0 g varje gång. Djuret stod i
+cellens mitt i ett avbetat fönster. Med 0418 hände det i 0,04 %.
+
+**Fynd 2, en bugg i 0418.**
+- Rörelsepassets förflyttning per tick föll från 0,047 till 0,029
+  cellbredder.
+- När flockning, sällskap eller värme vann stod djuren helt still i
+  73–79 % av tickarna, mot 11–21 % med 0417.
+- Drivkraften, tillåtelsen att röra sig, tröttheten, svagheten, vattnet
+  och marschfarten var desamma i båda versionerna.
+- Rörelsen själv gav noll steg i bara 2,6 % av fallen. Det var betet
+  efteråt som flyttade tillbaka djuret: närmaste plantan var ofta den
+  djuret stod vid före steget.
+- Av 24 228 betesvandringar efter en förflyttning (`oppen6` frö 1, 1 500
+  tick) gick 16 828 (69 %) tillbaka till exakt startpunkten och 86 % bakåt
+  mot färdriktningen.
+- Djuret betalade för steget och drogs tillbaka utan kostnad. Det band
+  det vid födan.
+
+**Ändringen:** `_perform_feeding` får veta om djuret gick under ticken,
+alltså om rörelsens fart var större än noll. Bara ett djur som inte gick
+flyttas till betet. Ett djur som gick betar de närmaste plantorna där det
+hamnade och står kvar där. Efter ändringen gick ingen av 19 776
+betesvandringar efter en förflyttning.
+
+**Mätt:** `oppen6`, ett år, sex frön, med `betesmatt.py`. Rökprovet och
+invariantsviten godkända.
+
+| | 0417 | 0418 | 0423 |
+|---|---|---|---|
+| svältdöd, summa | 394 | 142 | 273 |
+| skada i strid | 142 | 190 | 189 |
+| slutbestånd, medel | 81 | 87 | 80 |
+| intag per djur och tick, g | 1,55 | 1,63 | 1,65 |
+| rörelsens steg per djur och tick | 0,047 | 0,029 | 0,047 |
+| tuggor under halva aptiten | 5,4 % | 1,2 % | 4,1 % |
+| tuggor i ett tomt fönster | 2,5 % | 0,04 % | 1,4 % |
+
+- Ungefär hälften av 0418:s minskning av svälten var bindningen.
+- Det som står kvar, −31 % mot 0417, följer av att det stående djuret
+  flyttar fönstret med födan.
+- Striderna står kvar på 0418:s nivå, +33 % mot 0417. Det är inte
+  isolerat.
+- Svälten per frö (0417 → 0423): 70 → 41, 79 → 56, 47 → 53, 88 → 34,
+  22 → 27, 88 → 62.
+
+**Förbehåll:**
+- Ett djur som gått kan fortfarande dras tillbaka av betet om rörelsen
+  stoppades av vatten i första delsteget. Farten är då noll och djuret
+  räknas som stående.
+- De sex 0418-körningarna i tabellen är de från steg 2. 0419–0422 ändrar
+  inte banan.
 
 ### Invandrade och utvandrade i räknaren (0422)
 

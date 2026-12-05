@@ -5411,6 +5411,7 @@ class Agent:
         world: World,
         dt: float,
         allow_eat: float,
+        gick: bool = False,
     ) -> tuple[float, float, float, float, float, float, float, float, float, float]:
         """
         Returnerar (kg_levande, kg_detritus, energi_levande_J, energi_detritus_J,
@@ -5470,7 +5471,13 @@ class Agent:
         # betade. Före 0418 stod det kvar där rörelsen lämnat det, i
         # målcellens mitt, medan betesytan räknade med en bansträcka som
         # positionen aldrig gick.
-        if betesplats is not None:
+        #
+        # **Bara det stående djuret går till betet** (0423). Ett djur som har
+        # gått under ticken betar de närmaste plantorna där det hamnade och
+        # står kvar där. Förut drog betet det tillbaka: närmaste plantan var
+        # ofta den det stod vid, och i 69 % av fallen efter en förflyttning
+        # gick det tillbaka till exakt sin startpunkt, utan kostnad.
+        if betesplats is not None and not gick:
             self._ga_till_betet(float(betesplats[0]), float(betesplats[1]))
 
         herb_eff, scav_eff = diet_efficiency(diet)
@@ -5882,6 +5889,7 @@ class Agent:
             world=world,
             dt=dt,
             allow_eat=float(plan.allow_eat),
+            gick=float(speed) > 0.0,
         )
     
         activity = self._activity_proxy(

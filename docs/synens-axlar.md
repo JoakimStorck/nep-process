@@ -920,22 +920,36 @@ inte till cellens mitt). Plantan har en plats i cellen sedan 0417
 - **Betet tar de närmaste plantorna först.** Tuggan delas som förut, men
   plantorna inom betesfönstret tas i avståndsordning från djuret i stället
   för i cellernas och slotarnas ordning (`bete_uttag_kernel`).
-- **Djuret står vid den sista plantan det betade.** Kursen vänds längs
-  steget, och steget räknas in i bansträckan och nettoförflyttningen
-  (`Agent._ga_till_betet`). Arbetet är redan betalt: rörelsekostnaden och
-  betesytan läser födosökets bansträcka (`_bansträcka`). Uppmätt är
-  steget 0,09 cellbredder i median och högst 1,6, mot en betald
-  bansträcka på 5,1 i median, och det har aldrig överskridit den.
+- **Det stående djuret står vid den sista plantan det betade.** Kursen
+  vänds längs steget, och steget räknas in i bansträckan och
+  nettoförflyttningen (`Agent._ga_till_betet`). Arbetet är redan betalt:
+  rörelsekostnaden och betesytan läser födosökets bansträcka
+  (`_bansträcka`). Uppmätt är steget 0,09 cellbredder i median och högst
+  1,6, mot en betald bansträcka på 5,1 i median, och det har aldrig
+  överskridit den.
+- **Ett djur som har gått under ticken går inte till betet** (0423). Det
+  betar de närmaste plantorna där rörelsen förde det och står kvar där. I
+  0418 gick alla djur till betet, och närmaste plantan var ofta den djuret
+  stod vid före steget. Efter en förflyttning drogs det tillbaka till exakt
+  sin startpunkt i 69 % av fallen, utan kostnad. Det band djuren vid
+  födan och dämpade flockens, sällskapets och värmens rörelse.
 
-*Mätt* (`oppen6`, ett år, sex frön, mot 0417, dödsorsaker ur
-`--life-log`): svältdöden 394 → 142, skadorna i strid 142 → 190, slutbeståndet
-81 → 87 djur och massan 25,9 → 30,7 kg i medel. En variant med cellens mitt
-som mål gav svält 139 och skador 198: minskningen kommer ur betesvandringen
-och inte ur målplantan. Varför djuret svälter mindre när det står vid
-plantorna är inte isolerat. Sällskapsmåttet (samma närmaste kamrat tick
-efter tick) föll från 45 till 26 %, medan avståndet till närmaste
-artfrände är oförändrat: djur som valde samma cell stod förut på samma
-punkt.
+*Mätt* (`oppen6`, ett år, sex frön, `runs/takter/betesmatt.py`):
+
+| | 0417 | 0418 | 0423 |
+|---|---|---|---|
+| svältdöd, summa | 394 | 142 | 273 |
+| skada i strid | 142 | 190 | 189 |
+| slutbestånd, medel | 81 | 87 | 80 |
+| intag per djur och tick, g | 1,55 | 1,63 | 1,65 |
+| rörelsens steg per djur och tick, cellbredder | 0,047 | 0,029 | 0,047 |
+| tuggor i ett tomt betesfönster | 2,5 % | 0,04 % | 1,4 % |
+
+Hälften av 0418:s minskning av svälten var bindningen vid plantan, som
+0423 rättar. Det som står kvar, −31 %, kommer ur betesfönstret. Med 0417
+stod djuret i cellens mitt, och i 2,5 % av tuggorna fanns inget ätbart
+kvar i fönstret (0 g i varje sådan tugga). Det stående djuret flyttar nu
+fönstret med födan.
 
 ### Tuggningen — *Beslutat* att den räknas, *Förslag* form
 

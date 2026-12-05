@@ -285,8 +285,9 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    7–32 m per tick (37–45), medelbeståndet +33 %, födslarna oförändrade,
    sammanhållningen något sämre. *Platsen i cellen klar (0416–0418):*
    plantorna står där fröet landade, djuret går till en planta i målcellen,
-   betar de närmaste först och står vid den sista; svältdöden −64 % på ett
-   år, striderna +34 %. Kvar: betet ur tuggan (intaget), vilan och värmens
+   betar de närmaste först och står vid den sista om det står och betar;
+   svältdöden −31 % på ett år, striderna +33 % (0423 rättade 0418:s
+   bindning vid plantan, som stod för hälften av minskningen). Kvar: betet ur tuggan (intaget), vilan och värmens
    mål.
 4. **Sikten skyms av terrängen och växterna** (användaren 4 december,
    `docs/synens-axlar.md` 4): flockande djur ska hålla sig så nära varandra
