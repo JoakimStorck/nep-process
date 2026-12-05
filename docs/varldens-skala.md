@@ -510,6 +510,73 @@ kostnaden växer med det.
 4. **Flockningens steg c**, synkroniseringen (`docs/synens-axlar.md` 11).
    Gemensam sömn ger en del av den gratis.
 
+**Takterna efter tidskonstanterna — *Förslag* 5 december.** Användaren bad
+5 december om en profilering för att korta tiderna med timticken som
+förval:
+- takter efter processernas tidskonstanter;
+- uppdateringar spridda i tiden i stället för samtidiga vid fasta
+  klockslag;
+- vektorisering och andra lösningar som behåller resultatet.
+
+*Mätt* (`runs/takter/prof2.py` och `andel.py`, `oppen6-256`, timtick,
+frö 2, dygn 15–45, en process på ledig maskin, efter 0398): **536 ms per
+simulerat dygn med 87 djur.** Faunan bär omkring 90 %, 22 ms per tick.
+Medianticken tar 24,8 ms och den längsta 393 ms (florans veckopass). Den
+tyngsta procenten av tickarna bär 10 % av tiden.
+
+```
+pass                          ms/dygn   andel   per tick
+förflyttningen (move)          120      22 %    7,6 ms
+besluten (decision)            115      22 %    5,2 ms
+synen (sense)                   77      14 %    3,0 ms
+kroppen (body)                  73      14 %    3,0 ms
+världen och floran              57      11 %    veckopass 370 ms, dygnspass 5 ms
+  florans fröspridning          36       7 %    272 ms per veckopass
+  florans inkomst / tillväxt   6 / 4             48 / 34 ms per veckopass
+budgetens mål                   57      11 %    3,8 ms
+spatialindexet, ombyggnad       23       4 %    1,5 ms
+```
+
+Vad djuren gör (andel djurtimmar, dygn 15–25):
+- sover 37 %, vilar vakna 13 %;
+- står och betar vid målet 21 %;
+- termoreglering 11 %, flock 10 %, sällskap 6 %;
+- går mot ett betesmål 1,7 %.
+
+Synrundorna är 13,1 per tick. 12,0 av dem gäller djur i parningsläge,
+som enligt pingschemat sensar varje tick, och 5,8 av dessa djur sover.
+Schemat skrevs när ticken var ett dygn, så parningslägets synrunda gick
+från en gång per dygn till en gång per timme med 0398.
+
+*Inventeringen*, med uppskattad vinst per simulerat dygn av 536 ms:
+
+| | process | takt nu | tidskonstant | förslag | typ | vinst |
+|---|---|---|---|---|---|---|
+| B1 | spatialindexet | ombyggs varje tick, flora och fauna tillsammans | floran ändras i veckopasset, faunan varje tick | floran och faunan i var sitt index; florans byggs om bara när floran ändras | bitlik | ~20 ms |
+| B2 | florans fröspridning | 272 ms per veckopass | vecka | profilera och vektorisera | bitlik | ~15 ms |
+| B3 | synens små pass (sektorperceptet, genomsläppet, grannarna) | per synrunda | — | numbakärnor som 0396–0397 | bitlik | ~20 ms |
+| T1 | synrundan i parningsläge | varje tick (var ett dygn, nu en timme) | partnersökning: timmar | i tid, och inte för den som sover, som inte kan para sig (0391) | dynamik | ~30 ms |
+| T2 | budgetens mål | varje tick för varje betande | bladen ändras på dagar, utom där djuret själv betar | omprövas när målet nåtts, när djuret störs eller var n:e timme, spritt på id | dynamik | ~35 ms |
+| T3 | kroppens långsamma delar: fostret, kvävet, tillväxten, skadorna, åldrandet | varje tick | dagar till månader | en gång per dygn, spritt på id; energin och värmen kvar per timme | dynamik | ~30 ms |
+| T4 | det stående betande djurets beslut | varje tick | betesperioden: timmar | beslutet hålls tills platsen är avbetad, djuret störs eller n timmar gått, spritt på id; intaget räknas varje timme | dynamik | ~30 ms |
+| T5 | florans veckopass | alla celler samma tick | vecka | spritt över veckan i cellblock | dynamik | ±0 totalt, toppen 370 → ~5 ms |
+| T6 | `flora_eq_max_ticks` | 40 000 tick | — | i dygn | dynamik | — |
+
+Summan är uppskattningsvis 180–210 ms, alltså omkring 330 ms per dygn och
+5–6 timmar för 150 år i `oppen6-256`.
+
+- **T5** sänker toppen men inte summan. Den gäller bilden i realtid, där
+  en tick på 370 ms syns som ett hack, och kortar inte körtiden.
+- **Det stora steget** är att vektorisera besluten, rörelsen och kroppen
+  över alla djur i en SoA-form, i stället för per djur i Python. De bär
+  60 % av tiden. Det är ett större bygge och inte en patch, och det står
+  utanför planen.
+
+*Ordning, en ändring per commit:* de bitlika först (B1–B3), sedan
+takterna (T1–T4) en i taget. Varje takt mäts mot föregående med tolv frön
+i `oppen6`, eftersom födslarna har sd omkring 13 per frö. T5 och T6 kommer
+sist.
+
 **Beslutat 5 december (användaren):**
 
 1. **Djuren sover på natten.** De blir lugna vid solens nedgång och sover

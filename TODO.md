@@ -337,9 +337,10 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    590 ms per dygn i `oppen6-256`). *Timticken som förval mätt:* beståndet
    fördubblas, födslarna tredubblas, flockarna håller ihop längre, och
    kostnaden är 5,8 gånger per simulerat dygn; *förval sedan 0398*
-   (användaren 5 december), rökprovet 2 160 tick. Nästa: profilering och
-   takter efter tidskonstanterna, spridda i tiden, plus bitlika
-   vektoriseringar); (f)
+   (användaren 5 december), rökprovet 2 160 tick. *Profilerat:* 536 ms per
+   dygn i `oppen6-256`, faunan 90 %. Plan B1–B3 (bitlika) och T1–T6
+   (takter) i varldens-skala 2.3, "Takterna efter tidskonstanterna";
+   pågår); (f)
    partitioneringen, med P8. Pingtakten är inte orsaken till utspridningen
    (falsifierat 4 december). Möten längs banan (nästa punkt) blir en
    förutsedd händelse i kalendern.
