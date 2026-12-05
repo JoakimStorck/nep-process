@@ -572,6 +572,56 @@ Summan är uppskattningsvis 180–210 ms, alltså omkring 330 ms per dygn och
   60 % av tiden. Det är ett större bygge och inte en patch, och det står
   utanför planen.
 
+*Mätt efter 0399–0402* (`runs/takter/prof2.py`, samma körning som
+ovan): **472 ms per simulerat dygn med 93 djur**, mot 536 ms med 87, alltså
+−18 % per djur. 150 år i `oppen6-256` blir omkring 7 timmar.
+
+Fördelningen efter 0399–0402:
+
+| pass | ms per dygn | andel |
+|---|---|---|
+| förflyttningen | 123 | 26 % |
+| besluten | 114 | 24 % |
+| kroppen | 74 | 16 % |
+| världen och floran | 53 | 11 % |
+| synen | 50 | 11 % |
+| budgetens mål | 43 | 9 % |
+
+Per djur och tick (`runs/takter/perklass.py`, frö 2, dygn 15–25), i µs:
+
+| | sover | vilar vaket | står och betar | vaket, annat |
+|---|---|---|---|---|
+| djur per tick | 34,6 | 11,3 | 14,7 | 29,8 |
+| beslutet (`plan_actions`) | 38 | 36 | 45 | 52 |
+| rörelsen (`execute_action_plan`) | 19 | 16 | 81 | 83 |
+| kroppen (`Body.step`) | 25 | 24 | 25 | 26 |
+| synen (`build_inputs`) | 4 | 5 | 7 | 7 |
+
+Det som återstår är per djur och tick i Python. Tre vägar, alla större
+än en patch:
+
+- **Den vilandes beslut.** Bara väckarna (`NATTENS_VACKARE`) kan vinna,
+  men alla anspråk räknas, omkring 37 µs. Det är inte bitlikt att hoppa
+  över dem, eftersom `_samla_anspravk` har sidoeffekter:
+  - `_mate_search` höjer utforskningsdriften även hos den vilande;
+  - flockens anspråk bär minne.
+
+  Sidoeffekterna måste först flyttas ut ur anspråken. Vinsten är omkring
+  40 ms per dygn.
+- **T3, kroppens långsamma delar dagligen.** `Body.step` kostar 25 µs per
+  djur och tick oavsett tillstånd. Energin och värmen måste gå varje
+  timme, men fostret, kvävet, tillväxten, skadorna och åldrandet har
+  tidskonstanter på dagar. Det kräver att ledgern delas i en timdel och
+  en dygnsdel. Vinsten är högst 20–30 ms per dygn.
+- **Besluten och rörelsen vektoriserade** över alla djur i SoA-form, som
+  floran. De bär halva tiden. Det är det stora steget, och ett eget
+  paket.
+
+T4, den stående betarens beslut, hör till samma fråga som T2. Rörelsen för
+den som står kostar lika mycket som för den som går (81 mot 83 µs), och
+betet måste räknas varje timme. Vinsten ligger i vektoriseringen, inte i
+en glesare takt.
+
 *Spridning mot samling* (mätt med T2). Ett pass som är vektoriserat över
 djuren har en fast kostnad per anrop, och den betalas vid varje tick då
 någon omprövar. Att sprida omprövningen på id jämnar ut toppen men tar

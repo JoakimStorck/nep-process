@@ -21,7 +21,7 @@ for n in top: wrap(PO.Population,n,n,0)
 for n in ("_drift_system","_growth_system_flora","_dispersal_system_flora","_inkomst_system_flora"): wrap(PO.Population,n,n,1)
 wrap(WO.World,"step","World.step",1)
 wrap(PO.OrganismStore if hasattr(PO,"OrganismStore") else type(pop.store),"rebuild_spatial_index","rebuild_spatial_index",1)
-for n in ("_build_sector_percept","_acquire_neighbours","_kontaktrop","_strid_om_betet","_step_predation"): wrap(PO.Population,n,n,1)
+for n in ("_build_sector_percept","_acquire_neighbours","_kontaktrop","_strid_om_betet","_step_predation","_genomslapp"): wrap(PO.Population,n,n,1)
 SER=[]; TOT=[]
 for k in range(dagar*24):
     if k==start*24: MATA[0]=True
