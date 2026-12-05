@@ -20,9 +20,35 @@ with AI (Part IV). The outline is in `OUTLINE.md`.
   model's documents, code and sources (via `material/`); the author reworks
   them into his own voice. Chapter 28 (working with AI) is the author's own.
 - **As of.** The model changes while the book is written. Each chapter marks
-  the patch it describes (`\asof{0422}`); the status words of the model's
-  documents (Built, Measured, Decided, Proposed, Falsified) may follow into
-  the book (`\status{Proposed}`).
+  the patch it describes (`\asof{…}`); the status words of the model's
+  documents (Built, Measured, Decided, Proposed, Falsified) follow into the
+  book in the heading of each model box.
+
+## Format and typography
+
+- **Page:** 215 × 260 mm (8.5 × 10.25 in), two columns of 85 mm with an 8 mm
+  gap, 10 pt type. Changing the trim size later touches only the `geometry`
+  line in `book.tex`.
+- **In the model.** The recurring passages that describe how the model builds
+  what the surrounding text describes in nature stand in their own
+  environment, a lightly tinted green box with a rule on the left:
+
+      \begin{inmodel}[Built]
+      ...
+      \end{inmodel}
+
+  The optional argument is the status word (Built, Measured, Decided,
+  Proposed, Falsified) and appears in the box heading. A reader can follow the
+  natural history in the white text and the model in the boxes. Floats cannot
+  stand inside a box: put figures just before or after it.
+- **As of.** `\asof{0424}` right after `\chapter` puts the patch under the
+  chapter title. `\status{Open}` marks a status in running text.
+- **Figures and tables** take one column (`figure`, `\figplaceholder`) or both
+  (`figure*`, `table*`, `\figplaceholderwide`). A two-column float can never
+  appear on the page where it is defined, only at the top (or, with
+  `dblfloatfix`, the bottom) of a later page, so define it a page or two
+  before the text that refers to it. Final placement is tuned when the book
+  is typeset for print.
 
 ## Layout
 
@@ -44,8 +70,7 @@ with AI (Part IV). The outline is in `OUTLINE.md`.
     make clean               # remove build files
 
 Everything needed is in TeX Live on the reference machine (lualatex, biber,
-KOMA-Script). `\draftfalse` in `book.tex` hides working notes (`\note{…}`)
-and the markers of figures to come.
+KOMA-Script). `\draftfalse` in `book.tex` hides working notes (`\note{…}`).
 
 ## Sources and citations
 

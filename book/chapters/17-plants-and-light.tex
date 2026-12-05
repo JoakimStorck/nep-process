@@ -44,7 +44,8 @@ nitrogen and long-lived. A green herbaceous leaf is about 2 per cent
 nitrogen and 44 per cent carbon by dry weight \parencite[table~2]{vergutz-2012};
 fine roots are about 1 per cent nitrogen \parencite{gordon-2000}.
 
-In the model, a plant is a row in the same table that holds every living
+\begin{inmodel}[Built]
+A plant in the model is a row in the same table that holds every living
 thing, animals included.\note{cross-reference to chapter 4} Its mass is
 kept in kilograms of dry matter, divided into a root and a shoot, the shoot
 being leaves and stem. Beside the body the plant keeps a few accounts: a
@@ -67,6 +68,7 @@ simulated time. The first gathers income: the plant's claim on the soil,
 nitrogen, light, water and respiration. It changes no tissue. The second
 spends it: shedding litter, dying, allocating and growing, and finally
 dispersing seed.
+\end{inmodel}
 
 One question the model has not answered is what a model plant
 \emph{is}. Is it a genet, a tuft, a single shoot? The median plant weighs
@@ -133,9 +135,15 @@ back their cost quickly, to thick, tough, long-lived leaves that pay back
 slowly \parencite{wright-2004}. Herbaceous leaves sit near 50 grams per
 square metre.
 
-\subsection*{In the model}
-
-The model's light is built directly on these two sources.\status{Built}
+\figplaceholder{17-2}{Light extinction in a canopy: relative light against
+leaf area index for $k = 0.3$, $0.5$ and $0.9$, with Monsi and Saeki's
+meadows (leaf area 4--7, 2--3 per cent at the ground) and the model's
+stands marked.}
+\figplaceholder{17-3}{Light in layers: three plants of different height in
+one cell, each with its leaves from the ground to its top, and the share of
+light each receives.}
+\begin{inmodel}[Built]
+The model's light is built directly on these two sources.
 Leaf area is not stored but derived from the body at every pass: the living
 part of the shoot, less any leaf an animal has eaten, times a specific leaf
 area of 20 square metres per kilogram---Wright's 50 grams per square metre
@@ -160,14 +168,9 @@ world's latitude and continentality \parencite{new-2002}, and the
 photosynthetically active part of the radiation, 43 per cent, from eight
 years of measurements in Germany \parencite{morenocuenca-2025}.
 
-\figplaceholder{17-2}{Light extinction in a canopy: relative light against
-leaf area index for $k = 0.3$, $0.5$ and $0.9$, with Monsi and Saeki's
-meadows (leaf area 4--7, 2--3 per cent at the ground) and the model's
-stands marked.}
 
-\figplaceholder{17-3}{Light in layers: three plants of different height in
-one cell, each with its leaves from the ground to its top, and the share of
-light each receives.}
+
+
 
 What the model gets is a sparse stand. In the current world the leaf area
 index is about 0.5, against Monsi and Saeki's four to seven, so that some
@@ -189,6 +192,7 @@ the same over the whole world, with no slopes facing towards or away from
 the sun. And the standing dead cast no shade.\note{one sentence on how the
 image revealed leaves nine times too thin (SLA 182), cross-reference to
 chapter 25}
+\end{inmodel}
 
 \section{Photosynthesis and respiration}
 
@@ -235,9 +239,15 @@ one per cent of their carbon per day at 20\,°C. The values are calibrated
 against towers that measure the carbon flux of real ecosystems
 \parencite[table~2.2]{running-2015}.
 
-\subsection*{In the model}
-
-The model takes MOD17's grassland as a whole.\status{Built} Gross production
+\figplaceholderwide{17-4}{The path of carbon through a plant: light,
+interception, gross production with its cold and dry-air brakes, minus
+maintenance respiration, minus growth respiration, the water ceiling, the
+store, and finally body or seed.}
+\figplaceholder{17-6}{The seasons of production: production per quarter
+before and after MOD17 and the carbon store, against the seasonal shape of
+temperate grassland.}
+\begin{inmodel}[Built]
+The model takes MOD17's grassland as a whole. Gross production
 in a cell is the absorbed light times MOD17's efficiency, converted to
 plant tissue, times the world's two brakes for cold and dry air. Each
 plant's leaves and fine roots then respire at MOD17's rates, with the
@@ -262,10 +272,7 @@ We return to this in Chapter~\ref{ch:plant-lives}, because starvation
 replaced two older rules in the model---a fixed lifespan, and an
 adjustable penalty for seedlings in crowded cells.
 
-\figplaceholder{17-4}{The path of carbon through a plant: light,
-interception, gross production with its cold and dry-air brakes, minus
-maintenance respiration, minus growth respiration, the water ceiling, the
-store, and finally body or seed.}
+
 
 With MOD17 the model's production got the right seasons for the first
 time: highest in spring and early summer, almost nothing in winter, when
@@ -274,9 +281,7 @@ that Astrid Wingler and Deirdre Hennessy describe for temperate grassland
 \parencite[pp.~2, 4]{wingler-2016}. Roots became expensive to keep, and the
 share of the plant below ground fell.
 
-\figplaceholder{17-6}{The seasons of production: production per quarter
-before and after MOD17 and the carbon store, against the seasonal shape of
-temperate grassland.}
+
 
 The liberties: the brakes are computed once for the whole world, not per
 cell or per height; respiration is charged per kilogram of carbon, not per
@@ -285,6 +290,31 @@ root have their own nitrogen; supporting tissue costs nothing to maintain,
 which matters for the height of plants (Chapter~\ref{ch:plant-form}); and
 there is no leaf physiology: no light saturation, no sun and shade leaves,
 no carbon dioxide concentration.
+\end{inmodel}
+
+\begin{table*}[tbp]\centering\footnotesize
+\caption{The model's flora against temperate grassland. Two model worlds
+are shown: an older temperate world at 48°\,N and the current reference
+world at 30°\,N, which is drier; numbers from different worlds and
+versions are not directly comparable.}\label{tab:17-facit}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & real grassland & model, 48°\,N & model, 30°\,N \\
+\midrule
+production above ground (g\,m$^{-2}$\,yr$^{-1}$) & 197--1\,072 & 123--125 & --- \\
+production in total (g\,m$^{-2}$\,yr$^{-1}$) & 700--2\,000 & 231--233 & 83 \\
+leaf area index & 4--7 & 1.8--1.9 & 0.5 \\
+light at the ground & 2--3\,\% & c.\ 40\,\% & c.\ 80\,\% \\
+water per dry matter (kg\,kg$^{-1}$) & 180--300 & 200 & --- \\
+nitrogen on land (g\,m$^{-2}$) & c.\ 700 & 25--26 & 39 \\
+\bottomrule
+\end{tabular}
+\par\smallskip Sources: \textcite[table~6]{scurlock-2002};
+\textcite[table~5, p.~553]{monsi-1953}; \textcite{steduto-2012};
+\textcite{booth-2005}.
+\note{the 48°\,N column is from patch 0295, the 30°\,N column from 0385;
+a fresh comparison in one world is missing}
+\end{table*}
 
 \section{Water against carbon}
 
@@ -307,9 +337,11 @@ kilogram of dry matter, depending on how thirsty the air is. The evaporative
 demand itself is computed with the Penman--Monteith equation from radiation,
 temperature, humidity and wind \parencite[eq.~6]{allen-1998}.
 
-\subsection*{In the model}
-
-The model's plants transpire as FAO's crops do.\status{Built} A cell's
+\figplaceholder{17-7}{The price of water: kilograms of water per kilogram of
+dry matter against the evaporative demand, with the FAO range of 180--300
+and the model's year.}
+\begin{inmodel}[Built]
+The model's plants transpire as FAO's crops do. A cell's
 transpiration grows with the share of the ground its leaves cover and with
 the evaporative demand of the day, and falls when the soil has dried out
 beyond a threshold \parencite[eq.~84, tables 17 and 22]{allen-1998}. It is
@@ -340,9 +372,7 @@ inside the FAO's range. A calibrated constant used earlier had put it at
 almost 1\,200, and the flora had been starved of water for it; correcting
 it doubled production.
 
-\figplaceholder{17-7}{The price of water: kilograms of water per kilogram of
-dry matter against the evaporative demand, with the FAO range of 180--300
-and the model's year.}
+
 
 The liberties are worth naming. The water productivity applies to the
 biomass above ground, but the model lets the whole plant, roots included,
@@ -352,6 +382,7 @@ cell, without root depth. And because a flooded cell has no soil water at
 all in the model, a plant standing in a lake starves of drought---the wrong
 mechanism, since in a real flooded soil it is oxygen the roots lack. The
 model knows this and has a proposal for it (Chapter~\ref{ch:what-is-missing}).
+\end{inmodel}
 
 \section{The carbon store}
 
@@ -375,10 +406,9 @@ Mooney put the logic in economic terms: storage lets plants ``acquire
 resources at minimal cost and use them at times of maximal benefit''
 \parencite{bloom-1985}.
 
-\subsection*{In the model}
-
+\begin{inmodel}[Built]
 The plant's net income goes into a store with a ceiling of a fifth of the
-plant's mass, the middle of the winter range in leys.\status{Built} Carbon
+plant's mass, the middle of the winter range in leys. Carbon
 that does not fit is not taken up, since accumulated sugar inhibits
 photosynthesis; the water is transpired all the same. In the growth pass the
 store is divided: a share set by the plant's genes goes to seed, the rest
@@ -399,6 +429,7 @@ there is no brake in the cold: in the model, a plant with nitrogen to spare
 builds its store into tissue even in winter. A first attempt at such a
 brake depended on the length of the time step and was abandoned; a better
 form based on the leaf-growth measurements of John Peacock is a proposal.
+\end{inmodel}
 
 \section*{Where the model's meadow stands}
 
@@ -419,26 +450,3 @@ calibrated number with a measured one, and each has moved the model closer.
 The remaining distance is now a list of missing mechanisms, each with a
 name and a source, not a set of dials.
 
-\begin{table}[tbp]\centering\footnotesize
-\caption{The model's flora against temperate grassland. Two model worlds
-are shown: an older temperate world at 48°\,N and the current reference
-world at 30°\,N, which is drier; numbers from different worlds and
-versions are not directly comparable.}\label{tab:17-facit}
-\begin{tabular}{@{}lccc@{}}
-\toprule
- & real grassland & model, 48°\,N & model, 30°\,N \\
-\midrule
-production above ground (g\,m$^{-2}$\,yr$^{-1}$) & 197--1\,072 & 123--125 & --- \\
-production in total (g\,m$^{-2}$\,yr$^{-1}$) & 700--2\,000 & 231--233 & 83 \\
-leaf area index & 4--7 & 1.8--1.9 & 0.5 \\
-light at the ground & 2--3\,\% & c.\ 40\,\% & c.\ 80\,\% \\
-water per dry matter (kg\,kg$^{-1}$) & 180--300 & 200 & --- \\
-nitrogen on land (g\,m$^{-2}$) & c.\ 700 & 25--26 & 39 \\
-\bottomrule
-\end{tabular}
-\par\smallskip Sources: \textcite[table~6]{scurlock-2002};
-\textcite[table~5, p.~553]{monsi-1953}; \textcite{steduto-2012};
-\textcite{booth-2005}.
-\note{the 48°\,N column is from patch 0295, the 30°\,N column from 0385;
-a fresh comparison in one world is missing}
-\end{table}

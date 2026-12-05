@@ -1,6 +1,6 @@
 # Underlaget
 
-**Boken skrivs på engelska.** Underlaget är svenskt arbetsmaterial; kapitelutkasten i `chapters/` skrivs på engelska ur det.
+**Boken skrivs på engelska.** Underlaget är svenskt arbetsmaterial; kapitelutkasten i `chapters/` skrivs på engelska ur det. I utkasten står "I modellen" i miljön `inmodel` (tonad ruta med statusordet i rubriken), och figurerna anges i en eller två spalters bredd; se `book/README.md`.
 
 En fil per kapitel, med samma namn som kapitlets textfil i `chapters/`.
 Underlaget är **material för författaren**, inte bokens text och inte
@@ -51,9 +51,9 @@ högst ett par meningar, med patchnummer. Ingen krönika.
 
 ## Figurer
 
-| id | figur | typ | underlag i repot | läge |
-|---|---|---|---|---|
-| 17.1 | … | schema / diagram / bild | skript, data eller körning | finns / går att göra / måste ritas |
+| id | figur | typ | bredd | underlag i repot | läge |
+|---|---|---|---|---|---|
+| 17.1 | … | schema / diagram / bild | 1 spalt / 2 spalter | skript, data eller körning | finns / går att göra / måste ritas |
 
 ## Ännu inte i modellen
 

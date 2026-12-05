@@ -1,10 +1,12 @@
 % The book's main file. Build with `make` (latexmk, LuaLaTeX, biber).
+%
+% Format: 215 x 260 mm (8.5 x 10.25 in), two columns of 85 mm with an 8 mm
+% gap, 10 pt type. Figures take one column (\figplaceholder) or both
+% (\figplaceholderwide, figure*); wide tables use table*.
 \documentclass[
-  paper=170mm:240mm,  % trim size; change freely
-  fontsize=11pt,
-  DIV=10,
-  BCOR=8mm,
+  fontsize=10pt,
   twoside=true,
+  twocolumn=true,
   headings=normal,
   parskip=false,
   bibliography=totoc,
@@ -12,6 +14,11 @@
   numbers=noenddot,
 ]{scrbook}
 
+\usepackage[
+  paperwidth=215mm, paperheight=260mm,
+  inner=20mm, textwidth=178mm, columnsep=8mm,
+  top=20mm, bottom=24mm, headsep=7mm,
+]{geometry}
 \usepackage{fontspec}
 \usepackage[british]{babel}
 \usepackage[autostyle]{csquotes}
@@ -21,7 +28,8 @@
 \usepackage{amsmath}
 \usepackage{siunitx}
 \usepackage{booktabs}
-\usepackage{marginnote}
+\usepackage{dblfloatfix}  % two-column floats may also go to the page bottom
+\usepackage[skins,breakable]{tcolorbox}
 \usepackage[
   backend=biber,
   style=authoryear-comp,
@@ -37,23 +45,48 @@
 \graphicspath{{figures/}}
 
 % ---- The book's own macros ------------------------------------------------
+\definecolor{modelcolour}{HTML}{3D6B4F}
+
+% "In the model": the recurring passages that describe how the model builds
+% what the surrounding text describes in nature. A tinted box with a rule on
+% the left; the optional argument is the status word of the model's documents
+% (Built, Measured, Decided, Proposed, Falsified), shown in the heading.
+% Floats cannot stand inside the box: put figures just before or after it.
+\newtcolorbox{inmodel}[1][]{%
+  enhanced, breakable,
+  colback=modelcolour!7, colframe=modelcolour,
+  boxrule=0pt, leftrule=1.6pt, arc=0pt, outer arc=0pt,
+  left=5pt, right=5pt, top=2pt, bottom=4pt,
+  before skip=9pt, after skip=9pt,
+  colbacktitle=modelcolour!7, coltitle=modelcolour, titlerule=0pt,
+  toptitle=3pt, bottomtitle=0pt,
+  fonttitle=\footnotesize\sffamily\bfseries,
+  title={IN THE MODEL\hfill\mdseries\itshape #1},
+  before upper={\parindent=1em},
+}
+
 % Which version of the model a chapter describes: the model changes while the
-% book is being written. The argument is the patch number (e.g. 0422).
-\newcommand{\asof}[1]{\marginnote{\footnotesize\textsf{As of patch #1}}}
-% Status of a mechanism, as in the model's documents:
-% Built, Measured, Decided, Proposed, Falsified.
-\newcommand{\status}[1]{\marginnote{\footnotesize\textsf{\textit{#1}}}}
+% book is written. Put it right after \chapter; the argument is the patch.
+\newcommand{\asof}[1]{{\par\noindent\footnotesize\sffamily\color{modelcolour}%
+  As of patch #1\par}\medskip}
+% A status word in running text, outside an inmodel box.
+\newcommand{\status}[1]{{\footnotesize\sffamily\itshape\color{modelcolour}[#1]}}
 % Code and file names in running text.
 \newcommand{\code}[1]{\texttt{#1}}
 % A working note, visible in drafts, hidden in print: \drafttrue / \draftfalse
 \newif\ifdraft \drafttrue
 \newcommand{\note}[1]{\ifdraft\textcolor{red!60!black}{\footnotesize[#1]}\fi}
-% A figure that does not exist yet: a framed box with its description.
+% Figures that do not exist yet: one column, or both columns.
 \newcommand{\figplaceholder}[2]{%
   \begin{figure}[tbp]\centering
-  \fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\footnotesize\textsf{Figure to come: #1}}}
+  \fbox{\parbox[c][3.5cm][c]{0.92\linewidth}{\centering\footnotesize\sffamily Figure to come: #1}}
   \caption{#2}\label{fig:#1}
   \end{figure}}
+\newcommand{\figplaceholderwide}[2]{%
+  \begin{figure*}[tbp]\centering
+  \fbox{\parbox[c][5cm][c]{0.96\linewidth}{\centering\footnotesize\sffamily Figure to come: #1 (both columns)}}
+  \caption{#2}\label{fig:#1}
+  \end{figure*}}
 
 \title{Working Title}
 \subtitle{A simulated world and the real one it is built on}
