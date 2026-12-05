@@ -1,0 +1,4 @@
+scenario 'oppen6': terräng frö 1 relief 1 öppen region, band 3–100000 β1.4 H0.64 position 30°, 8.5°, sexhörning radie 36 (3997 celler), bördighet 4 (nutrient_input 1.840e-04), flora bördighetens tak a 1.32 kg, 40 djur i 2 fläck(ar) radie 12 vid tick 0, gruppavstånd 0/spridning 1, kost vaxtatare, fartskala 1
+[jämvikt] VARNING: 100 % av landcellerna har W utanför träningens 0.408–0.55 (median 1.377); skattningen klämmer W och gäller inte för den här världen
+[flora] start ur jämviktsskattningen: 16147 plantor, 33173 kg (skattat 34366), förna 84736 kg, fri näring 10123 kg på land
+head frö 11: n medel 79.1 slut 92, födslar 59, dödsfall 39, in 117; assimilerat 24.8 g/djurdygn; massa p50 0.89 kg; netto/dygn p50 0 m, bana/dygn p50 0 m; vilar 0.42 sover 0.39 väckt 0.0151; sover per timme 1.00 1.00 1.00 1.00 1.00 0.04 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.01 0.49 0.78 0.94 1.00 1.00; kvar inom 50 m efter 1/5/10 dygn 0.87 0.67 0.55; 1173 ms/dygn

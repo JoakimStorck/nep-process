@@ -1,0 +1,144 @@
+diff --git a/agent.py b/agent.py
+index 028c23c..e51cc33 100644
+--- a/agent.py
++++ b/agent.py
+@@ -3640,6 +3640,9 @@ class Agent:
+     # Tidsbudgetens mål (0374): None, () för att stå kvar, eller (x, y).
+     # Ägare: `Population._budget_mal`; läsare: rörelsen.
+     _mal: object = field(init=False, default=None, repr=False, compare=False)
++    # Bedömningen bakom ett mål att stå kvar (0402): (cell, bladtäthet i
++    # cellen, hungrig). Ägare: `Population._budget_mal`.
++    _mal_bedomd: object = field(init=False, default=None, repr=False, compare=False)
+     # Temperatur per riktningssektor i kroppsram, satt av sensingpasset.
+     _temp_sectors: object = field(init=False, default=None, repr=False, compare=False)
+     # Sittande vinnare i arbitreringen, för hysteresen.
+diff --git a/population.py b/population.py
+index 7c01616..9a5a2a6 100644
+--- a/population.py
++++ b/population.py
+@@ -403,6 +403,18 @@ class PopParams:
+     # stabilt och representerbart.
+     flora_meristem_frac: float = 0.10
+ 
++    # Budgetens mål för den som står och betar (0402, takternas T2,
++    # `docs/varldens-skala.md` 2.3). Med timtick stod en betare kvar på samma
++    # plats hela den vakna dagen (median 12 timmar) och målet byttes i 3–5 %
++    # av de stående löpen, men det räknades om varje timme
++    # (`runs/takter/malkoll.py`). Djuret lämnar fläcken när den tar slut
++    # (marginalvärdet): målet omprövas när den egna cellens blad fallit under
++    # `budget_utarmning` av värdet vid bedömningen, när djuret bytt cell eller
++    # när mättnaden slagit om, och annars var `budget_omprovning_dygn`, spritt
++    # på id. *Valda tal:* fyra timmar och hälften.
++    budget_omprovning_dygn: float = 4.0 / 24.0
++    budget_utarmning: float = 0.5
++
+     # Takt för rotens återgång mot `flora_root_alloc` när plantan betats ner.
+     # Utan den behåller en nedbetad planta hela sitt näringsanspråk: anspråket
+     # räknas ur rotmassan, och betningen rör inte roten. Nedbetade plantor blev
+@@ -7041,10 +7053,14 @@ class Population:
+         Intaget är oförändrat: den svepta ytan och Hollings tak räknas som
+         förut, nu kring den plats djuret står på.
+         """
+-        ag = [a for a in self.agents if a.body.alive]
+-        for a in ag:
+-            a._mal = None
+-        ag = [a for a in ag if getattr(a, "_sittande", "") in ("födosök", "svält")]
++        alla = [a for a in self.agents if a.body.alive]
++        ag = []
++        for a in alla:
++            if getattr(a, "_sittande", "") in ("födosök", "svält"):
++                ag.append(a)
++            else:
++                a._mal = None
++                a._mal_bedomd = None
+         if not ag:
+             return
+         store = self.store
+@@ -7052,8 +7068,57 @@ class Population:
+         nc = int(G.n_cells)
+         dt = float(ctx.dt)
+         steg_m = _ph.LENGTH_UNIT_M
++        keep = 1.0 + max(0.0, float(self.PP.flora_meristem_frac))
++
++        def _rho_i_celler(celler):
++            # Bladen ovanför meristemrefugen per m² i cellerna (0261, 0374),
++            # med plantorna sorterade på slot som i `bincount` nedan.
++            fl = np.asarray(store.flora_slots_in_cells(celler), dtype=np.int64)
++            fl = np.sort(fl[store.alive[fl] & (store.kind[fl] == 1)])
++            _m = store.mass[fl].astype(np.float64)
++            _r = store.flora_root_mass[fl].astype(np.float64)
++            _bl = np.maximum(0.0, np.maximum(0.0, _m - np.minimum(_m, _r))
++                             * (1.0 - store.structure[fl].astype(np.float64))
++                             - store.flora_leaf_deficit[fl].astype(np.float64))
++            atk = np.maximum(0.0, _bl - (keep - 1.0) * _r)
++            ci = store.cell_idx[fl].astype(np.int64)
++            ok = ci >= 0
++            return np.bincount(ci[ok], weights=atk[ok], minlength=nc)[:nc] \
++                / (_ph.LENGTH_UNIT_M ** 2)
++
+         xs = np.array([a.x for a in ag]); ys = np.array([a.y for a in ag])
+         c0 = G.cell_of_many(xs, ys).astype(np.int64)
++
++        # **Den som står och betar behåller sitt mål** (0402). Bedömningen
++        # står så länge djuret är kvar i samma cell, cellens blad inte fallit
++        # under `budget_utarmning` av värdet då, mättnaden inte slagit om och
++        # omprövningen inte infallit. Omprövningen infaller när `(tick + id)`
++        # är en multipel av perioden, så att djuren inte omprövar samtidigt.
++        n_om = max(1, int(round(float(self.PP.budget_omprovning_dygn) * DYGN
++                                / max(dt, 1e-30))))
++        kvar = []
++        for i, a in enumerate(ag):
++            b_ = a._mal_bedomd
++            if (b_ is not None and a._mal == () and int(c0[i]) == b_[0]
++                    and (int(self._tick) + int(a.id)) % n_om != 0
++                    and (a.onskat_intag_kg(dt) > 0.0) == b_[2]):
++                kvar.append(i)
++        if kvar:
++            celler_k = np.unique(c0[np.asarray(kvar, dtype=np.int64)])
++            rho_k = _rho_i_celler(celler_k)
++            ut = float(self.PP.budget_utarmning)
++            kvar = [i for i in kvar
++                    if not (rho_k[int(c0[i])] < ut * ag[i]._mal_bedomd[1])]
++        kvar_s = set(kvar)
++        for i, a in enumerate(ag):
++            if i not in kvar_s:
++                a._mal = None
++                a._mal_bedomd = None
++        if len(kvar_s) == len(ag):
++            return
++        sel = np.asarray([i for i in range(len(ag)) if i not in kvar_s], dtype=np.int64)
++        ag = [ag[i] for i in sel]
++        xs = xs[sel]; ys = ys[sel]; c0 = c0[sel]
+         per_r: dict = {}
+         for i, a in enumerate(ag):
+             if c0[i] < 0:
+@@ -7073,19 +7138,7 @@ class Population:
+             behov_c = behov_c[behov_c >= 0]
+         else:
+             behov_c = np.zeros((0,), dtype=np.int64)
+-        fl = np.asarray(store.flora_slots_in_cells(behov_c), dtype=np.int64)
+-        fl = np.sort(fl[store.alive[fl] & (store.kind[fl] == 1)])
+-        keep = 1.0 + max(0.0, float(self.PP.flora_meristem_frac))
+-        _m = store.mass[fl].astype(np.float64)
+-        _r = store.flora_root_mass[fl].astype(np.float64)
+-        _bl = np.maximum(0.0, np.maximum(0.0, _m - np.minimum(_m, _r))
+-                         * (1.0 - store.structure[fl].astype(np.float64))
+-                         - store.flora_leaf_deficit[fl].astype(np.float64))
+-        atk = np.maximum(0.0, _bl - (keep - 1.0) * _r)
+-        ci = store.cell_idx[fl].astype(np.int64)
+-        ok = ci >= 0
+-        rho_cell = np.bincount(ci[ok], weights=atk[ok], minlength=nc)[:nc] \
+-            / (_ph.LENGTH_UNIT_M ** 2)
++        rho_cell = _rho_i_celler(behov_c)
+         cx_all = np.asarray(G.cell_center_x, dtype=np.float64)
+         cy_all = np.asarray(G.cell_center_y, dtype=np.float64)
+         for r, ii in per_r.items():
+@@ -7115,6 +7168,8 @@ class Population:
+                     continue
+                 if dist[jj] == 0:
+                     ag[i]._mal = ()
++                    ag[i]._mal_bedomd = (int(c0[i]), float(rho_cell[int(c0[i])]),
++                                         bool(behov[k, 0] > 0.0))
+                 else:
+                     c = int(c0[i])
+                     ag[i]._mal = (float(cx_all[c] + gx[jj]), float(cy_all[c] + gy[jj]))

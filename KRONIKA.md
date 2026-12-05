@@ -3060,6 +3060,55 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
 
+### Budgetens mål kvar för den som står — prövat, inte infört (T2)
+
+Takternas T2 (`docs/varldens-skala.md` 2.3). *Falsifierat* som
+prestandavinst, och därför inte infört.
+
+**Mätt före** (`runs/takter/malkoll.py`, `oppen6`, frö 1–3, dygn 10–40):
+- en betare som står kvar (`_mal == ()`) behåller målet i 12 timmar i
+  median, alltså hela den vakna dagen;
+- målet byts i 3–5 % av de stående löpen.
+
+Ändå räknade `_budget_mal` om det varje timme.
+
+**Prövat** (diffen i `runs/takter/t2/t2.diff`): den stående behåller sitt
+mål så länge
+- den är kvar i samma cell,
+- cellens blad inte fallit under hälften av värdet vid bedömningen
+  (marginalvärdet),
+- mättnaden inte slagit om,
+- och dess omprövning inte infallit. Omprövningen kom var fjärde timme,
+  när `(tick + id)` var en multipel av perioden, så att djuren inte
+  omprövade samtidigt.
+
+**Utfall:**
+
+- Passet i `oppen6-256` (`runs/takter/bmkoll.py`, frö 2, dygn 10–25): 45
+  → 36 ms per dygn, av 461–469. Omkring tre av fyra stående hölls kvar.
+- I `oppen6`, frö 1–12, 150 dygn (`runs/takter/t2`), mot 0401:
+  - medelbestånd 71,8 → 66,9 (t −2,1);
+  - födslar 53,8 → 51,3 (t −0,7);
+  - assimilerat 25,9 → 26,9 g (t 1,3).
+
+**Varför vinsten uteblev** (`runs/takter/bmprof.py`): passets kostnad är
+fast per synviddsgrupp och tick, inte per djur:
+- `_genomslapp`, siktens genomsläpp i cellerna inom synvidden, 0,2 ms per
+  anrop;
+- speglingen i `cells_within_many`;
+- bladtätheten.
+
+Med omprövningen spridd på id omprövar några djur varje tick, och då
+betalas de fasta delarna varje tick ändå: 2,35 grupper per tick före och
+efter.
+
+Vinsten, 9 ms per dygn, motiverar inte en dynamikändring som lutar mot
+ett mindre bestånd.
+
+**Lärdom:** spridning i tiden lönar sig där kostnaden är per individ, och
+samling där den är per pass. De fasta delarna görs billigare bitlikt i
+stället.
+
 ### Parningslägets syn bara när djuret är vaket (0401)
 
 Takternas T1 (`docs/varldens-skala.md` 2.3). Parningsläget låser synen

@@ -556,7 +556,7 @@ från en gång per dygn till en gång per timme med 0398.
 | B2 | florans fröspridning | 272 ms per veckopass | vecka | profilera och vektorisera | bitlik | ~15 ms; *mätt*: två miljoner frön per pass och 1 700 etableringar, omkring 120 ns per frö. Celluppslaget i en kärna (0400) gav 20–25 ms per pass. Etableringsslingan (80 ms) är seriell därför att mutationens dragningar är sammanflätade per barn; den lämnas |
 | B3 | synens små pass (sektorperceptet, genomsläppet, grannarna) | per synrunda | — | numbakärnor som 0396–0397 | bitlik | ~20 ms |
 | T1 | synrundan i parningsläge | varje tick (var ett dygn, nu en timme) | partnersökning: timmar | i tid, och inte för den som sover, som inte kan para sig (0391) | dynamik | ~30 ms; *Byggt* 0401, bara vaken. Synepisoderna är korta med timtick (median 1–3 h, 40–63 % en timme, `runs/takter/episod.py`), så de vakna djurens pingar glesas inte ut |
-| T2 | budgetens mål | varje tick för varje betande | bladen ändras på dagar, utom där djuret själv betar | omprövas när målet nåtts, när djuret störs eller var n:e timme, spritt på id | dynamik | ~35 ms |
+| T2 | budgetens mål | varje tick för varje betande | bladen ändras på dagar, utom där djuret själv betar | omprövas när målet nåtts, när djuret störs eller var n:e timme, spritt på id | dynamik | ~35 ms; *prövat, inte infört*: 45 → 36 ms. Passets kostnad är fast per synviddsgrupp och tick, inte per djur, och spridningen på id gör att den betalas varje tick (KRONIKA, "Budgetens mål kvar för den som står") |
 | T3 | kroppens långsamma delar: fostret, kvävet, tillväxten, skadorna, åldrandet | varje tick | dagar till månader | en gång per dygn, spritt på id; energin och värmen kvar per timme | dynamik | ~30 ms |
 | T4 | det stående betande djurets beslut | varje tick | betesperioden: timmar | beslutet hålls tills platsen är avbetad, djuret störs eller n timmar gått, spritt på id; intaget räknas varje timme | dynamik | ~30 ms |
 | T5 | florans veckopass | alla celler samma tick | vecka | spritt över veckan i cellblock | dynamik | ±0 totalt, toppen 370 → ~5 ms |
@@ -571,6 +571,13 @@ Summan är uppskattningsvis 180–210 ms, alltså omkring 330 ms per dygn och
   över alla djur i en SoA-form, i stället för per djur i Python. De bär
   60 % av tiden. Det är ett större bygge och inte en patch, och det står
   utanför planen.
+
+*Spridning mot samling* (mätt med T2). Ett pass som är vektoriserat över
+djuren har en fast kostnad per anrop, och den betalas vid varje tick då
+någon omprövar. Att sprida omprövningen på id jämnar ut toppen men tar
+bort vinsten. Spridning lönar sig där kostnaden är per individ (kroppen,
+beslutet), och samling där den är per pass (budgetens mål, synens
+celluppslag). Veckopasset (T5) är det fall där toppen är själva problemet.
 
 *Ordning, en ändring per commit:* de bitlika först (B1–B3), sedan
 takterna (T1–T4) en i taget. Varje takt mäts mot föregående med tolv frön
