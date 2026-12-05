@@ -1,0 +1,73 @@
+% The book's main file. Build with `make` (latexmk, LuaLaTeX, biber).
+\documentclass[
+  paper=170mm:240mm,  % trim size; change freely
+  fontsize=11pt,
+  DIV=10,
+  BCOR=8mm,
+  twoside=true,
+  headings=normal,
+  parskip=false,
+  bibliography=totoc,
+  index=totoc,
+  numbers=noenddot,
+]{scrbook}
+
+\usepackage{fontspec}
+\usepackage[british]{babel}
+\usepackage[autostyle]{csquotes}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{booktabs}
+\usepackage{marginnote}
+\usepackage[
+  backend=biber,
+  style=authoryear-comp,
+  maxcitenames=2,
+  maxbibnames=10,
+  uniquename=false,
+  dashed=false,
+]{biblatex}
+\addbibresource{references.bib}
+\addbibresource{book-extra.bib}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+% ---- The book's own macros ------------------------------------------------
+% Which version of the model a chapter describes: the model changes while the
+% book is being written. The argument is the patch number (e.g. 0422).
+\newcommand{\asof}[1]{\marginnote{\footnotesize\textsf{As of patch #1}}}
+% Status of a mechanism, as in the model's documents:
+% Built, Measured, Decided, Proposed, Falsified.
+\newcommand{\status}[1]{\marginnote{\footnotesize\textsf{\textit{#1}}}}
+% Code and file names in running text.
+\newcommand{\code}[1]{\texttt{#1}}
+% A working note, visible in drafts, hidden in print: \drafttrue / \draftfalse
+\newif\ifdraft \drafttrue
+\newcommand{\note}[1]{\ifdraft\textcolor{red!60!black}{\footnotesize[#1]}\fi}
+% A figure that does not exist yet: a framed box with its description.
+\newcommand{\figplaceholder}[2]{%
+  \begin{figure}[tbp]\centering
+  \fbox{\parbox[c][3cm][c]{0.9\linewidth}{\centering\footnotesize\textsf{Figure to come: #1}}}
+  \caption{#2}\label{fig:#1}
+  \end{figure}}
+
+\title{Working Title}
+\subtitle{A simulated world and the real one it is built on}
+\author{Joakim Storck}
+\date{Draft, \today}
+
+\begin{document}
+\frontmatter
+\maketitle
+\tableofcontents
+
+\mainmatter
+\input{chapters/contents}
+
+\backmatter
+\printbibliography[title={References}]
+\end{document}

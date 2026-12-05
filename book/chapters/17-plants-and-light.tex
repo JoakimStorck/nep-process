@@ -1,0 +1,444 @@
+% Plants and Light. Material: material/17-plants-and-light.md
+% DRAFT lifted from the material notes (5 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
+\chapter{Plants and Light}\label{ch:plants-and-light}
+\asof{0422}
+
+Stand in a meadow in early summer and almost everything you see is a
+machine for turning light into carbon. Each leaf is a solar panel that also
+breathes, drinks and sweats. The meadow as a whole is an economy: light
+comes in from above, water from below, carbon dioxide from the air, and out
+of these the plants build their bodies, pay for their upkeep and set aside
+something for the next generation.
+
+This chapter follows that economy through a single plant. It asks how a
+plant makes carbon from light, and what takes that carbon away from it: the
+leaves of its neighbours, its own respiration, and the water that escapes
+through the same pores that let the carbon dioxide in. Each of these has
+been measured, sometimes for a century, and each has its counterpart in the
+model. By the end of the chapter the plant in the model should look like
+what it is: a small ledger of carbon, in which every entry---sunlight,
+interception, gross production, respiration, the price of water, the
+store---can be traced to a source. We will also see where the model's
+meadow falls short of a real one, and by how much.
+
+\section{What a plant is in the model}
+
+A plant is not built like an animal. An animal is a fixed design that grows
+larger; a plant is a colony of repeated units---shoots, leaves, roots---that
+are added, shed and replaced while the plant itself lives on. Botanists
+therefore distinguish the \emph{genet}, the genetic individual that grew
+from one seed, from its \emph{ramets}, the physiologically independent
+shoots or tufts it may consist of. In grasses and many herbs a single genet
+can spread clonally over a large area and become very old, while each of
+its shoots lives for a season or two.\note{source needed: clonal plant
+ecology, genet and ramet} The botanist Thomas Givnish wrote such a clone as
+a number of shoots, each with its leaves, its stem and the veins that serve
+them; it is the shoot, not the clone, that has a height
+\parencite[eq.~1]{givnish-1982}. We will meet the shoot again in the next
+chapter.
+
+The parts of a plant also differ in their economy. Leaves are rich in
+nitrogen and short-lived; wood and other supporting tissue are poor in
+nitrogen and long-lived. A green herbaceous leaf is about 2 per cent
+nitrogen and 44 per cent carbon by dry weight \parencite[table~2]{vergutz-2012};
+fine roots are about 1 per cent nitrogen \parencite{gordon-2000}.
+
+In the model, a plant is a row in the same table that holds every living
+thing, animals included.\note{cross-reference to chapter 4} Its mass is
+kept in kilograms of dry matter, divided into a root and a shoot, the shoot
+being leaves and stem. Beside the body the plant keeps a few accounts: a
+reserve of nitrogen, a pool of nitrogen and carbon set aside for seeds, a
+store of sugars that we come to at the end of this chapter, and the standing
+dead---withered leaves and straws that remain on the plant for a while
+before they fall.
+
+The composition of all this tissue is carried by a single number, the
+\emph{structural fraction}: the share of the dry matter that is supporting,
+non-living tissue. The rest is living, metabolising tissue, with 2 per cent
+nitrogen as in Vergutz's leaves. The structural fraction decides how much
+nitrogen a kilogram of plant costs, how long its tissue lasts, and how well
+it is digested by an animal that eats it. Since the plant's height became
+an inherited trait, the structural fraction follows from the height: a tall
+shoot needs more support.
+
+The model does its plant bookkeeping in two passes, both run once a week of
+simulated time. The first gathers income: the plant's claim on the soil,
+nitrogen, light, water and respiration. It changes no tissue. The second
+spends it: shedding litter, dying, allocating and growing, and finally
+dispersing seed.
+
+One question the model has not answered is what a model plant
+\emph{is}. Is it a genet, a tuft, a single shoot? The median plant weighs
+somewhere between a few hundred grams and a few kilograms, which is a tuft
+or a small clone rather than a blade of grass. Since a recent change its
+inner structure is explicitly a set of Givnish's shoots, which also points
+to the clone. But it does not spread clonally: it has one place in its
+cell and multiplies only by seed, and its seeds weigh a fifth of a
+kilogram---more like a cutting or a tuber than a grass seed weighing a
+milligram. At about one plant per twelve square metres, the density cannot
+be compared with field counts until the question is settled. The model
+carries the question openly, and so should this book.\status{Open}
+
+\figplaceholder{17-1}{The model plant's accounts: root and shoot (leaves
+and stem), standing dead, nitrogen reserve, seed pools and carbon store, with
+the weekly income and growth passes as arrows.}
+
+\section{Light in a stand}
+
+In 1953 two Japanese botanists, Masami Monsi and Toshiro Saeki, carried a
+light meter down through meadows and measured how much light was left at
+each level. They found that the logarithm of the light falls almost
+linearly with the leaf area above the meter:
+\begin{equation}
+  I = I_0\, e^{-k\,L},
+\end{equation}
+where $I_0$ is the light at the top of the canopy, $L$ the leaf area
+accumulated from the top down (square metres of leaf per square metre of
+ground) and $k$ an extinction coefficient \parencite[eq.~1]{monsi-1953}. It
+is the Beer--Lambert law of optics, carried over to a meadow, and it has
+been the starting point of canopy models ever since.\note{source needed for
+the claim about later canopy models}
+
+Three of their findings make the paper a classic.
+The extinction coefficient sorts plants by the angle of their leaves: it
+lay between 0.3 and 0.5 in grass stands, whose leaves stand upright, and
+above about 0.7 in stands of herbs and shrubs with broad horizontal leaves
+\parencite[table~5]{monsi-1953}.
+A meadow, secondly, is darker than a forest: at the ground in most of the
+herb stands only 2--3 per cent of the incoming light remained, with a leaf
+area of four to seven times the ground area, as in European forest
+\parencite[p.~553]{monsi-1953}.
+And a leaf has a compensation point. Below a certain light level its
+photosynthesis no longer pays for its own respiration---over a day, about
+3.7 per cent of full light for a sun leaf and 1.1 per cent for a shade leaf
+\parencite[p.~559]{monsi-1953}. Leaves below that level contribute nothing,
+``or they will be shed in time'' \parencite[p.~564]{monsi-1953}. It follows
+that a stand has an optimal leaf area: beyond it, new leaves only shade the
+old.
+
+Light also makes competition between plants lopsided. The plant with its
+leaves highest takes the light first and shades the lower ones, but not
+the other way round. Competition below ground, for nutrients and water, is
+thought to be closer to symmetric, roughly in proportion to the size of the
+roots \parencite{schwinning-1998}.
+
+How much leaf a plant gets for its investment varies enormously. The mass
+of a leaf per unit area spans two orders of magnitude, from about 14 to
+1\,500 grams per square metre. Ian Wright and colleagues gathered
+measurements of 2\,548 species from 175 sites and found that most of the
+variation in six leaf traits lies along a single axis, the \emph{leaf
+economics spectrum}: from thin, nitrogen-rich, short-lived leaves that pay
+back their cost quickly, to thick, tough, long-lived leaves that pay back
+slowly \parencite{wright-2004}. Herbaceous leaves sit near 50 grams per
+square metre.
+
+\subsection*{In the model}
+
+The model's light is built directly on these two sources.\status{Built}
+Leaf area is not stored but derived from the body at every pass: the living
+part of the shoot, less any leaf an animal has eaten, times a specific leaf
+area of 20 square metres per kilogram---Wright's 50 grams per square metre
+for herbs. The cell's canopy intercepts the fraction $1-e^{-kL}$ of the
+incoming light, with $k = 0.5$, the upper end of Monsi and Saeki's grass
+stands.
+
+The interception is then divided among the plants by height. Each plant is
+assumed to carry its leaves evenly from the ground to the top of its shoot,
+and receives the light that the leaves above it let through. Between two
+plants' tops the density of leaves is constant, so the layered sum has an
+exact closed form, and the shares of all the plants add up to precisely
+what the cell intercepts. Competition for light in the model is therefore
+asymmetric, as in Monsi and Saeki's meadows, while competition for
+nutrients is shared in proportion to root area.
+
+The light itself comes from the world's position and season: the sun's
+geometry from the formulas of the Food and Agriculture Organization's
+evapotranspiration manual \parencite{allen-1998}, the fraction of sunny
+hours fitted to the climate normals of the Climatic Research Unit for the
+world's latitude and continentality \parencite{new-2002}, and the
+photosynthetically active part of the radiation, 43 per cent, from eight
+years of measurements in Germany \parencite{morenocuenca-2025}.
+
+\figplaceholder{17-2}{Light extinction in a canopy: relative light against
+leaf area index for $k = 0.3$, $0.5$ and $0.9$, with Monsi and Saeki's
+meadows (leaf area 4--7, 2--3 per cent at the ground) and the model's
+stands marked.}
+
+\figplaceholder{17-3}{Light in layers: three plants of different height in
+one cell, each with its leaves from the ground to its top, and the share of
+light each receives.}
+
+What the model gets is a sparse stand. In the current world the leaf area
+index is about 0.5, against Monsi and Saeki's four to seven, so that some
+four-fifths of the light reaches the ground instead of a few per cent. In a
+stand that thin, layering hardly matters: in one measurement the lowest
+plant in a cell received 93 per cent of the light of the tallest. The
+mechanism for asymmetric competition is in place, but the meadow is not yet
+dense enough for it to bite. Leaves in the model never fall below Monsi and
+Saeki's compensation point, except in a twentieth of one per cent of the
+cells, and the planned rule that would shed them---giving plants a crown
+with a bare stem beneath---waits for a denser flora.
+
+The model takes a few liberties here. Every plant is a bush, with leaves
+all the way to the ground; there is no crown. One extinction coefficient
+serves all plants, so the difference between upright grass leaves and flat
+herb leaves does not exist. Specific leaf area is fixed and the same for
+everyone; making Wright's spectrum an inherited axis is a proposal. Light is
+the same over the whole world, with no slopes facing towards or away from
+the sun. And the standing dead cast no shade.\note{one sentence on how the
+image revealed leaves nine times too thin (SLA 182), cross-reference to
+chapter 25}
+
+\section{Photosynthesis and respiration}
+
+In the leaf, chlorophyll captures the energy of light, and the enzyme
+Rubisco uses it to bind carbon dioxide into sugar. In most temperate plants
+the binding is direct; in some grasses of warm climates a preliminary step
+first concentrates the carbon dioxide.\note{source needed: a plant physiology
+textbook for photosynthetic chemistry, C3 and C4} For a field over a season
+the most useful relation is much simpler. In the 1970s the British
+physicist John Monteith showed that the production of a crop is
+proportional to the light its leaves absorb: about three grams of dry
+matter per megajoule of absorbed photosynthetically active light, nearly
+constant across crops and seasons in England \parencite[cited in][p.~17]{ruimy-1995}.
+Natural vegetation is less efficient and more variable than crops
+\parencite[p.~17]{ruimy-1995}. When Anne Ruimy and colleagues compiled
+measurements of carbon dioxide exchange over closed canopies, the daily
+data fell on a line of 0.020 moles of carbon dioxide per mole of photons
+\parencite[table~2.2]{ruimy-1995}; with 4.57 moles of photons per megajoule
+\parencite{noriegagardea-2021}, that is about one gram of carbon per megajoule.
+
+Not all that a plant binds goes into growth. A plant breathes, and its
+respiration has two parts. \emph{Maintenance respiration} keeps living
+tissue alive---above all the constant turnover of proteins---and is roughly
+proportional to the tissue's nitrogen. Peter Reich and colleagues found
+across leaves, stems and roots an almost proportional relation between
+respiration and nitrogen; a herbaceous leaf with 2 per cent nitrogen
+respires roughly 3 per cent of its carbon a day at 20\,°C, and at the same
+nitrogen, roots and stems respire more than leaves
+\parencite[pp.~795--798]{reich-2008}. \emph{Growth respiration} is the cost
+of building new tissue, about a quarter of the new biomass
+\parencite[p.~9]{running-2015}. Respiration roughly doubles with every ten
+degrees.
+
+These pieces are put together, biome by biome, in one of the most
+consequential calculations in ecology. NASA's satellite product MOD17
+estimates the gross and net production of every square kilometre of land
+on Earth from the light absorbed by its vegetation, a light-use efficiency,
+and two brakes: cold mornings and dry air \parencite{running-2015}. For
+grassland, the efficiency is 0.86 grams of carbon per megajoule; the cold
+brake runs from zero at a daily minimum temperature of $-8$\,°C to nothing
+at 12\,°C; the dry-air brake from nothing at a small vapour pressure deficit
+to full closure at a large one; and leaves and fine roots respire just under
+one per cent of their carbon per day at 20\,°C. The values are calibrated
+against towers that measure the carbon flux of real ecosystems
+\parencite[table~2.2]{running-2015}.
+
+\subsection*{In the model}
+
+The model takes MOD17's grassland as a whole.\status{Built} Gross production
+in a cell is the absorbed light times MOD17's efficiency, converted to
+plant tissue, times the world's two brakes for cold and dry air. Each
+plant's leaves and fine roots then respire at MOD17's rates, with the
+temperature dependence of the source; the structural tissue does not
+respire, as the wood of grasslands does not in MOD17. What remains, after
+growth respiration, goes to the plant's store, limited by water as the next
+section describes.
+
+Taking the set as a whole was a deliberate choice. Before it, the model's
+light-use efficiency came from Ruimy's compilation, which measures an
+ecosystem's \emph{net} exchange in daylight, with much of the respiration
+already deducted. Adding respiration on top would have counted it twice.
+MOD17's efficiency is calibrated together with its respiration, and so they
+came in together.
+
+Respiration gave the model a mechanism it had lacked: a plant can starve.
+When respiration exceeds photosynthesis, the deficit is drawn from the
+store, and what the store cannot cover is paid in tissue. The plant shrinks
+in all its parts, and the nitrogen of the lost tissue returns to its
+reserve. A plant that cannot carry its own respiration starves to death.
+We return to this in Chapter~\ref{ch:plant-lives}, because starvation
+replaced two older rules in the model---a fixed lifespan, and an
+adjustable penalty for seedlings in crowded cells.
+
+\figplaceholder{17-4}{The path of carbon through a plant: light,
+interception, gross production with its cold and dry-air brakes, minus
+maintenance respiration, minus growth respiration, the water ceiling, the
+store, and finally body or seed.}
+
+With MOD17 the model's production got the right seasons for the first
+time: highest in spring and early summer, almost nothing in winter, when
+the cold damps photosynthesis and respiration takes the rest---the pattern
+that Astrid Wingler and Deirdre Hennessy describe for temperate grassland
+\parencite[pp.~2, 4]{wingler-2016}. Roots became expensive to keep, and the
+share of the plant below ground fell.
+
+\figplaceholder{17-6}{The seasons of production: production per quarter
+before and after MOD17 and the carbon store, against the seasonal shape of
+temperate grassland.}
+
+The liberties: the brakes are computed once for the whole world, not per
+cell or per height; respiration is charged per kilogram of carbon, not per
+kilogram of nitrogen as Reich's relation would allow once leaf, stem and
+root have their own nitrogen; supporting tissue costs nothing to maintain,
+which matters for the height of plants (Chapter~\ref{ch:plant-form}); and
+there is no leaf physiology: no light saturation, no sun and shade leaves,
+no carbon dioxide concentration.
+
+\section{Water against carbon}
+
+To take in carbon dioxide, a leaf must open the pores in its surface, the
+stomata, and through the same pores water vapour escapes. A plant sells
+water to buy carbon, and the price is set by the dryness of the air: the
+larger the vapour pressure deficit, the more water per gram of carbon. When
+the soil dries, the plant closes its stomata and loses its income of
+carbon.\note{source needed: stomatal physiology}
+
+The FAO's crop model AquaCrop turns this into a rule of thumb that holds
+remarkably well. Biomass is proportional to the water transpired divided
+by the evaporative demand of the air, and the constant of proportionality,
+the \emph{normalised water productivity}, is nearly the same for a species
+whatever the water stress, as long as nutrients suffice: 14--20 grams per
+square metre for plants with the common photosynthetic pathway, about 30
+for the warm-climate grasses \parencite[eq.~5, p.~240]{steduto-2012}. In
+everyday terms a temperate plant spends 180 to 300 kilograms of water on a
+kilogram of dry matter, depending on how thirsty the air is. The evaporative
+demand itself is computed with the Penman--Monteith equation from radiation,
+temperature, humidity and wind \parencite[eq.~6]{allen-1998}.
+
+\subsection*{In the model}
+
+The model's plants transpire as FAO's crops do.\status{Built} A cell's
+transpiration grows with the share of the ground its leaves cover and with
+the evaporative demand of the day, and falls when the soil has dried out
+beyond a threshold \parencite[eq.~84, tables 17 and 22]{allen-1998}. It is
+drawn from the soil water whether or not the plant is growing. The price of
+a kilogram of tissue in water follows from the evaporative demand and
+AquaCrop's water productivity, taken at 17 grams per square metre, the
+middle of the range: cheap on a cool spring day, dear on a dry summer one.
+
+The essential step is where the water bites. It does not limit growth; it
+limits the income of carbon. A plant's carbon is the smaller of what its
+light gives and what its transpiration can pay for---as in a real plant,
+where drought closes the stomata. Because seeds are paid for with carbon,
+water now limits reproduction too.
+
+That one connection gave the model its first case of \emph{disruptive
+selection}. Where water was the binding constraint, selection favoured
+plants with less structural tissue, which grow fast and cheaply; where
+nitrogen was binding, it favoured more. The same population was being
+pulled in two directions along a gradient of soil moisture. Before the
+change, water had limited only the growth of the body, a plant short of
+water set as many seeds as one that was not, and the share of roots was
+under no selection anywhere. The missing piece was not in the environment
+but in the mechanism.
+
+With the price derived from the evaporative demand, the model's
+transpiration ratio came out at about 200 kilograms of water per kilogram,
+inside the FAO's range. A calibrated constant used earlier had put it at
+almost 1\,200, and the flora had been starved of water for it; correcting
+it doubled production.
+
+\figplaceholder{17-7}{The price of water: kilograms of water per kilogram of
+dry matter against the evaporative demand, with the FAO range of 180--300
+and the model's year.}
+
+The liberties are worth naming. The water productivity applies to the
+biomass above ground, but the model lets the whole plant, roots included,
+pay at that price. It applies to well-fertilised crops, and in the model it
+does not fall when nitrogen is short. Plants draw water only from their own
+cell, without root depth. And because a flooded cell has no soil water at
+all in the model, a plant standing in a lake starves of drought---the wrong
+mechanism, since in a real flooded soil it is oxygen the roots lack. The
+model knows this and has a proposal for it (Chapter~\ref{ch:what-is-missing}).
+
+\section{The carbon store}
+
+Plants keep a store of non-structural carbohydrates: starch and soluble
+sugars, in grasses mostly fructans. In a synthesis of 179 species,
+Jordi Martínez-Vilalta and colleagues found that these make up about 10 per
+cent of dry weight on average, highest in leaves and lowest in stems, and
+highest and most variable in herbs. Starch is drawn down during the growing
+season and refilled in winter; the seasonal minimum is on average about
+half the maximum, and the store is seldom emptied
+\parencite{martinezvilalta-2016}. In grassland leys the water-soluble
+carbohydrates reach 13--28 per cent of the biomass in midwinter
+\parencite{hoglind-2016}.
+
+The store explains much of the grassland's year. In the cold, cell division
+and elongation are inhibited before photosynthesis is; the plant becomes
+limited by its sinks rather than its sources, and the sugars it still makes
+are stored as fructans that carry regrowth in spring
+\parencite[p.~2]{wingler-2016}. Arnold Bloom, Stuart Chapin and Harold
+Mooney put the logic in economic terms: storage lets plants ``acquire
+resources at minimal cost and use them at times of maximal benefit''
+\parencite{bloom-1985}.
+
+\subsection*{In the model}
+
+The plant's net income goes into a store with a ceiling of a fifth of the
+plant's mass, the middle of the winter range in leys.\status{Built} Carbon
+that does not fit is not taken up, since accumulated sugar inhibits
+photosynthesis; the water is transpired all the same. In the growth pass the
+store is divided: a share set by the plant's genes goes to seed, the rest
+to the body as far as nitrogen and the plant's adult size allow---the law
+of the minimum, to which we return in Chapter~\ref{ch:plant-lives}. What is
+not built in stays for later. A negative store, when respiration exceeds
+income, is a debt paid in tissue.
+
+The store raised production by a quarter, most of all in spring and early
+summer: carbon that used to be lost when growth was limited by nitrogen or
+size now waited until nitrogen allowed it to be used. The effect had the
+same sign and size in each of three independent runs, though the runs
+differed by more than a third among themselves.
+
+Two simplifications are worth knowing. The model's store has no floor: its
+plants will empty it without resistance, which real plants seldom do. And
+there is no brake in the cold: in the model, a plant with nitrogen to spare
+builds its store into tissue even in winter. A first attempt at such a
+brake depended on the length of the time step and was abandoned; a better
+form based on the leaf-growth measurements of John Peacock is a proposal.
+
+\section*{Where the model's meadow stands}
+
+How close does all this bring the model to a real meadow? Not very close yet
+(Table~\ref{tab:17-facit}). Production above ground is a fraction of a moist
+temperate grassland's, the leaf area a tenth or less, and most of the light
+reaches the ground. The model's nitrogen is an order of magnitude short of
+a real soil's, because the slow pool of humus is missing
+(Chapter~\ref{ch:nutrients}). Its plants never reach their adult size, and
+its seeds are ten thousand times too heavy (Chapter~\ref{ch:plant-lives}).
+
+What has changed is the nature of the gap. When this book's model was a
+few months younger, a long run gave a flora with a thirty-sixth of a
+grassland's production above ground, held down by a single calibrated
+number without a physical unit. Each step since---the price of water, the
+respiration and seasons of MOD17, the carbon store---has replaced a
+calibrated number with a measured one, and each has moved the model closer.
+The remaining distance is now a list of missing mechanisms, each with a
+name and a source, not a set of dials.
+
+\begin{table}[tbp]\centering\footnotesize
+\caption{The model's flora against temperate grassland. Two model worlds
+are shown: an older temperate world at 48°\,N and the current reference
+world at 30°\,N, which is drier; numbers from different worlds and
+versions are not directly comparable.}\label{tab:17-facit}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & real grassland & model, 48°\,N & model, 30°\,N \\
+\midrule
+production above ground (g\,m$^{-2}$\,yr$^{-1}$) & 197--1\,072 & 123--125 & --- \\
+production in total (g\,m$^{-2}$\,yr$^{-1}$) & 700--2\,000 & 231--233 & 83 \\
+leaf area index & 4--7 & 1.8--1.9 & 0.5 \\
+light at the ground & 2--3\,\% & c.\ 40\,\% & c.\ 80\,\% \\
+water per dry matter (kg\,kg$^{-1}$) & 180--300 & 200 & --- \\
+nitrogen on land (g\,m$^{-2}$) & c.\ 700 & 25--26 & 39 \\
+\bottomrule
+\end{tabular}
+\par\smallskip Sources: \textcite[table~6]{scurlock-2002};
+\textcite[table~5, p.~553]{monsi-1953}; \textcite{steduto-2012};
+\textcite{booth-2005}.
+\note{the 48°\,N column is from patch 0295, the 30°\,N column from 0385;
+a fresh comparison in one world is missing}
+\end{table}

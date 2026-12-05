@@ -1,61 +1,71 @@
-# Boken
+# The book
 
-En populärvetenskaplig bok om nep-process: simulering och metod (del I),
-konstgjort liv från von Neumann till i dag (del II), modellens värld och den
-verklighet den bygger på (del III), och hur världen byggdes — den icke-linjära
-iterationen och arbetet med AI-stöd (del IV). Dispositionen står i
-`DISPOSITION.md`.
+A popular-science book about nep-process, written in English:
+simulation and method (Part I), artificial life from von Neumann to the
+present (Part II), the model's world and the real world it is built on
+(Part III), and how the world was built: non-linear iteration and working
+with AI (Part IV). The outline is in `OUTLINE.md`.
 
-## Principer
+## Principles
 
-- **Det som blev.** Boken beskriver modellen som den är, inte krönikan över
-  dess ändringar. Historik tas med bara där den förklarar ett vägval; en och
-  annan återvändsgränd får plats. `KRONIKA.md` är råmaterial, inte förlaga.
-- **En bildningsresa.** Varje del av modellen beskrivs tillsammans med en
-  initierad genomgång av hur motsvarande fenomen fungerar i naturen.
-- **Populärvetenskap, inte dokumentation.** Centrala formler får stå i
-  löptexten, sparsamt. Modellens fullständiga beskrivning finns i `docs/`.
-- **Författarens röst.** All löptext skrivs av författaren. Underlaget är
-  material, inte text.
-- **Läget.** Modellen ändras medan boken skrivs. Varje kapitel märker vilken
-  patch det beskriver (`\laget{0417}`), och statusorden från grunddokumenten
-  (Byggt, Mätt, Beslutat, Förslag, Falsifierat) får följa med in i boken
-  (`\status{Förslag}`).
+- **What became.** The book describes the model as it is, not the chronicle
+  of its changes. History appears only where it explains a choice; the odd
+  dead end has its place. `KRONIKA.md` is raw material, not a template.
+- **A journey of learning.** Each part of the model is described together
+  with an informed account of how the corresponding phenomenon works in
+  nature.
+- **Popular science, not documentation.** Central formulas may appear in the
+  running text, sparingly. The model's full description lives in `docs/`.
+- **Drafts and the author's voice.** Chapter drafts are lifted from the
+  model's documents, code and sources (via `material/`); the author reworks
+  them into his own voice. Chapter 28 (working with AI) is the author's own.
+- **As of.** The model changes while the book is written. Each chapter marks
+  the patch it describes (`\asof{0422}`); the status words of the model's
+  documents (Built, Measured, Decided, Proposed, Falsified) may follow into
+  the book (`\status{Proposed}`).
 
-## Katalogerna
+## Layout
 
-| sökväg | innehåll |
+| path | contents |
 |---|---|
-| `bok.tex` | huvudfilen: KOMA `scrbook`, LuaLaTeX, babel svenska, biblatex/biber |
-| `kapitel/` | en `.tex` per kapitel (författarens text); `innehall.tex` binder ihop dem |
-| `underlag/` | en `.md` per kapitel: material ur grunddokument, kod och källor (mallen i `underlag/README.md`) |
-| `litteratur.bib` | **genererad** ur `refs/README.md` av `verktyg/refs_till_bib.py`; redigeras inte för hand |
-| `bok-egen.bib` | källor som bara boken behöver (främst del II) |
-| `figurer/` | färdiga figurer som boken inkluderar |
-| `figurskript/` | skripten som gör figurerna ur `runs/` och koden, ett per figur, namngivna efter figurens id (`17-1-ljuset-i-bestandet.py`) |
-| `verktyg/` | `skapa_skelett.py` (dispositionen → kapitelfiler), `refs_till_bib.py` |
+| `book.tex` | main file: KOMA `scrbook`, LuaLaTeX, babel British English, biblatex/biber |
+| `chapters/` | one `.tex` per chapter; `contents.tex` ties them together |
+| `material/` | one `.md` per chapter (in Swedish): notes from the model's documents, code and sources; template in `material/README.md`; `contradictions.md` lists places where the documents lag behind the code |
+| `references.bib` | **generated** from `refs/README.md` by `tools/refs_to_bib.py`; never edited by hand |
+| `book-extra.bib` | sources only the book needs (mainly Part II) |
+| `figures/` | finished figures included by the book |
+| `figure-scripts/` | scripts that make the figures from `runs/` and the model's code, one per figure, named by figure id (`17-1-light-in-a-stand.py`) |
+| `tools/` | `make_skeleton.py` (outline → chapter files), `refs_to_bib.py` |
 
-## Bygga
+## Building
 
-    cd book && make          # latexmk -lualatex; bib-filen görs om när refs/README.md ändrats
-    make bib                 # bara bib-filen
-    make rent                # ta bort byggfiler
+    cd book && make          # latexmk -lualatex; the bib file is remade when refs/README.md changes
+    make bib                 # only the bib file
+    make clean               # remove build files
 
-Allt som behövs finns i TeX Live på referensmaskinen (lualatex, biber,
-KOMA-Script). `\utkastfalse` i `bok.tex` döljer arbetsanteckningarna (`\anm{…}`).
+Everything needed is in TeX Live on the reference machine (lualatex, biber,
+KOMA-Script). `\draftfalse` in `book.tex` hides working notes (`\note{…}`)
+and the markers of figures to come.
 
-## Källor och citat
+## Sources and citations
 
-Nyckeln är refs-filens namn utan ändelse: `\textcite{muller-2013}`,
-`\parencite[tabell 5]{muller-2013}`. Källor som förankrar något i modellen
-hör hemma i `refs/` och `refs/README.md` enligt regeln där; källor som bara
-boken behöver läggs i `bok-egen.bib`.
+The key is the refs file name without extension: `\textcite{muller-2013}`,
+`\parencite[table 5]{muller-2013}`. Sources that anchor something in the
+model belong in `refs/` and `refs/README.md`, by the rule there; sources the
+book alone needs go in `book-extra.bib`.
 
-## Figurer
+## Figures
 
-Figurer ur modellen görs av skript, så att de kan göras om när modellen
-ändras. Ett skript läser körningar i `runs/` (som inte versionshanteras)
-eller anropar modellens egna funktioner, och skriver till `figurer/`.
-Skisser och scheman som ritas för hand läggs direkt i `figurer/` med källfilen
-bredvid (svg). Bilder ur webbklienten kräver ett fotoläge utan HUD-text;
-det finns inte ännu.
+Figures from the model are made by scripts, so that they can be remade when
+the model changes. A script reads runs in `runs/` (not under version
+control) or calls the model's own functions, and writes to `figures/`.
+Sketches and schematics drawn by hand go straight into `figures/` with their
+source (svg) beside them. Until a figure exists, the text uses
+`\figplaceholder{id}{description}`. Images from the web client need a photo
+mode without the HUD text; it can be done without code changes through
+`webbprov.py --js`, hiding `#hud`, `#konv` and `#selftest`.
+
+## Language
+
+The book is in English. The material notes, commit messages and the rest of
+the project remain in Swedish, as CLAUDE.md prescribes.

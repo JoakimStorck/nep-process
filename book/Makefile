@@ -1,17 +1,17 @@
-.PHONY: bok bib skelett rent
+.PHONY: book bib skeleton clean
 
-bok: litteratur.bib
-	latexmk -lualatex -interaction=nonstopmode -halt-on-error bok.tex
+book: references.bib
+	latexmk -lualatex -interaction=nonstopmode -halt-on-error book.tex
 
-litteratur.bib: ../refs/README.md verktyg/refs_till_bib.py
-	python3 verktyg/refs_till_bib.py
+references.bib: ../refs/README.md tools/refs_to_bib.py
+	python3 tools/refs_to_bib.py
 
 bib:
-	python3 verktyg/refs_till_bib.py
+	python3 tools/refs_to_bib.py
 
-skelett:
-	python3 verktyg/skapa_skelett.py
+skeleton:
+	python3 tools/make_skeleton.py
 
-rent:
-	latexmk -C bok.tex
-	rm -f bok.bbl bok.run.xml
+clean:
+	latexmk -C book.tex
+	rm -f book.bbl book.run.xml
