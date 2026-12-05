@@ -114,6 +114,17 @@ utvärderingarna görs när en vald milstolpe är nådd.
   facittabellen. Den skrivs som rapport i `rapporter/` i IMRAD-form med en
   åtgärdslista, och TODO justeras efter den. Förlagan är
   `rapporter/2026-11-30-floran-500-ar.md`.
+- **Faunans korta mätningar har låg upplösning** (*mätt 5 december*, 0390).
+  Faunans ändringar mäts med 400 tick och fyra frön i `oppen6-256`.
+  Födslarna per frö har där sd 13 kring ett medel på omkring 28, i både
+  `oppen6` och `oppen6-256` (`runs/p0390`). Över fyra frön har skillnaden
+  mellan två varianter sd omkring 37 mot en summa på omkring 110. Bara
+  effekter över ungefär 60 % syns då på två standardavvikelser, och en
+  effekt på 10 % kräver omkring 150 frön.
+  *Förslag:* en ändring vars effekt på bestånd eller födslar ska avgöras
+  mäts med fler frön, minst tolv i `oppen6` (en minut per frö på ledig
+  maskin), eller med längre körningar. Ett utfall "inom bruset" skrivs med
+  brusets storlek.
 - **500 år är aldrig ett regelbundet test.** Det är ett experiment som görs
   när det är särskilt motiverat, som M0, där frågan gällde historieberoende
   och tidsskalor.
