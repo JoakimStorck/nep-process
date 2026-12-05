@@ -2833,6 +2833,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0399~~ | spatialindexet delat i flora och fauna: florans byggs om bara när florans medlemskap ändrats, `id -> slot` när den läses; betets kärna fogar ihop dem per cell | takterna B1, P5 punkt 5 (e) | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis), 13–20 ms av 520–570 per dygn i `oppen6-256` |
 | ~~0400~~ | `Grid.cell_of_many_spegel` i en numbakärna (`grid_karnor.py`), för alla anropare: fröregnet, synen, temperaturen, kadavren | takterna B2–B3, P5 punkt 5 (e) | **klart**, se nedan — bitlikt; fröpasset 233 → 214 ms, 4–5 ms per dygn i `oppen6-256` |
 | ~~0401~~ | parningsläget låser synen bara när djuret är vaket: sovande och vilande pingar efter schemat, och ett vaket djur i parningsläge pingar direkt | takterna T1, P5 punkt 5 (e) | **klart**, se nedan — 12 frön: inget mått skiljer sig signifikant (beståndet +6, t 1,9), kostnaden −14 % per djur |
+| ~~0402~~ | siktens genomsläpp (`_genomslapp`) förs ut ring för ring i en numbakärna; växternas `exp` stannar i numpy | takterna B3, P5 punkt 5 (e) | **klart**, se nedan — bitlikt (981 anrop på verklig data, tre bitprov), 13–15 ms av 485–505 per dygn i `oppen6-256` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3059,6 +3060,41 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Siktens genomsläpp i en numbakärna (0402)
+
+Takternas B3, och den fasta kostnaden som T2 visade
+(`docs/varldens-skala.md` 2.3). `_genomslapp` (0375) förde ut
+genomsläppet och horisonten ring för ring längs siktlinjens
+föräldrakedja, med fancy indexing över alla djur och celler, omkring
+tjugo ringar per anrop. Det kostade 0,13 ms per anrop utöver
+bladtätheten (`runs/takter/bmprof.py`). Funktionen har tre anropare:
+- sektorperceptet;
+- synens grannuppslag;
+- budgetens mål.
+
+**Ändringen** (prestanda): `fauna_karnor.genomslapp_kernel` gör samma
+kedja djur för djur, med cellerna sorterade på ring, så att föräldern är
+klar före barnet. Ordningen cachas per synvidd. Kvar i numpy:
+- växternas genomsläpp `exp(−k · LAD · L)`, eftersom numpys `exp` kan
+  skilja en ulp från libm;
+- bladtäthetens uppslag;
+- höjderna.
+
+Kärnan gör samma operationer som numpyvägen, element för element:
+- kvoterna `(elev − e0) / d` och `(elev + öga − e0) / d`;
+- produkten och maximum, där NaN släpps igenom som i `np.maximum`;
+- slutligen multiplikationen med 0 eller 1.
+
+**Prov:**
+- `runs/takter/gskoll.py` jämför med den gamla numpyvägen på verklig data
+  (`oppen6`, frö 4, 12 dygn): 981 anrop och 1,4 miljoner celler, alla
+  bitlika;
+- bitprovet mot ren HEAD i `oppen6` med timtick (2 160 tick) och med
+  dygnstick (400), och i `oppen6-256` (360): noll skillnad.
+
+**Tid** (`oppen6-256`, dygn 10–30, HEAD och patchen samtidigt): 504 → 489
+och 484 → 471 ms per dygn.
 
 ### Budgetens mål kvar för den som står — prövat, inte infört (T2)
 

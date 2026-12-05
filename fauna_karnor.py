@@ -151,3 +151,51 @@ def bete_uttag_kernel(cells, idx_cells, idx_starts, cell_slots,
                         take[kk] = 0.0
                     break
     return sl, m, s, D0, take, n_ed
+
+
+@njit(cache=True)
+def genomslapp_kernel(t_cell, elev, eyes, d_m, par, ring, ordning):
+    """
+    Siktlinjens kedja i `Population._genomslapp` (prestanda, bitlikt med
+    numpyvägen): genomsläppet och horisonten förs ut ring för ring längs
+    föräldrakedjan, och målet stängs där terrängen reser sig över linjen.
+
+    `t_cell` är växternas genomsläpp per cell, räknat i numpy av anroparen
+    (`exp`). `ordning` är cellerna sorterade på ring, så att föräldern
+    alltid är klar före barnet. Samma operationer som numpyvägen, element
+    för element: `(elev − e0) / d`, `(elev + öga − e0) / d`, produkten och
+    maximum.
+    """
+    n, m = t_cell.shape
+    tau = np.ones((n, m), dtype=np.float64)
+    horis = np.empty(m, dtype=np.float64)
+    for a in range(n):
+        e0 = elev[a, 0] + eyes[a]
+        for i in range(m):
+            horis[i] = -np.inf
+        for k in range(ordning.shape[0]):
+            i = ordning[k]
+            if ring[i] == 0:
+                continue
+            p = par[i]
+            tau[a, i] = tau[a, p] * t_cell[a, p]
+            if ring[p] > 0:
+                ang = (elev[a, p] - e0) / d_m[p]
+            else:
+                ang = -np.inf
+            hp = horis[p]
+            # np.maximum: NaN släpps igenom.
+            if hp != hp or ang != ang:
+                horis[i] = np.nan
+            else:
+                horis[i] = hp if hp >= ang else ang
+        for i in range(m):
+            if ring[i] > 0:
+                mal = (elev[a, i] + eyes[a] - e0) / d_m[i]
+            else:
+                mal = np.inf
+            if mal >= horis[i]:
+                tau[a, i] = tau[a, i] * 1.0
+            else:
+                tau[a, i] = tau[a, i] * 0.0
+    return tau

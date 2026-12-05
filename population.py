@@ -25,7 +25,7 @@ import json
 import time as _time
 
 import phenotype as _ph
-from fauna_karnor import bete_uttag_kernel
+from fauna_karnor import bete_uttag_kernel, genomslapp_kernel
 from phenotype import (
     _T_SOC,
     _T_DIET,
@@ -5090,19 +5090,19 @@ class Population:
             elev = np.asarray(el, dtype=np.float64)[cc] * _ph.LENGTH_UNIT_M
         else:
             elev = np.zeros((n, m))
-        e0 = elev[:, 0] + eyes
-        with np.errstate(divide="ignore", invalid="ignore"):
-            ang = np.where(ring[None, :] > 0, (elev - e0[:, None]) / d_m[None, :], -np.inf)
-            mal = np.where(ring[None, :] > 0, (elev + eyes[:, None] - e0[:, None]) / d_m[None, :], np.inf)
-        tau = np.ones((n, m), dtype=np.float64)
-        horis = np.full((n, m), -np.inf)
-        for d in range(1, int(ring.max()) + 1):
-            ii = np.flatnonzero(ring == d)
-            pp = par[ii]
-            tau[:, ii] = tau[:, pp] * t_cell[:, pp]
-            horis[:, ii] = np.maximum(horis[:, pp], ang[:, pp])
-        tau *= (mal >= horis)
-        return tau
+        # Kedjan ring för ring i en numbakärna (0402, prestanda, bitlik med
+        # den tidigare numpyvägen, som förde ut alla djur ring för ring med
+        # fancy indexing över (n, m): 0,13 ms per anrop).
+        key = ("sikt_ordning", int(r_max))
+        ordning = self._sector_cache.get(key)
+        if ordning is None:
+            ordning = np.argsort(ring, kind="stable").astype(np.int64)
+            self._sector_cache[key] = ordning
+        return genomslapp_kernel(
+            np.ascontiguousarray(t_cell), np.ascontiguousarray(elev),
+            np.ascontiguousarray(np.asarray(eyes, dtype=np.float64)),
+            np.asarray(d_m, dtype=np.float64), np.asarray(par, dtype=np.int64),
+            np.asarray(ring, dtype=np.int64), ordning)
 
     def _sector_tables(self, r_max: int, S: int):
         """Offset, avstånd, sektorindex och vikt per cell i grannskapet. Cachad."""
