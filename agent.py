@@ -3714,6 +3714,12 @@ class Agent:
     _mal: object = field(init=False, default=None, repr=False, compare=False)
     # Temperatur per riktningssektor i kroppsram, satt av sensingpasset.
     _temp_sectors: object = field(init=False, default=None, repr=False, compare=False)
+    # Värmens gradient ur `_temp_sectors`, `(sektorerna, gx, gy)`, och
+    # flockens tyngdpunkt och kurssumma ur `_soc_sectors`,
+    # `(sektorerna, cx, cy, hx, hy)`. Räknas en gång per synrunda (0412):
+    # sektorerna sätts bara när djuret sensar och ändras aldrig efteråt.
+    _varme_grad: object = field(init=False, default=None, repr=False, compare=False)
+    _soc_summa: object = field(init=False, default=None, repr=False, compare=False)
     # Sittande vinnare i arbitreringen, för hysteresen.
     _sittande: str = field(init=False, default="", repr=False, compare=False)
     # Strömmens förskjutningsbidrag för innevarande tick, lagt av
@@ -4263,6 +4269,7 @@ class Agent:
         neighbour_heading: float | None = None,
         neighbour_memory=None,
         vilar: bool = False,
+        Tloc: float | None = None,
     ) -> list:
         """
         Bygg samtliga anspråk på rörelseriktningen.
@@ -4350,14 +4357,27 @@ class Agent:
                 float(self.body.Tb), float(self.AP.Tb_min)) > 0.0:
             _ts = None
         if _ts is not None and len(_ts):
-            _Tloc = float(world.temperature_at(self.x, self.y)) \
-                if hasattr(world, "temperature_at") else float(np.mean(_ts))
+            # `plan_actions` har redan slagit upp temperaturen i samma punkt
+            # (0412).
+            if not hasattr(world, "temperature_at"):
+                _Tloc = float(np.mean(_ts))
+            elif Tloc is not None:
+                _Tloc = float(Tloc)
+            else:
+                _Tloc = float(world.temperature_at(self.x, self.y))
             _stress = styrning.kold_stress(float(self.AP.Tb_set), _Tloc)
-            _S = len(_ts)
-            _dev = np.asarray(_ts, dtype=np.float64) - float(np.mean(_ts))
-            _angT = (np.arange(_S) + 0.5) * (2.0 * math.pi / _S)
-            _gx = float(np.sum(_dev * np.cos(_angT)))
-            _gy = float(np.sum(_dev * np.sin(_angT)))
+            # Gradienten beror bara på sektorerna och räknas en gång per
+            # synrunda (0412).
+            _vg = self._varme_grad
+            if _vg is None or _vg[0] is not _ts:
+                _S = len(_ts)
+                _dev = np.asarray(_ts, dtype=np.float64) - float(np.mean(_ts))
+                _angT = (np.arange(_S) + 0.5) * (2.0 * math.pi / _S)
+                _vg = (_ts, float(np.sum(_dev * np.cos(_angT))),
+                       float(np.sum(_dev * np.sin(_angT))))
+                self._varme_grad = _vg
+            _gx = _vg[1]
+            _gy = _vg[2]
             if abs(_gx) + abs(_gy) > 1e-9:
                 bias_varme = clamp(
                     self._signed_angle(math.atan2(_gy, _gx)) / math.pi, -1.0, 1.0)
@@ -4662,10 +4682,18 @@ class Agent:
                 _F, _HX, _HY = _soc
                 _S = len(_F)
                 if _S:
-                    _angS = (np.arange(_S) + 0.5) * (2.0 * math.pi / _S)
-                    _w = np.asarray(_F, dtype=np.float64)
-                    _cx = float(np.sum(_w * np.cos(_angS)))
-                    _cy = float(np.sum(_w * np.sin(_angS)))
+                    # Summorna beror bara på sektorerna och räknas en gång
+                    # per synrunda (0412).
+                    _ss = self._soc_summa
+                    if _ss is None or _ss[0] is not _soc:
+                        _angS = (np.arange(_S) + 0.5) * (2.0 * math.pi / _S)
+                        _w = np.asarray(_F, dtype=np.float64)
+                        _ss = (_soc, float(np.sum(_w * np.cos(_angS))),
+                               float(np.sum(_w * np.sin(_angS))),
+                               float(np.sum(_HX)), float(np.sum(_HY)))
+                        self._soc_summa = _ss
+                    _cx = _ss[1]
+                    _cy = _ss[2]
                     if abs(_cx) + abs(_cy) > 1e-9:
                         # Kohesion mot grannskapets tyngdpunkt, inte mot den
                         # närmaste: djur som svänger mot närmaste artfrände
@@ -4676,8 +4704,8 @@ class Agent:
                     if _fa is not None and (abs(_fa[0]) + abs(_fa[1])) > 1e-9:
                         _hx, _hy = float(_fa[0]), float(_fa[1])
                     else:
-                        _hx = float(np.sum(_HX))
-                        _hy = float(np.sum(_HY))
+                        _hx = _ss[3]
+                        _hy = _ss[4]
                     if abs(_hx) + abs(_hy) > 1e-9:
                         b_ali = clamp(self._signed_angle(math.atan2(_hy, _hx))
                                       / math.pi, -1.0, 1.0)
@@ -5687,6 +5715,7 @@ class Agent:
             neighbour_heading=(float(detected.heading) if detected is not None else None),
             neighbour_memory=nb_mem,
             vilar=bool(self._vilar),
+            Tloc=Tloc,
         )
         # **Natten** (0391, `docs/varldens-skala.md` 2.3, användarens beslut
         # 5 december). Det lugna eller sovande djuret fattar inga vardagliga

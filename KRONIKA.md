@@ -2843,6 +2843,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0409~~ | betets klämning mot noll gäller bara de tuggade cellerna, inte hela cellfältet per tugga | P12 E3 | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis, loggarna bytelika), 359 → 338 ms per dygn i `oppen6-256` |
 | ~~0410~~ | hela tuggan i en numbakärna: uttaget, skrivningarna till store och summorna; numpyvägen står kvar som referens | P12 E3 | **klart**, se nedan — bitlikt (tuggkoll 96 000 tuggor, fyra bitprov, sluttillståndet bitvis), 308 → 287 ms per dygn i `oppen6-256` |
 | ~~0411~~ | nätets utdata avkodas för alla djur på en gång i beslutspasset; avkodningen i `plan_actions` står kvar som referens | P12 E4 | **klart**, se nedan — bitlikt, 288 → 284 ms per dygn (inom bruset) |
+| ~~0412~~ | värmens gradient och flockens sektorsummor räknas en gång per synrunda, inte varje tick; temperaturen slås upp en gång per djur | P12 E4 | **klart**, se nedan — bitlikt, 316 → 292 ms per dygn (omkring 8 %) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3069,6 +3070,34 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Anspråkens sektorsummor en gång per synrunda (0412)
+
+P12 etapp E4, andra patchen. Prestandapatch, bitlik.
+
+**Mätt före.** I anspråken (`_samla_anspravk`, 0,28 s i profilen) gjorde
+värmens bäring och flockens kohesion ett tiotal numpyanrop per djur och
+tick: `mean`, `arange`, `cos`, `sin` och `sum` på sex sektorer. Därtill slog
+anspråken upp temperaturen en gång till i samma punkt som `plan_actions`
+redan hade slagit upp den.
+
+**Mekanismen.** Sektorerna (`_temp_sectors`, `_soc_sectors`) är rader ur
+matriserna som synen bygger. De sätts bara när djuret sensar och ändras
+aldrig efteråt. Gradienten och summorna beror bara på dem. De räknas nu
+när en ny rad kommer och sparas med raden som nyckel (`_varme_grad`,
+`_soc_summa`, jämförda med `is`). Övriga tick läses de ur förrådet.
+Temperaturen tas från `plan_actions`; det är samma anrop med samma punkt.
+
+**Prövat.**
+- **Bitprovet** mot 0411 (fyra körningar): noll skillnad utom tidtagningen.
+- **Sluttillståndet** är bitlikt, och poplogg och livslogg är bytelika.
+
+**Utfall.** `oppen6-256`, dygn 15–25, frö 2, tre omgångar: 322, 312 och 315
+ms per dygn före, 294, 295 och 288 efter. Maskinen gick långsammare än vid
+0411 (290 för nästan samma kod), så den relativa vinsten, omkring 8 %, är
+talet att lita på. Det är mer än profilen förutsade (omkring 0,07 av
+besluten 0,73 s). Profilerns kostnad per anrop överskattar inte de små
+numpyanropen lika mycket som Pythonraderna.
 
 ### Nätets utdata avkodade samlat (0411)
 

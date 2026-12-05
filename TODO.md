@@ -722,7 +722,8 @@ och med sluttillståndet bitvis.
    en kärna (0410, ~20 ms per dygn). *Klart* på passnivå: resten (aptit,
    matsmältning, kadaver, exkrement) är utspritt på småfunktioner.
 5. **E4** besluten: anspråken, valet och vägkostnaden. Utdata avkodas
-   samlat (0411, ~4 ms per dygn).
+   samlat (0411, ~4 ms per dygn); sektorsummorna en gång per synrunda
+   (0412, ~8 %).
 6. **E5** ägarskapet till store; samlandet försvinner.
 ---
 
