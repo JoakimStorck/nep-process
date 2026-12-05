@@ -2821,6 +2821,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0388~~ | speglingen över randen element för element i ren Python för högst 64 punkter, i stället för numpys väg per varv | prestanda, P5 punkt 5 (e) | **klart**, se nedan — bitlikt; med 0387 388 → 290 µs per djur och tick vid timtick |
 | ~~0389~~ | fröregnets celler speglar bara fröna utanför regionen, samma räkning som 0387 | prestanda, P8 | **klart**, se nedan — bitlikt; spridningen 114 → 47 ms per tick, hela ticken 144 → 69 i `oppen6-256-utan-fauna` |
 | ~~0390~~ | invandring i grupp: mallen och dess flock, där varje kamrat följer med med sannolikheten lika med affiniteten, vid samma randcell med samma kurs och med relationerna kopierade | randen, P5 punkt 7 | **klart**, se nedan — födslarna och beståndet inom frönas brus, sammanhållningen något bättre |
+| ~~—~~ | prestanda: fröregnets cellslag i en numbakärna (samma flyttal, bitlikt) — profilen under last gav 2 av spridningens 9 sekunder | prestanda, P8 | **falsifierat** 5 december, se nedan — 37,0 → 36,5 ms per tick, inom bruset; inte infört |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3046,6 +3047,28 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Falsifierat: fröregnets cellslag i numba (5 december)
+
+Profilen efter 0389 (`oppen6-256-utan-fauna`, 20 spridningspass) gav
+`_axial_round`, `_pos_to_rowcol` och `_i_rutan` tillsammans 2,0 av
+spridningens 9,3 sekunder. Det tydde på omkring 100 ms per pass.
+
+Prövat: en numbakärna (`grid._rutans_cell_nb`) med samma flyttalsuttryck i
+samma ordning och `np.rint` för avrundningen till jämnt. Den var bitlik:
+
+- 1,8 miljoner punkter i ett tätt rutnät över cellernas kanter och hörn,
+  och slumpade punkter i float32 och float64: lika;
+- `oppen6` 400 tick och `oppen6-256` 60 tick: noll skillnad.
+
+**Utfall** (`--pass-timing`, tick 30–170, HEAD och patchen samtidigt):
+spridningen 37,0 → 36,5 ms per tick och hela ticken 56,0 → 54,9. Det är
+inom bruset, och ändringen infördes inte.
+
+Profilen togs medan femtio andra körningar gick (lastmedel 95). Numpys
+stora arrayoperationer begränsas då av minnesbandbredden och blir flera
+gånger långsammare. På en lättare lastad maskin var cellslaget aldrig
+någon stor post. En profil av minnesbundna pass tas på ledig maskin.
 
 ### Invandring i grupp (0390)
 
