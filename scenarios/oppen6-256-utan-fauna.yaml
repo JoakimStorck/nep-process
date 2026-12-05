@@ -5,7 +5,7 @@
 # ur jämviktsmodellen. Kontrollen till betningsmätningarna och florans
 # jämviktsmätning på den öppna regionen.
 #
-# **Ogiltigt:** slutsatser om jämvikt före tick 15 000
+# **Ogiltigt:** slutsatser om jämvikt före dygn 15 000
 # (docs/scenariers-anatomi.md 4). Jämviktsstarten är utanför sitt
 # träningsområde här, eftersom fuktindex W har median 1,38 mot träningens
 # 0,41–0,55.
@@ -14,7 +14,7 @@ namn: oppen6-256-utan-fauna
 varld:
   radie: 147         # sexhörning om 65 269 celler, nära 256²
   rand: oppen
-  dt: 0.03285488408386209   # ett dygn, 1/30,436875 månad (0250)
+  dt: 0.03285488408386209   # ett dygn (0250); utan fauna har timticken (förval sedan 0398) inget att räkna: världen och floran går i egna takter
   bordighet: 4.0
   latitud: 30.0
   longitud: 8.5

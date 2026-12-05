@@ -95,15 +95,18 @@ commitmeddelanden och dokument skrivs på svenska.
 Rökprov (invariantsviten ska godkännas):
 
     python run_headless.py --scenario scenarios/oppen6.yaml \
-        --ticks 400 --seed 1 --stats --report-every 400 --check-every 100
+        --ticks 2160 --seed 1 --stats --report-every 720 --check-every 240
+
+(90 dygn med timtick sedan 0398; före 0398 400 tick, alltså 13 månader.)
 
 Bitprov för icke-dynamiska ändringar: samma kommando på ren HEAD respektive
 arbetsträdet, diffa utskrifterna med tidtagningsrader bortfiltrerade
 (`ms/tick`, `uppstart`, `på …s`). Noll skillnad krävs.
 
-Tidsåtgång att räkna med innan ett kommando startas: rökprovet tar under en
-minut; f6-256-skala kostar ~10–40 s i uppstart plus ~45 ms/tick vid jämvikt på
-ledig maskin (p205, efter 0202 och 0204), så
+Tidsåtgång att räkna med innan ett kommando startas: rökprovet tar omkring
+40 s; `oppen6-256` kostar ~10–40 s i uppstart plus omkring 0,6 s per
+simulerat dygn med timtick (0397, ~25 ms/tick), så 150 år blir omkring tio
+timmar, och
 långkörningar (tiotusentals tick) startas i bakgrunden med `nohup … &` mot
 en egen katalog under `runs/`.
 
@@ -129,8 +132,9 @@ vid sidan av.
   passet ändras båda vägarna.
 - Traitsemantik ägs av `phenotype.py`, mutation och arv av `genetics.py` —
   ny biologisk logik byggs där och anropas från passen.
-- Tidsenheten är **månader**, och ticken är ett dygn sedan 0250:
-  `dt = world.DYGN = 1/30,436875` → 30,4 tick per månad.
+- Tidsenheten är **månader**, och ticken är en timme sedan 0398:
+  `dt = world.TIMME = world.DYGN / 24` → 730,5 tick per månad (ett dygn
+  0250–0397; scenarierna utan fauna har kvar dygnet).
   `--world-every` räknar simulerade månader, inte tick.
 - `_flora_slots()` cachas per tick; andra `rebuild_spatial_index`-anropet
   per tick är no-op via smutsflaggan — bryt inte de invarianterna.

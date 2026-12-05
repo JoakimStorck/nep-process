@@ -2829,6 +2829,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0395~~ | prestanda: budgetens mål räknar bladtätheten bara i cellerna inom de betandes synvidd, inte för hela floran varje tick | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick och timtick; `oppen6-256` med timtick 72 → 49 ms per dygn i passet |
 | ~~0396~~ | prestanda: vägkostnaden i en numbakärna (`fauna_karnor.kostnad_vag_kernel`), samma uttryck prov för prov | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick och timtick; 0,054 → 0,007 ms per anrop, `oppen6-256` med timtick 663 → 613 ms per dygn |
 | ~~0397~~ | prestanda: betets uppslag, det ätbara och den giriga tuggan i en numbakärna (`fauna_karnor.bete_uttag_kernel`); summorna och skrivningarna kvar i numpy | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick och timtick; uttaget 80 → 50 ms per dygn, `oppen6-256` med timtick 613 → 588 ms per dygn |
+| ~~0398~~ | timticken är förval: `world.TIMME`, `WorldParams.dt` och `dt` i `oppen6` och `oppen6-256`; scenarierna utan fauna behåller dygnet; rökprovet 2 160 tick | takterna, P5 punkt 5 (e) | **klart**, se nedan — mätt före beslutet (`runs/timtick/forval`): beståndet fördubblat, flockarna håller ihop längre, kostnaden 5,8 gånger per simulerat dygn |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3054,6 +3055,38 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Timticken är förval (0398)
+
+Användaren beslöt 5 december att timticken blir förval, efter mätningen i
+`runs/timtick/forval` (`docs/varldens-skala.md` 2.3, byggordningens punkt
+3).
+
+**Ändringen:**
+
+- `world.TIMME = DYGN / 24`, och `WorldParams.dt` är `TIMME`.
+- `dt` i `oppen6` och `oppen6-256` är en timme, och kommentarernas
+  tickantal i `oppen6-256` är omräknade till dygn.
+- Scenarierna utan fauna behåller dygnet: världen och floran går i egna
+  takter (dygn och vecka), och timticken skulle bara lägga till tomma
+  tick.
+- Rökprovet i CLAUDE.md är 2 160 tick (90 dygn, omkring 40 s); förut 400
+  tick, alltså 13 månader.
+
+**Utfallet** är mätningen före beslutet (`oppen6-256`, frö 1–4, 365
+dygn, efter 0397). Dygnstick mot timtick:
+
+- medelbestånd 209 → 409 (summa) och födslar 102 → 343;
+- invandrare 1 270 → 577;
+- par kvar inom 50 m efter tio dygn 0,42 → 0,58;
+- assimilerat 35,3 → 28,0 g per djur och dygn;
+- kostnad 119 → 695 ms per simulerat dygn, med åtta processer samtidigt.
+
+Rökprovet med de nya scenarierna godkänns (invariantsviten).
+
+**Kvar i tick:** `PopParams.flora_eq_max_ticks` (40 000) är florans
+jämviktsdetektors hårda gräns. Den var 110 år vid dygnstick och är 4,6 år
+med timtick. Den tas upp i inventeringen av takterna.
 
 ### Betets uttag i en numbakärna (0397)
 

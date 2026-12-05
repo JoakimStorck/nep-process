@@ -66,6 +66,10 @@ def clamp(x: float, lo: float, hi: float) -> float:
 # 365,2425 / 12 = 30,436875 dygn. Tidssteget var 0,02 månader, ett arv från
 # den första versionen då enheten var sekunder; se docs/varldens-skala.md §2.
 DYGN = 1.0 / 30.436875
+# En timme, förvalets tick sedan 0398 (användarens beslut 5 december,
+# docs/varldens-skala.md 2.3): sömnen, tarmens fyllnad och flockens möten
+# finns bara när ticken är kortare än dygnet.
+TIMME = DYGN / 24.0
 # Millimeter vattenpelare per längdenhet (10 m). Terrängen och sjöarnas nivåer
 # står i längdenheten, markvattnet och magasinen i mm (0275).
 MM_PER_LANGDENHET = 10_000.0
@@ -82,7 +86,7 @@ class WorldParams:
     # 3R² + 3R + 1 celler (`Grid.radie`, varldens-skala 5.3). Noll på torusen.
     radie: int = 0
     size: int = 0      # bekvämlighet för kvadratiska världar; sätter båda
-    dt: float = DYGN   # ett dygn (0250)
+    dt: float = TIMME  # en timme (0398); ett dygn 0250–0397
 
     # Florans massaskala. En vuxen planta väger B_K gånger sin genetiska
     # adult_mass_k, alltså 0,25–4 gånger detta tal.

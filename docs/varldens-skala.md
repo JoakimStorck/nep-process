@@ -491,6 +491,22 @@ kostnaden växer med det.
    (`oppen6` 400 tick) täcker 17 dygn med timtick, mot 13 månader med
    dygnstick.
 
+   **Beslutat 5 december (användaren): timticken är förval. *Byggt* i
+   0398.**
+   - `world.TIMME` och `WorldParams.dt` är en timme, liksom `dt` i
+     `oppen6` och `oppen6-256`.
+   - Scenarierna utan fauna behåller dygnet. Där går världen och floran i
+     egna takter, och timticken skulle bara lägga till tomma tick.
+   - Rökprovet är 2 160 tick, alltså 90 dygn, och tar omkring 40 s.
+
+   Användaren bad samtidigt om en profilering för att korta tiderna:
+   - takter efter processernas tidskonstanter (timme, dygn, vecka, månad);
+   - uppdateringar spridda i tiden i stället för samtidiga vid fasta
+     klockslag;
+   - vektorisering och andra bitlika lösningar.
+
+   Se "Takterna efter tidskonstanterna" nedan.
+
 4. **Flockningens steg c**, synkroniseringen (`docs/synens-axlar.md` 11).
    Gemensam sömn ger en del av den gratis.
 

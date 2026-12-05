@@ -8,7 +8,7 @@ namn: oppen6
 varld:
   radie: 36          # sexhörning om 3 997 celler, nära 64² (0339)
   rand: oppen
-  dt: 0.03285488408386209   # ett dygn, 1/30,436875 månad (0250)
+  dt: 0.001368953503494254   # en timme, world.TIMME (0398); ett dygn 0250–0397
   bordighet: 4.0
   latitud: 30.0
   longitud: 8.5
