@@ -130,6 +130,11 @@ vid sidan av.
 - `flora_growth.py` har två vägar: numpy-vägen **äger semantiken**,
   numba-kärnan ska ge samma resultat (dokumenterad divergens 1e-16). Ändras
   passet ändras båda vägarna.
+- Faunans kropp har också två vägar sedan 0406: `Body.step` **äger
+  semantiken**, och `kropp_karna.py` ska ge samma resultat bitvis.
+  `runs/takter/kroppkoll.py` jämför dem per djur och tick. Ändras steget
+  ändras båda; bitprovet mot sig själv ser inte en ändring som bara gjorts
+  i den ena.
 - Traitsemantik ägs av `phenotype.py`, mutation och arv av `genetics.py` —
   ny biologisk logik byggs där och anropas från passen.
 - Tidsenheten är **månader**, och ticken är en timme sedan 0398:
