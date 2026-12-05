@@ -2823,7 +2823,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0390~~ | invandring i grupp: mallen och dess flock, där varje kamrat följer med med sannolikheten lika med affiniteten, vid samma randcell med samma kurs och med relationerna kopierade | randen, P5 punkt 7 | **klart**, se nedan — födslarna och beståndet inom frönas brus, sammanhållningen något bättre |
 | ~~—~~ | prestanda: fröregnets cellslag i en numbakärna (samma flyttal, bitlikt) — profilen under last gav 2 av spridningens 9 sekunder | prestanda, P8 | **falsifierat** 5 december, se nedan — 37,0 → 36,5 ms per tick, inom bruset; inte infört |
 | ~~0391~~ | sömnen: lugn från solnedgången, sömn de sista `somn_h_per_dygn` timmarna före soluppgången; bara flykt, nedkylning och svält väcker; inget rop, ingen parning | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick; med timtick intaget −34 %, födslarna 509 → 39: tarmens fyllnad saknas |
-| — | magens fyllnad är inget tillstånd: med timtick och sömn äter djuret bara de vakna timmarna, och intaget per dygn faller med nattens andel (`docs/metabolismen.md` §3) | kroppen, P5 punkt 5 (e) | **öppen**, nästa — funnen i 0391 |
+| ~~0392~~ | tarmens fyllnad som tillstånd (form A): tömning med den effektiva uppehållstiden varje tick, också under sömnen, och intagets tak är det lediga utrymmet; smältningen kvar vid intaget | kroppen, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick; med timtick och sömn intaget per kilo återställt, födslarna 39 → 436 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3049,6 +3049,61 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Tarmens fyllnad som tillstånd (0392)
+
+Med timtick och sömn föll intaget 34 % (0391), eftersom taket per tick var
+tarmens genomflöde gånger `dt`. Användaren valde 5 december form A
+(`docs/metabolismen.md` §3): fyllnaden blir ett tak, och smältningen sker
+som förut vid intaget.
+
+**Mekanismen:**
+
+- `Agent._tarm_F` är tarmens innehåll i kg torrsubstans, och djuret äger
+  fältet.
+- `tarm_tom` tömmer tarmen i början av varje tick med
+  `F ← F · exp(−dt/τ')`, där `τ' = τ · (1 − aD/2)` är samma effektiva
+  uppehållstid som genomflödet bygger på (Müller m.fl. 2013, ekv. 7).
+- Taket på intaget är det lediga utrymmet `G − F`, med `G` ur Müller
+  tabell 5, och det som äts läggs till fyllnaden.
+- Med tarmen full hela tiden blir tömningen per tick `G(1 − e^(−dt/τ'))`,
+  alltså genomflödet.
+- Allt gäller bara när ticken är kortare än ett dygn.
+
+**Bitprov vid dygnstick:** `oppen6` 400 tick frö 1 och `oppen6-256` 60
+tick frö 2, noll skillnad.
+
+**Utfall med timtick** (`runs/p0392`, `oppen6` frö 1–8, 150 dygn, mått
+från dygn 30):
+
+```
+                                  HEAD utan sömn   0391 sömn   0392
+assimilerat g per djur och dygn       33,1           21,7       26,2
+                  per frö 0392:   24,9 27,6 29,5 23,6 25,2 25,0 26,7 27,3
+assimilerat g per kg kropp (p50)      27,6           17,6       29,4
+massa p50, kg                         1,20           1,23       0,89
+födslar, summa                         509             39        436
+                  per frö 0392:   82 71 18 43 60 79 39 44
+medelbestånd, summa                    631            240        571
+invandrare                            1593            347       1073
+par kvar inom 50 m efter 10 dygn      0,52           0,69       0,57
+vilar, andel djurtimmar                 —            0,44       0,46
+kostnad ms per dygn                   1129            671        608
+```
+
+Vad som binder intaget (frö 1, dygn 30–90): tarmen 47 % av djurtimmarna,
+inget ätande 46 % (mest natten), energibehovet 6 % och betet 1 %. Djuret
+fyller magen vid gryningen, 12 g första timmen, och äter sedan 2 g per
+timme, vilket är genomflödet.
+
+**Tolkning:**
+
+- Per kilo kropp är intaget återställt.
+- Födslarna (436 mot 509) ligger inom bruset. Med sd omkring 25 per frö
+  har summan över åtta frön en skillnad med sd omkring 100.
+- Djuren är mindre, med median 0,89 mot 1,20 kg, och det är inte utrett.
+  Ett skäl kan vara fler unga i ett bestånd som växer, eller kortare
+  tid att växa.
 
 ### Sömnen efter solen (0391)
 

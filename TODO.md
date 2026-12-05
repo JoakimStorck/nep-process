@@ -327,8 +327,9 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    lugna vid solnedgången och sover sedan, väcks av hot, kyla och svält,
    och världens dygnsvariation väntar; *sömnen byggd, 0391*, bitlik vid
    dygnstick; med timtick faller intaget 34 %, eftersom magens fyllnad inte
-   är ett tillstånd. Nästa: tarmens fyllnad, `docs/metabolismen.md` §3,
-   sedan kalendern); (f)
+   är ett tillstånd; *tarmens fyllnad byggd, 0392*, form A: intaget per
+   kilo återställt, födslarna 39 → 436 mot HEAD:s 509 utan sömn. Nästa:
+   kalendern); (f)
    partitioneringen, med P8. Pingtakten är inte orsaken till utspridningen
    (falsifierat 4 december). Möten längs banan (nästa punkt) blir en
    förutsedd händelse i kalendern.

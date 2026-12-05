@@ -460,7 +460,9 @@ intaget per dygn faller med nattens andel. Grunddokumentet förutsåg det:
 magens fyllnad måste bli ett tillstånd när ticken är kortare än
 uppehållstiden, som är 17–23 h vid 1 kg. Ett verkligt djur fyller magen
 under dagen och smälter under natten. Timticken blir alltså inte förval
-förrän tarmens fyllnad finns.
+förrän tarmens fyllnad finns. *Tarmens fyllnad byggd i 0392*
+(`docs/metabolismen.md` §3): intaget per kilo kropp är återställt, och
+födslarna och beståndet ligger nära HEAD utan sömn.
 
 Invandringen faller med förflyttningen. Flödet över randen är
 `ρ · d̄ / π`, och den som sover går ingenstans. Det gäller också djuren

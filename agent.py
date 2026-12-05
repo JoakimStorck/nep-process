@@ -30,6 +30,7 @@ from phenotype import (
     retention_time_h,
     fermented_fraction,
     tarmens_genomflode_kg,
+    tarm_torrsubstans_kg,
     LEAN_DM_FRAC,
     WEAN_MASS_FRAC,
     GLYCOGEN_WATER_PER_KG,
@@ -3624,6 +3625,10 @@ class Agent:
     # Ägare: `Population._nattens_lage`; läsare: anspråken, ropet, parningen.
     _vilar: bool = field(init=False, default=False, repr=False, compare=False)
     _sover: bool = field(init=False, default=False, repr=False, compare=False)
+    # Tarmens fyllnad, kg torrsubstans (0392, `docs/metabolismen.md` §3, form A).
+    # Ägare: djuret själv — `tarm_tom` tömmer, `_perform_feeding` fyller.
+    # Används bara när ticken är kortare än ett dygn.
+    _tarm_F: float = field(init=False, default=0.0, repr=False, compare=False)
     # Tidsbudgetens mål (0374): None, () för att stå kvar, eller (x, y).
     # Ägare: `Population._budget_mal`; läsare: rörelsen.
     _mal: object = field(init=False, default=None, repr=False, compare=False)
@@ -5161,9 +5166,31 @@ class Agent:
         Taket på intaget under ticken, kg torrsubstans: tarmens genomflöde
         (0260; Müller m.fl. 2013, se `phenotype.tarmens_genomflode_kg`).
         Smältbarheten är den senast uppmätta assimilationsandelen.
+
+        **Kortare tick än ett dygn** (0392, `docs/metabolismen.md` §3, form
+        A): taket är tarmens lediga utrymme `G − F`, efter tickens tömning
+        (`tarm_tom`). Djuret fyller magen när det är vaket, och tarmen töms
+        också under sömnen.
         """
+        if float(dt) < float(DYGN) * (1.0 - 1e-9):
+            G = float(tarm_torrsubstans_kg(self.body.M_wet()))
+            return max(0.0, G - float(self._tarm_F))
         _assim = min(1.0, max(0.02, float(getattr(self, "_assim_ratio", 0.25))))
         return float(tarmens_genomflode_kg(self.body.M_wet(), dt / DYGN * 24.0, _assim))
+
+    def tarm_tom(self, dt: float) -> None:
+        """
+        Tarmens tömning under ticken (0392): `F ← F · exp(−dt / τ')`, med
+        `τ' = τ · (1 − aD/2)`, samma effektiva uppehållstid som genomflödet
+        (Müller m.fl. 2013, ekv. 7). Med tarmen full hela tiden ger tömningen
+        `G · (1 − exp(−dt/τ'))` per tick, alltså genomflödet `G · dt / τ'` när
+        ticken är kort mot `τ'`. Bara när ticken är kortare än ett dygn.
+        """
+        if float(dt) >= float(DYGN) * (1.0 - 1e-9) or self._tarm_F <= 0.0:
+            return
+        _assim = min(1.0, max(0.02, float(getattr(self, "_assim_ratio", 0.25))))
+        tau_e = float(retention_time_h(self.body.M_wet())) * (1.0 - 0.5 * _assim)
+        self._tarm_F = float(self._tarm_F) * math.exp(-(float(dt) / DYGN * 24.0) / max(tau_e, 1e-9))
 
     def onskat_intag_kg(self, dt: float) -> float:
         """
@@ -5270,6 +5297,8 @@ class Agent:
                                      fermentable=False)
 
         _ing = float(got_l) + float(got_d)
+        if float(dt) < float(DYGN) * (1.0 - 1e-9):
+            self._tarm_F = float(self._tarm_F) + _ing      # 0392
         if _ing > 1e-12:
             self._assim_ratio = min(1.0, max(0.02, (float(a_l) + float(a_d)) / _ing))
 

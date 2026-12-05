@@ -7232,6 +7232,10 @@ class Population:
 
         self._step_metabolism_system(ctx)
         self._nattens_lage(ctx)
+        # Tarmens tömning (0392), före allt som läser intagets tak.
+        if float(ctx.dt) < float(DYGN) * (1.0 - 1e-9):
+            for a in self.agents:
+                a.tarm_tom(float(ctx.dt))
         sense_batch = self._step_sense_system(ctx)
         decision_batch = self._step_decision_system(ctx, sense_batch)
         self._budget_mal(ctx)

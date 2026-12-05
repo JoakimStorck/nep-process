@@ -213,6 +213,39 @@ när `dt < τ'`.
 första steget. Den räknas bara i skuggan, där den gav för låga tal (0252),
 och utan den fylls en tom tarm inom en timme.
 
+**Beslutat 5 december (användaren): form A. *Byggt* i 0392, *Mätt*.**
+- `Agent._tarm_F` är fyllnaden, och djuret äger den.
+- `Agent.tarm_tom` tömmer tarmen i början av varje tick
+  (`Population.step`, efter nattens läge och före allt som läser taket).
+- `tarmtak_kg` ger `G − F`, och `_perform_feeding` fyller tarmen med det
+  som äts.
+- Allt gäller bara när ticken är kortare än ett dygn, så banan är bitlik
+  vid dygnstick.
+
+*Mätt med timtick och sömn* (`runs/p0392`, `oppen6` frö 1–8, 150 dygn,
+mått från dygn 30):
+
+```
+                                   HEAD utan sömn   0391 sömn   0392 tarmen
+assimilerat g per djur och dygn        33,1           21,7         26,2
+assimilerat g per kg kropp (p50)       27,6           17,6         29,4
+massa p50, kg                          1,20           1,23         0,89
+födslar, summa                          509             39          436
+medelbestånd, summa                     631            240          571
+```
+
+Vad som binder intaget (frö 1, dygn 30–90, `runs/p0392/binder.py`):
+
+- tarmen 47 % av djurtimmarna;
+- inget ätande 46 %, mest natten;
+- energibehovet 6 %;
+- betet 1 %.
+
+Djuret fyller magen vid gryningen, 12 g första timmen, och äter sedan i
+takt med genomflödet, 2 g per timme. Per kilo kropp är intaget återställt.
+Att det är lägre per djur beror på att djuren är mindre, och varför de är
+mindre är inte utrett.
+
 **Konstanterna ur Müller m.fl. 2013 — *Förslag*.** Källa: *Comp. Biochem.
 Physiol. A* 164: 129–140 (`refs/muller-2013.pdf`), 77 arter av
 växtätande däggdjur i utfodringsförsök. Där mättes intag, smältbarhet och
