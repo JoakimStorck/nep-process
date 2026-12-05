@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1041,6 +1041,27 @@ Efterarbetet över alla djur (0407): energiflödena summeras kolumnvis med
 **E2 byggt (0408).** Rörelsen räknas för alla djur före betet, i
 `rorelse_karna.py`, bitlikt. Den diande ungen får moderns position som den
 var vid ungens tur. Utfall: 392 → 363 ms per dygn.
+
+**E3 byggt (0409–0410).** Cellfältets klämning gäller bara de tuggade
+cellerna, och hela tuggan räknas i en kärna. Utfall: omkring 41 ms per
+dygn. Resten av betet (aptit, matsmältning, kadaver, exkrement) är
+utspritt på småfunktioner.
+
+**E4 delvis byggt (0411–0412), mätt (0413).**
+- **0411:** nätets utdata avkodas för alla djur på en gång.
+- **0412:** värmens och flockens sektorsummor räknas en gång per synrunda.
+
+Tillsammans gav de omkring 10 %. Vägkostnaden samlad över alla djur gav
+ingen mätbar vinst och drogs tillbaka (0413). Det som är kvar är utspritt
+på ett trettiotal småfunktioner, och bara en kärna för anspråken och valet
+ger mer än en till två procent.
+
+**E5 bedömt (0413).** En läsning genom store kostar 57–68 ns mot
+attributets 20. Så länge besluten och betet läser fälten i Python äter det
+upp vinsten av att samlandet försvinner. E5 väntar på E4-kärnan.
+
+**Läget 5 december:** `oppen6-256` omkring 290 ms per dygn (dygn 15–25,
+91 djur), mot 390 före 0405 och 536 när timticken infördes (0398).
 
 ## 3. Världens position och årstiden — *Byggt*
 

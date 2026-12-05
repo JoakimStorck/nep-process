@@ -2844,6 +2844,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0410~~ | hela tuggan i en numbakärna: uttaget, skrivningarna till store och summorna; numpyvägen står kvar som referens | P12 E3 | **klart**, se nedan — bitlikt (tuggkoll 96 000 tuggor, fyra bitprov, sluttillståndet bitvis), 308 → 287 ms per dygn i `oppen6-256` |
 | ~~0411~~ | nätets utdata avkodas för alla djur på en gång i beslutspasset; avkodningen i `plan_actions` står kvar som referens | P12 E4 | **klart**, se nedan — bitlikt, 288 → 284 ms per dygn (inom bruset) |
 | ~~0412~~ | värmens gradient och flockens sektorsummor räknas en gång per synrunda, inte varje tick; temperaturen slås upp en gång per djur | P12 E4 | **klart**, se nedan — bitlikt, 316 → 292 ms per dygn (omkring 8 %) |
+| ~~0413~~ | vägkostnaden samlad över alla djur i beslutspasset: **prövad och tillbakadragen**, ingen mätbar vinst | P12 E4 | **falsifierat**, se nedan — bitlikt men 300 → 295 ms per dygn över sex omgångar, inom bruset; ägarskapet i store (E5) bedömt olönsamt så länge besluten är Python |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3070,6 +3071,52 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Vägkostnaden samlad: prövad och tillbakadragen (0413)
+
+P12 etapp E4. Prestandaförsök, falsifierat. Koden är inte committad, och
+den här sektionen är hela patchen.
+
+**Hypotesen.** Valet med vägkostnaden (`_valj_anspravk`, 0,135 s i
+profilen efter 0412, varav `_kostnad_vag` 0,061) skulle bli billigare om
+vägkostnaden räknades för alla djurs kandidater i ett anrop. Det betyder
+cosinus och sinus i numpy över en platt array och en kärna över alla djur
+i stället för en per djur.
+
+**Byggt och prövat.**
+- `plan_actions` delades i anspråken, valets två delar och resten.
+- Beslutspasset körde anspråken för alla djur, sedan vägkostnaden i
+  `kostnad_vag_many_kernel` och därefter valet och resten djur för djur.
+- Ordningen gick att dela. Besluten läser grannarnas position, kurs,
+  fenotyp, parningsläge och kropp, och skriver bara djurets egna minnen och
+  val. De drar inga slumptal.
+- Numpys `cos` och `sin` gav samma bitar över en platt array som över
+  djurets korta (14 842 prov).
+- Bitprovet var rent, och referensvägen i trädet gav samma utskrift.
+  Statistikens krok fick flyttas från `_valj_anspravk` till den nya delen
+  `_plan_efter_valet`, eftersom ingen väg längre anropade den förra.
+
+**Utfall.** `oppen6-256`, dygn 15–25, frö 2, sex omgångar: före 300, 303,
+288, 302, 307 och 298, efter 286, 294, 292, 302, 297 och 301 ms per dygn.
+Medlen 300 och 295 skiljer omkring 1,5 %, inom bruset. Kostnaden låg inte
+i kärnanropet per djur utan i Pythons urvalsloop över kandidaterna och i
+uppdelningen själv. Försöket tillför en väg till och delar ett kärnbeslut
+i fem funktioner utan att vinna något mätbart. Det drogs därför tillbaka.
+
+**Vad det säger om E4.** Efter 0411–0412 är besluten (`plan_actions`
+0,58 s, beslutspassets egen tid 0,10 s och `_budget_mal` 0,25 s av
+profilens 2,3 s) utspridda på ett trettiotal småfunktioner. Ingen av dem
+står för mer än 0,07 s. Ytterligare små patchar ger en till två procent
+var. Den stora vinsten kräver att anspråken och valet skrivs som en kärna
+över alla djur. Där är hotet, bytet, parningen och flockens minne
+objektbundna (ordböcker, anfallspoäng mot grannens kropp).
+
+**E5 bedömt.** Mätt 5 december, mikroprov: ett fält som läses ur store
+genom en property kostar 57–68 ns mot 20 ns för ett attribut. Samlandet
+och tillbakaskrivningen som E5 skulle ta bort står för omkring 0,15 av
+profilens 2,3 s. Betet och besluten är fortfarande Python och läser fälten
+många gånger per djur och tick, och de dyrare läsningarna skulle äta upp
+vinsten och sannolikt mer. E5 lönar sig först när besluten är en kärna.
 
 ### Anspråkens sektorsummor en gång per synrunda (0412)
 

@@ -723,14 +723,19 @@ och med sluttillståndet bitvis.
    matsmältning, kadaver, exkrement) är utspritt på småfunktioner.
 5. **E4** besluten: anspråken, valet och vägkostnaden. Utdata avkodas
    samlat (0411, ~4 ms per dygn); sektorsummorna en gång per synrunda
-   (0412, ~8 %).
-6. **E5** ägarskapet till store; samlandet försvinner.
+   (0412, ~8 %). Vägkostnaden samlad prövades och drogs tillbaka (0413,
+   ingen mätbar vinst). *Kvar:* anspråken och valet som en kärna över alla
+   djur, det enda som ger mer än en till två procent. Väntar på beslut.
+6. **E5** ägarskapet till store. *Bedömt olönsamt* så länge besluten är
+   Python (0413: läsningen genom store tre gånger dyrare än attributet).
+   Byggs efter E4-kärnan, om den byggs.
 ---
 
 ## 4. Beslut som väntar på användaren
 
 | beslut | paket | var det står |
 |---|---|---|
+| P12 vidare: anspråken och valet som en kärna över alla djur (stort, objektbundna delar kvar i Python) och därefter E5, eller stanna vid ~290 ms per dygn i `oppen6-256` | P12 | KRONIKA 0413 |
 | granskningens åtgärdslista: H0–H6 klara (0282–0286), 0281 avvisad; H7–H11 i P4 (skissat i geologin 7.10, bygget godkänt 1 december); H12 har källa (Reich 2008) | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
