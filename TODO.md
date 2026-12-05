@@ -323,7 +323,9 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    (*mätt 5 december:* kroppen och intaget tidsstegsoberoende, färre
    utvandrar, 21 gånger dyrare per dygn; 0387–0388 tar kostnaden per djur
    och timme från 0,39 till 0,29 ms; kalendern har inget att hoppa över
-   förrän sömnen finns i dynamiken, *beslut väntar*, avsnitt 4); (f)
+   förrän sömnen finns i dynamiken; *beslutat 5 december:* djuren blir
+   lugna vid solnedgången och sover sedan, väcks av hot, kyla och svält,
+   och världens dygnsvariation väntar); (f)
    partitioneringen, med P8. Pingtakten är inte orsaken till utspridningen
    (falsifierat 4 december). Möten längs banan (nästa punkt) blir en
    förutsedd händelse i kalendern.
@@ -687,7 +689,6 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
-| timticken, steg (e): när på dygnet djuren sover (natt efter solen, rekommenderat; dag; egen fas), vad som väcker dem, och om världen ska få dygnsvariation nu | P5 | varldens-skala 2.3, "Vad kalendern behöver först" |
 
 ---
 

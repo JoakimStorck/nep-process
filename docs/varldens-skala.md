@@ -412,7 +412,19 @@ kostnaden växer med det.
 4. **Flockningens steg c**, synkroniseringen (`docs/synens-axlar.md` 11).
    Gemensam sömn ger en del av den gratis.
 
-*Frågor till användaren:*
+**Beslutat 5 december (användaren):**
+
+1. **Djuren sover på natten.** De blir lugna vid solens nedgång och sover
+   sedan. Tolkat så här: från solnedgången är djuret lugnt, och det sover
+   de sista `somn_h_per_dygn` timmarna före soluppgången. Är natten kortare
+   än sömnen börjar sömnen vid solnedgången och går in i morgonen. Under
+   hela natten varken betar eller förflyttar djuret sig.
+2. **Väckningen.** Hot inom syn eller hörhåll, och kyla eller svält över en
+   tröskel. Inte kontaktropet: det sovande djuret ropar inte och svarar
+   inte.
+3. **Världens dygnsvariation** i temperatur och ljus väntar.
+
+*Frågorna som de ställdes:*
 
 - **När på dygnet sover djuret?**
   - (A) På natten, efter solen. Dagslängden finns redan i `klimat.py`
