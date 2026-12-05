@@ -553,7 +553,7 @@ från en gång per dygn till en gång per timme med 0398.
 | | process | takt nu | tidskonstant | förslag | typ | vinst |
 |---|---|---|---|---|---|---|
 | B1 | spatialindexet | ombyggs varje tick, flora och fauna tillsammans | floran ändras i veckopasset, faunan varje tick | floran och faunan i var sitt index; florans byggs om bara när floran ändras | bitlik | ~20 ms; *Byggt* 0399, mätt 13–20 ms |
-| B2 | florans fröspridning | 272 ms per veckopass | vecka | profilera och vektorisera | bitlik | ~15 ms |
+| B2 | florans fröspridning | 272 ms per veckopass | vecka | profilera och vektorisera | bitlik | ~15 ms; *mätt*: två miljoner frön per pass och 1 700 etableringar, omkring 120 ns per frö. Celluppslaget i en kärna (0400) gav 20–25 ms per pass. Etableringsslingan (80 ms) är seriell därför att mutationens dragningar är sammanflätade per barn; den lämnas |
 | B3 | synens små pass (sektorperceptet, genomsläppet, grannarna) | per synrunda | — | numbakärnor som 0396–0397 | bitlik | ~20 ms |
 | T1 | synrundan i parningsläge | varje tick (var ett dygn, nu en timme) | partnersökning: timmar | i tid, och inte för den som sover, som inte kan para sig (0391) | dynamik | ~30 ms |
 | T2 | budgetens mål | varje tick för varje betande | bladen ändras på dagar, utom där djuret själv betar | omprövas när målet nåtts, när djuret störs eller var n:e timme, spritt på id | dynamik | ~35 ms |

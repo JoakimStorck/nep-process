@@ -2831,6 +2831,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0397~~ | prestanda: betets uppslag, det ätbara och den giriga tuggan i en numbakärna (`fauna_karnor.bete_uttag_kernel`); summorna och skrivningarna kvar i numpy | takterna, P5 punkt 5 (e) | **klart**, se nedan — bitlik vid dygnstick och timtick; uttaget 80 → 50 ms per dygn, `oppen6-256` med timtick 613 → 588 ms per dygn |
 | ~~0398~~ | timticken är förval: `world.TIMME`, `WorldParams.dt` och `dt` i `oppen6` och `oppen6-256`; scenarierna utan fauna behåller dygnet; rökprovet 2 160 tick | takterna, P5 punkt 5 (e) | **klart**, se nedan — mätt före beslutet (`runs/timtick/forval`): beståndet fördubblat, flockarna håller ihop längre, kostnaden 5,8 gånger per simulerat dygn |
 | ~~0399~~ | spatialindexet delat i flora och fauna: florans byggs om bara när florans medlemskap ändrats, `id -> slot` när den läses; betets kärna fogar ihop dem per cell | takterna B1, P5 punkt 5 (e) | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis), 13–20 ms av 520–570 per dygn i `oppen6-256` |
+| ~~0400~~ | `Grid.cell_of_many_spegel` i en numbakärna (`grid_karnor.py`), för alla anropare: fröregnet, synen, temperaturen, kadavren | takterna B2–B3, P5 punkt 5 (e) | **klart**, se nedan — bitlikt; fröpasset 233 → 214 ms, 4–5 ms per dygn i `oppen6-256` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3057,6 +3058,52 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Cellen för en punkt i en numbakärna (0400)
+
+Takternas B2 och B3 (`docs/varldens-skala.md` 2.3). Fröspridningen sprider
+omkring två miljoner frön per veckopass i `oppen6-256`, och 1 700 av dem
+etablerar sig. Passet tog 233–270 ms (`runs/takter/sprid2.py`), alltså
+omkring 120 ns per frö. Celluppslaget för fröregnet,
+`cell_of_many_spegel`, stod för 56 ms per pass
+(`runs/takter/spridning.py`).
+
+**Ändringen** (prestanda): `Grid.cell_of_many_spegel` räknar cellen i
+`grid_karnor.celler_spegel_kernel`, punkt för punkt i ett svep.
+
+- Funktionen `_cell_spegel` flyttas dit från `fauna_karnor.py`, där
+  vägkostnaden (0396) använder den.
+- Punkterna görs om till float64 först, som `_pos_to_rowcol` gör, så
+  kärnan är bitlik också för synens float32.
+- Formen och dtypen (int32) behålls, också för skalärer och
+  tvådimensionella arrayer.
+- Numpyvägen finns kvar som `_cell_of_many_spegel_numpy`.
+
+**Prov:**
+
+- Kärnan mot numpyvägen, punkt för punkt, i `oppen6`, `oppen6-256` och en
+  rektangulär öppen region. Punkterna gick upp till 1,5 utsträckningar
+  utanför, en tredjedel av dem på exakta halvvägar, och indata prövades i
+  float64, float32, två dimensioner och som skalär. Alla lika.
+- Bitprovet mot ren HEAD i de fyra körningarna från 0399: noll skillnad.
+
+**Tid:**
+
+- Mikroprov, två miljoner punkter: 172 → 63 ms. 400 punkter: 87 → 4,9 µs,
+  och 30 punkter: 33 → 1,6 µs.
+- Fröpasset på plats: 233 → 214, 253 → 233 och 270 → 246 ms.
+- `oppen6-256` dygn 10–30, med HEAD och patchen samtidigt: 543 → 539 och
+  498 → 493 ms per dygn, alltså inom bruset. Vinsten är omkring 3 ms per
+  dygn ur fröpasset och lite ur synen.
+
+**Inte byggt:**
+
+- `dispersal_scale` per moder i stället för per frö, omkring 20 ms per
+  pass.
+- En kompilerad skalär `cell_of`: 0,83 → 0,30 µs per anrop, med omkring
+  22 000 anrop per dygn, alltså omkring 11 ms per dygn.
+
+Båda är små mot takterna, som kommer först.
 
 ### Spatialindexet delat i flora och fauna (0399)
 

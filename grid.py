@@ -10,10 +10,14 @@ _SQRT3 = math.sqrt(3.0)
 # för i arrayvägen (0388). Mätt på den här maskinen, punkter upp till två
 # radier utanför: 6 punkter 3,7 mot 46 µs, 64 punkter 24 mot 84 µs.
 # Vägkostnadens och temperaturens uppslag har under tio punkter utanför
-# regionen; spridningens fröregn går fortfarande arrayvägen.
+# regionen. Sedan 0400 går `cell_of_many_spegel` i en numbakärna
+# (`grid_karnor`), och den här vägen läses bara av `cells_within_many` och
+# numpyvägen `_cell_of_many_spegel_numpy`.
 _SPEGLA_SMA = 64
 
 import numpy as np
+
+from grid_karnor import celler_spegel_kernel
 
 
 @dataclass(frozen=True)
@@ -616,6 +620,21 @@ class Grid:
         """
         if self.torus:
             return self.cell_of_many(xs, ys)
+        # I en numbakärna (0400, prestanda, bitlik med numpyvägen nedan):
+        # punkterna görs om till float64 först, som `_pos_to_rowcol` gör.
+        xa = np.asarray(xs, dtype=np.float64)
+        ya = np.asarray(ys, dtype=np.float64)
+        if xa.shape != ya.shape:
+            xa, ya = np.broadcast_arrays(xa, ya)
+        xm, zm = self._mitt_xz
+        ut = celler_spegel_kernel(
+            np.ascontiguousarray(xa).ravel(), np.ascontiguousarray(ya).ravel(),
+            float(self.COL_SPACING), float(self.ROW_SPACING), int(self.width),
+            int(self.height), self.rc_cell, int(self.radie), int(xm), int(zm))
+        return ut.reshape(xa.shape)
+
+    def _cell_of_many_spegel_numpy(self, xs, ys) -> np.ndarray:
+        """Numpyvägen för `cell_of_many_spegel`: semantiken som kärnan följer."""
         r, c = self._pos_to_rowcol(xs, ys)
         # Speglingen är identiteten för en cell i regionen (uppmätt för alla
         # celler i `oppen6` och `oppen6-256`: `rc_cell ≥ 0` precis där
