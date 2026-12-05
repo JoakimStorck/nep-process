@@ -666,9 +666,10 @@ class Grid:
         if self.torus:
             self.wrap_pos_inplace(xs, ys)
             return self.cell_of_many(xs, ys)
-        r, c = self._pos_to_rowcol(xs, ys)
-        r, c = self._spegla_rc(r, c)
-        return self._i_rutan(r, c).astype(np.int32, copy=False)
+        # Samma räkning som `cell_of_many_spegel`, som speglar bara punkterna
+        # utanför regionen (0387). Fröregnet speglade alla frön, och det tog
+        # 4,8 av spridningens 11,6 sekunder (0389).
+        return self.cell_of_many_spegel(xs, ys)
 
     def cell_of_many(self, xs: object, ys: object) -> np.ndarray:
         r, c = self._pos_to_rowcol(xs, ys)

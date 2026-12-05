@@ -2819,6 +2819,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | mätning: timticken mot dygnsticken, `oppen6` frö 1–4, 150 dygn | takterna, P5 punkt 5 (e) | **klart**, se nedan — 21 gånger dyrare per dygn; kroppen och intaget tidsstegsoberoende; beståndet +60 % genom att färre lämnar regionen |
 | ~~0387~~ | cellen för en punkt i regionen utan speglingens arrayväg: speglingen är identiteten där, och en punkt räknas i ren Python | prestanda, P5 punkt 5 (e) | **klart**, se nedan — bitlikt; 498 → 425 µs per djur och tick vid timtick |
 | ~~0388~~ | speglingen över randen element för element i ren Python för högst 64 punkter, i stället för numpys väg per varv | prestanda, P5 punkt 5 (e) | **klart**, se nedan — bitlikt; med 0387 388 → 290 µs per djur och tick vid timtick |
+| ~~0389~~ | fröregnets celler speglar bara fröna utanför regionen, samma räkning som 0387 | prestanda, P8 | **klart**, se nedan — bitlikt; spridningen 114 → 47 ms per tick, hela ticken 144 → 69 i `oppen6-256-utan-fauna` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3044,6 +3045,40 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fröregnet speglar bara fröna utanför regionen (0389)
+
+En prestandapatch. Spridningen är den största posten i långkörningarna,
+70–80 % av ticken i `oppen6-256-utan-fauna`. Profilen (frö 1, tick 30–170,
+20 spridningspass, 281 000 plantor) gav 11,6 sekunder för spridningen.
+Av dem tog `grid._spegla_rc` 4,8. Fröregnets celler
+(`cell_of_many_speglad`) speglade alla frön över randen, också de som
+landat inne i regionen.
+
+`cell_of_many_speglad` går nu samma väg som `cell_of_many_spegel` sedan 0387.
+Speglingen är identiteten för en cell i regionen, så bara fröna utanför
+speglas. På torusen är funktionen oförändrad.
+
+**Bitprov:**
+
+- Gamla och nya vägen för 0 till 300 000 slumpade punkter i och omkring
+  `oppen6`: lika.
+- `oppen6` 400 tick frö 1 och `oppen6-256` 60 tick frö 2: noll skillnad.
+- `oppen6-256-utan-fauna` 170 tick frö 1: samma rapportrader.
+
+**Mätt** (`--pass-timing`, `oppen6-256-utan-fauna` frö 1, tick 30–170,
+HEAD och patchen samtidigt):
+
+```
+ms per tick, medel   HEAD    0389
+spridningen         113,6    47,1
+tillväxten            9,3     5,8
+inkomsten            11,0     8,9
+hela ticken         144,4    68,9
+```
+
+Tillväxten och inkomsten är oförändrade i koden; skillnaden där är lasten
+från den andra körningen.
 
 ### Speglingen element för element för få punkter (0388)
 
