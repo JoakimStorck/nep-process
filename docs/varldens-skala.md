@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0406
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1037,6 +1037,10 @@ kroppens 74. Resten ligger i efterarbetet per djur:
 Efterarbetet över alla djur (0407): energiflödena summeras kolumnvis med
 `np.add.accumulate` i djurens ordning, och store skrivs med index. Det gav
 369 → 355 ms per dygn. Utflödet till cellen görs fortfarande djur för djur.
+
+**E2 byggt (0408).** Rörelsen räknas för alla djur före betet, i
+`rorelse_karna.py`, bitlikt. Den diande ungen får moderns position som den
+var vid ungens tur. Utfall: 392 → 363 ms per dygn.
 
 ## 3. Världens position och årstiden — *Byggt*
 

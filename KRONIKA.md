@@ -2839,6 +2839,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0405~~ | kroppens diagnostik lagras som rader och blir ordbok först när någon läser den | P12 E1 | **klart**, se nedan — bitlikt (fyra bitprov), 2–6 ms av 363 per dygn i `oppen6-256` |
 | ~~0406~~ | kroppens steg i en numbakärna över alla djur; `Body.step` står kvar som referensväg | P12 E1 | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis, 245 897 djurtick per djur), 360 → 328 ms per dygn i `oppen6-256` |
 | ~~0407~~ | kroppens efterarbete över alla djur: energiflödena summeras kolumnvis i djurens ordning, store skrivs med index | P12 E1 | **klart**, se nedan — bitlikt (fyra bitprov, pop-, liv- och världsloggen bytelika), 369 → 355 ms per dygn i `oppen6-256` |
+| ~~0408~~ | rörelsens integrering i en numbakärna över alla djur, före betet; `execute_action_plan` står kvar som referensväg | P12 E2 | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis, 245 903 djurtick per djur), 392 → 363 ms per dygn i `oppen6-256` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3065,6 +3066,63 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Rörelsen i en numbakärna (0408)
+
+P12 etapp E2 (`docs/varldens-skala.md` 2.5). Prestandapatch, bitlik.
+
+**Ordningen.** Rörelsepasset gick djur för djur: rörelse, bete, diande
+ungens position och store, sedan nästa djur. Rörelsen läser ingenting som
+betet eller ett annat djurs rörelse skriver. Betet flyttar inga djur och
+drar inga slumptal (prövat på `_digest`, `onskat_intag_kg`, `_svept_yta`,
+`_activity_proxy` och `dias`). Därför kan rörelsen räknas för alla djur
+först. Det enda som binder djuren är den diande ungen: den tar moderns
+position, och modern har bara hunnit röra sig om hon kommer före ungen i
+passet. Passet sparar startpunkten och ger ungen moderns position som den
+var vid ungens tur.
+
+**Kärnan** (`rorelse_karna.rorelse_kernel`) gör `_integrate_motion` och
+utvandringens kontroll. Det som är eget jämfört med kroppens kärna:
+- **Cellen** räknas som `Grid.cell_of`, den skalära vägen, med −1 utanför
+  regionen. Ett negativt index läser från slutet, som Pythons indexering.
+- **Lutningen:** `_grad_x` och `_grad_y` är float32, och numpy räknar
+  `gx[c] * cos(h)` i float32 när Pythons flyttal är svagt typat. Kärnan
+  gör samma sak uttryckligen.
+- **Brusets slumptal** dras på en gång, `rng.normal(0, 1, size=n)`, som
+  ger samma ström som n enskilda drag (prövat).
+- **Målets avstånd och bäring** räknas i Python före kärnan, eftersom
+  CPythons `math.hypot` inte är libm:s.
+
+`Agent.execute_action_plan` är delad i rörelsen och `_efter_rorelsen`
+(betet, aktiviteten, kroppens underlag) och står kvar som referensväg.
+`RORELSE_I_KARNA = False` väljer den. På torusen går passet alltid den
+vägen.
+
+**Prövat:**
+- **Rörelsekollen** (`runs/takter/rorelsekoll.py`): rörelsen på kopior
+  före varje pass, jämförd bitvis när passet når betet. 245 903 djurtick,
+  noll avvikelser, slumpströmmen inräknad.
+
+| körning | djurtick | med mål | i vatten | utvandrade |
+|---|---|---|---|---|
+| `oppen6` frö 1, dygn 0–90 | 116 346 | 30 870 | 2 610 | 44 |
+| `oppen6` frö 3, dygn 0–60 | 66 893 | 24 864 | 2 575 | 50 |
+| `oppen6-256` frö 2, dygn 0–30 | 62 764 | 12 800 | 5 128 | 5 |
+
+- **Bitprovet** mot 0407 (fyra körningar): noll skillnad utom
+  tidtagningen.
+- **Sluttillståndet** efter `oppen6-256` 720 tick och `oppen6` 2160 tick
+  är bitlikt.
+- **Loggarna:** `oppen6-256`:s poplogg och livslogg är bytelika.
+
+**Utfall.** `oppen6-256`, dygn 15–25, frö 2, tre omgångar: 397, 389 och 391
+ms per dygn före, 368, 356 och 366 efter. Vinsten är 25–33 ms. Maskinen gick
+långsammare den här gången än vid 0407 (369 för samma kod), så vinsten
+gäller jämförelsen inom omgången.
+
+**Förbehåll.** Tidtagningsinstrumentet för inre metoder lindar in
+`_integrate_motion` och ser den inte längre. Det används bara i separata
+körningar.
 
 ### Kroppens efterarbete över alla djur (0407)
 

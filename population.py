@@ -12,6 +12,8 @@ from world import World, WorldParams, DYGN
 from mlp import MLPGenome
 from agent import Agent, AgentParams, DIAG_FLUX_INDEX, DIAG_LEDGER_INDEX
 import kropp_karna as kk
+import rorelse_karna as rk
+import grid as _grid_mod
 from genetics import (
     child_genome_from_parent,
     recombine,
@@ -494,6 +496,9 @@ _EFL_LEDGER_KEYS = ("E_store", "E_out_drain", "E_material", "E_overflow")
 # **Kroppens pass i kärnan (0406).** `False` kör `Body.step` djur för djur,
 # referensvägen; kärnan är bitlik med den.
 KROPP_I_KARNA = True
+# **Rörelsen i kärnan (0408).** `False` kör `Agent.execute_action_plan` djur
+# för djur, referensvägen.
+RORELSE_I_KARNA = True
 # Instrumentet för reservuttagen (`run_headless.instrument_reserv`) sätter en
 # funktion `(etikett, begärt, givet, reserven före)` här; kärnan bokför då
 # uttagen och passet lämnar dem i stegets ordning.
@@ -5806,6 +5811,124 @@ class Population:
         )
 
            
+    def _rorelse_i_karna(self, ctx: "StepCtx", plans, plan_slots, _mor,
+                         body_inputs: list, body_slots: list) -> None:
+        """
+        Rörelsepasset med rörelsen i en numbakärna (P12 E2, 0408).
+
+        `Agent.execute_action_plan` äger semantiken och körs fortfarande när
+        `RORELSE_I_KARNA` är `False`. Här räknas först rörelsen för alla djur
+        i `rorelse_karna.rorelse_kernel`. Sedan går passet djur för djur som
+        förut genom betet (`Agent._efter_rorelsen`), den diande ungens
+        position och store.
+
+        Ordningen kan delas så därför att rörelsen inte läser något som betet
+        eller ett annat djurs rörelse skriver, och betet varken flyttar djur
+        eller drar slumptal. Brusets slumptal dras på en gång i djurens
+        ordning. Det enda som binder djuren är den diande ungen: den tar
+        moderns position som den var vid ungens tur, alltså före moderns
+        rörelse om modern kommer senare i passet.
+        """
+        rader = [(i, a, plan) for i, (a, plan) in enumerate(plans)
+                 if a.body.alive]
+        n = len(rader)
+        if n == 0:
+            return
+        X = np.empty((n, rk.NX), dtype=np.float64)
+        Rm = np.empty((n, rk.NR), dtype=np.float64)
+        for k, (i, a, plan) in enumerate(rader):
+            b = a.body
+            x = float(a.x)
+            y = float(a.y)
+            _mal = getattr(a, "_mal", None)
+            if _mal is None:
+                mt, ml, mh = 0.0, 0.0, 0.0
+            elif len(_mal) == 0:
+                mt, ml, mh = 1.0, 0.0, 0.0
+            else:
+                _tx, _ty = float(_mal[0]) - x, float(_mal[1]) - y
+                ml = math.hypot(_tx, _ty)
+                mh = math.atan2(_ty, _tx) if ml > 0.0 else 0.0
+                mt = 2.0
+            soc_f = 0.0
+            _soc = getattr(a, "_soc_sectors", None)
+            if _soc is not None and float(getattr(a.pheno, "sociability", 0.0)) > 0.5:
+                _F = _soc[0]
+                if len(_F) and float(np.sum(_F)) > 0.0:
+                    soc_f = 1.0
+            X[k] = (
+                x, y, float(a.heading), float(b.Fg), float(b.M),
+                float(getattr(b, "_M_peak", 0.0)), float(b.D), float(b.A),
+                float(plan.turn), float(plan.thrust), float(plan.allow_move),
+                float(plan.explore_drive), mt, ml, mh,
+                float(getattr(a, "_drift_dx", 0.0)),
+                float(getattr(a, "_drift_dy", 0.0)),
+                float(a.path_len), float(a.disp_x), float(a.disp_y),
+                soc_f, float(getattr(a.pheno, "sociability", 0.0)),
+            )
+            Rm[k] = rk.parametrar(a)
+        Z = ctx.rng.normal(0.0, 1.0, size=n)
+        w = self.world
+        har_dran = getattr(w, "drainage", None) is not None
+        gx = getattr(w, "_grad_x", None)
+        har_grad = isinstance(gx, np.ndarray)
+        if har_grad:
+            gy = w._grad_y
+        else:
+            gx = np.zeros(1, dtype=np.float32)
+            gy = gx
+        g = self.grid
+        C = np.array([
+            float(ctx.dt), _ph.LEAN_DM_FRAC, _ph.LENGTH_UNIT_M,
+            float(w.WP.submerged_threshold), g.COL_SPACING, g.ROW_SPACING,
+            _grid_mod._SQRT3, float(g.width), float(g.height),
+            1.0 if har_dran else 0.0, 1.0 if har_grad else 0.0,
+        ], dtype=np.float64)
+        U = np.empty((n, rk.NU), dtype=np.float64)
+        rk.rorelse_kernel(X, Rm, Z, C, g.rc_cell, np.asarray(w.water), gx, gy, U)
+
+        # Utdata tillbaka till djuren.
+        Ul = U.tolist()
+        fore = {}
+        for k, (i, a, plan) in enumerate(rader):
+            u = Ul[k]
+            fore[id(a)] = (float(X[k, rk.X_X]), float(X[k, rk.X_Y]))
+            a.x = u[rk.U_X]
+            a.y = u[rk.U_Y]
+            a.heading = u[rk.U_HEAD]
+            a.last_speed = u[rk.U_SPEED]
+            a._v_egen = u[rk.U_V_EGEN]
+            a._mv_dir = u[rk.U_MV_DIR]
+            a._mv_sd = u[rk.U_MV_SD]
+            a._mv_step = u[rk.U_MV_STEP]
+            a.path_len = u[rk.U_PATH]
+            a.disp_x = u[rk.U_DISP_X]
+            a.disp_y = u[rk.U_DISP_Y]
+            if u[rk.U_DRIFT_NOLL] != 0.0:
+                a._drift_dx = 0.0
+                a._drift_dy = 0.0
+            if u[rk.U_UTVANDRAD] != 0.0:
+                a.utvandrad = True
+
+        # Betet och resten, djur för djur i samma ordning som förut.
+        t = float(ctx.t)
+        gjord = set()
+        for k, (i, a, plan) in enumerate(rader):
+            u = Ul[k]
+            body_in = a._efter_rorelsen(self.world, ctx, plan,
+                                        u[rk.U_SPEED], u[rk.U_E_MOVE])
+            if a.dias(t):
+                m = _mor.get(int(a.mother_id))
+                if m is not None and m is not a:
+                    if id(m) in fore and id(m) not in gjord:
+                        a.x, a.y = fore[id(m)]
+                    else:
+                        a.x, a.y = float(m.x), float(m.y)
+            gjord.add(id(a))
+            self._write_spatial_to_store(a.store_slot, a.x, a.y)
+            body_inputs.append((a, body_in))
+            body_slots.append(int(plan_slots[i]))
+
     def _step_move_system(
         self,
         ctx: "StepCtx",
@@ -5837,19 +5960,23 @@ class Population:
         # det, och hon betalar med dess massa i `M_carry`.
         _mor = {int(a.id): a for a in self.agents if a.body.alive}
 
-        for i, (a, plan) in enumerate(plans):
-            if not a.body.alive:
-                continue
+        if RORELSE_I_KARNA and not self.grid.torus:
+            self._rorelse_i_karna(ctx, plans, plan_slots, _mor,
+                                  body_inputs, body_slots)
+        else:
+            for i, (a, plan) in enumerate(plans):
+                if not a.body.alive:
+                    continue
         
-            body_in = a.execute_action_plan(self.world, ctx, plan)
-            if a.dias(float(ctx.t)):
-                m = _mor.get(int(a.mother_id))
-                if m is not None and m is not a:
-                    a.x, a.y = float(m.x), float(m.y)
-            self._write_spatial_to_store(a.store_slot, a.x, a.y)
+                body_in = a.execute_action_plan(self.world, ctx, plan)
+                if a.dias(float(ctx.t)):
+                    m = _mor.get(int(a.mother_id))
+                    if m is not None and m is not a:
+                        a.x, a.y = float(m.x), float(m.y)
+                self._write_spatial_to_store(a.store_slot, a.x, a.y)
         
-            body_inputs.append((a, body_in))
-            body_slots.append(int(plan_slots[i]))
+                body_inputs.append((a, body_in))
+                body_slots.append(int(plan_slots[i]))
 
         # Utvandrarna lämnar modellen efter rörelsen (P10 steg 6). En diande
         # unge följer med sin mor.

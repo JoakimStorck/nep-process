@@ -5783,7 +5783,22 @@ class Agent:
         if not self.grid.torus and int(self.grid.cell_of(float(self.x), float(self.y))) < 0:
             self.utvandrad = True
             self.x, self.y = x0, y0
-    
+        return self._efter_rorelsen(world, ctx, plan, speed, E_move)
+
+    def _efter_rorelsen(
+        self,
+        world: World,
+        ctx: StepCtx,
+        plan: ActionPlan,
+        speed: float,
+        E_move: float,
+    ) -> BodyStepInput:
+        """
+        Det som följer på rörelsen i `execute_action_plan`: betet, aktiviteten
+        och kroppens underlag. Rörelsepassets kärna (0408) räknar rörelsen för
+        alla djur först och anropar sedan den här djur för djur.
+        """
+        dt = float(ctx.dt)
         (
             food_bio_kg,
             food_carcass_kg,
