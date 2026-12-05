@@ -5547,6 +5547,7 @@ class Agent:
         y: np.ndarray,
         B0: float,
         C0: float,
+        avkodat=None,
     ) -> ActionPlan:
         """
         Planeringsdel av gamla apply_outputs():
@@ -5560,10 +5561,17 @@ class Agent:
           - ingen body.step()
     
         Returnerar ett litet beslutspaket som move_system senare verkställer.
+
+        `avkodat` är `(turn, thrust, allow_move, allow_eat, explore_drive)` när
+        beslutspasset redan har avkodat utdata och uppdaterat `_h` för alla
+        djur på en gång (0411). Utan det avkodas `y` här, referensvägen.
         """
-        y = self._split_recurrent_output(y)
-    
-        turn, thrust, allow_move, allow_eat, explore_drive = self._decode_action_outputs(y)
+        if avkodat is None:
+            y = self._split_recurrent_output(y)
+            turn, thrust, allow_move, allow_eat, explore_drive = \
+                self._decode_action_outputs(y)
+        else:
+            turn, thrust, allow_move, allow_eat, explore_drive = avkodat
     
         Tloc = float(world.temperature_at(self.x, self.y)) if hasattr(world, "temperature_at") else 0.0
     

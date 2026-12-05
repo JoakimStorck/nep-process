@@ -502,6 +502,9 @@ RORELSE_I_KARNA = True
 # **Tuggan i kärnan (0410).** `False` kör numpyvägen i
 # `_consume_flora_from_store`, referensvägen.
 BETE_I_KARNA = True
+# **Nätets utdata avkodas samlat (0411).** `False` avkodar djur för djur i
+# `Agent.plan_actions`, referensvägen.
+AVKODA_SAMLAT = True
 # Instrumentet för reservuttagen (`run_headless.instrument_reserv`) sätter en
 # funktion `(etikett, begärt, givet, reserven före)` här; kärnan bokför då
 # uttagen och passet lämnar dem i stegets ordning.
@@ -5824,10 +5827,35 @@ class Population:
 
         plans = []
         plan_slots: list[int] = []
-        
+
+        if not AVKODA_SAMLAT:
+            for i, a in enumerate(alive):
+                B0, C0 = BC_list[i]
+                plan = a.plan_actions(self.world, ctx, Y[i], B0, C0)
+                plans.append((a, plan))
+                plan_slots.append(int(alive_slots[i]))
+            return DecisionBatch(
+                plans=plans,
+                plan_slots=np.asarray(plan_slots, dtype=np.int32),
+            )
+
+        # Nätets utdata avkodas för alla djur på en gång (0411, prestanda,
+        # bitlik): samma tanh och sigmoider som `_split_recurrent_output` och
+        # `_decode_action_outputs` gör rad för rad. Numpys float32-tanh och
+        # float64-exp ger samma bitar för en matris som för ett tal (prövat
+        # på 5 000 slumpade rader, numpy 2.4.2); bitprovet vaktar resten.
+        _T = np.tanh(Y)
+        _S = (1.0 / (1.0 + np.exp(-Y[:, 1:5].astype(np.float64)))).tolist()
+        _turn = _T[:, 0].tolist()
         for i, a in enumerate(alive):
             B0, C0 = BC_list[i]
-            plan = a.plan_actions(self.world, ctx, Y[i], B0, C0)
+            _h_dim = int(a._h.shape[0])
+            if _h_dim > 0:
+                _o = int(a.OUT_DIM)
+                a._h = _T[i, _o:_o + _h_dim].copy()
+            _s = _S[i]
+            avkodat = (_turn[i], _s[0], 1.0 - _s[1], 1.0 - _s[2], _s[3])
+            plan = a.plan_actions(self.world, ctx, Y[i], B0, C0, avkodat=avkodat)
             plans.append((a, plan))
             plan_slots.append(int(alive_slots[i]))
         

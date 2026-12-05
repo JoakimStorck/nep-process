@@ -2842,6 +2842,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0408~~ | rörelsens integrering i en numbakärna över alla djur, före betet; `execute_action_plan` står kvar som referensväg | P12 E2 | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis, 245 903 djurtick per djur), 392 → 363 ms per dygn i `oppen6-256` |
 | ~~0409~~ | betets klämning mot noll gäller bara de tuggade cellerna, inte hela cellfältet per tugga | P12 E3 | **klart**, se nedan — bitlikt (fyra bitprov, sluttillståndet bitvis, loggarna bytelika), 359 → 338 ms per dygn i `oppen6-256` |
 | ~~0410~~ | hela tuggan i en numbakärna: uttaget, skrivningarna till store och summorna; numpyvägen står kvar som referens | P12 E3 | **klart**, se nedan — bitlikt (tuggkoll 96 000 tuggor, fyra bitprov, sluttillståndet bitvis), 308 → 287 ms per dygn i `oppen6-256` |
+| ~~0411~~ | nätets utdata avkodas för alla djur på en gång i beslutspasset; avkodningen i `plan_actions` står kvar som referens | P12 E4 | **klart**, se nedan — bitlikt, 288 → 284 ms per dygn (inom bruset) |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3068,6 +3069,34 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Nätets utdata avkodade samlat (0411)
+
+P12 etapp E4, första patchen. Prestandapatch, bitlik.
+
+**Mätt före.** Efter 0410 tar besluten 0,73 s i profilen (`oppen6-256`,
+dygn 15–20), fördelat på ett femtontal funktioner per djur. Störst är
+anspråken (0,28 s) och valet med vägkostnaden (0,13 s). `plan_actions`
+har 0,12 s egen tid. Avkodningen av nätets utdata och det rekurrenta
+tillståndet (`_split_recurrent_output`, `_decode_action_outputs`) tog
+0,04 s.
+
+**Ändringen.** Beslutspasset har redan nätets utdata som en matris `Y`
+över alla djur. Det räknar nu tanh och sigmoiderna på hela matrisen och
+ger varje djur dess fem tal och nya `_h`. Med `AVKODA_SAMLAT = False`
+avkodar `plan_actions` själv, referensvägen.
+
+**Prövat.**
+- **Bitlikheten:** numpys float32-tanh och float64-exp ger samma bitar för
+  en matris som för ett tal i taget. Prövat på 5 000 slumpade rader i fyra
+  storleksordningar, numpy 2.4.2.
+- **Bitprovet** mot 0410 (fyra körningar): noll skillnad utom tidtagningen.
+- **Sluttillståndet** är bitlikt, och poplogg och livslogg är bytelika.
+
+**Utfall.** `oppen6-256`, dygn 15–25, frö 2, tre omgångar: 290, 290 och 284
+ms per dygn före, 282, 281 och 289 efter. Vinsten är omkring 4 ms, inom
+bruset, som profilen förutsade. Patchen står kvar som första steget i E4:s
+struktur, där besluten tar sina tal ur matriser över alla djur.
 
 ### Tuggan i en numbakärna (0410)
 

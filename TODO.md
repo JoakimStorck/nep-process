@@ -719,8 +719,10 @@ och med sluttillståndet bitvis.
    ms per dygn.
 4. **E3** betet, djur för djur i samma ordning. Klämningen av cellfältet
    gäller bara de tuggade cellerna (0409, 21 ms per dygn); hela tuggan i
-   en kärna (0410, ~20 ms per dygn).
-5. **E4** besluten: anspråken, valet och vägkostnaden.
+   en kärna (0410, ~20 ms per dygn). *Klart* på passnivå: resten (aptit,
+   matsmältning, kadaver, exkrement) är utspritt på småfunktioner.
+5. **E4** besluten: anspråken, valet och vägkostnaden. Utdata avkodas
+   samlat (0411, ~4 ms per dygn).
 6. **E5** ägarskapet till store; samlandet försvinner.
 ---
 
