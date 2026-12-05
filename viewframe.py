@@ -142,7 +142,11 @@ from phenotype import LEAN_DM_FRAC, NERV_OMEGA, STJALK_TORRDENSITET, skott_hojd,
 # den magra våta massan vid kroppens topp (`fauna_ram_kg`), fostrets våta
 # massa (`fauna_foster_kg`), askandelen (`fauna_askandel`) och moderns id för
 # en unge som diar (`fauna_mor`, −1 annars).
-PROTOCOL_VERSION = 26
+# 27: flödena över regionens rand (0422): invandrade och utvandrade djur sedan
+# start (`invandrade_total`, `utvandrade_total`), skalärer bredvid
+# `births_total` och `deaths_total`, som bara räknar födslar och dödsfall i
+# regionen.
+PROTOCOL_VERSION = 27
 
 # Buffertarnas gräns på tråden.
 _ALIGN = 8
@@ -447,6 +451,8 @@ class ViewFrame:
     t: float = 0.0
     births_total: int = 0
     deaths_total: int = 0
+    invandrade_total: int = 0      # över regionens rand, sedan start (0422)
+    utvandrade_total: int = 0
 
     # --- körningens läge ---
     #
@@ -1066,6 +1072,8 @@ def frame_from_pop(pop, births_total: int = 0, deaths_total: int = 0,
         t=float(getattr(pop, "t", getattr(world, "t", 0.0)) or 0.0),
         births_total=int(births_total),
         deaths_total=int(deaths_total),
+        invandrade_total=int(getattr(pop, "_n_invandrare", 0)),
+        utvandrade_total=int(getattr(pop, "_n_utvandrare", 0)),
         detritus01=ut(np.sqrt(_norm(world.detritus, 0.0, CK)).astype(np.float32)),
         flora_shoot01=ut(_norm(store.flora_cell_mass, 0.0, BK).astype(np.float32)),
         temperature=ut(temp.copy()),

@@ -248,7 +248,9 @@ function hudLines() {
   const fauna = fr.arrays.fauna_x ? fr.arrays.fauna_x.length : 0;
   const Tb = fr.arrays.T_band;
   const out = [];
-  out.push(`t=${pad(f(s.t, 2), 8)}  tick=${s.tick}  pop=${pad(fauna, 4)}  born=${pad(s.births_total, 6)}  dead=${pad(s.deaths_total, 6)}`
+  // Födda och döda i regionen; in- och utvandrade över randen (0422).
+  out.push(`t=${pad(f(s.t, 2), 8)}  tick=${s.tick}  djur=${pad(fauna, 4)}  födda=${pad(s.births_total, 6)}  döda=${pad(s.deaths_total, 6)}`
+    + `  invandrade=${pad(s.invandrade_total ?? 0, 5)}  utvandrade=${pad(s.utvandrade_total ?? 0, 5)}`
     + (s.paused ? `  PAUS (${s.paused_by})` : ""));
   if (Tb && Tb.length) {
     let sum = 0, mn = Infinity, mx = -Infinity;

@@ -2853,6 +2853,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0419~~ | V lämnar huvudkameran i djurets öga, med samma plats och blickriktning, i stället för där den var före valet | bilden | **klart**, se nedan — plats och rotation lika före och efter bytet, 6 cm över marken |
 | ~~0420~~ | följekameran låg en bildruta efter djuret, upp till 7 m när djuret flyttade sig, och såg då djurets egen kropp framför sig | bilden | **klart**, se nedan — eftersläpningen 0 i 2 400 bilder |
 | ~~0421~~ | kronskiktets lyft (0357) låg 10–16 cm över `hojdM` även intill kameran sedan 0359, så djur och plantor syntes nedsjunkna och följekameran hamnade under ytan (öppen punkt sedan 0365) | bilden | **klart**, se nedan — lyftet tonas in mellan 15 och 120 m igen, som i 0357 |
+| ~~0422~~ | räknaren i bilden räknade inte flödena över randen: `born` och `dead` var bara födslar och dödsfall i regionen, så `pop` gick inte att stämma av; invandrade och utvandrade på tråden, raden på svenska | bilden | **klart**, se nedan — protokoll 27; bitprov noll skillnad |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3079,6 +3080,32 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Invandrade och utvandrade i räknaren (0422)
+
+*Instrumentpatch.* Användaren 5 december: står de invandrade under `born`?
+
+Det gör de inte. `born` var `Population._births_total`, alltså födslarna
+ur `_step_births`. `dead` var dödsfallen ur `_step_deaths`. Invandrarna
+sätts in i `_step_invandring` och utvandrarna tas bort i rörelsesteget,
+och ingen av dem räknades i bilden. `pop` gick därför inte att stämma av
+mot räknarna.
+
+Livsloggen (`--life-log`) skriver däremot en invandrare som en födsel
+utan förälder. Därför gav räkningen av livsloggens händelser i 0418
+omkring 2 300 födslar på sex frön, mot 426 i räknaren. Slutsatserna där
+lästes ur dödsorsakerna och påverkas inte.
+
+**Ändringen:** protokoll 27 lägger två skalärer i bildrutan,
+`invandrade_total` och `utvandrade_total`, ur `_n_invandrare` och
+`_n_utvandrare`. Räknarraden visar dem och blir svensk:
+`djur`, `födda`, `döda`, `invandrade`, `utvandrade`.
+
+**Prövat:**
+- I headless Firefox efter 2 989 tick: 40 grundare + 46 födda − 21 döda +
+  69 invandrade − 50 utvandrade = 84, som djuren i bilden. Självtestet
+  godkänt.
+- Bitprovet (fyra körningar): noll skillnad.
 
 ### Kronskiktets lyft tonas in från kameran igen (0421)
 
