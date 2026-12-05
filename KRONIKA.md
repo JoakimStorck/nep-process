@@ -2852,6 +2852,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0418~~ | djuren står där de betar: målet är en planta i målcellen i stället för cellens mitt, betet tar de närmaste plantorna först och djuret står vid den sista | betet, rörelsen | **klart**, se nedan — svältdöden 394 → 142 och skadorna 142 → 190 på ett år över sex frön; effekten ur betesvandringen, inte ur målplantan |
 | ~~0419~~ | V lämnar huvudkameran i djurets öga, med samma plats och blickriktning, i stället för där den var före valet | bilden | **klart**, se nedan — plats och rotation lika före och efter bytet, 6 cm över marken |
 | ~~0420~~ | följekameran låg en bildruta efter djuret, upp till 7 m när djuret flyttade sig, och såg då djurets egen kropp framför sig | bilden | **klart**, se nedan — eftersläpningen 0 i 2 400 bilder |
+| ~~0421~~ | kronskiktets lyft (0357) låg 10–16 cm över `hojdM` även intill kameran sedan 0359, så djur och plantor syntes nedsjunkna och följekameran hamnade under ytan (öppen punkt sedan 0365) | bilden | **klart**, se nedan — lyftet tonas in mellan 15 och 120 m igen, som i 0357 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2989,7 +2990,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | rotarean har faktorn (1 − s), och `s` följer sedan 0344 av skottets höjd, så rötternas upptagande yta per kilo beror på skottens höjd | floran, P6 | **öppen** — iakttaget i 0345: (1 − s) 0,62 i median under 0,3 m och 0,20 över 1 m |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
-| — | kronskiktets lyft (0357) lägger den ritade marken 15–18 cm över `hojdM` vid djuren, så att ett betande djur syns nedsjunket i kronskiktets yta: ska djuren stå i kronskiktet, och ska lyftet tunnas ut nära kameran där plantorna ritas? | bilden, P9 | **öppen**, iakttagen i 0365 |
 | — | flocken håller inte ihop i den öppna regionen: den vinner 14–33 % av besluten i `oppen6-256` (53–59 % i `f6-256`), födosök och värme vinner även med en kamrat i sikte, ett möte inom 30 m varar en tick i median, och den som tappat kontakten har inget minne att söka efter | rörelsen, P5 | **öppen**, mätt 4 december — minnet byggt (0373), socialt födosök falsifierat; vidare i tidsbudgeten (punkt 3) |
 | — | invandrarna kommer in ensamma, fast en flock korsar en linje tillsammans | världen, P10 | **öppen**, beslutat 4 december — punkt 5 i paketet |
 | — | djuren håller inte kontakten genom ängen: med siktlinjen (0375) syns en artfrände i 6–25 % av besluten, och kontaktropet (0376) når 47 m medan djuren står hundratals meter isär; födslarna halverade mot 0374 | perceptionen, P5 | **öppen**, mätt 4 december |
@@ -3079,6 +3079,41 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kronskiktets lyft tonas in från kameran igen (0421)
+
+Användaren 5 december, med kameran i ett djur: djuret och växterna omkring
+det ser nedsjunkna ut, och kameran visar delvis vad som finns under marken.
+Detsamma iakttogs i 0365 och stod som öppen punkt: *ska djuren stå i
+kronskiktet, och ska lyftet tunnas ut nära kameran där plantorna ritas?*
+
+**Orsaken:**
+- Kronskiktet (0357) lyfter den ritade marken till cellens bladviktade höjd
+  gånger täckningen.
+- I 0357 tonades lyftet in mellan 15 och 120 m. I 0359 fick kronskiktet
+  bära den bladyta som inte ritas, och övertoningen togs bort.
+- Plantor med fler skott än taket och breddningen rymmer lämnar en rest
+  även intill kameran, och den lyfter ytan där.
+- Plantorna och djuren står på `hojdM`, under ytan.
+
+Mätt i headless Firefox, `oppen6` frö 1, med kameran i två djurs ögon, 20 s
+vardera. Lyftet vid ögat var 0,3 cm respektive 10 cm i median, med p90 6
+respektive 16 cm. Ögat satt 17–19 cm över `hojdM` och hamnade under den
+lyfta ytan i 20 av 1 200 bilder hos det andra djuret.
+
+**Ändringen:** lyftet tonas in mellan 15 och 120 m från kameran igen,
+`smoothstep` på avståndet i terrängens hörnskuggare (`LYFT_NARA_M`,
+konvention som i 0357). Täckningens ton och ljus (0359) är oförändrade.
+Nära kameran bär kronskiktet alltså den bladyta som inte ritas bara i
+markens ton och ljus. Där står plantorna och djuren på marken och syns
+hela.
+
+**Prövat:** bild från 0,5 m vid ett djur (`runs/bild3d/p0421/nara-efter.png`).
+Plantornas stjälkar når marken intill kameran. Självtestet godkänt.
+
+**Förbehåll:**
+- bortom 15 m döljs djurens nedre del som förut där det växer tätt;
+- den bladyta som inte ritas har ingen volym nära kameran.
 
 ### Följekameran i samma bilds öga (0420)
 

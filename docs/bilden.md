@@ -716,9 +716,14 @@ cellcentrum i terrängens hörnskuggare. Normalen räknas på den lyfta ytan.
 
 Nära kameran bär de ritade skotten det mesta av bladen (0353), så där ligger
 marken kvar. I 0357 tonades lyftet in mellan 15 och 120 m (konvention).
-Sedan 0359 räknas täckningen bara på den bladyta som inte ritas (9.16), och
-övertoningen är borta. Plantorna står kvar på marken, och den nedre delen av
-dem döljs av ytan.
+Sedan 0359 räknas täckningen bara på den bladyta som inte ritas (9.16).
+Övertoningen togs då bort, och plantornas och djurens nedre del doldes av
+ytan även intill kameran. Sedan 0421 tonas lyftet in igen mellan 15 och
+120 m (`LYFT_NARA_M`, konvention). Täckningens ton och ljus (9.16) gäller
+som förut, så nära kameran bär kronskiktet den bladyta som inte ritas bara
+i markens ton och ljus. Där står plantorna och djuren synliga på marken.
+Ett djurs öga sitter centimeter över marken, så utan övertoningen hamnade
+följekameran under ytan (0421).
 
 **Mätt** i `oppen6`:
 - lyftet är 0,27 m i medel och högst 0,82 m;
@@ -732,7 +737,7 @@ dem döljs av ytan.
 
 **Förbehåll:**
 - djuren och vattnet står kvar på markens höjd, så bortom 15 m döljer ytan
-  djurens nedre del där det växer tätt;
+  djurens nedre del där det växer tätt (fullt lyft först vid 120 m);
 - terrängskuggan räknas på marken utan lyftet.
 
 ### 9.16 Kronskiktets ljus — *Byggt* (0359, C3)

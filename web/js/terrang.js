@@ -43,6 +43,9 @@ import { TILE } from "./protokoll.js";
 
 export const NIVAER = 9;
 export const N = 128;          // rutor per sida och nivå
+// Kronskiktets lyft tonas in mellan dessa avstånd från kameran, m (0421,
+// konvention, samma som 0357:s).
+export const LYFT_NARA_M = [15, 120];
 export const STEG0 = 2.0;      // m mellan hörnen i den finaste nivån
 export const TORR = -1e6;      // vattenytan i en cell där inget vatten står
 // Bladens färger i sRGB, delade av plantorna (flora.js) och kronskiktet
@@ -276,7 +279,12 @@ ${GLSL_BAS}
 ${GLSL_HOJD}
 uniform vec3 uKamera;
 ${GLSL_KRON}
-float ytan(vec2 p) { return hojd(p) + kronLyft(p); }
+// Lyftet tonas in mellan ${LYFT_NARA_M[0]} och ${LYFT_NARA_M[1]} m från kameran (0421, som i 0357):
+// nära kameran står plantorna och djuren på marken och syns hela, och den
+// bladyta som inte ritas bär kronskiktet bara i markens ton och ljus.
+float ytan(vec2 p) {
+  return hojd(p) + kronLyft(p) * smoothstep(${LYFT_NARA_M[0].toFixed(1)}, ${LYFT_NARA_M[1].toFixed(1)}, length(p - uKamera.xz));
+}
 ${GLSL_NIVA}
 varying vec2 vP;
 varying vec3 vN;
