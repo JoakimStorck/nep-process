@@ -178,6 +178,41 @@ följer kroppen och `eat_rate` utgår som massfri konstant (F2, avsnitt 13).
 på 24 h kan genomflödet räknas kvasistatiskt. Magens fyllnad behöver bli ett
 tillstånd först om ticken blir kortare än uppehållstiden.
 
+**Magens fyllnad som tillstånd — *Förslag* 5 december.** Det behövs nu.
+Med timtick och sömn (0391) faller intaget 34 %, eftersom taket per tick är
+genomflödet gånger `dt` och djuret bara äter de vakna timmarna
+(`docs/varldens-skala.md` 2.3).
+
+```
+fyllnad      F, kg torrsubstans i tarmen, 0 ≤ F ≤ G(M)
+tömning      F ← F · exp(−dt / τ')     τ' = τ · (1 − aD/2), också under sömnen
+intag        högst G − F efter tömningen, och högst energibehovet
+```
+
+Över ett dygn i jämvikt blir genomflödet `G / τ'` per tid, som i dag. Men
+tarmen fylls under dagen och töms under natten, och morgonens intag fyller
+upp det natten tömt. Två val:
+
+- **(A) Fyllnaden som tak, smältningen kvar vid intaget.** *Rekommenderat
+  som första steg.* Fyllnaden är bara ett tak på intaget, och födan
+  assimileras när den äts, som i dag. Energin krediteras alltså i
+  storleksordningen en halv uppehållstid för tidigt, vilket reserven
+  jämnar ut. Ingen materia ligger i tarmen, så näringsbalansen och
+  invarianterna är orörda.
+- **(B) Smältningen när födan lämnar tarmen.** Tarmens innehåll med sin
+  sammansättning blir en egen pool, och assimilationen sker i takt med
+  tömningen, också under natten. Det är fysiologiskt riktigt men rör
+  kroppens energibok, kvävet och invarianterna (tarmens innehåll är en ny
+  pool).
+
+*Vid dygnstick* är ticken längre än uppehållstiden, och genomflödet räknas
+kvasistatiskt som i dag. Banan blir då bitlik, och tillståndet gäller bara
+när `dt < τ'`.
+
+*Intagstakten* (Shipley, `phenotype.intagstakt_kg_min`) tas inte med i
+första steget. Den räknas bara i skuggan, där den gav för låga tal (0252),
+och utan den fylls en tom tarm inom en timme.
+
 **Konstanterna ur Müller m.fl. 2013 — *Förslag*.** Källa: *Comp. Biochem.
 Physiol. A* 164: 129–140 (`refs/muller-2013.pdf`), 77 arter av
 växtätande däggdjur i utfodringsförsök. Där mättes intag, smältbarhet och
