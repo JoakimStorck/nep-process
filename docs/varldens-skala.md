@@ -408,6 +408,36 @@ kostnaden växer med det.
 2. **Kalendern för de sovande.** De hoppas över i syn, beslut och rörelse
    tills de vaknar eller väcks. Bitlik med steg 1, eftersom den bara slutar
    räkna det som steg 1 redan gjort verkningslöst.
+
+   *Mätt 5 december efter 0394* (`runs/kalender/prof.py`, `oppen6`, frö 1,
+   timtick, dygn 30–60, 62 djur i medel, 397 ms per dygn).
+   **Vinsten blir liten, och kalendern är inte bitlik.**
+
+   ```
+   per djur och tick           vaken            sover
+   build_inputs                0,011 ms         0,011 ms
+   plan_actions                0,098 ms         0,040 ms
+   execute_action_plan         0,088 ms         0,018 ms
+   body.step                   0,025 ms         0,025 ms   (kroppen räknas ändå)
+   djur per tick               39,6             22,8
+   ```
+
+   Det kalendern skulle spara:
+   - de sovandes beslut, rörelse och syninsamling, 38 ms per dygn;
+   - deras del av policyn, synrundan och budgetens mål, uppskattat
+     till 15–25 ms.
+
+   Det blir 10–15 % av tiden. De sovande är redan billiga, eftersom
+   anspråken är filtrerade och djuret står still. Tiden går till de vakna,
+   vars beslut (0,098 ms) och rörelse (0,088 ms) kostar 180 ms per dygn av
+   397.
+
+   *Bitlik är den inte.* De sovande drar slumptal i synen (`build_inputs`)
+   och i rörelsens riktningsbrus, och de uppdaterar flockens affinitet i
+   synrundan. Att hoppa över dem flyttar slumptalsströmmen och ändrar
+   affiniteten, alltså är det en dynamikändring. Väckningen kräver
+   dessutom att flykt, kyla och svält prövas också för den som hoppas
+   över.
 3. **Timticken som förval**, mätt i kostnad och flockning på fyra frön.
 4. **Flockningens steg c**, synkroniseringen (`docs/synens-axlar.md` 11).
    Gemensam sömn ger en del av den gratis.
