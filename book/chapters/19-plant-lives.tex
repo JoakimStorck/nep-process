@@ -1,18 +1,403 @@
 % The Lives and Deaths of Plants. Material: material/19-plant-lives.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{The Lives and Deaths of Plants}\label{ch:plant-lives}
+\asof{0424}
+
+A birch seedling in a forest clearing may be a tall tree in thirty years
+and dead of rot within a century. An oak beside it grows more slowly, sets
+its first acorns later, and may still stand in four hundred years. Each
+life is a set of answers to the same questions: how fast to grow, how much
+to put into seed and how large each seed should be, where the seed should
+go, and how much to spend on not dying.
+
+This chapter follows a model plant through those questions, from growth to
+seed to death. There are no species in the model and no life forms in its
+code---no grass, no herb, no tree---only inherited numbers and the costs
+that come with them. The chapter ends on whether different ways of life can
+arise from them on their own. So far, they have not.
 
 \section{Growth and the law of the minimum}
-% (text)
+
+In the nineteenth century the German chemists Carl Sprengel and Justus von
+Liebig taught farmers that a crop is limited not by the sum of its
+nutrients but by the one in shortest supply relative to need. Add more of
+anything else and nothing happens. The usual picture is a barrel with
+staves of different lengths, which holds water only to the height of the
+shortest.\note{source needed: the law of the minimum, Sprengel and Liebig}
+Ecophysiology has qualified the law. Bloom, Chapin and Mooney argued that
+a plant that allocates its growth economically becomes equally limited by
+all its resources, so that an addition of any one of them gives little
+\parencite[p.~368]{bloom-1985}: the plant evens out the staves
+(Chapter~\ref{ch:plant-form}). And in a real stand, what limits changes
+with the season. In moist temperate grassland production peaks in late
+spring and early summer and declines through the summer
+\parencite[p.~2]{wingler-2016}.
+
+Temperature acts on growth differently from how it acts on photosynthesis.
+In the cold, cell division and elongation are inhibited before
+photosynthesis is; the plant is limited by its sinks, not its sources, and
+stores what it makes \parencite[p.~2]{wingler-2016}. In the 1970s John
+Peacock measured the elongation of perennial ryegrass leaves in the field.
+The rate followed the daily mean temperature exponentially, with no threshold,
+up to 32 millimetres a day \parencite[p.~111, table~3]{peacock-1975-I}. The
+temperature that matters is that of the growing point, at the soil surface
+in grasses \parencite{peacock-1975-II}, and at the same temperature leaves
+grew 20 to 100 per cent faster in spring than in autumn
+\parencite[p.~688]{peacock-1975-III}.
+
+\figplaceholder{19-1}{Liebig's barrel beside the model's three limits on
+growth---room to the adult size, nitrogen, carbon---with carbon's own
+minimum of light and water beneath it.}
+
+\begin{inmodel}[Built]
+Growth in the model is Liebig's minimum of three numbers. In each weekly
+pass a plant adds the dry mass
+\begin{equation}
+  \Delta m = \min\Bigl(m_{\mathrm{adult}} - m,\;
+  \frac{N_{\mathrm{reserve}}}{n(s)},\;
+  C_{\mathrm{store}} - C_{\mathrm{seed}}\Bigr),
+\end{equation}
+the room left to its adult mass, the tissue its nitrogen reserve can pay
+for at the nitrogen content $n(s)$ of its tissue, and its carbon store less
+what goes to seed. Behind each lies a minimum of its own: carbon is already
+the smaller of what light and water allow
+(Chapter~\ref{ch:plants-and-light}), and nitrogen the smallest of root
+capacity, supply and need (Chapter~\ref{ch:plant-form}).
+
+Temperature acts in three places, none of them on growth itself: on gross
+production, on respiration, and on nitrogen uptake through an inherited
+temperature optimum. Tissue is shed at a steady rate, so that a plant of
+purely living tissue is renewed in a year and a woody one in ten. Before a
+leaf falls, 62 per cent of its nitrogen is withdrawn, the global mean of
+Vergutz and colleagues \parencite[p.~211]{vergutz-2012}.
+
+What binds has shifted as the model has grown. In the five-hundred-year
+run, water bound 93 per cent of the plants and light hardly any; after the
+respiration and seasons of the MOD17 product, light bound about half, and
+water a tenth.
+\end{inmodel}
+
+The liberties here are about time and size. There is no sink limitation in
+the cold: a body is built as fast at 2\,°C as at 17\,°C if carbon and
+nitrogen are there. Peacock's curve, giving 3 per cent of the full rate at
+0\,°C and a third at 10\,°C, is ready as a proposal. Leaves die at an even
+pace through the year, and the rates of litter fall have no source. There
+is no maximum growth rate.
+
+The largest liberty is the first term of the minimum. No plant reaches its
+adult size, so that term never binds, and a trait that is never expressed
+cannot be selected. In the five-hundred-year run the median plant weighed
+half a kilogram against an adult mass of 26, and fewer than a quarter of
+the plants were large enough to set seed.\note{these are from the
+500-year run, before respiration and rot; a fresh measurement is needed}
+The model's plants grow until something else stops them.
 
 \section{The seed: size against number}
-% (text)
+
+A parent with a fixed budget for reproduction can make many small
+offspring or a few large ones. In 1974 Christopher Smith and Stephen
+Fretwell showed that there is a best size, provided an offspring's chance of
+survival rises with the investment in it but levels off. The parent
+maximises the number of offspring times their survival, and the optimum
+lies where a straight line from the origin just touches the survival
+curve. The curve must start some way above zero, since an offspring must at
+least carry a full set of genes, and bend strongly enough
+\parencite[pp.~499--501]{smith-1974}. The optimum depends on the
+environment but not on the size of the budget: a richer parent makes more
+seeds, not larger ones.
+
+Westoby made seed mass the third axis of his scheme. It is the inverse of
+the number of seeds per unit invested, and expresses ``the capacity to
+colonize growth opportunities at a distance'' \parencite{westoby-1998}.
+Large seeds give seedlings that survive shade, drought and competition
+better; small seeds reach more places. Seed mass spans more than ten orders
+of magnitude among species, and the herbs and grasses of a meadow have
+seeds of a milligram or so.\note{source needed: seed mass and seedling
+survival (Moles and Westoby 2004), range of seed mass (Moles et al. 2005)}
+
+\begin{inmodel}[Built]
+Seed mass in the model is an inherited trait, from a tenth of a gram to
+half a kilogram. The budget comes from two pools, of nitrogen and of
+carbon, each filled with an inherited share of the plant's income; the
+number of seeds is the smaller of what the two can pay for, and a plant
+must be large enough before it sets any.
+
+The chance that a seed establishes rises with its store, the seed's mass
+less any wing or pappus, $r$:
+\begin{equation}
+  p = \frac{r^2}{r^2 + r_{1/2}^2} .
+\end{equation}
+The square is what gives Smith and Fretwell's curve its bend. With it, the
+parent's return per gram invested, $p/r$, has its maximum exactly at the
+half-saturation $r_{1/2}$; with an ordinary saturating curve there is no
+maximum, and the smallest seed always wins. The half-saturation is 50
+grams on open ground and grows steeply with crowding in the cell where the
+seed lands, so that large seeds win where it is crowded and small ones where
+it is open.
+
+Seed mass has an internal optimum and follows crowding, as the theory
+says. It started at 7 grams, reached a median of 157 grams after forty
+years, and stood at 210--250 grams in the five-hundred-year run. In an
+older measurement the median seed landed in a cell so crowded that its
+half-saturation was about five kilograms.
+\end{inmodel}
+
+\figplaceholder{19-5}{Smith and Fretwell's tangent in the model: the chance
+of establishment against the seed's store for three levels of crowding, and
+the return per gram, with its maximum at the half-saturation.}
+\figplaceholder{19-6}{The model's seed mass over time, from 7 grams to
+over 200, against the milligram seeds of meadow plants, on a logarithmic
+axis.}
+
+Two things must be said plainly. The first is that the seeds are far too
+heavy, four or five orders of magnitude heavier than those of any meadow
+plant: a seed of two hundred grams is a tuber, not a grass seed. It
+belongs with the open question of what a model
+plant is (Chapter~\ref{ch:plants-and-light}): if the plant is a clone, its
+``seed'' might be read as a ramet that has broken loose. That is an
+interpretation, not a decision.
+
+The second is that the rule which makes crowding expensive is a calibrated
+prosthesis. The steepness with which the half-saturation grows with
+crowding is an adjustable penalty for seedlings in crowded cells, chosen so
+that establishment is free on open ground, about half in a half-closed
+stand and a few per cent in a closed one. It was introduced to stand in for
+a mechanism the model lacked: the maintenance respiration that makes a
+seedling in the shade of established plants starve. That mechanism now
+exists (Chapter~\ref{ch:plants-and-light}), so competition is in effect
+counted twice, once at establishment and once in the plant's own accounts.
+The penalty will be removed, but last, after the mechanisms that should
+take over its work, and one change per run, so that each step can be
+measured. Earlier forms of the seed failed instructively: a seed fixed at a tenth of the mother's adult
+mass made the axis scale-free, so that it could only fall, and a linear
+penalty for crowding had no measurable effect.
 
 \section{Dispersal and establishment}
-% (text)
+
+Most seeds fall close to their mother, but a few travel far, so that the
+distribution of distances---the dispersal kernel---has a long tail. How
+far the wind carries a seed depends on the height from which it is
+released and on its wings or plume.\note{source needed: dispersal kernels
+(e.g. Thomson et al. 2011; Katul et al. 2005)} That large seeds fall near
+their mother is a syndrome built by selection rather than a physical
+necessity: a heavy seed can be given a wing. Where a seed lands decides its
+fate: on bare ground, in a gap, or in the shade and root zone of
+established plants.\note{source needed: safe sites and seedling
+establishment}
+
+\begin{inmodel}[Built]
+In the model a seed's distance is drawn, with a stretched tail, around its
+mother's place in the cell and in a random direction. Its scale grows with
+the mother's adult mass, standing for the height of release, and with the
+share of the seed that is wing or pappus, an inherited trait; it falls
+weakly with the seed's mass. The wing carries a seed further but leaves it
+a smaller store.
+
+The seed stands where it lands: the landing point becomes the plant's place
+in its cell. Establishment is decided before any place in the table is
+taken, and a seed that fails becomes litter in the cell where it fell; the
+seed rain feeds the soil. There is no seed bank. Offspring are asexual: the
+mother's traits are copied, each with a small chance of a small mutation.
+
+From mother to offspring the median distance is one cell width, ten
+metres; one seed in a hundred goes fourteen. Forty-five per cent of
+offspring land in the same fifth of the moisture gradient as their mother,
+against twenty per cent by chance. Letting seeds stand where they land,
+rather than in the middle of the cell, cut the share falling in the
+mother's own cell from 33 to 28 per cent, and the plants became 1.8 per
+cent more numerous in each of six runs. In a year, 83 per cent of plants
+survive and 11 per cent gain at least one recruit.
+\end{inmodel}
+
+\figplaceholder{19-7}{The dispersal kernel: distances for a few mothers,
+and the share of seeds landing in the mother's own cell, from the cell's
+centre and from the plant's own place.}
+
+The shape of the kernel and its scale have no source. The release height
+comes from the adult mass, not from the height of the shoot of
+Chapter~\ref{ch:plant-form}. Although a seed now has a place, establishment
+still reads the crowding of the whole cell, not whether the seed fell
+inside another plant's root zone; that is the proposed first use of roots
+as discs. Seeds germinate in the sea and in lakes, where they starve of
+drought rather than drown, because the model has no salt and no oxygen in
+the soil. And there is no dormancy and no sexual reproduction.
 
 \section{Starvation and rot}
-% (text)
+
+Do plants have a clock that runs down? In 2014 Owen Jones and colleagues
+compared mortality and fertility against age in 46 species, twelve of them
+vascular plants. Species with indeterminate growth---plants, but also
+reptiles and corals---showed constant or even falling mortality with age
+\parencite{jones-2014}. A plant's leaves age and fall on a programme
+\parencite{wright-2004}; the whole plant, in many species, does not.
+
+Why, then, does a birch live briefly and an oak long? In 1988 Craig Loehle
+went through 159 North American trees. A long life requires investment in
+defence---thick bark, defensive chemistry, heartwood that resists
+rot---and defence costs growth. Fast growth can replace defence, but brings
+a rapid decline at maturity. Growth rate and lifespan are negatively
+correlated, and early maturity goes with a short life
+\parencite[p.~209]{loehle-1988}. The birch is the pioneer: fast, early to
+seed, its wood easily attacked by rot. The oak has tannins in a heartwood
+that resists it.\note{source needed for birch and oak specifically} Tree rings
+tell the same story: in old temperate forest, slow-growing broadleaves live
+longest, and size rather than age limits a tree's life
+\parencite[pp.~1--2]{difilippo-2015}. Emily Lines and colleagues analysed
+more than 430\,000 trees in the eastern United States and found mortality
+U-shaped against diameter in all 21 species: high for the small, rising
+again for the largest. At 20 centimetres the median annual mortality was
+0.5 per cent, with a range from 0.05 to 4 \parencite[table~1]{lines-2010}.
+
+The other road to death is starvation. A plant that cannot carry its
+respiration uses up its store and then its tissue. Seedlings die in
+shade this way, and leaves below the compensation point are shed
+\parencite[p.~564]{monsi-1953}.
+
+\begin{inmodel}[Built]
+A model plant dies in one of two ways. The first is rot: a constant risk
+per unit time, with no ageing, as Jones found. The risk scales with how
+easily the plant's tissue decomposes, the same property that governs its
+litter: the lignin and defensive compounds that slow decomposers in the
+litter slow them in the living plant, as Loehle argued. The level is set by
+Lines's median, 0.5 per cent a year for woody tissue; tissue that is all
+living comes out at 1.7 per cent. The expected lifespan at 10\,°C is
+therefore between 58 and 200 years. Climate scales the risk as it scales
+the decay of litter (Chapter~\ref{ch:nutrients}): it more than doubles from
+10 to 20\,°C \parencite[eq.~11]{lloyd-1994} and is slowed by dry soil
+\parencite[table~2]{sierra-2015}.
+
+The second is starvation. When respiration exceeds photosynthesis, the
+deficit is drawn from the carbon store and then from tissue, and a plant
+that falls below half the mass of its own seed dies. Nothing marks seedlings
+for special risk; they die when they do not grow faster than their losses.
+At death the body and its standing dead go to the litter, the nitrogen in
+reserve returns to the cell before the neighbours claim it, and the carbon
+store is lost to the air. The standing dead---withered leaves and straws
+that stay on the living plant---fall to the litter at a tenth a month.
+\end{inmodel}
+
+\figplaceholder{19-10}{The risk of rot and the expected lifespan against
+the structural fraction and temperature, with Lines's median and range.}
+
+Until the risk of rot was built, the model's plants had a lifespan clock.
+Each plant lived a fixed span set by its structural fraction, from seven
+months for soft tissue to eleven and a half years for woody tissue. The
+numbers had no source, and the clock accounted for nearly every death.
+The author asked the obvious
+questions: is there a genetic clock, and why do birches die young of rot
+while pines and oaks live long? The sources answered both---there is no
+clock, and long life is bought with defence---and once respiration had
+given the model a way to starve, the clock could go. The lifespan is still
+derived from the structural fraction rather than inherited on its own; a
+free lifespan gene would let selection choose a long life without paying
+for it in slow growth.
+
+\begin{table}[tbp]\centering\footnotesize
+\caption{The lifespan clock replaced by the risk of rot. Two runs each, 100
+years without animals at 48°\,N, years 90--100.}\label{tab:19-rot}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & clock & rot \\
+\midrule
+deaths of age or rot & 1\,320 & 52 \\
+deaths of starvation & 167 & 378 \\
+plants established & 236 & 75 \\
+production (g\,m$^{-2}$\,yr$^{-1}$) & 176--181 & 231--233 \\
+standing mass (g\,m$^{-2}$) & 295--313 & 448--451 \\
+leaf area index & 1.03 & 1.83--1.86 \\
+structural fraction & 0.64--0.66 & 0.54 \\
+plants large enough to seed & 26\,\% & 34\,\% \\
+\bottomrule
+\end{tabular}
+\note{deaths and establishments are per reporting interval; state the
+interval}
+\end{table}
+
+Death moved from the clock to starvation and shade, as intended
+(Table~\ref{tab:19-rot}), and the flora became denser, with fewer, larger
+plants. The structural fraction fell, because a short life no longer cost anything:
+structure now pays only through its protection from rot and its cheap
+nitrogen.
+
+The liberties are plain. Lines and colleagues measured trees, and their
+level is used for every tissue, so a soft herb expects to live 58 years.
+The rising arm of their U-curve, the large dying more often, has no source for its slope and
+is missing. Rot and damage are one risk; storm, fire, frost, drought and
+disease are not separate causes. The fall rate of the standing dead is a
+convention; they cast no shade, are not eaten, and do not follow the
+season. And no plant dies of putting everything into one crop of seed, so
+the difference between annuals and perennials cannot arise.\note{source
+needed: monocarpic senescence; thomas-2013 is in the bibliography but not
+yet read}
 
 \section{Strategies that emerge}
-% (text)
 
+Ecologists sort plants into strategies by what they invest in. Philip
+Grime's triangle has competitors, stress-tolerators and ruderals at its
+corners; Westoby proposed instead three axes that can be measured on any
+species without studying its physiology: leaf area per mass, height at
+maturity and seed mass \parencite{westoby-1998}.\note{source needed: Grime's
+CSR scheme, cited here only via Westoby} We have met the others along the
+way: Wright's spectrum of the leaf, Loehle's trade-off of growth against
+defence, and the game of height. For different strategies to coexist, they must in
+general win in different places or at different times, on a scale larger
+than dispersal, or the rare must have an advantage.\note{source needed:
+coexistence theory} Selection on a trait is measured as a \emph{selection
+gradient}, after Russell Lande and Stevan Arnold: relative fitness
+regressed on standardised traits.\note{source needed: Lande and Arnold
+1983}
+
+\begin{inmodel}[Measured]
+The model has no species and no life forms; annual and perennial, herb and
+tree, are meant to fall out of the allocation and the structural fraction.
+Of the flora's eleven inherited traits, those that act are the height of
+the shoot, the share of root, the mass of the seed, the share of it that is
+wing, and the share of income set aside for seed. Through height, the
+structural fraction is a fast--slow axis in Wright's and Loehle's sense,
+but in one dimension: a short plant has leafy, nitrogen-rich tissue that
+is quickly renewed and rots easily, a tall one tough, nitrogen-poor tissue
+that lasts.
+
+The model's first disruptive selection came when water was made to limit
+carbon (Chapter~\ref{ch:plants-and-light}): the structural fraction was
+selected down where water binds, with a gradient of $-0.076$, and up where
+nitrogen binds, $+0.047$.
+
+But the traits do not split. Between the fifths of the moisture gradient
+they differ by at most 0.6 per cent of their variance; there are no two
+peaks. The flora has one state, not two: in the five-hundred-year run,
+different starting points converged within one per cent in production. The
+structural fraction settles after three hundred years, but at 0.60 to 0.65
+in different runs, which suggests weak selection and drift. And height,
+after fifty years, has not divided.
+\end{inmodel}
+
+\figplaceholder{19-14}{Disruptive selection: the selection gradient on the
+structural fraction in each fifth of the moisture gradient, from $-0.076$
+where water binds to $+0.047$ where nitrogen binds.}
+
+Why one strategy? The measurements point to four reasons. The environment
+varies on the wrong scale: patches of nutrient are one or two cells across,
+smaller than the reach of seed, and each cell is fertilised mainly by its
+own litter. Soil water varies across the landscape, but at the scale of a
+cell it is noisy, much of it from the plants' own drying; between mother
+and offspring its correlation is only 0.24. The trade-offs do not flip, and
+the adult size is a dead trait. And the stand never closes, so the niche
+of the shade does not exist.
+
+The liberties set the limits of what could emerge. Leaf area per mass is
+fixed, so Westoby's first axis is missing. Everything is asexual. Traits
+with a benefit and no cost, such as the capacity for uptake, are dials
+rather than adaptations, and drift. The straws, stems and bushes of the
+image are its reading of height and stiffness, not classes in the model.
+
+The flora has more than once been read as an equilibrium while it was
+still in transit, twice with the wrong sign, so nothing is now judged
+before it has settled: that takes 75 to 140 years, and milestones are
+judged at about 150 with at least three runs. The candidates for dividing
+the flora are known---the economics of the leaf, the crown, nitrogen
+fixation by symbionts \parencite{cleveland-1999}, grazing as disturbance,
+clonal spread. Whether grass, bush and tree can arise on their own from a
+handful of inherited numbers is the largest open question in the model's
+flora, and it has not yet been answered in either direction.

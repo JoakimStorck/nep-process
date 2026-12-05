@@ -1,24 +1,434 @@
 % The Population. Material: material/24-population.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{The Population}\label{ch:population}
+\asof{0424}
+
+Follow one animal in the model through a year. It is born in late spring
+and suckled at its mother's side until it weighs a quarter of an adult. It
+grazes, sleeps, keeps company with a herd. Some day it meets a stranger at
+the same patch of leaves, and one of the two gives way. If it eats well
+enough, it mates, and its genes, shuffled with those of its partner, go on
+in a litter of its own. Multiply that life by a few hundred, and you have a
+population.
+
+This chapter is about what happens between generations, and about the
+question every population model must face: what decides how many animals
+there are? The model's answer is meant to come from what the animals do,
+not from a ceiling written into the code. Inheritance, two sexes,
+reproduction, fighting, predation and immigration have all been built on
+that principle, out of physics and the capital of the body. But the
+principle has not yet delivered. The model's populations still
+boom and crash, and the most instructive result of the whole effort is a
+negative one: a contest over food cannot regulate a population when the
+animal that loses the contest finds as much to eat as the one that wins.
+
+One caveat holds for the whole chapter. Most of the measurements of
+regulation were made in an earlier version of the world, a wrapped surface
+on which an animal leaving at one edge came back at the other, with a time
+step of almost fifteen hours (Chapter~\ref{ch:space-and-time}). That world
+has been retired. None of the regulation series has yet been repeated in the
+open world with its hourly tick.
 
 \section{Inheritance}
-% (text)
+
+A mammal carries two sets of chromosomes, one from each parent. When eggs
+and sperm are made, the parental chromosomes are shuffled, and crossing over
+swaps pieces between them. Genes that sit close together on a chromosome
+therefore tend to travel together, a property called linkage, and dominance
+lets one variant of a gene hide another.\note{source needed: genetics
+textbook for diploidy, crossing over, linkage, dominance}
+
+Variation in a population is a balance between two forces. Mutation adds
+it, a little in every generation; genetic drift, the random loss of variants
+in a finite population, takes it away. What matters is not the census count
+but the \emph{effective} population size, usually much smaller: the number
+of ideal, randomly mating individuals that would lose variation at the same
+rate. For a trait that is neutral and additive, the equilibrium variance is
+roughly twice the effective population size times the variance that
+mutation adds per generation, a relation worked out by Michael Lynch and
+William Hill in 1986.\note{source needed: Lynch \& Hill 1986,
+mutation--drift equilibrium} A population that passes through a bottleneck
+loses variation, and its traits can wander far without any selection at
+all.
+
+\begin{inmodel}[Built]
+Every organism in the model, plant or animal, carries the same genome: a row
+of 46 numbers on an unbounded scale. Each number is a \emph{locus}. To turn
+it into a trait, the model passes it through an S-shaped curve onto a
+declared range: adult mass between 0.2 and 4 kilograms, litter size between
+one and six, and likewise diet, weapon, sociability, the reach of sight,
+mobility, the timing of the breeding season, and the widths of the two
+layers of the animal's brain. Plants read some loci and animals others. The
+weights of the animal's neural network (Chapter~\ref{ch:senses-and-decisions})
+are inherited too.
+
+Recombination is uniform: each locus and each network weight of a young
+animal comes independently from one parent or the other, with a fresh draw
+for every young in a litter. Most loci mutate with a probability of 0.15
+per generation by a small random step; the loci for diet and weapon, which
+decide what kind of animal it is, far more rarely.
+
+The size of the mutation step is not guessed but derived from the balance
+between mutation and drift. Early measurements found the spread among 264
+offspring so small that it implied an effective population of about five, in
+a population of twenty to fifty animals. To move a trait by half its range
+in two hundred generations needs a mutation step several times larger, and
+that is what the model now uses.
+
+The loci were once clamped at $\pm2$, which left a quarter of each range
+out of reach. Three traits evolved to land exactly on the clamp, and nothing
+in the results could tell that wall from a biological optimum. The clamp
+was widened to $\pm4$.
+
+The liberties are large. The animals are haploid and every locus is
+inherited on its own, with no chromosomes, no linkage and no dominance. The
+network's weights are crossed one by one, which breaks up sets of weights
+that worked together---the problem that neuroevolution calls competing
+conventions.\note{source needed: competing conventions in neuroevolution}
+Whether two animals can breed is a roll of the dice weighted by how
+different their genomes are---about nine in ten for any pair---counting loci
+no real animal could see in a partner. And the founders' variation is a
+choice in the scenario: they are drawn evenly across every trait, except
+that all are grazers.
+\end{inmodel}
+
+\figplaceholder{24-1}{The genome: 46 loci plus the network's weights, the
+same row for plants and animals; uniform crossover between two parents and
+mutation in the young.}
 
 \section{Two sexes}
-% (text)
+
+In 1930 Ronald Fisher explained why most animals produce sons and daughters
+in roughly equal numbers. If males are scarce, each male has more offspring,
+and parents who produce sons do better; the advantage reverses when males
+are common. The ratio is pulled towards one to one, or more precisely
+towards equal investment in the two sexes. It is selection that depends on
+frequency, and it is weak close to the balance point.\note{source needed:
+Fisher 1930} In mammals the sex chromosomes settle the matter: each young
+gets its sex by what amounts to a coin toss at conception.
+
+Two sexes are costly. Only half the population bears young, and a partner
+must be found. In a thin population that brings an Allee effect: growth
+falls when individuals become too few to find each other.\note{source needed:
+cost of sex, Allee effect}
+
+\begin{inmodel}[Built]
+Each animal is given its sex by a coin toss when it is born, enters as a
+founder or arrives as an immigrant. The model calls the two sexes the
+\emph{carrier} and the \emph{partner}. They differ only in reproduction: the
+carrier becomes pregnant, while the partner pays 5 per cent of its energy
+ceiling and can mate again at once. An animal ready to mate looks for the
+nearest ready animal of the other sex, and the mating happens within 30
+metres. The breeding season opens around the year's peak of temperature;
+both its sharpness and its offset are inherited, so a population
+synchronises through the world, not through shared genes.
+
+In the old wrapped world, two sexes cost three-quarters of all matings.
+The carriers starved first in a crash, their share among the living falling
+at worst to 8 per cent, since pregnancy and suckling were paid for out of a
+shrinking food supply: a real maternal cost, falling on the very sex that
+limits the number of births.
+
+Two rules came before the coin toss and both failed. ``The heavier one
+carries'' set off a runaway: being lighter than your partner always spared
+you the pregnancy, and adult mass collapsed towards its floor. An inherited
+locus for the tendency to carry closed the runaway, but it drifted like a
+family marker through each bottleneck; the share of carriers went from none
+to 80 per cent within one run, and Fisher's balance was never reached. With
+an effective population of about five, drift is stronger than Fisher's weak
+selection. \status{Falsified}
+
+The liberty: the ratio is given and cannot evolve, so Fisher's principle
+has no room to act. The sexes share one body, one weapon and one size, with
+no difference in form and no fighting over mates.
+\end{inmodel}
 
 \section{Reproduction as capital}
-% (text)
+
+Life-history theory distinguishes between \emph{capital breeders}, which
+pay for reproduction out of stored reserves, and \emph{income breeders},
+which pay for it from what they eat as they go. Small mammals are mostly
+income breeders, because they can store little.\note{source needed:
+J\"onsson 1997; Stephens et~al.\ 2009} For a female mammal, suckling is
+often dearer than pregnancy.\note{source needed: cost of lactation} And
+every parent faces the trade-off that Christopher Smith and Stephen Fretwell
+set out in 1974: a fixed budget can buy many small offspring or a few large
+ones \parencite{smith-1974}. Grazers of temperate climates commonly breed
+with the seasons, so that the young arrive when the vegetation is at its
+best.
+
+\begin{inmodel}[Built]
+There is one hard gate before an animal can mate. It must be alive and not
+pregnant; its recovery since the last litter must be over; its lean mass
+must be at least 15 to 45 per cent of its inherited adult mass; its reserve
+must be full enough; and it must be the breeding season. The gate reads
+\emph{capital}---stored energy and the size of the body---not income and not
+crowding. Maturity is a mass, not an age, so a body starved when young
+matures late.
+
+The litter is drawn from the inherited litter size by rounding at random:
+a value of 2.3 gives twins seven times in ten, so the trait remains a
+continuous axis for selection. The foetus is built in the mother's body at a
+rate that depends on her mass. Recovery lasts twice the pregnancy, since
+suckling is taken to last as long as pregnancy, so a large young costs both
+mass and time.
+
+In the old world the mothers were well fed even during a crash: at mating
+their reserves were 95 to 99 per cent full. In a scramble there is always
+someone who is full, and that one mates. Regulation, such as it was, came
+from young being born and dying, not from fewer being born. During the boom
+the life history ran away: in the worst run the median body shrank fifteen
+times, from 0.37 to 0.02 kilograms, and parents gave birth at less than two
+months of age. Nothing makes a small body expensive enough in a crowded
+world.
+
+In the open world the gate closes mostly on the season and on mass, and
+the nearest ready partner of the other sex is typically 270 to 410 metres
+away.
+
+The liberties: the length of suckling is set to that of pregnancy without a
+source; the partner's cost is a chosen number; the season reads the
+temperature peak directly rather than day length or food. A gate that also
+reads income---the animal's recent net intake against what a pregnancy will
+demand---is a proposal.
+\end{inmodel}
+
+\figplaceholder{24-4}{What closes the mating gate in the open world:
+recovery, season, mass and reserve, as shares of the animals' hours.}
 
 \section{Fighting, rank and giving way}
-% (text)
+
+Two animals that want the same thing can settle it in many ways, and very
+few of them involve killing. In 1974 John Maynard Smith described the
+\emph{war of attrition}: two contestants who pay for a resource in time and
+effort, where the one who gives up first loses. With George Price he had
+already shown with the hawk--dove game why most fights between animals are
+ritual displays rather than battles.\note{source needed: Maynard Smith \&
+Price 1973; Maynard Smith 1974} Magnus Enquist and Olof Leimar modelled a
+fight as a statistical test of the opponent's strength: animals that are
+evenly matched escalate and fight long, while unequal ones settle quickly.%
+\note{source needed: Enquist \& Leimar 1983}
+
+Repeated contests build rank. The Norwegian zoologist Thorleif
+Schjelderup-Ebbe described the pecking order of hens in 1922. It makes
+conflict cheap, since most disputes are settled by the lower animal giving
+way, and it can rest on individual recognition or on signals of
+status---size, horns, colour.\note{source needed: Schjelderup-Ebbe 1922 or a review of
+dominance hierarchies} An animal that has just won is more likely to win
+again. And the weapons matter: hoofed animals shove and seldom hurt each
+other, while carnivores bite and often do.
+
+\begin{inmodel}[Built]
+The weapon is a locus for the size and sharpness of an animal's teeth and
+claws. It is carried as tissue, 3 per cent of lean mass at full strength,
+and so costs upkeep without a cost constant of its own. Cutting teeth do not
+grind: the more weapon, the less energy from fermenting fibre.
+
+One law of damage serves predation, defence and fighting alike. The work in
+a blow is proportional to the attacker's mass, and the damage is a share
+of the receiver's tissue, so it scales with the ratio of the two masses. A
+shove is the base, and the weapon multiplies it up to tenfold.
+
+When two animals within 15 metres of each other both graze in the same
+hour, they meet. Each will endure damage up to a limit,
+\begin{equation}
+  \theta = \min\!\left(\frac{V}{c},\; D_{\max} - D\right),
+\end{equation}
+the smaller of what the meal is worth---its value $V$ divided by the
+energy $c$ needed to repair one unit of damage---and the damage the animal can still take before it
+dies, the lethal maximum $D_{\max}$ less the damage $D$ it already
+carries. Nobody
+fights to the death over a meal. The animal that reaches its limit first
+loses. The fight lasts the shorter time multiplied by the ratio of the
+shorter to the longer, so that unequal animals settle almost at once and
+equal ones escalate---the pattern of Enquist and Leimar, assumed rather than
+derived. Both take the damage, and both pay for the sprint.
+
+Rank grew out of this. Each animal remembers, by the opponent's identity,
+whether it won or lost, and a loser gives way to its victor without a
+fight. A subordinate challenges when it judges
+from what it can see---size, weapon, injuries---that it would now win. And at
+a first meeting, an animal that would lose even with full effort submits at
+once. No threshold was added: physics decides where the large differences
+begin. An animal that loses or gives way leaves the patch at the speed of
+flight and grazes wherever it ends up.
+
+In the old world the heaviest animal won 87 to 94 per cent of fights; the
+hungriest only 43 to 49 per cent, although the value of the meal is part of
+the limit. Once first-meeting submission was in place, 93 to 99 per cent
+of meetings ended without a fight, carried by submission rather than memory,
+because three meetings in four were between animals that had never met. A
+population that turns over fast gives a hierarchy built on acquaintance no
+time to take hold.
+
+The first version was wrong, and instructively so. Fighting caused 40 to
+63 per cent of all deaths, at a median age of three days: suckling young
+fought their mothers, and a small body with cheap repair held out to the
+death. The three limits above---no fighting while suckling, the cap at the
+damage left, the shortened fight---put that right.
+
+The liberties: the constants in the law of damage are anchored in
+behaviour, not measured; the fights are over food, whereas in nature males
+more often fight over females; there is no winner effect; and ritual fights
+are not coded, because they should arise if they pay.
+\end{inmodel}
+
+\figplaceholder{24-5}{The war of attrition: two animals' damage rising over
+time towards their limits $\theta$; the first to reach its limit gives way.}
 
 \section{Predator and prey}
-% (text)
+
+The classic picture of predation is the coupled oscillation of predators
+and prey in the equations of Alfred Lotka and Vito Volterra, and the
+\emph{functional response} of Crawford Holling, which describes how a
+predator's intake depends on the density of its prey.\note{source needed:
+Lotka--Volterra; Holling 1959} Predators mostly take the young, the old and
+the sick, and the prey strikes back: injuries from prey are a real cost of
+hunting.\note{source needed: prey selection and injury to predators}
+
+\begin{inmodel}[Built]
+An animal attacks the nearest animal it has noticed within 15 metres if its
+weapon and its taste for meat together are large enough. The prey takes
+damage under the common law and dies if the damage reaches the maximum; it
+strikes back by the same law, and an attacker can die of the defence.
+Flight is the first rung on the animal's ladder of needs
+(Chapter~\ref{ch:senses-and-decisions}).
+
+Once the cost of an attack had been brought down to a sprint of a few
+minutes, predation in the old world caused 4 to 15 per cent of deaths,
+almost all of them young animals of 25 to 53 grams. The attacker ate after
+72 per cent of its kills, but only 9 per cent of the prey in the next ten
+steps, because its appetite was limited by the room in its reserve. The
+weapon was selected downwards in three runs of five: the first locus on
+which selection could be seen against drift.
+
+In today's worlds there are in practice no predators. The founders are
+grazers, hunting wins none of the animals' decisions in a year's run, and
+predation can return only by the slow evolution of diet and weapon. One
+liberty is plainly wrong: a pure grazer gets nothing even from the easily
+digested part of meat, whereas in nature it is fibre, not meat, that
+demands special equipment.
+\end{inmodel}
 
 \section{Boom and bust}
-% (text)
+
+In 1954 the Australian entomologist Alexander Nicholson distinguished two
+kinds of competition. In a \emph{scramble} everyone shares what there is;
+when it is not enough, everyone suffers, and the population can overshoot
+and crash. In a \emph{contest} some individuals take a full share and
+others none, and the population is held steady.\note{source needed:
+Nicholson 1954; Hassell 1975} The textbook crash is that of the reindeer
+on St Matthew Island in the Bering Sea. Twenty-nine animals released in 1944
+grew to about six thousand by 1963, ate the lichen down and fell to
+forty-two within a few years.\note{source needed: Klein 1968; numbers from
+memory, check} Ecologists have found many ways in which density can hold a
+population in check: animals interfering with each other's feeding,
+territories and emigration, reproduction that reads the food supply, parts
+of plants that grazers cannot reach, and predators.\note{source needed:
+density dependence, Beddington--DeAngelis interference}
+
+\figplaceholder{24-2}{Boom and bust: the number of animals over 150 months
+in five runs of the old wrapped world.}
+
+\begin{inmodel}[Measured]
+The model forbids the easy answer. There is no carrying capacity: no
+ceiling on numbers, no logistic term, no death rate that rises as the
+population approaches a fixed maximum. Regulation has to come out of
+something the animals do. \status{Decided}
+
+In the old world every run followed the same course: a boom around the
+second to fourth year, peaking anywhere from about five hundred to over five
+thousand animals, then a crash and a long tail at low density that usually
+ended in extinction. The competition was a scramble: during the crash the
+whole distribution of the adults' intake shifted down, and no group kept
+its access.
+
+Then came the series on contest: the weapon, predation, the fight over
+grazing and rank. Every piece worked as intended. None of them regulated.
+The peak fell when two sexes were introduced, not when fighting was; at the
+end of the series all five runs still died out, between the seventh and
+twelfth year.
+
+The reason was found by measuring how much each animal grazed after a
+fight. The loser, who leaves the patch, grazes 1.03 to 1.33 times as much
+per kilogram of body as the winner. Food is not scarce at the place and in
+the hour that animals fight over it. A contest cannot share out a shortage
+that is not there, however the fight is designed. Where and when food
+really runs short has not been measured, and that measurement is the next
+step.
+
+The caveats are real. The flora in those runs started about 30 per cent
+above its equilibrium and takes decades to settle, so a crash may partly be
+the world settling. The time to extinction varies by at least forty months
+between runs of the same mechanism. And in today's open world there is only
+a small test region run for a year, in which six seeds of the same code went
+from 40 animals to between 53 and 134. That is a smoke test, not an
+ecology; whether boom and bust remain there is not known.
+\end{inmodel}
+
+\figplaceholder{24-6}{The central lesson: grazing per kilogram of the loser
+against the winner after a fight, five runs, between 1.03 and 1.33.}
+
+Rank by combat was the first hypothesis about contest, and it has been
+built, measured and set aside as a regulator. The machinery stays, because
+it is right about animals; it simply does not answer this question. The
+candidates that remain are taken up in Chapter~\ref{ch:what-is-missing}.
 
 \section{Immigration across the boundary}
-% (text)
 
+No population in nature is closed. James Brown
+and Astrid Kodric-Brown showed in 1977 that immigration can rescue a small
+population from extinction; Ronald Pulliam described in 1988 how a
+\emph{sink} can stay populated by inflow from a \emph{source} even though it
+cannot sustain itself; and Richard Levins had already, in 1969, described
+networks of such patches as metapopulations.\note{source needed: Brown \&
+Kodric-Brown 1977; Pulliam 1988; Levins 1969} For animals moving in random
+directions on a plane, the number crossing a line per unit of its length is
+the density times the mean speed divided by $\pi$---the same geometry as in
+the kinetic theory of gases.\note{source needed: flux of random walkers
+across a line}
+
+\begin{inmodel}[Built]
+The model's world is a hexagon cut from a landscape that continues beyond
+it. An animal that walks out across the edge leaves the model as an
+emigrant, its nitrogen counted as lost across the boundary. Outside the
+edge lies a band with its own state: as wide as the distance the animals spread in a month, about 300
+metres, with a density of its own. Each emigrant raises that density and
+each immigrant lowers it, so the boundary is closed in the bookkeeping. The
+band's own births and deaths are a relaxation towards the density of the
+wider landscape over a month, and that density is a twelve-month moving
+average of the region and the band.
+
+The inflow follows the geometry above: density times mean movement over
+$\pi$, per unit length of the edge and per step, with the actual number
+drawn at random. An immigrant is a new individual modelled on a living
+animal of the region chosen at random: its genome mutated as in a young
+animal, its body copied, its sex drawn anew, and its heading spread around
+the inward direction of the edge. Its herd mates may come with it, each
+with a probability equal to the template's affinity for that companion, and
+they know each other as their templates did.
+
+Measured, the edge is in local balance: with the density at the edge line,
+the formula matches the outflow. Three-quarters of immigrants step out
+again within ten days, which is what random walkers crossing a line do.%
+\note{measured with the daily tick, before the hourly tick; not remeasured}
+With the hourly tick, immigration fell by more than half, to about 580
+animals a year: an animal that is asleep goes nowhere.
+
+The liberties: the landscape outside is statistically a copy of the
+region, since the immigrants are copies of its own animals, so a poor region
+gets too little help. The time constants are chosen, and there is no wall
+to bounce off. Before the band there was the wrapped world, in which an
+animal leaving in the east came back in the west among its own, and then a
+mirror that mostly moved the same animals to and fro.
+\end{inmodel}
+
+\figplaceholder{24-8}{The boundary band: the hexagonal region, the band of
+width $w$ outside it, the inflow across the edge, and an immigrant group
+arriving.}
+
+The model can make animals that inherit, mate, fight, give way, hunt and
+migrate, each from a mechanism with a reason behind it. It cannot yet make
+a population that holds itself in check, and it knows why one of its best
+candidates failed.

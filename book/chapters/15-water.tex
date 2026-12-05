@@ -1,18 +1,317 @@
 % Water. Material: material/15-water.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Water}\label{ch:water}
+\asof{0424}
+
+A summer shower passes over a hillside. Within an hour some of the water is
+on its way back to the sky, from the wet soil and from the leaves of the
+grass. Some stays in the soil for weeks, held between the grains, and is
+drawn up slowly through roots. Some sinks past the roots to the groundwater
+and seeps out, days later, into a stream that keeps running long after the
+rain has stopped. Some reaches a lake and waits there for a year or more. A
+little reaches the sea.
+
+This chapter follows a drop of rain along those paths, first in nature and
+then in the model. At the end we come to a choice that shapes the model's
+whole hydrology: it does not let water trickle from cell to cell, as a game
+might, but solves its path at equilibrium once a day. The reason is a matter
+of time scales.
+
+\figplaceholderwide{15-1}{The path of a drop: rain, surface layer, root zone,
+groundwater, channel, lake and sea, with what the model keeps as state and
+what it computes afresh each day.}
 
 \section{Soil water}
-% (text)
+
+To a hydrologist the soil is a sponge. After a heavy rain, water drains
+through it under gravity for a day or two, until what remains is held by the
+fine pores and the surfaces of the grains. That amount is the soil's
+\emph{field capacity}. Plants then draw the water down, and what is left is
+held ever more tightly, until the roots can pull no more: the \emph{wilting
+point}. The difference between the two, over the depth of the roots, is the
+water a plant can use, which the FAO manual calls the total available water
+\parencite[eq.~82]{allen-1998}:
+\begin{equation}
+  \mathrm{TAW} = 1000\,(\theta_{\mathrm{FC}} - \theta_{\mathrm{WP}})\,Z_r ,
+\end{equation}
+in millimetres, where the two $\theta$ are the shares of the soil's volume
+filled with water at field capacity and at the wilting point, and $Z_r$ is
+the depth of the roots in metres.
+
+Texture decides much of it. A sand holds 5 to 11 per cent of its volume as
+available water, a loam 13 to 18. A clay holds the most water, but a fifth
+of its volume is bound so tightly that no plant can get it, and its available
+water is no better than a loam's
+\parencite[table~19]{allen-1998}. The roots of pasture reach between half a
+metre and a metre and a half \parencite[table~22]{allen-1998}, so a pasture
+on loam has between 65 and 270 millimetres of water to draw on: one to
+several months of rain in a temperate climate.
+
+The plant does not have all of it on equal terms. Long before the wilting
+point, the roots can no longer draw water fast enough to meet the demand of
+the leaves, and the plant begins to close its stomata. The part a plant can
+take without stress is the readily available water, a fraction $p$ of the
+total; for pasture $p$ is about 0.6 \parencite[eq.~83, table~22]{allen-1998}.
+
+\begin{inmodel}[Built]
+Every cell of land holds a store of soil water, measured like rain in
+millimetres; one millimetre over a cell of 100 square metres is 100
+kilograms. The store is a bucket of 150 millimetres: the FAO's total
+available water for a loam with a metre of roots, near the middle of the
+range for pasture (Figure~\ref{fig:15-1}).
+
+Once a simulated day, each cell is worked through on its own. The rain is
+added, scaled by the cell's place in the terrain (Chapter~\ref{ch:climate});
+the bare soil evaporates; whatever lies above the capacity percolates to the
+groundwater, and below it nothing drains, as in the FAO's account. Then the
+plants take what they transpire, and water passing on its way downhill may
+soak back in. A cell under the sea or a lake has no soil water; when a lake falls,
+its shore becomes soil again.
+
+The soil water is read by the plants, which feel stress below 40 per cent of
+capacity, the FAO's threshold for pasture; by the decomposers of the next
+chapter, which work slowly in dry soil; and by the image
+(Chapter~\ref{ch:image}).
+
+The liberties are large and simple. The soil is the same everywhere, with no
+texture, depth or rooting depth that differs from place to place, and this is
+the main reason moisture varies so little across the model's landscape. There
+is a single layer, and no water rises into it from below. All rain soaks in
+as long as there is room: the overland flow that runs off when rain falls
+faster than the ground can take it\note{source needed: Horton overland flow,
+a hydrology textbook} does not exist, only runoff from soil that is already
+full. There is no snow, no frozen ground and no spring flood. And every run
+begins with the soil at capacity, an assumption rather than an equilibrium.
+\end{inmodel}
+
+\figplaceholder{15-2}{The soil as a sponge: field capacity, wilting point,
+total and readily available water for sand, loam and clay, after the FAO,
+with the model's 150-millimetre bucket.}
 
 \section{Evaporation and transpiration}
-% (text)
+
+Water leaves the ground by two routes. \emph{Evaporation} from the soil
+surface goes at the full rate the air demands as long as the surface is wet,
+but once the top few centimetres have dried it falls quickly, and within a
+few days it almost stops \parencite[p.~1]{allen-1998}. The FAO describes a
+surface layer about ten centimetres deep. Its first 8 to 10 millimetres of
+water, in a loam, evaporate at full rate; after that the rate falls in
+proportion to what remains, until all that can leave the layer, 16 to 22
+millimetres, is gone \parencite[eqs.~71--74, table~19]{allen-1998}. A dry
+crust protects the water beneath it.
+
+\emph{Transpiration} is water taken up by the roots and released through the
+stomata. Almost all the water a plant takes up leaves that way; only a small
+part stays in its tissue \parencite[p.~3]{allen-1998}. Which route dominates
+depends on how much of the ground the leaves cover: over a newly sown field
+nearly all the water is lost from the soil, under a full canopy more than 90
+per cent goes through the plants \parencite[p.~3, fig.~2]{allen-1998}. The
+FAO therefore splits the water use of a field into two coefficients, one for
+the plants and one for the soil, each a multiple of the reference
+evapotranspiration of Chapter~\ref{ch:climate}: the thirst of the air over a
+standard field of grass.
+
+\figplaceholder{15-3}{After a rain: the surface layer dries day by day;
+evaporation runs at full rate for the first 9 millimetres and stops at 19.}
+\begin{inmodel}[Built]
+The model follows the FAO's two coefficients. Bare soil evaporates at 1.2
+times the reference while its surface is wet, the FAO's ceiling, times the
+share of ground the leaves do not cover. The surface layer keeps its own
+account of how far it has dried: rain wets it, and evaporation slows once it
+has lost 9 millimetres and stops at 19, the middle of the FAO's range for
+loam. The leaf cover is the share of light the canopy intercepts
+(Chapter~\ref{ch:plants-and-light}). Lakes evaporate at 1.05 times the
+reference, the FAO's figure for shallow open water. Plants transpire up to
+0.9 times the reference under full cover---pasture lies between 0.8 and
+1.0---in proportion to their cover, and less when the soil falls below 40 per
+cent of capacity. What the water buys them is the subject of
+Chapter~\ref{ch:plants-and-light}.
+
+Each piece replaced a calibrated number, and one step teaches something.
+The surface layer, added on its own, made matters worse: soil evaporation
+rose to 92 per cent of the rain and production fell to a third. The model's
+rain fell as a drizzle every day, so the crust never formed. The missing
+mechanism lay not in the soil but in the weather: rain that falls on some
+days and not on others (Chapter~\ref{ch:climate}). Once it was in place, the
+plants' share rose step by step; in the last full budget, from an older world
+at 48°\,N, they transpired 160--180 millimetres a year, and production was
+nearly four times what it had been before the water had units.\note{a full water budget for the current
+world at 30°\,N has not been measured}
+
+The liberties: the shade of the leaves on the soil is the same number as
+their interception of light; no rain is caught on leaves and evaporated from
+there; and transpiration is one potential for the whole region, divided
+among the cells by their cover and soil water.
+\end{inmodel}
 
 \section{Groundwater}
-% (text)
+
+Water that sinks past the roots fills the groundwater, which lets it go
+slowly to the streams. That is why streams run between rains. Hydrologists
+call this slowly varying part of a stream's flow the \emph{baseflow}: the
+share that comes from groundwater, lakes, wetlands and melting snow
+\parencite[pp.~7843--7844]{beck-2013}. When the rain stops, the baseflow
+recedes, and the simplest description of the recession is a linear
+reservoir, in which the outflow $Q$ is proportional to what is stored, $S$:
+\begin{equation}
+  Q = \kappa\, S ,
+\end{equation}
+so that the store empties exponentially \parencite[eq.~1]{beck-2013}.
+
+Hylke Beck and his colleagues estimated $\kappa$ for 3\,394 catchments
+around the world. In temperate climates without a dry season the median was
+0.08 per day; in climates with a cold winter, 0.05
+\parencite[table~4]{beck-2013}. At
+0.08 per day, half of a groundwater store has drained in about nine days.
+
+\begin{inmodel}[Built]
+Every cell of land has a groundwater store, in millimetres. Water
+percolating past field capacity goes into it, and each day the store releases
+what a linear reservoir with Beck's 0.08 per day would release in a
+day---computed exactly, so that the result does not depend on the length of
+the step. The release is the cell's runoff.
+
+It replaced a sourceless rule that drained a quarter of the soil's water
+each month, even below field capacity. Now the soil stays just below
+capacity between rains; production rose by about a seventh, and the nitrogen
+on land by two-thirds, because nitrogen is washed out only when the soil has
+been saturated (Chapter~\ref{ch:nutrients}).
+
+The liberties: the groundwater is one store per cell. It does not flow
+sideways and has no water table, so it cannot pass beneath a watershed or wet
+a valley floor from below. One $\kappa$ serves all cells and climates,
+although the current world at 30°\,N belongs to another of Beck's
+classes.\note{source for $\kappa$ in a drier climate (Köppen B)} And there is
+no deep groundwater, with residence times of years to centuries.
+\end{inmodel}
+
+\figplaceholder{15-6}{The recession of baseflow: linear reservoirs draining
+at $\kappa = 0.05$ and $0.08$ per day, Beck's medians for cold-winter and
+temperate catchments.}
 
 \section{Streams, lakes and the sea}
-% (text)
+
+Every point on land belongs to a catchment, bounded by watersheds. Water runs
+downhill along the steepest path, gathers in ever larger channels and reaches
+at last the sea, or a hollow with no outlet. Channels begin only where the
+area draining to a point is large enough; above that, water moves over the
+surface and through the soil \parencite[Montgomery and Dietrich, cited
+in][p.~1]{perron-2008}. Lakes fill the hollows until the water reaches the
+lowest point of their rim and spills on. They are reservoirs, and traps for
+whatever the water carries.
+
+Lakes are more common than most maps suggest. Mathis Messager and colleagues
+counted 1.42 million natural lakes larger than ten hectares, covering 1.8 per
+cent of the land, with a shoreline four times as long as the coast of the
+sea; the median time water stays in them is 456 days
+\parencite{messager-2016}. Counting down to ponds of two thousand square
+metres, Charles Verpoorter and colleagues found 117 million, covering 3.7 per
+cent of the land outside the ice sheets \parencite{verpoorter-2014}.
+
+\figplaceholder{15-8}{Filling a hollow: the priority flood raises each cell
+of a closed basin to the height of its rim, and the difference becomes the
+lake.}
+\begin{inmodel}[Built]
+The drainage network is computed once, when the world is created, because
+the terrain does not change. It is built in four steps, each a standard
+method for elevation models.\note{source needed: priority flood and steepest
+descent, e.g.\ Barnes et al.\ 2014 (not checked)} A \emph{priority flood}
+works inward from the sea and from the edge of the region and gives each cell
+the lowest height it could have and still have a way out that never climbs;
+where that filled height lies above the ground, there is a lake. Each cell is
+given a direction of flow, towards the steepest of its six neighbours. The cells are put in order from source to mouth, so that one sweep gathers
+everything. And the cells of each lake are sorted by height with their
+accumulated volume, so that the lake's level follows from how much water it
+holds.
+
+Each day the runoff from every cell is sent downstream in that order. At a
+lake's outlet it goes into the lake's store, and only what overflows
+continues. A cell of land that the water passes takes up what it has room
+for, up to 98 millimetres a month; this is how valleys become wetter than
+ridges. The limit is absolute rather than a share, so that a small stream is
+swallowed by the ground while a large one crosses a dry stretch, as ephemeral
+streams do; when each cell once took a quarter, no channel could form. What
+reaches the sea is gone, for the sea is the base level; what reaches the edge
+of the region leaves it and is entered in the books.
+
+The water one sees is derived, not stored: the sea stands at zero, each lake
+at the level its store gives, and a cell is a channel when more than twenty
+cells' worth of average rain passes through it in a day. The channels lie in
+the valleys and grow after wet spells.
+
+The model has too many lakes: 15 per cent of the land in the reference
+world, against 2 to 4 per cent in real landscapes and about 10 in glaciated
+ones. The terrain has not been eroded, and in nature rivers cut down the rims that would otherwise hold
+water back (Chapter~\ref{ch:planet-and-landscape}).
+
+The liberties: the reinfiltration limit, the channel threshold and the rule
+for a channel's depth are calibrated or chosen, not derived. The lakes start full
+and have no life of their own, no layers and no ice. The sea takes and gives
+nothing back. Water that leaves the region never returns, and no river
+enters it from outside.
+\end{inmodel}
+
+\figplaceholder{15-7}{The drainage network of the reference region:
+channels, lakes, mouths at the sea and at the edge, and the area draining to
+each cell.}
 
 \section{Why water is solved at equilibrium}
-% (text)
 
+Water in nature moves at two very different speeds. In a stream it flows at
+between half a metre and a few metres a second,\note{source needed: typical
+stream velocities} and crosses a landscape a few kilometres wide in hours.
+Stored water keeps another clock. The soil is governed by the weeks between
+rains; groundwater drains with a half-life of about nine days; a lake keeps
+its water for more than a year. Nature has, in effect, a fast hydrology for
+what flows and a slow one for what is stored.
+
+The obvious way to simulate it, and the way of many games, is to let each
+cell pass water to its neighbours at every step. But such a scheme has a
+speed limit built in: in one step, water moves at most about one cell. The model's cells are ten metres
+across and its water is updated once a day. A river that in nature crosses
+the region in an afternoon would need the better part of a year, held back by
+nothing but the arithmetic. To let water move at its proper speed, the step
+would have to be a few seconds long, and the computer would spend almost all
+its time on water.
+
+There is a better way, because the fast part has no memory worth keeping.
+Water that runs through a stream in an hour is, on the scale of a day, merely
+in transit. Over a day the flow in a channel is whatever the runoff upstream
+makes it: it is in equilibrium with its sources, and can be computed directly
+instead of being followed.
+
+\begin{inmodel}[Decided]
+The model lets the fast part reach equilibrium every day and keeps the slow
+part as state. What flows has no state of its own: the runoff is routed
+through the whole network in one sweep, each cell touched exactly once, and
+the water in the channels is computed afresh each day. What is stored is
+state: the soil water, the drying of the surface layer, the groundwater and
+the store of each lake. What depends only on the terrain---the filled height,
+the directions of flow and their order, the slopes, the shape of each lake
+basin---is computed once. That is also why the terrain may not erode during a
+run.
+
+The choice was measured before it was made. On a world of 256 by 256 cells,
+an explicit exchange between neighbours took 2.83 milliseconds a step, a
+sweep through the network 0.18. And because each lake is a store per basin
+rather than per cell, it cannot flicker back and forth across its rim.
+
+The water balance closes by construction: the routing only moves water, and
+the lake only stores it. Over a run the books fail to balance by about one part in $10^{14}$ of the
+rain, the rounding error of the computer itself.
+\end{inmodel}
+
+The price is that the model has no floods as events. A flood wave travels
+and takes time; in the model the water is always already where the day's
+equilibrium puts it. The water is updated once a day while the animals live
+by the hour, so a cloudburst takes effect only at the next daily pass. And the
+equilibrium assumes that water gets through the region within a day, which
+holds for a few kilometres but has not been tested for a hundred.
+
+\section*{Water as the world's one current}
+
+Of everything in the model, water is the only thing that travels the
+landscape on its own, and it travels one way: down. What it carries goes the
+same way. The next chapter follows the nitrogen that rides on it, and finds
+that the only thing in the model that carries it back uphill is an animal.

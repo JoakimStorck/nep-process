@@ -1,15 +1,366 @@
 % The Planet and the Landscape. Material: material/13-planet-and-landscape.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{The Planet and the Landscape}\label{ch:planet-and-landscape}
+\asof{0424}
+
+Stand on a low hill and look down at a lake. The stream that feeds it fell
+as rain on slopes you cannot see. The warmth of the afternoon was settled
+by how far you are from the equator and from the sea. The river that
+drains the lake will one day reach an ocean that may lie hundreds of
+kilometres away, and that ocean sets the level to which all the water
+around you is trying to fall. A landscape is never complete in itself. It
+is a window onto a planet.
+
+A simulation that wants its plants and animals to stand on real ground has
+to take that seriously. This chapter describes how the model gets a
+landscape: a place on a globe, with sea and land where the Earth's crust
+would put them, and a roughness that has the statistics of real terrain,
+measured for the purpose. It also describes what the statistics leave out.
+A real landscape has been carved by water, and the model's has not. That
+gap has been measured, and an experiment has shown how it might be closed.
 
 \section{A piece of a planet}
-% (text)
+
+The Earth's surface has structure at every scale at once: continents and
+oceans over thousands of kilometres, mountain ranges and plains over
+hundreds, valleys and ridges over kilometres, single slopes over hundreds of
+metres. In 2006 Jean-Sébastien Gagnon, Shaun Lovejoy and Daniel Schertzer
+analysed elevation data that together spanned the scales from the whole
+planet down to half a metre, more than two hundred million points in all.
+They found that a single scaling law held from the largest scales down to
+about 40 metres, to within 45 per cent, with no natural break in between
+\parencite{gagnon-2006}. Every map sheet is therefore an arbitrary window
+onto a structure that continues beyond its edges.
+
+The Earth is round, but for water and plants it is very nearly flat on the
+scale of a landscape. From a point where a plane touches the globe, the
+surface falls away by about 200 metres over 50 kilometres. That has no
+bearing on how water runs, because height is measured against sea level,
+which follows the curvature.\note{source needed: geoid and sea level as
+the reference for height} Nor do the large gradients of climate matter
+much at this scale. On average, the Earth's temperature falls towards the
+poles by a few thousandths of a degree per kilometre, so a region a few
+kilometres across has, for all practical purposes, a single
+climate.\note{source needed: the mean meridional temperature gradient,
+about 0.003\,°C per km}
+
+\begin{inmodel}[Built]
+The model's world is a planet that is \emph{described} but not simulated.
+A single number, the terrain seed, defines a whole globe with the Earth's
+radius of 6\,371 kilometres. The height of the ground is a mathematical
+function of a point on that globe, computed wherever it is needed. Nothing
+on the planet changes during a run. One seed is one planet: two regions
+with the same seed lie on the same globe and show the same topography
+where they overlap, identical to the last bit.
+
+What is simulated is a hexagon of cells laid on the plane that touches the
+globe at a chosen latitude and longitude. A cell is 100 square metres, an
+are, and neighbouring cells are about 10.7 metres apart (the grid itself
+is the subject of Chapter~\ref{ch:space-and-time}). All the model's
+regions are centred on the same point of the same planet, at 30° north
+and 8.5° east. The working region covers 6.5 square kilometres in some
+65\,000 cells, about three kilometres across; a region without animals has
+been run at about 105 square kilometres.
+
+Around the region lies a ring of lifeless edge cells, and beyond them a
+surrounding zone 1.4 kilometres wide in which only one thing is computed:
+the level at which water would spill out towards the sea. What flows out
+over the edge leaves the region and is entered in the books. What spreads
+over it---seeds, roots, the gaze of an animal---is reflected back.
+
+The working region lies between 118 and 175 metres above sea level. It has
+no sea. Fifteen per cent of it is lake, in 515 lakes, the largest 16
+hectares; the median slope is 6.7 per cent, and water leaves at 335 points
+along the edge. The climate (Chapter~\ref{ch:climate}) reads only the
+latitude, as one number for the whole region.
+
+The world was not always a planet. It began as a torus, whose opposite
+edges meet; the seam became a watershed and the whole world one closed
+basin. An open window on an endless fractal plane followed, but it gave
+neither a sea nor sensible lakes, since nothing in it says where the sea
+is. Only a planet does.
+
+The liberties: the region's size is set by what the computer can manage
+with animals, not by any ecological measure. The surrounding zone is
+narrower than the lakes need to settle. And nothing flows in over the
+edge: a river in the model can never be larger than the region's own rain
+makes it.
+\end{inmodel}
+
+\figplaceholder{13-2}{The hierarchy of scales: the globe, the surrounding
+zone, the simulated region and the single cell of 100 square metres.}
+
+\figplaceholderwide{13-1}{The planet of seed 1: continents, shelves and
+deep ocean, with the three sample places on the coast, inland and in the
+interior of the largest continent.}
 
 \section{The crust and the sea}
-% (text)
+
+If you sort the Earth's surface by height and draw the result as a
+histogram, it has two peaks: the continents a few hundred metres above sea
+level, and the abyssal plains of the oceans about 4\,300 metres below. As
+Barry Eakins and George Sharman of the US National Geophysical Data Center
+put it, the distribution ``indicates that the crust of the ocean floor is
+fundamentally different from the continents'' \parencite[p.~1]{eakins-2012}.
+The curve is computed from ETOPO, a global elevation model that joins the
+heights of the land with the depths of the sea \parencite{amante-2009}.
+
+The explanation is isostasy. The crust floats on the denser mantle beneath
+it as ice floats on water. Continental crust is thick, some 35 to 40
+kilometres, and light, granitic rock of about 2.7 grams per cubic
+centimetre, so it rides high. Oceanic crust is thin, about 7 kilometres,
+and heavy, basalt of about 3.0 grams per cubic centimetre, so it lies
+low.\note{source needed: a textbook for isostasy and the thickness and
+density of the crust} Between the two lie the continental shelf, under at
+most a couple of hundred metres of water, and the continental slope. Land
+makes up 29 per cent of the surface \parencite[table~1]{eakins-2012}. The
+steep ends of the curve, the mountain tops and the ocean trenches, ``can
+only be maintained by a dynamic Earth''; on geological time they would
+erode or fill with sediment \parencite[p.~1]{eakins-2012}.
+
+\begin{inmodel}[Built]
+The model's height is the sum of two fields: the level of the crust, and a
+fractal field that we come to in the next section. The crust is a very
+smooth field on the globe, made of 512 waves with wavelengths between
+3\,000 and 20\,000 kilometres. On its own it would give continents of the
+wrong height. So its values are computed at 200\,000 points spread evenly
+over the globe, sorted, and mapped quantile by quantile onto the Earth's
+own hypsographic curve. The point with 71 per cent of the globe below it
+is placed where 71 per cent of the Earth's surface lies below: at the
+coast. Every planet the model can make therefore has the Earth's
+distribution of heights. The seed decides only where the continents lie.
+
+The curve was computed for the model from the 2022 edition of ETOPO,
+including the surface of the ice sheets. It gives 29.09 per cent land,
+against Eakins and Sharman's 29.05, and a mean height of the land of 794
+metres.
+
+The sea is the planet's. Everything below zero that is connected to the
+outer rim of the surrounding zone is sea; a hollow below zero inside the
+land is a lake, as the Caspian is. The sea is the world's final sink: what
+reaches it is buried. Nor does any rule tell the land to slope towards the
+coast. It does so by itself, because the crust rises inland.
+
+Seed 1 gave five continents with shelves and deep oceans and 28.6 per cent
+land. The topmost per cent of the curve, where the Earth's ice sheets
+belong, became a high plateau inside the largest continent. At three
+places between 56 and 947 kilometres from the coast, the land falls
+towards the sea by 0.4 to 2.2 metres per kilometre.
+
+Two fields are needed because a fractal field alone has a single peak in
+its distribution of heights, and gives neither continents nor a connected
+sea.
+
+The liberties: the crust's band of wavelengths, its spectrum and the
+number of waves are chosen, not measured. Isostasy is not modelled as
+physics; the model borrows the Earth's result in the curve rather than
+working it out from thickness and density. The thickest crust ends up deep
+inside the continents, whereas the Earth's high mountains stand at the
+boundaries of tectonic plates. Plates that would add relief along their
+boundaries are decided as a later step, but not built. And how
+\emph{continental} a place is---its distance from the moderating sea, which
+matters to the climate---is still a free setting, not derived from the
+map.
+\end{inmodel}
+
+\figplaceholder{13-3}{The Earth's hypsographic curve and histogram, with
+its two peaks, and the same curve for the model's planet.}
 
 \section{The roughness of the land}
-% (text)
+
+Topography is \emph{self-affine}. A piece of landscape looks statistically
+the same at different magnifications, provided you stretch the heights
+less than the distances. The relief---the spread of heights within a
+window---grows with the size $L$ of the window as
+\begin{equation}
+  \sigma(L) \propto L^{H},
+\end{equation}
+where $H$ is the Hurst exponent. A value below one means that the land
+looks flatter the larger the piece you see. Gagnon and his colleagues found
+$H = 0.66$ for the continents, 0.77 for the continental margins and 0.46
+for the sea floor \parencite{gagnon-2006}. They also found that
+topography is \emph{multifractal}: the amplitude of the relief varies from
+place to place far more than a simple random surface would allow.
+
+Another way to describe a surface is by its power spectrum: how the
+variance of its height is divided among wavelengths. A fractal surface has
+a spectrum that falls as a straight line on logarithmic axes, and the
+steepness of the line is tied to $H$.\note{source needed: the relation
+between spectral slope and Hurst exponent} Taylor Perron, James Kirchner
+and William Dietrich used such spectra in 2008 to show that real
+landscapes are not purely fractal after all. In two Californian landscapes
+the spectral power fell sharply below a wavelength roughly equal to the
+length of a hillslope, so that the land is smooth at finer scales; and
+valleys and ridges lay at an almost regular spacing that is unlikely to
+arise in a random surface \parencite{perron-2008}. Channels, as geomorphologists
+since Grove Karl Gilbert have observed, begin only at scales much coarser
+than the grains of the soil \parencite[p.~1]{perron-2008}. Where a landscape
+stops being scale-free, the processes that shaped it show through.
+
+To give the model the right roughness, its author measured real terrain
+with Perron's method. Four type landscapes were taken at 30-metre
+resolution---Bergslagen in central Sweden, the Alps, the Appalachians and
+Kansas---and sixty land tiles chosen at random from the Copernicus global
+elevation model at 90 metres. The results are worth knowing for their own
+sake. The Hurst exponent is the most robust number: its median over the
+sixty tiles was 0.66, the same as Gagnon's continents. The spectrum
+continues as a power law out to 50 to 100 kilometres without a break, and
+steepens below about a kilometre, as Perron describes. And the shape is
+fixed while the amplitude varies: the Alps and Kansas differ fifty-fold in
+relief, yet their exponents lie between 0.53 and 0.78. One caveat: the
+Copernicus model includes the crowns of forests, which create false
+hollows; a check against a bare-earth model remains to be done.
+
+\figplaceholder{13-5}{Power spectra and relief against scale for the four
+type landscapes and the model's field.}
+
+\begin{table}[tbp]\centering\footnotesize
+\caption{The model's fractal field against the median of real landscapes,
+measured with the same method. The steepness is the slope of the power
+spectrum on logarithmic axes.}\label{tab:13-relief}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & model & landscapes \\
+\midrule
+steepness, 0.1--1 km & 3.76 & 3.70 \\
+steepness, 1--10 km & 2.89 & 2.79 \\
+steepness, 10--50 km & 2.62 & 2.72 \\
+relief over 1 km (m) & 5 & 5.3 \\
+relief over 10 km (m) & 16 & 18.3 \\
+Hurst exponent $H$ & 0.56 & 0.66 \\
+variation of relief between places & 0.20 & 0.74 \\
+area in closed hollows over 1 m deep & 32\,\% & 3.8\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{inmodel}[Built]
+The model's fractal field is a sum of 8\,192 plane waves on the globe, each
+a cosine with a random direction and phase. The wavelengths are spread
+evenly on a logarithmic scale between 30 metres and 1\,000 kilometres, and
+the amplitude of each follows a spectrum with a bend at one kilometre:
+steeper below, as in the measured landscapes, shallower above. The whole is
+scaled so that the spread of heights in the wavelengths between 200 metres
+and a kilometre is 4.4 metres, the median of the Earth's tiles. Because the
+field is a function evaluated point by point, not a stored map, nothing in
+it depends on where the window is placed.
+
+Against the measurements the field does well where it was designed to
+(Table~\ref{tab:13-relief}). Spectrum and relief match the median
+landscape. The Hurst exponent is a little low. What it misses is the
+variation \emph{between} places: real relief varies almost four times as
+much from place to place as the model's does.
+
+The bend once pointed the other way, chosen in the torus world so that
+drainage would gather and the coastline look ragged---chosen, that is, to
+reach an outcome. The measurement showed that real land is not shaped like
+that, and the bend was turned round.
+
+The liberties: the field is a simple random surface, not multifractal; a
+second field that lets the amplitude vary between places is proposed, not
+built. The 8\,192 waves are a choice of cost. The lower end of the band,
+30 metres, is the limit of the model's resolution, not of the landscape.
+And the 4.4 metres is a median: a real landscape lies somewhere between
+0.9 and 25.
+\end{inmodel}
+
+\figplaceholderwide{13-10}{The erosion experiment: the same place at 0,
+0.5, 1 and 2 million years, with and without uplift, and the share of the
+area in closed hollows over time.}
 
 \section{Water carves the land}
-% (text)
 
+What distinguishes a real landscape from a random surface with the same
+spectrum is that water has organised it. Rivers cut down into rock at a
+rate that grows with the flow of water and the steepness of the bed. The
+usual description is the \emph{stream power law}, in which the rate of
+incision is proportional to the slope and to the area draining to that
+point raised to a power of about one half. The slopes between the channels
+are rounded by soil creep, which behaves like diffusion: material moves
+downhill in proportion to the gradient.\note{source needed: the stream
+power law and hillslope diffusion, e.g.\ a review in geomorphology} Put
+together with the uplift of the crust, the change in height $h$ over time
+is
+\begin{equation}
+  \frac{\partial h}{\partial t} = U - K A^{m} S^{n} + D\,\nabla^{2} h,
+\end{equation}
+where $U$ is the rate of uplift, $A$ the area draining to the point, $S$
+the slope, $D$ the diffusivity of the hillslopes, and $K$, $m$ and $n$
+constants of erosion, with $m$ about 0.5 and $n$ about 1. Where tectonics
+lifts and rivers cut, a dynamic equilibrium can arise.
+
+This is why real landscapes have few closed hollows: the rivers have cut
+through the sills that would hold water back. The exceptions are young or
+glaciated landscapes, where the ice has scoured basins out of the bedrock.
+Sweden is about 9 per cent lake; the Copernicus water mask gives 9.6 per
+cent in Bergslagen.\note{source needed: lake share of Sweden} Across the
+whole Earth, lakes larger than 10 hectares cover only 1.8 per cent of the
+land \parencite{messager-2016}, and 3.7 per cent if the smallest ponds are
+counted \parencite{verpoorter-2014}. The work of water is not visible in a
+power spectrum; it shows in the hollows.
+
+\figplaceholder{13-11}{Closed hollows: the model's field, with 32 per cent
+of its area in hollows deeper than a metre, beside a real landscape with
+3.8 per cent.}
+
+\begin{inmodel}[Built]
+The model's terrain is static. Heights are computed once, when the world
+is created, and nothing erodes during a run. The landscape therefore has
+too many hollows (Table~\ref{tab:13-relief}), and the regions turn out 15
+to 38 per cent lake. The crust's gentle slope towards
+the coast is too weak to drain the basins of the fractal field.
+
+Erosion \emph{during} a run is ruled out on purpose. It would make the
+network of streams change from day to day, and so undermine the main
+argument for solving the water at equilibrium
+(Chapter~\ref{ch:water}). A history of erosion before the run starts would
+leave that argument intact.
+\end{inmodel}
+
+\begin{inmodel}[Measured]
+Whether such a history would help was tried in an experiment beside the
+model. It is not part of the model. The planet's height at the three
+sample places was laid out on a square grid of 2\,048 by 2\,048 points 30
+metres apart, 61 kilometres across, and eroded with the stream power law
+above, with $K = 10^{-5}$ per year, a hillslope diffusivity of 0.005
+square metres per year, and steps of 20\,000 years. The surface of a lake
+served as the base level for streams running into it.\note{source needed:
+Braun and Willett (2013) for the implicit solution of the stream power
+law, not in refs}
+
+Without uplift, the hollows drained---on the coast from 20.5 to 2.3 per
+cent of the area in a million years---but the relief was worn down to half.
+With uplift, letting the fractal field itself stand for the tectonics and
+raising it over two million years while erosion worked, the result matched
+real landscapes on three counts at once. Hollows covered 1.9 per cent on the
+coast, 11.9 inland and 5.3 in the continental interior, against the median
+of 3.8; relief was 6--7 metres over a kilometre and 18--22 over ten,
+against 5.3 and 18.3; and the steepness of the spectrum below a kilometre
+was 3.8--3.9, against 3.7.
+
+After two million years the land is not yet in equilibrium; its mean
+height has moved by 40 to 170 metres, so the planet no longer follows the
+Earth's curve exactly. Erosion is also not local. Built into the model, it
+would make the landscape depend on the window: two overlapping regions
+would no longer agree on their heights, unless the history were computed
+in fixed tiles on the planet.
+
+The liberties of the experiment: the grid has eight neighbours instead of
+the model's six; the constants, the uplift and its duration are chosen,
+not calibrated; only one seed was run. Using the fractal field as
+tectonics is a shortcut, since the uplift then has the very statistics the
+result ought to have. Whether to build in a history of erosion, condition
+the terrain some other way, or let the lakes stand, is a decision that
+waits.
+\end{inmodel}
+
+\section*{A stage that does not move}
+
+The model's ground has the Earth's distribution of land and sea and the
+roughness of real land at every scale the model can see. What it lacks is
+a history. No river has cut it, no soil has formed on it
+(Chapter~\ref{ch:nutrients}), and its water runs over a surface finished
+before the first plant grew. The next three chapters describe what moves
+across that stage: the climate, the water, and the nutrients the rock gives
+up.

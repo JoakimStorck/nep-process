@@ -1,15 +1,362 @@
 % The Shape of a Plant. Material: material/18-plant-form.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{The Shape of a Plant}\label{ch:plant-form}
+\asof{0424}
+
+Pull a tuft of grass out of moist soil and shake the earth from it. Below
+the green blades hangs a mass of pale roots that often weighs as much as
+the shoot, or more. Look across a meadow and the plants stand at very
+different heights---clover at the ankle, fescue at the knee, thistle at
+the waist---though they draw on the same light, rain and soil.
+
+The shape of a plant is a compromise. Its resources lie in two places that
+no single organ can reach---light and carbon dioxide above, water and
+nitrogen below---and every kilogram it builds must go to one place or the
+other. Above ground it plays a game against its neighbours, in which being
+taller pays only if the others are shorter. And whatever height it chooses,
+it must stand up. This chapter takes the three in turn---root and shoot,
+height, the stem---and ends with the discovery that a herb is best
+understood not as one stem but as many, which is how the model now builds
+its plants.
 
 \section{Root or shoot}
-% (text)
+
+Roots live entirely on the carbon of the leaves; leaves live entirely on
+the water and nutrients of the roots. In 1963 the Dutch plant physiologist
+Rienk Brouwer,\note{check first name} working in Wageningen, described the balance between them as
+a \emph{functional equilibrium}. When nitrogen is scarce, the root uses most
+of what it takes up itself, and the shoot is held back first: ``little
+nitrogen and/or phosphorus shows relatively much root and little shoot
+growth''. When nitrogen is plentiful the reverse happens, and the plant
+reaches its new balance by overshooting and swinging back. Water acts in
+the same way as nitrogen. If the balance is
+disturbed---by grazing, for instance---the plant sets up a new one
+\parencite[pp.~31--33]{brouwer-1963}.
+
+Arnold Bloom, Stuart Chapin and Harold Mooney gave the idea an economic
+form. A plant should divide its growth so that it becomes \emph{equally
+limited by all its resources}, building leaves or roots until the marginal
+return on each equals its marginal cost \parencite[p.~368]{bloom-1985}.
+A well-adapted plant, on this view, has no single scarce resource. We will
+see in Chapter~\ref{ch:plant-lives} that this is the opposite of the old
+law of the minimum.
+
+Real plants are less flexible than the theory allows. Hendrik Poorter and
+colleagues gathered experiments on allocation and found that the share in
+leaves rises most with nutrients and falls most with light. But ``plants generally are less able to adjust allocation than to alter
+organ morphology'': a plant more readily makes thinner leaves than more of
+them \parencite[p.~30]{poorter-2012}. Below ground, turnover is fast. Fine
+roots in grassland are replaced at about 53 per cent a year
+\parencite{gill-2000}, and since living and dead fine roots carry the same
+nitrogen, roots recover hardly any of it before they die
+\parencite{gordon-2000}. In grassland most of the production lies out of
+sight: roots take between 46 and 95 per cent of it
+\parencite[table~5]{scurlock-2002}.
+
+\figplaceholder{18-1}{Brouwer's functional equilibrium: root and shoot
+exchanging carbon for nitrogen and water, with the balance shifting towards
+the root when nitrogen becomes scarce.}
+
+\begin{inmodel}[Built]
+In the model the share of root is a heritable number, anywhere from 2 to 98
+per cent, fixed for the plant's life. Every new piece of tissue is split
+between root and shoot in that proportion, so the body is the sum of all
+its past decisions.
+
+The root's job is to claim soil. From its root mass the plant gets a root
+area, measured as a fraction of its cell, and its share of the cell's free
+nitrogen follows from that area. As long as the roots of all the plants in
+a cell add up to less than the cell, there is unclaimed ground; beyond
+that, everyone is diluted alike. What reaches beyond the cell is spread
+evenly over the six neighbours. Uptake is then the smallest of three
+things: what the roots can take up at the soil's temperature, the plant's
+share of the free nitrogen, and what it needs to reach its adult size.
+Water, by contrast, is shared by leaves, not roots
+(Chapter~\ref{ch:plants-and-light}). Roots win water only indirectly: more
+roots give more nitrogen, more body and more leaves. After grazing a plant has
+more root than its own share prescribes, and the surplus dies back.
+
+The root share has an internal optimum and responds to whichever resource
+binds. While water limited only the growth of the body, it was hardly
+selected; once water came to limit the plant's carbon, and through it its
+seeds, more root was favoured in every part of the moisture gradient. When
+roots began to pay for their respiration, the share fell from 0.57 to 0.45,
+where it now lies, inside Scurlock's range.
+\end{inmodel}
+
+\figplaceholder{18-2}{The root share in the 500-year run: rising steadily,
+by 0.014 a century, to 0.76, while the leaf area fell.}
+
+The roots taught the model two lessons. The first is that an axis needs
+something to respond to, not merely a cost: the root share lay dead, with
+perfectly reasonable trade-offs, until the thing it answers to became real.
+The second came from a run of five hundred simulated years, before roots
+respired. The root share rose without check, by 0.014 a century throughout
+the run, to 0.76, while the leaf area fell at the same pace. Light, which
+should have stopped it, bound fewer than 2 per cent of the plants, and only
+around the winter solstice. The brake was in the mechanism, but the stand
+was too sparse for it to act. While the share was rising, its agreement
+with Scurlock's range was only a matter of when one looked.
+
+The liberties are larger here than elsewhere in the flora. The rule for
+claiming soil is a heuristic: it assumes that root areas lie edge to edge
+until the cell is full, whereas discs scattered at random would cover only
+63 per cent of it at that point. Now that plants have places of their own,
+the natural replacement is roots as discs around each stem, sharing the
+soil by overlap; it is a proposal. The root area per kilogram and the
+uptake per area were converted from older rules, not measured, and the
+rate at which surplus root dies back after grazing was chosen because it
+gave the most animals. And Brouwer's equilibrium within the plant is not
+built, only an inherited share---less wrong than it sounds, given Poorter's
+finding.
 
 \section{Height as an arms race}
-% (text)
+
+Height buys light. The taller plant shades the shorter, not the reverse,
+and what counts is relative height. A mutant that holds its leaves a
+little above the rest wins; when all have done the same, nobody has won
+anything, but everyone pays for the stem. Daniel Falster and Mark Westoby
+called it, after Garrett Hardin, a tragedy of the commons: the
+evolutionarily stable height is taller and more shading than the one that
+would give the stand its greatest production. ``That terrestrial
+vegetation growing in productive locations has tall stems is not a triumph
+of biological productivity'' \parencite{falster-2003}. Potential heights
+range from about five centimetres to more than fifty metres, and the whole
+range may be found at a single site.
+
+In 1982 the American botanist Thomas Givnish showed that the game can be
+calculated. He measured eighteen herbs of the spring forest floor and
+found that the share of their mass above ground that is leaf falls in a
+straight line with the height of the leaves:
+\begin{equation}
+  f(h) = 0.832 - 0.0082\,h ,
+\end{equation}
+with $h$ in centimetres \parencite[eq.~5]{givnish-1982}. At 10 centimetres
+three-quarters of the plant is leaf; at 50 centimetres, less than half. The
+cost is always paid. The gain depends on the neighbours: where leaves are
+sparse, being a little taller gains little; where they are dense, it gains
+a great deal. The best height is where the relative loss of leaf from
+growing taller equals the relative gain in light. Givnish tested this along
+a gradient of herb cover and found that the tallest herbs doubled in height
+for every seven percentage points of cover. In sparse stands, the short
+win \parencite[fig.~2]{givnish-1982}.
+
+Why, then, do tall and short plants grow side by side? Falster and Westoby
+found only one model that predicts it, by Yoh Iwasa, Dan Cohen and Juan
+León \parencite{iwasa-1985}, and its condition is that the cost of holding
+leaves at a given height grows faster than in proportion to the height
+\parencite{falster-2003}. Without such an accelerating cost the tallest
+takes all.
+
+Westoby made height at maturity one of three axes of plant strategy, beside
+leaf area per mass and seed mass. Height expresses ``the amount of growth
+attempted between disturbances'': the race for light starts afresh after
+every fire, flood or fall of a tree \parencite[p.~219]{westoby-1998}. Over
+the globe, Angela Moles and colleagues found the mean maximum height to be
+7.8 metres near the equator and 27 centimetres between 60 and 75 degrees
+north, with the rainfall of the wettest month as the best single predictor
+\parencite{moles-2009}.
+
+\figplaceholder{18-6}{Givnish's game: the leaf share falls with height,
+while the gain from extra height depends on the density of neighbours. The
+stable height is low in a sparse stand and high in a dense one.}
+
+\begin{inmodel}[Built]
+In the model the height of a shoot is a heritable trait, between one
+centimetre and ten metres on a logarithmic scale; the first plants are
+given heights between 20 centimetres and 1.6 metres. The gain is the
+layered light of Chapter~\ref{ch:plants-and-light}. The cost is the
+supporting tissue a stem needs to carry its leaves at that height, which
+the next section derives from mechanics. A tall shoot has less leaf and
+root per kilogram; its leaf share comes out as $0.874 - 0.0093\,h$, against
+Givnish's measured line, without being fitted to it. But supporting tissue
+is also poor in nitrogen and long-lived, so it is cheap to build and rots
+slowly (Chapter~\ref{ch:plant-lives}). A short plant is leafy, fast and
+short-lived; a tall one is tough, slow and long-lived. The cost per
+kilogram of leaf grows faster than linearly with height, which is Iwasa's
+condition for coexistence.
+\end{inmodel}
+
+\begin{table}[tbp]\centering\footnotesize
+\caption{Height before and after it became an inherited choice. Two runs
+without animals, 50 years each.}\label{tab:18-height}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & from mass & as a trait \\
+\midrule
+height (m), 5/50/95th pct. & 1.1/3.5/7.9 & 0.23/0.58/1.4 \\
+plants below 0.3 m & 0\,\% & 15\,\% \\
+corr.\ log mass, log height & 0.98 & 0.18 \\
+flora's mass (t) & 2\,620 & 3\,330 \\
+structural fraction & 0.55 & 0.61, rising \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Before height became a trait, a plant was as tall as the highest column its
+whole structural mass could support, so every heavy plant was tall and the
+image showed tufts as tall as trees. Making height a choice with a
+mechanical cost changed that at once (Table~\ref{tab:18-height}): plants of
+30 kilograms now stand at the same heights as plants of 100 grams. But
+selection has not yet acted. After fifty years the heights are nearly where
+they started, and the structural fraction is still rising, towards taller
+shoots. Whether the short plants hold their ground needs a run of about 150
+years.\note{update when the 150-year run
+exists}
+
+The liberties all blunt the game. Every plant carries its leaves from the
+ground to its top, so a tall neighbour shades only part of a short plant's
+leaves, and the stand is too sparse for light to bind for much of the year.
+Height does not yet protect a plant from grazing. There is no disturbance
+beyond grazing and death to restart Westoby's race. And the ceiling of ten metres is chosen: the
+mechanics below is anchored in herbs, not trees.
 
 \section{The stem as a column}
-% (text)
+
+A stem is a column that must carry its own weight and its leaves. In 1881
+the mathematician George Greenhill worked out the tallest mast that can
+stand without buckling under its own weight \parencite{greenhill-1881}. Its
+critical length grows with the stiffness of the material relative to its
+weight, and with the diameter to the power of two-thirds:
+\begin{equation}
+  L_{\mathrm{crit}} = 0.79\,\Bigl(\frac{E}{\rho g}\Bigr)^{1/3} D^{2/3} ,
+\end{equation}
+where $E$ is the stiffness (Young's modulus), $\rho$ the density, $g$
+gravity and $D$ the diameter \parencite[eqn~1]{niklas-1995}. A load at the
+top, such as a head of leaves, buckles a stem at a limit Leonhard Euler had
+found more than a century earlier \parencite[ch.~8]{niklas-1992}.
+
+Karl Niklas, the botanist who more than anyone has treated plants as
+engineering, measured the stems of 76 herbs, none thicker than six
+millimetres or taller than 55 centimetres. Their stiffness ranged from 0.05
+to 2 gigapascals, and their stiffness per unit weight rose in direct
+proportion to the share of their volume that was lignified
+\parencite[tables~1--2]{niklas-1995}. Extended to a stem of pure wood, his
+line lands close to green timber: moss and wood lie on the same line within
+a factor of two. Herb stems stood on average at under a fifth of the height
+at which they would buckle, a \emph{safety factor} of 5.6 that falls with
+diameter \parencite[p.~139]{niklas-1995}; trees keep a margin of about four
+\parencite{mcmahon-1973}. Niklas suggests that the margin is ballast
+against the wind. Herbs also stop growing well below their critical
+height, and a hollow stem stands 26 per cent taller for the same biomass
+\parencite[pp.~140--141]{niklas-1995}.
+
+Wood is stiffer still, 5 to 14.5 gigapascals \parencite[table~2.3]{niklas-1992},
+but its stiffness grows with its density, so stiffness per weight is
+roughly constant. What dense wood buys is not height but survival: lower mortality and resistance to embolism and rot
+\parencite{chave-2009}. What separates a herb from a tree, by these sources,
+is not stiffness per weight but size and permanence. The herb rebuilds its
+stem every season and stays below half a metre; the trunk accumulates.
+
+\figplaceholder{18-9}{Greenhill's column and Euler's top load: a stem with
+its leaves at the top, its critical length, and the safety factor as the
+ratio of critical to actual height.}
+
+\begin{inmodel}[Built]
+The model's stem carries its leaves at the top, as in Euler, and its own
+weight, as in Greenhill, the two loads combined as Givnish did in an
+appendix to his paper \parencite{givnish-1982}. From that it solves for the
+cross-section, and so the dry mass, of the stem a shoot of a given height
+needs for a given mass of leaves. The stiffness follows Niklas's line, with
+the plant's structural fraction read as its lignified share; since that
+fraction itself depends on the stem, the two are solved together. The
+safety factor is one: every plant stands exactly at the height where it
+would buckle. Dry density is 500 kilograms per cubic metre, the mean of
+temperate wood, and fresh density 1\,206, the median of Niklas's herbs.
+
+Two checks shaped this. Applied to the plants of a large run, the
+mechanics made every plant stiff: the model's structural fractions lay
+above nine-tenths of Niklas's herbs, and they explained only 4 per cent of
+the spread in height, against 95 per cent for the mass of the shoot. The
+structural fraction is not a switch between grass and tree, and the
+expectation that it would be was falsified. Applied to Givnish's eighteen
+herbs, the mechanics with a safety factor of four needed 2.7 times their
+stem; with a factor of one it needed 0.65 times, and its slope of leaf
+share against height came within 5 per cent of Givnish's.
+\end{inmodel}
+
+\figplaceholder{18-7}{Leaf share against height: Givnish's eighteen herbs
+(read from his figure 3), his line, and the mechanics' lines for safety
+factors 1, 2 and 4.}
+
+A safety factor of one is a decision, not a measurement. The factor is a
+ratio that stands for loads the model does not have---wind, rain, snow,
+damage---and in a world with nothing but gravity the limit is one. The
+price is that height is cheaper than in nature: real herbs carry about one
+and a half times the stem the limit demands. The margin should come back
+through a wind load, which is proposed, not as a number. The dry density
+is a figure for wood, since none was found for herb stems; with 200 to 250
+kilograms per cubic metre, Givnish and Niklas would agree. Wood density as an inherited
+axis was considered and rejected: it would not separate forms, and the
+survival dense wood buys already comes with the structural fraction,
+through the risk of rot.
+
+Before the mechanics, the model's plants took their height from the
+allometry of Niklas and Brian Enquist, height as mass to the power 0.264
+\parencite{niklas-2001}, which turned a floppy plant of 23 kilograms into a
+straw six metres tall. Greenhill's column at constant stiffness gives mass
+to the power one-quarter: the allometry is what the mechanics gives when
+nothing else varies.
 
 \section{The plant as its shoots}
-% (text)
 
+A grass or a herb does not grow by becoming taller but by becoming more:
+new shoots, new tillers, new tufts. Givnish wrote a clonal plant as a
+number of shoots, each with its leaves, its stem and the veins and stalks
+that hold the leaves out \parencite[eq.~1]{givnish-1982}. Each shoot has a
+best size. A few large leaves per shoot need heavy veins and stalks to hold
+out the blade, and these grow faster than the leaf itself---as the leaf
+mass to the power seven-quarters, for blades that are elastically alike,
+following Thomas McMahon and Richard Kronauer
+\parencite[eq.~A13]{givnish-1982}. Many small shoots, on the other hand,
+need much stem per leaf. Between them lies a shoot size that gives the
+largest share of leaf \parencite[eq.~2]{givnish-1982}. Among Givnish's
+herbs, leaf mass per shoot rose steeply with height.
+
+This modularity is what separates the herb's way of life from the tree's,
+the herb stem being rebuilt each season while the trunk accumulates. Many
+grasses spread by runners, rhizomes and tufts that divide, so that one
+seedling may become a clone of thousands of shoots.\note{source needed:
+clonal growth in grasses}
+
+\figplaceholder{18-12}{The building of a shoot: support fraction and shoot
+mass from one centimetre to ten metres, with example shoots at 0.2, 1 and
+5 metres.}
+
+\begin{inmodel}[Built]
+The shoot is the model's mechanical unit. A shoot of a given height has its
+best mass of leaves, its stem from the previous section, and its veins,
+which grow as leaf mass to the power seven-quarters. From these follow the
+shoot's support fraction and its total mass. A plant grows by adding
+shoots: their number is the plant's shoot mass divided by the mass of one
+shoot. A shoot 20 centimetres tall is a third support and weighs half a
+gram; one of a metre is three-quarters support and weighs 17 grams; one of
+five metres is almost all support and weighs over three kilograms. A plant
+lighter than one shoot cannot reach its height and stands as tall as its
+mass allows. The image draws each plant as a patch of shoots with the
+model's height, number and stem diameter (Chapter~\ref{ch:image}).
+
+The leaf mass of the best shoot rises with height to the power 1.41,
+against 1.39 among Givnish's herbs. With shoots, plants keep their mass but
+not their height: a plant of 30 kilograms may be thousands of shoots 30
+centimetres tall.
+\end{inmodel}
+
+The veins are what make this work. Without them it pays to gather all the
+leaves on a single shoot, since a stem grows only as the square root of
+the load it carries, and the plant becomes a column again. The cost of the
+veins, growing faster than the leaves they hold, is what gives the shoot
+its best size and the plant its form of many shoots.
+
+The constant that sets the cost of the veins is calibrated, against the
+leaf mass per shoot of Givnish's herbs; estimated independently it comes
+out a fifth lower. It comes from the veins of herbs, not the branches of
+trees: at 20 metres a shoot would be 0.4 per cent leaf, against 2 to 5 per
+cent in real trees. The shoots are not individuals; their number is
+reckoned from the mass, not kept. And the plant does not spread clonally
+into neighbouring cells, so the strategy of spreading locally rather than
+dispersing far is missing. The shoots speak for a clone of many ramets, but
+the model plant grows on one spot and multiplies only by seed: the question
+of Chapter~\ref{ch:plants-and-light}, of what a model plant \emph{is},
+remains open.

@@ -1,15 +1,303 @@
 % The Image. Material: material/25-image.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{The Image}\label{ch:image}
+\asof{0424}
+
+The first picture of the model's meadow, taken from a camera at eye height,
+showed something no table had hinted at. Crowns two to six metres tall stood
+over bare soil, flat as tables and up to ten metres across. A single plant
+of 37 kilograms covered 95 per cent of its cell. Nothing in the averages had
+been wrong in a way that caught the eye: so many kilograms per square metre,
+so much leaf area, so much light reaching the ground. Drawn as a landscape,
+the same numbers were plainly absurd.
+
+This chapter is about the picture as a measuring instrument rather than an
+illustration. It explains the rule that makes that possible---only the
+model's own quantities are drawn, and everything else is a convention stated
+on the screen---and why a landscape looks the way it does from near and far:
+because of geometry, air and the play of light in a canopy. And it tells
+how the picture has found errors in the model that the tables had hidden.
 
 \section{Seeing a model}
-% (text)
+
+The eye reads proportions directly. Height against width, how close things
+stand, whether the soil shows between the stems: a glance takes in what a
+row of averages hides. Remote sensing has long treated the image as a
+measurement. Satellites record how much light a patch of land reflects in
+each direction and colour, and optical models of the canopy translate that
+into leaf area and cover; the albedo products of NASA's MODIS instruments
+are built in this way \parencite{lucht-2000}. The model turns the idea
+round. Its numbers are made into light, and the eye tests whether the
+result could be a real piece of land.
+
+\begin{inmodel}[Decided]
+``The image is a measuring instrument. The tables say how much stands in a
+cell; the image says whether it looks like a flora.'' That sentence, written
+in late November, governs everything that follows. Only the model's own
+quantities are drawn: no texture, no blade of grass or leaf the model does
+not have, and no new field in the world for the picture's sake. Where the
+model has no quantity---the shape of a leaf, the colour of soil---the picture
+uses a stated convention, and a line along the bottom of the screen lists the
+conventions in force. The picture reads the simulation and writes nothing:
+a run is bit for bit the same with or without it.
+
+There have been two generations. The first rendered still pictures from
+chosen cameras out of a saved state of the world. The second is a live view:
+the simulation runs on a server, a web page draws the landscape with the
+graphics card, and one can walk, climb or fly through the world in the first
+person. The world is sent in tiles of 64 by 64 cells at several resolutions,
+so the traffic depends on what is in view, not on the size of the world.
+\end{inmodel}
+
+\figplaceholder{25-1}{The same place before and after the leaf area was
+corrected: wide, flat crowns over the whole cell with nine times too much
+leaf per kilogram, and bare soil with thin crowns with Wright's value.}
+
+The list of what the picture has found is the best argument for the rule
+(Table~\ref{tab:25-found}). The flat crowns came from a specific leaf area
+of 182 square metres per kilogram, about nine times the typical value in Ian
+Wright's survey of the world's leaves \parencite{wright-2004}. The green
+of the first pictures was carried by inflated leaves, not by mass. With
+Wright's 20 square metres per kilogram, the same world turned into bare
+soil with a scatter of thin crowns---a semi-desert, not a grassland---and
+the flora was revealed to hold a tenth of a grassland's mass
+(Chapter~\ref{ch:plants-and-light}).
+
+The water told a similar story. Seen from above, lakes stood like plateaus,
+their surfaces above the rims they should have spilled over; 428 of 435
+lakes were too high. A volume measured in millimetres had been added to a
+height measured in units of ten metres. On another day the whole landscape
+became a stream a few centimetres deep, and then dried again: the threshold
+for a channel had followed the day's rain instead of the year's.
+
+\begin{table}[tbp]\centering\footnotesize
+\caption{What the picture showed, and what it was in the
+model.}\label{tab:25-found}
+\begin{tabular}{@{}p{0.45\columnwidth}p{0.47\columnwidth}@{}}
+\toprule
+seen & cause \\
+\midrule
+crowns 2--6\,m tall, up to 10\,m wide and flat & leaf area nine times too large per kilogram \\
+with real leaf area: bare soil, thin crowns & the flora a tenth of a grassland's mass \\
+lakes standing as plateaus & millimetres added to a height in units of 10\,m \\
+a flood that came and went in a day & channels set by the day's rain, not the year's \\
+plants standing in the sea & seeds germinating in sea cells \\
+the same lakes and hills repeated from the air & the wrapped world; its seam was a watershed \\
+bare ground in cells counted as `closed' & roots' claim on area confused with leaves' cover \\
+a plant drawn in its neighbour's cell & its place in the cell was a convention of the picture \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The most consequential finding came from above. Climbing high over the old
+world, one saw the same lakes and hills again and again in a regular
+pattern: the world was a small wrapped tile, under three kilometres across,
+and it repeated. Looking closer showed that its seam ran along a watershed
+and the world was a bowl. It was retired in favour of an open region cut
+from a larger landscape (Chapter~\ref{ch:space-and-time}). The last item in
+the table changed the model itself: a plant's place inside its cell had been
+a convention of the picture, and it became the model's own---the point
+where its seed landed.
 
 \section{Near, middle and far}
-% (text)
+
+What we can see of a landscape depends on distance and resolution. The eye
+resolves about one minute of arc.\note{source needed: visual acuity of
+the eye} A screen 1\,920 pixels wide showing 90 degrees is about three times
+coarser, so the screen sets the limit. From the consequences of that one
+number, a landscape's character follows.
+
+From eye height, the ground collapses. At one kilometre, a single row of
+pixels covers 480 metres of ground in depth. The surface of the land
+disappears, and what we see is what \emph{stands up}: a fifteen-metre tree is
+eighteen pixels tall at one kilometre. The landscape becomes a series of
+profiles---woodland edges, ridges, single trees against the sky.
+
+Vegetation also closes towards the horizon. A line of sight that grazes the
+ground passes through ever more of the vegetation layer, so the chance of
+seeing bare soil between the plants falls quickly with distance. The
+probability of a gap in a plant stand as a function of the viewing angle
+was worked out by Tiit Nilson in 1971 \parencite{nilson-1971},\note{Nilson
+1971 not in refs; check} and Xiaowen
+Li and Alan Strahler built it into their model of discrete crowns
+\parencite{li-1992}. Even a sparse steppe looks closed at a distance. That
+is why thin grassland looks green or golden towards the horizon and brown
+under your feet. From above, the mosaic opens up again: patches of wood and
+open ground, sharp edges, strips along the streams.
+
+\begin{inmodel}[Built]
+The model draws three bands from the same plants, so that a tree seen at a
+kilometre stands in the same place when one walks up to it. In the
+near band, out to 300 metres, each plant is drawn as its shoots: a stem, and
+leaves in two rows for flexible, grass-like shoots or in a spiral for stiff
+ones, each leaf's length and width taken from the shoot's leaf area. Up to
+1\,024 shoots are drawn within six metres, fewer further off. In the middle
+band, out to a kilometre and a half, each plant is drawn with fewer
+triangles and four shoots. Beyond that, the far band is a canopy: the
+terrain raised by the height of the vegetation and coloured by Li and
+Strahler's optical model. The transitions between the bands are made by
+scattering pixels, not by transparency.
+
+What is drawn for each plant is the model's: the inherited height of its
+shoots, their number, their leaf area and the stem's diameter, the share of
+leaf left after grazing, which makes the leaves shorter, the share of
+standing dead, which turns them the colour of straw, and the plant's place
+in its cell. The canopy carries the leaf area that is not drawn as shoots.
+Near the camera some four-fifths of the leaf area is drawn; further away,
+a few per cent. The rest becomes a dense roof whose cover is $1-e^{-k\Lambda}$,
+with $\Lambda$ the leaf area index, the same expression by which the
+model's light pass, following Monsi and Saeki \parencite{monsi-1953}, lets
+light through the leaves.
+
+The liberties are a library of forms. The ratio of a leaf's length to its
+width, its angle from the stem, the outline of a blade, a tenth of variation
+in height between shoots and a fifth in tone between plants are
+conventions; the parts of a grass plant follow a diagram from Wikimedia
+Commons, which gives the parts but no measures. The planned middle-band billboards, and
+the test that a cell looks equally bright in two adjacent bands, have not
+been done.
+\end{inmodel}
+
+\figplaceholder{25-5}{Three bands from the same plants: near (each shoot),
+middle (fewer shoots) and far (the canopy, coloured by Li and Strahler's
+model).}
+\figplaceholder{25-4}{A plant as its shoots, close up: stems and leaves
+drawn from the shoot's height, leaf area and stem diameter.}
 
 \section{Light and air}
-% (text)
+
+Air dims distance. In 1924 the German meteorologist Harald Koschmieder
+showed that the contrast between a dark object and the sky behind it falls
+off exponentially with distance \parencite{koschmieder-1924}:
+\begin{equation}
+  C = C_0\, e^{-\sigma d}, \qquad V = \frac{3.912}{\sigma},
+\end{equation}
+where $\sigma$ is the extinction of the air and $V$ the \emph{meteorological
+visibility}, the distance at which only 2 per cent of the contrast is left
+($3.912 = -\ln 0.02$).\note{Koschmieder not in refs; the threshold
+interpretation needs a source} With a visibility of 30 kilometres, 88 per
+cent of the contrast remains at one kilometre, 77 per cent at two and 52 per
+cent at five. The light scattered into the line of sight is blue, from the
+molecules of the air, and white, from haze.\note{source needed: Rayleigh
+and Mie scattering} So distant woods turn blue-grey and distant fields pale,
+and the layers of a view are separated by the air between them. Computer
+graphics now computes the light of the sky from precalculated tables
+\parencite{bruneton-2008,hillaire-2020}.
+
+A canopy has its own light. Li and Strahler treated a pixel over vegetation
+as a mixture of four surfaces: sunlit crown, shaded crown, sunlit ground and
+shaded ground \parencite{li-1992}. Their shares depend on the density, shape
+and height of the crowns and on the angles to the sun and the viewer. With
+the sun behind you, the shadows hide behind what casts them, and the
+vegetation brightens in a \emph{hotspot} around the direction of your own
+shadow; facing the sun, the same land becomes dark silhouettes with bright
+rims. The dependence of reflectance on direction is described in MODIS by a
+pair of standard kernels \parencite{wanner-1995,lucht-2000}.\note{Wanner
+1995 not in refs} Forest is dark
+because a canopy traps light in its own shadows and gaps: Tim Oke's table
+gives an albedo of 0.16 for long grass and 0.26 for short, 0.15--0.20 for
+deciduous and 0.05--0.15 for coniferous forest, and 0.95 for fresh snow
+\parencite[table~1.1]{oke-1987}. The optics of a single leaf can be computed
+from its inner structure, chlorophyll and water \parencite{jacquemoud-1990}.
+
+\figplaceholder{25-9}{Contrast against distance: Koschmieder's law at a
+visibility of 30\,km and the model's measured contrast at 1, 2 and 5\,km.}
+
+\begin{inmodel}[Built]
+The air is computed physically. The transmission and multiple scattering of
+the atmosphere are computed once; the sky is recomputed every frame for the
+height of the camera; and the haze along each line of sight is integrated
+in eight steps per pixel. The density of the haze is set so that the
+visibility is 30 kilometres. The sun's height and direction follow the
+model's latitude and the season. The terrain casts shadows, traced towards
+the sun for each point out to 1.6 kilometres with the true width of the sun's
+disc for the soft edge; plants and animals cast shadows within fifty metres
+of the camera. The canopy is lit with Li and Strahler's four shares, counting
+both living leaves and standing dead.
+
+The test was Koschmieder's. Black boards placed at one, two and five
+kilometres showed contrasts of 0.881, 0.771 and 0.524 against the sky
+behind them, against Koschmieder's 0.878, 0.770 and 0.521---at most 0.7 per
+cent off, where the requirement was 5. The test had to hide everything but
+the sky: once the middle band was built, its plants stood between the camera
+and the boards, and the contrast fell to zero. Li and Strahler's hotspot
+shows: the reflectance rises from 0.044 on the shadow side to 0.116 where
+the view lines up with the sun. Whether the picture's brightness from above
+matches real albedo is undecided: Oke's figures include the near infrared
+and are averaged over all directions, while the picture shows visible light
+in one direction, and a source for visible albedo is missing.
+
+The liberties are named on the screen. The sky is always clear, since the
+picture does not model clouds, and the exposure is automatic. The 30
+kilometres of visibility is a convention. The constants of the air were
+written from memory of published code and not checked against the
+paper.\note{Hillaire 2020 not in refs} The colours of leaves and soil are
+conventions, not leaf optics: soil darkens with moisture and browns with
+litter, but a table of reflectances with a source is still to come.
+\end{inmodel}
+
+\figplaceholder{25-6}{The canopy's light: the same view with and without
+Li and Strahler's canopy, with the sun behind the viewer and against it.}
 
 \section{The conventions}
-% (text)
 
+Every picture of a model mixes what the model knows with what it does not.
+The rule here is to keep them apart, and to say which is which
+(Table~\ref{tab:25-conv}).
+
+\begin{table}[tbp]\centering\footnotesize
+\caption{What the picture draws: the model's quantities and the
+conventions.}\label{tab:25-conv}
+\begin{tabular}{@{}p{0.55\columnwidth}p{0.37\columnwidth}@{}}
+\toprule
+drawn & status \\
+\midrule
+terrain, lakes, streams, sea, soil moisture, litter & model \\
+plant height, shoots, leaf area, stem, grazing, dead leaves & model \\
+plant's place in its cell & model \\
+cover and canopy light & model's statistics, optical model \\
+sun's position over the year & model \\
+hour of the day & convention \\
+clear sky, 30\,km visibility, exposure & convention \\
+shape of leaves and shoots & convention \\
+colours of leaves and soil & convention \\
+surface between cell centres, shorelines & convention \\
+animal's shape & convention with a template \\
+land beyond the boundary: relief, water, no life & convention \\
+wind in the grass & not drawn: the model has no wind \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{inmodel}[Built]
+The animals are drawn after a template the project made itself, with a
+schematic cat as its model and the stride from Norman Heglund and Richard
+Taylor's measurements \parencite{heglund-1988}; the proportions are a
+convention, the mass and its parts are the model's
+(Chapter~\ref{ch:animal-form}). Before the template, an animal was a brown
+ellipsoid with almost five times the volume its mass allowed.
+
+The picture is also a set of instruments. Markers can show each animal's
+identity and mass, a faint net can show the cells, and the camera can be put
+behind the eyes of a chosen animal, to see the world as it does. Clicking on
+anything to read its numbers, draping a field of the model over the land,
+and the sound of the animals' calls within hearing are planned.
+
+The hour of the day in the picture is chosen by the viewer and does not
+follow the model's own clock.\note{the code justifies the free clock by
+the daily tick, which is out of date since the hourly tick; decide whether
+the picture's sun should follow the model's hour} Wind is not drawn because
+the model has none. Forest will be drawn when the model has forest: today
+its flora is a sparse steppe with a leaf area index near one half.
+\end{inmodel}
+
+\figplaceholder{25-11}{An animal drawn after the template, close up.}
+\note{all screenshots carry the on-screen text and are too small for print;
+a photo mode without overlays is needed, with the conventions moved to the
+captions}
+
+The principle behind the table is easy to state and hard to keep: what makes
+the landscape beautiful must come from the light, the air and the model's
+own variation, not from additions. A picture that flatters the model cannot
+test it.

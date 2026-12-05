@@ -1,15 +1,313 @@
 % Climate. Material: material/14-climate.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Climate}\label{ch:climate}
+\asof{0424}
+
+The model's region lies at 30° north, on a planet that exists only as a
+description. Nothing there makes weather: no atmosphere, no ocean to store
+heat, no wind from elsewhere. Yet
+the plants in the region need sunlight that changes with the seasons,
+warmth that lags behind the sun, rain that comes on some days and not
+others, and an air that draws water out of the soil. All of this has to
+come from the one thing the model knows: where on the globe the region
+lies.
+
+This chapter shows how far a position takes you. The path of the sun turns
+out to be pure astronomy. Temperature and cloud can only be read off from
+measurements. Rain can hardly be predicted from a position at all. And the
+force that lifts water back into the air is an energy budget, which a
+formula named after Howard Penman and John Monteith works out. Throughout,
+the model's climate is one value in time for the whole region, plus a
+fixed correction for each cell's height. It is computed once per simulated
+day, even though the animals live in hours, so the air has no daily rhythm
+of its own.
 
 \section{The sun and the seasons}
-% (text)
+
+The radiation arriving at the top of the atmosphere is set entirely by
+astronomy: the solar constant, the Earth's distance from the sun (which
+varies by a few per cent over the year), the sun's declination, and the
+latitude \parencite[eqs.~21--25]{allen-1998}. The seasons come from the
+tilt of the Earth's axis, 23.44°. Over a year the sun's declination
+wanders between 23.44° north and south of the equator, changing both the
+height of the sun at noon and the length of the day.
+
+Only part of that radiation reaches the ground, and how much depends above
+all on the clouds. The classic description, named after the Swedish
+physicist Anders Ångström and the Australian soil scientist James Prescott,
+ties the radiation at the ground to the fraction of the day's possible
+hours of sunshine that were actually sunny.\note{source needed: Ångström
+1924 and Prescott 1940} With the default constants of the Food and
+Agriculture Organization's manual on evapotranspiration, a completely
+overcast day lets through a quarter of the radiation at the top of the
+atmosphere and a cloudless one three quarters
+\parencite[eq.~35]{allen-1998}. Of the radiation at the ground, about 43
+to 45 per cent lies in the band that plants can use: 0.433 in eight years
+of spectral measurements at Lindenberg in Germany
+\parencite{morenocuenca-2025}, 0.446 in Greece \parencite{proutsos-2022},
+and 0.40 to 0.55 across the literature \parencite{noriegagardea-2021}.
+Clouds also tame the day: Aiguo Dai, Kevin Trenberth and Thomas Karl found
+that they shrink the difference between the day's highest and lowest
+temperature by 25 to 50 per cent compared with clear days, and largely set
+its geography \parencite{dai-1999}.
+
+\figplaceholder{14-1}{The sun's path and the length of the day over the
+year at 30, 48 and 60° north.}
+
+\begin{inmodel}[Built]
+The astronomy in the model is exact and contains no calibrated constant:
+the sun's declination, the times of sunrise and sunset, the length of the
+day and the radiation at the top of the atmosphere follow the FAO manual
+equation by equation. The model's clock starts at the spring equinox. The
+southern hemisphere gets its seasons reversed simply from the sign of the
+latitude.
+
+The clouds cannot be derived, so they are fitted. The fraction of sunny
+hours is a smooth seasonal function of latitude and of how
+\emph{continental} the climate is, fitted to the climate normals for
+1961--90 compiled by Mark New and colleagues at the Climatic Research Unit
+\parencite{new-2002}, on 427\,698 land cells between 15 and 70°. Latitude
+alone explains 60 per cent of the variation in the yearly mean. The
+radiation at the ground then follows from Ångström and Prescott's relation,
+and the light available to plants is 43.3 per cent of it.
+
+Four parts of the model read the sun: the plants, for their light
+(Chapter~\ref{ch:plants-and-light}); the animals, whom dawn wakes
+(Chapter~\ref{ch:day-and-herd}); the image, which places the sun in the
+sky (Chapter~\ref{ch:image}); and the evaporation described below.
+
+The liberties: Ångström and Prescott's constants are the FAO defaults, not
+fitted to the place. The clouds are an average year, with no cloudy and
+clear days. The hourly path of the sun wakes the animals but does not
+reach the plants, whose light is reckoned per day. And the fit has a weak
+spot exactly where the model's region lies: between 25 and 35°, the cloudy
+summers of the monsoon lands and the clear summers of the Mediterranean
+cancel each other in the data, so the season in the sunshine comes out
+too weak.
+\end{inmodel}
+
+\begin{table}[tbp]\centering\footnotesize
+\caption{The model's sun at three latitudes, computed from its climate
+with a continentality of 0.55. Radiation in megajoules per square metre
+and day.}\label{tab:14-sun}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & 30°\,N & 48°\,N & 60°\,N \\
+\midrule
+top of atmosphere, yearly mean & 31.5 & 25.2 & 20.2 \\
+at the ground, yearly mean & 17.9 & 12.9 & 9.3 \\
+at the ground, lowest month & 11.0 & 3.8 & 0.8 \\
+at the ground, highest month & 23.7 & 23.1 & 20.5 \\
+longest day (hours) & 13.9 & 15.8 & 18.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Temperature}
-% (text)
+
+Temperature follows the sun but lags behind it. The ground, and above all
+the sea, store heat, so that the warmest month comes after midsummer. The
+sea's inertia also damps the swing of the seasons. Copenhagen and Moscow
+lie at the same latitude, yet Copenhagen has a yearly mean of 9\,°C and a
+swing of 8 degrees between the mean of its warmest and coldest months,
+while Moscow has 5.8 and 14.5.\note{source needed: station normals for
+Copenhagen and Moscow} Over land the lag is short. In the Climatic
+Research Unit's normals it is between 0.83 and 0.96 of a month in every
+band of continentality, as an analysis made for the model found.
+
+With height the air cools: by 6.5 degrees per kilometre in the standard
+atmosphere, between the 9.8 degrees of dry air rising and about 5 for
+saturated air. Locally, the opposite can happen. On clear nights cold air
+drains into hollows and creates inversions of several degrees, and slopes
+facing the sun are warmer than those facing away---differences that are
+real over a few hundred metres.\note{source needed: a climatology
+textbook for lapse rates, inversions and slope climate}
+
+\figplaceholder{14-3}{The year's temperature against the radiation at the
+top of the atmosphere, showing the lag.}
+
+\begin{inmodel}[Built]
+The temperature of the air in the model is a sine wave in time, and the
+temperature of a cell is that wave less the effect of its height:
+\begin{equation}
+  T = \bar T + A \sin\!\left(\frac{2\pi\,(t-\tau)}{12}\right) - \Gamma z,
+\end{equation}
+with $t$ in months, $\bar T$ the yearly mean, $A$ the seasonal swing,
+$\tau$ the lag, $z$ the cell's height above sea level and $\Gamma$ 6.5
+degrees per kilometre. The mean and the swing are derived from the
+latitude and the continentality when the world is created, with
+coefficients fitted to seventeen weather stations from Singapore to Yakutsk,
+each corrected to sea level. The fit misses by about two degrees, which is
+roughly what a position cannot know: ocean currents, cloud, rain shadows.
+The lag is fitted to the Climatic Research Unit's normals on 410\,213 land
+cells. At 48° and sea level the model gives a mean of 10.9\,°C, a swing of
+12.2 degrees and a lag of 1.0 month, against the normals' 10.5, 12.1 and
+0.97.
+
+At the region's 30° north, the mean is 21.7\,°C, the swing 8.2 degrees and
+the lag 0.8 of a month. The working region has 57 metres of relief, so its
+hilltops are only about 0.4 degrees cooler than its valleys. The day's
+temperature range is fitted separately to the same normals. It gives the
+coldest hour of the day, which brakes the plants' production on cold
+mornings (Chapter~\ref{ch:plants-and-light}), and feeds the evaporation.
+
+The liberties: continentality is a free setting, not derived from the
+distance to the sea. There is no daily cycle in the air, no difference
+between years and no weather. There is no soil temperature, so everything
+that reads temperature, decomposition included, reads the air's. There is
+no cold-air drainage and no warm or cool slope; these are proposed. There
+is no snow and no frozen ground. The fit is weakest for maritime climates
+at high latitude: for Bergen it gives a swing of 3.9 degrees instead of
+6.8.
+
+The latitude was once a field across the cells, with thirty degrees of
+climate between pole and equator over a few kilometres. The Earth's real
+gradient gives a tenth of a degree over 38 kilometres. The idea is
+recorded as falsified.
+\end{inmodel}
 
 \section{Rain}
-% (text)
+
+Warm air can hold more water vapour than cold, about 7 per cent more per
+degree, as the Clausius--Clapeyron relation says.\note{source needed:
+Clausius--Clapeyron and the 7 per cent per degree} But how much rain falls
+depends on what lifts the air: convection on hot days, the fronts between
+air masses, and mountains. Moist air forced up a slope cools and rains
+out, so precipitation increases with height. Valentin Dura and colleagues
+estimated that increase across the 23 massifs of the French Alps, with a
+fine-grained climate model checked against weather stations, and found on
+average 4.7 per cent more per hundred metres in winter and 2.8 per cent in
+summer \parencite[p.~2592]{dura-2024}. Beyond the ridge lies the rain
+shadow.
+
+Rain is also intermittent: it falls on a limited number of days, and wet
+days tend to follow wet days.\note{source needed: persistence of wet days}
+And it is hard to predict from a position. The Sahara and monsoon India
+both lie near 20° north and differ by three thousand millimetres a
+year.\note{source needed: annual rainfall, Sahara and India} In an
+analysis made for the model, position explained only 26 per cent of the
+spread in the Climatic Research Unit's normals.
+
+\begin{inmodel}[Built]
+The model therefore does not derive rain from position. The yearly total
+is the world's own setting: 551 millimetres, the median of the normals for
+46--50° north at moderate continentality, from 4\,817 cells. Its season is
+twelve monthly shares from the same cells, with a peak in June, lows in
+March and October, and twice as much in the wettest month as in the
+driest. Each day it rains with a probability of 134 in 365, the median
+number of rain days for the same cells, and a rainy day brings the day's
+average divided by that probability: 3 to 6 millimetres, in line with the
+normals. The days are drawn independently from a weather seed of their own,
+and the same weather falls over the whole region. Rain increases with a
+cell's height by 3.8 per cent per hundred metres, the mean of Dura's winter
+and summer values.
+
+Rain once followed temperature, doubling with every ten degrees, with
+Clausius--Clapeyron as the justification. It gave a summer peak in July and
+a wettest month five times the driest. But the relation governs how much
+water the air can hold, not when it rains. With the measured season, more
+of the rain fell in the winter half of the year, when the air's demand is
+small, and was stored in the soil until spring. The flora grew by 60 to 90
+per cent, and the streams came back.
+
+The liberties are larger here than anywhere else in the climate. The rain,
+the rain days, the humidity and the wind (next section) are the defaults
+for 46--50° north, while the region at 30° takes its temperature and sun
+from there: it has central European rain under a subtropical sun. No
+scenario yet sets its rain for its own place.\note{the two positions are
+flagged in the model's documents as worth a decision} Rain days are
+independent of one another, and every rain day in a month brings the same
+amount. There is no rain shadow, which would need a wind direction, and no
+snow. Dura's gradient comes from alpine massifs; here it is applied to a
+hill of fifty metres, where it makes a difference of about 2 per cent.
+\end{inmodel}
+
+\figplaceholder{14-6}{The season of rain: the median monthly profile of
+the Climatic Research Unit's normals against the older rule that followed
+temperature.}
 
 \section{The thirst of the air}
-% (text)
 
+Evaporation needs energy and an air that can take the vapour away. To
+evaporate a millimetre of water from a square metre takes 2.45 megajoules,
+and the vapour must be carried off by wind into air that is not already
+saturated \parencite[pp.~1--4]{allen-1998}. Radiation, temperature, humidity and
+wind are therefore the four quantities that decide how thirsty the air is.
+In 1948 the British physicist Howard Penman combined the energy budget
+with the transport of vapour in one equation, using nothing but records of
+sunshine, temperature, humidity and wind \parencite[p.~19]{allen-1998};
+John Monteith later added the resistance of the plant's own
+surface.\note{source needed: Monteith 1965; Penman 1948 as the
+original} The FAO made their equation the standard
+for the \emph{reference evapotranspiration}, written ET$_0$: the
+evaporation from an imagined lawn of grass 12 centimetres high, well
+watered and covering the ground \parencite[p.~15]{allen-1998}. In
+millimetres per day,
+\begin{equation}
+  \mathrm{ET}_0 = \frac{0.408\,\Delta\,(R_n - G) + \gamma\,\frac{900}{T+273}\,u_2\,(e_s - e_a)}
+                       {\Delta + \gamma\,(1 + 0.34\,u_2)}
+\end{equation}
+\parencite[eq.~6]{allen-1998}. The first term in the numerator is energy:
+the net radiation $R_n$ less the heat going into the ground, $G$. The
+second is transport: the wind $u_2$ at two metres times the vapour
+pressure deficit $e_s-e_a$, the gap between what the air could hold and
+what it holds. $\Delta$ and $\gamma$ weigh the two against each other, and
+$T$ is the temperature.
+
+ET$_0$ is the thirst of the air, whatever grows there. The water that
+actually evaporates is ET$_0$ times a factor for the plant or the soil,
+limited by the water available (Chapter~\ref{ch:water}). The ratio of rain
+to ET$_0$ separates humid climates from dry ones.\note{source needed:
+aridity index}
+
+\figplaceholder{14-9}{Penman--Monteith as an energy budget: radiation in,
+heat to the ground, vapour out, and the wind carrying it away.}
+
+\begin{inmodel}[Built]
+The model computes ET$_0$ by the FAO equation once per day for the whole
+region. The temperature is the day's mean, with the highest and lowest
+from the fitted daily range. The humidity is a relative humidity for each
+calendar month, 65 to 86 per cent, and the wind a monthly value of 3.0 to
+4.1 metres per second at ten metres, converted to two, both from the
+Climatic Research Unit's normals. The radiation is Ångström and Prescott's,
+and the air pressure follows the height.
+
+ET$_0$ is read by the evaporation from bare soil and from lakes, by the
+transpiration of plants, and by the price of water that a plant pays for
+each kilogram of tissue (Chapter~\ref{ch:plants-and-light}). The plants'
+production also reads the vapour pressure deficit from the same humidity.
+
+At 48° north the model's climate gives 849 millimetres a year. Fed with
+the Climatic Research Unit's own temperature and humidity for the place,
+the formula gives 736; the difference came mostly from an autumn that was
+too warm. At 30° north, with the same humidity and wind, the model's
+region has about 1\,400 millimetres of thirst against 551 of rain: two and a
+half times as much.
+
+Evaporation was once a calibrated constant times a temperature factor.
+When ET$_0$ replaced it, the potential evaporation from bare soil came to
+about 1\,000 millimetres against 530 of rain, and the flora starved until
+the price of water was derived from ET$_0$ as well.
+
+The liberties: humidity and wind are the defaults for 46--50° north, even
+at 30°. ET$_0$ is one number for the region; neither height, slope nor
+shade changes it. The fitted daily range knows nothing of dryness or
+height, which govern it most. And the vapour pressure deficit used for
+production is computed from the day's mean temperature, while the source
+uses the mean of the daylight hours, which is higher.
+\end{inmodel}
+
+\figplaceholder{14-10}{ET$_0$ and rain month by month at 30° and 48° north:
+when the air is thirstiest.}
+
+\section*{A position and its borrowings}
+
+The model's climate is a boundary condition: everything that comes from
+beyond the region's edge, summed up in a latitude and one number for the
+nearness of the sea. The sun follows from the latitude exactly; the
+temperature and the clouds follow from fits to the world's weather
+stations. The rain, the humidity and the wind are borrowed from a place
+eighteen degrees further north. That last borrowing is the largest
+liberty in the model's world, and it shows: an air two and a half times
+thirstier than its rain.

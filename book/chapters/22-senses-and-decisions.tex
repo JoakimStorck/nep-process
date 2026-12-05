@@ -1,21 +1,380 @@
 % Senses and Decisions. Material: material/22-senses-and-decisions.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Senses and Decisions}\label{ch:senses-and-decisions}
+\asof{0424}
+
+Lie down in a summer meadow with your chin on the ground and look around.
+The world shrinks to a few stems and the light between them. A herbivore
+weighing a kilogram lives at that height all its life. Its eye is a little
+over ten centimetres above the soil, and the grass is half a metre tall. It
+cannot see the others of its kind, nor the patch of better grazing twenty
+metres away, nor the fox. Yet it must decide, hour after hour, where to go
+and what to do.
+
+This chapter follows the path from the senses to the legs: what an animal
+in the model perceives, why the meadow makes it almost blind, how a call
+carries what the eyes cannot, and what it remembers. Then comes the
+decision, where the model is less elegant than one might hope: the course
+is set by a simple ladder of needs, not by the small evolving brain every
+animal carries. The chapter ends with the movement the decision produces.
+
+\figplaceholderwide{22-1}{One hour in an animal's life: the senses fill a
+percept, the ladder of needs and the network turn it into a course and a
+speed, and the animal moves, grazes and may meet others.}
 
 \section{What an animal sees}
-% (text)
+
+The shape of an animal's visual field follows its way of life. Grazers and
+prey animals carry their eyes on the sides of the head and see nearly all
+the way round: a rabbit's field is close to 360 degrees, with only a narrow
+band in front seen by both eyes. Predators look forward and give up the
+view behind for a wide binocular field that judges distance. Small mammals
+see coarsely; acuity grows with the size of the eye.\note{source needed:
+mammalian visual fields and acuity, a review} Nor does a foraging animal
+map its world. It takes in a rough impression---more food that way, less
+this way---and follows the gradient.\note{source needed: foraging by
+gradients rather than maps}
+
+Senses are not free. Nervous tissue has a very high metabolic rate per
+gram, of the order of twenty times the body's average, and that is the
+classic explanation for why eyes are lost in cave animals: where there is
+nothing to see, an eye and the brain that reads it are dead
+weight.\note{source needed: the cost of nervous tissue, the factor of
+twenty}
+
+\figplaceholder{22-2}{The sector percept: the six sectors around an
+animal, one for each neighbouring hexagonal cell; each cell within sight
+weighted by $1/(1+d)$; sight ranges of 70--120 metres.}
+
+\begin{inmodel}[Built]
+An animal in the model sees the world as six sectors, one for each
+neighbour of its hexagonal cell. Every cell within its sight range belongs
+to one of them and is counted with a weight that falls with distance, as
+one over one plus the distance in cells; the animal's own cell is read
+separately. Four channels are summed: the plants (their shoot mass, with a
+saturation), carcasses and litter, temperature, and conspecifics. The
+result is turned into the animal's own frame, front and back, and a little
+noise is added to every sector.
+
+Of all the conspecifics within range, the animal attends to one: a ready
+partner if it is ready to mate, otherwise the one it followed before,
+otherwise the nearest. That one neighbour is what the flock, mating and the
+judgement of danger all read.
+
+
+The range is inherited. A single gene gives four levels, from 70 to 120
+metres, with slightly less noise at each step. The cost is drawn from the
+basal metabolism every hour, from nothing at the lowest level to 5 per cent
+at the highest, a figure reached by assuming that the highest level adds a
+quarter of a brain at twenty times the body's metabolic rate. The cost
+makes the trait visible to selection: without it the gene drifted freely;
+with it, it settled at the second level.
+
+An animal does not look every hour: every few days, or every hour when it
+is ready to mate. In between it acts on its last look, with its body's
+state brought up to date.
+
+The liberties: six sectors come from the grid, not from any animal. The
+field of view is a full circle; an ellipse blind to the sides was tried and
+failed, because a flock-mate usually walks just beside an animal. The
+ranges are chosen numbers, and the schedule of looks saves computing time
+at no cost to the animal. Two faults are known: in practice the range of
+the first animal in the list applies to all, so the highest level buys
+mostly less noise; and the judgement of danger reads the other animal's
+genes directly, the sharpest break in the rule that an animal knows only
+what it could perceive.
+\end{inmodel}
 
 \section{Sight obstructed}
-% (text)
+
+A line of sight through vegetation is dimmed in the same way as sunlight
+falling through a canopy. Each layer of leaves stops a fraction of what
+passes, so the chance of an unbroken view falls exponentially with the leaf
+area the line crosses. It is the law that Monsi and Saeki found for light
+in a meadow (Chapter~\ref{ch:plants-and-light}), seen sideways
+\parencite[eq.~1]{monsi-1953}. Whatever catches the light also blocks the
+view.
+
+Small animals in tall grass therefore see very little, and they live with
+it: they keep contact by hearing and smell, they keep to short vegetation,
+or they stand up. Prairie dogs, meerkats and ground squirrels rise on their
+hind legs to scan. Scanning is vigilance, and it costs grazing time; animals
+in groups can share it, so that each individual looks up less
+often.\note{source needed: vigilance, scanning and the many-eyes
+hypothesis} The ground itself also hides things. An eye twenty centimetres
+above the soil does not see across a hollow.
+
+\figplaceholder{22-3}{The line of sight through the meadow: eye at 0.13
+metres, plants of 0.5 metres; transmission against distance for an animal
+standing and one raised on its hind legs.}
+
+\begin{inmodel}[Built]
+Sight in the model is dimmed exactly so. For each cell between the eye and
+the target, the leaves that reach above the line of sight attenuate it by
+$e^{-kL}$, with the leaf area $L$ that the line crosses and the same
+extinction coefficient, 0.5, that divides the light among the plants. The
+leaves are taken from the plants' own size and height, so the canopy that
+shades the plants is the one that blinds the animals. Where the terrain
+rises above the line, the line is closed.
+
+The transmission has three readers. The sector percept weights every cell
+by it; a conspecific is seen only if its line is open; and the animal
+chooses where to graze only among cells it can see. Whether a given line is
+open is decided by a fixed number for that line, the same in both
+directions, standing for the unknown placement of the leaves within the
+cells: an animal that stands still sees the same thing however often it
+looks, and one that moves sees anew.
+
+The eye's height comes from the animal's proportions
+(Chapter~\ref{ch:animal-form}): 8 centimetres at 0.3 kilograms, 13 at one
+kilogram, 19 at two. An animal that saw no conspecific at its last look
+scans, raised on its hind legs, with its eye at 20 to 43 centimetres.
+
+Measured before it was built, the result was stark. The plants stood taller
+than the eye in 84--100 per cent of cases. Through a half-metre meadow with
+a leaf area index of about two, an eye at 20 centimetres sees barely a
+metre; the median distance at which half the view remains was under ten
+metres, and the nearest conspecific could be seen in 5--49 per cent of
+cases, against 85 per cent with the terrain alone. Scanning helped only a
+little. When the obstruction was switched on, the share of decisions taken
+with a conspecific in sight fell from 24--61 per cent to 6--25, and births
+almost halved. Sight had taken the animals' contact.
+
+Scanning costs nothing yet, though it should cost time. The leaves are
+spread evenly from the ground to each plant's top, the terrain is resolved
+only to ten-metre cells, and sight has no light level: it assumes daylight,
+one reason the animals sleep at night (Chapter~\ref{ch:day-and-herd}).
+A longer sight range to help the animals find each other was ruled out:
+the answer had to come from somewhere else.
+\end{inmodel}
 
 \section{The call}
-% (text)
+
+When sight is blocked, sound carries the contact. The distance at which a
+call can still be heard by another animal is its \emph{active space}, and
+it depends on three things: how loud the call is, how well the listener
+hears, and how much the environment takes away on the way, background noise
+included \parencite{green-2020}. In open air a sound loses six decibels with
+every doubling of distance as it spreads. Close to the ground it loses more.
+In 1977 Marten and Peter Marler measured an excess attenuation averaging
+14.7 decibels per 100 metres in temperate habitats
+\parencite[table~1, p.~278]{marten-1977}, more the closer to the ground.
+
+
+The northern grasshopper mouse is the best-measured case. Its long call is
+about 86 decibels at one metre, the same in males and females. Its hearing
+threshold, measured in the brainstem, is about 28 decibels at 10 kilohertz.
+Close to the ground, 46 of those 86 decibels are lost within the first
+twenty metres, and at fifty metres the call is barely above the background noise.
+The active space is about fifty metres, and shrubs and trees made little
+difference to a mouse calling nine centimetres above the soil
+\parencite{green-2020}. Small animals do not call more softly than large
+ones: the loudest calls in air do not grow with body mass
+\parencite[fig.~3B]{jakobsen-2021}. And mammals hear somewhat better in
+behavioural tests than in brainstem recordings, so in the field it is the
+noise that sets the limit \parencite[p.~20]{heffner-2007}.
+
+\begin{inmodel}[Built]
+An animal that sees no conspecific at its look may call. How often depends
+on its sociability, the same inherited trait that draws it towards the
+flock: a fully sociable animal calls about once a day, an indifferent one
+not at all. The level heard at distance $r$ is the mouse's call less the
+spreading and less the ground's excess attenuation read from Green's
+measurements:
+\begin{equation}
+  L(r) = 85.7 - 20\log_{10}\frac{r}{1\,\mathrm{m}} - A(r)
+  \quad \text{dB},
+\end{equation}
+where $A(r)$ grows from nothing at one metre to 20 decibels at ten and 24
+at twenty, then stays constant. The call is heard where $L$ reaches 28.3
+decibels: out to 47 metres, close to the mouse's fifty. A listener takes
+the strongest call and remembers its place until it sees a conspecific,
+reaches the place or hears a new call; the call becomes a pull towards
+that place. A sleeping animal neither calls nor answers.
+
+The outcome was a lesson. Animals called 3\,000--8\,000 times a run, and
+8--20 per cent of the calls were heard by anyone. The mean population rose
+by a fifth, but births did not change. Forty-seven
+metres is not much when animals stand hundreds of metres apart. Sight had
+taken the births, and the call did not give them back.
+
+One species stands for all: a desert mouse's call serves every size and
+landscape. The vegetation's own damping of sound, measured in dense maize
+\parencite{aylor-1972}, is not added.\note{Aylor 1972 not in refs/} The
+rate of calling has no source. Calling costs no energy yet, and no predator
+hears it. And a listener knows whose call it hears, which is plausible for
+mammals with individual voices but assumed.
+\end{inmodel}
+
+\figplaceholder{22-4}{The call against distance: spherical spreading,
+Green's ground attenuation and the hearing threshold of 28.3 decibels; the
+range of sight in the meadow (under ten metres) and of the call (47 metres)
+marked.}
 
 \section{Memory}
-% (text)
+
+Animals keep several kinds of memory: of their own movements summed into
+a position (dead reckoning), of places, and of individuals.\note{source
+needed: path integration, spatial memory, social recognition} Social bonds
+have two timescales. Among dairy cows, Marina and colleagues found that much
+of the network of contacts changes from one day to the next and only levels
+out after about ten days \parencite[fig.~1]{marina-2024a}, while cows born
+at the same time or related keep their bonds for years
+\parencite{marina-2024b}. Much apparent closeness is not a relationship at
+all: half the contacts survive when one cow's dates are shuffled, because
+cows choose the same places \parencite[p.~6]{marina-2024a}.
+
+\begin{inmodel}[Built]
+The model's animals have four memories. The first is the last conspecific
+seen: its place, its heading and the time since, carried forward along that
+heading for up to twelve days, with a confidence that falls with age. The
+second is an \emph{affinity} for each individual, which grows towards one
+with a time constant of about a week while the companion is seen and fades
+over about three weeks when it is not. The third is where each companion
+was last seen: an animal that sees no one walks towards the place of the
+one it is most attached to, and forgets the place when it can see it and
+nobody is there. The fourth belongs to the brain and is described below.
+
+The affinity's time constants were calibrated to reproduce older rules,
+not measured; they lie between the cows' two timescales. Memory is perfect
+and instant, and nothing is learned. An animal remembers where its
+companions were, but not where the food was.
+\end{inmodel}
 
 \section{The network and the ladder of needs}
-% (text)
+
+Ethologists of the mid-twentieth century pictured motivation as a contest.
+Drives compete for the ``final common path'', the muscles; only one
+behaviour can be expressed at a time, and emergencies take precedence over
+everyday needs. Niko Tinbergen's hierarchy of instincts and Konrad Lorenz's
+hydraulic model belong to that tradition, and David McFarland later made the
+choice a state in a space of needs, with a hysteresis that keeps an ongoing
+behaviour going.\note{source needed: Tinbergen 1951, McFarland 1977 or
+similar} Engineers reached the same shape independently: Rodney Brooks's
+robots of the 1980s were built of layered behaviours in which higher
+priorities suppress lower ones.\note{source needed: Brooks 1986} A real
+nervous system is both inherited and shaped by experience.
+
+\figplaceholder{22-5}{The ladder of needs: six levels from flight to
+everyday needs, each worth twice the one below ($2^5$, $2^4$, \dots, $1$).}
+
+\begin{inmodel}[Built]
+Every animal carries a small neural network. It reads 23 observations---food
+in its own cell and in the sectors, hunger, fatigue, injury, the bearing
+and distance of the nearest conspecific---together with eight numbers that
+it passed to itself the hour before, its only working memory. Two hidden
+layers, whose widths are themselves inherited, lead to five outputs: a
+turn, a thrust, permission to move, permission to eat and a drive to
+explore. The weights are genes, inherited with mutation and recombination
+(Chapter~\ref{ch:population}); nothing is learned during life. The brain
+costs energy in proportion to its number of connections.
+
+Beside the network stands the \emph{ladder of needs}. Each impression
+leaves a claim with a name, a level, a strength and a bearing. Six levels
+separate emergency from everyday life: flight, starvation, chilling,
+hunting, mating, and at the bottom foraging, warmth, flock and company. The
+winner is the claim with the highest score,
+\begin{equation}
+  \text{score} = 2^{\,6-\text{level}} \times \text{strength},
+\end{equation}
+with a bonus of a quarter for last hour's winner so that two near-equal
+claims do not swap every hour. The factor of two was chosen from the
+intention, not fitted: the strongest wish for company should beat a weak
+hunger but never a real flight. The winner names the goal; the route is
+chosen among nearby bearings, each scored by how well it points at the goal
+less the cost of the water on the way, so that following a shore emerges
+by itself. At night a resting animal can be roused only by flight,
+starvation and chilling. When foraging or starvation wins, the animal's
+time budget takes over: among the cells it can see, it picks the one where
+walking there and grazing take the shortest time.
+
+Now the honest part. The network's turn has no reader: the ladder's
+bearing replaces it every hour. The network still sets the speed, opens and
+closes the gates for moving and eating, and sets how persistent the course
+is; and because the turn the animal makes is scaled by its permission to
+move, the network can damp how far it swings towards the ladder's bearing.
+When the time budget steers, even the speed is overridden: the animal
+walks exactly the distance to its target. The network has a hand on the
+reins, but it does not steer.
+
+Measured over a year at hourly steps, foraging won 27--35 per cent of all
+animal-hours, the flock 7--15, warmth 3--5, company 3--4, starvation 1--4,
+and mating and hunting effectively never. The rest were hours without a
+winner, mostly sleep and rest.\note{shares measured at 0417, before the
+grazing changes 0418--0424; a fresh count is needed}
+\end{inmodel}
+
+\figplaceholder{22-6}{Who wins the steering: the share of animal-hours won
+by each claim over one year, six runs.}
+
+The ladder is a practical solution from an earlier stage, its strengths
+written by hand. Its logic is to move into the inheritable network; the
+form and the timing are open. One choice is deliberate: the ladder picks
+one claim and does not average two, because the middle way between two
+drives is often the ditch. Some claims are empty: temperature differences
+within sight are thousandths of a degree, so the bearing of warmth is in
+practice random. And one dead end is worth recording: when exploration was
+given its own claim on the ladder, it won 58 per cent of the hours, which
+nobody had intended. Exploring is a matter of speed and persistence, not
+of direction.
 
 \section{Movement}
-% (text)
+
+Animals searching for food rarely walk at random. Each step resembles the
+last in direction, and the resemblance fades with time: a \emph{correlated
+random walk}, the standard description since the work of Peter Kareiva and
+Nanako Shigesada.\note{source needed: Kareiva and Shigesada 1983; Turchin
+1998} Where food is plentiful an animal turns often and stays; where it is
+scarce it walks straighter and further. Eric Charnov's marginal value
+theorem says when to leave a patch: when the intake there falls below the
+average for the whole landscape.\note{source needed: Charnov 1976} For
+grazers, Donald Spalinger and Thompson Hobbs distinguished scattered
+visible plants, scattered hidden plants and concentrated food, and showed
+how searching and handling overlap \parencite{spalinger-1992}. Where food
+is concentrated, the mouth decides: bite size grows with body mass to the
+power 0.72, the time to crop a bite is the same for all, and the highest
+intake grows as mass to the power 0.71 \parencite{shipley-1994}. The
+preferred trotting speed of mammals grows as mass to the power 0.22
+\parencite{heglund-1988}.
+
+\begin{inmodel}[Built]
+The course is the decision: the winner's bearing is applied at once,
+without inertia. To it the model adds the noise of a correlated random
+walk, whose persistence runs from about ten days when the animal searches
+locally to an inherited six weeks or more when it travels; the network's
+drive to explore chooses between them. At hourly steps the noise is at
+most about five degrees an hour, so it matters only when no claim wins.
+
+Speed grows with mass to the power 0.2, inside biology's 0.17--0.24, and
+is multiplied by the network's thrust and by fatigue, weakness, water and
+slope. The distance is walked in up to eight sub-steps, and the animal
+stops where the water is deeper than its body. When the time budget has
+chosen a target, the animal walks there at Heglund and Taylor's trotting
+speed. After moving it grazes: an animal that stood still steps to the
+nearest plant with leaves to spare, one that walked grazes where it
+arrived, and the most it can take is Shipley's intake rate at the density
+of leaves in its cell, times the part of the hour not spent walking. The
+walk takes seconds; grazing takes the hour.
+
+A dead end shaped this. Turning inertia, tried when a step lasted
+fourteen hours, took five and a half days to turn an animal round; animals
+walked into lakes and one world died out. Inertia is a matter of seconds.
+The sub-steps, by contrast, saved the fauna: without them animals ended
+the step in water more than half the time.
+
+The persistence times are chosen, not measured. An animal exists only at
+the end points of each step, so encounters are tested between end points;
+at daily steps a third to two-thirds of meetings were missed, and the
+hourly step reduces the error without removing it.
+\end{inmodel}
+
+\section*{From percept to path}
+
+The animal that emerges is nearly blind and mostly hungry. It sees less
+than ten metres, hears its kind at less than fifty, and spends most of its
+waking hours choosing the next plant. Its course is set by a ladder
+written by hand; the brain that evolves inside it has the gates and the
+pace but not the direction. The next chapter shows what the animals make of
+their day, and of each other, with these senses.
 

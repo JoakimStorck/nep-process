@@ -1,15 +1,276 @@
 % The Shape of an Animal. Material: material/21-animal-form.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{The Shape of an Animal}\label{ch:animal-form}
+\asof{0424}
+
+The animal of the previous chapter is a mass and a chemistry: so many grams
+of protein, ash, fat and glycogen. It has no mouth, no legs, no neck. Yet
+it must graze, walk, see over the leaves and be drawn on the screen. This
+chapter asks how such an animal gets a shape.
+
+The answer has two halves. A few measures follow from mass through
+relations measured across many species, and the model reads them.
+Everything else is a drawn template, each measure marked as either a
+quantity of the model or a convention. One rule governs both: no
+difference in form is introduced because it would look good. It must come
+from something the model keeps account of.
 
 \section{Measures from mass}
-% (text)
+
+Biologists describe how a measure changes with size by an \emph{allometry},
+a power law $y = a\,M^{b}$. If an animal grew larger without changing
+shape, every length would grow as mass to the power one-third and every
+area as mass to the two-thirds. Real animals do not quite do this. Thomas
+McMahon argued in 1973 that bones should keep a constant margin against
+buckling, so that lengths grow more slowly and diameters faster
+\parencite{mcmahon-1973}. Body length in mammals scales as mass to the
+power 0.36 \parencite{silva-1998}; the long bones of the legs close to
+one-third \parencite{alexander-1979}.\note{Silva and Alexander not
+accessible; exponents from the abstract and from the anatomy document}
+Across 44 species, leg length grows as mass to the power 0.40
+\parencite{kilbourne-2013}.
+
+Small mammals also stand differently. A rat or a vole crouches, its
+skeleton folded so that it stands much lower than its bones are long;
+larger animals stand on straighter legs \parencite[pp.~1753,
+1760]{pontzer-2007}, whose mechanical advantage rises with size
+\parencite[fig.~3A]{hutchinson-2021}.
+
+\begin{inmodel}[Built]
+The model reads only a handful of measures. The \emph{body depth}, the
+cube root of the body's volume, decides how deep water an animal can wade:
+about twelve centimetres at two kilograms. The \emph{mouth width}
+sets the size of a bite (next section). The \emph{trot speed} sets how much
+of an hour is spent walking. The \emph{trunk length} sets how close the
+animals of a herd stand, and the \emph{eye height} how far an animal sees
+through the leaves (Chapter~\ref{ch:senses-and-decisions}). The last two
+are taken from the template described at the end of this chapter. Weapons
+have a mass, three per cent of the lean body at most, but no shape
+(Table~\ref{tab:21-matt} gives the drawn measures).
+
+The mass that is drawn is the animal's frame: its peak mass at a reference
+fat content, the same quantity against which starvation is measured. The
+skeleton, stride and mouth follow the frame; the girth follows what is in
+the trunk now, so a starving animal grows thinner but not shorter.
+
+New measures are allometries from the start, because a revision of the
+model's scaling once found that every constant calibrated at one body size
+was independent of mass, and every one favoured the small animal.
+
+The liberty: the measures depend only on mass. Two animals of the same
+weight have the same shape, except for condition, weapon and skeleton.
+\end{inmodel}
+
+\begin{table}[tbp]\centering\footnotesize
+\caption{Measures of the template animal at five adult masses, computed
+from the sources and conventions named in the text.}\label{tab:21-matt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+mass (kg) & 0.2 & 0.4 & 1.0 & 2.0 & 4.0 \\
+\midrule
+trunk (cm) & 12.6 & 15.9 & 21.6 & 27.2 & 34.3 \\
+hip height (cm) & 4.9 & 6.8 & 10.4 & 14.5 & 20.1 \\
+stride (cm) & 18.5 & 23.6 & 32.5 & 41.5 & 53.0 \\
+mouth (mm) & 4.8 & 6.2 & 8.6 & 11.0 & 14.2 \\
+trot (m\,s$^{-1}$) & 0.76 & 0.89 & 1.09 & 1.27 & 1.48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figplaceholder{21-3}{Measures against mass, log--log: mouth, hip height,
+stride, trunk and trot speed over 0.2--4 kilograms, with the mass range of
+each source's data marked.}
 
 \section{Mouth and reach}
-% (text)
+
+In 1987 Andrew Illius and Iain Gordon measured the incisor arcade of 32
+species of grazing ruminants in the collections of the British Museum,
+from the mountain reedbuck at 30 kilograms to the water buffalo at 1\,200.
+Its width was $8.6\,M^{0.36}$ millimetres, and mass explained 85 per cent
+of the variance \parencite[p.~991]{illius-1987}. Because the bite and the
+energy need scale differently, small animals can live on shorter grass than
+large ones; on very short swards the width of the mouth is the only
+dimension not limited, and intake scales with it
+\parencite[p.~993]{illius-1987}.
+
+A bite takes time. Lisa Shipley and colleagues found that the largest bite
+a herbivore can take scales as mass to the power 0.72, while the time to
+crop it, about 0.015 minutes, is the same for all sizes
+\parencite{shipley-1994}. Intake is then the bite divided by the time to
+crop and chew it,
+\begin{equation}
+  I = \frac{s}{t_{\mathrm{bite}} + s/R},
+\end{equation}
+where $s$ is the bite and $R$ the rate of chewing. Ewes of 62 kilograms on
+tall fescue took at most 91.5 milligrams a bite and 5.6 grams a minute
+\parencite{szymczak-2020}.
+
+Height divides food among browsers: in acacia crowns a bite holds more
+leaf higher up \parencite[table~2]{woolnough-2001}, and giraffes feeding
+above the others escape their competition \parencite{cameron-2007}. The skull reflects diet too: across 70 living
+mammals, insectivores have long jaws, carnivores medium to short, and
+herbivores short, with high mechanical advantage for both chewing muscles
+\parencite{moralesgarcia-2021}.
+
+\begin{inmodel}[Built]
+Since the latest change the model's animals eat through their mouths. In
+each hour the intake is at most Shipley's rate times the time spent
+grazing: the hour less the time taken to walk the hour's distance at trot
+speed. The bite is what lies under the mouth---the density of leaves
+above the plants' protected base, times the mouth width squared---up to the
+largest bite in a dense sward. The density is read afresh at each bite in
+the animal's own cell, so animals that grazed there earlier in the hour
+have already lowered it.\note{the anatomy document still describes the swept area and calls the mouth an instrument; it lags behind the code}
+
+For a two-kilogram animal the mouth is 11 millimetres wide. At the median
+density where animals graze, 30--40 grams of leaf per square metre, a bite
+is about four milligrams and the animal crops about a quarter of a gram a
+minute, far more than its gut can pass. At the lowest densities measured,
+under 2 grams per square metre, it gets less than a gram an hour, too little.
+The mouth fills only above about 70 grams per square metre, which the
+model's grassland rarely reaches: its animals live where intake is
+proportional to density.
+
+The change replaced a swept area of some seven cells, whose constants
+were calibrated, with Shipley's form, which has a source for each part.
+The mouth now binds in 28 per cent of bites. Over a year and six runs,
+deaths from starvation rose from 273 to 343.\note{one run per seed; not tested against noise} Animals that stay with their
+herd graze where it stands, often on land already eaten bare.
+
+Teeth enter only as the weapon, whose skull is drawn wider by
+convention. The template first gave predators a shorter snout; the source
+showed that herbivores have the short jaws, and the drawing was
+corrected.
+
+The liberties: Illius and Gordon's regression covers 30--1\,200 kilograms
+of ruminants and is stretched to small mammals of 0.2--4, more than a
+factor of ten outside the data. The chewing rate comes from a small
+difference between two numbers and is sensitive. How high an animal can
+reach has no source yet and is not built.
+\end{inmodel}
+
+\figplaceholderwide{21-1}{The template animal at two kilograms with its
+measures: quantities of the model in blue (stride, hip height, mouth,
+reach, weapon mass, fat and foetus), conventions in grey (proportions of
+trunk and head, leg segments and angles, tail, ears, colour).}
 
 \section{Legs and speed}
-% (text)
+
+In 1988 Norman Heglund and Richard Taylor put 16 species, from 30-gram
+mice to 200-kilogram horses, on treadmills. The slowest, preferred and
+fastest sustainable speeds in trot and gallop all scaled as about mass to
+the power 0.2; the preferred trot was $1.09\,M^{0.222}$ metres a second.
+Stride frequency fell with size, and in a gallop rose only 10 per cent when
+speed doubled, so speed grew through longer strides
+\parencite[eq.~1, table~3]{heglund-1988}.
+
+Leg length governs the cost of moving more than its speed. Pontzer found
+that cost per metre falls with effective leg length, across 28 species
+\parencite[eq.~1]{pontzer-2007}. Hindlimb length explains only 16 per cent
+of top speed among 32 running species \parencite{garland-1993}, and among
+76 species above 3.4 kilograms Per Christiansen found no allometry of top
+speed at all: animals optimise for the cost of moving, not for a speed
+they seldom use \parencite[p.~695]{christiansen-2002}. Long legs have a
+price. Long segments give low mechanical advantage, so a giraffe must
+exert more muscle force per kilogram \parencite{basu-2021}, and longer legs
+are harder to swing \parencite{kilbourne-2013}. Garland found that mammals
+walk $1.04\,M^{0.25}$ kilometres a day, carnivores four times as far
+\parencite[eqs.~1--3]{garland-1983}.
+
+\figplaceholder{21-4}{Pontzer's hip heights: seven mammals from rat to
+reindeer and the regression, with the model's mass range marked.}
+
+\begin{inmodel}[Built]
+The model has three ``speeds'' that must not be confused. The marching
+speed is directed travel: a daily average, about 0.4 kilometres a day at
+two kilograms, with Heglund and Taylor's exponent of 0.2. The foraging path
+grows as mass to the power 0.25, like Garland's day range, and now only
+sets the cost of moving. The trot speed sets the time spent walking and,
+in the template, the stride. In practice animals stand and graze in their
+cell: with hourly steps the median moved 3 metres net and 10 metres of
+path a day. Damage and emaciation lower the marching speed, and an
+inherited trait sets how straight the course is, not how fast. No trait
+gives two animals of the same mass different legs.
+
+Two measures are computed rather than read. The stride at the preferred
+trot is speed divided by frequency, 41.5 centimetres at two kilograms. The
+hip height is a regression over the seven mammals of 0.2--74 kilograms
+with measured hip height in Pontzer's table: $0.104\,M^{0.472}$ metres
+\parencite[table~1]{pontzer-2007}. It gives the 0.2-kilogram rat its 4.9
+centimetres and the four-kilogram cat 20 against 22. The exponent lies
+above Kilbourne and Hoffman's 0.40, as it should if small animals crouch.
+An earlier hip, at half a stride, made the animal leggy like a dwarf
+antelope; Pontzer's lower hip lowered the eye and changed what it could
+see through the leaves. Earlier still, speed came from a balance of forces
+with constants independent of mass, and a young animal of 100 grams moved a
+fortieth as fast as an adult.
+
+The liberties: the leg is half the stride, by conventions of swing angle
+and stance; there are no gaits and no top speed, and flight goes at the
+same pace; there is no mechanical advantage or inertia, so long legs have
+no price.
+\end{inmodel}
+
+\figplaceholder{21-5}{Three speeds on one scale: trot speed, marching
+speed as a daily average, foraging path, and the distances animals actually
+moved with hourly steps.}
 
 \section{The template}
-% (text)
 
+A small mammal has a trunk, a head, a neck, four legs of three joints and a
+tail. Among large herbivores, Belyaev and colleagues found that head
+and neck together are about 65 per cent of the trunk's length and the legs
+85--95 per cent; the elephant breaks the pattern with its trunk, and a
+shorter neck eases the load at the withers \parencite{belyaev-2025}. Long
+necks are mostly explained by feeding, though in camels and wading birds
+the legs lengthened and the neck followed \parencite{wilkinson-2012}.\note{Wilkinson and Ruxton read only in the abstract}
+Holding the head high has a cost. A giraffe's left ventricle uses 16 per
+cent of its resting metabolism, against 8.9 per cent in an ordinary mammal
+of its weight; had it gained its height by the neck alone, Roger Seymour
+and Edward Snelling calculate, the figure would be 21 per cent. Long legs
+lift the heart and save energy \parencite[figs.~1--2]{seymour-2025}.
+
+\figplaceholder{21-8}{The giraffe, the eland and the ``elaffe'', an eland
+with a giraffe's head height gained by the neck alone: height of the heart
+and the cost of the left ventricle.}
+
+\begin{inmodel}[Decided]
+The flora had a template, the classic diagram of a grass plant. For a
+small mammal none could be found, and the articles on body and limb
+proportions were out of reach. So the project drew its own: the parts
+after a cat in a public anatomical diagram,\note{Wikimedia Commons, ``Scheme cat anatomy'', CC BY-SA 2.5; credit it if the figure shows it} the measures from the sources
+and the model, the look ``so that it fits''. A script computes every
+measure and draws the animal, with the model's quantities in blue and the
+conventions in grey (Figure~\ref{fig:21-1}). The viewer draws its animals by the same
+formulas, and the model reads trunk length and eye height from it.
+
+The neck is not a proportion of its own. It is just long enough for the
+mouth to reach the ground at the animal's reach---a distance loosely
+anchored in the feeding troughs of dairy goats---while it grazes with legs
+bent to 80 per cent of hip height and head tilted 65 degrees down. That
+gives head and neck 77 per cent and the hind leg 90 per cent of the trunk,
+near Belyaev's herbivores, which are of course far larger. An earlier
+neck, a fixed 30 per cent of the trunk, forced the animal to crouch to
+almost two-thirds of its height to graze.
+
+Size barely changes the proportions; the variation in form comes from
+condition. A cat as the model for a herbivore is an artistic liberty, and so are the
+density of water, the shares of volume among the parts, the fat placed in
+the trunk, the proportions of trunk and head, the leg segments, the tail,
+ears and colour.
+\end{inmodel}
+
+\figplaceholder{21-7}{The neck follows the legs: grazing posture with the
+legs bent to 0.8 of hip height and the head 65 degrees down, for leg
+lengths of 0.6, 1.0 and 1.3 times the template.}
+
+\begin{inmodel}[Proposed]
+Leg length as an inherited trait would let form evolve. A leg 20 per cent
+longer would save about 0.7 per cent of the animal's energy, since moving
+is only 4 per cent of its costs. One price can be derived, the blood
+pressure needed to lift the head \parencite{seymour-2025}; mechanical
+advantage and inertia are missing. The trait is not built until it has a
+price, because a trait with only a benefit drives legs to the top of their
+range.
+\end{inmodel}

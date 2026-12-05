@@ -1,15 +1,185 @@
 % What Is Still Missing. Material: material/26-what-is-missing.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{What Is Still Missing}\label{ch:what-is-missing}
+\asof{0424}
+
+Every model is mostly absence. What matters is whether it knows where its
+absences are. This one, as it happens, knows rather precisely, and says so in
+numbers: much of what it lacks has been measured before anything was built
+to fill the gap. This chapter sorts the absences into three kinds---what is
+missing and planned, what has been tried and has failed, and what is left
+out on principle---and ends with an idea that has not been decided at all.
 
 \section{Soil that owns something}
-% (text)
+
+Plant communities differ from place to place because places differ: in the
+depth of the soil, the rock beneath it, the wetness of a hollow against the
+dryness of a ridge. Soil is made from rock at a rate that falls as the soil
+deepens, the \emph{soil production function} that Arjun Heimsath and
+colleagues measured in 1997, and it creeps away down the slope
+\parencite{heimsath-1997}.\note{Heimsath 1997 not in refs} Humus binds
+nitrogen and water; in the topsoil it turns over in years to decades, at
+depth over thousands of years \parencite[fig.~1]{schmidt-2011}. And a plant
+community recycles most of what it releases: about three-quarters of the
+nitrogen freed by decomposers is taken up again at once
+\parencite{booth-2005}.
+
+\begin{inmodel}[Measured]
+In the model, the place owns nothing. The nutrients belong to the plants,
+in patches one or two cells across, smaller than the reach of a seed; the
+soil water varies little, and the plants change it more than the terrain
+does; temperature and light are the same in every cell. So there is no
+place where a trait pays that does not pay everywhere, and selection cannot
+make different strategies in different places. The measurements agree: the
+correlation between plant mass and any property of the place is slightly
+negative, where the target is above 0.3, and the share of root differs by
+less than one per cent between the two extreme fifths of the land.
+
+The requirement is that a place should own properties that the plants do
+not change on an ecological time scale, that vary more coarsely than seeds
+travel, and that make different plant traits profitable in different
+places. The proposal is a soil model: a depth of soil over bedrock, a
+capacity for water from depth and texture, weathering as the same process
+that makes soil---thin soil fresh and rich but dry, deep soil moist but
+leached---humus, and rooting depth as an inherited trait with a cost.
+\status{Proposed}
+
+A first form fell before it was built. Computed on the model's terrain
+beforehand, Heimsath's equilibrium depth varied more finely than seeds
+travel, because the curvature of the land changes sign almost from cell to
+cell, and half the land, being concave, has no equilibrium at all. Other
+candidates---the area draining into a cell, the distance to a stream,
+a bedrock with patches of its own---are untried.
+\end{inmodel}
+
+\figplaceholder{26-1}{What a place must own: three conditions for the soil,
+and where the model stands on each.}
+
+Two more gaps belong here. There is no humus, so some 17 grams of free
+nitrogen per square metre is leached rather than bound
+(Chapter~\ref{ch:nutrients}). And the land has not been carved by water: a
+fifth to a third of it lies in closed hollows, against about four per cent
+in real landscapes.\note{source needed for the real-world 3.8 per cent} A trial showed that uplift and erosion together
+give the right hollows and relief; whether to build an erosion history into
+the world, or to let the lakes stand, is paused.
 
 \section{Regulating the fauna}
-% (text)
+
+Populations of grazers are held in check by their food, by predators, by
+competition between individuals and by emigration. Ecologists separate
+scramble, in which everyone gets too little at once, from contest, in which
+some win enough and others lose, and they describe how grazers that
+interfere with each other's feeding slow down as density rises.\note{source
+needed: scramble and contest; Beddington--DeAngelis interference}
+
+\begin{inmodel}[Measured]
+The model's fauna booms and crashes in every run
+(Chapter~\ref{ch:population}). Given more food, it booms up to a technical
+cap on numbers, which then measures the cap, not regulation. The cap is
+there to protect the computer; it must not become the mechanism, and it is
+not. Most of the checkpoints for regulation stand at \emph{no}: births do
+not fall with density before deaths rise, mothers mate nearly full even in
+the crash, and the same pair seldom meets twice. The key finding is that
+food is not scarce where the animals fight.
+
+Much has been built since, and it mattered: memory in the herd, the contact
+call, sight that is blocked by leaves and terrain, sleep after the sun, and
+the hourly tick, with which the number of animals doubled and births
+trebled. None of it is a regulation. The proposals, in an order that the
+author decides, begin with measuring where and when food is scarce, then a
+breeding gate that reads income, interference while grazing, territories,
+emigration that rises with crowding, refuges in the plants, rank without
+acquaintance, species and mate choice, and fights over mates.
+\status{Proposed}
+
+The body has gaps too: hunger sees energy but not nitrogen; the animals do
+not drink; a pregnancy is never given up; and a full reserve does not weigh
+on movement.
+\end{inmodel}
 
 \section{What the model leaves out on purpose}
-% (text)
+
+Some absences are choices. The model's first principle is to build
+mechanisms, not counterforces aimed at an outcome
+(Chapter~\ref{ch:mechanism-and-source}), and much of what it refuses
+follows from that.
+
+\figplaceholder{26-4}{Three kinds of absence: proposed, falsified, and left
+out on purpose, with examples of each.}
+
+\begin{inmodel}[Decided]
+\emph{No counterforce for an outcome.} There is no logistic term, no
+ceiling and no death rate tied to a carrying capacity. There is no
+programmed death from age: ``ageing does not kill, it makes the animal
+worse''. Nothing resists the animals' drift towards small size: if
+smallness is the answer, it stands as a result. Ritual fights are not
+coded, and sight is not lengthened to help animals find each other in a
+thin population.
+
+\emph{Categories must emerge, not be declared.} The flora has no species
+boundaries; annual and perennial, herb and tree, should fall out of
+allocation and structure. Lifespan is not a locus.
+
+\emph{Scale and cost.} The terrain does not erode during a run, and plate
+tectonics is a result, not a process. Nitrogen is the only nutrient;
+phosphorus waits until a question needs it.
+
+\emph{The boundary and the picture.} There is no hard wall at the edge of
+the world. The picture adds nothing the model lacks, not even wind in the
+grass.
+
+\emph{Tried and failed}, and kept on record so as not to be tried again:
+splitting the plants' growth across processor cores (one per cent slower on
+twelve cores), sex from an inherited locus, starvation measured against an
+expected mass for age, litter as food, latitude as a field per cell, and a
+calendar for sleeping animals. \status{Falsified}
+\end{inmodel}
 
 \section{An idea: the Maiar}
-% (text)
 
+What follows is an idea written down after a conversation in December. It
+is neither plan nor truth, and nothing in it has been decided.
+
+In J.\,R.\,R. Tolkien's legendarium the Maiar are lesser spirits, and the
+Istari---Gandalf among them---are five of them sent into Middle-earth in the
+bodies of old men. They were sent not to rule by power, but to be present in
+the world, so that those who lived there could meet its trials
+themselves.\note{source needed: Tolkien, \emph{Unfinished Tales},
+``The Istari''; references written from memory and to be checked}
+
+The idea is that a few creatures in the model could be given a language
+model as a mind, and with it a will of their own. They would have no goal,
+only a wish to discover. An Istar would wear the body of one of the
+fauna's kinds, would not breed, and would see only what its body's eyes
+see. It could die, but it would not starve, because it would know where the
+food is: the gift it could give and its own survival would be the same
+knowledge. If it starved anyway, that would be a measurement: perhaps the
+world cannot be survived even by one who knows it.
+
+Its influence would be knowledge, not resources. Help that replaces an
+animal's own effort weakens selection, as Melian's protective girdle in
+Tolkien kept a realm safe but closed. The Istar would steer only its own
+body and show the way by walking first; the herd would follow through
+affinity, free to refuse. Elephant herds are said to survive droughts
+because an old matriarch remembers where water lies.\note{source needed:
+Foley et~al.\ 2008, not checked}
+
+The idea answers the model's principles in two ways. An Istar would be a
+\emph{probe for the missing mechanism}: if it can save a herd by leading it
+to water, we know what the fauna lacks---a memory of distant resources, and
+someone to carry it, which evolution could build. And Saruman is the
+warning: an Istar must never be given a population measure to improve, or
+it becomes a regulator, the very counterforce the model forbids. Its
+decisions would be logged, so that seed and log replay a run without the
+language model; without Maiar, the run is unchanged.
+
+\figplaceholder{26-5}{\emph{An idea, not a design:} the simulation as a band
+cut from a spectrum, with the literature's constants above it, the
+surrounding landscape below, and a Maia reaching beyond both.}
+
+If anything is built, the order is set: first a ``grey pilgrim'', an unseen
+ghost that follows a herd and watches---the same measurement of where food
+runs short that the fauna's regulation needs; then a body; and what lies
+outside the world's laws last, if ever. What a language model would cost per
+simulated year has not been reckoned.

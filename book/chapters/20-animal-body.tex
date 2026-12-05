@@ -1,24 +1,413 @@
 % The Animal Body. Material: material/20-animal-body.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{The Animal Body}\label{ch:animal-body}
+\asof{0424}
+
+At dawn a small herbivore the size of a rabbit wakes in the grass. It has
+not eaten for ten hours, but its gut has worked through the night and its
+stomach is nearly empty. In the first hour it eats as much as in the next
+six. Then it settles to a couple of grams an hour, a pace set not by its
+hunger but by how fast the food already swallowed can move through it.
+Meanwhile it is paying: for its warmth in the cool air, for every metre it
+walks, for the protein in its muscles that is broken down and rebuilt every
+day. If the bill exceeds the income for long enough it starves; if the
+income exceeds the bill it grows, or carries young.
+
+This chapter treats an animal as the model does: as accounts kept in two
+currencies, energy and nitrogen, passing through a gut of limited size and
+paying to keep a body alive. Eating, growing, giving birth, starving and
+ageing are all entries in the same ledger. By the end the reader should
+see that some familiar shapes in animal biology---the ceiling on appetite,
+the way lifespan grows with size, the steady rise of mortality with
+age---are not written into the model anywhere. They fall out of the
+bookkeeping and of one rule of thumb from the 1930s.
+
+\figplaceholderwide{20-2}{One hour in the body's ledger: food enters the
+gut; nitrogen goes to the protein pool and energy to the reserve; the
+reserve pays for basal metabolism, senses, movement and heat; a deficit is
+met by breaking down lean tissue; what is left builds the foetus, then
+growth. Urea and faeces leave for the soil.}
 
 \section{Energy and nitrogen}
-% (text)
+
+An animal has two needs that cannot stand in for each other. Energy comes
+from oxidising carbon: sugar, fat and protein are burnt to carbon dioxide
+and water. Nitrogen is building material. It sits in protein, which is
+about 16 per cent nitrogen, and no amount of energy can replace
+it.\note{source needed: nitrogen content of protein}
+
+Plants and animals are made in different proportions. James Elser and
+colleagues compiled the chemistry of food webs and found that the leaves of
+land plants carry about 36 atoms of carbon for each atom of nitrogen,
+herbivorous insects about six \parencite[fig.~1]{elser-2000}. A green leaf
+is about 2 per cent nitrogen \parencite[table~2]{vergutz-2012}. A herbivore
+must therefore eat a great deal of carbon to obtain its nitrogen, and
+nitrogen can limit it even when energy is plentiful.\note{source needed:
+nitrogen limitation of herbivores, e.g.\ White 1993, not in refs}
+
+Nitrogen is lost even at rest: the body's proteins are continually rebuilt,
+and some nitrogen escapes as urea, about two milligrams per kilocalorie of
+basal metabolism by Samuel Brody's rule of thumb.\note{source needed: Brody
+1945} Mass, by contrast, is no unit of account. Carbon leaves the body as
+carbon dioxide, and an animal loses weight simply by breathing. What is
+conserved is energy and the elements.
+
+\begin{inmodel}[Built]
+The model keeps its animal's books in exactly these terms. Energy is closed
+for every individual at every step: a ledger compares what came in, what
+went out and how the stores changed. Nitrogen is the model's nutrient and a
+hard invariant for the whole world: it follows the material from the soil
+through plant and animal into carcasses, faeces and urea, and back to the
+soil (Chapter~\ref{ch:nutrients}). Mass is only a diagnostic.
+
+Growth, foetuses and milk are built from protein drawn from a nitrogen
+pool; the reserve of fat and glycogen contains no nitrogen. Nitrogen eaten
+in excess is deaminated, as in a real body: the energy of its carbon
+skeleton goes to the reserve, the nitrogen leaves as urea. The loss at rest
+is Brody's number.
+
+The liberties: nitrogen and phosphorus are one ``nutrient''; minerals are
+built from nothing and vanish when tissue is broken down; there is no water
+balance, so animals neither drink nor sweat. And hunger sees only energy.
+In one older measurement, 38 per cent of the hours lived by young animals
+were rich in energy but short of nitrogen, and nothing in the animal
+noticed.
+\end{inmodel}
 
 \section{What a body is made of}
-% (text)
+
+Lean tissue is about three-quarters water. Glycogen, the quick store of
+sugar, is held in about three grams of water per gram; fatty tissue is
+about 85 per cent lipid. Carbohydrate and protein yield about 17
+megajoules per kilogram, fat about 38. Counted wet, a joule stored as fat
+weighs a ninth of one stored as glycogen, which is why animals store for
+the long term in fat and keep glycogen for hours or a day. A small rodent
+that does not hibernate carries 5--15 per cent fat; a ground squirrel
+before hibernation about 40; a dormouse, or a songbird before migration,
+50--60.\note{source needed: water contents, energy densities, body fat by
+life form}
+
+\begin{inmodel}[Built]
+The animal's state is dry matter in five compartments: lean tissue (protein
+and ash), glycogen, lipid, the nitrogen pool, and a foetus if there is one.
+The wet mass is derived with fixed water contents, never stored.
+
+Several proportions are inherited and evolve. The share of ash in lean
+tissue is a gene: much ash saves nitrogen but makes the body heavier, and
+in starvation only protein can be burnt. The ceiling of the reserve is a
+gene, corresponding to roughly 1.5 to 25 per cent body fat;\note{the fat
+range appears three ways in documents and code (1.5--25, 8--42, 5--54 per
+cent); settle which applies} so is its split between glycogen, which is
+heavy, and fat, which is slow; and so is the ceiling of the nitrogen pool.
+
+In an older world the animals carried 4--12 per cent of their weight as
+fat, within the range of small rodents. The nitrogen pool taught a lesson:
+its gene was driven to the top of its range and stayed there, because
+nothing made a smaller pool better. A gene without an inner optimum, as the
+model's notes put it, is a constant in disguise.
+
+The liberties: water is fixed, independent of thirst; and a reserve over
+its ceiling is burnt rather than excreted, because the model's litter has a
+fixed nitrogen content and nitrogen-free fat dropped into it would have
+created nitrogen from nothing.
+\end{inmodel}
+
+\figplaceholder{20-1}{The body's compartments: dry and wet mass of lean
+tissue, glycogen, fat, nitrogen pool and foetus, with the water drawn
+separately.}
 
 \section{Food and the gut}
-% (text)
+
+The dry matter of a plant has three parts. The cell contents---sugar,
+starch, protein---are digested by the animal's own enzymes. The cell walls
+no mammal can break down itself; microbes in the gut ferment them to fatty
+acids, losing some energy as methane and heat, either before the stomach,
+as in cattle, or in the hindgut, as in rabbits and many rodents. Lignin
+passes almost untouched.\note{source needed: plant cell walls and
+fermentation}
+
+For four decades the relation between body size and diet was explained by
+the Jarman--Bell principle. The volume of the gut grows in proportion to
+body mass, the energy requirement only as mass to the power 0.75; so the
+time food stays in the gut should grow as mass to the power 0.25, and a
+large animal should digest tough food better
+\parencite[sect.~1.1]{muller-2013}. In 2013 Dennis Müller, Marcus Clauss
+and colleagues tested the argument on 77 species in which intake,
+digestibility and retention had all been measured. Retention time scaled
+far more shallowly than predicted, and digestibility hardly at all. Large
+animals tolerate poor food because their intake scales more steeply than
+their metabolism: they eat relatively more of it without digesting it
+better \parencite{muller-2013}. For the 36 species under ten kilograms,
+intake was $0.045\,M^{0.622}$ kilograms a day, the dry matter in the gut
+$0.028\,M^{0.909}$ kilograms and the retention time $22.8\,M^{0.297}$ hours
+\parencite[table~5]{muller-2013}. A review the same year concluded that a
+digestive advantage of size is supported neither by theory nor by data
+\parencite{clauss-2013}.
+
+What the gut does set is a ceiling. Müller's equation ties gut contents to
+intake and retention: the digested part disappears along the way and
+occupies the gut, on average, for half the time, so food that is easily
+digested allows a higher intake \parencite[eq.~7]{muller-2013}. Intake is
+also set at the mouth. Lisa Shipley and colleagues found that the highest
+rate at which herbivores crop food scales as mass to the power 0.71, as
+the energy requirement does \parencite{shipley-1994}.
+
+\figplaceholder{20-4}{Müller's allometries: intake, dry matter in the gut
+and retention time against body mass, log--log, for 77 species, with the
+model's window of 0.05--5 kilograms marked.}
+
+\begin{inmodel}[Built]
+The model's animals eat leaves and carrion. Digestion splits dry matter by
+the plant's structural fraction into a labile part, 80 per cent absorbed;
+fibre, of which more is fermented the longer it stays in the gut; and
+lignin, which passes. The retention time is Müller's for small species:
+nine hours at 50 grams, 23 at one kilogram, 37 at five.
+
+At present the fermentation does nothing. Leaves count as having no
+structural tissue, so there is no fibre to ferment. The mechanism is built
+and waits for animals that eat stems again. What makes the gut depend on
+size today is its ceiling.
+
+Appetite is the smaller of two quantities. One is the energy need: the
+empty space in the reserve plus what the last hour burnt. That space is a
+stock, so an animal with an empty reserve wants a great deal, and only the
+gut holds it back; the overeating that follows starvation needs no
+constant of its own. The other is the room in the gut, whose fill is part
+of the animal's state, sized by Müller's gut contents and emptied with the
+retention time every hour, asleep or awake. Since the latest change, what
+the animal actually gets is capped a third time, at the mouth: Shipley's
+intake rate at the density of leaves where it stands, times the part of
+the hour it spends grazing (Chapter~\ref{ch:animal-form}).
+
+At one kilogram the gut ceiling gives 45 grams of dry matter a day, as
+Müller's table does; at two kilograms, 67 grams, about 1.7 times the basal
+metabolism in energy. The day has the shape of the opening scene: in one
+measurement the animal ate 12 grams in the first hour after dawn and then
+about two an hour. The gut bound intake in 47 per cent of animal-hours,
+sleep in most of the rest.\note{measured before the mouth cap, which now
+binds in 28 per cent of bites; remeasure together}
+
+The liberties: one form of fermentation, with no foregut or hindgut; a
+fermentation rate calibrated to rabbits; carrion valued as plant tissue,
+which undervalues its fat. Müller's animals were fed in captivity, with
+food always available.
+\end{inmodel}
+
+The way there taught something. The first version with the gut as the only
+ceiling starved every animal within a month. They ate the average plant,
+which was mostly wood, and the gut could pass enough of it to pay for 0.57
+of the basal metabolism against an expenditure of 1.30. The fault was in
+the food, and the plants were given leaves (Chapter~\ref{ch:plant-form}).
+
+\figplaceholder{20-5}{The gut over the day: fill and intake per hour with
+the night shaded, showing the meal at dawn and the steady intake after.}
 
 \section{The cost of living}
-% (text)
+
+In the early 1930s Max Kleiber, a Swiss animal scientist working in
+California, plotted the resting metabolism of animals against their mass
+and found that it grew neither in proportion to mass nor to surface area,
+but in between:\note{source needed: Kleiber 1932 in the original}
+\begin{equation}
+  B \approx 3.4\ \mathrm{W} \times \left(\frac{M}{1\ \mathrm{kg}}\right)^{0.75},
+\end{equation}
+or 293 kilojoules a day \parencite[eq.~5, after Kleiber 1961]{garland-1983}.
+Per gram, a mouse burns several times as much as an elephant. A free-living
+mammal spends two to three times its basal rate
+\parencite[eqs.~6--8]{garland-1983}.
+
+Moving costs more per kilogram for a small animal: about 10.7 joules per
+kilogram and metre for a one-kilo animal, falling as mass to the power
+$-0.3$, in the treadmill measurements of Richard Taylor and colleagues
+\parencite[eq.~4]{garland-1983}. Norman Heglund and Taylor later showed
+why: the energy per kilogram per \emph{stride} is nearly the same for all
+sizes, and small animals take more strides \parencite{heglund-1988}. Yet
+moving is a small item. Theodore Garland combined the distances mammals
+walk each day with the cost per metre and found that herbivores of 0.1 to
+one kilogram spend 1--2 per cent of their daily energy getting about,
+carnivores 3--5 per cent \parencite[eq.~10]{garland-1983}.
+
+Heat is the other large cost. A warm-blooded animal loses heat through its
+surface, which grows as mass to the two-thirds, while it makes heat as
+mass to the three-quarters. Below its thermoneutral zone the waste heat of
+metabolism no longer suffices, and it must produce heat for its own
+sake.\note{source needed: thermoregulation; Herreid and Kessel 1967}
+
+\begin{inmodel}[Built]
+Every hour the model draws its animal's costs from the reserve. Basal
+metabolism is Kleiber's, 3.42 watts per kilogram to the power 0.75 against
+his 3.39, scaled by an inherited factor of $\pm$15 per cent. It is charged
+on everything the body carries: tissue, reserve, foetus, suckling young and
+weapons. Nothing carried has a cost constant of its own; its upkeep falls
+out of Kleiber applied to the sum. That gives about 300 kilojoules a day at
+one kilogram.
+
+Movement costs Taylor's joules per kilogram and metre over the distance the
+animal forages; water and slope raise the cost per metre rather than lower
+the speed. Senses cost up to 5 per cent of the basal rate, and the decision
+network a further 2--3 per cent---the price of the model's machinery, not
+of a brain. Heat is a balance in which the waste heat of everything else is
+counted first.
+
+The checks hold reasonably: for Pontzer's rat of 0.21 kilograms the model
+gives 17.6 joules per kilogram and metre against a measured 19.5, for his
+cat 6.9 against 8.0 \parencite[table~1]{pontzer-2007}. Moving takes 3.5--4.8
+per cent of the model animals' energy, more than Garland's herbivores,
+because the model's foraging path of 1.4 kilometres a day is somewhat
+long. Counting waste heat mattered: before it was counted, keeping warm
+cost half the basal metabolism; afterwards, 2--3 per cent.
+
+The liberties: heat conductance is about half of Herreid and Kessel's
+allometry; surplus heat is shed freely, with no panting; and movement
+carries only lean tissue, so fat and foetus travel free.
+\end{inmodel}
+
+\figplaceholder{20-6}{Kleiber's law: basal metabolism against mass, the
+model's constant against Garland's version of Kleiber, with the cost of
+walking a kilometre as a share of the day's basal.}
 
 \section{Reserves, starvation and growth}
-% (text)
+
+Starvation runs in phases. Glycogen goes within hours. Then the animal
+lives on fat while protein is spared, and when the fat is gone protein is
+broken down fast; it is this phase that kills. Fat can be released only at
+a certain rate, so an animal can die of hunger with fat still on it.
+Growth follows an S-shaped curve towards adult size, in the classic form of
+Ludwig von Bertalanffy, and building tissue costs more than its
+material.\note{source needed: phases of starvation (Castellini and Rea
+1992); von Bertalanffy; costs of deposition}
+
+\begin{inmodel}[Built]
+A deficit is drawn from glycogen, then from fat, which can be released at
+no more than twice the basal rate. The rest is met by breaking down lean
+tissue, whose nitrogen leaves as urea. In an older measurement one death in
+ten came with fat still on the body.
+
+Starvation is measured against the animal's own peak mass, which fades over
+a year. Below 85 per cent of the peak, its speed and its ability to repair
+damage fall; at 65 per cent it dies. A different rule came first: starvation
+measured against the mass expected for the animal's age. That made the
+growth curve a promise the animal had to keep, and in three runs out of
+three the population died out.
+
+Growth is discretionary: paid after maintenance and the foetus, from what
+remains, and only when the reserve is reasonably full. It follows von
+Bertalanffy's curve towards an inherited adult mass of 0.2 to 4
+kilograms, reaching 95 per cent at an inherited age of maturity of 5 to 20
+months.
+
+The liberties: the threshold of 65 per cent is the model's choice; the
+age of maturity does not grow with adult size, as it should; and the cost
+of building, and of breaking down, rests on an energy density that no
+longer holds since the body got its chemistry. In starvation the body
+therefore breaks down nearly twice the protein it needs. Energy still
+closes, but the starvation signal is distorted by an amount not yet
+measured.
+\end{inmodel}
 
 \section{Pregnancy and suckling}
-% (text)
+
+Gestation lengthens with body size, roughly as mass to the power 0.25.
+Lactation is the most expensive phase in a small mammal's life, two to
+four times the basal rate at its peak. A rabbit's milk is about 30 per
+cent dry matter, much of it protein and fat. Young small mammals are
+weaned at 20--40 per cent of adult weight, when they can manage on their
+own, not when a clock runs out.\note{source needed: gestation scaling,
+cost of lactation, rabbit milk (e.g.\ Oftedal), weaning mass}
+
+\begin{inmodel}[Built]
+The foetus is built after the mother's upkeep is paid, from protein in her
+nitrogen pool, at a rate that grows as her mass to the three-quarters.
+Since the foetus grows in proportion to her mass, gestation lengthens as
+mass to the power 0.25 without being written anywhere; the median lasts
+three to four weeks. The foetus is carried, and its upkeep falls out of
+Kleiber's law on the mother's total mass.
+
+Milk has the composition of rabbit's milk, made at an efficiency of 0.65
+and at most twice the mother's basal rate. The young must stay within a
+cell of its mother and is weaned at a quarter of its adult mass. Litter
+size is inherited (Chapter~\ref{ch:population}).
+
+Two earlier versions show what the accounting is for. When the foetus was
+built at a rate independent of size, small animals bred at a pace no
+mammal achieves. And before the foetus was carried, a full litter could
+weigh 128 per cent of its mother and cost her nothing. The liberties: a
+fixed milk, no resorption of a failing pregnancy, and a litter that can
+still outweigh its mother.
+\end{inmodel}
 
 \section{Ageing without a clock}
-% (text)
 
+In 1825 the actuary Benjamin Gompertz observed that human mortality rises
+roughly exponentially with age after youth; many animals show the
+same.\note{source needed: Gompertz 1825} Yet ageing has no single shape.
+Owen Jones and colleagues compared mortality curves for 46 species, from
+11 mammals to 12 vascular plants and a green alga, and found rising,
+constant, falling, humped and bowed curves; the standard theories explain
+only the rising ones \parencite{jones-2014}. One of them, Thomas Kirkwood's
+\emph{disposable soma}, sees ageing as a trade-off: limited resources are
+divided between repairing the body and reproducing, and the body is kept
+only as well as it pays to \parencite[p.~2]{jones-2014}.
+
+Among mammals lifespan grows roughly as mass to the power 0.2--0.25 while
+metabolism per kilogram falls as mass to the power $-0.25$, so a kilogram
+of tissue spends about the same energy in a lifetime. Wild animals rarely
+die of old age; they die of hunger or predators because age has made them
+worse at avoiding them. And the body's protein is rebuilt at 2--3 per cent
+a day, at a cost of 10--25 per cent of basal metabolism.\note{source
+needed: lifespan scaling (e.g.\ Lindstedt and Calder 1981), death in the
+wild, protein turnover}
+
+\figplaceholder{20-9}{The two flows of ageing: turnover paid inside the
+basal metabolism, the share actually repaired, and the irreparable
+remainder that accumulates.}
+
+\begin{inmodel}[Built]
+The model has no clock: no programmed death, no term that grows with the
+calendar. Ageing comes from two flows. The first is turnover: 11 per cent
+of the basal metabolism rebuilds the body, where the two natural anchors,
+the share of energy and the rate of synthesis, meet. Because metabolism
+per kilogram falls with size, a small animal turns its body over faster.
+How much of the turnover is carried out is set by an inherited repair
+capacity that declines with wear; an animal that skimps pays less but
+repairs less. The second flow is the small fraction of each turnover that
+is never repaired and accumulates. Beside it runs acute damage from
+exertion, starvation, cold and attacks.
+
+Damage reduces the share of the body that works, and that share lowers the
+animal's speed and its ability to find food. Death comes when the damage
+is total, when the animal has starved, or at random with a risk that grows
+with damage. Lifespan proportional to mass to the power 0.25 is written
+nowhere; it follows from turnover following metabolism per kilogram.
+
+When it was measured, the repair capacity rose under selection from 0.86
+to 1.28 and stayed there: the first inner optimum on a life-history axis in
+the model. Monthly mortality after youth rose from 0.10 at 9--12 months to
+0.16, 0.24 and 0.31 at 12--18, 18--24 and 24--60 months; without ageing the
+curve was flat. Gompertz's shape was an outcome, and ageing killed mostly
+through hunger.\note{measured in an older version, before the step became
+a day and then an hour, and not repeated; the scaling of lifespan with mass
+is structural and never measured in a population. Check also: since
+grazing became intake rate times grazing time, damage no longer shrinks
+the grazed area, so the path from ageing to hunger may be weaker}
+
+The first attempt was a damage term that grew with age. Repair mended it
+every hour; it was a second clock under another name, and was removed.
+The calibrations that remain: the irreparable fraction is set so that a
+two-kilogram herbivore has a maximum lifespan of 10--12 years; the rate of
+wear is older still; and work does not age the body, since running and
+keeping warm add nothing to turnover.
+\end{inmodel}
+
+\figplaceholder{20-10}{Gompertz as an outcome: monthly mortality by age
+without ageing (flat) and with the two flows (rising), from the measurement
+in the older version.}
+
+\section*{One ledger}
+
+Nothing in the animal's body has a separate rule. Appetite is the gap in
+the reserve, held back by the gut; a foetus costs Kleiber's law on a
+heavier mother; growth is what is left over; old age is maintenance falling
+behind. Where the model's animal resembles a real one, it is because the
+entries were taken from measurements and allowed to add up.

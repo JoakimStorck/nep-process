@@ -1,12 +1,268 @@
 % The Day and the Herd. Material: material/23-day-and-herd.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{The Day and the Herd}\label{ch:day-and-herd}
+\asof{0424}
+
+Towards evening a flock of sheep on a hillside grows quiet. The animals
+graze less, lie down one after another, and by dark the whole flock is
+still. At first light they rise almost together. During the day they have
+spread out over the pasture and drawn together again more than once,
+without anyone giving an order.
+
+This chapter asks how a simulated world gets such a day, and such a flock.
+The answers turn out to be built from the same kind of part: a need that
+grows while it is unmet and is satisfied when it is. Sleep pressure builds
+while an animal is awake; the wish for company builds while it is alone.
+We will see that dawn waking the animals is an outcome rather than a rule,
+that a shorter time step doubled the population, and that the model's
+flock is still halfway between a computer-graphics flock of the 1980s and
+one built from behaviour.
 
 \section{Sleep}
-% (text)
+
+In 1982 the Swiss pharmacologist Alexander Borbély proposed that sleep is
+governed by two processes \parencite{borbely-1982}. \emph{Process~S}, the
+pressure to sleep, rises while one is awake and falls exponentially during
+sleep. \emph{Process~C} is the circadian clock, an inner rhythm that runs
+independently of sleep. Together they decide when sleep begins and how
+long it lasts, and Borbély held that the model applies to animals too. One
+consequence is that lost sleep is not made up in time but in depth. After a
+volunteer had stayed awake for 264 hours, he slept only 14.4 hours
+(Gulevich and colleagues, as reported by \textcite[p.~195]{borbely-1982});
+because the pressure decays exponentially, even a large debt is paid off in
+a night \parencite[pp.~199--200]{borbely-1982}.
+
+Two years later Serge Daan, Domien Beersma and Borbély gave the model two
+thresholds that follow the circadian clock. The pressure rises towards the
+upper one, and one falls asleep; it decays towards the lower one, and one
+wakes. In humans the build-up has a time constant of about 18 hours and the
+decay about four. A striking prediction followed from the geometry: waking
+is more tightly clustered in time than falling asleep, because the falling
+pressure meets its threshold at a steeper angle \parencite{daan-1984}.
+
+The need for sleep is partly inherited. Paul Franken and colleagues
+measured six inbred strains of mice: the build-up time constant ranged from
+5.3 to 12.6 hours, while the decay was 1.5--1.9 hours in all of them
+\parencite[table~1]{franken-2001}. Stress and activity during deprivation
+added little; the pressure comes from the time spent awake.
+
+How much animals sleep varies enormously. Bats and opossums sleep 18--20
+hours a day, elephants and giraffes three or four. Carnivores sleep most and
+herbivores least, and among herbivores---but not among carnivores---sleep
+falls with body size. Jerome Siegel offers two reasons: large grazers are
+more exposed, and they must stay awake longer to eat enough of a poor food
+\parencite{siegel-2005}. Van Savage and Geoffrey West showed across 96
+species that the timescales of sleep are set by the metabolism of the
+brain rather than of the whole body, which is why a mouse sleeps about 14
+hours and an elephant three and a half \parencite{savage-2007}, using data
+going back to the survey of Truett Allison and Domenic Cicchetti
+\parencite{allison-1976}.
+
+\figplaceholder{23-3}{Sleep against body mass in herbivores and
+carnivores, with the model's curve, 9.5 hours times mass to the power
+$-0.16$.}
+
+\begin{inmodel}[Built]
+The model's clock is solar time. Sunrise and sunset come from the length of
+the day at the world's latitude and season \parencite[eq.~34]{allen-1998},
+and from sunset the animals \emph{rest}: only flight, chilling and
+starvation can win their decisions; if none does, the animal stands still
+and does not graze; it neither calls nor answers calls; and two resting
+animals do not mate.
+
+Each animal carries a sleep pressure $S$ between nought and one. Awake it
+rises towards one with a time constant $\tau_w$; asleep it falls towards
+nought with $\tau_s$, in Franken's form:
+\begin{gather}
+  S \leftarrow 1-(1-S)\,e^{-\Delta t/\tau_w} \quad \text{(awake)},\\
+  S \leftarrow S\,e^{-\Delta t/\tau_s} \quad \text{(asleep)}.
+\end{gather}
+At night the animal falls asleep when $S$ reaches its threshold $H$ and does
+not wake by itself; by day it does not fall asleep, and one still sleeping
+wakes when $S$ has fallen below $H$. The circadian process is the sun
+itself, as two flat thresholds: night and day. $H$ is chosen for each animal
+so that an undisturbed animal sleeps the hours its body size calls for,
+ending at sunrise. That length, 9.5 hours a day times mass in kilograms to the
+power $-0.16$, is the project's own fit to the 32 herbivores in Allison and
+Cicchetti's and Savage and West's data: 9.2 hours at 1.2 kilograms. The
+time constants are scaled between Franken's mouse and Daan's human, about
+12 and 2.6 hours at the same size. There is no random noise: the
+differences between animals come from their bodies and their histories.
+
+Several things then follow without being written in. The animals grow quiet
+before they sleep. An animal woken by danger or hunger keeps its debt and
+falls asleep earlier the next evening---1.2 hours earlier after two hours'
+disturbance. Short summer nights give short sleep. And dawn anchors the
+rhythm: an animal that fell asleep late has more pressure and falls asleep
+earlier the next night, so the phase settles within two days from any
+start. Measured at hourly steps, the animals slept 38 per cent of all
+animal-hours and were woken in 1.4 per cent. Half were asleep at seven in
+the evening, 94 per cent at nine, all from ten to four; at five, four per
+cent; by day one per cent. Falling asleep is spread over three hours, and
+waking gathers at dawn, just as Daan predicted.
+\end{inmodel}
+
+\figplaceholder{23-1}{Sleep pressure over three days with the threshold,
+night and day shaded: an undisturbed animal, and one kept awake for two
+hours.}
+\figplaceholder{23-2}{The share of animals asleep, hour by hour through
+the day.}
+
+Two dead ends taught something. A fixed lower threshold, as in Borbély's
+original, left the phase free: the animals drifted until they woke at a
+quarter past eight. Only the sun-gated threshold, which lets dawn wake
+them, held the rhythm. And when the animals first slept at all, they began
+to starve. Their intake per hour was capped by the flow through the gut, and
+they ate only in waking hours, so a third of their food was lost and births
+collapsed. A real animal fills its stomach by day and digests at night. The
+missing piece was not in sleep but in the gut, which needed a fill of its
+own (Chapter~\ref{ch:animal-body}).
+
+The liberties: there is no inner clock, so no free-running rhythm, and the
+night is as warm as the day. Daan's thresholds follow a skewed sine; the
+model takes the limiting case. The threshold is calibrated to the sleep
+data, which come mostly from captive animals. Sleep is a single night's
+bout, whereas the mice behind the time constants are nocturnal and sleep in
+many bouts. And the animals are active by day because sight has no light
+level, not because small grazers are; many small rodents are nocturnal. An
+inherited chronotype is decided but not built.
 
 \section{The herd}
-% (text)
+
+In 1987 Craig Reynolds showed that a convincing flock of simulated birds
+needs no leader, only three local rules: keep your distance, move towards
+your neighbours, and match their heading. Later models put the rules in
+zones of distance.\note{source needed: Reynolds 1987; Couzin et al.\ 2002}
+Real flocks count differently. Michele Ballerini and colleagues
+reconstructed the positions of thousands of starlings in three dimensions
+and found that each bird responds to six or seven neighbours regardless of
+how far away they are: the rule is topological, not metric, which keeps the
+flock together when its density changes, as when a falcon strikes
+\parencite{ballerini-2008}.
+
+Grazing herds alternate between two modes. Sheep spread out slowly while
+they graze, increasing the pasture per animal, and pack together when they
+move off or are alarmed \parencite{ginelli-2015}.\note{Ginelli 2015 read
+only in abstract} Between grazing sheep the nearest neighbour is 1.7--8.6
+metres away, depending on breed \parencite{arnold-1978}.\note{Arnold and
+Dudzinski: secondary source only} Activity is contagious: a sheep is more
+likely to become active the more of its neighbours are active and less
+likely the more are resting \parencite{gautrais-2007}.\note{Gautrais 2007
+read only in abstract} Marie-Hélène Pillot
+and colleagues let a trained ewe walk away from groups of two to eight and
+measured how fast the others followed. The rate rose steeply with the
+number that had already left and fell with the number still standing:
+those who have gone pull, those who stay hold back
+\parencite[eq.~1, fig.~3G]{pillot-2011}. Who leads matters less than one
+might think. Decisions by the majority usually cost a group less than
+decisions by one individual \parencite{conradt-2003}, and in pairs that gain
+by grazing together, leaders emerge without special qualities, the role
+following the state of the animals' reserves \parencite{rands-2008}. Under threat, each animal seeks the
+middle and puts others between itself and the predator
+\parencite{hamilton-1971}.\note{Hamilton 1971 not read}
+
+\figplaceholder{23-5}{Metric against topological neighbourhood: a fixed
+radius, and the six or seven nearest neighbours whatever their distance.}
+
+\begin{inmodel}[Built]
+The model's flock is still Reynolds's, with additions. When the flock
+claim wins, its bearing blends three rules: move away from the nearest
+companion when it is closer than one body length, 16 centimetres in a
+400-gram animal; move towards the centre of the conspecifics in the
+sectors, weighted by sociability; and match the companions' heading,
+weighted by affinity. Sociability is an inherited trait between nought and
+one; below one half, attraction turns into avoidance. The scenario sets
+the founders' average at 0.8, and after that the trait mutates freely.
+Beyond these rules, an animal that sees no one walks to where its
+companion was last seen, or towards a call (Chapter~\ref{ch:senses-and-decisions}).
+
+The body-length limit replaced a zone of separation of 25--42 metres
+without a source, inside which only repulsion acted. Correcting it raised
+the share of pairs still within 50 metres of each other ten steps later
+from 0.31 to 0.54. The largest effect, though, came from time. When the step
+was shortened from a day to an hour, the mean population in the larger
+reference world doubled, from 209 to 409, and births rose from 102 to 343.
+Pairs held together better, from 0.42 to 0.58, and the traffic across the
+region's boundary halved. With a day-long step an animal chose
+its course once and held it for a day, walking in straight lines out of
+its group; at hourly steps animals stand and graze for hours and stay
+close. The finer resolution, not any new rule, held the flock together.
+
+That lesson was confirmed the hard way. Social foraging---blending the
+flock's heading into the search for food---was tried and failed: the
+animals found worse food and held together no better. What holds a grazing
+flock together is that it stands still while it grazes, and that is the
+time budget, not a blend of courses.
+\end{inmodel}
+
+\figplaceholder{23-8}{Holding together at daily and hourly steps: the
+share of pairs still within 50 metres after ten days.}
+
+The boids' forces remain only until their replacement has been measured;
+the decision has been taken that they do not belong in the model. Each
+animal attends to a single neighbour, not to Ballerini's six or seven.
+There is no packing under threat, because there are no real predators in
+today's worlds. And there is a newly visible gap. Since intake became a
+matter of bite rate and grazing time, animals that follow the flock graze
+where the group stands, and that pasture is often eaten. Animals under the
+flock's claim got about a fifth of their appetite.\note{one run, one
+quarter; measured at 0424} A flock
+ that moves to
+fresh pasture together, as Pillot's sheep do, does not yet exist.
 
 \section{Company as a need}
-% (text)
 
+Gillian Matthews and Kay Tye have proposed that social contact is
+regulated like hunger and thirst: a detector measures contact, compares it
+with a set point, and effectors restore it \parencite[fig.~1]{matthews-2019}.
+Rodents isolated for two to 48 hours spend more time in social behaviour
+afterwards; short isolation increases the search for company, while long
+isolation brings avoidance and aggression instead. In mice, a day of
+isolation strengthens the synapses onto dopamine neurons in the dorsal
+raphe, and the response is strongest at the first contact afterwards and in
+dominant animals \parencite{matthews-2016}. Contact can be measured in the
+field. Dairy cows count as in contact when within 2.5 metres for at
+least ten minutes a day \parencite[pp.~2688, 2691]{hansson-2023}, and in
+groups of about 75 a cow has 22--29 such contacts a day
+\parencite[table~2]{marina-2024b}.
+
+\figplaceholder{23-7}{Company as a control loop after Matthews and Tye:
+detector, set point and effector, with the model's contact, need and
+claim.}
+
+\begin{inmodel}[Built]
+An animal's \emph{contact} is the sum of its affinities to the animals it
+saw at its last look and to the one it last heard calling, at most one.
+Its \emph{need} for company follows the shortfall, one minus the contact,
+with a time constant of a day, so a stranger satisfies little because the
+affinity to it is low. The claim of company has the need times the
+sociability as its strength, and it aims at the companions seen, weighted
+by affinity; failing them, at the last call heard; failing that, at the
+place a companion was last seen. Within one body length of the goal it
+falls silent.
+
+The form, a shortfall against a set point, is Matthews and Tye's; the time
+constant of a day is an order of magnitude from ``two to 48 hours'', a weak
+anchor. Measured when steps were a day long, company raised births by
+almost half and brought nearest neighbours closer in all four runs, but
+pairs held together less well and one world died out. The need was nearly
+always full: animals that see each other at under ten metres seldom build
+much affinity. At hourly steps company wins 3--4 per cent of the
+animal-hours and is present in a third.
+
+A first version gave nothing at all. The measurement showed why: half the
+flock's lost decisions happened inside the old separation zone of 25--42
+metres, where only repulsion acted. The zone was corrected first, then the
+need was built. The rest of the plan waits its turn: synchronised activity
+and departure at Pillot's rate, an individual distance that comes from
+grazing, and finally the boids' forces removed.
+\end{inmodel}
+
+\section*{A day and a herd from needs}
+
+Neither the night nor the flock is written into the model as a pattern.
+Both come from needs that grow and are met: sleep pressure against a
+threshold set by the sun, the wish for company against the contact an
+animal can see and hear. What the model still lacks is the herd that moves
+as one, and that, too, is meant to come from a rule measured in real sheep.
