@@ -9,7 +9,7 @@ import numpy as np
 
 from world import World, WorldParams, DYGN
 from mlp import MLPGenome
-from agent import Agent, AgentParams
+from agent import Agent, AgentParams, DIAG_FLUX_INDEX, DIAG_LEDGER_INDEX
 from genetics import (
     child_genome_from_parent,
     recombine,
@@ -489,6 +489,9 @@ _EFL_FLOW_KEYS = (
 #   E_step_store = E_store + E_from_catabolism − E_out_drain − E_build_gestation
 #                  − E_loss_repair − E_material − E_overflow − E_build_growth
 _EFL_LEDGER_KEYS = ("E_store", "E_out_drain", "E_material", "E_overflow")
+# Nycklarnas plats i kroppens diagnostiktupler (0405).
+_EFL_FLOW_INDEX = tuple((k, DIAG_FLUX_INDEX[k]) for k in _EFL_FLOW_KEYS)
+_EFL_LEDGER_INDEX = tuple((k, DIAG_LEDGER_INDEX[k]) for k in _EFL_LEDGER_KEYS)
 # Reservens förändringar, i J, som tillsammans ska vara lika med förändringen
 # av `E_store_sum` mellan två poster. Tecknet är reservens: negativt är uttag.
 #   E_step_store        Body.step för djur som fullföljde steget
@@ -6448,12 +6451,20 @@ class Population:
             _dE = float(a.body.E_total()) - _E_pre
             if a.body.alive:
                 self._efl_add("E_step_store", _dE)
-                fl = a.body.last_flux
-                if isinstance(fl, dict):
+                # Kroppens diagnostik är en tupel i nycklarnas ordning sedan
+                # 0405 och läses utan att ordboken byggs.
+                fl = a.body._d_flux
+                if isinstance(fl, tuple):
+                    for k, j in _EFL_FLOW_INDEX:
+                        self._efl_add(k, float(fl[j]))
+                elif isinstance(fl, dict):
                     for k in _EFL_FLOW_KEYS:
                         self._efl_add(k, float(fl.get(k, 0.0)))
-                led = a.body.last_ledger
-                if isinstance(led, dict):
+                led = a.body._d_ledger
+                if isinstance(led, tuple):
+                    for k, j in _EFL_LEDGER_INDEX:
+                        self._efl_add(k, float(led[j]))
+                elif isinstance(led, dict):
                     for k in _EFL_LEDGER_KEYS:
                         self._efl_add(k, float(led.get(k, 0.0)))
             else:

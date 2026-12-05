@@ -1280,6 +1280,68 @@ def growth_rate(child_M: float, M_target: float, A_mature: float,
     return 3.0 * k * (M ** (2.0 / 3.0)) * (M_target ** (1.0 / 3.0) - M ** (1.0 / 3.0))
 
 
+# **Kroppens diagnostik som rader (0405).** Steget bygger fyra ordböcker per
+# djur och tick, omkring nittio nycklar, men i den heta vägen läses bara
+# energiflödenas 25 tal, och resten vid loggtillfället. Steget lagrar därför
+# värdena som en tupel i nycklarnas ordning, och ordboken byggs först när
+# någon läser `last_ledger`, `last_flux`, `last_damage_terms`,
+# `last_repair_terms` eller `ledger_worst`. Läsaren ser samma ordbok som
+# förut. Poploggens energiflöden läser tupeln direkt (`DIAG_FLUX_INDEX`).
+DIAG_DAMAGE_KEYS = (
+    "dD_eff", "dD_met", "dD_age", "dD_starve", "dD_cold", "dA", "flode_oms",
+    "u_oms", "effort", "rest", "speed_n",
+)
+DIAG_REPAIR_KEYS = (
+    "R_onskad", "R_max_dt", "R_gjord", "E_behov", "E_betald", "tak_band",
+    "skada_band",
+)
+DIAG_LEDGER_KEYS = (
+    "ok", "eps_abs", "eps_rel", "scale", "drift", "drift_abs", "drift_rel",
+    "E_before", "E_in", "E_in_bio", "E_in_carcass", "E_in_gross_bio",
+    "E_in_gross_carcass", "E_loss_digest_bio", "E_loss_digest_carcass",
+    "E_store", "E_to_M", "E_material", "E_overflow",
+    "E_out_basal", "E_out_compute", "E_out_sense", "E_out_loco",
+    "E_out_thermo", "E_out_gest_overhead", "E_out_gest_build",
+    "E_out_growth", "E_out_drain",
+    "E_out_repair", "E_from_M", "deficit", "E_after",
+    "M_before", "dM_growth", "dM_cat", "M_after",
+    "gestating", "gest_M", "gest_M_target", "gest_E_J", "dM_gest",
+    "dM_cat_gest", "M_expected", "m_rel_expected", "dD_starve",
+)
+DIAG_FLUX_KEYS = (
+    "food_bio_kg", "food_carcass_kg", "E_in_bio", "E_in_carcass",
+    "E_in_total", "E_loss_digest_bio", "E_loss_digest_carcass",
+    "E_loss_basal", "E_loss_compute", "E_loss_sense", "E_loss_loco",
+    "E_loss_thermo", "E_loss_gest_overhead", "E_build_growth",
+    "E_build_gestation", "E_loss_repair", "E_from_catabolism",
+    "E_loss_catabolism", "dM_growth", "M_expected", "m_rel_expected",
+    "dD_starve", "reserve_frac", "growth_gate", "dM_gestation",
+    "dM_catabolism",
+)
+DIAG_FLUX_INDEX = {k: i for i, k in enumerate(DIAG_FLUX_KEYS)}
+DIAG_LEDGER_INDEX = {k: i for i, k in enumerate(DIAG_LEDGER_KEYS)}
+
+
+def _lat_diagnostik(nycklar: tuple, namn: str) -> property:
+    """
+    En egenskap vars värde lagras som tupel och blir ordbok vid första
+    läsningen (0405). Tilldelning av en ordbok eller `None` lagras som den är.
+    """
+    falt = "_d_" + namn
+
+    def _las(self):
+        v = getattr(self, falt)
+        if isinstance(v, tuple):
+            v = dict(zip(nycklar, v))
+            setattr(self, falt, v)
+        return v
+
+    def _satt(self, v):
+        setattr(self, falt, v)
+
+    return property(_las, _satt)
+
+
 @dataclass
 class Body:
     AP: "AgentParams"  # <-- var tidigare P: AgentParams (namnkrock)
@@ -1357,19 +1419,22 @@ class Body:
     _slow_mobil_used: float = 0.0
 
     # energy ledger diagnostics (per-individual)
-    last_ledger: dict | None = None
-    last_flux: dict | None = None
+    # `last_ledger`, `last_flux`, `last_damage_terms`, `last_repair_terms`
+    # och `ledger_worst` är egenskaper sedan 0405 (se `_lat_diagnostik`);
+    # värdet ligger här som tupel eller ordbok.
+    _d_ledger: object = None
+    _d_flux: object = None
 
     # Skadeinflödets termer från senaste steget, för aggregering i pop-loggen.
-    last_damage_terms: dict | None = None
+    _d_damage: object = None
     # Reparationens termer från senaste steget (0225). Samma roll: rent
     # additiv diagnostik, ingen läsare i den heta vägen.
-    last_repair_terms: dict | None = None
+    _d_repair: object = None
     ledger_steps: int = 0
     ledger_bad_steps: int = 0
     ledger_max_abs: float = 0.0
     ledger_max_rel: float = 0.0
-    ledger_worst: dict | None = None
+    _d_ledger_worst: object = None
 
     # numerical guard diagnostics (per-individual)
     guard_steps: int = 0
@@ -1388,6 +1453,13 @@ class Body:
     death_cause: str = ""
     gest_M_target: float = 0.0   # target fetal mass
     
+
+    last_ledger = _lat_diagnostik(DIAG_LEDGER_KEYS, "ledger")
+    last_flux = _lat_diagnostik(DIAG_FLUX_KEYS, "flux")
+    last_damage_terms = _lat_diagnostik(DIAG_DAMAGE_KEYS, "damage")
+    last_repair_terms = _lat_diagnostik(DIAG_REPAIR_KEYS, "repair")
+    ledger_worst = _lat_diagnostik(DIAG_LEDGER_KEYS, "ledger_worst")
+
     def N_pool_cap(self) -> float:
         """
         Kväveförrådets tak, i proteinekvivalent torrsubstans (0216).
@@ -1808,15 +1880,15 @@ class Body:
         # eller räcker inte energin? De tre talen skiljer fallen åt.
         # `R_bunden` är efterfrågan före kapningen mot `R_max` och mot
         # `D/eta` — "man kan inte laga mer än som är trasigt".
-        self.last_repair_terms = {
-            "R_onskad": float(_R_onskad),
-            "R_max_dt": float(R_max * dt),
-            "R_gjord": float(R),
-            "E_behov": float(E_need),
-            "E_betald": float(E_paid),
-            "tak_band": 1.0 if _R_onskad > R_max * dt + 1e-15 else 0.0,
-            "skada_band": 1.0 if _R_kapad_av_skada else 0.0,
-        }
+        self._d_repair = (
+            float(_R_onskad),
+            float(R_max * dt),
+            float(R),
+            float(E_need),
+            float(E_paid),
+            1.0 if _R_onskad > R_max * dt + 1e-15 else 0.0,
+            1.0 if _R_kapad_av_skada else 0.0,
+        )
 
         self._D_prev = float(self.D)   # om du fortfarande vill ha den som debug/state
         return E_paid
@@ -2830,19 +2902,19 @@ class Body:
         # normeras mot `v_max`, som är ett arkitektoniskt tak och inte en
         # biologisk fart. Omnormeringen ska göras mot en mätning och inte mot en
         # gissning, så termerna exporteras först.
-        self.last_damage_terms = {
-            "dD_eff": float(dD_eff),
-            "dD_met": float(dD_met),
-            "dD_age": float(dD_age),
-            "dD_starve": float(dD_starve),
-            "dD_cold": float(dD_cold),
-            "dA": float(dA),
-            "flode_oms": float(_flode_oms),
-            "u_oms": float(_u_oms),
-            "effort": float(effort),
-            "rest": float(rest),
-            "speed_n": float(speed_n),
-        }
+        self._d_damage = (
+            float(dD_eff),
+            float(dD_met),
+            float(dD_age),
+            float(dD_starve),
+            float(dD_cold),
+            float(dA),
+            float(_flode_oms),
+            float(_u_oms),
+            float(effort),
+            float(rest),
+            float(speed_n),
+        )
 
         # Skadan före taket. Den, och inte det klampade värdet, är det som
         # avgör om djuret överlever ticken.
@@ -3023,97 +3095,97 @@ class Body:
         self.ledger_max_abs = max(prev_max_abs, drift_abs)
         self.ledger_max_rel = max(prev_max_rel, drift_rel_abs)
     
-        self.last_ledger = {
-            "ok": ok,
-            "eps_abs": eps_abs,
-            "eps_rel": eps_rel,
-            "scale": scale,
-            "drift": drift,
-            "drift_abs": drift_abs,
-            "drift_rel": drift_rel,
+        self._d_ledger = (
+            ok,
+            eps_abs,
+            eps_rel,
+            scale,
+            drift,
+            drift_abs,
+            drift_rel,
     
-            "E_before": E_before,
-            "E_in": E_in,
-            "E_in_bio": E_in_bio,
-            "E_in_carcass": E_in_car,
-            "E_in_gross_bio": E_in_gross_bio,
-            "E_in_gross_carcass": E_in_gross_car,
-            "E_loss_digest_bio": E_loss_digest_bio,
-            "E_loss_digest_carcass": E_loss_digest_car,
-            "E_store": dE_store,
-            "E_to_M": E_to_M,
-            "E_material": E_material,
-            "E_overflow": E_overflow,
+            E_before,
+            E_in,
+            E_in_bio,
+            E_in_car,
+            E_in_gross_bio,
+            E_in_gross_car,
+            E_loss_digest_bio,
+            E_loss_digest_car,
+            dE_store,
+            E_to_M,
+            E_material,
+            E_overflow,
     
-            "E_out_basal": out_basal,
-            "E_out_compute": out_compute,
-            "E_out_sense": out_sense,
-            "E_out_loco": out_loco,
-            "E_out_thermo": out_thermo,
-            "E_out_gest_overhead": out_gest_overhead,
-            "E_out_gest_build": out_gest_build,
-            "E_out_growth": out_growth,
-            "E_out_drain": E_out_drain,
+            out_basal,
+            out_compute,
+            out_sense,
+            out_loco,
+            out_thermo,
+            out_gest_overhead,
+            out_gest_build,
+            out_growth,
+            E_out_drain,
 
-            "E_out_repair": E_out_repair,
-            "E_from_M": E_from_M_total,
-            "deficit": deficit,
-            "E_after": E_after,
+            E_out_repair,
+            E_from_M_total,
+            deficit,
+            E_after,
 
-            "M_before": M_before,
-            "dM_growth": dM_growth,
-            "dM_cat": dM_cat_total,
-            "M_after": M_after,
+            M_before,
+            dM_growth,
+            dM_cat_total,
+            M_after,
     
             # gestation state
-            "gestating": bool(self.gestating),
-            "gest_M": float(self.gest_M),
-            "gest_M_target": float(self.gest_M_target),
-            "gest_E_J": float(self.gest_E_J),
-            "dM_gest": dM_gest,
-            "dM_cat_gest": dM_cat_gest,
-            "M_expected": M_expected,
-            "m_rel_expected": m_rel,
-            "dD_starve": dD_starve,
-        }
+            bool(self.gestating),
+            float(self.gest_M),
+            float(self.gest_M_target),
+            float(self.gest_E_J),
+            dM_gest,
+            dM_cat_gest,
+            M_expected,
+            m_rel,
+            dD_starve,
+        )
     
-        self.last_flux = {
-            "food_bio_kg": float(m_bio),
-            "food_carcass_kg": float(m_car),
-            "E_in_bio": float(E_in_bio),
-            "E_in_carcass": float(E_in_car),
-            "E_in_total": float(E_in),
-            "E_loss_digest_bio": float(E_loss_digest_bio),
-            "E_loss_digest_carcass": float(E_loss_digest_car),
-            "E_loss_basal": float(out_basal),
-            "E_loss_compute": float(out_compute),
-            "E_loss_sense": float(out_sense),
-            "E_loss_loco": float(out_loco),
-            "E_loss_thermo": float(out_thermo),
-            "E_loss_gest_overhead": float(out_gest_overhead),
-            "E_build_growth": float(out_growth),
-            "E_build_gestation": float(out_gest_build),
-            "E_loss_repair": float(E_out_repair),
-            "E_from_catabolism": float(E_from_M_total),
+        self._d_flux = (
+            float(m_bio),
+            float(m_car),
+            float(E_in_bio),
+            float(E_in_car),
+            float(E_in),
+            float(E_loss_digest_bio),
+            float(E_loss_digest_car),
+            float(out_basal),
+            float(out_compute),
+            float(out_sense),
+            float(out_loco),
+            float(out_thermo),
+            float(out_gest_overhead),
+            float(out_growth),
+            float(out_gest_build),
+            float(E_out_repair),
+            float(E_from_M_total),
             # Katabolismens förlust: den labila fraktion som mobiliserades
             # men inte blev energi. Strukturmaterialet räknas inte som förlust
             # — det lämnade kroppen som exkrement och finns kvar i detritus.
-            "E_loss_catabolism": float(max(
+            float(max(
                 0.0,
                 dM_cat_total * (1.0 - _structure) * _E_labile - E_from_M_total,
             )),
-            "dM_growth": float(dM_growth),
-            "M_expected": float(M_expected),
-            "m_rel_expected": float(m_rel),
-            "dD_starve": float(dD_starve),
-            "reserve_frac": float(self.reserve_frac()),
-            "growth_gate": float(growth_gate),
-            "dM_gestation": float(dM_gest),
-            "dM_catabolism": float(dM_cat_total),
-        }
+            float(dM_growth),
+            float(M_expected),
+            float(m_rel),
+            float(dD_starve),
+            float(self.reserve_frac()),
+            float(growth_gate),
+            float(dM_gest),
+            float(dM_cat_total),
+        )
 
         if drift_abs >= prev_max_abs:
-            self.ledger_worst = dict(self.last_ledger)
+            self._d_ledger_worst = self._d_ledger
     
         if bool(getattr(self.AP, "assert_ledger", False)) and (not ok):
             raise AssertionError(

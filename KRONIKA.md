@@ -2836,6 +2836,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0402~~ | siktens genomsläpp (`_genomslapp`) förs ut ring för ring i en numbakärna; växternas `exp` stannar i numpy | takterna B3, P5 punkt 5 (e) | **klart**, se nedan — bitlikt (981 anrop på verklig data, tre bitprov), 13–15 ms av 485–505 per dygn i `oppen6-256` |
 | ~~0403~~ | arbitreringens statistik räknar bara de anspråk som tävlar: hos det vilande djuret väckarna | instrument, takterna (a) | **klart**, se nedan — banan oförändrad, närvaron i `oppen6` 3,12 → 1,70 anspråk per agenttick |
 | ~~0404~~ | den vilandes beslut räknar bara väckarna; födans och värmens bäring bara när svälten respektive nedkylningen har styrka | takterna (a), P5 punkt 5 (e) | **klart**, se nedan — bitlikt mot 0403 (fem bitprov, sluttillståndet bitvis), 18–31 ms av 470–493 per dygn i `oppen6-256` |
+| ~~0405~~ | kroppens diagnostik lagras som rader och blir ordbok först när någon läser den | P12 E1 | **klart**, se nedan — bitlikt (fyra bitprov), 2–6 ms av 363 per dygn i `oppen6-256` |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3062,6 +3063,46 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kroppens diagnostik som rader (0405)
+
+Första patchen i P12, faunans kärna i arrayer (`docs/varldens-skala.md` 2.5),
+etapp E1, kroppen. Instrumentpatch, bitlik.
+
+**Läget.** `Body.step` byggde fyra ordböcker per djur och tick:
+- `last_ledger`, 45 nycklar;
+- `last_flux`, 26 nycklar;
+- `last_damage_terms`, 11 nycklar;
+- `last_repair_terms`, 7 nycklar.
+
+Dessutom kopierades ledgern till `ledger_worst` nästan varje tick, eftersom
+villkoret `drift_abs >= ledger_max_abs` håller så länge driften är noll.
+`ledger_worst` har ingen läsare. I den heta vägen läses bara 25 av talen,
+av poploggens energiflöden. Resten läses vid loggtillfället.
+
+**Ändringen.**
+- Steget lagrar värdena som en tupel i nycklarnas ordning
+  (`DIAG_*_KEYS` i `agent.py`).
+- De fem namnen är egenskaper som bygger ordboken vid första läsningen
+  och sparar den.
+- Energiflödena i `_step_body_system` läser tupeln direkt med index.
+- Läsarna i `_emit_population`, `measure_leak.py` och annorstädes ser
+  samma ordbok som förut.
+
+Tupeln är också formen kärnan i nästa patch lämnar sin diagnostik i.
+
+**Bitprov** (`runs/takter/bitprov.sh`, nytt):
+- `oppen6` 2160 tick;
+- `oppen6-dygn` 400 tick;
+- `oppen6-256` 720 tick;
+- `oppen6-utan-fauna` 400 tick.
+
+Noll skillnad utom tidtagningen.
+
+**Utfall.** `oppen6-256`, dygn 15–20, frö 2, i två omgångar: 363 och 367 ms
+per dygn före, 361 och 361 efter. Vinsten är liten, 2–6 ms. Ordböckerna var
+inte den stora kostnaden; den sitter i stegets egen räkning, och den tar
+kärnan.
 
 ### Den vilandes beslut räknar bara väckarna (0404)
 
