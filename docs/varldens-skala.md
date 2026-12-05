@@ -464,6 +464,69 @@ förrän tarmens fyllnad finns. *Tarmens fyllnad byggd i 0392*
 (`docs/metabolismen.md` §3): intaget per kilo kropp är återställt, och
 födslarna och beståndet ligger nära HEAD utan sömn.
 
+**Sömnen ur två processer — *Beslutat* 5 december (användaren).**
+Användaren frågade om sömnen ska komma på ett klockslag, med slump eller
+ur trötthet, och beslöt:
+
+1. sömnen styrs av tvåprocessmodellen (Borbély 1982; Daan, Beersma &
+   Borbély 1984);
+2. en ärftlig kronotyp, alltså individens förskjutning av dygnsklockan,
+   kommer senare som ett eget steg;
+3. sömntrycket stiger bara med vaken tid, inte med ansträngningen.
+
+Inget slumpbrus. Spridningen mellan djuren kommer ur kroppen och ur
+djurets egen historia.
+
+*Formen — Förslag, byggs i 0393:*
+
+```
+sömntrycket  S ∈ [0, 1], ett tal per djur
+vaken        S ← 1 − (1 − S) · exp(−dt / τ_v)     (Franken m.fl. 2001, ekv. 1)
+sover        S ← S · exp(−dt / τ_s)               (ekv. 2)
+natt         somnar när S ≥ H; vaknar inte av sig själv
+dag          somnar inte; den som sover vaknar när S < H
+```
+
+Dygnsrytmen C är solen. Den sänker tröskeln för att somna på natten och
+väcker djuret i gryningen. Det motsvarar Borbélys trösklar som följer
+dygnsrytmen, här styckvis konstanta: natt och dag.
+
+- **H per djur** väljs så att ett ostört djur i jämvikt sover
+  `somn_h_per_dygn(M)` timmar som slutar vid soluppgången:
+  `H = (1 − e^(−W/τ_v)) / (1 − e^(−T/τ_s − W/τ_v))`, där T är sömnen och
+  W = 24 − T. H är alltså kalibrerad mot msleep-regeln (`docs/synens-axlar.md`
+  §10b), inte fri.
+- **Lugnet från solnedgången** följer av sig självt. Vid solnedgången är
+  S under H, och djuret vilar vaket tills trycket når tröskeln.
+- **Gryningen förankrar fasen.** Ett djur som somnat sent har högre tryck i
+  gryningen och somnar tidigare nästa kväll. Avvikelsen dämpas med
+  faktorn `τ_v · S_w / (τ_s · (1 − S_w))` ≈ 0,1 per dygn vid 1,2 kg. Med en
+  fast nedre tröskel i stället hade fasen varit neutral och drivit
+  (prövat numeriskt).
+- **Ett djur som väcks** av flykt, kyla eller svält avbryter sömnen men
+  lämnar inte sömntillståndet. Trycket stiger medan det är vaket, och det
+  somnar om när väckaren inte längre vinner. Natten efter somnar det
+  tidigare, alltså återhämtningssömn. Två timmars störning ger 1,2 h
+  tidigare insomning; en hel natt utan sömn ger högst natten minus T.
+- **Natten kortare än sömnen.** Djuret sover hela natten och vaknar i
+  gryningen. Det ersätter 0391:s regel att sömnen går in i morgonen, och
+  det är mekanismens svar: korta nätter ger kortare sömn.
+
+*Tidskonstanterna — Förslag.* Möss (Franken m.fl. 2001, tabell 1, sex
+inavlade stammar): τ_i 5,3–12,6 h, medel 8,3 h; τ_d 1,5–1,9 h, medel 1,7 h,
+lika över stammarna. Människa (Daan m.fl. 1984): 18,2 h och 4,2 h.
+Tvåpunktsallometri mellan musen (0,025 kg, antagen massa, står inte i
+artikeln) och människan (70 kg):
+
+```
+τ_v = 8,3 · (M / 0,025)^0,099 h      1,2 kg: 12,2 h
+τ_s = 1,7 · (M / 0,025)^0,114 h      1,2 kg: 2,64 h
+```
+
+Två arter och två mätmetoder ger en svag exponent. Konstanterna avgör
+bara hur stark återhämtningen blir och hur fort fasen dras tillbaka, inte
+jämviktens sömn, som är kalibrerad.
+
 Invandringen faller med förflyttningen. Flödet över randen är
 `ρ · d̄ / π`, och den som sover går ingenstans. Det gäller också djuren
 utanför randen, så det är inte ett fel.

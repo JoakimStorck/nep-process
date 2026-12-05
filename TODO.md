@@ -328,8 +328,9 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    och världens dygnsvariation väntar; *sömnen byggd, 0391*, bitlik vid
    dygnstick; med timtick faller intaget 34 %, eftersom magens fyllnad inte
    är ett tillstånd; *tarmens fyllnad byggd, 0392*, form A: intaget per
-   kilo återställt, födslarna 39 → 436 mot HEAD:s 509 utan sömn. Nästa:
-   kalendern); (f)
+   kilo återställt, födslarna 39 → 436 mot HEAD:s 509 utan sömn; *beslutat
+   5 december:* sömnen ur tvåprocessmodellen, kronotypen senare, trycket
+   bara ur vaken tid, byggs i 0393. Sedan kalendern); (f)
    partitioneringen, med P8. Pingtakten är inte orsaken till utspridningen
    (falsifierat 4 december). Möten längs banan (nästa punkt) blir en
    förutsedd händelse i kalendern.
