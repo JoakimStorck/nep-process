@@ -2,6 +2,11 @@
 
 book: references.bib kallor
 	latexmk -lualatex -interaction=nonstopmode -halt-on-error book.tex
+	@# Indexet läses ur den satta boken; ändras det sätts boken en gång till.
+	@python3 tools/gor_index.py; s=$$?; \
+	if [ $$s -eq 3 ]; then \
+	  latexmk -g -lualatex -interaction=nonstopmode -halt-on-error book.tex; \
+	elif [ $$s -ne 0 ]; then exit $$s; fi
 
 references.bib: ../refs/README.md tools/refs_to_bib.py
 	python3 tools/refs_to_bib.py
@@ -19,4 +24,4 @@ skeleton:
 
 clean:
 	latexmk -C book.tex
-	rm -f book.bbl book.run.xml chapters/*.aux
+	rm -f book.bbl book.run.xml book.ind book.idxmap chapters/*.aux

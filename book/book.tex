@@ -37,9 +37,16 @@
   maxbibnames=10,
   uniquename=false,
   dashed=false,
+  backref=true,        % litteraturlistan länkar till sidorna där källan används
+  backrefstyle=three,
 ]{biblatex}
 \addbibresource{references.bib}
 \addbibresource{book-extra.bib}
+% Bakåtlänkarna: bara sidnumren, efter en pil sist i posten.
+\renewbibmacro*{pageref}{%
+  \iflistundef{pageref}{}{%
+    \setunit{\addspace}%
+    \printtext{$\rightarrow$\,\printlist[pageref][-\value{listtotal}]{pageref}}}}
 
 % Källornas läge i utkastet (tools/kallstatus.py skriver kallstatus.tex):
 % \dag = ingen fulltext i refs/, \ddag = fulltext finns men stället är inte
@@ -139,6 +146,23 @@
 \author{Joakim Storck}
 \date{Draft, \today}
 
+% Index. tools/gor_index.py skriver book.ind ur indexwords.txt och den satta
+% bokens sidor; book.idxmap ger skriptet huvudtextens första och sista sida.
+\usepackage{multicol}
+\newwrite\idxmap
+\newenvironment{bokindex}{%
+  \cleardoublepage\onecolumn
+  \chapter{Index}%
+  \begin{multicols}{3}\footnotesize\raggedright
+  \setlength{\parindent}{0pt}\setlength{\parskip}{0pt plus 0.4pt}%
+}{\end{multicols}}
+\newcommand{\idxentry}[2]{\par\hangindent=1.6em\hangafter=1
+  #1\if\relax\detokenize{#2}\relax\else, #2\fi}
+\newcommand{\idxsub}[2]{\par\leftskip=0.8em\hangindent=1.6em\hangafter=1
+  #1, #2\par\leftskip=0pt}
+\newcommand{\idxsee}[1]{\emph{see} #1}
+\newcommand{\idxspace}{\par\vspace{0.7\baselineskip plus 2pt minus 1pt}}
+
 \begin{document}
 \frontmatter
 \maketitle
@@ -146,8 +170,13 @@
 \include{chapters/00-foreword}
 
 \mainmatter
+\immediate\openout\idxmap=\jobname.idxmap
+\immediate\write\idxmap{main \the\ReadonlyShipoutCounter}
 \input{chapters/contents}
 
 \backmatter
+\immediate\write\idxmap{back \the\ReadonlyShipoutCounter}
+\immediate\closeout\idxmap
 \printbibliography[title={References},prenote=kallnot]
+\InputIfFileExists{\jobname.ind}{}{}
 \end{document}

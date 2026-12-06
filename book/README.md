@@ -135,3 +135,24 @@ mode without the HUD text; it can be done without code changes through
 
 The book is in English. The material notes, commit messages and the rest of
 the project remain in Swedish, as CLAUDE.md prescribes.
+
+## Back-references and index
+
+The reference list ends each entry with the pages on which the source is
+cited (`backref` in biblatex; the numbers are links). This is for
+cross-reading: from a source to every place that leans on it.
+
+The index is built from a word list, `indexwords.txt`, not from `\index`
+marks in the chapters. `tools/gor_index.py` searches the typeset pages of
+`book.pdf` (main text only, headers and footers cropped) for each word and
+writes `book.ind`; `make` then sets the book once more. The format of the
+list is described at the top of the script:
+
+    word                         entry = the word
+    word -> main!sub             grouped under a main entry
+    word; variant -> main!sub    several search forms for one entry
+    main => other entry          a "see" reference
+
+`python3 tools/gor_index.py --kontroll` lists the number of pages per entry
+and the words that found nothing.
+

@@ -10,3 +10,5 @@
 *.run.xml
 *.xdv
 book.pdf
+book.ind
+book.idxmap
