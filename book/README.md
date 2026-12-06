@@ -61,7 +61,7 @@ with AI (Part IV). The outline is in `OUTLINE.md`.
 | `book-extra.bib` | sources only the book needs (mainly Part II) |
 | `figures/` | finished figures included by the book |
 | `figure-scripts/` | scripts that make the figures from `runs/` and the model's code, one per figure, named by figure id (`17-1-light-in-a-stand.py`) |
-| `tools/` | `make_skeleton.py` (outline → chapter files), `refs_to_bib.py` |
+| `tools/` | `make_skeleton.py` (outline → chapter files), `refs_to_bib.py`, `kallstatus.py` (the state of the sources) |
 
 ## Building
 
@@ -78,6 +78,47 @@ The key is the refs file name without extension: `\textcite{muller-2013}`,
 `\parencite[table 5]{muller-2013}`. Sources that anchor something in the
 model belong in `refs/` and `refs/README.md`, by the rule there; sources the
 book alone needs go in `book-extra.bib`.
+
+### Collecting and checking sources
+
+A source the book cites is collected and checked by the same rule as the
+model's: the full text lies in `refs/`, named after its key, and the passage
+that cites it has been read against it. Three files keep track:
+
+| file | role |
+|---|---|
+| `kallor.tsv` | **owner** of the reading level and the review date for each entry in `book-extra.bib`; edited by hand or by a source pass |
+| `KALLOR.md` | **generated**: what is cited where, what is on file, what remains to fetch and check, with links |
+| `kallstatus.tex` | **generated**: the marks in the draft |
+
+Whether a full text exists is decided by the files themselves:
+`refs/<key>.pdf` (or `.txt`) is a source that has been taken in;
+`refs/inkommande/<key>.pdf` is one that has been fetched but not gone
+through. `make` runs `tools/kallstatus.py`, which rewrites the two generated
+files.
+
+In the draft every citation and every entry in the list of references
+carries a mark until the source is checked: † no full text on file, ‡ on
+file but not checked. Set `\kallmarkenfalse` in `book.tex` for a build
+without them.
+
+The steps for one source:
+
+1. **Found.** A source pass adds the entry to `book-extra.bib` with
+   `verifiedat`, and a row in `kallor.tsv` with what was actually read
+   (`fulltext`, `hamtverktyg`, `sammanfattning` or `post`). The pass saves
+   every full text it reads to `refs/inkommande/`. Mark: † or ‡.
+2. **Fetched.** Sources behind a paywall are fetched by the author and put
+   in `refs/inkommande/`. `KALLOR.md` lists them with links, those that
+   carry most first.
+3. **Checked.** The passages that cite the source are read against the file:
+   numbers with page, table or equation, quotations word for word. The file
+   moves to `refs/`, the source gets its row in `refs/README.md`, and the
+   date goes in the `granskad` column of `kallor.tsv`. The mark disappears.
+4. **Not obtainable.** The passage is rewritten to say through whom the
+   source is known, or the claim is struck.
+
+A number or a quotation must not go to print with a mark on it.
 
 ## Figures
 

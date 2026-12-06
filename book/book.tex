@@ -40,6 +40,25 @@
 ]{biblatex}
 \addbibresource{references.bib}
 \addbibresource{book-extra.bib}
+
+% Källornas läge i utkastet (tools/kallstatus.py skriver kallstatus.tex):
+% \dag = ingen fulltext i refs/, \ddag = fulltext finns men stället är inte
+% granskat mot den. Sätt \kallmarkenfalse för ett bygge utan märken.
+\usepackage{xpatch}
+\newif\ifkallmarken \kallmarkentrue
+\InputIfFileExists{kallstatus.tex}{}{}
+\newcommand{\kallmark}{\ifkallmarken
+  \ifcsdef{kalla@\thefield{entrykey}}%
+    {\textsuperscript{\csuse{kalla@\thefield{entrykey}}}}{}%
+  \fi}
+\xapptobibmacro{cite}{\kallmark}{}{}
+\xapptobibmacro{textcite}{\kallmark}{}{}
+\renewbibmacro*{begentry}{\kallmark}
+\defbibnote{kallnot}{\ifkallmarken\small Draft marks.
+  \textsuperscript{\dag}~No full text of the source is on file yet.
+  \textsuperscript{\ddag}~The full text is on file, but the passages that
+  cite it have not been checked against it. An unmarked source has been
+  checked. The marks disappear as the work proceeds.\par\fi}
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{figures/}}
@@ -130,5 +149,5 @@
 \input{chapters/contents}
 
 \backmatter
-\printbibliography[title={References}]
+\printbibliography[title={References},prenote=kallnot]
 \end{document}
