@@ -1293,6 +1293,25 @@ def _lat_diagnostik(nycklar: tuple, namn: str) -> property:
 
 @dataclass
 class Body:
+    # Fälten i `fauna_tabell.KROPPENS` ägs av faunans tabell och är
+    # egenskaper här (P12 E5, 0437; egenskaperna sätts sist i filen). En
+    # kropp utan djur har en egen lös rad; `Agent.__post_init__` knyter den
+    # till djurets rad.
+    def __new__(cls, *args, **kwargs):
+        o = object.__new__(cls)
+        o._T = _ft.los_rad()
+        o._rad = -1
+        return o
+
+    def __copy__(self):
+        # En grund kopia får en egen rad med samma värden, så att den inte
+        # skriver i originalets (`runs/takter/kroppkoll.py`).
+        ny = object.__new__(type(self))
+        ny.__dict__.update(self.__dict__)
+        ny._T = self._T[self._rad].reshape(1, -1).copy()
+        ny._rad = -1
+        return ny
+
     AP: "AgentParams"  # <-- var tidigare P: AgentParams (namnkrock)
 
     # homeostatic / damage state
@@ -3749,6 +3768,7 @@ class Agent:
         self.AP = replace(self.AP)
 
         self.body = Body(self.AP)
+        _ft.knyt_kroppen(self)
         self.obs_trace = np.zeros((8,), dtype=np.float32)
 
         self.birth_t = float(getattr(self, "birth_t", 0.0))
@@ -6010,4 +6030,6 @@ class Agent:
 
 for _k, (_namn, _slag) in enumerate(_ft.KOLUMNER):
     setattr(Agent, _namn, _ft.egenskap(_k, _slag))
+for _k, (_namn, _slag) in enumerate(_ft.KROPPENS):
+    setattr(Body, _namn, _ft.egenskap(_ft.KB0 + _k, _slag))
 del _k, _namn, _slag

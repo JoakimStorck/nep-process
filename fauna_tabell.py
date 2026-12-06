@@ -4,9 +4,9 @@ Faunans tillstånd i en tabell: en rad per djur, en kolumn per fält
 6 december: lagringen först).
 
 Tabellen `T` är float64, `(rader, NK)`, och **äger** fälten i `KOLUMNER`.
-`Agent` har dem som egenskaper som läser och skriver sin rad
-(`Agent._T`, `Agent._rad`), så all kod som skriver `a.x` fungerar som
-förut. Kärnor läser och skriver kolumnerna direkt, utan insamling.
+`Agent` och `Body` har dem som egenskaper som läser och skriver sin rad
+(`_T`, `_rad`), så all kod som skriver `a.x` eller `b.M` fungerar som
+förut. Kroppen delar rad med sitt djur (`knyt_kroppen`). Kärnor läser och skriver kolumnerna direkt, utan insamling.
 
 Raden:
 - Ett djur i populationen har en rad i populationens tabell
@@ -50,6 +50,7 @@ TAL = "tal"            # flyttal
 BOOL = "bool"          # 0.0 eller 1.0, läst som bool
 ANSPRAK = "anspråk"    # kod i ANSPRAK_NAMN, läst som namnet
 VALFRITT = "valfritt"  # flyttal eller None; None lagras som NaN
+HELTAL = "heltal"      # räknare, läst som int
 
 # Kolumnerna, i ordning: (fältets namn på Agent, slag). Index heter K_<NAMN>.
 KOLUMNER = (
@@ -60,9 +61,30 @@ KOLUMNER = (
     ("_mate_search", BOOL), ("_sittande", ANSPRAK), ("_bunden_namn", ANSPRAK),
     ("_bunden_baring", VALFRITT), ("_bunden_heading", TAL),
 )
-NK = len(KOLUMNER)
 (K_X, K_Y, K_HEAD, K_VILAR, K_SOVER, K_VACKT, K_MATE_SEARCH, K_SITTANDE,
- K_BUNDEN_NAMN, K_BUNDEN_BARING, K_BUNDEN_HEADING) = range(NK)
+ K_BUNDEN_NAMN, K_BUNDEN_BARING, K_BUNDEN_HEADING) = range(len(KOLUMNER))
+
+# Kroppens tillstånd (0437): fälten på `Body` som kroppens kärna läser och
+# skriver, i samma ordning som `kropp_karna.S_NAMN`, så att kärnans
+# tillståndsmatris är ett sammanhängande block av raden. De tre sista läser
+# kärnan bara. `Body.alive` och dödsorsaken är inte med: de är inte
+# kärnans tillstånd.
+KROPPENS = (
+    ("M_fast", TAL), ("M_slow", TAL), ("M", TAL), ("D", TAL), ("A", TAL),
+    ("W", TAL), ("P", TAL), ("Fg", TAL), ("Tb", TAL), ("N_pool", TAL),
+    ("out_nutrient_kg", TAL), ("_slow_mobil_used", TAL), ("_M_peak", TAL),
+    ("gest_M", TAL), ("gest_E_J", TAL), ("_i_underskott_last_step", BOOL),
+    ("_svalt_andel", TAL), ("_kg_ut_forra", TAL), ("_reserve_cap", TAL),
+    ("_M_expected", TAL), ("_D_prev", TAL),
+    ("ledger_steps", HELTAL), ("ledger_bad_steps", HELTAL),
+    ("ledger_max_abs", TAL), ("ledger_max_rel", TAL),
+    ("guard_steps", HELTAL), ("guard_killed", HELTAL),
+    ("guard_clamp_steps", HELTAL),
+    ("gestating", BOOL), ("gest_M_target", TAL), ("_n_pool_cap_frac", TAL),
+)
+KB0 = len(KOLUMNER)            # kroppens första kolumn
+KB1 = KB0 + len(KROPPENS)      # en förbi den sista
+NK = KB1
 
 
 def egenskap(k: int, slag: str) -> property:
@@ -79,6 +101,12 @@ def egenskap(k: int, slag: str) -> property:
 
         def skriv(self, v):
             self._T[self._rad, k] = 1.0 if v else 0.0
+    elif slag == HELTAL:
+        def las(self):
+            return int(self._T.item(self._rad, k))
+
+        def skriv(self, v):
+            self._T[self._rad, k] = v
     elif slag == ANSPRAK:
         def las(self):
             return ANSPRAK_NAMN[int(self._T.item(self._rad, k))]
@@ -102,6 +130,18 @@ def los_rad() -> np.ndarray:
     return np.zeros((1, NK), dtype=np.float64)
 
 
+def knyt_kroppen(a) -> None:
+    """
+    Kroppen delar rad med sitt djur. En nyskapad kropp har en egen lös rad
+    med sina startvärden; de förs över till djurets rad, och kroppen pekas
+    dit.
+    """
+    b = a.body
+    a._T[a._rad, KB0:KB1] = b._T[b._rad, KB0:KB1]
+    b._T = a._T
+    b._rad = a._rad
+
+
 class FaunaTabell:
     def __init__(self, rader: int = 256) -> None:
         self.T = np.zeros((int(rader), NK), dtype=np.float64)
@@ -121,11 +161,14 @@ class FaunaTabell:
             for b in self.agare:
                 if b is not None:
                     b._T = T
+                    b.body._T = T
         rad = self.fria.pop()
         self.T[rad] = a._T[a._rad]
         self.agare[rad] = a
         a._T = self.T
         a._rad = rad
+        a.body._T = self.T
+        a.body._rad = rad
 
     def rader(self, djur) -> np.ndarray:
         """
@@ -146,5 +189,7 @@ class FaunaTabell:
         egen[0] = self.T[rad]
         a._T = egen
         a._rad = -1
+        a.body._T = egen
+        a.body._rad = -1
         self.agare[rad] = None
         self.fria.append(rad)

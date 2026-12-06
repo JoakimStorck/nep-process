@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0436
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0437
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1300,11 +1300,24 @@ Nästa steg i ordning:
    kolumnerna för alla djur på en gång. Farten oförändrad (368,8 → 367,7
    ms per tick): femton dyrare läsningar per djurtick mot åtta fält
    mindre att samla in och skriva tillbaka.
-2. Beslutens tillstånd (`_vilar`, `_sover`, `_sittande` som kod,
-   `_bunden_*`, `_mate_search`) och rörelsens (`path_len`, `disp_*`,
-   `last_speed`).
-3. Kroppens tillstånd, så att `kropp_karna` läser sin rad utan insamling.
-4. Fenotypen och parametrarna som matris.
+   **Kroppens kolumner** (*Byggt* 0437): de 31 fält på `Body` som
+   kroppens kärna läser och skriver (`fauna_tabell.KROPPENS`, i kärnans
+   ordning), som ett sammanhängande block av raden. Kroppen delar rad med
+   sitt djur. `Body.alive` och dödsorsaken är kvar som attribut.
+   `kropp_karna` tar sitt tillstånd som blocket för djurens rader och
+   resultatet skrivs tillbaka i ett svep; insamlingen med `attrgetter`,
+   tillbakaskrivningen per djur och `E_total` per djur före steget är
+   borta. Utfall med 3 000 djur: 375,5 → 339,8 ms per tick (−9,5 %, sex
+   par); `oppen6` oförändrad. Det är första gruppen som ger tillbaka mer
+   än den kostar, och skälet är att passet redan var en kärna.
+2. Rörelsens tillstånd (`path_len`, `disp_*`, `last_speed`, målet) och
+   planen som kolumner, så att `rorelse_karna` läser sin rad utan
+   insamling, som kroppen.
+3. Fenotypen och parametrarna som matris (`kk.parametrar` och
+   `rk.parametrar` är redan cachade rader per djur), och kroppens indata
+   (`BodyStepInput`) som kolumner.
+4. Sedan passen som ännu är Python per djur: anspråken (E4b–E4c), synen
+   och betets begäran och smältning.
 
 **Läget 6 december** (3 000 grundare i `oppen6-256`,
 `runs/takter/cprofmanga.py`, efter 0431): omkring 380 ms per tick.

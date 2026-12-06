@@ -2863,6 +2863,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0429~~ | den torra vägens kedja (0427) i en numbakärna, prestanda, bitlik | prestanda | **klart**, se nedan — 26,7 → 25,0 ms/tick i rökprovet |
 | ~~0430~~ | följandets siktprov (0425) samlat över paren, prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 500 → 419 ms/tick, rökprovet 23,7 → 19,9 |
 | ~~0431~~ | tuggorna för alla djur i en kärna (P12 E3 vidare), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 429 → 380 ms/tick |
+| ~~0437~~ | kroppens tillstånd i tabellen: de 31 fält `kropp_karna` läser och skriver, som ett block av raden; kärnan läser och skriver utan insamling, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 375,5 → 339,8 ms/tick (−9,5 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3098,6 +3099,51 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kroppens tillstånd i tabellen (0437)
+
+P12, E5. Bitlik. Första kolumngruppen som ger tillbaka.
+
+**Mätt före** (`lasningar.py`, 3 000 djur): 138 fältläsningar per djurtick
+på `Body`. Av dem är `alive` 26, som inte är kärnans tillstånd, och
+omkring femton kärnans egen insamling. Omkring 73 läsningar blir dyrare,
+mot 31 fält som slipper samlas in och skrivas tillbaka.
+
+**Ändringen.**
+- `fauna_tabell.KROPPENS`: de 31 fälten i `kropp_karna.S_NAMN`, i samma
+  ordning, som kolumnerna `KB0`–`KB1`. Nytt slag `HELTAL` för räknarna.
+- `Body` får en egen lös rad i `__new__` och egenskaper för fälten.
+  `Agent.__post_init__` knyter kroppen till djurets rad
+  (`knyt_kroppen`), och `FaunaTabell.ta` och `slapp` flyttar båda.
+  `Body.__copy__` ger en grund kopia en egen rad, så att `kroppkoll.py`
+  kan köra `Body.step` på kopian utan att skriva i originalet.
+- `Population._step_body_system`: tillståndet är blocket
+  `T[rader, KB0:KB1]`, reservens energi före steget räknas ur det med
+  samma uttryck som `Body.E_total`, och kärnans resultat skrivs i
+  tabellen i ett svep för alla djur som inte går genom `Body.step`
+  (raden före svansen för den som dog av slumpen). De tre kolumner kärnan
+  bara läser skrivs inte. `_skriv_kroppen` är borta.
+
+**Mätt:**
+- `kroppkoll.py` (kärnan mot `Body.step` på kopior, per djur och tick):
+  `oppen6` frö 1 dygn 0–30, 34 284 djurtick och 4 döda, och frö 3 dygn
+  40–60, 25 582 djurtick och 4 döda: 0 fel, 0 rng-fel, samma typer.
+- Bitprovet mot ff3f4a4: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `beslutkoll.py` störd, 100 prov: 0 fel. Radernas bokföring med kroppen
+  (kroppen pekar på djurets rad): `oppen6` 2 160 tick och 3 000 djur 30
+  tick med växande tabell, 0 fel.
+- Farten, växelvis, sex par, 3 000 djur: före 365,9, 370,6, 380,4, 381,3,
+  383,0, 371,7 ms per tick; efter 331,1, 341,4, 345,7, 344,9, 333,9,
+  341,9. Medel 375,5 → 339,8 (−9,5 %). `oppen6`, två par: 7,8 och 7,9
+  före, 7,9 och 7,9 efter.
+
+**Förbehåll:**
+- Referensträdet gick 5–10 ms långsammare än i mätningen för 0436 samma
+  förmiddag; jämförelsen är parvis och håller i varje par (−8 till −13 %).
+- Den vakt- och dödsgren som går genom `Body.step` (`ST_GUARD_*`)
+  inträffade inte i `kroppkoll`-körningarna utöver de åtta döda; den
+  läser och skriver nu genom egenskaperna.
 
 ### Beslutens tillstånd i tabellen (0436)
 

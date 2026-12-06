@@ -17,6 +17,7 @@ import styrning
 import kropp_karna as kk
 import rorelse_karna as rk
 import beslut_karna as bk
+import fauna_tabell as _ft_mod
 from fauna_tabell import (FaunaTabell, K_X, K_Y, K_HEAD, K_SITTANDE, K_VACKT,
                           K_BUNDEN_NAMN, K_BUNDEN_BARING, K_BUNDEN_HEADING)
 import grid as _grid_mod
@@ -529,32 +530,14 @@ BESLUT_I_KARNA = True
 # uttagen och passet lämnar dem i stegets ordning.
 KROPP_RESERV_MATT = None
 _KROPP_S_HAMTA = operator.attrgetter(*kk.S_NAMN)
+# Kroppens kolumner i faunans tabell ligger i kärnans ordning (0437).
+assert tuple(n for n, _ in _ft_mod.KROPPENS) == kk.S_NAMN
+# Kolumnerna kärnan skriver: alla utom de tre sista, som den bara läser.
+_KB_SKRIV = slice(_ft_mod.KB0, _ft_mod.KB1 - 3)
+assert kk.S_NAMN[-3:] == ("gestating", "gest_M_target", "_n_pool_cap_frac")
 _KROPP_K = kk.konstanter()
 _KROPP_DODSORSAK = {kk.ST_DAMAGE: "damage", kk.ST_STARVATION: "starvation",
                     kk.ST_HAZARD: "hazard"}
-_KROPP_FLYT = tuple(i for i in range(kk.S_L_STEPS) if i != kk.S_UNDERSKOTT)
-
-
-def _skriv_kroppen(b, rad: list) -> None:
-    """
-    Kärnans tillstånd tillbaka till kroppen (0406). `gestating`,
-    `gest_M_target` och `_n_pool_cap_frac` läses bara och skrivs inte.
-    Räknarna är heltal och underskottsflaggan ett sanningsvärde, som i
-    `Body.step`.
-    """
-    d = b.__dict__
-    namn = kk.S_NAMN
-    for i in _KROPP_FLYT:
-        d[namn[i]] = rad[i]
-    d["_i_underskott_last_step"] = rad[kk.S_UNDERSKOTT] != 0.0
-    d["ledger_steps"] = int(rad[kk.S_L_STEPS])
-    d["ledger_bad_steps"] = int(rad[kk.S_L_BAD])
-    d["ledger_max_abs"] = rad[kk.S_L_MAX_ABS]
-    d["ledger_max_rel"] = rad[kk.S_L_MAX_REL]
-    d["guard_steps"] = int(rad[kk.S_G_STEPS])
-    d["guard_killed"] = int(rad[kk.S_G_KILLED])
-    d["guard_clamp_steps"] = int(rad[kk.S_G_CLAMP])
-
 
 # Nycklarnas plats i kroppens diagnostiktupler (0405).
 _EFL_FLOW_INDEX = tuple((k, DIAG_FLUX_INDEX[k]) for k in _EFL_FLOW_KEYS)
@@ -7059,24 +7042,26 @@ class Population:
         if n == 0:
             return
 
-        _hamta = _KROPP_S_HAMTA
         dpm = self._diande_per_mor
         store_age = self.store.age
-        S = np.empty((n, kk.NS), dtype=np.float64)
+        # Kroppens tillstånd ur tabellen (0437): ett block av djurens rader.
+        FT = self.ft.T
+        rr = self.ft.rader([r[1] for r in rader])
+        S = np.ascontiguousarray(FT[rr, _ft_mod.KB0:_ft_mod.KB1])
+        K_ = _KROPP_K
+        # Reservens energi före steget, som `Body.E_total`.
+        E_pre = S[:, kk.S_M_FAST] * K_[kk.K_E_GLY] + S[:, kk.S_M_SLOW] * K_[kk.K_E_LIP]
         Pm = np.empty((n, kk.NP), dtype=np.float64)
         I = np.empty((n, kk.NI), dtype=np.float64)
-        E_pre = []
         slots = []
         for k, (i, a, body_in) in enumerate(rader):
             b = a.body
             slot = int(body_slots[i])
             slots.append(slot)
             age_s = float(store_age[slot]) if slot >= 0 else 0.0
-            E_pre.append(float(b.E_total()))
             buren = 0.0
             if dpm:
                 buren = float(dpm.get(int(a.id), 0.0))
-            S[k] = _hamta(b)
             Pm[k] = kk.parametrar(b, a.pheno)
             I[k] = (
                 body_in.speed, body_in.activity, body_in.food_bio_kg,
@@ -7115,8 +7100,16 @@ class Population:
                 dog = idx[u < p_haz[idx]]
                 status[dog] = kk.ST_HAZARD
 
-        S_l = S.tolist()
-        T_l = T.tolist()
+        # Kärnans tillstånd skrivs i tabellen för alla djur som inte går
+        # genom `Body.step` (0437): raden före svansen för den som dog av
+        # slumpen, annars kärnans rad. De tre sista kolumnerna läser kärnan
+        # bara.
+        _ut = S.copy()
+        _haz = status == kk.ST_HAZARD
+        if _haz.any():
+            _ut[_haz] = T[_haz]
+        _karn = ~((status == kk.ST_GUARD_PRE) | (status == kk.ST_GUARD_IN))
+        FT[rr[_karn], _KB_SKRIV] = _ut[_karn, :kk.NS - 3]
         st_l = status.tolist()
         for k, (i, a, body_in) in enumerate(rader):
             b = a.body
@@ -7151,8 +7144,6 @@ class Population:
                                               float(RM[k, c, 1]),
                                               float(RM[k, c, 2]),
                                               float(RM[k, c, 3]))
-                rad = T_l[k] if st == kk.ST_HAZARD else S_l[k]
-                _skriv_kroppen(b, rad)
                 b._d_damage = tuple(DMG[k].tolist())
                 b._d_repair = tuple(REP[k].tolist())
                 if st == kk.ST_KLAR or st == kk.ST_GUARD_POST:
@@ -7213,7 +7204,7 @@ class Population:
 
         # Energiflödena.
         efl = self._efl
-        dE = E_tot - np.asarray(E_pre, dtype=np.float64)
+        dE = E_tot - E_pre
         if not all(k in efl for k in _EFL_ALLA):
             for k in range(n):
                 for nyckel in (_EFL_LEVANDE if levande[k] else _EFL_DOENDE):
