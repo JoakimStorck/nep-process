@@ -490,7 +490,6 @@ Python
 ODD -> ODD protocol
 Synthetic Psychology -> Vehicles: Experiments in Synthetic Psychology
 Adaptation in Natural and Artificial Systems
-Unfinished Tales
 EQU -> EQU (logic function in Avida)
 software toy
 virtual pet*; creatures to care for -> virtual pets
