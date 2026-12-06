@@ -16,13 +16,13 @@ whole ecosystem. The model in this book has relatives among all of them.
 
 \section{From equations to individuals}
 
-Alfred Lotka had the equations first. In \emph{Elements of Physical
+Alfred Lotka published the equations first. In \emph{Elements of Physical
 Biology}, published in 1925, he wrote two coupled equations for a host
-and its parasite and showed that their solutions circle endlessly around
-an equilibrium; the periodic solutions, he noted, he had already
+and its parasite and showed that, in their simplest form, the solutions circle endlessly
+around an equilibrium; the periodic solutions, he noted, he had already
 discussed in 1920
-\parencites[pp.~88--92]{lotka-1925}{lotka-1920, lotka-1920b}.\note{the
-papers of 1920 not read; one of them has ``undamped oscillations derived
+\parencites[pp.~88--92]{lotka-1925}{lotka-1920}.\note{the
+papers of 1920 not read; the other one \parencite{lotka-1920b} has ``undamped oscillations derived
 from the law of mass action'' in its title, which is all that stands
 behind Lotka's coming from chemistry} Vito Volterra arrived at
 the same equations from a question about fish. The zoologist Umberto
@@ -33,8 +33,10 @@ share of predatory fish, the sharks and rays, had risen in 1915--1920,
 when the war reduced fishing. D'Ancona believed that fishing shifted the
 balance towards the prey, and he asked Volterra for a mathematical
 proof \parencite{ginoux-2017}. Volterra answered in 1926, at length
-in Italian and briefly in \emph{Nature} \parencite{volterra-1926,
-volterra-1928}.
+in Italian and briefly in \emph{Nature} \parencite{volterra-1926}; the
+Italian memoir appeared whole in English two years
+later \parencite{volterra-1928, ginoux-2017}. Who deserves the credit
+was the subject of a quarrel between the two \parencite{ginoux-2017}.
 
 The equations say that the prey grows without limit in the absence of the
 predator, that the predator dies out without the prey, and that the
@@ -143,7 +145,8 @@ reinvented in 1991, it ``might be hailed as a major new contribution to
 plant ecology'' \parencite{huston-1992}.
 It is now counted as the first major use of an individual-based model in
 ecology \parencite{deangelis-2014}, though foresters had been simulating
-stands tree by tree since 1964, with models that mapped every crown;
+stands tree by tree since 1964, with models that reckoned the
+three-dimensional crown of every tree;
 JABOWA's contribution was to simplify them \parencite{shugart-2018}.
 Herman Shugart and D.~C. West carried the
 idea to the forests of the Appalachians \parencite{shugart-1977}, and
@@ -158,10 +161,10 @@ vegetation models} reckon the Earth in squares, and in each square a small
 number of \emph{plant functional types} instead of species. The model LPJ
 has ten such types; photosynthesis, evaporation and soil water are
 reckoned daily and the structure of the vegetation yearly, over the whole
-Earth in squares of half a degree \parencite{sitch-2003}. Six such
-models, driven by one scenario of climate change, agreed that the land's
-uptake of carbon would weaken as the climate
-warmed \parencite{cramer-2001}; coupled into a climate model, the same
+Earth in squares of half a degree \parencite{sitch-2003}. In six such
+models, driven by one scenario of climate change, the land took up less
+carbon with the warming than without it, and in four of the six the
+uptake declined after 2050 \parencite{cramer-2001}; coupled into a climate model, the same
 carbon fed back on the
 warming \parencites{foley-1996}{cox-2000}.\note{Cox 2000 known by its
 title only; Foley 1996 and Sitch 2003 in abstract} Then the individuals came
@@ -176,7 +179,7 @@ ones \parencite{smith-2014, moorcroft-2001, fisher-2018}.
 The nearest comparison for this book is younger. In 2013 Drew Purves and
 colleagues wrote in \emph{Nature} that it was time to model all life on
 Earth: ecology needed \emph{general ecosystem models}, counterparts of the
-global climate models \parencites{purves-2013}[p.~19]{harfoot-2014}. The model
+global climate models \parencites{purves-2013}[p.~20]{harfoot-2014}. The model
 followed the year after, named Madingley \parencite{harfoot-2014}. Its
 animals are reckoned as \emph{cohorts}, groups of identical organisms in
 the same square, since following each individual on a planet would be
@@ -191,7 +194,7 @@ model against a median of 0.93 per cent in field estimates, though the
 biomass of its large herbivores came out four to six times what one
 field study gives, and an inverted
 pyramid in the
-sea \parencite{harfoot-2014}. The authors list what is missing themselves: no people, no fresh
+sea \parencite[p.~12]{harfoot-2014}. The authors list what is missing themselves: no people, no fresh
 water, no decomposers, and no account of the chemical make-up of bodies. The model is in use,
 for instance to ask what happens when the large carnivores are removed
 \parencite{hoeks-2020}.
@@ -212,7 +215,7 @@ only inherited traits in each plant; it reckons a landscape and not a
 planet; and it is not built to forecast. Against Madingley it is almost a
 mirror image. Madingley has animals as cohorts and plants as stocks, over
 the whole Earth in monthly steps. This model has both plants and animals
-as individuals with inheritance, in six square kilometres in hourly steps,
+as individuals with inheritance, in six and a half square kilometres in hourly steps,
 with water and nitrogen as cycles of their own.
 
 With Daisyworld it shares the question of organisms that shape their own
@@ -226,7 +229,7 @@ whether it grows with the numbers of the real world.
 An equation fits on a line. An individual-based model is a program, and
 the descriptions of such models in papers were hard to write, hard to read
 and often incomplete, so that the model could not be rebuilt by anyone
-else. In 2006 Volker Grimm and 27 co-authors proposed a standard protocol,
+else \parencites{grimm-2006}[sec.~1.1]{grimm-2020}. In 2006 Volker Grimm and 27 co-authors proposed a standard protocol,
 ODD, for Overview, Design concepts and Details \parencite{grimm-2006}; it
 was revised in 2010 and 2020 \parencite{grimm-2010, grimm-2020}. In its
 2020 form it has
