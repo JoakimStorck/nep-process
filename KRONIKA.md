@@ -2882,6 +2882,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0453~~ | följandet: mängden av celler en kandidat når torrskodd byggs först när kandidaten ska följa, inte för alla varje tick; bitlik | prestanda | **klart**, se nedan — 3 000 djur 230,6 → 221,8 ms/tick (−3,8 %) |
 | ~~0454~~ | det sociala läget som kolumner: grannträffen, grannminnet, sällskapet, flockens medelkurs, det hörda ropet och sällskapsbehovet; bitlik | lagring, P12 E4 | **klart**, se nedan — 3 000 djur 211,3 → 220,9 ms/tick (+4,5 %, lagringens kostnad före kärnan) |
 | ~~0455~~ | sensorernas sektorfält (föda, kadaver, vinklar) skrivs av till djurets rad vid synrundan; valet läser dem som matriser i stället för att samla per djur; bitlik | prestanda, P12 E4 | **klart**, se nedan — 3 000 djur 222,1 → 218,4 ms/tick (−1,7 %) |
+| ~~0456~~ | instrumentens krok efter anspråken (`agent.ANSPRAKENS_KROKAR`): kontakterna, vattnet och arbitreringen lindar inte längre `_samla_anspravk`; bitlik | instrument, P12 E4 | **klart**, se nedan — statistiken oförändrad |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3117,6 +3118,32 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Instrumentens krok efter anspråken (0456)
+
+Instrument. Bitlik. Förberedelse för anspråkens kärna, som 0432 var för
+valets.
+
+**Funnet** när kärnan prövades: bitprovets utskrifter skilde i 40 rader
+i tre körningar, fast sluttillståndet och alla jämförelseverktyg var
+lika. Tre instrument i `run_headless.py` (`instrument_contacts`,
+`instrument_vatten`, `instrument_steering`) lindade
+`Agent._samla_anspravk`, och djuren som kärnan räknar anropar aldrig den
+metoden. Arbitreringen bokförde 44 591 agenttick i stället för 122 167.
+
+**Ändringen.** `agent.ANSPRAKENS_KROKAR` är en lista med funktioner
+`krok(agent, world, anspråk)`, som `_plan_fore_valet` anropar en gång
+per djur när anspråken är samlade. De tre instrumenten lägger sig där i
+stället för att linda metoden. Vad de bokför är oförändrat.
+
+**Mätt:** bitprovet mot 115bd33, med statistiken i utskriften: diff 0 i
+alla fyra körningarna, invariantsviten godkänd; `dumpkoll.sh` lika;
+`beslutkoll.py` störd 0 fel; rökprovet godkänt.
+
+**Kvar:** tre äldre engångsverktyg under `runs/` lindar samma metoder
+(`malavstand/probe_mal.py`, `p0395/tid.py`, `takter/vilbeslut.py`). De
+är inte ändrade; den som kör dem med anspråkens kärna på ska sätta
+`population.ANSPRAK_I_KARNA = False`.
 
 ### Sektorfälten i djurets rad (0455)
 

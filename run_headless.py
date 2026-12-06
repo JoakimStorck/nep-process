@@ -88,15 +88,14 @@ def instrument_contacts() -> None:
 
     from agent import Agent
 
-    # Lindade `_apply_reflex_drives` fram till steg 3. Den metoden finns inte
-    # längre; `_samla_anspravk` anropas på exakt samma ställe i kedjan, en gång
-    # per levande agent och tick, och har samma egenskap: den ser
-    # `_cached_agent_hit` efter sensingen.
-    orig = Agent._samla_anspravk
+    # Lindade `_samla_anspravk` till 0456. Kroken efter anspråken
+    # (`agent.ANSPRAKENS_KROKAR`) anropas på samma ställe i kedjan, en gång
+    # per levande agent och tick, och ser `_cached_agent_hit` efter
+    # sensingen.
+    import agent as _agentmod
     st = _C["state"]
 
-    def wrapped(self, *ar, **kw):
-        out = orig(self, *ar, **kw)
+    def krok(self, world, anskrav):
         _C["agenttick"] += 1
         hit = getattr(self, "_cached_agent_hit", None)
         nid = 0
@@ -116,9 +115,8 @@ def instrument_contacts() -> None:
             st[key] = (nid, 1 if nid else 0)
             if nid:
                 _C["i_kontakt"] += 1
-        return out
 
-    Agent._samla_anspravk = wrapped
+    _agentmod.ANSPRAKENS_KROKAR.append(krok)
 
 
 # ---------------------------------------------------------------------------
@@ -294,9 +292,9 @@ def instrument_vatten() -> None:
     import styrning as _st
     from agent import Agent
 
-    orig = Agent._samla_anspravk
+    import agent as _agentmod
 
-    def wrapped(self, world, *ar, **kw):
+    def krok(self, world, anskrav):
         sens = getattr(self, "sensors", None)
         aB = getattr(sens, "_acc_dir_B", None) if sens is not None else None
         aC = getattr(sens, "_acc_dir_C", None) if sens is not None else None
@@ -324,9 +322,8 @@ def instrument_vatten() -> None:
                     torr = (kost <= 0.0) & (combo >= 0.5 * b)
                     if bool(_np.any(torr)):
                         _W["billigare"] += 1
-        return orig(self, world, *ar, **kw)
 
-    Agent._samla_anspravk = wrapped
+    _agentmod.ANSPRAKENS_KROKAR.append(krok)
 
 
 # ---------------------------------------------------------------------------
@@ -695,8 +692,9 @@ def instrument_drift() -> None:
 
 def instrument_steering() -> None:
     """
-    Bokför arbitreringen. Lindar metoden som bygger anspråken och hakar i
-    kroken efter valet (`agent.EFTER_VALET`, 0432); ingen av dem ändras.
+    Bokför arbitreringen. Hakar i kroken efter anspråken
+    (`agent.ANSPRAKENS_KROKAR`, 0456) och kroken efter valet
+    (`agent.EFTER_VALET`, 0432); ingen metod lindas.
     Kroken och inte en lindning av `_valj_anspravk`, så att bokföringen
     följer med när valet görs på annat håll än i den metoden.
     """
@@ -708,12 +706,9 @@ def instrument_steering() -> None:
     import agent as _agentmod
     from agent import Agent
 
-    orig_samla = Agent._samla_anspravk
-
     from agent import NATTENS_VACKARE
 
-    def wrapped_samla(self, *ar, **kw):
-        A = orig_samla(self, *ar, **kw)
+    def efter_anspraken(self, world, A):
         # Bara de anspråk som tävlar räknas (0403): hos det vilande djuret
         # väcker bara hot, kyla och svält (0391), och de andra filtreras bort
         # i `plan_actions` innan valet. Närvaron var annars de vilandes
@@ -725,7 +720,6 @@ def instrument_steering() -> None:
         _S["n_anskrav"] += len(A)
         for a in A:
             _s_hist(_S["styrka"], a[0], float(a[2]))
-        return A
 
     def efter_valet(self, namn):
         _mat_riktning(self)
@@ -738,7 +732,7 @@ def instrument_steering() -> None:
             _S_W[1] += 1
         _S["forra"][aid] = namn
 
-    Agent._samla_anspravk = wrapped_samla
+    _agentmod.ANSPRAKENS_KROKAR.append(efter_anspraken)
     _agentmod.EFTER_VALET = efter_valet
 
 

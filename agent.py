@@ -147,6 +147,12 @@ NATTENS_VACKARE = frozenset(("flykt", "nedkylning", "svält"))
 # den här ticken, `_vackt`, `_dir_food` och `_dir_vinnare` ännu den förra.
 # `None` utan instrument. Bara mätning: kroken får inte skriva i djuret.
 EFTER_VALET = None
+# Instrumentens krokar efter anspråken (0456). Varje funktion i listan
+# anropas `krok(agent, world, anspråk)` en gång per levande djur och tick,
+# när djurets anspråk är samlade, med listan av anspråk som
+# `_samla_anspravk` lämnar den. Instrumenten lindade förut den metoden;
+# kroken följer med när anspråken räknas på annat håll än där.
+ANSPRAKENS_KROKAR: list = []
 
 @dataclass
 class AgentParams:
@@ -5799,6 +5805,8 @@ class Agent:
             Tloc=Tloc,
             hunger=hunger,
         )
+        for _krok in ANSPRAKENS_KROKAR:
+            _krok(self, world, anskrav)
         return anskrav, Tloc
 
     def plan_actions(
