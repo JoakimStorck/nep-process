@@ -144,7 +144,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `budyko-1974` | 15 | Budyko (1974). Climate and Life | post | – |  |  |
 | ‡ | `bullock-2017` | 19 | Bullock m.fl. (2017). A synthesis of empirical plant dispersal kernels | fulltext | inkommande | [doi](https://doi.org/10.1111/1365-2745.12666) | maskingranskad 6 dec (omg. 3): stämmer |
 | † | `burks-1969` | 07 | Burks (1969). Von Neumann's Self-Reproducing Automata | fulltext (gissad) | – |  |  |
-| ‡ | `campione-2012` | 21 | Campione & Evans (2012). A universal scaling relationship between body mass and proximal lim… | fulltext | inkommande | [doi](https://doi.org/10.1186/1741-7007-10-60) |  |
+| ‡ | `campione-2012` | 21 | Campione & Evans (2012). A universal scaling relationship between body mass and proximal lim… | fulltext | inkommande | [doi](https://doi.org/10.1186/1741-7007-10-60) | maskingranskad 6 dec (omg. 5): stämmer |
 | ‡ | `canadell-1996` | 18 | Canadell m.fl. (1996). Maximum rooting depth of vegetation types at the global scale | fulltext | inkommande | [doi](https://doi.org/10.1007/BF00329030) | maskingranskad 6 dec (omg. 2): stämmer |
 | † | `carbone-2005` | 21 | Carbone m.fl. (2005). How Far Do Animals Go? Determinants of Day Range in Mammals | sammanfattning | – | [doi](https://doi.org/10.1086/426790) |  |
 | † | `carranza-2004` | 20 | Carranza m.fl. (2004). Disposable-soma senescence mediated by sexual selection in an ungulate | sammanfattning | – | [doi](https://doi.org/10.1038/nature03004) |  |
@@ -173,7 +173,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `csr-nd` | 13 | Research (u.å.). Earth's Gravity Definition | fulltext | – | [url](https://web.archive.org/web/2019/http://www2.csr.utexas.edu/grace/gravity/gravity_definition.html) |  |
 | † | `culling-1960` | 13 | Culling (1960). Analytical Theory of Erosion | sammanfattning | – | [doi](https://doi.org/10.1086/626663) |  |
 | ‡ | `danis-2024` | 20 | Danis & Rokas (2024). The evolution of gestation length in eutherian mammals | fulltext | inkommande | [doi](https://doi.org/10.1098/rspb.2024.1412) | maskingranskad 6 dec (omg. 4): stämmer |
-| † | `danowitz-2015` | 21 | Danowitz m.fl. (2015). Fossil evidence and stages of elongation of the emphGiraffa camelop… | fulltext | – | [doi](https://doi.org/10.1098/rsos.150393) |  |
+| † | `danowitz-2015` | 21 | Danowitz m.fl. (2015). Fossil evidence and stages of elongation of the emphGiraffa camelop… | fulltext | – | [doi](https://doi.org/10.1098/rsos.150393) | maskingranskad 6 dec (omg. 5): stämmer |
 | ‡ | `darwin-1859` | 19 | Darwin (1859). On the Origin of Species by Means of Natural Selection, or the Pres… | fulltext | inkommande | [url](http://darwin-online.org.uk/content/frameset?itemID=F373&viewtype=text&pageseq=1) | maskingranskad 6 dec (omg. 3): stämmer |
 | ‡ | `davidson-2006` | 16 | Davidson & Janssens (2006). Temperature sensitivity of soil carbon decomposition and feedbacks … | fulltext | inkommande | [doi](https://doi.org/10.1038/nature04514) | maskingranskad 6 dec: stämmer |
 | † | `daviesbarnard-2020` | 16 | Davies-Barnard & Friedlingstein (2020). The Global Distribution of Biological Nitrogen Fixation in Terrestr… | sammanfattning | – | [doi](https://doi.org/10.1029/2019gb006387) |  |
@@ -188,7 +188,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `dewit-1958` | 17 | de Wit (1958). Transpiration and crop yields | fulltext | – | [url](https://edepot.wur.nl/186445) |  |
 | † | `dewitte-2010` | 17 | de Witte & Stöcklin (2010). Longevity of clonal plants: why it matters and how to measure it | hamtverktyg | – | [doi](https://doi.org/10.1093/aob/mcq191) |  |
 | † | `dewoody-2008` | 17 | DeWoody m.fl. (2008). ``Pando'' Lives: Molecular Genetic Evidence of a Giant Aspen Clone … | sammanfattning | – | [doi](https://doi.org/10.3398/1527-0904-68.4.493) |  |
-| ‡ | `dick-2017` | 21 | Dick & Clemente (2017). Where Have All the Giants Gone? How Animals Deal with the Problem o… | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pbio.2000473) |  |
+| ‡ | `dick-2017` | 21 | Dick & Clemente (2017). Where Have All the Giants Gone? How Animals Deal with the Problem o… | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pbio.2000473) | maskingranskad 6 dec (omg. 5): stämmer |
 | ‡ | `dixon-1895` | 18 | Dixon & Joly (1895). On the ascent of sap | fulltext | inkommande | [doi](https://doi.org/10.1098/rstb.1895.0012) | maskingranskad 6 dec (omg. 2): stämmer |
 | ‡ | `dodds-2001` | 20 | Dodds m.fl. (2001). Re-examination of the ``3/4-law'' of Metabolism | fulltext | inkommande | [doi](https://doi.org/10.1006/jtbi.2000.2238) | maskingranskad 6 dec (omg. 4): stämmer |
 | † | `dolman-2014` | 14 | Dolman m.fl. (2014). Fifty years since Monteith's 1965 seminal paper: the emergence of g… | sammanfattning | – | [doi](https://doi.org/10.1002/eco.1505) |  |
@@ -223,11 +223,11 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `fraser-1957` | 08 | Fraser (1957). Simulation of Genetic Systems by Automatic Digital Computers. I. In… | post (gissad) | – | [doi](https://doi.org/10.1071/BI9570484) |  |
 | ‡ | `fristoe-2015` | 20 | Fristoe m.fl. (2015). Metabolic heat production and thermal conductance are mass-independ… | fulltext | inkommande | [doi](https://doi.org/10.1073/pnas.1521662112) | maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad |
 | † | `gabriel-1962` | 14 | Gabriel & Neumann (1962). A Markov chain model for daily rainfall occurrence at Tel Aviv | sammanfattning | – | [doi](https://doi.org/10.1002/qj.49708837511) |  |
-| ‡ | `galilei-1638` | 21 | Galilei (1914). Dialogues Concerning Two New Sciences | fulltext | inkommande |  |  |
+| ‡ | `galilei-1638` | 21 | Galilei (1914). Dialogues Concerning Two New Sciences | fulltext | inkommande |  | maskingranskad 6 dec (omg. 5): stämmer |
 | † | `galin-2019` | 13 | Galin m.fl. (2019). A Review of Digital Terrain Modeling | fulltext | – | [doi](https://doi.org/10.1111/cgf.13657) |  |
 | † | `gardner-1970` | 07 | Gardner (1970). Mathematical Games: The Fantastic Combinations of John Conway's New… | post (gissad) | – | [doi](https://doi.org/10.1038/scientificamerican1070-120) |  |
 | † | `gardner-1971` | 07 | Gardner (1971). Mathematical Games | post (gissad) | – | [doi](https://doi.org/10.1038/scientificamerican0271-112) |  |
-| ‡ | `garland-1983b` | 21 | Garland (1983). The relation between maximal running speed and body mass in terrest… | fulltext | inkommande | [doi](https://doi.org/10.1111/j.1469-7998.1983.tb02087.x) |  |
+| ‡ | `garland-1983b` | 21 | Garland (1983). The relation between maximal running speed and body mass in terrest… | fulltext | inkommande | [doi](https://doi.org/10.1111/j.1469-7998.1983.tb02087.x) | maskingranskad 6 dec (omg. 5): anmärkning, rättad eller noterad |
 | † | `gautrais-2007` | 23 | Gautrais m.fl. (2007). Allelomimetic synchronization in Merino sheep | post | – |  |  |
 | † | `gear-1984` | 03 | Gear & Wells (1984). Multirate linear multistep methods | post (gissad) | – | [doi](https://doi.org/10.1007/BF01934907) |  |
 | † | `gersani-2001` | 18 | Gersani m.fl. (2001). Tragedy of the commons as a result of root competition | sammanfattning | – | [doi](https://doi.org/10.1046/j.0022-0477.2001.00609.x) |  |
@@ -253,7 +253,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `grubb-1977` | 19 | Grubb (1977). The Maintenance of Species-Richness in Plant Communities: The Impor… | sammanfattning | – | [doi](https://doi.org/10.1111/j.1469-185x.1977.tb01347.x) |  |
 | † | `hadley-1735` | 14 | Hadley (1735). Concerning the cause of the general trade-winds | fulltext | – | [doi](https://doi.org/10.1098/rstl.1735.0014) |  |
 | † | `hairer-1996` | 03 | Hairer & Wanner (1996). Solving Ordinary Differential Equations II: Stiff and Differential-… | post (gissad) | – | [doi](https://doi.org/10.1007/978-3-642-05221-7) |  |
-| ‡ | `haldane-1927` | 21 | Haldane (1927). On Being the Right Size | fulltext | inkommande |  |  |
+| ‡ | `haldane-1927` | 21 | Haldane (1927). On Being the Right Size | fulltext | inkommande |  | maskingranskad 6 dec (omg. 5): stämmer |
 | † | `hamilton-1971` | 23 | Hamilton (1971). Geometry for the selfish herd | post | – |  |  |
 | ‡ | `hamon-2025` | 12 | Hamon m.fl. (2025). Discovering sensorimotor agency in cellular automata using diversit… | sammanfattning (gissad) | inkommande | [doi](https://doi.org/10.1126/sciadv.adp0834) | maskingranskad 6 dec: stämmer |
 | † | `hanski-1999` | 02 | Hanski (1999). Metapopulation Ecology | post (gissad) | – | [doi](https://doi.org/10.1093/oso/9780198540663.001.0001) |  |
@@ -288,7 +288,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `hudson-2013` | 20 | Hudson m.fl. (2013). The relationship between body mass and field metabolic rate among i… | fulltext | inkommande | [doi](https://doi.org/10.1111/1365-2656.12086) | maskingranskad 6 dec (omg. 4): stämmer |
 | † | `hughes-2024` | 12 | Hughes m.fl. (2024). Position: Open-Endedness Is Essential for Artificial Superhuman Int… | fulltext (gissad) | – |  |  |
 | † | `huston-1992` | 10 | Huston (1992). Individual-Based Forest Succession Models and the Theory of Plant C… | post (gissad) | – | [doi](https://doi.org/10.1007/978-1-4757-0869-1_18) |  |
-| ‡ | `huxley-1932` | 21 | Huxley (1932). Problems of Relative Growth | fulltext | inkommande |  |  |
+| ‡ | `huxley-1932` | 21 | Huxley (1932). Problems of Relative Growth | fulltext | inkommande |  | maskingranskad 6 dec (omg. 5): anmärkning, rättad eller noterad |
 | † | `iwasa-1985` | 18 | Iwasa m.fl. (1985). Tree height and crown shape, as results of competitive games | post | – |  |  |
 | ‡ | `jackson-1996` | 18 | Jackson m.fl. (1996). A global analysis of root distributions for terrestrial biomes | fulltext | inkommande | [doi](https://doi.org/10.1007/BF00333714) | maskingranskad 6 dec (omg. 2): stämmer |
 | † | `jakobsson-2000` | 19 | Jakobsson & Eriksson (2000). A comparative study of seed number, seed size, seedling size and re… | sammanfattning | – | [doi](https://doi.org/10.1034/j.1600-0706.2000.880304.x) |  |
@@ -486,11 +486,11 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `taylor-2016` | 12 | Taylor m.fl. (2016). Open-Ended Evolution: Perspectives from the OEE Workshop in York | sammanfattning (gissad) | inkommande | [doi](https://doi.org/10.1162/artl_a_00210) | maskingranskad 6 dec: stämmer |
 | † | `telewski-2002` | 19 | Telewski & Zeevaart (2002). The 120-yr period for Dr. Beal's seed viability experiment | sammanfattning | – | [doi](https://doi.org/10.3732/ajb.89.8.1285) |  |
 | † | `tempesti-1995` | 07 | Tempesti (1995). A New Self-Reproducing Cellular Automaton Capable of Construction a… | fulltext (gissad) | – | [doi](https://doi.org/10.1007/3-540-59496-5_325) |  |
-| ‡ | `tennant-2014` | 21 | Tennant & MacLeod (2014). Snout Shape in Extant Ruminants | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pone.0112035) |  |
+| ‡ | `tennant-2014` | 21 | Tennant & MacLeod (2014). Snout Shape in Extant Ruminants | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pone.0112035) | maskingranskad 6 dec (omg. 5): stämmer |
 | † | `thinmatrix-2018` | 11 | ThinMatrix (2018). Equilinox | post (gissad) | – | [url](https://store.steampowered.com/app/853550/Equilinox/) |  |
 | † | `thom-1993` | 18 | Thom & Bryant (1993). Effects of Grazing Management on Grass Tiller Density Characteristi… | sammanfattning | – | [url](https://uknowledge.uky.edu/igc/1993/session21/21) |  |
 | † | `thomas-2002` | 07 | Thomas (2002). Games, Life and the Game of Life | post (gissad) | – | [url](https://plus.maths.org/content/games-life-and-game-life) |  |
-| ‡ | `thompson-1917` | 21 | Thompson (1917). On Growth and Form | fulltext | inkommande | [doi](https://doi.org/10.5962/bhl.title.11332) |  |
+| ‡ | `thompson-1917` | 21 | Thompson (1917). On Growth and Form | fulltext | inkommande | [doi](https://doi.org/10.5962/bhl.title.11332) | maskingranskad 6 dec (omg. 5): stämmer |
 | † | `thompson-1979` | 19 | Thompson & Grime (1979). Seasonal Variation in the Seed Banks of Herbaceous Species in Ten C… | sammanfattning | – | [doi](https://doi.org/10.2307/2259220) |  |
 | † | `thomson-2011` | 19 | Thomson m.fl. (2011). Seed dispersal distance is more strongly correlated with plant heig… | sammanfattning | – | [doi](https://doi.org/10.1111/j.1365-2745.2011.01867.x) |  |
 | † | `thornley-2011` | 17 | Thornley (2011). Plant growth and respiration re-visited: maintenance respiration de… | fulltext | – | [doi](https://doi.org/10.1093/aob/mcr238) |  |
@@ -499,7 +499,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `turnbull-2000` | 19 | Turnbull m.fl. (2000). Are plant populations seed-limited? A review of seed sowing experim… | sammanfattning | – | [doi](https://doi.org/10.1034/j.1600-0706.2000.880201.x) |  |
 | † | `twarakavi-2009` | 15 | Twarakavi m.fl. (2009). An Objective Analysis of the Dynamic Nature of Field Capacity | sammanfattning | – | [doi](https://doi.org/10.1029/2009WR007944) |  |
 | ‡ | `uden-1982` | 20 | Uden & Van Soest (1982). Comparative digestion of timothy (emphPhleum pratense) fibre by rum… | fulltext | inkommande | [doi](https://doi.org/10.1079/BJN19820035) | maskingranskad 6 dec (omg. 4): stämmer |
-| ‡ | `varelalasheras-2011` | 21 | Varela-Lasheras m.fl. (2011). Breaking evolutionary and pleiotropic constraints in mammals: On sl… | fulltext | inkommande | [doi](https://doi.org/10.1186/2041-9139-2-11) |  |
+| ‡ | `varelalasheras-2011` | 21 | Varela-Lasheras m.fl. (2011). Breaking evolutionary and pleiotropic constraints in mammals: On sl… | fulltext | inkommande | [doi](https://doi.org/10.1186/2041-9139-2-11) | maskingranskad 6 dec (omg. 5): stämmer |
 | † | `venable-2007` | 19 | Venable (2007). Bet Hedging in a Guild of Desert Annuals | sammanfattning | – | [doi](https://doi.org/10.1890/06-1495) |  |
 | ‡ | `vicsek-1995` | 09 | Vicsek m.fl. (1995). Novel Type of Phase Transition in a System of Self-Driven Particles | post (gissad) | inkommande | [doi](https://doi.org/10.1103/PhysRevLett.75.1226) | maskingranskad 6 dec: stämmer |
 | † | `vilcek-2016` | 14 | Vilček m.fl. (2016). Minimal change of thermal continentality in Slovakia within the per… | fulltext | – | [doi](https://doi.org/10.5194/esd-7-735-2016) |  |
