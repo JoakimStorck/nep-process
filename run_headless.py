@@ -695,18 +695,20 @@ def instrument_drift() -> None:
 
 def instrument_steering() -> None:
     """
-    Bokför arbitreringen. Lindar de två metoder som bygger och väljer
-    anspråk; ingen av dem ändras.
+    Bokför arbitreringen. Lindar metoden som bygger anspråken och hakar i
+    kroken efter valet (`agent.EFTER_VALET`, 0432); ingen av dem ändras.
+    Kroken och inte en lindning av `_valj_anspravk`, så att bokföringen
+    följer med när valet görs på annat håll än i den metoden.
     """
     global _INSTRUMENTED_STEERING
     if _INSTRUMENTED_STEERING:
         return
     _INSTRUMENTED_STEERING = True
 
+    import agent as _agentmod
     from agent import Agent
 
     orig_samla = Agent._samla_anspravk
-    orig_valj = Agent._valj_anspravk
 
     from agent import NATTENS_VACKARE
 
@@ -725,10 +727,8 @@ def instrument_steering() -> None:
             _s_hist(_S["styrka"], a[0], float(a[2]))
         return A
 
-    def wrapped_valj(self, anskrav, *ar, **kw):
-        out = orig_valj(self, anskrav, *ar, **kw)
+    def efter_valet(self, namn):
         _mat_riktning(self)
-        namn = out[3]
         if namn:
             e = _S["vinnare"].get(namn, 0)
             _S["vinnare"][namn] = e + 1
@@ -737,10 +737,9 @@ def instrument_steering() -> None:
             _S["byten"] += 1
             _S_W[1] += 1
         _S["forra"][aid] = namn
-        return out
 
     Agent._samla_anspravk = wrapped_samla
-    Agent._valj_anspravk = wrapped_valj
+    _agentmod.EFTER_VALET = efter_valet
 
 
 _INSTRUMENTED = False

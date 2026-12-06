@@ -2863,6 +2863,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0429~~ | den torra vägens kedja (0427) i en numbakärna, prestanda, bitlik | prestanda | **klart**, se nedan — 26,7 → 25,0 ms/tick i rökprovet |
 | ~~0430~~ | följandets siktprov (0425) samlat över paren, prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 500 → 419 ms/tick, rökprovet 23,7 → 19,9 |
 | ~~0431~~ | tuggorna för alla djur i en kärna (P12 E3 vidare), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 429 → 380 ms/tick |
+| ~~0432~~ | arbitreringens bokföring (`--stats`) lindade `Agent._valj_anspravk` och skulle tystna när valet görs i en kärna; nu en krok efter valet, `agent.EFTER_VALET` | instrument, P12 | **klart**, se nedan — bitprovet diff 0 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3093,6 +3094,25 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Bokföringen av valet i en krok (0432)
+
+P12, förarbete till E4a. Instrument och bitlik.
+
+**Vad som var fel.** `run_headless.instrument_steering` (`--stats`) bokförde
+vinnaren, bytena och riktningsfördelningen genom att linda
+`Agent._valj_anspravk`. En kärna som gör valet för alla djur går förbi den
+metoden, och bokföringen hade tystnat utan att något gick sönder.
+
+**Ändringen.** `agent.EFTER_VALET` är en krok, `None` utan instrument.
+`plan_actions` anropar den med `(djuret, vinnarens namn)` direkt efter
+`_valj_anspravk`, alltså i samma läge som lindningen läste djuret:
+`_sittande`, `_bunden_*` och `_dir_prof` gäller den här ticken, `_dir_food`
+ännu den förra. Instrumentet sätter kroken i stället för att linda metoden.
+Lindningen av `_samla_anspravk` står kvar.
+
+**Mätt:** bitprovet mot 0239fc6 ger diff 0 i alla fyra körningarna (87, 86,
+83 och 33 rader, med `--stats`), invariantsviten godkänd.
 
 ### Tuggorna för alla djur i en kärna (0431)
 

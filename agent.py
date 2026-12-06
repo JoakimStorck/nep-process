@@ -141,6 +141,12 @@ BETE_INGEN = ("ingen tugga",)
 # trösklar. Inte kontaktropet.
 NATTENS_VACKARE = frozenset(("flykt", "nedkylning", "svält"))
 
+# Instrumentens krok efter valet (0432). `EFTER_VALET(agent, namn)` anropas
+# när djurets val är gjort: `_sittande`, `_bunden_*` och `_dir_prof` gäller
+# den här ticken, `_vackt`, `_dir_food` och `_dir_vinnare` ännu den förra.
+# `None` utan instrument. Bara mätning: kroken får inte skriva i djuret.
+EFTER_VALET = None
+
 @dataclass
 class AgentParams:
     # ------------------------
@@ -5711,6 +5717,8 @@ class Agent:
             anskrav = [k for k in anskrav if k[0] in NATTENS_VACKARE]
         turn, thrust, explore_drive, _vinnare = self._valj_anspravk(
             anskrav, thrust, explore_drive)
+        if EFTER_VALET is not None:
+            EFTER_VALET(self, _vinnare)
         self._vackt = bool(self._sover and _vinnare)
         if self._vilar and not _vinnare:
             thrust = 0.0
