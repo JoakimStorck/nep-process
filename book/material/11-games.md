@@ -339,3 +339,676 @@ referensvärlden (CLAUDE.md, tidsåtgång; kapitel 3).
   2018, Bibites 2025 på Steam (projektet från 2017), Dwarf Fortress 2006.
   (5) Stommens formulering om Spore håller, och har nu belägg i Zimmer 2008
   och (i andra hand) Bohannon 2008.
+
+
+---
+
+# Kapitel 11 (The Games) — källpass 6 december 2026
+
+Kapitelfil: `book/chapters/11-games.tex` (187 rader, läst i sin helhet).
+Radnummer avser den filen. Arbetsfiler: `k11/dl/` (hämtat), `k11/txt/`
+(text), `k11/bin/h2t.py` (html till text). Klientnamn vid all hämtning:
+`kallpass/1.0 (bibliographic check)`.
+
+**Det viktigaste förbehållet först.** SimEarths manual (`bremer-1990`), som
+bär nästan hela avsnittet "Simulated planets" (r. 18–39, två ordagranna
+citat, och r. 60–66 i modellrutan), har **inte** kunnat prövas. Den enda
+fria kopian hos Internet Archive (`Mac_SimEarth_manual`) är en
+tredjepartsuppladdning (uppladdare en privatperson, samling *folkscanomy*),
+alltså varken arkivets egen skanning eller utgivarens uppladdning, och
+reglerna tillåter då inte hämtning. Arkivets egen skanning
+(`simearthlivingpl0000unse`, Maxis 1993, 230 bilder) är utlåningsspärrad
+och svarade 401. Alla ställen som vilar på manualen står därför som EJ
+PRÖVAD; där en annan läst källa säger samma sak anges det.
+
+---
+
+## 1. De redan citerade källorna (17 nycklar)
+
+### 1.1 bremer-1990 — SimEarth, manualen
+Läsnivå nu: **post** (oförändrad). Inte hämtad, se ovan. Biblioteksposten
+hos Internet Archive för arkivets egen skanning ger: titel "SimEarth the
+living planet", utgivare "Orinda, CA : Maxis", år 1993 (en senare
+Macintosh-upplaga). Författarnamnet Michael Bremer och året 1990 står inte i
+den posten.
+
+| rad | kapitlet säger | dom |
+|---|---|---|
+| 18 | SimEarth gavs ut av Maxis 1990 | EJ PRÖVAD (Maxis och Orinda belagt i biblioteksposten; året 1990 inte) |
+| 19–20 | upphovsraden: Wright och Haslam, "design assistance" Lovelock | EJ PRÖVAD. Förenligt med Kelly 1994, kap. 13: Wright är "the author of SimCity and coauthor of SimEarth" [läst i fulltext] |
+| 20–22 | inledning av Lovelock; spelet bygger på hans Gaia-teori | EJ PRÖVAD. Kelly 1994, kap. 13: "SimEarth was meant to model Lovelock's and Margulis's Gaia hypothesis" [läst i fulltext] — observera *och Margulis* |
+| 22–26 | planeten räknas som helhet; fyra tidsskalor; tio miljoner år per cykel | EJ PRÖVAD |
+| 26–28 | femton klasser om sexton arter; en symbol är en population | EJ PRÖVAD |
+| 28–30 | Daisyworld ingår som scenario | EJ PRÖVAD |
+| 32–34 | citatet "As a simulation of a real planetary system, SimEarth is a rough caricature---an extreme simplification." | EJ PRÖVAD (ordalydelsen okontrollerad) |
+| 34–37 | "Biases": Gaia omstridd; intelligens som fördel; "we might just be flattering ourselves" | EJ PRÖVAD (ordalydelsen okontrollerad) |
+| 37–39 | Maxis kallade det *software toy*; tennismatchen och bollen | Tennis- och bolliknelsen EJ PRÖVAD. Själva begreppet STÄMMER mot två andra lästa källor: grand-1997 avsnitt 2.2 (rapporten s. 2): "Maxis pioneered the concept of 'software toys' as opposed to 'computer games'… a game is usually played in one (extended) session, until an 'end condition' is reached, and a score or high-score is awarded; in contrast, use of a toy does not imply a score or an aim"; Kelly 1994 kap. 13: "Because Sim games are so hard to control, he likes to call them Software Toys… You don't win, any more than you might win at gardening." |
+| 60–61 (modellrutan) | spelaren får energi varje cykel | EJ PRÖVAD |
+
+### 1.2 watson-1983 — Watson & Lovelock, Daisyworld
+Läsnivå nu: **fulltext** (s. 284 läst). Filen fanns redan:
+`refs/inkommande/Biological homeostasis of the global environment the parable of Daisyworld.pdf`
+(Taylor & Francis nyutgåva, samma artikel; filnamnet följer inte
+nyckelregeln — byt gärna till `watson-1983.pdf`, jag har inte rört den).
+
+- r. 28–29, "Lovelock's own toy model, Daisyworld": **STÄMMER** i sak.
+  Sammanfattningen s. 284: modellen "was first described by Lovelock
+  (1982)". Ordet "toy model" är kapitlets; artikeln kallar den "parable".
+- Postens DOI 10.1111/j.1600-0889.1983.tb00031.x finns hos Crossref
+  (Tellus B 35B(4):284–289, september 1983). Pdf:en bär den nyare DOI:n
+  10.3402/tellusb.v35i4.14616 för samma artikel. Inget fel i posten.
+
+### 1.3 maxis-1992 — Maxis pressmaterial april 1992
+Läsnivå nu: **fulltext** (`refs/inkommande/maxis-1992.pdf`, 19 s., skannat
+arkivdokument; brevet s. 1 och bladet "SimLife Background" s. 2–3 lästa;
+resten av filen gäller SimAnt-utställningen).
+
+- r. 41, "designed by Ken Karakotsios": **STÄMMER**. "Designed by Ken
+  Karakotsios, a well-known Apple developer." (s. 3)
+- r. 41–45, "Maxis announced it as the first evolutionary simulator scaled
+  to personal computers…": **STÄMMER**. "SimLife is the first evolutionary
+  simulator scaled to personal computers." "Every environmental and
+  biological factor is open to change…" "The genetic makeup of the organisms
+  within the system can be created from scratch so players can observe the
+  evolution and mutation of their uniquely imagined creatures." "…species
+  that evolve - or become extinct" (s. 2).
+- r. 41, "SimLife followed in 1992": **AVVIKER / inte belagt**. Bladet säger
+  bara "scheduled for release in mid-1992" och "Now in beta format, SimLife
+  will be released in mid-1992 for Macintosh computers"; brevet (20 april
+  1992) säger "plans to release … this summer". Det är en plan, inte en
+  utgivning. Grand m.fl. anger "SimLife by Maxis, released in 1993"
+  (grand-1997, avsnitt 2.2), och recensionen i COMPUTE! är från augusti
+  1993. Se förslag 5.1.
+
+### 1.4 fishkind-1993 — COMPUTE! nr 155
+Läsnivå nu: **fulltext** (webbtext hos atarimagazines.com, hela
+recensionen; sparad `k11/txt/fishkind-1993.txt`). Sidhuvudet: "COMPUTE!
+ISSUE 155 / AUGUST 1993 / PAGE 93", rubrik "SimLife", "by Beth C.
+Fishkind". Posten stämmer.
+
+- r. 41–45 (samciterad med maxis-1992): **STÄMMER** för det den bär: "You
+  build an ecosystem and fill it with life, then test your world by changing
+  genetics and/or messing with the laws of physics." Orden "first
+  evolutionary simulator" och "from scratch" står bara i maxis-1992.
+  Recensionen ger undertiteln "The Genetic Playground", sex färdiga
+  scenarier, laborationsbok och litteraturlista.
+
+### 1.5 adams-2006 — Dwarf Fortress (spelet)
+Läsnivå nu: **fulltext** av utgivarens sidor (bay12games.com/dwarves/ och
+features.html, sparade som text). r. 47–49: se 1.6; utvecklingsloggen på
+huvudsidan har rubriken "2006 Log" som äldsta år. Sidan features.html bär
+dessutom: "A dynamic weather model tracks wind, humidity and air masses…"
+och "Over two hundred rock and mineral types … placed in their proper
+geological environments."
+
+### 1.6 harris-2008 — intervjun med Tarn Adams
+Läsnivå nu: **fulltext** (gamedeveloper.com, hela intervjun; daterad
+"February 27, 2008", "John Harris, Contributor").
+
+- r. 47–48, "the brothers Tarn and Zach Adams": **STÄMMER** ("programmer
+  Tarn 'Toady One' Adams and his brother Zach").
+- r. 48, "first released in 2006": **STÄMMER** ("I finally got it out in
+  August 2006").
+- r. 50–53, höjdkarta, temperatur, regn, erosion: **STÄMMER**. "First, it
+  uses midpoint displacement to make an elevation map. It also makes a
+  temperature map (biased by elevation and latitude) and a rainfall map
+  (which it later biases with orographic precipitation, rain shadows, that
+  sort of thing)." "It picks out the bases of the mountains … then it runs
+  temporary river paths out from there … until it get to the ocean … This
+  will generally leave some good channels to the ocean, so it runs the real
+  rivers after this."
+- r. 53–54, biomen uppstår: **STÄMMER**. "The biomes are not the basics,
+  they arise, at least in DF, from several factors: temperature, rainfall,
+  elevation, drainage."
+- r. 54–55, "a canvas for world history": **STÄMMER**. "At this point, it
+  looks at the biomes available in each region and sets up plant and animal
+  populations. This gives you a canvas for world history." (Sägs alltså
+  efter att växt- och djurpopulationerna lagts ut, inte bara om terrängen.)
+
+### 1.7 strong-2025 — The Strong, Tamagotchi
+Läsnivå nu: **fulltext** (museumofplay.org, hela sidan; "Inducted: 2025",
+"Published on: March 6, 2025").
+
+- r. 74, "In the autumn of 1996": **GÅR INTE ATT FINNA** här; museet säger
+  bara "First released in Japan in 1996". Belagt i ny källa, se 2.3.
+- r. 75, "the Japanese toy maker Bandai": **STÄMMER** ("Japanese toy maker
+  Bandai").
+- r. 75–76, ägg, tre knappar, liten skärm: **STÄMMER** ("three input buttons
+  and a small non-backlit LCD screen"; "iconic egg-shape").
+- r. 76–78, mata, leka, städa, lägga; sjukdom och död; ingen paus:
+  **STÄMMER** ("snack time, meal time, play time, bathroom visits,
+  time-outs, general attention, medicine and care, and nap time";
+  "could result in sickness and death"; "a Tamagotchi's lifecycle could not
+  be paused").
+- r. 78–79, tjugo miljoner i Japan och ungefär lika många i övrigt:
+  **STÄMMER** ("Within its first year, about 20 million units of the toy
+  were sold in Japan alone and another 20 million in other markets").
+  Observera att "första året" hos museet gäller båda talen.
+- r. 79–80, "A Tamagotchi has no insides. It is a clock and a table of
+  states": **GÅR INTE ATT FINNA**. Museet säger inget om hur leksaken är
+  byggd inuti; det talar tvärtom om "the complex life cycle of the cyber
+  creature". Påståendet har ingen källa (se 5.4).
+
+### 1.8 grand-1997 — Grand, Cliff & Malhotra
+Läsnivå nu: **fulltext**, i rapportversionen (Millennium Technical Report
+9601 / Sussex CSRP 434, 8 s., © 1996), hämtad från universitetets rapport-
+arkiv och sparad som `refs/inkommande/grand-1997.pdf`. Den tryckta
+konferensversionen hos ACM svarade 403. Sidor nedan är rapportens.
+
+- r. 83–84, "developed by Millennium Interactive in Cambridge":
+  **STÄMMER** (fotnot 1, s. 1; adress "Quern House, Mill Court, Cambridge").
+- r. 84, "with Stephen Grand as the originator of its technology": **GÅR
+  INTE ATT FINNA**. Rapporten säger "The core Artificial Life techniques
+  developed by Millennium for use in Creatures are referred to as
+  CyberLife" (fotnot 1); Grand är förstaförfattare, mer står inte.
+- r. 84–86, "one of few games whose workings are described in a scientific
+  paper by those who built it": **STÄMMER** ("Publications in the scientific
+  literature describing commercial interactive entertainment software
+  products are rare", avsnitt 2.2, s. 2).
+- r. 86, "a *norn*": **GÅR INTE ATT FINNA** i den här källan — ordet "norn"
+  förekommer inte i rapporten, som genomgående säger "creatures". Det står
+  i cliff-1999 (sammanfattningen: "The agents, known as 'norns'").
+- r. 86–88, omkring tusen neuroner i nio lober, omkring fem tusen synapser,
+  lär under livet: **STÄMMER** ("approximately 1,000 neurons, grouped into 9
+  lobes, and interconnected through roughly 5,000 synapses", 3.1, s. 3; "A
+  Hebbian learning mechanism allows the neural network to adapt during the
+  lifetime", sammanfattningen).
+- r. 88–91, kemikalier, emittrar, reaktioner, receptorer: **STÄMMER**
+  ("Chemicals. These are just arbitrary numbers in the range 0 to 255 …
+  Chemicals have no inherent properties", 3.2, s. 6).
+- r. 91–92, "Every drive, hunger, pain or tiredness, is a chemical":
+  **STÄMMER** ("Each creature maintains a set of chemicals representing
+  'drives', such as 'the drive to avoid pain', 'the drive to reduce
+  hunger'"; tiredness nämns i duschexemplet; 3.1.2 "Learning", s. 6).
+- r. 92–95, belöning och straff: **AVVIKER (lätt)**. Källan: "DriveReducer +
+  Drive → Reward", "DriveRaiser → Drive + Punishment"; "Drive reduction
+  therefore increases the weights of excitatory synapses while drive
+  increase reinforces inhibitory ones." Straffet gör alltså inte "the
+  opposite" på samma synapser utan förstärker de *hämmande*. Om handen:
+  "stroking it (which generates a positive, 'reward' reinforcement signal)
+  or slapping it (to generate a negative, 'punishment' reinforcement
+  signal)" (s. 2) — källan säger "stroking", inte "pat", och säger inte
+  uttryckligen att handen går via drifterna. Se förslag 5.5.
+- r. 95–96, genomet: **STÄMMER** ("The genome is a string of bytes, divided
+  into isolated genes by means of 'punctuation marks'"; "parental genes are
+  crossed and spliced at gene boundaries … A small number of random
+  mutations", 3.3, s. 7).
+- r. 96–97, "The genes code for structures … not for outward traits":
+  **AVVIKER (lätt)**. Källan: "Some of our genes simply code for outward
+  characteristics … However, the vast majority code for structure, not
+  function. … Genes in our creatures' genomes therefore code for structures
+  such as chemo-receptors, reactions and brain lobes, rather than outward
+  phenomena such as disease-resistance, fearlessness or strength." (s. 7).
+  Kapitlets "not" är för absolut. Se förslag 5.6.
+- r. 98–99, "defined not by immutable chemical laws but by genes":
+  **STÄMMER** ("Reactions are not defined by immutable chemical laws but by
+  genes", s. 6).
+- r. 116–117 (modellrutan, men om spelet), "a stage set a few screens
+  wide": **AVVIKER**. "the world measures approximately 15 screens
+  horizontally by 4 screens vertically" (avsnitt 3, s. 2). Se förslag 5.7.
+- Upplysning: rapporten (skriven före lanseringen) säger "available in
+  North America and Europe from late 1996"; cliff-1999 rättar till Europa
+  sent 1996, USA och Japan mitten av 1997.
+
+### 1.9 cliff-1999 — Cliff & Grand, Artificial Life 5(1)
+Läsnivå nu: **sammanfattning** (Crossref; oförändrad). MIT Press svarade
+403 (botkontroll); OpenAlex anger ingen öppen kopia.
+
+- r. 99–100, "By 1999 more than half a million copies had been sold":
+  **STÄMMER** ("Over 500,000 Creatures CD-ROMS have now been sold").
+- r. 100–101, fem till tio norner, mot fem miljoner: **STÄMMER** ("each
+  installed copy of Creatures can support 5 to 10 simultaneously existing
+  individual norns, it seems reasonable to estimate that there are up to 5
+  million norns"). Källan säger "up to", kapitlet "approaching".
+- r. 102, "a global digital ecosystem, as they called it": **STÄMMER**
+  (titeln; "the Creatures digital ecosystem").
+- Allt i artikelns löptext är EJ PRÖVAT.
+
+### 1.10 maxis-2008 — Spore (spelet)
+Läsnivå nu: **fulltext** av Steams butikssida (utvecklare "Maxis™",
+utgivare "Electronic Arts", Steam-datum 19 dec 2008).
+
+- r. 123, "designed by Will Wright and published in 2008": **STÄMMER**, men
+  butikssidan nämner inte Wright; det gör kushner-2008 ("Wright's Spore")
+  och zimmer-2008 ("Spore's designer, Will Wright"). Utgivningsdagen finns
+  nu i primärkälla, se 2.5.
+- r. 126–127, de fem stadierna: **STÄMMER** ordagrant: "Play through Spore's
+  five evolutionary stages: Cell, Creature, Tribe, Civilization, and Space."
+
+### 1.11 kushner-2008 — IEEE Spectrum
+Läsnivå nu: **fulltext** (spectrum.ieee.org, hela artikeln).
+**Posten kan fyllas i:** Crossref ger IEEE Spectrum 45(9):36–40, september
+2008, doi 10.1109/MSPEC.2008.4607929.
+
+- r. 126–129: fem stadier **STÄMMER** ("The game unfolds through five
+  stages"). Poängen: "a single-celled organism that gobbles up microbes and
+  plants to accrue DNA points. Once the spore collects enough DNA, an
+  editing palette pops up that lets you design the next evolutionary stage
+  of the creature's body." Att poängen används till att *köpa delar* står
+  tydligare hos Zimmer ("it gains DNA points, which the player can use to
+  add parts like tails for swimming or spikes for defense"). "After each
+  success" står i ingen av dem. **STÄMMER i sak**; lägg till zimmer-2008.
+- r. 131–134, gång och hållning räknas fram ur kroppens mått: **STÄMMER**
+  ("each creature can have any number of features and appendages";
+  "The animation algorithms start by looking at the number of legs, the
+  length of each leg, and the creature's bodily symmetry to calculate
+  something called a walking ratio … The algorithms will also compute the
+  rhythm of a creature's footfalls … The overall gait takes all these
+  factors into account, along with the dimensions of the torso and head").
+
+### 1.12 hecker-2008 — ACM TOG 27(3)
+Läsnivå nu: **post** (oförändrad). ACM: ingen öppen kopia enligt OpenAlex;
+författarens sida (chrishecker.com) svarade "The site is temporarily down"
+vid tre försök under passet. r. 131–134: **EJ PRÖVAD** mot den här källan
+(stället bärs av kushner-2008).
+
+### 1.13 zimmer-2008 — "Gaming Evolves"
+Läsnivå nu: **fulltext** (författarens återgivning, carlzimmer.com; "The
+New York Times, September 1, 2008", "Reprinted with permission").
+
+- r. 135–136, Zimmer lät evolutionsbiologer pröva spelet före utgivningen:
+  **STÄMMER** ("Dr. Near and Dr. Prum have spent a few evenings testing out
+  Spore … the game goes on sale Friday"; bloggposten 23 okt: "I had a couple
+  evolutionary biologists play around with it").
+- r. 136–137, Prum-citatet, "Richard Prum of Yale": **STÄMMER**
+  ("'The mechanism is severely messed up,' Dr. Prum said"; Near är
+  "assistant professor at Yale" och "The chairman of Dr. Near's department,
+  Richard Prum").
+- r. 137–138, Shubin: **STÄMMER** ("Neil Shubin, a paleontologist at the
+  University of Chicago"; "The differences between Spore and nature do not
+  bother me."). Upplysning: Shubin hörde inte till dem Zimmer lät spela;
+  "Mr. Wright came to show off Spore to him".
+- r. 134–135, "The biologists' verdict was mixed": **STÄMMER** (bloggposten:
+  "positive–though decidely mixed–marks").
+
+### 1.14 bohannon-2008 — "Flunking Spore", Science
+Läsnivå nu: **post** (oförändrad). science.org svarade 403. PubMed-posten
+(18948523): "The Gonzo Scientist. Flunking Spore", Science 24 oktober 2008,
+322(5901):531.
+
+- r. 139–141, "A report in *Science* that autumn … 'Flunking Spore'":
+  titel, tidskrift och datum **STÄMMER** (post). Att forskarna *betygsatte*
+  spelet är bara belagt i andra hand: Zimmers bloggpost 23 oktober 2008
+  ("In today's issue of Science, John Bohanon describes the reactions of a
+  number of other biologists … a wiki Bohanan set up for an in-depth report
+  card") [andra hand].
+- r. 143–146, Gregorys tre punkter: **STÄMMER mot Zimmers bloggpost**, som
+  citerar artikeln: "There's no shared common descent between species,
+  since every single creature in Spore can trace its lineage back to a
+  different single-celled organism that arrives from space." "When you run
+  into other members of your species, they are always identical clones of
+  you." "There are no consequences for dying, since you just reappear at
+  your nest." [andra hand]. Bloggposten skriver "Ryan Gregory" utan
+  initial och utan yrke; "T. Ryan" är belagt i Crossref-posten för
+  bohannon-2010. "the biologist" står i ingen läst källa om just honom.
+  Att det är *tre* punkter är kapitlets uppställning; Gregory säger själv
+  "virtually none of the key ingredients of evolution".
+
+### 1.15 quasar-2018 — Species
+Läsnivå nu: **fulltext** (Steams butikssida; utvecklare och utgivare
+"Quasar", 28 sep 2018, Early Access). r. 148–151: **STÄMMER** ("a
+scientifically-grounded, emergent simulation of natural selection"; "Every
+creature is uniquely defined by its genes."; "the tree of life constructs
+itself from a single species"). Sidan bär en anmärkning om att senaste
+uppdateringen är över fyra år gammal.
+
+### 1.16 caussan-2025 — The Bibites
+Läsnivå nu: **fulltext** (Steams butikssida, Omnia Studios, 4 mars 2025;
+thebibites.com). r. 152–154: **STÄMMER** ("Each Bibite has a unique brain
+and genetic information that evolves over generations"; "Analyze their
+Neural Network brains and genetic information"; thebibites.com: "From
+energy transfer and conservation, to physics, to metabolisms and
+digestion"; "created by Léo Caussan in 2017").
+
+### 1.17 thinmatrix-2018 — Equilinox
+Läsnivå nu: **fulltext** (Steams butikssida, 23 nov 2018; equilinox.com).
+r. 155–157: **STÄMMER** ("a relaxing nature game"; "evolve your current
+wildlife to unlock more exotic plants, trees and creatures"; equilinox.com:
+"More exotic species can be unlocked by genetically modifying and evolving
+your species!"). "evolution as a technology tree" är kapitlets tolkning.
+
+---
+
+## 2. Löpande underlag ur nya källor
+
+### 2.1 SimEarth och "software toys" (r. 18–39)
+- Kevin Kelly, *Out of Control* (1994), kap. 13 "God Games", avsnittet
+  "Electronic godhood" (författarens webbutgåva, ch13-b): "SimEarth has no
+  narrative or fixed goals -- a nonstarter for many adults." [läst i
+  fulltext]
+- Samma avsnitt: "SimEarth was meant to model Lovelock's and Margulis's
+  Gaia hypothesis, which it succeeded in doing to a remarkable degree.
+  Fairly serious changes in the simulated Earth's atmosphere and geology are
+  compensated by convoluted feedback loops in the system itself. For
+  instance, overheating the planet increases biomass production, which
+  reduces CO2 levels, which cools the planet." [läst i fulltext]
+- Samma avsnitt, om styrbarheten: "Players sometimes complain that SimEarth
+  appears to run without regard to human control." Johnny Wilson ("a gaming
+  expert and author of a SimEarth handbook") säger att SimCity "is much
+  more satisfying as a game, because you get more instant and clear
+  feedback". [läst i fulltext] — ett belägg för kapitlets fråga om vad som
+  ges upp för spelbarheten, åt motsatt håll: här är det simuleringen som
+  kostar spelet.
+- Samma avsnitt: "Will Wright, the author of SimCity and coauthor of
+  SimEarth … Because Sim games are so hard to control, he likes to call
+  them Software Toys. You diddle with them, explore, try out fantasies, and
+  learn. You don't win, any more than you might win at gardening." [läst i
+  fulltext]
+- Webbutgåvan har inga sidnummer; hänvisa till kapitel.
+
+### 2.2 SimLife (r. 41–45)
+- Kelly 1994, kap. 17 "An Open Universe" (ch17-h): "Ken Karakotsios, a
+  former Apple employee, recalled, 'Every time I met a computer I tried to
+  program the Game of Life into it.' This eventually led to a remarkable
+  Macintosh a-life program called SimLife. In SimLife you create a hyperlife
+  world and set loose little creatures into it to coevolve into a
+  complexifying artificial ecology." [läst i fulltext]
+- Kelly 1994, kap. 22 "Prediction Machinery" (ch22-i): Karakotsios värld
+  "(which eventually became the game of SimLife) provides tools to
+  god-players who can then create up to 32 virtual species of animals and
+  32 species of plants. The artificial animals and plants interact,
+  compete, prey upon each other and evolve. 'What's the longest you've had
+  your world running?' I asked him. 'Oh,' he moans, 'only a day. You know
+  it's really hard to keep one of these complex worlds going.'" [läst i
+  fulltext] — ett konkret fall för kapitlets tes: den som byggde SimLife
+  fick inte sin värld att hålla mer än ett dygn.
+- grand-1997 avsnitt 2.2 (s. 2): SimLife "was simulated using cellular
+  automata techniques, and so makes little use of autonomous agent
+  techniques"; "One of the first pieces of entertainment software explicitly
+  promoted as drawing on Artificial Life research was SimLife by Maxis,
+  released in 1993". [läst i fulltext]
+
+### 2.3 Hösten 1996 (r. 74–80, 82–86)
+- Bandais egen historiksida: "Tamagotchi was released on November 23, 1996.
+  This 'handheld care toy' became a big fad mainly among high school girls."
+  "Over 100,000,000 units have been shipped worldwide since 1996. (As of
+  July 2025)". [läst i fulltext, bandai-2025]
+- Gamasutra 22 maj 1998, ingressen till intervjun med Toby Simpson
+  (CyberLife): "After 4 years in development, and more than 20 years of
+  previous research the CyberLife team was able to unleash Creatures to the
+  general public on November 11th 1996." "Published by GT Interactive the
+  title was a world wide success". I intervjun: "Work on the underlying
+  systems that eventually made up Creatures started back in 1993, although
+  the genetically specified brain model we used in Creatures was not
+  developed until early 1995." "There have been millions of Norns out there
+  now!" [läst i fulltext, jenkins-1998]
+- Tillsammans: 11 och 23 november 1996, tolv dagar isär [egen räkning].
+  "almost at once" håller. (Utgivaren anges olika: Warner Interactive och
+  Inscape i grand-1997 fotnot 1, GT Interactive i jenkins-1998. Kapitlet
+  nämner ingen utgivare; låt det vara så.)
+
+### 2.4 Dwarf Fortress i en vetenskapligt utgiven text (r. 47–55)
+- Tarn Adams, "Simulation Principles from Dwarf Fortress", *Game AI Pro 2*
+  (adams-2015, finns redan i book-extra.bib; pdf i refs/inkommande, text i
+  k02/txt), s. 519: "The process begins with an elevation map, generated
+  based on a randomized fractal. Next, it creates several map layers, which
+  include temperature, rainfall, drainage, vegetation, and salinity. … In
+  the next phase of the simulation, temporary rivers wear down the
+  mountains, followed by permanent rivers that flow from high ground to low
+  ground." s. 520: "it is tempting to spawn particular biomes or allow a
+  fractal to directly define the biomes. However, Dwarf Fortress achieved
+  much better results by handling fields separately: temperature, rainfall,
+  elevation, drainage, etc. The interplay of those fields determined the
+  final biome"; "the world maps improved greatly when rain shadows were
+  taken into consideration". [läst i fulltext]
+- Förslag: citera `\parencite{harris-2008}` och `\parencite[519--520]{adams-2015}`
+  tillsammans på r. 55; den senare är Adams egen text och har sidor.
+  (Crossref ger kapitlets sidor som 519–522; posten har 519–521.)
+
+### 2.5 Spore (r. 123–146)
+- Electronic Arts pressmeddelande 14 augusti 2008: Spore "has gone gold and
+  will be available for the Mac and PC at retailers September 5 in Europe
+  and September 7 in North America and Asia Pacific"; rubrik "Long-
+  Anticipated Game from Gaming Luminary, Will Wright". [läst i fulltext,
+  ea-2008; pdf sparad]. Uppföljningen 24 september 2008: "sold through more
+  than one million copies at retail worldwide … since shipping worldwide on
+  September 7th"; "more than 25 million creatures, vehicles and buildings"
+  [läst i fulltext; samma utgivare, ingen egen post].
+- Bohannon, Gregory, Eldredge & Bainbridge (2010), "Spore: Assessment of the
+  Science in an Evolution-Oriented Game" (Springer): bokkapitlet där
+  betygsättningen från *Science* är utvecklad, med Gregory som
+  medförfattare. Sammanfattningen: spelets upphovsmän "consistently implied
+  that it realistically depicted the biological and cultural evolution of
+  species from the cellular stage"; "Wright has called The Sims a 'software
+  toy,' rather than a game". [läst sammanfattningen, bohannon-2010].
+  Kapitlets text bakom betalvägg; Gregorys tre punkter är **inte**
+  kontrollerade där.
+- Zimmer 2008 bär mer som kapitlet kan använda: "Winning Spore's DNA points
+  does not work even as a remote metaphor" (Zimmers egen mening); Ofria:
+  "I do hope that it doesn't confuse people as to what evolution is all
+  about"; Wright: "It's manure to seed future scientists"; "So far, people
+  have built more than three million creatures." [läst i fulltext]
+
+---
+
+## 3. Nycklar, läsnivå, sparad fil
+
+| nyckel | läsnivå | fil |
+|---|---|---|
+| bremer-1990 | post | — (fri kopia är tredjepartsuppladdning; arkivets egen skanning 401) |
+| watson-1983 | fulltext (s. 284) | fanns: `refs/inkommande/Biological homeostasis … Daisyworld.pdf` |
+| maxis-1992 | fulltext (s. 1–3) | fanns: `refs/inkommande/maxis-1992.pdf` |
+| fishkind-1993 | fulltext (webbtext) | `k11/txt/fishkind-1993.txt` |
+| adams-2006 | fulltext (utgivarens sidor) | `k11/txt/bay12-main.txt`, `bay12-features.txt` |
+| harris-2008 | fulltext (webbtext) | `k11/txt/harris-2008.txt` |
+| strong-2025 | fulltext (webbtext) | `k11/txt/strong-2025.txt` |
+| grand-1997 | fulltext (rapportversionen) | **ny:** `refs/inkommande/grand-1997.pdf` |
+| cliff-1999 | sammanfattning | — (MIT Press 403) |
+| maxis-2008 | fulltext (butikssida) | `k11/txt/steam-spore.txt` |
+| kushner-2008 | fulltext (webbtext) | `k11/txt/kushner-2008.txt` |
+| hecker-2008 | post | — (författarens sida nere) |
+| zimmer-2008 | fulltext (webbtext) | `k11/txt/zimmer-2008.txt`, `zimmer-2008-badgrades.txt` |
+| bohannon-2008 | post | — (science.org 403) |
+| quasar-2018 | fulltext (butikssida) | `k11/txt/steam-species.txt` |
+| caussan-2025 | fulltext (butikssida, egen sida) | `k11/txt/steam-bibites.txt`, `bibites.txt` |
+| thinmatrix-2018 | fulltext (butikssida, egen sida) | `k11/txt/steam-equilinox.txt`, `equilinox.txt` |
+| adams-2015 (införd, kap. 2) | fulltext | fanns: `refs/inkommande/adams-2015.pdf` |
+| **kelly-1994** (ny) | fulltext (kap. 13 b, 17 h, 22 i) | `k11/txt/kelly-1994-ch13.txt`, `-ch17-h.txt`, `-ch22-i.txt` |
+| **bandai-2025** (ny) | fulltext (webbtext) | `k11/txt/bandai-2025.txt` |
+| **jenkins-1998** (ny) | fulltext (webbtext) | `k11/txt/jenkins-1998.txt` |
+| **ea-2008** (ny) | fulltext | **ny:** `refs/inkommande/ea-2008.pdf`; `k11/txt/ea-2008.txt` |
+| **bohannon-2010** (ny) | sammanfattning | — (Springer, betalvägg) |
+
+Gamla: 13 fulltext, 1 sammanfattning, 3 post. Nya: 4 fulltext, 1
+sammanfattning.
+
+---
+
+## 4. Kapitlets \note{...}
+
+Filen har **en** `\note` (inte två); därtill två arbetsmärken som inte är
+noter: kommentaren r. 2–3 och `\openingimage`-textens "(rights to be
+cleared)" r. 4.
+
+| rad | not | läge |
+|---|---|---|
+| 141–143 | "Bohannon 2008 not read; Gregory's three points are from Zimmer's blog post 'Bad Grades for Spore', 23 October 2008" | **Olöst, men bekräftad som riktig.** Science svarade 403; artikeln är fortfarande oläst. Bloggposten är läst och bär de tre citaten ordagrant (1.14). Posten bohannon-2008 är bekräftad mot Crossref och PubMed (24 okt 2008, s. 531). Två vägar: (a) hämta artikeln för hand (avsnitt 8) och stryk noten; (b) citera öppet i andra hand, se förslag 5.8. Bloggposten har ingen egen bib-post; den ligger på samma webbplats som zimmer-2008 (carlzimmer.com/bad-grades-for-spore/) och behöver en om väg (b) väljs — se avsnitt 7. |
+| 4 | bildtexten "(rights to be cleared)" | utanför källpasset |
+
+---
+
+## 5. Ställen där texten säger mer än källorna — med förslag
+
+**5.1 (r. 41) SimLifes år.** Källan bär en plan för mitten av 1992, inte en
+utgivning; Grand m.fl. säger 1993.
+> \emph{SimLife} followed, designed by Ken Karakotsios. In April 1992 Maxis
+> announced it for release that summer as the first evolutionary simulator
+> scaled to personal computers, …
+
+(belägg: maxis-1992, s. 1–3). Vill man ha ett år i texten måste manualens
+eller förpackningens copyrightrad läsas; det är inte gjort.
+
+**5.2 (r. 18–39) Allt ur SimEarths manual är okontrollerat i det här
+passet.** Inget förslag till ändrad ordalydelse — texten kan vara riktig —
+men de två ordagranna citaten (r. 32–34, 36), talen (fyra tidsskalor, tio
+miljoner år, femton klasser, sexton arter) och upphovsraden måste läsas mot
+manualen för hand innan de trycks. Vill man under tiden ha ett läst belägg
+för två av påståendena:
+> … the game, it says, is based on his Gaia theory \parencite{bremer-1990};
+> Kevin Kelly, who watched it played, wrote that it ``was meant to model
+> Lovelock's and Margulis's Gaia hypothesis'' and had ``no narrative or
+> fixed goals'' \parencite[ch.~13]{kelly-1994}.
+
+och för r. 37–39:
+> Maxis did not call it a game at all but a \emph{software toy}. The
+> difference, as the makers of \emph{Creatures} later put it, is that a
+> game is played until an end condition is reached and a score awarded,
+> while a toy implies neither \parencite{grand-1997}.
+
+(grand-1997, avsnitt 2.2; rapporten s. 2). Tennis- och bolliknelsen kan stå
+kvar först när manualen är läst.
+
+**5.3 (r. 74) "In the autumn of 1996".** Stämmer, men inte ur
+strong-2025. Lägg till beläggen:
+> In November 1996 two artificial pets appeared within a fortnight of each
+> other. The \emph{Tamagotchi}, from the Japanese toy maker Bandai, went on
+> sale on 23 November \parencite{bandai-2025}; …
+
+och vid r. 82: "The other was \emph{Creatures}, released in Europe on 11
+November \parencite{jenkins-1998, cliff-1999}". (Cliff och Grand:
+"released in Europe in late 1996 and in the United States and Japan in
+mid-1997".) Vill man inte ha datum räcker "late in 1996".
+
+**5.4 (r. 79–80) "A Tamagotchi has no insides. It is a clock and a table of
+states".** Ingen läst källa beskriver leksakens inre. Inom det lästa:
+> A Tamagotchi asks for care and nothing else: neglect any of its needs and
+> the pet sickens and dies \parencite{strong-2025}. The caring is the game.
+
+**5.5 (r. 92–95) Belöning och straff.**
+> When a drive is reduced a reward chemical forms and strengthens the
+> excitatory synapses that were recently active; when it is raised, a
+> punishment chemical strengthens the inhibitory ones. The player's
+> stroking or slapping hand gives the same two signals
+> \parencite{grand-1997}.
+
+**5.6 (r. 96–97) Vad generna kodar för.**
+> A few genes code directly for outward traits, but the great majority
+> code for structures---receptors, reactions and lobes---and the reactions
+> themselves, the authors note, are defined not by immutable chemical laws
+> but by genes.
+
+**5.7 (r. 116–117, modellrutan) "a stage set a few screens wide".**
+> And the norn's world is a stage set, some fifteen screens wide and four
+> high \parencite{grand-1997}, with toys and food.
+
+**5.8 (r. 139–146) Science och Gregory.** Om artikeln inte hämtas:
+> A report in \emph{Science} that October carried the heading ``Flunking
+> Spore'' \parencite{bohannon-2008}. As Zimmer quoted it, the biologist
+> Ryan Gregory found ``virtually none of the key ingredients of
+> evolution'': no common descent, since every creature goes back to its own
+> cell from space; no variation, since one's fellows ``are always identical
+> clones of you''; and no selection, since ``there are no consequences for
+> dying''.
+
+("that October": Science 24 oktober 2008. "T. Ryan" kan stå kvar — namnet
+är belagt i Crossref-posten för bohannon-2010 — men "had researchers grade
+the game" bör då bytas mot något Zimmer faktiskt säger, t.ex. "set up a
+report card".)
+
+**5.9 (r. 84) "with Stephen Grand as the originator of its technology".**
+Inte belagt i grand-1997 eller i sammanfattningen av cliff-1999.
+> It was developed by Millennium Interactive in Cambridge, and it is one of
+> few games whose workings are described in a scientific paper by those who
+> built it: Stephen Grand and Anil Malhotra of Millennium, with Dave Cliff
+> of the University of Sussex \parencite{grand-1997}.
+
+(Tillhörigheterna står i rapportens författarrad.)
+
+**5.10 (r. 86) "a norn" med hänvisning till grand-1997.** Ordet står inte
+där. Flytta `\parencite{cliff-1999}` fram eller lägg till den vid ordet:
+"Each creature, a \emph{norn} \parencite{cliff-1999}, has a brain …".
+
+**5.11 (r. 127–129) Poängen i Spore.**
+> As it eats and grows the creature earns ``DNA points'', which the player
+> spends on new parts in an editor \parencite{kushner-2008, zimmer-2008}.
+
+("After each success" står i ingen av dem.)
+
+**5.12 (r. 8–10) Öppningsmeningen.** "into millions of homes" bärs av
+talen längre ned (Tamagotchi, Creatures) men "some of them computed more
+than the researchers' own programs did" har inget belägg i någon läst
+källa. Närmast kommer Grand m.fl.: "probably the only commercial product
+available that allows home users to interact with artificial autonomous
+agents whose behavior is controlled by genetically-specified neural
+networks interacting with a genetically-specified biochemical system"
+(s. 7), och Cliff och Grands jämförelse med PolyWorld och Tierra
+(sammanfattningen). Förslag:
+> … into millions of homes, and one of them put a learning brain, a
+> chemistry and a genome into every creature it sold.
+
+**5.13 (r. 184–186) "be understood without a manual".** Kapitlet citerar
+själv SimEarths manual två gånger, och fishkind-1993 beskriver SimLifes
+manual med handledning, referensdel och litteraturlista. Förslag:
+> The games had to run in real time on a home computer and be worth an
+> evening to someone who had paid for them.
+
+**5.14 (r. 20–22) "his Gaia theory".** Kelly skriver "Lovelock's and
+Margulis's Gaia hypothesis". Om manualen bara nämner Lovelock är kapitlets
+ordalydelse en riktig återgivning av manualen; kontrollera när den läses.
+
+---
+
+## 6. Obelagda förnamn, yrken, nationaliteter, institutioner och årtal
+
+| rad | uppgift | läge |
+|---|---|---|
+| 18 | SimEarth "1990" | obelagt i det här passet (manualen oläst) |
+| 19 | "Fred Haslam" | obelagt i det här passet (manualen oläst) |
+| 41 | SimLife "1992" | bara som plan; grand-1997 säger 1993 (5.1) |
+| 48 | "Zach" Adams, "brothers" | belagt (harris-2008) |
+| 74 | "autumn of 1996" | belagt i nya källor (2.3), inte i den citerade |
+| 75 | "Japanese toy maker" | belagt (strong-2025) |
+| 83–84 | "in Cambridge" | belagt (grand-1997, adressen) |
+| 84 | "Stephen Grand as the originator of its technology" | obelagt (5.9) |
+| 100 | "Dave Cliff" | belagt (författarrad) |
+| 123 | Spore "2008" | belagt (ea-2008: 5 och 7 september 2008) |
+| 136–137 | "Richard Prum of Yale" | belagt (zimmer-2008) |
+| 137 | "Neil Shubin of Chicago" | belagt ("University of Chicago") |
+| 143 | "the biologist T. Ryan Gregory" | "T. Ryan" belagt (Crossref, bohannon-2010); "biologist" och hans lärosäte inte lästa i någon källa |
+| 139–140 | "that autumn" | belagt (24 oktober 2008, Crossref/PubMed) |
+
+---
+
+## 7. Arbeten belagda utan post
+
+- Zimmer, C. (2008). "Bad Grades for Spore". Bloggpost 23 oktober 2008,
+  carlzimmer.com/bad-grades-for-spore/ [läst i fulltext]. Behöver en post
+  (förslag till nyckel: `zimmer-2008b`) om noten på r. 141 löses genom
+  öppen andrahandshänvisning. Jag har inte skrivit posten eftersom valet är
+  författarens; uppgifterna står här.
+- Electronic Arts (24 september 2008). "Spore Begins With a Big Bang! One
+  Million Games Sold and 25 Million Creations Uploaded". Pressmeddelande
+  [läst i fulltext; `k11/txt/ea-2008-million.txt`].
+- Starr, P. (1994). "Seductions of Sim: Policy as a Simulation Game". *The
+  American Prospect*, 1 april 1994 (prospect.org) [läst i de delar som
+  nämner SimEarth och SimLife]: "In SimEarth and SimLife, the object is to
+  create sustainable environments and avoid extinctions." Gäller annars
+  SimCity, som kapitlet inte tar upp.
+- Donovan, T. (2011). "The Replay Interviews: Will Wright". Gamasutra 23
+  maj 2011 [läst]: frågan nämner att SimEarth byggde på "James Lovelock's
+  Gaia theories"; Wright säger inget eget om SimEarth där. Bär inget.
+- Kelly, K. (1994). "Will Wright: The Mayor of SimCity". *Wired* 2.01
+  [läst]: nämner SimEarth och SimLife bara i en fråga om skolor. Bär inget.
+- Lovelock (1982), första beskrivningen av Daisyworld, enligt watson-1983
+  s. 284 [andra hand; ej uppsökt].
+
+---
+
+## 8. Fria för människa, hämtas för hand
+
+| källa | länk | vad som hände |
+|---|---|---|
+| bremer-1990, SimEarths manual (viktigast) | https://archive.org/details/Mac_SimEarth_manual | fri, men tredjepartsuppladdning — inte hämtad enligt regeln |
+| samma, arkivets egen skanning (1993) | https://archive.org/details/simearthlivingpl0000unse | 401, utlåningsspärrad |
+| bohannon-2008 | https://www.science.org/doi/10.1126/science.322.5901.531b | 403 |
+| cliff-1999 | https://direct.mit.edu/artl/article/5/1/77/2311/The-Creatures-Global-Digital-Ecosystem | 403 (botkontroll) |
+| grand-1997, tryckta versionen | https://dl.acm.org/doi/pdf/10.1145/267658.267663 | 403 (rapportversionen läst i stället) |
+| hecker-2008 | https://www.chrishecker.com/Real-time_Motion_Retargeting_to_Highly_Varied_User-Created_Morphologies | "site temporarily down" (ingen spärr; pröva igen) |
+| bohannon-2010 | https://link.springer.com/chapter/10.1007/978-1-84882-825-4_6 | bara sammanfattningen fri |
+| Gingold 2016, *Play Design* (avhandling, UC Santa Cruz) | https://escholarship.org/uc/item/4g35s1hn (länken okontrollerad) | escholarship.org 403 på alla anrop; inte sökt på annan värd |
+| Pearce 2002, "Sims, BattleBots, Cellular Automata God and Go" (Game Studies 2:1) | https://www.gamestudies.org/0102/pearce/ | ingen anslutning (tidsgräns tre gånger) |
+| Wright-intervjun i Discover | https://www.discovermagazine.com/discover-interview-will-wright-15892 | 403 |
+
+Inte sökta, eftersom kapitlet inte säger något de skulle bära: Forrester
+1969 och kritiken, Bogost 2007, Wardrip-Fruin, Bedau, Lobo 2007, Adams &
+Adams 2006– utöver det ovan. SimCity nämns inte i kapitlet.

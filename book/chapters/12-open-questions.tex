@@ -6,9 +6,14 @@
 \asof{0425}
 
 Seventy years after von Neumann there is one thing the field of artificial
-life still cannot do: make a simulated evolution go on inventing. Every
-digital world so far has produced its parasites, its arms races, its
-clever shortcuts, and then settled. This chapter is about that open
+life has not managed: to make a simulated evolution go on inventing. Its
+digital worlds have produced parasites, arms races and clever shortcuts
+(Chapter~\ref{ch:evolution-in-silico}), but, as three of its researchers
+put it in 2017, ``the open-ended inventiveness of nature is still nowhere
+in sight'' \parencite{stanley-2017}; an open-ended system would be one
+that keeps producing novel organisms ``rather than settling on some
+quasi-stable state beyond which nothing fundamentally new
+occurs'' \parencite[p.~409]{taylor-2016}. This chapter is about that open
 question, about the continuous worlds that have given the field new
 creatures to look at, about where it is searching today, and finally about
 why the model in this book asks something else.
@@ -27,8 +32,9 @@ single-celled organism over its entire life. The sixth is the hub of this
 chapter: to determine what is inevitable in the open-ended evolution of
 life. A key challenge, the authors wrote, is whether digital systems hold
 the same potential for evolutionary innovation as physical ones, and many
-believed that digital life was then far from it. They thought substantial
-progress on the first ten problems possible within a decade.
+believed that digital life was then far from it. They saw the potential
+for some significant progress on at least the first ten within a
+decade \parencite[p.~364]{bedau-2000}.
 
 Biological evolution has gone on for billions of years and still brings
 forth new things; the field calls that creative productivity
@@ -37,20 +43,25 @@ say. A workshop in York in 2015, reported by Tim Taylor and 24 others,
 concluded that there is more than one interesting kind of open-endedness,
 and that the observable \emph{hallmarks} of a system that has it must be
 kept apart from the \emph{mechanisms} believed to explain them
-\parencite{taylor-2016}. Two special issues of the journal
-\emph{Artificial Life} in 2019 reduced the hallmarks to four kinds of
-continual production: of interesting new kinds of entities and
-interactions, of evolution of evolvability itself, of major transitions,
-and of new meanings \parencite{packard-2019a, packard-2019b}. The editors
+\parencite{taylor-2016}. The editors of two special issues of the journal
+\emph{Artificial Life} in 2019 simplified the list to four kinds of
+ongoing generation: of interesting new kinds of entities and
+interactions, of evolvability itself, of major transitions,
+and of meaning, which they call semantic
+evolution \parencites{packard-2019a}[p.~95]{packard-2019b}. The editors
 say openly that they did not reach agreement, and that the word
 ``interesting'' in the first is a problem.
 
 Measuring is no easier. How does one know that a system is open-ended? One
 toolbox measures four hallmarks, change, novelty, complexity and
-ecological potential, and was tried on Avida \parencite{dolson-2019};
+ecological potential, and was tried on NK landscapes and on
+Avida \parencite{dolson-2019};
 others have sought formal definitions \parencite{banzhaf-2016,
-adams-2017}; and a paper of 2024 bears the title ``On the open-endedness
-of detecting open-endedness'' \parencite{stepney-2024}.
+adams-2017}; and a paper of 2024, under the title ``On the open-endedness
+of detecting open-endedness'', argues that trying to quantify
+open-endedness misses the point, since an open-ended system will sooner
+or later move outside any measure built on a model of its
+behaviour \parencite{stepney-2024}.
 
 Joel Lehman and Kenneth Stanley turned the question round. An objective,
 they argued, can \emph{deceive} a search into dead ends. They let
@@ -66,16 +77,23 @@ later made a book of the thought for the general reader
 
 Conway's Life has two states, eight neighbours and whole steps of time. In
 2011 Stephan Rafler showed a generalisation to a continuous domain
-\parencite{rafler-2011}, and in 2018 Bert Chan, in Hong Kong, described
+\parencite{rafler-2011}, and in 2018 Bert Chan, in Hong Kong, working
+independently, described
 \emph{Lenia}, from the Latin for smooth \parencite{chan-2019}. In Lenia
 space, time and state are all continuous. Every point has a value between
 nought and one, its neighbourhood is a soft ring, and a growth function
 with two parameters decides whether the value rises or falls. Chan
-catalogued more than 400 ``species'' in 18 families, with Latin names; the
-best known is \emph{Orbium}, a gliding disc. Many were found by
-interactive evolution, a person mutating and choosing as with Dawkins's
-biomorphs, since no objective function can recognise an interesting
-creature. A later version with more dimensions and channels showed
+catalogued more than 400 ``species'' in 18 families and gave each a
+two-part name in the manner of biology; among those that arise unprompted
+from a random start is \emph{Orbium}, a moving
+disc \parencite{chan-2019}. Many were found by
+interactive evolution, a person mutating and choosing much as with
+Dawkins's
+biomorphs (Chapter~\ref{ch:evolution-in-silico}): recognising a new
+creature is, in Chan's words, a ``non-trivial task of pattern
+recognition'' with ``aesthetic factors'' in it, so that the evolution of
+new species ``often requires human interaction'' \parencite{chan-2019}.
+A later version with more dimensions and channels showed
 self-replication \parencite{chan-2020}.
 
 \figplaceholder{12-2}{From Life to Lenia: discrete cells and a hard rule
@@ -89,9 +107,11 @@ evolution from within. Erwan Plantec and colleagues removed the limit by
 adding a conservation law: the value is read as matter that is moved but
 never created or destroyed. The parameters of the rule can then be carried
 by the matter itself, and creatures with different rules can live in one
-world and mix \parencite{plantec-2023, plantec-2025}.
+world and mix \parencite{plantec-2023, plantec-2025}. The authors claim
+no more than that this ``paves the way'' for evolution within the
+system \parencite{plantec-2023}.
 
-A different continuous world came from machine learning. In 2020 Alexander
+A different world with continuous states came from machine learning. In 2020 Alexander
 Mordvintsev and colleagues published a cellular automaton whose rule is a
 small neural network of about eight thousand parameters
 \parencite{mordvintsev-2020}. Each cell carries sixteen numbers and sees
@@ -121,11 +141,15 @@ troublesome word ``interesting''.
 Another is individuals that arise rather than being assumed: rules under
 which bounded structures form in a cellular automaton, move, respond
 coherently to obstacles and keep their shape \parencite{hamon-2025}. A
-third goes back to the beginning. Blaise Agüera y Arcas and colleagues
+third goes back to the beginning. Blaise Agüera y Arcas and colleagues,
+in a preprint of 2024,
 filled a ``soup'' with random programs in simple languages, with no
 objective at all, and found that self-copying programs tend to arise from
-the programs' interactions \parencite{aguera-2024}.\note{preprint, not
-peer-reviewed} It is the second problem on the list of 2000, twenty-four
+the programs' interactions and self-modification, with or without random
+mutation; in one of the languages they tried, they did not see it
+happen \parencite{aguera-2024}. It bears on the second problem on the
+list of 2000, the transition to life in an artificial chemistry in the
+computer, twenty-four
 years later.
 
 And open-endedness has moved into machine learning itself, with
@@ -173,9 +197,13 @@ make different ways of life pay in different spots
 (Chapter~\ref{ch:what-is-missing}).
 \end{inmodel}
 
-It is a question of the same kind as the ninth on the list of 2000, the
-predictability of what follows from manipulating ecosystems, and its
-method is ecology's, patterns held against the field, rather than
+It is a question akin to the ninth on the list of 2000, which asks how
+predictable the evolutionary consequences of manipulating organisms and
+ecosystems are, and which its authors place within a larger issue, the
+predictability of the effects of manipulating ecosystems of all sizes and
+kinds \parencite[pp.~365, 371]{bedau-2000}. Its
+method is ecology's, patterns held against the
+field \parencite{grimm-2005}, rather than
 artificial life's. What the model shares with the field is a prohibition:
 nothing may be built in to push the outcome where one wants it. The
 difference is where the freedom lies. Artificial life sets the physics

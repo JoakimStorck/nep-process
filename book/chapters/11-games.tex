@@ -6,8 +6,8 @@
 \asof{0425}
 
 Games carried artificial life out of the laboratory and into millions of
-homes, and some of them computed more than the researchers' own programs
-did. But a game has to be worth playing. Chapter~\ref{ch:simulation-and-games}
+homes, and one of them put a learning brain, a chemistry and a genome
+into every creature it sold. But a game has to be worth playing. Chapter~\ref{ch:simulation-and-games}
 set out what separates a simulation from a game in principle; this chapter
 looks at three kinds of real games, the planet, the pet and evolution
 itself, and asks of each what it actually computed and what it gave up to
@@ -19,7 +19,13 @@ be playable.
 manual credits the concept and design to Will Wright and Fred Haslam, with
 design assistance from James Lovelock, and opens with an introduction by
 Lovelock himself: the game, it says, is based on his Gaia theory
-\parencite{bremer-1990}. The planet is computed as a whole. Life, climate,
+\parencite{bremer-1990}.\note{the manual could not be fetched in this
+pass: the year, the credits, the four time scales, ten million years,
+fifteen by sixteen, the Daisyworld scenario, both quotations and the
+tennis and ball comparison are unchecked and must be read against it}
+Kevin Kelly, who watched it played, wrote that it ``was meant to model
+Lovelock's and Margulis's Gaia hypothesis'' and had ``no narrative or
+fixed goals'' \parencite[ch.~13]{kelly-1994}. The planet is computed as a whole. Life, climate,
 the atmosphere and the rock down to the molten core all affect one
 another, over four time scales that take over from each other, geological,
 evolutionary, civilised and technological; in the first, one cycle of the
@@ -36,10 +42,12 @@ theory is controversial, and that the game assumes intelligence to be an
 evolutionary advantage: ``we might just be flattering ourselves''
 \parencite{bremer-1990}. Maxis did not call it a game at all but a
 \emph{software toy}: a tennis match has a beginning, a goal and an end; a
-ball can be used for anything.
+ball can be used for anything. The makers of \emph{Creatures} later drew
+the same line: a game is played until an end condition is reached and a
+score awarded, while a toy implies neither \parencite{grand-1997}.
 
-\emph{SimLife} followed in 1992, designed by Ken Karakotsios. Maxis
-announced it as the first evolutionary simulator scaled to personal
+\emph{SimLife} followed, designed by Ken Karakotsios. In April 1992 Maxis
+announced it for release that summer as the first evolutionary simulator scaled to personal
 computers, in which the player could alter every factor of the environment
 and build the genomes of organisms from scratch, then watch them evolve or
 die out \parencite{maxis-1992, fishkind-1993}.
@@ -52,7 +60,7 @@ rainfall is adjusted for mountains and their rain shadows; erosion cuts
 channels from the feet of the mountains to the sea before the rivers are
 laid out. The biomes are not building blocks. They arise from temperature,
 rain, height and drainage, and the whole, he says, gives a canvas for
-world history \parencite{harris-2008}.
+world history \parencites{harris-2008}[pp.~519--520]{adams-2015}.
 
 \begin{inmodel}[Built]
 SimEarth and the model share the ambition of reckoning ground, water, air
@@ -71,32 +79,40 @@ a story; in the model it is the boundary condition for the water
 
 \section{Creatures to care for}
 
-In the autumn of 1996 two artificial pets appeared almost at once. The
-\emph{Tamagotchi}, from the Japanese toy maker Bandai, was an egg with
+In November 1996 two artificial pets appeared within a fortnight of each
+other. The
+\emph{Tamagotchi}, from the Japanese toy maker Bandai, went on sale on 23
+November \parencite{bandai-2025}. It was an egg with
 three buttons and a small screen: a pet to be fed, played with, cleaned up
 after and put to bed, which fell ill or died if neglected and could not be
 paused. Some twenty million were sold in Japan in the first year and about
-as many elsewhere \parencite{strong-2025}. A Tamagotchi has no insides. It
-is a clock and a table of states, and the caring is the game.
+as many elsewhere \parencite{strong-2025}. A Tamagotchi asks for care and
+nothing else, and the caring is the game.
 
-The other was \emph{Creatures}, and there the insides were the whole
-point. It was developed by Millennium Interactive in Cambridge, with
-Stephen Grand as the originator of its technology, and it is one of few
+The other was \emph{Creatures}, released in Europe on 11
+November \parencite{jenkins-1998, cliff-1999}, and there the insides were
+the whole
+point. It was developed by Millennium Interactive in Cambridge, and it is
+one of few
 games whose workings are described in a scientific paper by those who
-built it \parencite{grand-1997}. Each creature, a \emph{norn}, has a brain
+built it: Stephen Grand and Anil Malhotra of Millennium, with Dave Cliff
+of the University of Sussex \parencite{grand-1997}. Each creature, a
+\emph{norn} \parencite{cliff-1999}, has a brain
 of about a thousand neurons in nine lobes, joined by some five thousand
 synapses, which learns during life. It has a biochemistry, in which the
 chemicals are arbitrary numbers without properties of their own: emitters
 release them, reactions transform them, receptors read their levels and
 adjust something else. Every drive, hunger, pain or tiredness, is a
 chemical. When a drive is reduced a reward chemical forms and strengthens
-the synapses that were just active; when it is raised, a punishment
-chemical does the opposite, and the player's pat or slap works through the
-same channel. And it has a genome, a string of bytes divided into genes,
-which is crossed between the parents at mating and mutated. The genes code
-for structures, receptors, reactions and lobes, not for outward traits,
-and the reactions themselves, the authors note, are defined not by
-immutable chemical laws but by genes. By 1999 more than half a million
+the excitatory synapses that were recently active; when it is raised, a
+punishment chemical strengthens the inhibitory ones. The player's
+stroking or slapping hand gives the same two signals. And it has a
+genome, a string of bytes divided into genes,
+which is crossed between the parents at mating and mutated. A few genes
+code directly for outward traits, but the great majority code for
+structures, receptors, reactions and lobes, and the reactions themselves,
+the authors note, are defined not by
+immutable chemical laws but by genes \parencite{grand-1997}. By 1999 more than half a million
 copies had been sold, and with five to ten norns in each, Dave Cliff and
 Grand estimated a world population approaching five million: a global
 digital ecosystem, as they called it \parencite{cliff-1999}.
@@ -113,7 +129,8 @@ definite, protein with its nitrogen, fat and glycogen without, and their
 turnover follows relations from physiology that no gene can change
 (Chapter~\ref{ch:animal-body}). The norn learns during its life; the
 model's animals learn nothing, and here the game is the richer of the two.
-And the norn's world is a stage set a few screens wide, with toys and
+And the norn's world is a stage set, some fifteen screens wide and four
+high \parencite{grand-1997}, with toys and
 food. The norn need not pay its way ecologically, because the player looks
 after it. That care is exactly what a simulation must manage without.
 \end{inmodel}
@@ -124,9 +141,9 @@ after it. That care is exactly what a simulation must manage without.
 \parencite{maxis-2008}, is the most discussed game with evolution as its
 theme, and the clearest example of the difference between evolution as a
 story and evolution as a process. It has five stages, cell, creature,
-tribe, civilisation and space. After each success the player receives
-points with which to buy body parts, and redraws the creature in an
-editor \parencite{kushner-2008}.
+tribe, civilisation and space. As it eats and grows the creature earns
+``DNA points'', which the player spends on new parts in an
+editor \parencite{kushner-2008, zimmer-2008}.
 
 What Spore really computed was something other than selection, and hard
 enough: since a player may build a creature with any number of legs, its
@@ -136,14 +153,16 @@ mixed. Carl Zimmer let evolutionary biologists try the game before its
 release. ``The mechanism is severely messed up,'' said Richard Prum of
 Yale; Neil Shubin of Chicago was milder: ``The differences between Spore
 and nature do not bother me'' \parencite{zimmer-2008}. A report in
-\emph{Science} that autumn had researchers grade the game under the
-heading ``Flunking Spore''
-\parencite{bohannon-2008},\note{Bohannon 2008 not read; Gregory's three
-points are from Zimmer's blog post ``Bad Grades for Spore'', 23 October
-2008} and the biologist T.~Ryan Gregory summed up the fault in three
-points: no common descent, since every creature goes back to its own cell
-from space; no variation, since one's fellows are copies of oneself; and
-no selection, since nothing follows from dying.
+\emph{Science} that October carried the heading ``Flunking Spore''
+\parencite{bohannon-2008}.\note{Bohannon 2008 not read; Gregory is
+quoted from Zimmer's blog post ``Bad Grades for Spore'', 23 October
+2008, which has no entry in the bibliography} As Zimmer quoted it, the
+biologist T.~Ryan Gregory found ``virtually none of the key ingredients
+of evolution'': no common descent, since every creature goes back to its
+own cell
+from space; no variation, since one's fellows ``are always identical
+clones of you''; and
+no selection, since ``there are no consequences for dying''.
 
 Later and smaller games do what Spore did not. \emph{Species: Artificial
 Life, Real Evolution} describes itself as an emergent simulation of
@@ -181,6 +200,6 @@ the fine adjustment of traits over generations, not the history of life
 \end{inmodel}
 
 The comparison is unfair in one direction, and that should be said. The
-games had to run in real time on a home computer and be understood without
-a manual. The model is allowed hours for its centuries, and nobody has to
+games had to run in real time on a home computer and be worth an evening
+to someone who had paid for them. The model is allowed hours for its centuries, and nobody has to
 enjoy them.

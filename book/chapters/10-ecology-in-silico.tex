@@ -16,16 +16,23 @@ whole ecosystem. The model in this book has relatives among all of them.
 
 \section{From equations to individuals}
 
-Alfred Lotka came to predators and prey from chemistry. In 1920 he showed
-that two coupled ``species'' obeying the chemist's law of mass action give
-oscillations that do not die out \parencite{lotka-1920}, and in 1925 he
-built the idea into a book \parencite{lotka-1925}. Vito Volterra arrived at
+Alfred Lotka had the equations first. In \emph{Elements of Physical
+Biology}, published in 1925, he wrote two coupled equations for a host
+and its parasite and showed that their solutions circle endlessly around
+an equilibrium; the periodic solutions, he noted, he had already
+discussed in 1920
+\parencites[pp.~88--92]{lotka-1925}{lotka-1920, lotka-1920b}.\note{the
+papers of 1920 not read; one of them has ``undamped oscillations derived
+from the law of mass action'' in its title, which is all that stands
+behind Lotka's coming from chemistry} Vito Volterra arrived at
 the same equations from a question about fish. The zoologist Umberto
-D'Ancona, who was to marry Volterra's daughter, had statistics from the
-fish markets of the upper Adriatic for 1905--1923, and they showed that the
-share of sharks and rays in the catch had risen during the war, when the
-fishing boats lay in harbour. He asked Volterra for a mathematical
-explanation \parencite{ginoux-2017}. Volterra answered in 1926, at length
+D'Ancona, Volterra's son-in-law, had statistics on the catch landed in
+three ports of the northern Adriatic, Trieste, Fiume and Venice, for
+1905--1923, and they showed that the
+share of predatory fish, the sharks and rays, had risen in 1915--1920,
+when the war reduced fishing. D'Ancona believed that fishing shifted the
+balance towards the prey, and he asked Volterra for a mathematical
+proof \parencite{ginoux-2017}. Volterra answered in 1926, at length
 in Italian and briefly in \emph{Nature} \parencite{volterra-1926,
 volterra-1928}.
 
@@ -61,7 +68,8 @@ that a planet which regulates itself seems to require a purpose. Daisyworld
 was his reply, a model made to show that regulation can be a property that
 simply arises \parencite{wood-2008}.
 
-Andrew Watson and Lovelock imagined a planet with two kinds of daisy,
+Lovelock, and then Andrew Watson with him, imagined a planet with two
+kinds of daisy,
 black and white \parencite{watson-1983}. Bare ground reflects half the
 sunlight, black daisies a quarter and white ones three quarters. The
 daisies grow best at 22.5\,°C and not at all below 5 or above 40. Black
@@ -119,7 +127,8 @@ existed. In the summer of 1970 ecologists from Yale who were studying a
 forest in New Hampshire worked with IBM's research division, and Daniel
 Botkin, James Janak and James Wallis wrote a program that grew a mixed
 forest on plots of ten metres by ten \parencite{botkin-1972ibm,
-botkin-1972}. It was named JABOWA after its authors. Each tree's yearly
+botkin-1972}. It was named JABOWA for the initials of its
+developers \parencite[p.~3]{shugart-2018}. Each tree's yearly
 growth depends on its species, its size and the light it receives when the
 trees of the plot share it; the site enters through warmth, soil moisture
 and stoniness.
@@ -129,10 +138,14 @@ the plot. The plot is chosen so small that everything on it is a
 neighbour, and competition is reckoned vertically: leaf area is summed by
 height, and light fades downwards through it \parencite{huston-1992}.
 Twenty years later Huston wrote that the model had been described in a
-major journal and then ignored by most ecologists, and that it would have
-been hailed as a great contribution had it been invented afresh in 1991.
-It is now counted as the first major individual-based model
-\parencite{deangelis-2014}. Herman Shugart and Darrell West carried the
+major journal and then ignored by most ecologists, and that, were it
+reinvented in 1991, it ``might be hailed as a major new contribution to
+plant ecology'' \parencite{huston-1992}.
+It is now counted as the first major use of an individual-based model in
+ecology \parencite{deangelis-2014}, though foresters had been simulating
+stands tree by tree since 1964, with models that mapped every crown;
+JABOWA's contribution was to simplify them \parencite{shugart-2018}.
+Herman Shugart and D.~C. West carried the
 idea to the forests of the Appalachians \parencite{shugart-1977}, and
 named the class: \emph{gap models}, after the gap a fallen tree leaves in
 the canopy \parencite{shugart-1980}.
@@ -145,33 +158,41 @@ vegetation models} reckon the Earth in squares, and in each square a small
 number of \emph{plant functional types} instead of species. The model LPJ
 has ten such types; photosynthesis, evaporation and soil water are
 reckoned daily and the structure of the vegetation yearly, over the whole
-Earth in squares of half a degree \parencite{sitch-2003}. Such models were
-coupled to models of climate, where the carbon in vegetation and soil
-turned out to feed back on the warming
-\parencite{foley-1996, cramer-2001, cox-2000}. Then the individuals came
+Earth in squares of half a degree \parencite{sitch-2003}. Six such
+models, driven by one scenario of climate change, agreed that the land's
+uptake of carbon would weaken as the climate
+warmed \parencite{cramer-2001}; coupled into a climate model, the same
+carbon fed back on the
+warming \parencites{foley-1996}{cox-2000}.\note{Cox 2000 known by its
+title only; Foley 1996 and Sitch 2003 in abstract} Then the individuals came
 back. Ben Smith, Colin Prentice and Martin Sykes set two models with the
 same physiology against each other, one reckoning populations of plant
 types and one letting single trees grow and shade one another on small
 patches, each about the size of one large tree's influence
-\parencite{smith-2001}: the gap model inside the vegetation model
-\parencite{smith-2014, moorcroft-2001, fisher-2018}.
+\parencite{smith-2001}: the gap model inside the vegetation model, in
+practice usually with cohorts of like-sized trees standing in for single
+ones \parencite{smith-2014, moorcroft-2001, fisher-2018}.
 
 The nearest comparison for this book is younger. In 2013 Drew Purves and
 colleagues wrote in \emph{Nature} that it was time to model all life on
 Earth: ecology needed \emph{general ecosystem models}, counterparts of the
-climate scientists' circulation models \parencite{purves-2013}. The model
+global climate models \parencites{purves-2013}[p.~19]{harfoot-2014}. The model
 followed the year after, named Madingley \parencite{harfoot-2014}. Its
 animals are reckoned as \emph{cohorts}, groups of identical organisms in
 the same square, since following each individual on a planet would be
 impossible. There are no species. A cohort is a herbivore, an omnivore or
 a carnivore, warm- or cold-blooded, with a body mass anywhere between ten
-micrograms and 150 tonnes. Plants are stocks, not individuals. The cohorts
+micrograms, for the plankton of the sea, and 150 tonnes; on land the
+model starts at about a milligram. Plants are stocks, not individuals. The cohorts
 eat, respire, grow, reproduce, disperse and die, in steps of a month, on
 squares of a degree or two. Out of this come the pyramid of biomass on
-land, in which the herbivores weighed 0.98 per cent of the plants against
-a measured 0.93 in the square examined, and an inverted pyramid in the
-sea. The authors list what is missing themselves: no people, no fresh
-water, no decomposers, no chemistry beyond carbon. The model is in use,
+land, in which the herbivores weighed 0.98 per cent of the plants in the
+model against a median of 0.93 per cent in field estimates, though the
+biomass of its large herbivores came out four to six times what one
+field study gives, and an inverted
+pyramid in the
+sea \parencite{harfoot-2014}. The authors list what is missing themselves: no people, no fresh
+water, no decomposers, and no account of the chemical make-up of bodies. The model is in use,
 for instance to ask what happens when the large carnivores are removed
 \parencite{hoeks-2020}.
 
@@ -207,13 +228,15 @@ the descriptions of such models in papers were hard to write, hard to read
 and often incomplete, so that the model could not be rebuilt by anyone
 else. In 2006 Volker Grimm and 27 co-authors proposed a standard protocol,
 ODD, for Overview, Design concepts and Details \parencite{grimm-2006}; it
-was revised in 2010 and 2020 \parencite{grimm-2010, grimm-2020}. It has
-seven parts. The overview gives the purpose and the patterns the model is
-meant to reproduce, its entities, variables and scales, and the order in
+was revised in 2010 and 2020 \parencite{grimm-2010, grimm-2020}. In its
+2020 form it has
+seven parts. The overview gives the purpose and the patterns against
+which the model is judged, its entities, variables and scales, and the order in
 which its processes run. The design concepts ask how the model handles
 such things as emergence, adaptation and sensing. The details are how it
-is started, what data it is fed, and its submodels. By late 2019 the
-first paper had been cited more than two thousand times.
+is started, what data it is fed, and its submodels. By late 2019 Google
+Scholar counted more than two thousand citations of the first
+paper \parencite{grimm-2020}.
 
 The same group described the companion method, pattern-oriented modelling
 \parencite{grimm-2005, grimm-2012}. One starts from a set of patterns
@@ -237,7 +260,8 @@ against the field at once is exactly that, and shows what the method is
 for. An ODD for this model remains to be written.
 \end{inmodel}
 
-DeAngelis and Grimm end a survey of the field by adapting a famous line
-about evolution: nothing in ecology makes sense except in the light of the
-individual \parencite{deangelis-2014}. The model in this book is built on
+DeAngelis and Grimm end a survey of the field by adapting Dobzhansky's
+line about evolution: nothing makes sense in ecology except in the light
+of the
+individual \parencites{deangelis-2014}{dobzhansky-1973}. The model in this book is built on
 taking that literally, for the plants as well as the animals.
