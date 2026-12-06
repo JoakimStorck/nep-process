@@ -7733,6 +7733,94 @@ class Population:
                         my += float(oy[q])
                     ag[i]._mal = (mx, my)
 
+    def _budget_mal_varme(self, ctx: "StepCtx") -> None:
+        """
+        Tidsbudgetens mål för värmen (0426, `docs/synens-axlar.md` 10b, "Målet
+        väljs av budgeten"). Körs efter födans mål och före följandet.
+
+        För djur där termoregleringen eller nedkylningen vinner väljs målet
+        fritt inom synvidden (beslutat 25 september) som den cell där
+        värmens vinst under resten av ticken överstiger färdens kostnad mest:
+
+            mål = argmax_c  G(c) − E_färd(c)
+            G(c)      = min(P_gen, K · max(0, T_c − T_0)) · (dt − d(c) / v_färd)
+            P_gen     = max(0, K · (Tb_set − T_0) − P_basal)
+            E_färd(c) = cot(M) · M · d(c)
+
+        `K` och `P_basal` är kroppens värmeledning och basalvärme med samma
+        uttryck som `Body.step` (värmeledningen genom späckets isolering,
+        Kleiber), räknade på den våta massan; fostret och vapnet, som
+        kroppen räknar in i den burna massan, är inte med. Vinsten är alltså
+        den värme djuret slipper producera, och den är noll när
+        basalvärmen redan täcker förlusten. `cot` och `v_färd` är rörelsens
+        (`AgentParams.cot_k`, `phenotype.fardfart_m_min`).
+
+        Är ingen cell bättre än den egna står djuret kvar (`_mal = ()`), och
+        betar där det står. Vid modellens temperaturskillnader, tusendelar
+        till hundradelar av en grad inom synvidden, är det så nästan alltid:
+        en grad på 50 m behövs innan färden lönar sig för ett djur på 1 kg.
+
+        Bara det djuret ser kan bli mål (0375). Skriver `Agent._mal`.
+        """
+        ag = [a for a in self.agents if a.body.alive
+              and getattr(a, "_mal", None) is None
+              and getattr(a, "_sittande", "") in ("termoreglering", "nedkylning")]
+        if not ag:
+            return
+        G = self.grid
+        nc = int(G.n_cells)
+        dt = float(ctx.dt)
+        dt_min = dt / float(DYGN) * 1440.0
+        steg_m = _ph.LENGTH_UNIT_M
+        xs = np.array([a.x for a in ag]); ys = np.array([a.y for a in ag])
+        c0 = G.cell_of_many(xs, ys).astype(np.int64)
+        per_r: dict = {}
+        for i, a in enumerate(ag):
+            if c0[i] < 0:
+                continue
+            per_r.setdefault(max(1, int(round(float(a.AP.ray_len_front)))), []).append(i)
+        cx_all = np.asarray(G.cell_center_x, dtype=np.float64)
+        cy_all = np.asarray(G.cell_center_y, dtype=np.float64)
+        for r, ii in per_r.items():
+            ii = np.asarray(ii, dtype=np.int64)
+            dq, dr, dist, _, _ = self._sector_tables(r, 6)
+            gx = float(G.COL_SPACING) * (dq + 0.5 * dr)
+            gy = float(G.ROW_SPACING) * dr
+            d_m = np.hypot(gx, gy) * steg_m
+            cells = G.cells_within_many(c0[ii], r, spegel=True).astype(np.int64)
+            _tau = self._genomslapp(cells, self._ogon([ag[i] for i in ii]), r)
+            _syns = _siktlinjens_tal(self.seed, _ogats_kod(xs[ii], ys[ii])[:, None],
+                                     np.maximum(cells, 0)) < _tau
+            _syns[:, dist == 0] = True
+            T = np.asarray(self.world.temperature_of_cells(
+                np.clip(cells, 0, nc - 1).ravel()), dtype=np.float64).reshape(cells.shape)
+            T0 = np.asarray(self.world.temperature_of_cells(c0[ii]), dtype=np.float64)
+            for k, i in enumerate(ii):
+                a = ag[int(i)]
+                b = a.body
+                AP = a.AP
+                M = max(1e-9, float(b.M_wet()))
+                M_l = max(1e-9, float(b.M_lean_wet()))
+                spack = float(b.M_slow) / M
+                fh = max(1e-9, float(getattr(AP, "isolering_halv", 0.15)))
+                isol = float(getattr(AP, "isolering_max", 0.0)) * spack / (spack + fh)
+                K = float(AP.thermo_k_W_per_C) * M ** float(AP.thermo_mass_exp) * (1.0 - isol)
+                P_bas = float(a.pheno.metabolism_scale) * M ** 0.75 * float(AP.k_basal)
+                P_gen = max(0.0, K * (float(AP.Tb_set) - T0[k]) - P_bas)
+                t_fard = d_m / float(_ph.fardfart_m_min(M_l))
+                t_rest = np.maximum(0.0, dt_min - t_fard) / dt_min * dt
+                vinst = np.minimum(P_gen, K * np.maximum(0.0, T[k] - T0[k])) * t_rest
+                cot = float(AP.cot_k) * M_l ** float(AP.cot_mass_exp)
+                netto = vinst - cot * M_l * d_m
+                netto = np.where((cells[k] >= 0) & _syns[k], netto, -np.inf)
+                netto[dist == 0] = 0.0
+                j = int(np.argmax(netto))
+                if dist[j] == 0 or not netto[j] > 0.0:
+                    a._mal = ()
+                else:
+                    c = int(c0[int(i)])
+                    a._mal = (float(cx_all[c] + gx[j]), float(cy_all[c] + gy[j]))
+
     # Anspråk som lämnar djuret fritt att följa ett uppbrott (0425): vardagens.
     # Flykt, svält, nedkylning och parning går före.
     _FOLJ_ANSPRAK = frozenset(("", "födosök", "termoreglering", "flock", "sällskap"))
@@ -8020,6 +8108,7 @@ class Population:
         sense_batch = self._step_sense_system(ctx)
         decision_batch = self._step_decision_system(ctx, sense_batch)
         self._budget_mal(ctx)
+        self._budget_mal_varme(ctx)
         self._folj_uppbrotten(ctx)
         self._budget_i_skugga(ctx)
         body_batch = self._step_move_system(ctx, decision_batch)

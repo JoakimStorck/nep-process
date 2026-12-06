@@ -2857,6 +2857,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0423~~ | betesvandringen (0418) drog ett djur som gått under ticken tillbaka till plantan det stod vid, i 69 % av fallen till exakt startpunkten och utan kostnad; bara det stående djuret går nu till betet | betet, rörelsen | **klart**, se nedan — svältdöden 394 (0417) → 142 (0418) → 273; hälften av 0418:s minskning var bindningen |
 | ~~0424~~ | betet ur tuggan: intaget under ticken är Shipleys intagstakt i djurets cell gånger betestiden, i stället för Hollings typ II med svept yta | betet, P5 punkt 3 | **klart**, se nedan — svälten 273 → 343, slutbeståndet 80 → 66 på ett år; flock, sällskap och värme får 21–27 % av aptiten |
 | ~~0425~~ | flocken följer uppbrotten: den som ser en kamrat bryta upp följer med Pillots takt (2011), i kedja genom gruppen, till kamratens målcell; ersätter den öppna punkten från 0424 | flockningen, steg c | **klart**, se nedan — grupperna tätare, svälten oförändrad 343 → 336 |
+| ~~0426~~ | värmens mål ur budgeten: cellen där termoregleringens vinst under resten av ticken överstiger färdens kostnad mest, annars står djuret kvar; förut följde det gradienten, som är brus | tidsbudgeten, P5 punkt 3 | **klart**, se nedan — svälten 680 → 493 på tolv frön |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3084,6 +3085,53 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Värmens mål ur budgeten (0426)
+
+Den näst sista delen av P5 punkt 3, enligt formen i
+`docs/synens-axlar.md` 10b ("Målet väljs av budgeten", 25 september).
+Nattens plan, 6 december.
+
+**Före:** när termoregleringen eller nedkylningen vann gick djuret längs
+den lokala temperaturgradienten. Inom synvidden skiljer den tusendelar av
+en grad, så kursen var i praktiken slumpmässig (mätt i "Målavståndet för
+föda och värme").
+
+**Nu** (`Population._budget_mal_varme`, efter födans mål):
+- Målet är cellen inom synvidden där `G(c) − E_färd(c)` är störst.
+- `G(c) = min(P_gen, K · max(0, T_c − T_0)) · (dt − d/v_färd)` är den värme
+  djuret slipper producera under resten av ticken.
+- `E_färd = cot · M · d` är färdens kostnad.
+- `K` och `P_basal` räknas med kroppens uttryck på den våta massan.
+- Är ingen cell bättre står djuret kvar (`_mal = ()`) och betar där.
+- I `oppen6` skiljer temperaturen 0,2 °C över hela världen, och vid
+  21 °C täcker basalvärmen förlusten. I frö 1 under en månad stod djuret
+  kvar i alla 4 156 fall.
+
+**Mätt** (`oppen6`, ett år, frö 1–12, `runs/takter/betesmatt.py`, mot
+0425). Rökprovet och invariantsviten är godkända.
+
+| | 0425 | 0426 |
+|---|---|---|
+| svältdöd, summa (medel ± medelfel per frö) | 680 (56,7 ± 5,9) | 493 (41,1 ± 4,2) |
+| skada i strid | 328 | 319 |
+| slutbestånd, medel ± medelfel | 65,8 ± 4,7 | 59,1 ± 5,6 |
+| intag per djur och tick, g | 1,35 | 1,50 |
+| tuggor under halva aptiten | 21 % | 18 % |
+| kamrat inom 10 m | 17,5 % | 19,8 % |
+
+- Svälten per frö (0425 → 0426): 27 → 49, 62 → 31, 62 → 24, 55 → 48,
+  35 → 29, 95 → 62, 75 → 43, 42 → 36, 38 → 19, 64 → 45, 82 → 68,
+  43 → 39. Lägre i elva frön av tolv.
+- Skillnaden i summa är omkring två standardfel.
+- Slutbeståndet sjönk något, inom bruset.
+
+**Förbehåll:**
+- Varför djur som står kvar svälter mindre är inte isolerat. De går
+  mindre, och de står där betet räknas.
+- I `oppen6` är vinsten alltid noll. Formen är inte prövad där
+  temperaturen skiljer mer, till exempel i `oppen6-256` med höjdklimatet
+  (−1,1 °C på högsta punkten).
 
 ### Flocken följer uppbrotten (0425)
 

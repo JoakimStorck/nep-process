@@ -909,6 +909,43 @@ summerat 220 (166), födslar 187 (179), utvandrare 225–510 (519–711). Av
 paren inom 50 m står 0,56 kvar efter tio tick i frö 2–4 (0,59): varje djur
 väljer sin egen bästa cell inom synvidden, upp till 120 m bort.
 
+**Värmens mål** (*Byggt* 0426, `Population._budget_mal_varme`). När
+termoregleringen eller nedkylningen vinner väljs målet fritt inom
+synvidden. Målet är den cell där värmens vinst under resten av ticken
+överstiger färdens kostnad mest:
+
+```
+G(c)      = min(P_gen, K · max(0, T_c − T_0)) · (dt − d(c) / v_färd)
+P_gen     = max(0, K · (Tb_set − T_0) − P_basal)
+E_färd(c) = cot(M) · M · d(c)
+```
+
+- `K` och `P_basal` är kroppens värmeledning och basalvärme, med samma
+  uttryck som `Body.step`. De räknas på den våta massan; fostret och
+  vapnet räknas inte med.
+- Vinsten är den värme djuret slipper producera. Den är noll när
+  basalvärmen redan täcker förlusten.
+- Är ingen cell bättre än den egna står djuret kvar och betar där.
+- Ett djur på 1 kg behöver omkring en grad på 50 m innan färden lönar sig.
+  I `oppen6` skiljer temperaturen 0,2 °C över hela världen, och i
+  frö 1 (ett månad) stod djuret kvar i alla 4 156 fall.
+
+Före 0426 följde djuret den lokala gradienten, som här är brus
+("Målavståndet för föda och värme").
+
+*Mätt* (`oppen6`, ett år, frö 1–12, `betesmatt.py`, mot 0425):
+
+| | 0425 | 0426 |
+|---|---|---|
+| svältdöd, summa (medel ± medelfel per frö) | 680 (56,7 ± 5,9) | 493 (41,1 ± 4,2) |
+| skada i strid | 328 | 319 |
+| slutbestånd, medel | 65,8 ± 4,7 | 59,1 ± 5,6 |
+| intag per djur och tick, g | 1,35 | 1,50 |
+| kamrat inom 10 m | 17,5 % | 19,8 % |
+
+Svälten sjönk med 28 %. Varför djur som står kvar svälter mindre är inte
+isolerat: de går mindre, och de står där betet räknas.
+
 **Platsen i cellen** (*Byggt* 0418, användaren 5 december: djuren ska stå
 där plantorna de betar står, och gå till en planta i cellen de går till,
 inte till cellens mitt). Plantan har en plats i cellen sedan 0417
