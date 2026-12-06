@@ -5693,6 +5693,8 @@ class Agent:
             self._nb_mem = [float(detected.x), float(detected.y),
                             float(detected.heading), 0]
         elif self._nb_mem is not None:
+            # Minnet är kolumner i djurets rad sedan 0454: listan är en
+            # kopia, och den skrivs tillbaka.
             m = self._nb_mem
             m[3] += 1
             if m[3] > mem_lim:
@@ -5701,6 +5703,7 @@ class Agent:
                 v = float(getattr(self, "last_speed", 0.0)) * float(ctx.dt)
                 m[0] += v * math.cos(m[2])
                 m[1] += v * math.sin(m[2])
+                self._nb_mem = m
 
         # Sällskapsbehovet (0382). Sällskap som homeostatiskt behov (Matthews &
         # Tye 2019, figur 1): kontakten är summan av affiniteten till dem
@@ -6067,7 +6070,9 @@ for _k, (_namn, _slag) in enumerate(_ft.KOLUMNER):
 for _k, (_namn, _slag) in enumerate(_ft.KROPPENS):
     setattr(Body, _namn, _ft.egenskap(_ft.KB0 + _k, _slag))
 Agent._mal = _ft.malets_egenskap()
-del _k, _namn, _slag
+for _namn, _eg in _ft.sociala_egenskaper().items():
+    setattr(Agent, _namn, _eg)
+del _k, _namn, _slag, _eg
 
 
 def _prova_forvalen() -> None:
@@ -6078,7 +6083,8 @@ def _prova_forvalen() -> None:
     `fauna_tabell.FORVAL`.
     """
     import dataclasses as _dc
-    for cls, namn in ((Agent, [n for n, _ in _ft.KOLUMNER] + ["_mal"]),
+    for cls, namn in ((Agent, [n for n, _ in _ft.KOLUMNER] + ["_mal"]
+                       + list(_ft.sociala_egenskaper())),
                       (Body, [n for n, _ in _ft.KROPPENS])):
         falt = {f.name: f for f in _dc.fields(cls)}
         o = object.__new__(cls)

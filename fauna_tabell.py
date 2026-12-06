@@ -128,7 +128,24 @@ INDATA = ("speed", "activity", "food_bio_kg", "food_carcass_kg",
           "E_move")
 KI0 = K_PAR_OK + 1             # indatas första kolumn
 KI1 = KI0 + len(INDATA)        # en förbi den sista
-NK = KI1
+# Det sociala läget (0454): det synrundan och beslutet minns om artfränder,
+# som anspråken läser. Varje fält var en tupel, en lista eller None på
+# djuret; här är det talen i följd och, där fältet kan vara None, en
+# kolumn som säger om det finns. `sociala_egenskaper` ger djuret fälten
+# tillbaka i sin gamla form.
+#   `_cached_agent_hit`  (N, Nu, Nd, slot, id) ur senaste synrundan
+#   `_nb_mem`            [x, y, kurs, ålder i tick] eller None
+#   `_sallskap`          (kontakt, x, y) eller None
+#   `_flock_align`       (x, y) eller None
+#   `_hort`              (x, y, id) eller None
+#   `_sallskapsbehov`    tal eller None (NaN)
+(K_HIT_N, K_HIT_NU, K_HIT_ND, K_HIT_SLOT, K_HIT_ID,
+ K_NB_X, K_NB_Y, K_NB_H, K_NB_ALDER, K_NB_FINNS,
+ K_SALL_K, K_SALL_X, K_SALL_Y, K_SALL_FINNS,
+ K_FA_X, K_FA_Y, K_FA_FINNS,
+ K_HORT_X, K_HORT_Y, K_HORT_ID, K_HORT_FINNS,
+ K_SBEHOV) = range(KI1, KI1 + 22)
+NK = KI1 + 22
 
 
 def ogiltiga_parametrar(a) -> None:
@@ -211,7 +228,56 @@ def egenskap(k: int, slag: str) -> property:
 FORVAL = {
     K_BUNDEN_BARING: float("nan"),      # None
     K_ASSIM: 0.25,                      # `Agent._assim_ratio`
+    K_HIT_SLOT: -1.0,                   # `_cached_agent_hit`: ingen träff
+    K_SBEHOV: float("nan"),             # None
 }
+
+
+def tupelns_egenskap(k0: int, typer: tuple, k_finns: int = -1,
+                     som=tuple) -> property:
+    """
+    Ett fält som är en tupel eller lista av tal: kolumnerna `k0` och
+    framåt, lästa med `typer` (float eller int per plats). Med `k_finns`
+    kan fältet vara None; kolumnen är då 1 när det finns.
+    """
+    n = len(typer)
+    heltal = tuple(t is int for t in typer)
+
+    def las(self):
+        T = self._T
+        r = self._rad
+        if k_finns >= 0 and T.item(r, k_finns) == 0.0:
+            return None
+        return som(int(T.item(r, k0 + j)) if heltal[j] else T.item(r, k0 + j)
+                   for j in range(n))
+
+    def skriv(self, v):
+        T = self._T
+        r = self._rad
+        if v is None:
+            if k_finns < 0:
+                raise ValueError("fältet kan inte vara None")
+            T[r, k_finns] = 0.0
+            return
+        if len(v) != n:
+            raise ValueError(f"fältet ska ha {n} tal, fick {len(v)}")
+        T[r, k0:k0 + n] = v
+        if k_finns >= 0:
+            T[r, k_finns] = 1.0
+
+    return property(las, skriv)
+
+
+def sociala_egenskaper() -> dict:
+    """Det sociala lägets fält (0454) som egenskaper, namn till egenskap."""
+    return {
+        "_cached_agent_hit": tupelns_egenskap(K_HIT_N, (float, float, float, int, int)),
+        "_nb_mem": tupelns_egenskap(K_NB_X, (float, float, float, int), K_NB_FINNS, list),
+        "_sallskap": tupelns_egenskap(K_SALL_K, (float, float, float), K_SALL_FINNS),
+        "_flock_align": tupelns_egenskap(K_FA_X, (float, float), K_FA_FINNS),
+        "_hort": tupelns_egenskap(K_HORT_X, (float, float, int), K_HORT_FINNS),
+        "_sallskapsbehov": egenskap(K_SBEHOV, VALFRITT),
+    }
 
 
 def los_rad() -> np.ndarray:

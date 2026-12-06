@@ -2880,6 +2880,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0451~~ | valets indata i svep: kroppens djup och hungern i kärnor, vägkostnadens tal i parametermatrisen; `valj_alla` samlar dem inte längre per djur, bitlik | prestanda, P12 E4 | **klart**, se nedan — 3 000 djur −2,5 % till −5,2 % (brusig maskin) |
 | ~~0452~~ | temperaturen där djuren står och hungern i svep till `_plan_fore_valet`; förberedelse för anspråkens kärna, bitlik | prestanda, P12 E4 | **klart**, se nedan — vinsten inom bruset (−1,2 %, två par av fyra) |
 | ~~0453~~ | följandet: mängden av celler en kandidat når torrskodd byggs först när kandidaten ska följa, inte för alla varje tick; bitlik | prestanda | **klart**, se nedan — 3 000 djur 230,6 → 221,8 ms/tick (−3,8 %) |
+| ~~0454~~ | det sociala läget som kolumner: grannträffen, grannminnet, sällskapet, flockens medelkurs, det hörda ropet och sällskapsbehovet; bitlik | lagring, P12 E4 | **klart**, se nedan — 3 000 djur 211,3 → 220,9 ms/tick (+4,5 %, lagringens kostnad före kärnan) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3115,6 +3116,40 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Det sociala läget som kolumner (0454)
+
+P12, anspråken: lagringen före kärnan (väg (b), som 0434–0440). Bitlik.
+Långsammare i sig.
+
+**Mätt före** (6 december, 72 tick, 3 000 djur): 88 % av djurticken går
+en väg genom `_plan_fore_valet` som bara läser tal: ingen parning, inget
+hört rop, flockminnet slås inte upp, inget byte eller hot. De talen låg
+som tupler, listor och None på djuret.
+
+**Ändringen.** Sex fält flyttar till djurets rad i faunans tabell
+(`fauna_tabell.K_HIT_*` … `K_SBEHOV`, 22 kolumner): `_cached_agent_hit`,
+`_nb_mem`, `_sallskap`, `_flock_align`, `_hort` och `_sallskapsbehov`.
+Djuret har dem kvar som egenskaper i sin gamla form
+(`fauna_tabell.sociala_egenskaper`): en tupel, en lista eller None, med
+en kolumn som säger om fältet finns. Grannminnet ändrades på plats i
+listan; nu skrivs listan tillbaka. Förvalen som inte är noll (träffens
+slot −1, behovet None) står i `FORVAL`, och importvakten prövar fälten.
+
+**Mätt:**
+- Bitprovet mot 4360b3f: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `beslutkoll.py` (jämför också `_nb_mem`, `_hort` och
+  `_sallskapsbehov`): `oppen6` störd och ostörd och `oppen6-256`: 0 fel.
+  Övriga verktyg 0 fel. Rökprovet godkänt.
+- Farten, växelvis, 3 000 djur. De två första paren togs under en
+  främmande last på 87 och räknas inte. De två sista: före 210,4 och
+  212,2 ms per tick; efter 220,5 och 221,2 (+4,5 %). `oppen6`: 5,4 och
+  5,5 före, 5,8 och 5,7 efter.
+
+**Utfall:** +4,5 %, lagringens kostnad: ett fält i raden läses dyrare
+från Python än ett attribut (0413). Den betalas tillbaka först när
+anspråkens kärna läser kolumnerna (0456).
 
 ### Följandets mängd byggs vid behov (0453)
 
