@@ -14,7 +14,7 @@ aguera-2024	sammanfattning	gissad
 aguilar-2014	post	gissad		
 aharonson-2001	fulltext	underlag		
 airy-1855	sammanfattning	underlag		
-allen-1987	post	gissad		
+allen-1987	post	gissad		maskingranskad 6 dec (omg. 13): anm: läst s. 23-31 (OCR av refs/inkommande/Allen_Tildesley.pdf); bär periodisk rand s. 24, inte fältens randvillkor; flytta hänvisningen
 amdahl-1967	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4
 amthor-2000	sammanfattning	underlag		
 anderson-1999	sammanfattning	underlag		
@@ -96,7 +96,7 @@ cook-2004	sammanfattning	gissad		maskingranskad 6 dec: stämmer
 cordonnier-2016	sammanfattning	underlag		
 cornwell-2008	sammanfattning	underlag		
 coughenour-1985	sammanfattning	underlag		
-courant-1928	fulltext	underlag		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: s. 32-33 och 61 stämmer; konvergens bara när maskförhållandet uppfyller olikhet (κ<1 konvergerar inte)
+courant-1928	fulltext	underlag		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: s. 32-33 och 61 stämmer; konvergens bara när maskförhållandet uppfyller olikhet (κ<1 konvergerar inte); maskingranskad 6 dec (omg. 13): ja: s. 33 och 61 stämmer (tyska, OCR)
 courant-1967	fulltext	underlag		
 couzin-2002	post	gissad		
 cowan-1977	post	underlag		
@@ -166,9 +166,9 @@ gear-1984	post	gissad
 gende-2002	post	underlag		
 gersani-2001	sammanfattning	underlag		
 gilbert-1877	fulltext	underlag		maskingranskad 6 dec: stämmer
-gillespie-1977	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3
+gillespie-1977	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: stämmer mot sammanfattningen; algoritmen först 1976 enligt gillespie-2001 not 1
 ginoux-2017	fulltext	gissad		maskingranskad 6 dec: stämmer
-giorgi-2019	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3
+giorgi-2019	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: bara sammanfattning; bär årtalet (trettio år 2019), inte buffertzonen
 gleeson-2016	post	underlag		
 goldberg-1991	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4
 good-2015	sammanfattning	underlag		
@@ -287,9 +287,9 @@ lenski-2003	fulltext	gissad
 lenton-2001	post	gissad		
 leopold-1953	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 lepetit-2023	fulltext	underlag		maskingranskad 6 dec: stämmer
-leveque-2002	post	gissad		
-leveque-2007	post	gissad		
-levin-1992	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3
+leveque-2002	post	gissad		maskingranskad 6 dec (omg. 13): anm: bara innehållsförteckning; kap. 7 'Boundary Conditions and Ghost Cells' s. 129
+leveque-2007	post	gissad		maskingranskad 6 dec (omg. 13): anm: bara innehållsförteckning; rubriker finns, ordalydelsen ej prövad
+levin-1992	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): ja: stämmer mot sammanfattningen (ordagrant); fulltext saknas
 levins-1966	post	gissad		
 levy-1992	post	gissad		
 li-2001	sammanfattning	underlag		
@@ -453,7 +453,7 @@ schumann-2007	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad elle
 schwember-2019	sammanfattning	underlag		
 scurlock-2001	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 segal-2005	post	gissad		
-segel-1989	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 3
+segel-1989	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: s. 446, 450 stämmer; 'holds when' är hos källan nödvändigt villkor; 'Chemists' = biochemistry
 seitzinger-2006	sammanfattning	underlag		
 shaikh-2020	post	gissad		maskingranskad 6 dec: stämmer
 shinozaki-1964	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
@@ -548,7 +548,7 @@ white-2014	post	gissad
 whittaker-1975	post	underlag		
 whittaker-1975b	post	underlag		
 wiegand-2003	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1
-wiens-1989	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3
+wiens-1989	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: första stycket bär inte 'no single natural scale'; flytta eller formulera om
 wilke-2001	post	gissad		
 wilks-1999	sammanfattning	underlag		
 williams-2024	fulltext	underlag		
@@ -853,20 +853,20 @@ elton-1942	sammanfattning	underlag		maskingranskad 6 dec (omg. 12): anm: bara sa
 lorenz-1969	sammanfattning	underlag		
 may-1976	post	underlag		
 rosenblueth-1945	post	underlag		
-holland-2007	fulltext	underlag		
-dungan-2002	fulltext	underlag		
-gillespie-2001	fulltext	underlag		
-higham-2008	fulltext	underlag		
-huberman-1993	fulltext	underlag		
-gunther-2016	fulltext	underlag		
-giorgi-2015	fulltext	underlag		
+holland-2007	fulltext	underlag		maskingranskad 6 dec (omg. 13): ja: s. 1981, tabell 1 och fig. 4 stämmer; 'spread' är standardavvikelse
+dungan-2002	fulltext	underlag		maskingranskad 6 dec (omg. 13): ja: s. 626 och 629 stämmer; fulltext
+gillespie-2001	fulltext	underlag		maskingranskad 6 dec (omg. 13): anm: ekv. 12 stämmer; 'fixed step' och utan 'in some circumstances' går längre än källan
+higham-2008	fulltext	underlag		maskingranskad 6 dec (omg. 13): ja: s. 354, 366 och 355-356 stämmer
+huberman-1993	fulltext	underlag		maskingranskad 6 dec (omg. 13): anm: 99 x 99, hundra generationer, förnamn stämmer (förtryck); 'in nature' ska vara 'natural social systems'; 'well-known' är kapitlets ord
+gunther-2016	fulltext	underlag		maskingranskad 6 dec (omg. 13): ja: avsn. 2.1 bär flertaktsmeningen
+giorgi-2015	fulltext	underlag		maskingranskad 6 dec (omg. 13): ja: s. 468, 470, 471 stämmer
 davies-1976	sammanfattning	underlag		
 lax-1967	sammanfattning	underlag		
 schneider-2001	sammanfattning	underlag		
 warner-1997	sammanfattning	underlag		
 turner-1989	post	underlag		
 lax-1956	post	underlag		
-nowak-1992	post	underlag		
+nowak-1992	post	underlag		maskingranskad 6 dec (omg. 13): anm: prövad i andra hand genom huberman-1993; stämmer där
 stonebraker-2005	fulltext	underlag		
 bezanson-2017	fulltext	underlag		
 llopis-2010	fulltext	underlag		

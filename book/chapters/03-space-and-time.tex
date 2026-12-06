@@ -23,7 +23,9 @@ or the extent is altered, the statistics are expected to change
 \parencite[p.~626]{dungan-2002}. Simon Levin argued in a much-cited
 lecture that there is no single natural scale at which ecological
 phenomena should be
-studied \parencite{levin-1992, wiens-1989}.\note{Levin read in abstract;
+studied \parencite{levin-1992}; J.~A. Wiens had made the case for
+attending to scale three years
+earlier \parencite{wiens-1989}.\note{Levin read in abstract;
 Wiens in its first paragraph only}
 
 The shape of the cell matters too. On a square grid a cell has four
@@ -82,10 +84,10 @@ it \parencite{gunther-2016, gear-1984}.\note{Gear and Wells not read.
 Strang 1968 stood here; it concerns operator splitting, a different
 device, and has not been read either} The other, for a process much
 faster than anything that depends on it, is not to follow it in time at
-all but to solve directly for the state it would settle into. Chemists
+all but to solve directly for the state it would settle into. Biochemists
 do this with enzymes: after a brief transient the fast quantity is taken
-to be in steady state with respect to the slow ones, which holds when
-the transient is much shorter than the time the slow ones need to
+to be in steady state with respect to the slow ones, which requires that
+the transient be much shorter than the time the slow ones need to
 change \parencite[pp.~446, 450]{segel-1989}.
 
 Space and time cannot be chopped independently of each other. Courant,
@@ -118,7 +120,8 @@ match it. Instead each day's runoff is routed down a drainage network that
 is computed once from the terrain (Chapter~\ref{ch:water}).
 
 The rhythms follow the time scales of the processes, and their cost.
-Letting the plants reckon weekly instead of daily made the model more than
+Letting the plants reckon weekly instead of daily made a world without
+animals more than
 twice as fast. The price is a spike: all plants are computed in the same
 hour, which takes fifteen times longer than an ordinary one and shows as a
 hitch in the moving picture.
@@ -139,7 +142,7 @@ and as the step shrinks the answers should
 converge \parencite{leveque-2007}.\note{LeVeque 2007 read in its table
 of contents only} A result that changes
 in kind when the step is changed measures the numerics, not the
-model. A well-known case comes from the theory of cooperation. Players
+model. A case in point comes from the theory of cooperation. Players
 of the prisoner's dilemma on a square grid, all updated at the same
 instant, had been shown to form lasting patterns of cooperators and
 defectors \parencite{nowak-1992}. Bernardo Huberman and Natalie Glance
@@ -148,8 +151,8 @@ middle. Updated all at once it gave the pattern; updated one player at a
 time it ended, within a hundred generations or so, with every player
 defecting \parencite{huberman-1993}.\note{Huberman and Glance read as
 preprint; Nowak and May at second hand through them, and the later
-debate not at all} A clock that makes everything update at the same
-moment, they remarked, seldom exists in nature.
+debate not at all} A global clock that makes every player update at the same
+moment, they remarked, seldom exists in natural social systems.
 
 The commonest way to break invariance
 is to write a probability per step. If an animal has a certain risk of
@@ -162,9 +165,10 @@ which stays below one however long the step and adds up to the same risk
 however short; it is the chance that an exponentially distributed
 waiting time ends within the
 step \parencite[pp.~354, 366]{higham-2008}. Daniel Gillespie's algorithm
-of 1977 for chemical reactions does without the step altogether
-\parencite{gillespie-1977}, and a fixed step is an approximation that
-buys speed for some loss of accuracy \parencite{gillespie-2001}. Random
+for chemical reactions, set out in 1977, does without the step altogether
+\parencite{gillespie-1977}, and leaping ahead by a chosen step instead is
+an approximation that can buy speed for some loss of
+accuracy \parencite{gillespie-2001}. Random
 jitter has its own rule: it grows with the square
 root of the step, not with the step
 itself \parencites[eq.~12]{gillespie-2001}[pp.~355--356]{higham-2008}.
@@ -187,8 +191,9 @@ not. With a decision every hour instead of every day, half as many
 animals walked out of the region, pairs stayed together longer, and the
 population was 60 per cent larger; over a year in a larger world it
 doubled (Chapter~\ref{ch:day-and-herd}). Neither step is in error. The
-difference is resolution: with a daily step, one day's walk in ten
-covered more than a hundred metres on a course chosen once.
+difference is resolution: with a daily step the course was chosen once
+and held for the whole day, which sent animals on straight runs out of
+the herd.
 
 The plants' weekly rhythm was measured the same way, over 150 years in
 three worlds for each rhythm. Production fell by 5 per cent and nitrogen
@@ -203,20 +208,21 @@ formula, which grew with the square of the step, and with the new.}
 
 A finite world has an edge, and what happens there is physics that the
 modeller must choose. The edge can be \emph{periodic}, so that what leaves
-on one side enters on the other; \emph{reflecting}; or \emph{absorbing}.
+on one side enters on the other \parencite[p.~24]{allen-1987};
+\emph{reflecting}; or \emph{absorbing}.
 For a field such as temperature one can fix the value at the edge or fix
-the flow across it \parencite{allen-1987, leveque-2007}.\note{neither
-read} A common
+the flow across it \parencite{leveque-2007}.\note{LeVeque 2007 read in
+its table of contents only} A common
 device is a ring of \emph{ghost cells} outside the domain that carry the
 boundary condition, so that the rules inside need no special
 cases \parencite[ch.~7]{leveque-2002}.\note{LeVeque 2002 read in its
 table of contents only} Regional climate models, which date from the
-late 1980s, go a step
+late 1980s \parencite{giorgi-2019}, go a step
 further and nest the region in a coarser global model. The boundary
 values are applied only in a buffer zone along the edges, where the
 solution is drawn smoothly towards the driving fields, and the interior
 is left to run free; if the driving model has systematic errors, the
-nested one inherits them \parencites[pp.~468, 470]{giorgi-2015}{giorgi-2019}.
+nested one inherits them \parencite[pp.~468, 470]{giorgi-2015}.
 
 \begin{inmodel}[Built]
 The model's first worlds were periodic: a torus, in which an animal
@@ -247,7 +253,7 @@ height can be computed wherever it is needed, and for the sake of the
 rivers the terrain is kept in full detail for 128 cells outside the
 region. The region itself is a flat piece of the plane that touches the
 sphere, an approximation whose error over a hundred kilometres is about
-one part in ten thousand.
+a few parts in ten thousand.
 \end{inmodel}
 
 \figplaceholder{03-9}{The ghost ring and the mirror: the region, its

@@ -10,8 +10,8 @@ står i `README.md` under Källor.*
 |---|---|
 | citerade källor | 712 |
 | … granskade mot fulltext i `refs/` (inget märke) | 95 |
-| … fulltext finns, inte granskad (‡) | 209 |
-| … ingen fulltext hos oss (†) | 408 |
+| … fulltext finns, inte granskad (‡) | 219 |
+| … ingen fulltext hos oss (†) | 398 |
 | poster i `book-extra.bib` som ingen text citerar | 292 |
 
 Läsnivån hos de citerade källor som saknar fil (vad ett källpass har läst
@@ -19,10 +19,10 @@ på nätet; ingen fil är sparad och ingen människa har sett texten):
 
 | läsnivå | antal |
 |---|---|
-| fulltext | 97 |
+| fulltext | 93 |
 | hamtverktyg | 8 |
-| sammanfattning | 165 |
-| post | 138 |
+| sammanfattning | 164 |
+| post | 133 |
 | okand | 0 |
 
 ## Per kapitel
@@ -36,8 +36,8 @@ på nätet; ingen fil är sparad och ingen människa har sett texten):
 | 05 | 21 | 1 | 10 | 10 |
 | 06 | 24 | 9 | 8 | 7 |
 | 07 | 18 | 0 | 7 | 11 |
-| 08 | 18 | 0 | 1 | 17 |
-| 09 | 15 | 1 | 4 | 10 |
+| 08 | 18 | 0 | 6 | 12 |
+| 09 | 15 | 1 | 9 | 5 |
 | 10 | 40 | 0 | 7 | 33 |
 | 11 | 17 | 0 | 1 | 16 |
 | 12 | 22 | 0 | 11 | 11 |
@@ -64,8 +64,8 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | | nyckel | kapitel | källa | läsnivå | fil | länk | anm. |
 |---|---|---|---|---|---|---|---|
 | ‡ | `reynolds-1987` | 01, 04, 09, 23 | Reynolds (1987). Flocks, Herds and Schools: A Distributed Behavioral Model | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1145/37401.37406) | maskingranskad 6 dec (omg. 12): ja: tre regler om "nearby flockmates" ordagrant |
-| ‡ | `courant-1928` | 02, 03, 15 | Courant m.fl. (1928). Über die partiellen Differenzengleichungen der mathematischen Physik | fulltext | inkommande | [doi](https://doi.org/10.1007/BF01448839) | läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: s. 32-33 och 61 stämmer; konvergens bara när maskförhållandet uppfyller olikhet (κ<1 konvergerar inte) |
-| † | `allen-1987` | 03, 04 | Allen & Tildesley (1987). Computer Simulation of Liquids | post (gissad) | – |  |  |
+| ‡ | `courant-1928` | 02, 03, 15 | Courant m.fl. (1928). Über die partiellen Differenzengleichungen der mathematischen Physik | fulltext | inkommande | [doi](https://doi.org/10.1007/BF01448839) | läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: s. 32-33 och 61 stämmer; konvergens bara när maskförhållandet uppfyller olikhet (κ<1 konvergerar inte); maskingranskad 6 dec (omg. 13): ja: s. 33 och 61 stämmer (tyska, OCR) |
+| † | `allen-1987` | 03, 04 | Allen & Tildesley (1987). Computer Simulation of Liquids | post (gissad) | – |  | maskingranskad 6 dec (omg. 13): anm: läst s. 23-31 (OCR av refs/inkommande/Allen_Tildesley.pdf); bär periodisk rand s. 24, inte fältens randvillkor; flytta hänvisningen |
 | † | `beddington-1975` | 24, 26 | Beddington (1975). Mutual Interference Between Parasites or Predators and its Effect o… | sammanfattning | – | [doi](https://doi.org/10.2307/3866) | maskingranskad 6 dec (omg. 8): mot sammanfattningen; rovdjur/parasiter (deklarerat); maskingranskad 6 dec (omg. 10): r. 105–108: prövad mot sammanfattningen; gäller parasiter och rovdjur |
 | † | `botkin-1972` | 01, 10 | Botkin m.fl. (1972). Some ecological consequences of a computer model of forest growth | sammanfattning (gissad) | – | [doi](https://doi.org/10.2307/2258570) | läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: bara sammanfattning och Crossref: namn, år, north-east North America; modellens detaljer bärs av deangelis-2014 |
 | † | `couzin-2002` | 09, 23 | Couzin m.fl. (2002). Collective Memory and Spatial Sorting in Animal Groups | post (gissad) | – | [doi](https://doi.org/10.1006/jtbi.2002.3065) |  |
@@ -83,7 +83,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `huston-1988` | 01, 10 | Huston m.fl. (1988). New computer models unify ecological theory | sammanfattning (gissad) | – | [doi](https://doi.org/10.2307/1310870) | läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1 |
 | ‡ | `hutchinson-2007` | 02, 24 | Hutchinson & Waser (2007). Use, misuse and extensions of ``ideal gas'' models of animal encounter | fulltext | inkommande | [doi](https://doi.org/10.1111/j.1469-185x.2007.00014.x) | maskingranskad 6 dec (omg. 8): ekv. 32 (förtrycket): 2ρavt/π; båda håll följer av integralen; maskingranskad 6 dec (omg. 11): ja: ekv. 32 = 2ρavt/π åt båda håll; ρv/π åt ett håll stämmer; raka spår, likformig riktning, konstant fart |
 | ‡ | `kirchner-2006` | 01, 06 | Kirchner (2006). Getting the right answers for the right reasons: linking measuremen… | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1029/2005WR004362) | läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: fulltext (refs/inkommande); "right answers for the right reasons" s. 1; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 6 |
-| † | `leveque-2002` | 02, 03 | LeVeque (2002). Finite Volume Methods for Hyperbolic Problems | post (gissad) | – | [doi](https://doi.org/10.1017/CBO9780511791253) |  |
+| † | `leveque-2002` | 02, 03 | LeVeque (2002). Finite Volume Methods for Hyperbolic Problems | post (gissad) | – | [doi](https://doi.org/10.1017/CBO9780511791253) | maskingranskad 6 dec (omg. 13): anm: bara innehållsförteckning; kap. 7 'Boundary Conditions and Ghost Cells' s. 129 |
 | † | `lotka-1925` | 10, 24 | Lotka (1925). Elements of Physical Biology | post (gissad) | – |  |  |
 | ‡ | `mcmahon-1973` | 18, 21 | McMahon (1973). Size and shape in biology | post | inkommande |  |  |
 | † | `nicholson-1954` | 24, 26 | Nicholson (1954). An outline of the dynamics of animal populations | sammanfattning | – | [doi](https://doi.org/10.1071/zo9540009) | maskingranskad 6 dec (omg. 8): mot sammanfattningen: självreglering stämmer; scramble/contest går inte att finna (deklarerat i noten); maskingranskad 6 dec (omg. 10): r. 103–105: GÅR INTE ATT FINNA — sammanfattningen nämner inte scramble/contest |
@@ -134,7 +134,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `bateman-1948` | 24 | Bateman (1948). Intra-sexual selection in Drosophila | fulltext | inkommande | [doi](https://doi.org/10.1038/hdy.1948.21) | maskingranskad 6 dec (omg. 8): s. 366–367, D. melanogaster, A. J. Bateman |
 | ‡ | `bedau-1997` | 01 | Bedau (1997). Weak emergence | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1111/0029-4624.31.s11.17) | läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: förtryck; "As far as anyone knows", "underivability except by finite simulation" |
 | ‡ | `bedau-2000` | 12 | Bedau m.fl. (2000). Open Problems in Artificial Life | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1162/106454600300103683) | maskingranskad 6 dec: stämmer |
-| † | `beer-1992` | 09 | Beer & Gallagher (1992). Evolving Dynamical Neural Networks for Adaptive Behavior | post (gissad) | – | [doi](https://doi.org/10.1177/105971239200100105) |  |
+| ‡ | `beer-1992` | 09 | Beer & Gallagher (1992). Evolving Dynamical Neural Networks for Adaptive Behavior | post (gissad) | inkommande | [doi](https://doi.org/10.1177/105971239200100105) |  |
 | † | `befus-2017` | 15 | Befus m.fl. (2017). The Rapid yet Uneven Turnover of Earth's Groundwater | fulltext | – | [doi](https://doi.org/10.1002/2017GL073322) |  |
 | † | `berlekamp-1982` | 07 | Berlekamp m.fl. (1982). Winning Ways for Your Mathematical Plays | post (gissad) | – |  |  |
 | ‡ | `bertalanffy-1957` | 20 | von Bertalanffy (1957). Quantitative Laws in Metabolism and Growth | fulltext | inkommande | [doi](https://doi.org/10.1086/401873) | maskingranskad 6 dec (omg. 4): stämmer |
@@ -234,7 +234,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `douhard-2016` | 24 | Douhard m.fl. (2016). Allometric scaling of the elevation of maternal energy intake durin… | fulltext | inkommande | [doi](https://doi.org/10.1186/s12983-016-0164-y) | maskingranskad 6 dec (omg. 8): s. 2: +45 % och +270 %, möss, andra hand [21], energiintag |
 | ‡ | `drepper-2007` | 04 | Drepper (2007). What Every Programmer Should Know About Memory | fulltext (gissad) | inkommande | [url](https://www.akkadia.org/drepper/cpumemory.pdf) | maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 4 |
 | † | `dumont-2000` | 23 | Dumont & Boissy (2000). Grazing behaviour of sheep in a situation of conflict between feedi… | sammanfattning | – | [doi](https://doi.org/10.1016/s0376-6357(00)00082-6) |  |
-| ‡ | `dungan-2002` | 03 | Dungan m.fl. (2002). A balanced view of scale in spatial statistical analysis | fulltext | inkommande | [doi](https://doi.org/10.1034/j.1600-0587.2002.250510.x) |  |
+| ‡ | `dungan-2002` | 03 | Dungan m.fl. (2002). A balanced view of scale in spatial statistical analysis | fulltext | inkommande | [doi](https://doi.org/10.1034/j.1600-0587.2002.250510.x) | maskingranskad 6 dec (omg. 13): ja: s. 626 och 629 stämmer; fulltext |
 | † | `dunne-1970` | 15 | Dunne & Black (1970). Partial Area Contributions to Storm Runoff in a Small New England W… | sammanfattning | – | [doi](https://doi.org/10.1029/WR006i005p01296) |  |
 | † | `durant-1988` | 08 | Durant (1988). Ways of Being Dead | post (gissad) | – | [url](https://www.lrb.co.uk/the-paper/v10/n02/john-durant/ways-of-being-dead) |  |
 | † | `dutoit-1990` | 21 | du Toit (1990). Feeding-height stratification among African browsing ruminants | post | – |  |  |
@@ -270,7 +270,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `foley-1996` | 10 | Foley m.fl. (1996). An integrated biosphere model of land surface processes, terrestria… | post (gissad) | – | [doi](https://doi.org/10.1029/96gb02692) |  |
 | † | `foley-2008` | 26 | Foley m.fl. (2008). Severe drought and calf survival in elephants | sammanfattning | – | [doi](https://doi.org/10.1098/rsbl.2008.0370) | maskingranskad 6 dec (omg. 10): r. 212–216: prövad mot sammanfattningen, stämmer; parken namnges inte (Tanzania); 'the study usually cited' obelagt |
 | † | `ford-1992` | 13 | Ford & Pettengill (1992). Venus Topography and Kilometer-Scale Slopes | sammanfattning | – | [doi](https://doi.org/10.1029/92JE01085) |  |
-| † | `forrest-2016` | 08 | Forrest & Mitchell (2016). Adaptive Computation: The Multidisciplinary Legacy of John H. Holland | fulltext (gissad) | – | [doi](https://doi.org/10.1145/2964342) |  |
+| ‡ | `forrest-2016` | 08 | Forrest & Mitchell (2016). Adaptive Computation: The Multidisciplinary Legacy of John H. Holland | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1145/2964342) |  |
 | † | `fournier-1982` | 13 | Fournier m.fl. (1982). Computer Rendering of Stochastic Models | sammanfattning | – | [doi](https://doi.org/10.1145/358523.358553) |  |
 | † | `fowler-2013` | 16 | Fowler m.fl. (2013). The global nitrogen cycle in the twenty-first century | hamtverktyg | – | [doi](https://doi.org/10.1098/rstb.2013.0164) |  |
 | ‡ | `frankham-1995` | 24 | Frankham (1995). Effective population size/adult population size ratios in wildlife:… | fulltext | inkommande | [doi](https://doi.org/10.1017/s0016672300034455) | maskingranskad 6 dec (omg. 8): rad 49–50: en tiondel gäller de fullständiga skattningarna (<1/3 av 192), medel över alla 0,34; variablerna stämmer |
@@ -288,12 +288,12 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `genovart-2010` | 24 | Genovart m.fl. (2010). The Young, the Weak and the Sick: Evidence of Natural Selection by … | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pone.0009774) | maskingranskad 6 dec (omg. 8): 122 och 506, medelhavstrut, tränade rovfåglar |
 | † | `gersani-2001` | 18 | Gersani m.fl. (2001). Tragedy of the commons as a result of root competition | sammanfattning | – | [doi](https://doi.org/10.1046/j.0022-0477.2001.00609.x) |  |
 | ‡ | `gilbert-1877` | 13 | Gilbert (1877). Report on the Geology of the Henry Mountains | fulltext | inkommande | [doi](https://doi.org/10.3133/70038096) | maskingranskad 6 dec: stämmer |
-| † | `gillespie-1977` | 03 | Gillespie (1977). Exact stochastic simulation of coupled chemical reactions | sammanfattning (gissad) | – | [doi](https://doi.org/10.1021/j100540a008) | läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3 |
-| ‡ | `gillespie-2001` | 03 | Gillespie (2001). Approximate accelerated stochastic simulation of chemically reactin… | fulltext | inkommande | [doi](https://doi.org/10.1063/1.1378322) |  |
+| † | `gillespie-1977` | 03 | Gillespie (1977). Exact stochastic simulation of coupled chemical reactions | sammanfattning (gissad) | – | [doi](https://doi.org/10.1021/j100540a008) | läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: stämmer mot sammanfattningen; algoritmen först 1976 enligt gillespie-2001 not 1 |
+| ‡ | `gillespie-2001` | 03 | Gillespie (2001). Approximate accelerated stochastic simulation of chemically reactin… | fulltext | inkommande | [doi](https://doi.org/10.1063/1.1378322) | maskingranskad 6 dec (omg. 13): anm: ekv. 12 stämmer; 'fixed step' och utan 'in some circumstances' går längre än källan |
 | ‡ | `ginelli-2015` | 23 | Ginelli m.fl. (2015). Intermittent collective dynamics emerge from conflicting imperative… | post | inkommande | [doi](https://doi.org/10.1073/pnas.1503749112) |  |
 | ‡ | `ginoux-2017` | 10 | Ginoux (2017). The Paradox of Vito Volterra's Predator-Prey Model | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1007/s40329-017-0200-6) | maskingranskad 6 dec: stämmer |
-| ‡ | `giorgi-2015` | 03 | Giorgi & Gutowski (2015). Regional Dynamical Downscaling and the CORDEX Initiative | fulltext | inkommande | [doi](https://doi.org/10.1146/annurev-environ-102014-021217) |  |
-| † | `giorgi-2019` | 03 | Giorgi (2019). Thirty years of regional climate modeling: where are we and where a… | sammanfattning (gissad) | – | [doi](https://doi.org/10.1029/2018JD030094) | läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3 |
+| ‡ | `giorgi-2015` | 03 | Giorgi & Gutowski (2015). Regional Dynamical Downscaling and the CORDEX Initiative | fulltext | inkommande | [doi](https://doi.org/10.1146/annurev-environ-102014-021217) | maskingranskad 6 dec (omg. 13): ja: s. 468, 470, 471 stämmer |
+| † | `giorgi-2019` | 03 | Giorgi (2019). Thirty years of regional climate modeling: where are we and where a… | sammanfattning (gissad) | – | [doi](https://doi.org/10.1029/2018JD030094) | läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: bara sammanfattning; bär årtalet (trettio år 2019), inte buffertzonen |
 | ‡ | `glazier-2022` | 20 | Glazier (2022). Variable metabolic scaling breaks the law: from `Newtonian' to `Dar… | fulltext | inkommande | [doi](https://doi.org/10.1098/rspb.2022.1605) | maskingranskad 6 dec (omg. 4): stämmer |
 | † | `goldberg-1991` | 04 | Goldberg (1991). What every computer scientist should know about floating-point arit… | fulltext (gissad) | – | [doi](https://doi.org/10.1145/103162.103163) | läsnivå höjd 6 dec (post → fulltext), källpass kap. 4 |
 | ‡ | `gompertz-1825` | 20 | Gompertz (1825). On the nature of the function expressive of the law of human mortal… | fulltext | inkommande | [doi](https://doi.org/10.1098/rstl.1825.0026) | maskingranskad 6 dec (omg. 4): stämmer |
@@ -310,7 +310,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `grimm-2012` | 10 | Grimm & Railsback (2012). Pattern-Oriented Modelling: A `Multi-Scope' for Predictive Systems … | post (gissad) | – | [doi](https://doi.org/10.1098/rstb.2011.0180) |  |
 | ‡ | `grimm-2020` | 10 | Grimm m.fl. (2020). The ODD Protocol for Describing Agent-Based and Other Simulation Mo… | fulltext (gissad) | inkommande | [doi](https://doi.org/10.18564/jasss.4259) | maskingranskad 6 dec: stämmer |
 | † | `grubb-1977` | 19 | Grubb (1977). The Maintenance of Species-Richness in Plant Communities: The Impor… | sammanfattning | – | [doi](https://doi.org/10.1111/j.1469-185x.1977.tb01347.x) |  |
-| ‡ | `gunther-2016` | 03 | Günther & Sandu (2016). Multirate generalized additive Runge Kutta methods | fulltext | inkommande | [doi](https://doi.org/10.1007/s00211-015-0756-z) |  |
+| ‡ | `gunther-2016` | 03 | Günther & Sandu (2016). Multirate generalized additive Runge Kutta methods | fulltext | inkommande | [doi](https://doi.org/10.1007/s00211-015-0756-z) | maskingranskad 6 dec (omg. 13): ja: avsn. 2.1 bär flertaktsmeningen |
 | † | `hadley-1735` | 14 | Hadley (1735). Concerning the cause of the general trade-winds | fulltext | – | [doi](https://doi.org/10.1098/rstl.1735.0014) |  |
 | † | `hairston-1960` | 26 | Hairston m.fl. (1960). Community Structure, Population Control, and Competition | sammanfattning | – | [doi](https://doi.org/10.1086/282146) | maskingranskad 6 dec (omg. 10): r. 87–91: prövad mot sammanfattningen; citatet ordagrant, förnamnen rätt |
 | ‡ | `haldane-1927` | 21 | Haldane (1927). On Being the Right Size | fulltext | inkommande |  | maskingranskad 6 dec (omg. 5): stämmer |
@@ -336,7 +336,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `herbertread-2011` | 23 | Herbert-Read m.fl. (2011). Inferring the rules of interaction of shoaling fish | sammanfattning | – | [doi](https://doi.org/10.1073/pnas.1109355108) |  |
 | † | `hetherington-2003` | 17 | Hetherington & Woodward (2003). The role of stomata in sensing and driving environmental change | sammanfattning | – | [doi](https://doi.org/10.1038/nature01843) |  |
 | ‡ | `higham-2002` | 04 | Higham (2002). Accuracy and Stability of Numerical Algorithms | post (gissad) | inkommande | [doi](https://doi.org/10.1137/1.9780898718027) | maskingranskad 6 dec: anmärkning, rättad eller noterad |
-| ‡ | `higham-2008` | 03 | Higham (2008). Modeling and Simulating Chemical Reactions | fulltext | inkommande | [doi](https://doi.org/10.1137/060666457) |  |
+| ‡ | `higham-2008` | 03 | Higham (2008). Modeling and Simulating Chemical Reactions | fulltext | inkommande | [doi](https://doi.org/10.1137/060666457) | maskingranskad 6 dec (omg. 13): ja: s. 354, 366 och 355-356 stämmer |
 | † | `hilderbrand-1999` | 16 | Hilderbrand m.fl. (1999). Role of Brown Bears (emphUrsus arctos) in the Flow of Marine Nitrog… | sammanfattning | – | [doi](https://doi.org/10.1007/s004420050961) |  |
 | ‡ | `hill-2008` | 04 | Hill & Marty (2008). Amdahl's Law in the Multicore Era | fulltext | inkommande | [doi](https://doi.org/10.1109/MC.2008.209) |  |
 | ‡ | `hillaire-2020` | 25 | Hillaire (2020). A scalable and production ready sky and atmosphere rendering technique | post | inkommande |  |  |
@@ -346,7 +346,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `holdo-2009` | 26 | Holdo m.fl. (2009). A Disease-Mediated Trophic Cascade in the Serengeti and its Implica… | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pbio.1000210) | maskingranskad 6 dec (omg. 10): r. 94–96: Author Summary, 'eradicated in the 1960s' |
 | † | `holland-1962` | 08 | Holland (1962). Outline for a Logical Theory of Adaptive Systems | post (gissad) | – | [doi](https://doi.org/10.1145/321127.321128) |  |
 | † | `holland-1975` | 08 | Holland (1975). Adaptation in Natural and Artificial Systems: An Introductory Analy… | post (gissad) | – |  |  |
-| ‡ | `holland-2007` | 03 | Holland m.fl. (2007). Landscape as a Model: The Importance of Geometry | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pcbi.0030200) |  |
+| ‡ | `holland-2007` | 03 | Holland m.fl. (2007). Landscape as a Model: The Importance of Geometry | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pcbi.0030200) | maskingranskad 6 dec (omg. 13): ja: s. 1981, tabell 1 och fig. 4 stämmer; 'spread' är standardavvikelse |
 | † | `holling-1959b` | 24 | Holling (1959). Some Characteristics of Simple Types of Predation and Parasitism | sammanfattning | – | [doi](https://doi.org/10.4039/ent91385-7) | maskingranskad 6 dec (omg. 8): mot sammanfattningen |
 | † | `horton-1933` | 15 | Horton (1933). The R^ole of Infiltration in the Hydrologic Cycle | sammanfattning | – | [doi](https://doi.org/10.1029/TR014i001p00446) |  |
 | † | `hou-2008` | 20 | Hou m.fl. (2008). Energy Uptake and Allocation During Ontogeny | fulltext | – | [doi](https://doi.org/10.1126/science.1162302) | maskingranskad 6 dec (omg. 4): stämmer |
@@ -354,7 +354,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `howard-1983` | 13 | Howard & Kerby (1983). Channel Changes in Badlands | sammanfattning | – | [doi](https://doi.org/10.1130/0016-7606(1983)94<739:CCIB>2.0.CO;2) |  |
 | † | `hsu-2006` | 24 | Hsu m.fl. (2006). Modulation of aggressive behaviour by fighting experience: mechanis… | sammanfattning | – | [doi](https://doi.org/10.1017/s146479310500686x) | maskingranskad 6 dec (omg. 8): mot sammanfattningen |
 | † | `huang-1989` | 13 | Huang & Turcotte (1989). Fractal Mapping of Digitized Images: Application to the Topography … | sammanfattning | – | [doi](https://doi.org/10.1029/JB094iB06p07491) |  |
-| ‡ | `huberman-1993` | 03 | Huberman & Glance (1993). Evolutionary games and computer simulations | fulltext | inkommande | [doi](https://doi.org/10.1073/pnas.90.16.7716) |  |
+| ‡ | `huberman-1993` | 03 | Huberman & Glance (1993). Evolutionary games and computer simulations | fulltext | inkommande | [doi](https://doi.org/10.1073/pnas.90.16.7716) | maskingranskad 6 dec (omg. 13): anm: 99 x 99, hundra generationer, förnamn stämmer (förtryck); 'in nature' ska vara 'natural social systems'; 'well-known' är kapitlets ord |
 | ‡ | `hudson-2013` | 20 | Hudson m.fl. (2013). The relationship between body mass and field metabolic rate among i… | fulltext | inkommande | [doi](https://doi.org/10.1111/1365-2656.12086) | maskingranskad 6 dec (omg. 4): stämmer |
 | † | `hughes-2024` | 12 | Hughes m.fl. (2024). Position: Open-Endedness Is Essential for Artificial Superhuman Int… | fulltext (gissad) | – |  |  |
 | ‡ | `hunicke-2004` | 02 | Hunicke m.fl. (2004). MDA: A Formal Approach to Game Design and Game Research | fulltext | inkommande | [url](https://aaai.org/papers/ws04-04-001-mda-a-formal-approach-to-game-design-and-game-research/) | maskingranskad 6 dec (omg. 11): anm: citat stämmer; källan 'can imagine ways', två vägar varav kapitlet nämner en |
@@ -415,8 +415,8 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `leopold-1953` | 15 | Leopold & Maddock (1953). The Hydraulic Geometry of Stream Channels and Some Physiographic Im… | fulltext | inkommande | [doi](https://doi.org/10.3133/pp252) | maskingranskad 6 dec: anmärkning, rättad eller noterad |
 | ‡ | `lepetit-2023` | 16 | Lepetit & Brouquisse (2023). Control of the rhizobium–legume symbiosis by the plant nitrogen dem… | fulltext | inkommande | [doi](https://doi.org/10.3389/fpls.2023.1114840) | maskingranskad 6 dec: stämmer |
 | ‡ | `leutbecher-2008` | 01 | Leutbecher & Palmer (2008). Ensemble forecasting | fulltext | inkommande | [doi](https://doi.org/10.1016/j.jcp.2007.02.014) | maskingranskad 6 dec (omg. 12): anm: prövad mot ECMWF Tech. Memo 514 (feb 2007, förtrycket): 50 störda + 1 ostörd, två gånger dagligen; centrets namn omskrivet i kapitlet |
-| † | `leveque-2007` | 03 | LeVeque (2007). Finite Difference Methods for Ordinary and Partial Differential Equ… | post (gissad) | – | [doi](https://doi.org/10.1137/1.9780898717839) |  |
-| † | `levin-1992` | 03 | Levin (1992). The problem of pattern and scale in ecology: the Robert H. MacArthu… | sammanfattning (gissad) | – | [doi](https://doi.org/10.2307/1941447) | läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3 |
+| † | `leveque-2007` | 03 | LeVeque (2007). Finite Difference Methods for Ordinary and Partial Differential Equ… | post (gissad) | – | [doi](https://doi.org/10.1137/1.9780898717839) | maskingranskad 6 dec (omg. 13): anm: bara innehållsförteckning; rubriker finns, ordalydelsen ej prövad |
+| † | `levin-1992` | 03 | Levin (1992). The problem of pattern and scale in ecology: the Robert H. MacArthu… | sammanfattning (gissad) | – | [doi](https://doi.org/10.2307/1941447) | läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): ja: stämmer mot sammanfattningen (ordagrant); fulltext saknas |
 | † | `levins-1966` | 01 | Levins (1966). The strategy of model building in population biology | post (gissad) | – | [url](https://www.jstor.org/stable/27836590) |  |
 | † | `levins-1969` | 24 | Levins (1969). Some Demographic and Genetic Consequences of Environmental Heteroge… | sammanfattning | – | [doi](https://doi.org/10.1093/besa/15.3.237) | maskingranskad 6 dec (omg. 8): mot sammanfattningen: metapopulation/fläcknätverk går inte att finna (deklarerat i noten) |
 | † | `levy-1992` | 08 | Levy (1992). Artificial Life: The Quest for a New Creation | post (gissad) | – |  |  |
@@ -484,11 +484,11 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `noaa-nd` | 13 | Oceanic & Administration (u.å.). What is the geoid? | fulltext | – | [url](https://oceanservice.noaa.gov/facts/geoid.html) |  |
 | † | `nobelprize-1961` | 17 | Outreach (u.å.). The Nobel Prize in Chemistry 1961 | fulltext | – | [url](https://www.nobelprize.org/prizes/chemistry/1961/summary/) |  |
 | † | `north-1981` | 13 | North m.fl. (1981). Energy Balance Climate Models | fulltext | – | [doi](https://doi.org/10.1029/RG019i001p00091) |  |
-| † | `nowak-1992` | 03 | Nowak & May (1992). Evolutionary games and spatial chaos | post | – | [doi](https://doi.org/10.1038/359826a0) |  |
+| † | `nowak-1992` | 03 | Nowak & May (1992). Evolutionary games and spatial chaos | post | – | [doi](https://doi.org/10.1038/359826a0) | maskingranskad 6 dec (omg. 13): anm: prövad i andra hand genom huberman-1993; stämmer där |
 | † | `nussey-2013` | 20 | Nussey m.fl. (2013). Senescence in natural populations of animals: Widespread evidence a… | fulltext | – | [doi](https://doi.org/10.1016/j.arr.2012.07.004) | maskingranskad 6 dec (omg. 4): stämmer |
 | † | `nygard-2011` | 06 | Nygard (2011). Documenting Architecture Decisions | fulltext (gissad) | – | [url](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) | läsnivå höjd 6 dec (post → fulltext), källpass kap. 6 |
 | ‡ | `oberkampf-2002` | 05 | Oberkampf & Trucano (2002). Verification and Validation in Computational Fluid Dynamics | fulltext | inkommande | [doi](https://doi.org/10.2172/793406) |  |
-| † | `ofria-2004` | 08 | Ofria & Wilke (2004). Avida: A Software Platform for Research in Computational Evolutiona… | post (gissad) | – | [doi](https://doi.org/10.1162/106454604773563612) |  |
+| ‡ | `ofria-2004` | 08 | Ofria & Wilke (2004). Avida: A Software Platform for Research in Computational Evolutiona… | post (gissad) | inkommande | [doi](https://doi.org/10.1162/106454604773563612) |  |
 | † | `olson-1963` | 16 | Olson (1963). Energy Storage and the Balance of Producers and Decomposers in Ecol… | post | – | [doi](https://doi.org/10.2307/1932179) |  |
 | ‡ | `oneill-2014` | 05 | ONeill (2014). PCG: A Family of Simple Fast Space-Efficient Statistically Good Alg… | fulltext (gissad) | inkommande | [url](https://www.cs.hmc.edu/tr/hmc-cs-2014-0905.pdf) | maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5 |
 | † | `orzack-1993` | 01 | Orzack & Sober (1993). A Critical Assessment of Levins's The Strategy of Model Building in… | sammanfattning | – | [doi](https://doi.org/10.1086/418301) | maskingranskad 6 dec (omg. 12): ja: bara sammanfattning (OpenAlex): "no necessary conflict among them"; namn och år även H-B s. 8 |
@@ -521,7 +521,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `rafler-2011` | 12 | Rafler (2011). Generalization of Conway's ``Game of Life'' to a Continuous Domain … | sammanfattning (gissad) | – |  |  |
 | † | `rasmussen-1990` | 08 | Rasmussen m.fl. (1990). The Coreworld: Emergence and Evolution of Cooperative Structures in… | post (gissad) | – | [doi](https://doi.org/10.1016/0167-2789(90)90070-6) |  |
 | ‡ | `rattenborg-2008` | 23 | Rattenborg m.fl. (2008). Sleeping outside the box: electroencephalographic measures of sleep… | fulltext | inkommande | [doi](https://doi.org/10.1098/rsbl.2008.0203) | maskingranskad 6 dec (omg. 7): tre honor, BCI Panama, 9,63 mot 15,85 h |
-| † | `ray-1991` | 08 | Ray (1991). An Approach to the Synthesis of Life | post (gissad) | – |  |  |
+| ‡ | `ray-1991` | 08 | Ray (1991). An Approach to the Synthesis of Life | post (gissad) | inkommande |  |  |
 | ‡ | `rayleigh-1899` | 25 | Rayleigh (1899). On the transmission of light through an atmosphere containing small… | fulltext | inkommande | [doi](https://doi.org/10.1080/14786449908621276) | maskingranskad 6 dec (omg. 9): citatet ordagrant (s. 375) |
 | † | `redfield-1958` | 16 | Redfield (1958). The Biological Control of Chemical Factors in the Environment | fulltext | – | [url](https://www.jstor.org/stable/27827150) |  |
 | ‡ | `reid-1955` | 20 | Reid m.fl. (1955). Some Relationships Among the Major Chemical Components of the Bovin… | fulltext | inkommande | [doi](https://doi.org/10.3168/jds.S0022-0302(55)95117-1) | maskingranskad 6 dec (omg. 4): stämmer |
@@ -560,7 +560,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `schumann-2007` | 16 | Schumann & Huntrieser (2007). The Global Lightning-Induced Nitrogen Oxides Source | fulltext | inkommande | [doi](https://doi.org/10.5194/acp-7-3823-2007) | maskingranskad 6 dec: anmärkning, rättad eller noterad |
 | † | `schwinning-1998` | 17 | Schwinning & Weiner (1998). Mechanisms determining the degree of size asymmetry in competition … | post | – |  |  |
 | ‡ | `scurlock-2001` | 17 | Scurlock m.fl. (2001). Worldwide Historical Estimates of Leaf Area Index, 1932--2000 | fulltext | inkommande | [doi](https://doi.org/10.2172/814100) | maskingranskad 6 dec: anmärkning, rättad eller noterad |
-| ‡ | `segel-1989` | 03 | Segel & Slemrod (1989). The quasi-steady-state assumption: a case study in perturbation | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1137/1031091) | läsnivå höjd 6 dec (post → fulltext), källpass kap. 3 |
+| ‡ | `segel-1989` | 03 | Segel & Slemrod (1989). The quasi-steady-state assumption: a case study in perturbation | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1137/1031091) | läsnivå höjd 6 dec (post → fulltext), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: s. 446, 450 stämmer; 'holds when' är hos källan nödvändigt villkor; 'Chemists' = biochemistry |
 | † | `seitzinger-2006` | 16 | Seitzinger m.fl. (2006). Denitrification across Landscapes and Waterscapes: A Synthesis | sammanfattning | – | [doi](https://doi.org/10.1890/1051-0761(2006)016[2064:dalawa]2.0.co;2) |  |
 | ‡ | `shaikh-2020` | 09 | Shaikh & Ra~no (2020). Braitenberg Vehicles as Computational Tools for Research in Neurosc… | post (gissad) | inkommande | [doi](https://doi.org/10.3389/fbioe.2020.565963) | maskingranskad 6 dec: stämmer |
 | ‡ | `shinozaki-1964` | 18 | Shinozaki m.fl. (1964). A quantitative analysis of plant form -- the pipe model theory. I. … | fulltext | inkommande | [doi](https://doi.org/10.18960/seitai.14.3_97) | maskingranskad 6 dec (omg. 2): stämmer |
@@ -569,9 +569,9 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `silk-2010` | 23 | Silk m.fl. (2010). Strong and Consistent Social Bonds Enhance the Longevity of Female … | sammanfattning | – | [doi](https://doi.org/10.1016/j.cub.2010.05.067) |  |
 | † | `silva-1998` | 21 | Silva (1998). Allometric scaling of body length: elastic or geometric similarity … | post | – |  |  |
 | † | `simmons-1996` | 21 | Simmons & Scheepers (1996). Winning by a Neck: Sexual Selection in the Evolution of Giraffe | sammanfattning | – | [doi](https://doi.org/10.1086/285955) |  |
-| † | `sims-1991` | 08 | Sims (1991). Artificial Evolution for Computer Graphics | post (gissad) | – | [doi](https://doi.org/10.1145/122718.122752) |  |
-| † | `sims-1994a` | 09 | Sims (1994). Evolving Virtual Creatures | fulltext (gissad) | – | [doi](https://doi.org/10.1145/192161.192167) |  |
-| † | `sims-1994b` | 09 | Sims (1994). Evolving 3D Morphology and Behavior by Competition | post (gissad) | – | [doi](https://doi.org/10.1162/artl.1994.1.4.353) |  |
+| ‡ | `sims-1991` | 08 | Sims (1991). Artificial Evolution for Computer Graphics | post (gissad) | inkommande | [doi](https://doi.org/10.1145/122718.122752) |  |
+| ‡ | `sims-1994a` | 09 | Sims (1994). Evolving Virtual Creatures | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1145/192161.192167) |  |
+| ‡ | `sims-1994b` | 09 | Sims (1994). Evolving 3D Morphology and Behavior by Competition | post (gissad) | inkommande | [doi](https://doi.org/10.1162/artl.1994.1.4.353) |  |
 | † | `sinclair-2003` | 26 | Sinclair m.fl. (2003). Patterns of predation in a diverse predator--prey system | sammanfattning | – | [doi](https://doi.org/10.1038/nature01934) | maskingranskad 6 dec (omg. 10): r. 91–94: prövad mot PubMed-sammanfattningen; 'counts' bör vara 'data' |
 | ‡ | `singh-2017` | 25 | Singh m.fl. (2017). 60 years of UK visibility measurements: impact of meteorology and a… | fulltext | inkommande | [doi](https://doi.org/10.5194/acp-17-2085-2017) | maskingranskad 6 dec (omg. 9): s. 2089: 3,912, 2 %, 2–5 % stämmer; egna tal 88/77/52 stämmer |
 | † | `sitch-2003` | 10 | Sitch m.fl. (2003). Evaluation of Ecosystem Dynamics, Plant Geography and Terrestrial C… | sammanfattning (gissad) | – | [doi](https://doi.org/10.1046/j.1365-2486.2003.00569.x) |  |
@@ -580,7 +580,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `snydermackler-2020` | 23 | Snyder-Mackler m.fl. (2020). Social determinants of health and survival in humans and other animals | fulltext | – | [doi](https://doi.org/10.1126/science.aax9553) | maskingranskad 6 dec (omg. 7): minst fyra ordningar |
 | † | `speakman-2005` | 20 | Speakman (2005). Body size, energy metabolism and lifespan | sammanfattning | – | [doi](https://doi.org/10.1242/jeb.01556) |  |
 | † | `speakman-2010` | 20 | Speakman & Krol (2010). Maximal heat dissipation capacity and hyperthermia risk: neglected … | sammanfattning | – | [doi](https://doi.org/10.1111/j.1365-2656.2010.01689.x) |  |
-| † | `stanley-2005` | 09 | Stanley m.fl. (2005). Real-Time Neuroevolution in the NERO Video Game | sammanfattning (gissad) | – | [doi](https://doi.org/10.1109/TEVC.2005.856210) |  |
+| ‡ | `stanley-2005` | 09 | Stanley m.fl. (2005). Real-Time Neuroevolution in the NERO Video Game | sammanfattning (gissad) | inkommande | [doi](https://doi.org/10.1109/TEVC.2005.856210) |  |
 | † | `stanley-2015` | 12 | Stanley & Lehman (2015). Why Greatness Cannot Be Planned: The Myth of the Objective | post (gissad) | – | [doi](https://doi.org/10.1007/978-3-319-15524-1) |  |
 | † | `stanley-2019` | 09 | Stanley m.fl. (2019). Designing Neural Networks through Neuroevolution | post (gissad) | – | [doi](https://doi.org/10.1038/s42256-018-0006-z) |  |
 | † | `statfi-2025` | 13 | Finland (2025). Finland in Figures 2025 | fulltext | – | [url](https://otos.stat.fi/bitstreams/f814d535-d394-411b-b813-daea6e78ead3/download) |  |
@@ -600,7 +600,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `sutherland-2000` | 24 | Sutherland m.fl. (2000). Scaling of Natal Dispersal Distances in Terrestrial Birds and Mammals | fulltext | inkommande | [doi](https://doi.org/10.5751/es-00184-040116) | maskingranskad 6 dec (omg. 8): tabell 2: 1,45 M^0,54 km, H+O, median; 0,4 kg ger 0,88 km |
 | † | `taylor-1982` | 20 | Taylor m.fl. (1982). Energetics and mechanics of terrestrial locomotion I | post | – |  |  |
 | ‡ | `taylor-2002` | 19 | Taylor m.fl. (2002). Heartwood Formation and Natural Durability---A Review | fulltext | inkommande | [url](https://wfs.swst.org/index.php/wfs/article/view/539) | maskingranskad 6 dec (omg. 3): stämmer |
-| † | `taylor-2015` | 08 | Taylor m.fl. (2015). Digital Genesis: Computers, Evolution and Artificial Life | fulltext (gissad) | – | [url](https://arxiv.org/abs/1512.02100) |  |
+| ‡ | `taylor-2015` | 08 | Taylor m.fl. (2015). Digital Genesis: Computers, Evolution and Artificial Life | fulltext (gissad) | inkommande | [url](https://arxiv.org/abs/1512.02100) |  |
 | ‡ | `taylor-2016` | 12 | Taylor m.fl. (2016). Open-Ended Evolution: Perspectives from the OEE Workshop in York | sammanfattning (gissad) | inkommande | [doi](https://doi.org/10.1162/artl_a_00210) | maskingranskad 6 dec: stämmer |
 | † | `telewski-2002` | 19 | Telewski & Zeevaart (2002). The 120-yr period for Dr. Beal's seed viability experiment | sammanfattning | – | [doi](https://doi.org/10.3732/ajb.89.8.1285) |  |
 | ‡ | `tempesti-1995` | 07 | Tempesti (1995). A New Self-Reproducing Cellular Automaton Capable of Construction a… | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1007/3-540-59496-5_325) |  |
@@ -655,7 +655,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `white-1992` | 13 | White m.fl. (1992). Oceanic Crustal Thickness from Seismic Measurements and Rare Earth … | sammanfattning | – | [doi](https://doi.org/10.1029/92JB01749) |  |
 | † | `white-2003` | 20 | White & Seymour (2003). Mammalian basal metabolic rate is proportional to body mass$^2/3$ | fulltext | – | [doi](https://doi.org/10.1073/pnas.0436428100) | läst ur Wayback-kopia av PMC (agenten gick runt spärr); filen inte införd, hämtas för hand; maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad |
 | † | `white-2014` | 05 | White m.fl. (2014). Ecologists should not use statistical significance tests to interpr… | post (gissad) | – | [doi](https://doi.org/10.1111/j.1600-0706.2013.01073.x) |  |
-| † | `wiens-1989` | 03 | Wiens (1989). Spatial scaling in ecology | sammanfattning (gissad) | – | [doi](https://doi.org/10.2307/2389612) | läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3 |
+| † | `wiens-1989` | 03 | Wiens (1989). Spatial scaling in ecology | sammanfattning (gissad) | – | [doi](https://doi.org/10.2307/2389612) | läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: första stycket bär inte 'no single natural scale'; flytta eller formulera om |
 | † | `wilkinson-2012` | 21 | Wilkinson & Ruxton (2012). Understanding selection for long necks in different taxa | post | – |  |  |
 | ‡ | `williams-1957` | 20 | Williams (1957). Pleiotropy, Natural Selection, and the Evolution of Senescence | fulltext | inkommande | [doi](https://doi.org/10.2307/2406060) | maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad |
 | ‡ | `wilson-2014` | 05 | Wilson m.fl. (2014). Best practices for scientific computing | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pbio.1001745) |  |
@@ -668,7 +668,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `wolfram-1985` | 01 | Wolfram (1985). Undecidability and intractability in theoretical physics | fulltext | inkommande | [doi](https://doi.org/10.1103/PhysRevLett.54.735) | maskingranskad 6 dec (omg. 12): ja: s. 735 "No shortcut is possible" ordagrant; "whenever a physical system can act as a computer" |
 | † | `wolfram-2002` | 07 | Wolfram (2002). A New Kind of Science | post (gissad) | – |  |  |
 | † | `wood-2008` | 10 | Wood m.fl. (2008). Daisyworld: A Review | sammanfattning (gissad) | – | [doi](https://doi.org/10.1029/2006rg000217) |  |
-| † | `yaeger-1994` | 09 | Yaeger (1994). Computational Genetics, Physiology, Metabolism, Neural Systems, Lea… | fulltext (gissad) | – |  |  |
+| ‡ | `yaeger-1994` | 09 | Yaeger (1994). Computational Genetics, Physiology, Metabolism, Neural Systems, Lea… | fulltext (gissad) | inkommande |  |  |
 | ‡ | `yang-2011` | 04 | Yang m.fl. (2011). Finding and understanding bugs in C compilers | fulltext | inkommande | [doi](https://doi.org/10.1145/1993498.1993532) |  |
 | † | `yashina-2012` | 19 | Yashina m.fl. (2012). Regeneration of whole fertile plants from 30,000-y-old fruit tissue… | sammanfattning | – | [doi](https://doi.org/10.1073/pnas.1118386109) |  |
 | † | `yetish-2015` | 23 | Yetish m.fl. (2015). Natural Sleep and Its Seasonal Variations in Three Pre-industrial S… | fulltext | – | [doi](https://doi.org/10.1016/j.cub.2015.09.046) | maskingranskad 6 dec (omg. 7): 3,3 h; Tsimane och Hadza en timme före; citatet ordagrant |
