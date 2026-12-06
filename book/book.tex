@@ -88,6 +88,33 @@
   \caption{#2}\label{fig:#1}
   \end{figure*}}
 
+% The left-hand page facing a chapter opening. Chapters open on a right-hand
+% page; when the previous chapter ends on a right-hand page too, the page
+% between them would be blank. \openingimage fills exactly that page and does
+% nothing otherwise. #1 is the chapter's id; the picture is looked for as
+% figures/opening/<id>.jpg, .png or .pdf, and #2 is its caption. Until the
+% file exists, #2 is shown in a frame as a suggestion for the picture.
+% The page after a part's title page is left to the opening image of the
+% part's first chapter instead of being shipped out blank.
+\renewcommand*{\partheademptypage}{}
+\newcommand{\openingimagefile}[2]{%
+  \noindent\begin{minipage}[c][\textheight][c]{\textwidth}\centering
+  \includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{#1}%
+  \par\medskip{\footnotesize\sffamily #2\par}
+  \end{minipage}}
+\newcommand{\openingimage}[2]{%
+  \clearpage
+  \ifodd\value{page}\else
+    \onecolumn\thispagestyle{empty}%
+    \IfFileExists{figures/opening/#1.jpg}{\openingimagefile{opening/#1.jpg}{#2}}{%
+    \IfFileExists{figures/opening/#1.png}{\openingimagefile{opening/#1.png}{#2}}{%
+    \IfFileExists{figures/opening/#1.pdf}{\openingimagefile{opening/#1.pdf}{#2}}{%
+      \noindent\fbox{\parbox[c][0.94\textheight][c]{0.97\textwidth}{\centering
+      \sffamily Opening image to come (figures/opening/#1)\par\medskip
+      \small #2}}}}}%
+    \twocolumn
+  \fi}
+
 \title{Working Title}
 \subtitle{A simulated world and the real one it is built on}
 \author{Joakim Storck}
