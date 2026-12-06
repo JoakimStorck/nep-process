@@ -1,12 +1,191 @@
 % Machines That Make Themselves. Material: material/07-automata.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Machines That Make Themselves}\label{ch:automata}
+\asof{0425}
+
+Can a machine make a copy of itself? The question sounds like science
+fiction, and it was first answered with pencil and paper, by a
+mathematician who wanted to know what was logically required. The answer
+turned out to describe living cells before anyone had seen how they do it.
+The world in which it could be proved, a grid of cells that each follow a
+local rule, then became a subject of its own: a place where almost no rules
+at all proved enough for unbounded richness, and from which a research
+programme, artificial life, took both its name and its attitude.
 
 \section{Von Neumann's automaton}
-% (text)
+
+In the late 1940s John von Neumann set out to found a theory of automata
+that would hold for computers and living things alike. He first presented
+it at a symposium in Pasadena in September 1948, and developed it in five
+lectures at the University of Illinois in December 1949
+\parencite{vonneumann-1951, vonneumann-1966}. The question, as his editor
+Arthur Burks later put it, was what kind of logical organisation suffices
+for an automaton to control itself in such a way that it reproduces
+\parencite{burks-1969}. Von Neumann did not want to imitate the chemistry
+of the cell. He wanted its logical form.
+
+His first model was mechanical. An automaton floats on a lake full of
+loose parts, girders, switches, a muscle, picks them up and joins them
+according to a description on a tape. The heart of the solution is three
+parts and that description \parencite[pp.~84--86]{vonneumann-1966}. A
+\emph{constructor} builds whatever a description tells it to. A
+\emph{copier} makes a duplicate of a description. A \emph{controller} has
+the copier copy the description, has the constructor build from it, ties
+the new copy of the description to what was built and sets it free. Give
+such a machine the description of itself and it produces itself,
+description and all.
+
+The point is that the description is used in two ways. It is
+\emph{interpreted}, as instructions, and it is \emph{copied},
+uninterpreted, as data. Christopher Langton later remarked that this is
+what molecules in a cell do, translation and transcription
+\parencite[p.~137]{langton-1984}; the lectures were given four years
+before the double helix.\note{source needed: Watson \& Crick 1953. Do not
+write that von Neumann foresaw DNA without reservation} Inheritance and
+evolution come with the scheme. A random change to the machine's parts is
+usually fatal. A change in the description of its essential parts gives
+sterile offspring. But a change in the description of some further part
+gives offspring that reproduce the change:
+``the normal pattern of an inheritable mutation''
+\parencite[pp.~86--87]{vonneumann-1966}.
+
+\figplaceholderwide{07-1}{Von Neumann's scheme: constructor, copier and
+controller with the description of all three, and the two uses of the
+description, interpreted and copied.}
+
+The mechanical model was hard to make rigorous, since motion and sensing
+drew in physics that did not belong to the question. The mathematician
+Stanisław Ulam suggested a cellular framework instead
+\parencite[p.~94]{vonneumann-1966}: an endless grid of squares, each
+containing the same simple automaton and speaking only to the four
+neighbours it shares a side with. Von Neumann's cell has 29 states: empty,
+several kinds of element that pass signals in a given direction, and
+transitional states used when an empty cell is being built into an
+element \parencite{burks-1969}. In this world he designed a pattern of
+tens of thousands of cells that builds a copy of itself
+\parencite{tempesti-1995}. He began the manuscript in the autumn of 1952,
+worked on it for about a year and never finished it. He died in 1957;
+Burks completed the construction and published it in 1966
+\parencite{vonneumann-1966}. As late as 1984 the machine had, as far as
+anyone knew, never actually been run \parencite[p.~136]{langton-1984}.
 
 \section{Cellular automata and Conway's Life}
-% (text)
+
+A cellular automaton, then, is a grid of cells, a finite number of states
+for each, and a rule that gives a cell's next state from its own and its
+neighbours'; all cells are updated at once by the same rule. John Horton
+Conway, a mathematician at Cambridge, went looking for rules that were as
+simple as possible and yet unpredictable. His group tried rules for more
+than two years, on Go boards \parencite{thomas-2002}.
+
+The rules he settled on were printed by Martin Gardner in his column in
+\emph{Scientific American} in October 1970 \parencite{gardner-1970}. Each
+cell is alive or dead and has eight neighbours. A live cell with two or
+three live neighbours survives. With four or more it dies of
+overcrowding, with one or none of loneliness. An empty cell with exactly
+three live neighbours comes alive. That is all. Gardner advised his
+readers to play with counters on a board. The column showed the
+\emph{glider}, five cells that crawl diagonally across the grid, and a
+pattern of five cells that Conway had followed for 460 moves without
+knowing how it would end.
+
+Conway conjectured that no finite pattern could grow without limit, and
+offered fifty dollars to whoever proved or disproved it before the end of
+the year. A group at the Massachusetts Institute of Technology led by
+Bill Gosper found the \emph{glider gun}, a pattern that emits an endless
+stream of gliders \parencite{thomas-2002, gardner-1971}. With gliders as
+signals one can build logical gates, and within weeks both groups had
+shown that Life can in principle compute anything a computer can
+\parencite{thomas-2002, berlekamp-1982}. Two states and three rules,
+against von Neumann's twenty-nine, and still a universe able to hold a
+computer; and the lesson reached its public through a magazine column.
+
+\figplaceholder{07-3}{Life: the rules, the phases of the glider, and
+Gosper's glider gun.}
+
+Stephen Wolfram went the other way. Instead of one ingenious rule he
+examined \emph{all} rules of the simplest kind: a row of cells with two
+states, where the rule sees only a cell and its two nearest neighbours.
+There are 256 of them \parencite{wolfram-1983}. In 1984 he proposed that
+their behaviour falls into four classes: everything dies down to one
+state; it settles into fixed or repeating structures; it becomes chaotic;
+or, in the fourth class, it produces complex, localised structures, some
+of them long-lived \parencite{wolfram-1984}. He conjectured that rules of
+the fourth class can compute anything, and for one of them, rule 110,
+this was later proved \parencite{cook-2004, wolfram-2002}.
 
 \section{Langton and life at the edge of chaos}
-% (text)
 
+Christopher Langton, at the University of Michigan, where Burks worked,
+objected to the requirement of universal construction. It excludes
+trivial cases, such as a growing crystal, but it also excludes everything
+alive, since no natural system has been shown to be a universal
+constructor \parencite[p.~136]{langton-1984}. He proposed a more liberal
+criterion: the copy must be built actively by the structure itself, using
+its stored information in von Neumann's two ways. His example is a loop.
+A square path enclosed in a sheath carries a circulating sequence of
+signals; the signals push out an arm that turns left three times and
+closes into a new loop. It needs eight states per cell and 86 cells, and
+after 151 steps there is an exact copy
+\parencite{langton-1984, tempesti-1995}. The copies copy themselves in
+turn, and a loop that is hemmed in goes blank, so that the colony grows,
+in Langton's words, much like a coral reef: a reproducing edge around a
+core of dead loops.
+
+\figplaceholderwide{07-4}{Langton's loop at the start and after 151
+steps, and the colony after seven generations.}
+
+In 1986 Langton put a name in a title, ``Studying artificial life with
+cellular automata'' \parencite{langton-1986}. Biochemistry studies how
+life arises from the interaction of lifeless molecules; a cellular
+automaton offers logical universes in which to ask whether the molecular
+logic of life can be built from artificial molecules. In September 1987 he
+organised the first workshop on artificial life, at Los Alamos, with some
+160 participants; its proceedings appeared two years later
+\parencite{langton-1989}.
+
+His best-known idea came in 1990 \parencite{langton-1990}. Under what
+conditions can a physical system support computation, that is, transmit,
+store and modify information? Langton ordered the rules of cellular
+automata by a single parameter, roughly the share of a rule's outcomes
+that are something other than rest. As the parameter rises, the typical
+behaviour passes from fixed to periodic to complex to chaotic. Near a
+critical value the transients grow ever longer, and there the long-lived
+structures appear that are neither periodic nor random. He compared it to
+the transition between solid and fluid, and took the step to biology:
+living systems are examples of the computation that can arise near such a
+transition, and evolution has taught them to stay there, between ``too
+much order and too much chaos''.
+
+The phrase, the edge of chaos, travelled further than the evidence.
+Norman Packard had reported that cellular automata evolved for a
+computational task were drawn towards the critical values
+\parencite{packard-1988}. Melanie Mitchell, Peter Hraber and James
+Crutchfield repeated the experiment in 1993 and got, as they wrote, quite
+different results; they noted, too, that Langton's averages show no sharp
+transition \parencite{mitchell-1993}. The edge of chaos is a hypothesis
+and an image, not an established result.
+
+\begin{inmodel}[Built]
+Von Neumann's distinction between a description and what is built from it
+is present in the model as genome and body: every plant and animal carries
+a genome that is inherited with mutation, and a body that is reckoned from
+it. But the model takes reproduction for granted. It does not show how a
+machine can copy itself; its question is ecological, not logical.
+
+Its world is cells with local rules as well, a mosaic of hexagons between
+which water and nutrients move. But that is physical bookkeeping in real
+numbers under conservation laws, not an automaton with a handful of
+states, and the organisms are individuals that move across the cells, not
+patterns in them. The kinship with Life is one of attitude: nothing is
+written in from above.
+
+That attitude is Langton's. His abstraction is not. He wanted to study
+life as it could be, in any medium; the model asks whether the mechanisms
+of the real world, with the numbers of the literature, are enough for an
+ecosystem to sustain itself. So it has the Earth's physics, it is tested
+against measurements in the field and not against the question of what is
+alive, and it has no single dial that sets its world between order and
+chaos.
+\end{inmodel}

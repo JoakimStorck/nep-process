@@ -1,15 +1,210 @@
 % Bodies, Brains and Flocks. Material: material/09-bodies-and-flocks.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Bodies, Brains and Flocks}\label{ch:bodies-and-flocks}
+\asof{0425}
+
+How little does it take for something on a screen to look alive? Less than
+one would think, and that is both the charm of this chapter's subject and
+its warning. In the 1980s and 1990s a handful of people stopped drawing
+behaviour and let it arise instead: from wires between a sensor and a
+motor, from rules about one's nearest neighbours, from selection acting on
+bodies and brains together. The animals of this book's model have inherited
+four of their ideas: connection instead of intention, a flock without a
+leader, body and brain from selection, and a neural network in the genome.
 
 \section{Braitenberg's vehicles}
-% (text)
+
+In 1984 the neuroscientist Valentino Braitenberg published a small book of
+thought experiments, \emph{Vehicles: Experiments in Synthetic Psychology}
+\parencite{braitenberg-1984}. Its fourteen vehicles rise in complexity, but
+the simplest carry the argument. Take a cart with two sensors in front and
+two wheels behind, and connect each sensor to a wheel so that more light
+means more speed. If each sensor drives the wheel on its own side, the cart
+turns away from a lamp and slows down once it has escaped. Cross the wires
+and it turns towards the lamp and speeds up until it rams it. Make the
+connections inhibiting instead, so that more light means less speed, and
+one cart approaches the lamp and comes to rest beside it while the other
+turns away and hurries off \parencite{shaikh-2020}. Braitenberg gave the
+behaviours names: fear, aggression, love.\note{check the names and the
+numbering 2a--3b against the book} That is the point. The observer sees
+intention where there are four wires.
+
+He drew a methodological moral, which he called the law of uphill analysis
+and downhill invention: it is easier to build a mechanism that gives a
+behaviour than to infer the mechanism from the
+behaviour.\note{page in Braitenberg 1984 needed; here after Shaikh \&
+Rañó 2020} The neurophysiologist Grey Walter had built light-seeking
+robots of metal a generation earlier and described them in
+\emph{Scientific American} \parencite{walter-1950}.\note{Walter 1950 not
+read}
+
+\figplaceholderwide{09-1}{Four vehicles: uncrossed and crossed, exciting
+and inhibiting connections, each with its path around a lamp.}
+
+For this book the lesson cuts both ways. It is a warning: an animal walking
+towards the grass looks hungry whether or not there is any hunger in the
+model, so the picture alone is never evidence
+(Chapter~\ref{ch:knowing-it-is-right}). And it is an inheritance. The
+ladder of needs by which the model's animals choose what to do is
+Braitenberg's wiring on a larger scale: each impression leaves a claim
+with a strength and a direction, and the strongest gets the legs
+(Chapter~\ref{ch:senses-and-decisions}).
 
 \section{Boids}
-% (text)
+
+Craig Reynolds was working in the graphics division of the computer maker
+Symbolics when, in 1986, he wrote a model of a flock of birds; he presented
+it at the SIGGRAPH conference the following year \parencite{reynolds-1987}.
+His problem was an animator's. Drawing the path of every bird in a flock by
+hand is tedious, and the result cannot be changed without being done
+again. His answer was to give each bird a behaviour of its own and let the
+flock be the sum. He called the birds \emph{boids}, for bird-oid objects.
+
+Each boid follows three rules, which Reynolds later named separation,
+alignment and cohesion: steer to avoid crowding your neighbours, steer
+towards their average heading, steer towards their average position
+\parencite{reynolds-nd}. What matters most is that a boid sees only its
+neighbourhood. Reynolds reports that an earlier version, in which each boid
+was drawn towards the centre of the \emph{whole} flock, behaved plainly
+wrong, and concludes that what we perceive as a flock depends on a
+limited, local view of the world \parencite{reynolds-1987}.
+
+The price was high for its day. With eighty boids, each compared with
+every other, one frame of film took about 95 seconds to compute, and a
+ten-second test took some eight hours \parencite{reynolds-1987}. The
+technique nevertheless went straight to the cinema: the swarms of bats and
+the flocks of penguins in \emph{Batman Returns} (1992) were boids
+\parencite{reynolds-nd}. A few months after the paper Reynolds spoke at
+Christopher Langton's first workshop on artificial life
+(Chapter~\ref{ch:automata}), and boids became the field's textbook case of
+a pattern that exists in the whole without standing in any rule.
+Physicists and biologists took the idea further
+\parencite{vicsek-1995, couzin-2002}, and measurements on real starlings
+later showed that birds count six or seven neighbours rather than a
+distance \parencite{ballerini-2008}.
+
+\figplaceholder{09-2}{Reynolds's three rules: separation, alignment and
+cohesion, with the neighbourhood as a distance and an angle.}
+
+\begin{inmodel}[Built]
+This is the part of the tradition that the model uses outright. When the
+claim of the flock wins, an animal blends three rules: away from the
+nearest companion if it is closer than a body length, towards the centre
+of its companions, and onto their heading, the last two with weights that
+are inherited. But Chapter~\ref{ch:day-and-herd} also reports what did not
+hold. What kept the model's herds together was not a rule but a shorter
+time step, and the decision has been taken that the boids' forces do not
+belong in the model in the long run. The rules that sufficed for Batman's
+bats do not suffice for animals that must graze. Boids had no bodies that
+cost energy and no food; the aim was that it should look right.
+\end{inmodel}
 
 \section{Evolved creatures}
-% (text)
+
+In 1994 Karl Sims, then at Thinking Machines Corporation, showed a film of
+creatures that no one had designed \parencite{sims-1994a}. They are built
+of rigid blocks joined by hinges. Both the body and its control system are
+described in the genome as graphs: a node is a body part with its
+dimensions, a connection says where the next part sits, and a node may
+point to itself so that a part repeats. The world is a simulation of
+physics, with gravity, collisions and, if wanted, water. Selection is
+breeding towards a measure: distance swum, distance walked, height jumped,
+or success in following a light. A typical population was 300, of which a
+fifth survived each round, and a run of a hundred generations took about
+three hours on a parallel computer with 32 processors. In a second paper
+the same year the creatures competed in pairs, so that the opponent rather
+than a fixed measure became the environment \parencite{sims-1994b}.
+
+Sims left a remark that every builder of simulated worlds should know.
+Evolution finds every fault in the physics: ``Any bugs that allow energy
+leaks from non-conservation, or even round-off errors, will inevitably be
+discovered and exploited by the evolving creatures''
+\parencite[sec.~4]{sims-1994a}.
+
+The same year brought the nearest relative of this book's animals. Larry
+Yaeger, at Apple, presented \emph{PolyWorld}
+\parencite{yaeger-1994}: a flat world with freely growing food, in which
+each organism \emph{sees}. The world is drawn from the organism's point of
+view and the pixels are fed into its neural network as if they were light
+falling on a retina. The network controls seven acts: eating, mating,
+fighting, moving forward, turning, focusing, and lighting up the body's
+colour. Everything costs energy, thinking included, and whoever dies
+becomes food. The genome carries the body's traits and the
+\emph{architecture} of the network, while the strengths of its connections
+are learnt during life. There is no goal but survival. Yaeger found
+recurring ``species'' and named them: frenetic joggers that run straight
+ahead, edge runners that circle the rim of the world, and indolent
+cannibals that stand in clusters, mate, fight and eat one another. The
+cannibals were commonest before parents were made to give some of their
+own energy to their young; they had been exploiting, in Yaeger's words, an
+essentially free source of energy. Three hundred organisms took about
+thirteen seconds a step, and five hundred generations about a week.
+
+\figplaceholder{09-4}{PolyWorld: an organism's field of view as a row of
+pixels into its network, and the acts that come out.}
+
+\begin{inmodel}[Built]
+The model's animals are built like PolyWorld's: a body that costs energy, a
+small network as a brain, traits and network in one genome, no goal but to
+live and have young, and a brain whose cost grows with its connections.
+Three differences should be stated. In PolyWorld the structure of the
+network is inherited and its weights are learnt; in the model the weights
+are inherited and nothing is learnt during life. PolyWorld's energy is an
+abstract quantity and its food a green patch; the model's body is a ledger
+with constants from physiology, and its food is plants with lives of their
+own. And Sims's creatures get their form from selection, whereas the
+model's animals vary only in measures and proportions
+(Chapter~\ref{ch:animal-form}).
+
+Sims's warning and Yaeger's cannibals apply directly. The conservation
+checks of Chapter~\ref{ch:knowing-it-is-right} exist partly because
+selection will otherwise find the leak first. One likeness should be
+admitted too. PolyWorld needed a background routine that kept the world
+populated until a self-sustaining population had arisen. The model has no
+such rule, but it has immigration across its boundary
+(Chapter~\ref{ch:simulation-and-games}).
+\end{inmodel}
 
 \section{Neuroevolution}
-% (text)
 
+Letting selection tune a neural network is as old as the field
+\parencite{beer-1992}. The difficulty comes when the \emph{structure} of
+the network is to evolve as well, and it lies in crossing two parents. Two
+networks can compute the same thing with their inner units in a different
+order; crossed naively, the offspring gets some parts twice and others not
+at all. Kenneth Stanley and Risto Miikkulainen answered this in 2002 with
+a method called NEAT \parencite{stanley-2002}. It has three parts. Every
+new gene that arises by a structural mutation receives a number that
+follows it through all inheritance, so that genes with the same number can
+be lined up when two genomes are crossed. The population is divided into
+species by likeness, so that a structural novelty competes with its like
+and has time to be tuned before it meets the rest. And the first
+generation has no inner units at all; structure is only added, so that
+only what pays remains. On a standard test, balancing two poles on a cart,
+NEAT needed many times fewer trials than earlier methods, and the paper
+shows by removing one part at a time that all three are needed. The same
+group later moved the method into a game in which the player trains teams
+of robots whose networks evolve while the game is played
+\parencite{stanley-2005}; a later review follows the idea into the age of
+deep networks \parencite{stanley-2019}.
+
+\figplaceholderwide{09-5}{NEAT: two genomes lined up by the numbers of
+their genes, with those that match and those that only one parent has.}
+
+\begin{inmodel}[Built]
+The model's networks are neuroevolution in the oldest sense. The weights
+are genes, they mutate and recombine, and selection is life and death in
+the world, not a test. The network reads 23 observations and eight numbers
+it sent to itself the hour before, has two inner layers whose width is
+inherited, and gives five outputs. It has none of NEAT's devices, and its
+structure varies only in the width of the layers. Nor does it steer: the
+course is set by the ladder of needs, and the network governs speed,
+whether to move and to eat, and persistence
+(Chapter~\ref{ch:senses-and-decisions}).
+\end{inmodel}
+
+If the logic of the ladder is one day to move into the network, the three
+problems that NEAT solved, crossing, the protection of novelty and growing
+structure, are the ones that will have to be solved again, and in a world
+that has no test to pass.

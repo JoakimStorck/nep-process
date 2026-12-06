@@ -2,3 +2,958 @@
 % refs/README.md. Same key rule: firstauthor-year, lower case, ASCII.
 % If a source anchors something in the model, put the pdf in refs/ and the
 % row in refs/README.md instead; it then belongs in references.bib.
+
+% ---- Part II, chapters 7-8 (verified against the web 6 December 2026; see annotation) ----
+% Del II, kapitel 07 (Machines That Make Themselves) och 08 (Evolution in the
+% Computer). Fragment sammanställt 6 december 2026; varje post kontrollerad
+% mot den källa som står i note-fältet. Nycklarna krockar inte med
+% book/references.bib (kontrollerat med grep 6 december 2026).
+
+% ---------- Kapitel 07 ----------
+
+@incollection{vonneumann-1951,
+  author    = {von Neumann, John},
+  title     = {The General and Logical Theory of Automata},
+  booktitle = {Cerebral Mechanisms in Behavior: The Hixon Symposium},
+  editor    = {Jeffress, Lloyd A.},
+  publisher = {John Wiley},
+  address   = {New York},
+  year      = {1951},
+  pages     = {1--41},
+  verifiedat      = {https://archive.org/details/theoryofselfrepr00vonn_0 (bibliography of von Neumann 1966: pp. 1--41, ed. L. A. Jeffress, New York: John Wiley, 1951; paper read 20 September 1948). Editor's first name not verified.}
+}
+
+@book{vonneumann-1966,
+  author    = {von Neumann, John},
+  editor    = {Burks, Arthur W.},
+  title     = {Theory of Self-Reproducing Automata},
+  publisher = {University of Illinois Press},
+  address   = {Urbana and London},
+  year      = {1966},
+  verifiedat      = {https://archive.org/details/theoryofselfrepr00vonn_0 (title page: edited and completed by Arthur W. Burks; full text read)}
+}
+
+@report{burks-1969,
+  author      = {Burks, Arthur W.},
+  title       = {Von Neumann's Self-Reproducing Automata},
+  type        = {Technical Report},
+  number      = {08226-11-T},
+  institution = {Computer and Communication Sciences Department, University of Michigan},
+  address     = {Ann Arbor},
+  year        = {1969},
+  month       = jun,
+  verifiedat        = {https://fab.cba.mit.edu/classes/MAS.865/topics/self_replication/Burks.pdf (full text read; also DTIC AD0688840, https://apps.dtic.mil/sti/pdfs/AD0688840.pdf). Reprinted as the first essay in Burks (ed.), Essays on Cellular Automata, University of Illinois Press, 1970 -- reprint not verified.}
+}
+
+@article{kemeny-1955,
+  author  = {Kemeny, John G.},
+  title   = {Man Viewed as a Machine},
+  journal = {Scientific American},
+  volume  = {192},
+  number  = {4},
+  pages   = {58--67},
+  year    = {1955},
+  doi     = {10.1038/scientificamerican0455-58},
+  verifiedat    = {https://api.crossref.org/works/10.1038/scientificamerican0455-58 (and the bibliography of von Neumann 1966)}
+}
+
+@book{codd-1968,
+  author    = {Codd, E. F.},
+  title     = {Cellular Automata},
+  publisher = {Academic Press},
+  address   = {New York},
+  year      = {1968},
+  verifiedat      = {https://api.crossref.org/works/10.1016/b978-1-4832-0014-9.50004-2 (chapters of the book, Elsevier deposit, 1968); place and publisher as cited in Langton 1984 and Tempesti 1995}
+}
+
+@article{pesavento-1995,
+  author  = {Pesavento, Umberto},
+  title   = {An Implementation of von {N}eumann's Self-Reproducing Machine},
+  journal = {Artificial Life},
+  volume  = {2},
+  number  = {4},
+  pages   = {337--354},
+  year    = {1995},
+  doi     = {10.1162/artl.1995.2.4.337},
+  verifiedat    = {https://api.crossref.org/works/10.1162/artl.1995.2.4.337}
+}
+
+@article{gardner-1970,
+  author  = {Gardner, Martin},
+  title   = {Mathematical Games: The Fantastic Combinations of {J}ohn {C}onway's New Solitaire Game ``Life''},
+  journal = {Scientific American},
+  volume  = {223},
+  number  = {4},
+  pages   = {120--123},
+  year    = {1970},
+  month   = oct,
+  doi     = {10.1038/scientificamerican1070-120},
+  verifiedat    = {https://api.crossref.org/works/10.1038/scientificamerican1070-120 (volume, issue, pages); text read in the transcription at https://www.ibiblio.org/lifepatterns/october1970.html}
+}
+
+@article{gardner-1971,
+  author  = {Gardner, Martin},
+  title   = {Mathematical Games},
+  journal = {Scientific American},
+  volume  = {224},
+  number  = {2},
+  pages   = {112--117},
+  year    = {1971},
+  month   = feb,
+  doi     = {10.1038/scientificamerican0271-112},
+  verifiedat    = {https://api.crossref.org/works/10.1038/scientificamerican0271-112 (Crossref spells the author ``Cardner''; the column's subtitle is not verified and is left out)}
+}
+
+@online{thomas-2002,
+  author       = {Thomas, Rachel},
+  title        = {Games, Life and the {G}ame of {L}ife},
+  organization = {Plus Magazine, University of Cambridge},
+  year         = {2002},
+  month        = may,
+  url          = {https://plus.maths.org/content/games-life-and-game-life},
+  verifiedat         = {https://plus.maths.org/content/games-life-and-game-life (read 6 December 2026)}
+}
+
+@book{berlekamp-1982,
+  author    = {Berlekamp, Elwyn R. and Conway, John H. and Guy, Richard K.},
+  title     = {Winning Ways for Your Mathematical Plays},
+  volume    = {2},
+  subtitle  = {Games in Particular},
+  publisher = {Academic Press},
+  address   = {London},
+  year      = {1982},
+  verifiedat      = {https://mathworld.wolfram.com/GameofLife.html (citation of chapter 25, ``What Is Life?''; the chapter itself not read)}
+}
+
+@incollection{rendell-2002,
+  author    = {Rendell, Paul},
+  title     = {Turing Universality of the {G}ame of {L}ife},
+  booktitle = {Collision-Based Computing},
+  publisher = {Springer},
+  address   = {London},
+  year      = {2002},
+  pages     = {513--539},
+  doi       = {10.1007/978-1-4471-0129-1_18},
+  verifiedat      = {https://api.crossref.org/works/10.1007/978-1-4471-0129-1_18 (volume editor not verified and left out)}
+}
+
+@article{wolfram-1983,
+  author  = {Wolfram, Stephen},
+  title   = {Statistical Mechanics of Cellular Automata},
+  journal = {Reviews of Modern Physics},
+  volume  = {55},
+  number  = {3},
+  pages   = {601--644},
+  year    = {1983},
+  doi     = {10.1103/RevModPhys.55.601},
+  verifiedat    = {https://api.crossref.org/works/10.1103/RevModPhys.55.601}
+}
+
+@article{wolfram-1984,
+  author  = {Wolfram, Stephen},
+  title   = {Universality and Complexity in Cellular Automata},
+  journal = {Physica D: Nonlinear Phenomena},
+  volume  = {10},
+  number  = {1--2},
+  pages   = {1--35},
+  year    = {1984},
+  doi     = {10.1016/0167-2789(84)90245-8},
+  verifiedat    = {https://api.crossref.org/works/10.1016/0167-2789(84)90245-8}
+}
+
+@book{wolfram-2002,
+  author    = {Wolfram, Stephen},
+  title     = {A New Kind of Science},
+  publisher = {Wolfram Media},
+  address   = {Champaign, IL},
+  year      = {2002},
+  isbn      = {1-57955-008-8},
+  verifiedat      = {https://www.wolframscience.com/nks/citation/ and https://search.worldcat.org/oclc/47831356 (via search results; page references in the text are those given by MathWorld)}
+}
+
+@article{cook-2004,
+  author  = {Cook, Matthew},
+  title   = {Universality in Elementary Cellular Automata},
+  journal = {Complex Systems},
+  volume  = {15},
+  number  = {1},
+  pages   = {1--40},
+  year    = {2004},
+  doi     = {10.25088/ComplexSystems.15.1.1},
+  verifiedat    = {https://www.complex-systems.com/abstracts/v15_i01_a01/ and https://api.crossref.org/works/10.25088/ComplexSystems.15.1.1}
+}
+
+@article{langton-1984,
+  author  = {Langton, Christopher G.},
+  title   = {Self-Reproduction in Cellular Automata},
+  journal = {Physica D: Nonlinear Phenomena},
+  volume  = {10},
+  number  = {1--2},
+  pages   = {135--144},
+  year    = {1984},
+  doi     = {10.1016/0167-2789(84)90256-2},
+  verifiedat    = {https://api.crossref.org/works/10.1016/0167-2789(84)90256-2 (full text read at https://www-users.york.ac.uk/~gt512/BIC/langton84.pdf)}
+}
+
+@article{langton-1986,
+  author  = {Langton, Christopher G.},
+  title   = {Studying Artificial Life with Cellular Automata},
+  journal = {Physica D: Nonlinear Phenomena},
+  volume  = {22},
+  number  = {1--3},
+  pages   = {120--149},
+  year    = {1986},
+  doi     = {10.1016/0167-2789(86)90237-X},
+  verifiedat    = {https://api.crossref.org/works/10.1016/0167-2789(86)90237-X (full text read in a scanned copy)}
+}
+
+@collection{langton-1989,
+  editor    = {Langton, Christopher G.},
+  title     = {Artificial Life: Proceedings of an Interdisciplinary Workshop on the Synthesis and Simulation of Living Systems, Held September, 1987, in Los Alamos, New Mexico},
+  series    = {Santa Fe Institute Studies in the Sciences of Complexity},
+  volume    = {VI},
+  publisher = {Addison-Wesley},
+  address   = {Redwood City, CA},
+  year      = {1989},
+  verifiedat      = {https://search.worldcat.org/title/24011097 and https://www.routledge.com/Artificial-Life-Proceedings-Of-An-Interdisciplinary-Workshop-On-The-Synthesis/Langton/p/book/9780367152772 (via search results: Redwood City, Addison-Wesley, 1989; SFI Studies v. 6; workshop September 1987, about 160 participants). The exact wording of the subtitle after ``Living Systems'' is not verified.}
+}
+
+@article{langton-1990,
+  author  = {Langton, Chris G.},
+  title   = {Computation at the Edge of Chaos: Phase Transitions and Emergent Computation},
+  journal = {Physica D: Nonlinear Phenomena},
+  volume  = {42},
+  number  = {1--3},
+  pages   = {12--37},
+  year    = {1990},
+  doi     = {10.1016/0167-2789(90)90064-V},
+  verifiedat    = {https://api.crossref.org/works/10.1016/0167-2789(90)90064-V (full text read at https://zenodo.org/records/1258375)}
+}
+
+@article{byl-1989,
+  author  = {Byl, John},
+  title   = {Self-Reproduction in Small Cellular Automata},
+  journal = {Physica D: Nonlinear Phenomena},
+  volume  = {34},
+  number  = {1--2},
+  pages   = {295--299},
+  year    = {1989},
+  doi     = {10.1016/0167-2789(89)90242-X},
+  verifiedat    = {https://api.crossref.org/works/10.1016/0167-2789(89)90242-x}
+}
+
+@incollection{tempesti-1995,
+  author    = {Tempesti, Gianluca},
+  title     = {A New Self-Reproducing Cellular Automaton Capable of Construction and Computation},
+  booktitle = {Advances in Artificial Life},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {929},
+  publisher = {Springer},
+  address   = {Berlin},
+  year      = {1995},
+  pages     = {555--563},
+  doi       = {10.1007/3-540-59496-5_325},
+  verifiedat      = {https://api.crossref.org/works/10.1007/3-540-59496-5_325 (full text read at https://www-users.york.ac.uk/~gt512/BIC/tempesti95.pdf; volume editors not verified and left out)}
+}
+
+@incollection{packard-1988,
+  author    = {Packard, Norman H.},
+  title     = {Adaptation Toward the Edge of Chaos},
+  booktitle = {Dynamic Patterns in Complex Systems},
+  editor    = {Kelso, J. A. S. and Mandell, A. J. and Shlesinger, M. F.},
+  publisher = {World Scientific},
+  address   = {Singapore},
+  year      = {1988},
+  verifiedat      = {https://api.crossref.org/works/10.1142/9789814542043 (the volume) and the reference list of Mitchell, Hraber and Crutchfield 1993 (the chapter). Pages (293--301 according to Wikipedia) not verified and left out.}
+}
+
+@article{mitchell-1993,
+  author  = {Mitchell, Melanie and Hraber, Peter T. and Crutchfield, James P.},
+  title   = {Revisiting the Edge of Chaos: Evolving Cellular Automata to Perform Computations},
+  journal = {Complex Systems},
+  volume  = {7},
+  number  = {2},
+  pages   = {89--130},
+  year    = {1993},
+  verifiedat    = {https://www.complex-systems.com/abstracts/v07_i02_a01/ (full text read at https://content.wolfram.com/sites/13/2018/02/07-2-1.pdf)}
+}
+
+% ---------- Kapitel 08 ----------
+
+@online{taylor-2015,
+  author      = {Taylor, Tim and Dorin, Alan and Korb, Kevin},
+  title       = {Digital Genesis: Computers, Evolution and Artificial Life},
+  year        = {2015},
+  eprint      = {1512.02100},
+  eprinttype  = {arxiv},
+  eprintclass = {cs.NE},
+  url         = {https://arxiv.org/abs/1512.02100},
+  verifiedat        = {https://arxiv.org/abs/1512.02100 (full text read)}
+}
+
+@article{barricelli-1962,
+  author  = {Barricelli, Nils Aall},
+  title   = {Numerical Testing of Evolution Theories. {P}art {I}: Theoretical Introduction and Basic Tests},
+  journal = {Acta Biotheoretica},
+  volume  = {16},
+  number  = {1--2},
+  pages   = {69--98},
+  year    = {1962},
+  doi     = {10.1007/BF01556771},
+  verifiedat    = {https://api.crossref.org/works/10.1007/bf01556771 (Crossref gives the title without the part subtitle; subtitle as cited in Taylor, Dorin and Korb 2015)}
+}
+
+@article{fraser-1957,
+  author  = {Fraser, A. S.},
+  title   = {Simulation of Genetic Systems by Automatic Digital Computers. {I}. {I}ntroduction},
+  journal = {Australian Journal of Biological Sciences},
+  volume  = {10},
+  number  = {4},
+  pages   = {484--491},
+  year    = {1957},
+  doi     = {10.1071/BI9570484},
+  verifiedat    = {https://api.crossref.org/works/10.1071/bi9570484}
+}
+
+@article{holland-1962,
+  author  = {Holland, John H.},
+  title   = {Outline for a Logical Theory of Adaptive Systems},
+  journal = {Journal of the ACM},
+  volume  = {9},
+  number  = {3},
+  pages   = {297--314},
+  year    = {1962},
+  doi     = {10.1145/321127.321128},
+  verifiedat    = {https://api.crossref.org/works/10.1145/321127.321128}
+}
+
+@book{holland-1975,
+  author    = {Holland, John H.},
+  title     = {Adaptation in Natural and Artificial Systems: An Introductory Analysis with Applications to Biology, Control, and Artificial Intelligence},
+  publisher = {University of Michigan Press},
+  address   = {Ann Arbor},
+  year      = {1975},
+  verifiedat      = {https://www.cs.unm.edu/~forrest/publications/jhh-cacm-2016.pdf (reference 12 of Forrest and Mitchell 2016). Reissued by MIT Press, Cambridge, MA, 1992, doi:10.7551/mitpress/1090.001.0001 (https://api.crossref.org/works/10.7551/mitpress/1090.001.0001).}
+}
+
+@article{forrest-2016,
+  author  = {Forrest, Stephanie and Mitchell, Melanie},
+  title   = {Adaptive Computation: The Multidisciplinary Legacy of {J}ohn {H}. {H}olland},
+  journal = {Communications of the ACM},
+  volume  = {59},
+  number  = {8},
+  pages   = {58--63},
+  year    = {2016},
+  doi     = {10.1145/2964342},
+  verifiedat    = {https://api.crossref.org/works/10.1145/2964342 (full text read at https://www.cs.unm.edu/~forrest/publications/jhh-cacm-2016.pdf)}
+}
+
+@book{mitchell-1996,
+  author    = {Mitchell, Melanie},
+  title     = {An Introduction to Genetic Algorithms},
+  publisher = {MIT Press},
+  address   = {Cambridge, MA},
+  year      = {1996},
+  doi       = {10.7551/mitpress/3927.001.0001},
+  verifiedat      = {https://api.crossref.org/works/10.7551/mitpress/3927.001.0001 (record only; text not read)}
+}
+
+@book{dawkins-1986,
+  author    = {Dawkins, Richard},
+  title     = {The Blind Watchmaker},
+  publisher = {Longman},
+  year      = {1986},
+  pagetotal = {332},
+  isbn      = {0-582-44694-5},
+  verifiedat      = {https://www.lrb.co.uk/the-paper/v10/n02/john-durant/ways-of-being-dead (book details as listed by the London Review of Books: Longman, 332 pp., September 1986). US edition W. W. Norton, 1986; place of publication not verified.}
+}
+
+@incollection{dawkins-1989,
+  author    = {Dawkins, Richard},
+  title     = {The Evolution of Evolvability},
+  booktitle = {Artificial Life: Proceedings of an Interdisciplinary Workshop on the Synthesis and Simulation of Living Systems},
+  editor    = {Langton, Christopher G.},
+  series    = {Santa Fe Institute Studies in the Sciences of Complexity},
+  volume    = {VI},
+  publisher = {Addison-Wesley},
+  address   = {Redwood City, CA},
+  year      = {1989},
+  pages     = {201--220},
+  verifiedat      = {https://tomray.me/pubs/alife2/Ray1991AnApproachToTheSynthesisOfLife.pdf (reference 13 of Ray 1991: Proc. Vol. VI, 201--220, Addison-Wesley, 1989); talk confirmed by Dawkins at https://watchmakersuite.sourceforge.net/thisismyvisionoflife.html}
+}
+
+@article{durant-1988,
+  author  = {Durant, John},
+  title   = {Ways of Being Dead},
+  journal = {London Review of Books},
+  volume  = {10},
+  number  = {2},
+  year    = {1988},
+  month   = jan,
+  url     = {https://www.lrb.co.uk/the-paper/v10/n02/john-durant/ways-of-being-dead},
+  verifiedat    = {https://www.lrb.co.uk/the-paper/v10/n02/john-durant/ways-of-being-dead (review of The Blind Watchmaker, issue of 21 January 1988; the title is taken from the page address and should be checked against the page heading)}
+}
+
+@inproceedings{sims-1991,
+  author    = {Sims, Karl},
+  title     = {Artificial Evolution for Computer Graphics},
+  booktitle = {Proceedings of the 18th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH '91)},
+  publisher = {ACM},
+  year      = {1991},
+  pages     = {319--328},
+  doi       = {10.1145/122718.122752},
+  verifiedat      = {https://api.crossref.org/works/10.1145/122718.122752}
+}
+
+@article{dewdney-1984,
+  author  = {Dewdney, A. K.},
+  title   = {Computer Recreations: In the Game Called {C}ore {W}ar Hostile Programs Engage in a Battle of Bits},
+  journal = {Scientific American},
+  volume  = {250},
+  number  = {5},
+  pages   = {14--22},
+  year    = {1984},
+  month   = may,
+  doi     = {10.1038/scientificamerican0584-14},
+  verifiedat    = {https://api.crossref.org/works/10.1038/scientificamerican0584-14 (volume, issue, pages); subtitle as in reference 15 of Ray 1991; text read in the transcription at https://homeostasis.scs.carleton.ca/~soma/biosec/readings/akdewdney/First.htm}
+}
+
+@article{rasmussen-1990,
+  author  = {Rasmussen, Steen and Knudsen, Carsten and Feldberg, Rasmus and Hindsholm, Morten},
+  title   = {The Coreworld: Emergence and Evolution of Cooperative Structures in a Computational Chemistry},
+  journal = {Physica D: Nonlinear Phenomena},
+  volume  = {42},
+  number  = {1--3},
+  pages   = {111--134},
+  year    = {1990},
+  doi     = {10.1016/0167-2789(90)90070-6},
+  verifiedat    = {https://api.crossref.org/works/10.1016/0167-2789(90)90070-6}
+}
+
+@incollection{ray-1991,
+  author    = {Ray, Thomas S.},
+  title     = {An Approach to the Synthesis of Life},
+  booktitle = {Artificial Life II},
+  editor    = {Langton, Christopher G. and Taylor, Charles and Farmer, J. Doyne and Rasmussen, Steen},
+  series    = {Santa Fe Institute Studies in the Sciences of Complexity},
+  volume    = {X},
+  publisher = {Addison-Wesley},
+  address   = {Redwood City, CA},
+  year      = {1991},
+  pages     = {371--408},
+  verifiedat      = {https://tomray.me/pubs/alife2/Ray1991AnApproachToTheSynthesisOfLife.pdf (scan of the printed chapter, footer: SFI Studies vol. X, Addison-Wesley, 1991, first page 371); pages 371--408 and Redwood City as cited in Lenski et al. 2003, reference 17. Some lists give vol. XI.}
+}
+
+@book{levy-1992,
+  author    = {Levy, Steven},
+  title     = {Artificial Life: The Quest for a New Creation},
+  publisher = {Pantheon},
+  year      = {1992},
+  verifiedat      = {https://wiki.eecs.yorku.ca/course_archive/2009-10/W/4461/_media/levy92.pdf (excerpt printed in Whole Earth Review, Fall 1992, which names the book, publisher and year; only the excerpt on Thomas Ray was read; place of publication not verified)}
+}
+
+@article{yedid-2002,
+  author  = {Yedid, Gabriel and Bell, Graham},
+  title   = {Macroevolution Simulated with Autonomously Replicating Computer Programs},
+  journal = {Nature},
+  volume  = {420},
+  number  = {6917},
+  pages   = {810--812},
+  year    = {2002},
+  doi     = {10.1038/nature01151},
+  verifiedat    = {https://api.crossref.org/works/10.1038/nature01151 (record only; that the system is Tierra is not verified against the text)}
+}
+
+@incollection{adami-1994,
+  author    = {Adami, Chris and Brown, C. Titus},
+  title     = {Evolutionary Learning in the {2D} Artificial Life System ``{A}vida''},
+  booktitle = {Artificial Life IV},
+  publisher = {MIT Press},
+  address   = {Cambridge, MA},
+  year      = {1994},
+  pages     = {373--377},
+  doi       = {10.7551/mitpress/1428.003.0049},
+  eprint    = {adap-org/9405003},
+  eprinttype = {arxiv},
+  verifiedat      = {https://api.crossref.org/works/10.7551/mitpress/1428.003.0049 and https://arxiv.org/abs/adap-org/9405003 (preprint read). Pages follow the MIT Press DOI record; the chapter is often cited as pp. 377--381 (eds. R. Brooks and P. Maes) -- check against the printed volume. Editors not verified and left out.}
+}
+
+@article{ofria-2004,
+  author  = {Ofria, Charles and Wilke, Claus O.},
+  title   = {Avida: A Software Platform for Research in Computational Evolutionary Biology},
+  journal = {Artificial Life},
+  volume  = {10},
+  number  = {2},
+  pages   = {191--229},
+  year    = {2004},
+  doi     = {10.1162/106454604773563612},
+  verifiedat    = {https://api.crossref.org/works/10.1162/106454604773563612}
+}
+
+@article{lenski-1999,
+  author  = {Lenski, Richard E. and Ofria, Charles and Collier, Travis C. and Adami, Christoph},
+  title   = {Genome Complexity, Robustness and Genetic Interactions in Digital Organisms},
+  journal = {Nature},
+  volume  = {400},
+  number  = {6745},
+  pages   = {661--664},
+  year    = {1999},
+  doi     = {10.1038/23245},
+  verifiedat    = {https://api.crossref.org/works/10.1038/23245}
+}
+
+@article{adami-2000,
+  author  = {Adami, Christoph and Ofria, Charles and Collier, Travis C.},
+  title   = {Evolution of Biological Complexity},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {97},
+  number  = {9},
+  pages   = {4463--4468},
+  year    = {2000},
+  doi     = {10.1073/pnas.97.9.4463},
+  verifiedat    = {https://api.crossref.org/works/10.1073/pnas.97.9.4463}
+}
+
+@article{wilke-2001,
+  author  = {Wilke, Claus O. and Wang, Jia Lan and Ofria, Charles and Lenski, Richard E. and Adami, Christoph},
+  title   = {Evolution of Digital Organisms at High Mutation Rates Leads to Survival of the Flattest},
+  journal = {Nature},
+  volume  = {412},
+  number  = {6844},
+  pages   = {331--333},
+  year    = {2001},
+  doi     = {10.1038/35085569},
+  verifiedat    = {https://api.crossref.org/works/10.1038/35085569}
+}
+
+@article{lenski-2003,
+  author  = {Lenski, Richard E. and Ofria, Charles and Pennock, Robert T. and Adami, Christoph},
+  title   = {The Evolutionary Origin of Complex Features},
+  journal = {Nature},
+  volume  = {423},
+  number  = {6936},
+  pages   = {139--144},
+  year    = {2003},
+  doi     = {10.1038/nature01568},
+  verifiedat    = {https://api.crossref.org/works/10.1038/nature01568 and https://www.nature.com/articles/nature01568 (full text read in a course copy of the published pdf)}
+}
+
+% ---- Part II, chapters 9 and 11 (verified against the web 6 December 2026; see annotation) ----
+% Del II, kapitel 09 (Bodies, Brains and Flocks) och 11 (The Games).
+% Verifierade mot webben 6 december 2026; se note-fältet i varje post.
+% Ingen av nycklarna fanns i book/references.bib vid kontrollen.
+
+% ---------------------------------------------------------------- kapitel 09
+
+@book{braitenberg-1984,
+  author    = {Braitenberg, Valentino},
+  title     = {Vehicles: Experiments in Synthetic Psychology},
+  publisher = {MIT Press},
+  address   = {Cambridge, MA},
+  year      = {1984},
+  verifiedat      = {https://openlibrary.org/search.json?q=vehicles+experiments+in+synthetic+psychology (MIT Press 1984, pocket 1986, ISBN 0-262-52112-1 enligt https://archive.org/details/vehiclesexperime00brai); recenserad av Dennett, Philosophical Review 95(1):137, doi:10.2307/2185146. Sidantal olika i olika upplagor (152 enl. Nature-recensionen 1984, 168 i pocketupplagan), därför inget pagetotal-fält}
+}
+
+@article{walter-1950,
+  author  = {Walter, W. Grey},
+  title   = {An Imitation of Life},
+  journal = {Scientific American},
+  volume  = {182},
+  number  = {5},
+  pages   = {42--45},
+  year    = {1950},
+  doi     = {10.1038/scientificamerican0550-42},
+  verifiedat    = {https://api.crossref.org/works/10.1038/scientificamerican0550-42}
+}
+
+@article{shaikh-2020,
+  author  = {Shaikh, Danish and Ra{\~n}{\'o}, Ignacio},
+  title   = {Braitenberg Vehicles as Computational Tools for Research in Neuroscience},
+  journal = {Frontiers in Bioengineering and Biotechnology},
+  volume  = {8},
+  pages   = {565963},
+  year    = {2020},
+  doi     = {10.3389/fbioe.2020.565963},
+  verifiedat    = {https://www.frontiersin.org/journals/bioengineering-and-biotechnology/articles/10.3389/fbioe.2020.565963/full}
+}
+
+@inproceedings{reynolds-1987,
+  author    = {Reynolds, Craig W.},
+  title     = {Flocks, Herds and Schools: A Distributed Behavioral Model},
+  booktitle = {Proceedings of the 14th Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH '87)},
+  series    = {Computer Graphics},
+  volume    = {21},
+  number    = {4},
+  pages     = {25--34},
+  publisher = {ACM},
+  year      = {1987},
+  doi       = {10.1145/37401.37406},
+  verifiedat      = {https://api.crossref.org/works/10.1145/37401.37406 ; fulltext läst: https://www.red3d.com/cwr/papers/1987/SIGGRAPH87.pdf}
+}
+
+@misc{reynolds-nd,
+  author       = {Reynolds, Craig W.},
+  title        = {Boids: Background and Update},
+  howpublished = {Webbsida},
+  url          = {https://www.red3d.com/cwr/boids/},
+  urldate      = {2026-12-06},
+  verifiedat         = {https://www.red3d.com/cwr/boids/ (författarens egen sida, odaterad)}
+}
+
+@article{vicsek-1995,
+  author  = {Vicsek, Tam{\'a}s and Czir{\'o}k, Andr{\'a}s and Ben-Jacob, Eshel and Cohen, Inon and Shochet, Ofer},
+  title   = {Novel Type of Phase Transition in a System of Self-Driven Particles},
+  journal = {Physical Review Letters},
+  volume  = {75},
+  number  = {6},
+  pages   = {1226--1229},
+  year    = {1995},
+  doi     = {10.1103/PhysRevLett.75.1226},
+  verifiedat    = {https://api.crossref.org/works/10.1103/PhysRevLett.75.1226 (endast bibliografiskt; artikeln ej läst)}
+}
+
+@article{couzin-2002,
+  author  = {Couzin, Iain D. and Krause, Jens and James, Richard and Ruxton, Graeme D. and Franks, Nigel R.},
+  title   = {Collective Memory and Spatial Sorting in Animal Groups},
+  journal = {Journal of Theoretical Biology},
+  volume  = {218},
+  number  = {1},
+  pages   = {1--11},
+  year    = {2002},
+  doi     = {10.1006/jtbi.2002.3065},
+  verifiedat    = {https://api.crossref.org/works/10.1006/jtbi.2002.3065 (endast bibliografiskt; artikeln ej läst)}
+}
+
+@inproceedings{sims-1994a,
+  author    = {Sims, Karl},
+  title     = {Evolving Virtual Creatures},
+  booktitle = {Proceedings of the 21st Annual Conference on Computer Graphics and Interactive Techniques (SIGGRAPH '94)},
+  pages     = {15--22},
+  publisher = {ACM},
+  year      = {1994},
+  doi       = {10.1145/192161.192167},
+  verifiedat      = {https://api.crossref.org/works/10.1145/192161.192167 ; fulltext läst: https://www.karlsims.com/papers/siggraph94.pdf}
+}
+
+@article{sims-1994b,
+  author  = {Sims, Karl},
+  title   = {Evolving {3D} Morphology and Behavior by Competition},
+  journal = {Artificial Life},
+  volume  = {1},
+  number  = {4},
+  pages   = {353--372},
+  year    = {1994},
+  doi     = {10.1162/artl.1994.1.4.353},
+  verifiedat    = {https://api.crossref.org/works/10.1162/artl.1994.1.4.353 . Även i Artificial Life IV Proceedings, red. Brooks \& Maes, MIT Press 1994, s. 28--39 enligt https://www.karlsims.com/evolved-virtual-creatures.html (Crossref anger 26--32 för e-boken, doi:10.7551/mitpress/1428.003.0007). Artikeln ej läst i fulltext}
+}
+
+@incollection{yaeger-1994,
+  author    = {Yaeger, Larry},
+  title     = {Computational Genetics, Physiology, Metabolism, Neural Systems, Learning, Vision, and Behavior or {PolyWorld}: Life in a New Context},
+  booktitle = {Artificial Life III},
+  editor    = {Langton, Christopher G.},
+  series    = {Santa Fe Institute Studies in the Sciences of Complexity, Proceedings},
+  volume    = {XVII},
+  pages     = {263--298},
+  publisher = {Addison-Wesley},
+  year      = {1994},
+  verifiedat      = {fulltext läst https://shinyverse.org/larryy/Yaeger.ALife3.pdf ; volym och sidor enligt https://www.bibsonomy.org/bibtex/2f1a76fac908ebc00df24d905d0814f3d/mhwombat ; boken (Addison-Wesley 1994, ISBN 0-201-62494-X) enligt Open Library. Redaktörens namn (Langton) är inte belagt i någon av de kontrollerade posterna -- kontrollera mot boken}
+}
+
+@incollection{komosinski-1999,
+  author    = {Komosi{\'n}ski, Maciej and Ulatowski, Szymon},
+  title     = {Framsticks: Towards a Simulation of a Nature-Like World, Creatures and Evolution},
+  booktitle = {Advances in Artificial Life (ECAL 1999)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {1674},
+  pages     = {261--265},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  year      = {1999},
+  doi       = {10.1007/3-540-48304-7_33},
+  verifiedat      = {https://api.crossref.org/works/10.1007/3-540-48304-7_33 (LNCS-volymens nummer 1674 ur ISBN 978-3-540-66452-9, ej ur Crossref-posten -- kontrollera)}
+}
+
+@article{lipson-2000,
+  author  = {Lipson, Hod and Pollack, Jordan B.},
+  title   = {Automatic Design and Manufacture of Robotic Lifeforms},
+  journal = {Nature},
+  volume  = {406},
+  number  = {6799},
+  pages   = {974--978},
+  year    = {2000},
+  doi     = {10.1038/35023115},
+  verifiedat    = {https://api.crossref.org/works/10.1038/35023115 (endast bibliografiskt; artikeln ej läst)}
+}
+
+@article{beer-1992,
+  author  = {Beer, Randall D. and Gallagher, John C.},
+  title   = {Evolving Dynamical Neural Networks for Adaptive Behavior},
+  journal = {Adaptive Behavior},
+  volume  = {1},
+  number  = {1},
+  pages   = {91--122},
+  year    = {1992},
+  doi     = {10.1177/105971239200100105},
+  verifiedat    = {https://api.crossref.org/works/10.1177/105971239200100105 (endast bibliografiskt; artikeln ej läst)}
+}
+
+@article{stanley-2002,
+  author  = {Stanley, Kenneth O. and Miikkulainen, Risto},
+  title   = {Evolving Neural Networks through Augmenting Topologies},
+  journal = {Evolutionary Computation},
+  volume  = {10},
+  number  = {2},
+  pages   = {99--127},
+  year    = {2002},
+  doi     = {10.1162/106365602320169811},
+  verifiedat    = {https://api.crossref.org/works/10.1162/106365602320169811 ; fulltext läst: https://nn.cs.utexas.edu/downloads/papers/stanley.ec02.pdf}
+}
+
+@article{stanley-2005,
+  author  = {Stanley, Kenneth O. and Bryant, Bobby D. and Miikkulainen, Risto},
+  title   = {Real-Time Neuroevolution in the {NERO} Video Game},
+  journal = {IEEE Transactions on Evolutionary Computation},
+  volume  = {9},
+  number  = {6},
+  pages   = {653--668},
+  year    = {2005},
+  doi     = {10.1109/TEVC.2005.856210},
+  verifiedat    = {https://api.crossref.org/works/10.1109/tevc.2005.856210 ; sammanfattning läst: https://nn.cs.utexas.edu/?stanley:ieeetec05}
+}
+
+@article{stanley-2019,
+  author  = {Stanley, Kenneth O. and Clune, Jeff and Lehman, Joel and Miikkulainen, Risto},
+  title   = {Designing Neural Networks through Neuroevolution},
+  journal = {Nature Machine Intelligence},
+  volume  = {1},
+  number  = {1},
+  pages   = {24--35},
+  year    = {2019},
+  doi     = {10.1038/s42256-018-0006-z},
+  verifiedat    = {https://api.crossref.org/works/10.1038/s42256-018-0006-z (endast bibliografiskt; artikeln ej läst)}
+}
+
+% ---------------------------------------------------------------- kapitel 11
+
+@manual{bremer-1990,
+  author       = {Bremer, Michael},
+  title        = {{SimEarth}: The Living Planet. User Manual},
+  organization = {Maxis},
+  address      = {Orinda, CA},
+  year         = {1990},
+  verifiedat         = {https://archive.org/details/Mac_SimEarth_manual (skannad upplaga med copyright 1990, 1991, 1993; inledning av James Lovelock; spelets upphovsrad: Concept and Design Will Wright och Fred Haslam, Design Assistance James Lovelock)}
+}
+
+@article{watson-1983,
+  author  = {Watson, Andrew J. and Lovelock, James E.},
+  title   = {Biological Homeostasis of the Global Environment: The Parable of {Daisyworld}},
+  journal = {Tellus B},
+  volume  = {35B},
+  number  = {4},
+  pages   = {284--289},
+  year    = {1983},
+  doi     = {10.1111/j.1600-0889.1983.tb00031.x},
+  verifiedat    = {https://api.crossref.org/works/10.1111/j.1600-0889.1983.tb00031.x (endast bibliografiskt i det här passet; kan dubblera en post från kapitel 10)}
+}
+
+@misc{maxis-1992,
+  author       = {{Maxis}},
+  title        = {{SimLife} Overview},
+  howpublished = {Pressmaterial bifogat brev från Sally Vandershaf, Maxis, till The Computer Museum, Boston, 20 april 1992},
+  year         = {1992},
+  url          = {https://tcm.computerhistory.org/CHMfiles/Sim%20Art%20-%20SimLife%20Computer%20Games%201992.pdf},
+  verifiedat         = {https://tcm.computerhistory.org/CHMfiles/Sim\%20Art\%20-\%20SimLife\%20Computer\%20Games\%201992.pdf (skannat arkivdokument, Computer History Museum)}
+}
+
+@article{fishkind-1993,
+  author  = {Fishkind, Beth C.},
+  title   = {{SimLife}},
+  journal = {COMPUTE!},
+  number  = {155},
+  pages   = {93},
+  year    = {1993},
+  month   = aug,
+  url     = {https://www.atarimagazines.com/compute/issue155/93_SimLife.php},
+  verifiedat    = {https://www.atarimagazines.com/compute/issue155/93_SimLife.php (recension; titeln på recensionen ej kontrollerad ordagrant)}
+}
+
+@inproceedings{grand-1997,
+  author    = {Grand, Stephen and Cliff, Dave and Malhotra, Anil},
+  title     = {Creatures: Artificial Life Autonomous Software Agents for Home Entertainment},
+  booktitle = {Proceedings of the First International Conference on Autonomous Agents (AGENTS '97)},
+  pages     = {22--29},
+  publisher = {ACM Press},
+  address   = {New York},
+  year      = {1997},
+  doi       = {10.1145/267658.267663},
+  verifiedat      = {https://api.crossref.org/works/10.1145/267658.267663 ; fulltext läst i rapportversionen (Millennium Technical Report 9601 / University of Sussex CSRP 434, 1996): https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf -- avsnittsnummer i underlaget avser rapporten}
+}
+
+@article{grand-1998,
+  author  = {Grand, Stephen and Cliff, Dave},
+  title   = {Creatures: Entertainment Software Agents with Artificial Life},
+  journal = {Autonomous Agents and Multi-Agent Systems},
+  volume  = {1},
+  number  = {1},
+  pages   = {39--57},
+  year    = {1998},
+  doi     = {10.1023/A:1010042522104},
+  verifiedat    = {https://api.crossref.org/works/10.1023/a:1010042522104 (endast bibliografiskt; artikeln ej läst)}
+}
+
+@article{cliff-1999,
+  author  = {Cliff, Dave and Grand, Stephen},
+  title   = {The {Creatures} Global Digital Ecosystem},
+  journal = {Artificial Life},
+  volume  = {5},
+  number  = {1},
+  pages   = {77--93},
+  year    = {1999},
+  doi     = {10.1162/106454699568683},
+  verifiedat    = {https://api.crossref.org/works/10.1162/106454699568683 (sammanfattningen läst ur Crossref-posten; artikeln ej läst)}
+}
+
+@book{grand-2000,
+  author    = {Grand, Steve},
+  title     = {Creation: Life and How to Make It},
+  publisher = {Weidenfeld \& Nicolson},
+  address   = {London},
+  year      = {2000},
+  verifiedat      = {https://openlibrary.org/search.json?q=creation+life+and+how+to+make+it+grand (Weidenfeld \& Nicolson 2000; Harvard University Press 2001, ISBN 978-0-674-01113-7). Boken ej läst; inget sakpåstående i underlaget vilar på den}
+}
+
+@misc{strong-2025,
+  author       = {{The Strong National Museum of Play}},
+  title        = {Tamagotchi},
+  howpublished = {World Video Game Hall of Fame, invald 2025},
+  year         = {2025},
+  url          = {https://www.museumofplay.org/games/tamagotchi/},
+  urldate      = {2026-12-06},
+  verifiedat         = {https://www.museumofplay.org/games/tamagotchi/}
+}
+
+@article{kushner-2008,
+  author  = {Kushner, David},
+  title   = {Engineering {Spore}},
+  journal = {IEEE Spectrum},
+  year    = {2008},
+  month   = sep,
+  url     = {https://spectrum.ieee.org/engineering-spore},
+  verifiedat    = {https://spectrum.ieee.org/engineering-spore (publicerad 1 september 2008; volym och sidor i tryckta numret ej kontrollerade)}
+}
+
+@article{zimmer-2008,
+  author  = {Zimmer, Carl},
+  title   = {Gaming Evolves},
+  journal = {The New York Times},
+  year    = {2008},
+  month   = sep,
+  url     = {https://carlzimmer.com/gaming-evolves-394/},
+  verifiedat    = {https://carlzimmer.com/gaming-evolves-394/ (författarens egen återgivning, daterad 1 september 2008; i tryck i Science Times 2 september 2008 enligt hans egen bloggpost)}
+}
+
+@article{bohannon-2008,
+  author  = {Bohannon, John},
+  title   = {Flunking {Spore}},
+  journal = {Science},
+  volume  = {322},
+  number  = {5901},
+  pages   = {531},
+  year    = {2008},
+  doi     = {10.1126/science.322.5901.531b},
+  verifiedat    = {https://api.crossref.org/works/10.1126/science.322.5901.531b (bibliografiskt; artikeln bakom betalvägg, innehållet återgivet via https://carlzimmer.com/bad-grades-for-spore/ och https://games.slashdot.org/story/08/10/23/217208/evolutionary-scientists-test-drive-spore-gripe)}
+}
+
+@article{hecker-2008,
+  author  = {Hecker, Chris and Raabe, Bernd and Enslow, Ryan W. and DeWeese, John and Maynard, Jordan and van Prooijen, Kees},
+  title   = {Real-Time Motion Retargeting to Highly Varied User-Created Morphologies},
+  journal = {ACM Transactions on Graphics},
+  volume  = {27},
+  number  = {3},
+  pages   = {1--11},
+  year    = {2008},
+  doi     = {10.1145/1360612.1360626},
+  verifiedat    = {https://api.crossref.org/works/10.1145/1360612.1360626 (endast bibliografiskt; artikeln ej läst)}
+}
+
+@misc{harris-2008,
+  author       = {Harris, John},
+  title        = {Interview: The Making of {Dwarf Fortress}},
+  howpublished = {Gamasutra / Game Developer},
+  year         = {2008},
+  month        = feb,
+  url          = {https://www.gamedeveloper.com/design/interview-the-making-of-dwarf-fortress},
+  verifiedat         = {https://www.gamedeveloper.com/design/interview-the-making-of-dwarf-fortress (intervju med Tarn Adams, 27 februari 2008)}
+}
+
+% Spelen själva (utgivaruppgifter).
+
+@misc{wright-1990,
+  author       = {Wright, Will and Haslam, Fred},
+  title        = {{SimEarth}: The Living Planet},
+  howpublished = {Datorspel. Maxis, Orinda, CA},
+  year         = {1990},
+  verifiedat         = {https://archive.org/details/Mac_SimEarth_manual (manualens upphovsrad och copyright)}
+}
+
+@misc{karakotsios-1992,
+  author       = {Karakotsios, Ken},
+  title        = {{SimLife}: The Genetic Playground},
+  howpublished = {Datorspel. Maxis, Orinda, CA},
+  year         = {1992},
+  verifiedat         = {https://tcm.computerhistory.org/CHMfiles/Sim\%20Art\%20-\%20SimLife\%20Computer\%20Games\%201992.pdf (Maxis pressmaterial april 1992: designad av Karakotsios, Macintosh först, mitten av 1992) och https://web.stanford.edu/class/sts129/Alife/html/Wright2.htm}
+}
+
+@misc{grand-1996,
+  author       = {Grand, Stephen},
+  title        = {Creatures},
+  howpublished = {Datorspel. Utvecklat av Millennium Interactive (CyberLife), Cambridge; utgivet av Warner Interactive och Inscape},
+  year         = {1996},
+  verifiedat         = {https://www.sussex.ac.uk/informatics/cogslib/reports/csrp/csrp434.pdf (fotnot s. 1: utvecklare och utgivare) och https://api.crossref.org/works/10.1162/106454699568683 (Europa sent 1996, USA och Japan mitten av 1997)}
+}
+
+@misc{maxis-2008,
+  author       = {{Maxis}},
+  title        = {Spore},
+  howpublished = {Datorspel. Electronic Arts. Design: Will Wright},
+  year         = {2008},
+  url          = {https://store.steampowered.com/app/17390/SPORE/},
+  verifiedat         = {https://store.steampowered.com/app/17390/SPORE/ (utvecklare Maxis, utgivare Electronic Arts) och https://spectrum.ieee.org/engineering-spore (Wright, 2008). Exakt första utgivningsdag i september 2008 ej belagd mot primärkälla; Steam-datumet 19 december 2008 är Steam-utgåvans}
+}
+
+@misc{quasar-2018,
+  author       = {{Quasar}},
+  title        = {Species: Artificial Life, Real Evolution},
+  howpublished = {Datorspel, Steam Early Access},
+  year         = {2018},
+  url          = {https://store.steampowered.com/app/774541/Species_Artificial_Life_Real_Evolution/},
+  verifiedat         = {https://store.steampowered.com/app/774541/Species_Artificial_Life_Real_Evolution/ (Early Access 28 september 2018)}
+}
+
+@misc{caussan-2025,
+  author       = {Caussan, L{\'e}o},
+  title        = {The Bibites: Digital Life},
+  howpublished = {Datorspel, Omnia Studios, Steam Early Access},
+  year         = {2025},
+  url          = {https://store.steampowered.com/app/2736860/The_Bibites_Digital_Life/},
+  verifiedat         = {https://store.steampowered.com/app/2736860/The_Bibites_Digital_Life/ (Early Access 4 mars 2025, Omnia Studios) och https://thebibites.com/ (skapad av L{\'e}o Caussan 2017)}
+}
+
+@misc{thinmatrix-2018,
+  author       = {{ThinMatrix}},
+  title        = {Equilinox},
+  howpublished = {Datorspel},
+  year         = {2018},
+  url          = {https://store.steampowered.com/app/853550/Equilinox/},
+  verifiedat         = {https://store.steampowered.com/app/853550/Equilinox/ (utgivet 23 november 2018)}
+}
+
+@misc{adams-2006,
+  author       = {Adams, Tarn and Adams, Zach},
+  title        = {Dwarf Fortress},
+  howpublished = {Datorspel. Bay 12 Games; första offentliga versionen augusti 2006; Steam-utgåva Kitfox Games 6 december 2022},
+  year         = {2006},
+  url          = {https://www.bay12games.com/dwarves/},
+  verifiedat         = {https://www.gamedeveloper.com/design/interview-the-making-of-dwarf-fortress (augusti 2006), https://store.steampowered.com/app/975370/Dwarf_Fortress/ (Bay 12 Games, Kitfox Games, 6 december 2022) och https://www.bay12games.com/dwarves/features.html}
+}

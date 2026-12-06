@@ -1,12 +1,194 @@
 % Evolution in the Computer. Material: material/08-evolution-in-silico.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Evolution in the Computer}\label{ch:evolution-in-silico}
+\asof{0425}
+
+What happens when variation, inheritance and selection are put into a
+computer? This chapter follows three answers, each building on the one
+before. In the genetic algorithm the programmer decides what is good. In
+the biomorphs a human eye decides. In Tierra and Avida no one decides:
+whatever copies itself best simply becomes more numerous. That last
+difference, between artificial and natural selection, is the one the
+model in this book inherits.
 
 \section{Genetic algorithms}
-% (text)
+
+The thought is as old as the computer. During the 1940s and 1950s the idea
+of letting a machine evolve something seems to have arisen independently
+as many as ten times \parencite[p.~1]{taylor-2015}. The first real
+experiments were made by Nils Aall Barricelli in von Neumann's group at
+the Institute for Advanced Study in Princeton, between 1953 and 1956. In a
+row of numbers that changed by a local rule he saw collections of numbers
+that copied themselves, which he called symbioorganisms, and among them
+crossing, parasitism and self-repair
+\parencite{taylor-2015, barricelli-1962}. Geneticists used the new
+machines for their own purposes \parencite{fraser-1957}. But from the
+middle of the 1950s to the middle of the 1980s most of the work treated
+evolution as a practical tool for optimisation
+\parencite[p.~2]{taylor-2015}.
+
+The central figure is John Holland, who in 1959 took what was arguably
+one of the world's first doctorates in computer science, at the University
+of Michigan, and stayed for more than fifty years
+\parencite[p.~58]{forrest-2016}. His aim was a general theory of
+adaptation. Genetic algorithms were invented in the 1960s
+\parencite{holland-1962} and got their collected form in his book
+\emph{Adaptation in Natural and Artificial Systems} in 1975
+\parencite{holland-1975}. Their marks are a search carried on by a whole
+\emph{population} of candidates, chance in the selection, and
+\emph{crossing} between individuals as the decisive operation
+\parencite[p.~60]{forrest-2016}. In the usual form each candidate is a
+string of bits; a measure of fitness decides which of them leave
+offspring, and offspring are formed by crossing two parents, with an
+occasional mutation \parencite{mitchell-1996}.\note{Mitchell 1996
+verified as a record, not read}
+
+Holland's leading idea was that good solutions are found in stages: first
+\emph{building blocks}, sets of features that together give fitness, then
+crossings that put them together. His example from biology was the citric
+acid cycle, conserved through nearly everything alive. He framed the
+underlying dilemma as a slot machine with two arms of unknown payout: how
+should one divide one's pulls between exploring and exploiting? His answer
+was that the arm that looks better should get slightly more than
+exponentially more pulls, and that a population under selection does just
+this with its building blocks, without anyone keeping statistics. How well
+that describes what genetic algorithms actually do is disputed
+\parencite[pp.~59--60]{forrest-2016}.
+
+What a genetic algorithm lacks is the thing that makes evolution natural.
+Fitness is a function that the programmer has written. The organisms do
+not compete with each other for anything; they are measured against a
+yardstick from outside. In such systems, as Thomas Ray put it, organisms
+are not free to invent their own fitness functions
+\parencite[p.~372]{ray-1991}.
 
 \section{Biomorphs}
-% (text)
+
+Richard Dawkins's \emph{The Blind Watchmaker} appeared in 1986
+\parencite{dawkins-1986}. Its errand is to show that \emph{cumulative}
+selection, many small steps each of which is kept, can achieve what a
+single stroke of chance never can. Its best-known demonstration is a
+computer program. A \emph{biomorph} is a branching tree-like figure drawn
+by a simple recursive rule, an embryology, and the rule is governed by
+nine genes, each a number. All possible biomorphs are points in a space of
+nine dimensions, where nearest neighbours differ by a single mutation
+\parencite{durant-1988}.
+
+Selection is the eye. The screen shows a parent and its mutated offspring;
+the person at the computer clicks on the one she likes best, it becomes
+the parent of the next litter, and so on. There is no goal and no fitness
+function, only a whim that is consistent over the generations. From plain
+trees there came in a short time figures that looked like something, and
+Dawkins named them: swallowtail, scorpion, tree frog, fox
+\parencite{durant-1988}. The lesson is partly about selection, which is
+gradual, irreversible and governed by the nearest advantage. It is also
+about embryology. Which forms can be reached at all depends on how genes
+are translated into a body, and Dawkins took up exactly this at Langton's
+workshop in 1987, in a talk called ``The Evolution of Evolvability''
+\parencite{dawkins-1989}. Karl Sims soon carried the same device,
+selection with a human as the environment, into computer graphics
+\parencite{sims-1991}.
+
+\figplaceholder{08-2}{Biomorphs: a parent and its litter of mutants, one
+gene changed in each, and a line of descent chosen by eye.}
 
 \section{Tierra and Avida}
-% (text)
 
+In May 1984 A.~K. Dewdney described in \emph{Scientific American} a game
+called Core War, in which two programs written in a small assembly
+language are placed in a ring of computer memory and take turns executing
+one instruction each; a program loses when it is made to execute an
+instruction that cannot be carried out \parencite{dewdney-1984}. The
+simplest warrior, the Imp, is a single line that copies itself one step
+ahead at every turn. Core War has struggle but no mutation: its programs
+are written by people. A group at Los Alamos let chance loose in such a
+memory instead and studied what arose \parencite{rasmussen-1990}.
+
+Thomas Ray was a tropical ecologist with fieldwork in the rainforest of
+Costa Rica. When he took his idea of evolving self-copying programs to
+the artificial-life researchers at Los Alamos they warned him that
+machine code is too brittle; mutations would simply stop the system
+\parencite{levy-1992}. Ray built it anyway, and called it Tierra
+\parencite{ray-1991}. It is a virtual computer, so that nothing can
+escape into a real one. Processor time is the counterpart of energy and
+memory of space, and programs that copy themselves compete for both. The
+``soup'' is a block of memory holding 60\,000 instructions. The language
+has 32 instructions, and its jumps are addressed not by numbers but by
+\emph{templates}: an instruction seeks the nearest pattern complementary
+to its own, as molecules recognise each other by their surfaces, which
+makes the code robust to mutation. A ``reaper'' begins to kill when the
+memory is four fifths full, oldest first. And bits are flipped at random,
+in the soup at large and at a higher rate during copying.
+
+Ray wrote a single creature to test the system: eighty instructions that
+measure their own length, ask for memory, copy themselves into it, and do
+nothing else. ``As it turns out, I never had to write another creature''
+\parencite{levy-1992}. He started the first run on the night of 3 January
+1990. The soup filled with copies of the ancestor. Then came mutants,
+first a strain of 79 instructions, then shorter ones, and within the
+first few million instructions a creature of 45. It lacks the copying
+loop and cannot reproduce alone, but near a host its template finds the
+host's copying code and runs it. Ray called it a parasite. After it came
+hosts that were immune, parasites that got round the immunity,
+\emph{hyperparasites} that seize the processor of a parasite borrowing
+their code, so that the parasite copies the host instead, and social
+creatures that can copy themselves only in groups, with cheaters to
+exploit them \parencite{ray-1991}. None of these relations was written
+in.
+
+\figplaceholderwide{08-3}{Tierra: the ancestor of 80 instructions and the
+parasite of 45, which runs the copying loop of its host; and the shares of
+the soup held by hosts and parasites over time.}
+
+Ray's stated aim was to synthesise life rather than simulate it, and his
+hope was something like the Cambrian explosion. What he got, by his own
+account, was closer to a world of naked self-copying molecules.
+
+Avida, described in 1994 by Chris Adami and Titus Brown at the California
+Institute of Technology, is a system inspired by Tierra in which the
+creatures lie in a grid and interact only with their nearest neighbours
+\parencite{adami-1994, ofria-2004}. Its important difference is that a
+creature can earn more processor time by \emph{computing}: one that
+performs a logical function on numbers from its surroundings is rewarded
+with energy.
+
+Its best-known experiment asked Darwin's question about the eye: how can a
+complex feature arise by small steps \parencite{lenski-2003}? Richard
+Lenski, Charles Ofria, Robert Pennock and Adami started each population
+with 3\,600 copies of an ancestor that could copy itself and do nothing
+else. Nine logical functions gave rewards, from the simplest, worth a
+doubling of energy, to the hardest, called EQU, worth thirty-two times.
+The language has only one logical instruction, and EQU takes at least
+five of them in the right arrangement. In 23 of 50 populations EQU
+evolved. In the lineage followed in detail it appeared after 111 steps,
+of which 45 were beneficial, 48 neutral and 18 harmful, and one of the
+harmful ones turned out to be a precondition for the decisive step. Then
+the control: when only EQU was rewarded and none of the simpler functions,
+not one of 50 populations found it. Complex functions evolved, the authors
+concluded, by building on simpler functions that had evolved earlier,
+provided that these were also favoured by selection.
+
+\begin{inmodel}[Built]
+The model has genomes, mutation and inheritance, and no fitness function.
+Nowhere in its code does it say what a good plant or a good animal is. The
+one that leaves offspring is the one that has lived long enough and
+gathered enough to have them. That sets the model on Tierra's side of the
+line between artificial and natural selection, and no one watching is
+allowed to breed: the image reads the simulation and writes nothing into
+it (Chapter~\ref{ch:simulation-and-games}).
+
+In two respects it stands apart from digital evolution. Tierra's creatures
+are programs competing for processor time, and what evolves is the code
+itself. The model's organisms are bodies competing for light, water,
+nitrogen and food; what evolves is a set of numbers, and the way from
+genes to body, Dawkins's embryology, is physiology that no gene can
+rewrite (Chapter~\ref{ch:plant-form}). And where Avida rewards its
+creatures by a table drawn up by the experimenter, the model's only
+rewards are the ones an ecosystem pays.
+\end{inmodel}
+
+Digital evolution showed that selection without a yardstick is enough for
+parasites, arms races and composite functions. It did not show the
+unbounded growth of novelty that Ray had hoped for, and that open question
+has a chapter of its own (Chapter~\ref{ch:open-questions}).
