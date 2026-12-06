@@ -2870,6 +2870,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0441~~ | parametermatrisen: kärnornas parametrar och sällskapligheten som `FaunaTabell.P`, räknade när raden är ny; rörelsens slinga per djur borta, bitlik | prestanda, P12 | **klart**, se nedan — neutral (322,5 → 320,5 ms/tick); vakt med deskriptor falsifierad (+1,5 %) |
 | ~~0442~~ | `_bunden_baring` var 0,0 i stället för None i en ny rad sedan 0436: förval som inte är noll står nu i `fauna_tabell.FORVAL`, och `agent.py` prövar alla flyttade fält vid import | rättelse, P12 | **klart**, se nedan — latent, bitlik |
 | ~~0443~~ | tarmens tillstånd i tabellen (`_tarm_F`, `_assim_ratio`) och tömningen som kärna (`tarm_karna.py`), bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 317,4 → 312,2 ms/tick (−1,6 %) |
+| ~~0444~~ | faunans läge och cell skrivs till store i ett svep efter rörelsepasset, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 317,8 → 308,4 ms/tick (−3,0 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3105,6 +3106,36 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Läget till store i svep (0444)
+
+P12. Bitlik.
+
+**Mätt före:** `_write_spatial_to_store` 2,0 % av ticken under
+profileraren (90 998 anrop på 30 tick med 3 000 djur), det mesta i den
+skalära `cell_of` och i numpys skalärtilldelningar.
+
+**Ändringen.** Efter slingan i `_rorelse_i_karna` skrivs `pos_x`,
+`pos_y` och `cell_idx` för alla djur på en gång ur tabellens läge, med
+`Grid.cell_of_many`, och indexet smutsas om någon cell bytts. Det görs
+bara när betet är taget i förväg (`_bete_alla`): då läser inget i slingan
+faunans läge i store. Utan förtagna tuggor betar djuren i slingan, och
+läget skrivs där som förut.
+
+**Mätt:**
+- Läget i store mot djurens läge och den skalära `cell_of` efter varje
+  tick: `oppen6` 720 tick, 34 308 djurtick, och 3 000 djur 30 tick,
+  90 223 djurtick: 0 fel.
+- Bitprovet mot c16bec9: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `tarmkoll.py`, `kroppkoll.py`, `rorelsekoll.py`, `beslutkoll.py` störd,
+  `parkoll.py` och radernas bokföring: 0 fel. Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur: före 317,0, 314,7, 330,8, 308,8
+  ms per tick; efter 308,2, 312,4, 307,3, 305,8. Medel 317,8 → 308,4
+  (−3,0 %). `oppen6`: 7,7 före, 7,6 efter i båda paren.
+
+**Förbehåll:** maskinen bar annan last när tidtagningen började (last 5),
+och tredje parets referens sticker ut; utan det paret är vinsten −1,5 %.
 
 ### Tarmens tillstånd i tabellen, tömningen i kärna (0443)
 

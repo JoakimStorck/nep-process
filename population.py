@@ -6424,9 +6424,29 @@ class Population:
                     else:
                         a.x, a.y = float(m.x), float(m.y)
             gjord.add(id(a))
-            self._write_spatial_to_store(a.store_slot, a.x, a.y)
+            if alla is None:
+                self._write_spatial_to_store(a.store_slot, a.x, a.y)
             body_inputs.append((a, body_in))
             body_slots.append(int(plan_slots[i]))
+        if alla is not None:
+            # Läget till store för alla djur i ett svep (0444), som
+            # `_write_spatial_to_store` gör det djur för djur. När betet är
+            # taget i förväg läser inget i slingan ovan faunans läge i
+            # store. Utan förtagna tuggor (`alla is None`) betar djuren i
+            # slingan och läget skrivs där, som förut.
+            st = self.store
+            sl = np.fromiter((r[1].store_slot for r in rader),
+                             dtype=np.int64, count=n)
+            ok = (sl >= 0) & (sl < int(st.n))
+            sl = sl[ok]
+            if sl.size:
+                xy = FT[rr[ok], :2]
+                st.pos_x[sl] = xy[:, 0]
+                st.pos_y[sl] = xy[:, 1]
+                c = g.cell_of_many(xy[:, 0], xy[:, 1])
+                if (c != st.cell_idx[sl]).any():
+                    st.cell_idx[sl] = c
+                    st.mark_index_dirty()
 
     def _step_move_system(
         self,
