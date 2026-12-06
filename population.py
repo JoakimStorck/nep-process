@@ -530,6 +530,12 @@ BESLUT_I_KARNA = True
 # uttagen och passet lämnar dem i stegets ordning.
 KROPP_RESERV_MATT = None
 _KROPP_S_HAMTA = operator.attrgetter(*kk.S_NAMN)
+# Parametermatrisens kolumner (`FaunaTabell.P`, 0441): kroppskärnans
+# parametrar, rörelsekärnans, och sällskapligheten.
+_PK0, _PK1 = 0, kk.NP
+_PR0, _PR1 = kk.NP, kk.NP + rk.NR
+_P_SOC = kk.NP + rk.NR
+_NPAR = _P_SOC + 1
 # Planens fem första kolumner ligger i beslutskärnans ordning (0439).
 assert (bk.U_TURN, bk.U_THRUST, bk.U_ALLOW_MOVE, bk.U_ALLOW_EAT,
         bk.U_EXPLORE) == (0, 1, 2, 3, 4)
@@ -864,7 +870,7 @@ class Population:
         )
         self._slot_to_agent = [None] * int(self.PP.max_pop)        
         # Faunans tillstånd i en tabell (P12 E5, 0434).
-        self.ft = FaunaTabell()
+        self.ft = FaunaTabell(npar=_NPAR)
 
         self._next_sample_t = 0.0
         self._recent_sample_ids = []
@@ -6276,6 +6282,31 @@ class Population:
             tuggor[k] = (float(beg[q][1]), u[0], u[1], u[2], u[3], bp)
         return tuggor, upp
 
+    def _parametrar(self, djur, rr) -> np.ndarray:
+        """
+        Parametermatrisen (`FaunaTabell.P`), med raderna för `djur` giltiga.
+
+        En rad räknas om när `K_PAR_OK` är 0: djuret är nytt i tabellen,
+        eller `Agent.apply_traits` har gett det en ny fenotyp. Före 0441
+        prövades fenotypens och `AP`:s identitet per djur och tick; nu
+        gäller att den som byter dem nollar flaggan
+        (`fauna_tabell.ogiltiga_parametrar`).
+        Talen är de `kropp_karna.parametrar` och `rorelse_karna.parametrar`
+        ger, och sällskapligheten som rörelsen läser den. Per djur bara för
+        de ogiltiga, alltså vid födsel och invandring.
+        """
+        FT = self.ft.T
+        P = self.ft.P
+        gamla = np.flatnonzero(FT[rr, _ft_mod.K_PAR_OK] == 0.0)
+        for k in gamla.tolist():
+            a = djur[k]
+            r = rr[k]
+            P[r, _PK0:_PK1] = kk.parametrar(a.body, a.pheno)
+            P[r, _PR0:_PR1] = rk.parametrar(a)
+            P[r, _P_SOC] = float(getattr(a.pheno, "sociability", 0.0))
+            FT[r, _ft_mod.K_PAR_OK] = 1.0
+        return P
+
     def _rorelse_i_karna(self, ctx: "StepCtx", plans, plan_slots, _mor,
                          body_inputs: list, body_slots: list) -> None:
         """
@@ -6300,7 +6331,6 @@ class Population:
         if n == 0:
             return
         X = np.empty((n, rk.NX), dtype=np.float64)
-        Rm = np.empty((n, rk.NR), dtype=np.float64)
         # Det tabellen äger fylls ur djurens rader (0435, 0438, 0439):
         # läget, kursen, kroppens fem tal, driften, vägens summor och planen.
         FT = self.ft.T
@@ -6325,12 +6355,10 @@ class Population:
                 X[k, rk.X_MAL_LANGD] = ml
                 if ml > 0.0:
                     X[k, rk.X_MAL_HEAD] = math.atan2(_ty, _tx)
-        # Sällskapligheten är fenotyp och samlas ännu in per djur, som
-        # parametrarna.
-        _soc = np.empty(n, dtype=np.float64)
-        for k, (i, a, plan) in enumerate(rader):
-            _soc[k] = float(getattr(a.pheno, "sociability", 0.0))
-            Rm[k] = rk.parametrar(a)
+        # Parametrarna och sällskapligheten ur parametermatrisen (0441).
+        _P = self._parametrar([r[1] for r in rader], rr)
+        Rm = np.ascontiguousarray(_P[rr, _PR0:_PR1])
+        _soc = _P[rr, _P_SOC]
         X[:, rk.X_SOC] = _soc
         X[:, rk.X_SOC_FLAGGA] = (_R[:, _ft_mod.K_SOC_SER] != 0.0) & (_soc > 0.5)
         Z = ctx.rng.normal(0.0, 1.0, size=n)
@@ -7078,7 +7106,8 @@ class Population:
         K_ = _KROPP_K
         # Reservens energi före steget, som `Body.E_total`.
         E_pre = S[:, kk.S_M_FAST] * K_[kk.K_E_GLY] + S[:, kk.S_M_SLOW] * K_[kk.K_E_LIP]
-        Pm = np.empty((n, kk.NP), dtype=np.float64)
+        Pm = np.ascontiguousarray(
+            self._parametrar([r[1] for r in rader], rr)[rr, _PK0:_PK1])
         I = np.empty((n, kk.NI), dtype=np.float64)
         slots = []
         for k, (i, a, body_in) in enumerate(rader):
@@ -7089,7 +7118,6 @@ class Population:
             buren = 0.0
             if dpm:
                 buren = float(dpm.get(int(a.id), 0.0))
-            Pm[k] = kk.parametrar(b, a.pheno)
             I[k] = (
                 body_in.speed, body_in.activity, body_in.food_bio_kg,
                 body_in.food_carcass_kg, body_in.food_bio_J,

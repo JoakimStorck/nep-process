@@ -3870,6 +3870,8 @@ class Agent:
 
     def apply_traits(self) -> None:
         self.pheno = derive_pheno(self.genome.traits)
+        # Kärnornas parametrar räknas ur fenotypen (0441).
+        _ft.ogiltiga_parametrar(self)
         # Kväveförrådets tak behövs innan första steget: grundare och nyfödda
         # får sitt förråd satt vid födseln, och `Body` har ingen fenotyp.
         self.body._n_pool_cap_frac = float(self.pheno.n_pool_cap_frac)

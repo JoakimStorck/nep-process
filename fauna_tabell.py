@@ -109,7 +109,18 @@ KP1 = KP0 + len(PLANENS)       # en förbi den sista
 # sinnespasset tillsammans med sektorerna och läses av rörelsen.
 (K_MAL_TYP, K_MAL_X, K_MAL_Y, K_SOC_SER) = range(KP1, KP1 + 4)
 MAL_INGET, MAL_STA, MAL_GA = 0.0, 1.0, 2.0
-NK = KP1 + 4
+# Parametrarnas giltighet (0441): 1 när djurets rad i `FaunaTabell.P` är
+# räknad ur dess fenotyp och `AP`. Den är 0 för ett djur som just fått sin
+# rad (`FaunaTabell.ta`), och `Agent.apply_traits` nollar den. Fenotypen
+# och `AP` byts ingen annanstans; den som börjar byta dem på ett levande
+# djur ska nolla flaggan (`ogiltiga_parametrar`).
+K_PAR_OK = KP1 + 4
+NK = KP1 + 5
+
+
+def ogiltiga_parametrar(a) -> None:
+    """Djurets rad i parametermatrisen ska räknas om före nästa pass."""
+    a._T[a._rad, K_PAR_OK] = 0.0
 
 
 def malets_egenskap() -> property:
@@ -198,8 +209,12 @@ def knyt_kroppen(a) -> None:
 
 
 class FaunaTabell:
-    def __init__(self, rader: int = 256) -> None:
+    def __init__(self, rader: int = 256, npar: int = 0) -> None:
         self.T = np.zeros((int(rader), NK), dtype=np.float64)
+        # Parametrarna (0441): det kärnorna läser men aldrig skriver, en rad
+        # per djur med samma radnummer som i `T`. Populationen äger
+        # kolumnernas betydelse och fyller raden när `K_PAR_OK` är 0.
+        self.P = np.zeros((int(rader), int(npar)), dtype=np.float64)
         # Lägsta lediga rad först.
         self.fria = list(range(int(rader) - 1, -1, -1))
         self.agare: list = [None] * int(rader)
@@ -211,6 +226,9 @@ class FaunaTabell:
             T = np.zeros((2 * n, NK), dtype=np.float64)
             T[:n] = self.T
             self.T = T
+            P = np.zeros((2 * n, self.P.shape[1]), dtype=np.float64)
+            P[:n] = self.P
+            self.P = P
             self.fria = list(range(2 * n - 1, n - 1, -1))
             self.agare.extend([None] * n)
             for b in self.agare:
@@ -219,6 +237,8 @@ class FaunaTabell:
                     b.body._T = T
         rad = self.fria.pop()
         self.T[rad] = a._T[a._rad]
+        # Raden i `P` är en annans gamla: parametrarna räknas om.
+        self.T[rad, K_PAR_OK] = 0.0
         self.agare[rad] = a
         a._T = self.T
         a._rad = rad
@@ -242,6 +262,7 @@ class FaunaTabell:
         rad = a._rad
         egen = los_rad()
         egen[0] = self.T[rad]
+        egen[0, K_PAR_OK] = 0.0
         a._T = egen
         a._rad = -1
         a.body._T = egen

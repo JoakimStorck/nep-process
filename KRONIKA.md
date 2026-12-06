@@ -2867,6 +2867,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0438~~ | rörelsens tillstånd i tabellen: tio fält; `rorelse_karna` får tretton indata ur raderna och skriver elva utdata i ett svep, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 340,3 → 329,2 ms/tick (−3,3 %) |
 | ~~0439~~ | planen i tabellen: åtta kolumner, `ActionPlan` en vy över djurets rad; beslutskärnan skriver och rörelsekärnan läser i svep, bitlik | prestanda, P12 | **klart**, se nedan — neutral (329,7 → 327,3 ms/tick med 3 000 djur) |
 | ~~0440~~ | målet och sällskapets flagga i tabellen: `_mal` som tre kolumner, flaggan härledd ur sektorfältet; rörelsen läser i svep, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 334,1 → 322,6 ms/tick (−3,4 %) |
+| ~~0441~~ | parametermatrisen: kärnornas parametrar och sällskapligheten som `FaunaTabell.P`, räknade när raden är ny; rörelsens slinga per djur borta, bitlik | prestanda, P12 | **klart**, se nedan — neutral (322,5 → 320,5 ms/tick); vakt med deskriptor falsifierad (+1,5 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3102,6 +3103,58 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Parametermatrisen (0441)
+
+P12, E5. Bitlik. Neutral i fart; en väg falsifierad.
+
+**Ändringen.**
+- `FaunaTabell.P`: en matris vid sidan av tillståndet, samma radnummer,
+  med kroppskärnans parametrar (`kk.NP`), rörelsekärnans (`rk.NR`) och
+  sällskapligheten. Populationen äger kolumnernas betydelse
+  (`_PK0`–`_PK1`, `_PR0`–`_PR1`, `_P_SOC`). Egen matris, så att de samlade
+  radläsningarna av tillståndet (`FT[rr]`) inte blir bredare.
+- `K_PAR_OK` i tillståndet: 1 när raden i `P` är räknad. Den är 0 för ett
+  djur som just fått sin rad (`FaunaTabell.ta`), och `Agent.apply_traits`
+  nollar den (`fauna_tabell.ogiltiga_parametrar`).
+- `Population._parametrar(djur, rr)` räknar de ogiltiga raderna med
+  `kk.parametrar` och `rk.parametrar` och lämnar matrisen. Rörelsens och
+  kroppens kärnpass läser blocket för sina rader.
+- Rörelsens slinga per djur är borta. Kroppens har indata kvar.
+- Nytt verktyg, `runs/takter/parkoll.py`: matrisens rader mot nyräknade
+  parametrar, per djur och tick.
+
+**Ändrad regel.** Före 0441 prövade cachen fenotypens och `AP`:s
+identitet per djur och tick. Nu gäller att den som byter dem på ett
+levande djur nollar flaggan. I dag byts de bara i `__post_init__` och
+`apply_traits`, före djuret har en rad i populationens tabell.
+
+**Falsifierat: vakt med deskriptor.** Första bygget lät en deskriptor med
+bara `__set__` på `Agent.pheno`, `Agent.AP` och `Body.AP` nolla flaggan
+vid varje byte. Det var bitlikt men långsammare: fyra par 313,5, 310,9,
+311,5, 319,6 före mot 315,8, 316,3, 321,1, 320,8 efter (+1,5 %). Mätt
+enskilt går läsningen av ett vaktat attribut från 4,8 till 15,0 ns
+(Python 3.12; tolkens snabba väg för instansattribut gäller inte när
+klassen har en deskriptor med samma namn), och `pheno` och `AP` läses
+hundratals gånger per djurtick.
+
+**Mätt** (den slutliga koden):
+- Bitprovet mot cfea672: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `parkoll.py`: `oppen6` 720 tick, 34 279 djurtick, och 3 000 djur 30
+  tick, 90 158 djurtick: 0 fel. (Med vakten, 2 160 tick: 122 116
+  djurtick, 0 fel.)
+- `kroppkoll.py` 22 408 djurtick, `rorelsekoll.py` 19 436 djurtick,
+  `beslutkoll.py` störd 80 prov: 0 fel. Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur: före 328,4, 321,0, 317,6, 323,1
+  ms per tick; efter 320,4, 317,9, 319,6, 324,1. Medel 322,5 → 320,5,
+  två par åt vardera hållet: neutral. `oppen6`: 7,7 före och efter.
+
+**Förbehåll:**
+- Ingen mätbar vinst: det som försvann var två cacheuppslag per djurtick,
+  omkring en mikrosekund av 105.
+- Ett byte av fenotyp eller `AP` på ett levande djur utan att flaggan
+  nollas ger tyst gamla parametrar i kärnorna. `parkoll.py` ser det.
 
 ### Målet och sällskapets flagga i tabellen (0440)
 

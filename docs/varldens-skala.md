@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0440
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0441
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1339,12 +1339,24 @@ Nästa steg i ordning:
    borta. Utfall med 3 000 djur: 334,1 → 322,6 ms per tick (−3,4 %, fyra
    par åt samma håll); `oppen6` oförändrad. Kvar per djur i rörelsens
    insamling: parametrarna och sällskapligheten, som är fenotyp.
-2. Fenotypen och parametrarna som matris, se nästa punkt; med den är
-   rörelsens insamling per djur borta.
-3. Fenotypen och parametrarna som matris (`kk.parametrar` och
-   `rk.parametrar` är redan cachade rader per djur), och kroppens indata
-   (`BodyStepInput`) som kolumner.
-4. Sedan passen som ännu är Python per djur: anspråken (E4b–E4c), synen
+   **Parametermatrisen** (*Byggt* 0441): `FaunaTabell.P`, en rad per djur
+   med samma radnummer som tillståndet, med det kärnorna läser men aldrig
+   skriver: kroppskärnans parametrar, rörelsekärnans och
+   sällskapligheten. Egen matris och inte fler kolumner i `T`, så att de
+   samlade radläsningarna av tillståndet inte blir bredare. Raden räknas
+   när `K_PAR_OK` är 0, alltså när djuret fått sin rad eller
+   `apply_traits` gett det en ny fenotyp; kärnpassen läser sedan blocket
+   för sina rader. Rörelsens slinga per djur är därmed borta, och
+   kroppens slinga har bara indata kvar. Utfall med 3 000 djur: 322,5 →
+   320,5 ms per tick (fyra par, två åt vardera hållet), neutral; `oppen6`
+   7,7 före och efter. *Falsifierat* i samma patch: att vakta `pheno` och
+   `AP` med en deskriptor som nollar flaggan vid byte. Läsningen går då
+   från 4,8 till 15,0 ns, och de läses hundratals gånger per djurtick:
+   +1,5 % (313,9 → 318,5). Fenotypens fält i övrigt läggs i matrisen när
+   en kärna läser dem, inte före.
+2. Kroppens indata (`BodyStepInput`) som kolumner; de skrivs av
+   `_efter_rorelsen` och hör ihop med betets och smältningens kärna.
+3. Sedan passen som ännu är Python per djur: anspråken (E4b–E4c), synen
    och betets begäran och smältning.
 
 **Läget 6 december** (3 000 grundare i `oppen6-256`,

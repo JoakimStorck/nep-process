@@ -140,6 +140,11 @@ vid sidan av.
   semantiken**, och `beslut_karna.py` ska ge samma resultat bitvis.
   `runs/takter/beslutkoll.py` jämför dem per djur och tick. Ett nytt
   anspråk får sin kod i `fauna_tabell.ANSPRAK_NAMN`.
+- Kärnornas parametrar ligger i `FaunaTabell.P` sedan 0441 och räknas
+  bara när `K_PAR_OK` är 0 (nytt djur i tabellen, eller `apply_traits`).
+  Den som byter `pheno` eller `AP` på ett levande djur anropar
+  `fauna_tabell.ogiltiga_parametrar`; annars kör kärnorna med de gamla
+  talen. `runs/takter/parkoll.py` jämför matrisen med nyräknade tal.
 - Traitsemantik ägs av `phenotype.py`, mutation och arv av `genetics.py` —
   ny biologisk logik byggs där och anropas från passen.
 - Tidsenheten är **månader**, och ticken är en timme sedan 0398:
