@@ -3588,6 +3588,16 @@ class Agent:
         o._rad = -1
         return o
 
+    def __copy__(self):
+        # En grund kopia får en egen rad med samma värden, så att den inte
+        # skriver i originalets (`runs/takter/rorelsekoll.py`). Kroppen
+        # delas, som alltid i en grund kopia, och läser originalets rad.
+        ny = object.__new__(type(self))
+        ny.__dict__.update(self.__dict__)
+        ny._T = self._T[self._rad].reshape(1, -1).copy()
+        ny._rad = -1
+        return ny
+
     """
     NEP-agent:
       - policy output -> motorik + ätande + kroppsdynamik

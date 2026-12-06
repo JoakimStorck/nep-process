@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0437
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0438
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1310,9 +1310,16 @@ Nästa steg i ordning:
    borta. Utfall med 3 000 djur: 375,5 → 339,8 ms per tick (−9,5 %, sex
    par); `oppen6` oförändrad. Det är första gruppen som ger tillbaka mer
    än den kostar, och skälet är att passet redan var en kärna.
-2. Rörelsens tillstånd (`path_len`, `disp_*`, `last_speed`, målet) och
-   planen som kolumner, så att `rorelse_karna` läser sin rad utan
-   insamling, som kroppen.
+   **Rörelsens kolumner** (*Byggt* 0438): `last_speed`, `_v_egen`,
+   `_mv_dir`, `_mv_sd`, `_mv_step`, `path_len`, `disp_x`, `disp_y`,
+   `_drift_dx`, `_drift_dy`. `rorelse_karna` får tretton av sina 22
+   indata ur djurens rader i ett svep (läget, kursen, kroppens fem tal,
+   driften, vägens summor) och skriver sina elva utdata i tabellen i ett
+   svep; driftpasset nollställer sina två kolumner samlat. Kvar per djur
+   är planen, målet och sällskapligheten. Utfall med 3 000 djur: 340,3 →
+   329,2 ms per tick (−3,3 %, fyra par); `oppen6` 8,0 → 7,85.
+2. Planen (`ActionPlan`) och målet (`_mal`) som kolumner, så att
+   `rorelse_karna` läser hela sin rad utan insamling, som kroppen.
 3. Fenotypen och parametrarna som matris (`kk.parametrar` och
    `rk.parametrar` är redan cachade rader per djur), och kroppens indata
    (`BodyStepInput`) som kolumner.

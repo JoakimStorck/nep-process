@@ -766,9 +766,9 @@ och med sluttillståndet bitvis.
    50 ns mot 9). *Klart:* tabellen och läget (`x`, `y`, `heading`), 0434,
    +1,5 % med 3 000 djur; samlade läsningar ur kolumnerna, 0435, utan
    mätbar skillnad; beslutens tillstånd, 0436, neutral; kroppens tillstånd, 0437, −9,5 %
-   med 3 000 djur. *Nästa:* fenotypen och parametrarna som matris
-   (`kk.parametrar`, `rk.parametrar`), kroppens och rörelsens indata
-   och rörelsens tillstånd (ordningen i `docs/varldens-skala.md` 2.5,
+   med 3 000 djur; rörelsens tillstånd, 0438, −3,3 %. *Nästa:* planen och
+   målet som kolumner, fenotypen och parametrarna som matris
+   (`kk.parametrar`, `rk.parametrar`) och kroppens indata (ordningen i `docs/varldens-skala.md` 2.5,
    "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger

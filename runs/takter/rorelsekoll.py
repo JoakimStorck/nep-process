@@ -53,7 +53,7 @@ def omsluten(self, ctx, plans, plan_slots, _mor, body_inputs, body_slots):
             stat["utv"] += 1
         facit[id(a)] = (a2, sp, E)
 
-    def efter(a, world, ctx_, plan, speed, E_move):
+    def efter(a, world, ctx_, plan, speed, E_move, **kw):
         f = facit.get(id(a))
         if f is not None:
             a2, sp, E = f
@@ -68,7 +68,7 @@ def omsluten(self, ctx, plans, plan_slots, _mor, body_inputs, body_slots):
                 stat["fel"] += 1
                 if stat["fel"] <= 8:
                     print("FEL djur", a.id, fel[:6])
-        return orig_efter(a, world, ctx_, plan, speed, E_move)
+        return orig_efter(a, world, ctx_, plan, speed, E_move, **kw)
 
     agmod.Agent._efter_rorelsen = efter
     try:

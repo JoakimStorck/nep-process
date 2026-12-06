@@ -60,9 +60,15 @@ KOLUMNER = (
     ("_vilar", BOOL), ("_sover", BOOL), ("_vackt", BOOL),
     ("_mate_search", BOOL), ("_sittande", ANSPRAK), ("_bunden_namn", ANSPRAK),
     ("_bunden_baring", VALFRITT), ("_bunden_heading", TAL),
+    # rörelsens tillstånd (0438)
+    ("last_speed", TAL), ("_v_egen", TAL), ("_mv_dir", TAL), ("_mv_sd", TAL),
+    ("_mv_step", TAL), ("path_len", TAL), ("disp_x", TAL), ("disp_y", TAL),
+    ("_drift_dx", TAL), ("_drift_dy", TAL),
 )
 (K_X, K_Y, K_HEAD, K_VILAR, K_SOVER, K_VACKT, K_MATE_SEARCH, K_SITTANDE,
- K_BUNDEN_NAMN, K_BUNDEN_BARING, K_BUNDEN_HEADING) = range(len(KOLUMNER))
+ K_BUNDEN_NAMN, K_BUNDEN_BARING, K_BUNDEN_HEADING,
+ K_LAST_SPEED, K_V_EGEN, K_MV_DIR, K_MV_SD, K_MV_STEP, K_PATH_LEN, K_DISP_X,
+ K_DISP_Y, K_DRIFT_DX, K_DRIFT_DY) = range(len(KOLUMNER))
 
 # Kroppens tillstånd (0437): fälten på `Body` som kroppens kärna läser och
 # skriver, i samma ordning som `kropp_karna.S_NAMN`, så att kärnans

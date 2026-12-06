@@ -530,6 +530,34 @@ BESLUT_I_KARNA = True
 # uttagen och passet lämnar dem i stegets ordning.
 KROPP_RESERV_MATT = None
 _KROPP_S_HAMTA = operator.attrgetter(*kk.S_NAMN)
+# Rörelsekärnans indata och utdata som tabellens kolumner (0438).
+_RK_IN = (
+    (rk.X_X, _ft_mod.K_X), (rk.X_Y, _ft_mod.K_Y), (rk.X_HEAD, _ft_mod.K_HEAD),
+    (rk.X_FG, _ft_mod.KB0 + kk.S_NAMN.index("Fg")),
+    (rk.X_M, _ft_mod.KB0 + kk.S_NAMN.index("M")),
+    (rk.X_M_PEAK, _ft_mod.KB0 + kk.S_NAMN.index("_M_peak")),
+    (rk.X_D, _ft_mod.KB0 + kk.S_NAMN.index("D")),
+    (rk.X_A, _ft_mod.KB0 + kk.S_NAMN.index("A")),
+    (rk.X_DRIFT_DX, _ft_mod.K_DRIFT_DX), (rk.X_DRIFT_DY, _ft_mod.K_DRIFT_DY),
+    (rk.X_PATH, _ft_mod.K_PATH_LEN), (rk.X_DISP_X, _ft_mod.K_DISP_X),
+    (rk.X_DISP_Y, _ft_mod.K_DISP_Y),
+)
+_RK_X_IN = np.array([x for x, _ in _RK_IN], dtype=np.intp)
+_RK_K_IN = np.array([k for _, k in _RK_IN], dtype=np.intp)
+# Det som ännu samlas in per djur: planen, målet och sällskapligheten.
+_RK_X_EGNA = np.array([rk.X_TURN, rk.X_THRUST, rk.X_ALLOW, rk.X_EXPLORE,
+                       rk.X_MAL_TYP, rk.X_MAL_LANGD, rk.X_MAL_HEAD,
+                       rk.X_SOC_FLAGGA, rk.X_SOC], dtype=np.intp)
+assert sorted(_RK_X_IN.tolist() + _RK_X_EGNA.tolist()) == list(range(rk.NX))
+_RK_UT = (
+    (rk.U_X, _ft_mod.K_X), (rk.U_Y, _ft_mod.K_Y), (rk.U_HEAD, _ft_mod.K_HEAD),
+    (rk.U_SPEED, _ft_mod.K_LAST_SPEED), (rk.U_V_EGEN, _ft_mod.K_V_EGEN),
+    (rk.U_MV_DIR, _ft_mod.K_MV_DIR), (rk.U_MV_SD, _ft_mod.K_MV_SD),
+    (rk.U_MV_STEP, _ft_mod.K_MV_STEP), (rk.U_PATH, _ft_mod.K_PATH_LEN),
+    (rk.U_DISP_X, _ft_mod.K_DISP_X), (rk.U_DISP_Y, _ft_mod.K_DISP_Y),
+)
+_RK_U_UT = np.array([u for u, _ in _RK_UT], dtype=np.intp)
+_RK_K_UT = np.array([k for _, k in _RK_UT], dtype=np.intp)
 # Kroppens kolumner i faunans tabell ligger i kärnans ordning (0437).
 assert tuple(n for n, _ in _ft_mod.KROPPENS) == kk.S_NAMN
 # Kolumnerna kärnan skriver: alla utom de tre sista, som den bara läser.
@@ -4902,19 +4930,16 @@ class Population:
         kroppsdjup = np.fromiter((a._body_depth() for a in alive),
                                  dtype=np.float64, count=len(alive))
         wet = depth > kroppsdjup
+        _rr = self.ft.rader(alive)
         if not wet.any():
-            for a in alive:
-                a._drift_dx = 0.0
-                a._drift_dy = 0.0
+            self.ft.T[_rr, _ft_mod.K_DRIFT_DX:_ft_mod.K_DRIFT_DY + 1] = 0.0
             return 0.0
 
         flow_to = np.asarray(dr.flow_to)
         to = flow_to[cells]
         ok = wet & (to >= 0)
 
-        for a in alive:
-            a._drift_dx = 0.0
-            a._drift_dy = 0.0
+        self.ft.T[_rr, _ft_mod.K_DRIFT_DX:_ft_mod.K_DRIFT_DY + 1] = 0.0
         if not ok.any():
             return 0.0
 
@@ -6263,11 +6288,16 @@ class Population:
             return
         X = np.empty((n, rk.NX), dtype=np.float64)
         Rm = np.empty((n, rk.NR), dtype=np.float64)
-        # Läget och kursen ur tabellen (0435), för alla djur före rörelsen.
-        _lage = self.ft.T[self.ft.rader([r[1] for r in rader]), :3].tolist()
+        # Det tabellen äger fylls ur djurens rader (0435, 0438): läget,
+        # kursen, kroppens fem tal, driften och vägens summor.
+        FT = self.ft.T
+        rr = self.ft.rader([r[1] for r in rader])
+        _R = FT[rr]
+        X[:, _RK_X_IN] = _R[:, _RK_K_IN]
+        _lage = _R[:, :2].tolist()
+        _egna = []
         for k, (i, a, plan) in enumerate(rader):
-            b = a.body
-            x, y, _kurs = _lage[k]
+            x, y = _lage[k]
             _mal = getattr(a, "_mal", None)
             if _mal is None:
                 mt, ml, mh = 0.0, 0.0, 0.0
@@ -6284,17 +6314,13 @@ class Population:
                 _F = _soc[0]
                 if len(_F) and float(np.sum(_F)) > 0.0:
                     soc_f = 1.0
-            X[k] = (
-                x, y, _kurs, float(b.Fg), float(b.M),
-                float(getattr(b, "_M_peak", 0.0)), float(b.D), float(b.A),
+            _egna.append((
                 float(plan.turn), float(plan.thrust), float(plan.allow_move),
                 float(plan.explore_drive), mt, ml, mh,
-                float(getattr(a, "_drift_dx", 0.0)),
-                float(getattr(a, "_drift_dy", 0.0)),
-                float(a.path_len), float(a.disp_x), float(a.disp_y),
                 soc_f, float(getattr(a.pheno, "sociability", 0.0)),
-            )
+            ))
             Rm[k] = rk.parametrar(a)
+        X[:, _RK_X_EGNA] = np.array(_egna, dtype=np.float64)
         Z = ctx.rng.normal(0.0, 1.0, size=n)
         w = self.world
         har_dran = getattr(w, "drainage", None) is not None
@@ -6315,28 +6341,17 @@ class Population:
         U = np.empty((n, rk.NU), dtype=np.float64)
         rk.rorelse_kernel(X, Rm, Z, C, g.rc_cell, np.asarray(w.water), gx, gy, U)
 
-        # Utdata tillbaka till djuren.
+        # Utdata till tabellen, alla djur i ett svep (0438). Inget läser
+        # djuren mellan kärnan och betet nedan.
         Ul = U.tolist()
-        fore = {}
-        for k, (i, a, plan) in enumerate(rader):
-            u = Ul[k]
-            fore[id(a)] = (float(X[k, rk.X_X]), float(X[k, rk.X_Y]))
-            a.x = u[rk.U_X]
-            a.y = u[rk.U_Y]
-            a.heading = u[rk.U_HEAD]
-            a.last_speed = u[rk.U_SPEED]
-            a._v_egen = u[rk.U_V_EGEN]
-            a._mv_dir = u[rk.U_MV_DIR]
-            a._mv_sd = u[rk.U_MV_SD]
-            a._mv_step = u[rk.U_MV_STEP]
-            a.path_len = u[rk.U_PATH]
-            a.disp_x = u[rk.U_DISP_X]
-            a.disp_y = u[rk.U_DISP_Y]
-            if u[rk.U_DRIFT_NOLL] != 0.0:
-                a._drift_dx = 0.0
-                a._drift_dy = 0.0
-            if u[rk.U_UTVANDRAD] != 0.0:
-                a.utvandrad = True
+        FT[rr[:, None], _RK_K_UT] = U[:, _RK_U_UT]
+        _noll = U[:, rk.U_DRIFT_NOLL] != 0.0
+        if _noll.any():
+            FT[rr[_noll], _ft_mod.K_DRIFT_DX:_ft_mod.K_DRIFT_DY + 1] = 0.0
+        for k in np.flatnonzero(U[:, rk.U_UTVANDRAD] != 0.0).tolist():
+            rader[k][1].utvandrad = True
+        # Läget före rörelsen, för den diande ungen.
+        fore = {id(r[1]): (xy[0], xy[1]) for r, xy in zip(rader, _lage)}
 
         # Tuggorna för alla djur på en gång (0431).
         alla = self._bete_alla(ctx, rader, Ul) if BETE_ALLA_I_KARNA else None

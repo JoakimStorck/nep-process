@@ -2864,6 +2864,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0430~~ | följandets siktprov (0425) samlat över paren, prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 500 → 419 ms/tick, rökprovet 23,7 → 19,9 |
 | ~~0431~~ | tuggorna för alla djur i en kärna (P12 E3 vidare), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 429 → 380 ms/tick |
 | ~~0437~~ | kroppens tillstånd i tabellen: de 31 fält `kropp_karna` läser och skriver, som ett block av raden; kärnan läser och skriver utan insamling, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 375,5 → 339,8 ms/tick (−9,5 %) |
+| ~~0438~~ | rörelsens tillstånd i tabellen: tio fält; `rorelse_karna` får tretton indata ur raderna och skriver elva utdata i ett svep, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 340,3 → 329,2 ms/tick (−3,3 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3099,6 +3100,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Rörelsens tillstånd i tabellen (0438)
+
+P12, E5. Bitlik.
+
+**Ändringen.**
+- Tio nya kolumner i `fauna_tabell.KOLUMNER`: `last_speed`, `_v_egen`,
+  `_mv_dir`, `_mv_sd`, `_mv_step`, `path_len`, `disp_x`, `disp_y`,
+  `_drift_dx`, `_drift_dy`.
+- `Population._rorelse_i_karna`: tretton av kärnans 22 indata (läget,
+  kursen, kroppens `Fg`, `M`, `_M_peak`, `D`, `A`, driften och vägens
+  summor) fylls ur djurens rader i ett svep (`_RK_IN`), och de elva
+  utdata som är tillstånd skrivs i tabellen i ett svep (`_RK_UT`).
+  Driftens nollställning och `utvandrad` görs bara för de djur det gäller.
+  Kvar per djur: planen, målet och sällskapligheten.
+- Driftpasset nollställer sina två kolumner för alla djur med en
+  tilldelning i stället för en slinga.
+- `Agent.__copy__` ger en grund kopia en egen rad, som `Body` i 0437, så
+  att `rorelsekoll.py` kan stega kopian utan att skriva i originalet.
+  `rorelsekoll.py` tar dessutom emot `tugga=` (det hade gått sönder med
+  0431 och ingen hade kört det sedan dess).
+
+**Mätt:**
+- `rorelsekoll.py` (kärnan mot `_integrate_motion` på kopior): `oppen6`
+  frö 1 dygn 0–20, 22 416 djurtick; frö 3 dygn 40–55, 19 436; `oppen6-256`
+  frö 2 dygn 0–6, 11 922. Sammanlagt 53 774 djurtick, 22 803 med mål,
+  1 029 i vatten, 16 utvandrade: 0 fel, 0 rng-fel.
+- Bitprovet mot 9f2d544: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `beslutkoll.py` störd, 80 prov: 0 fel. `kroppkoll.py` 10 563 djurtick:
+  0 fel. Radernas bokföring 720 tick: 0 fel. Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur: före 343,1, 338,6, 341,9, 337,7
+  ms per tick; efter 328,9, 329,0, 327,8, 331,2. Medel 340,3 → 329,2
+  (−3,3 %). `oppen6`, två par: 7,9 och 8,1 före, 7,8 och 7,9 efter.
+
+**Förbehåll:**
+- Bitprovet och `dumpkoll` kördes före `Agent.__copy__` lades till.
+  Ingen kod i simuleringen gör en grund kopia av ett djur (bara
+  verktygen), och rökprovet är kört efteråt.
 
 ### Kroppens tillstånd i tabellen (0437)
 
