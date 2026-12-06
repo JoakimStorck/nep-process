@@ -766,7 +766,7 @@ och med sluttillståndet bitvis.
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
-| långkörningen i `oppen6-256`: låta den gå i dagar (beståndet når 1 000 djur, 0,5 s per tick) eller sänka `max_antal` för den | P5 | `rapporter/2026-12-06-faunan-natten.md` 3.7 |
+| långkörningen i `oppen6-256`: beståndet når över 3 000 djur på 3–8 år utan krasch, och ett år tar då 8–13 timmar; låta de fyra körningarna i `runs/natt-150-0427` gå vidare för att se kraschen, stoppa dem, eller sänka `max_antal` | P5 | `rapporter/2026-12-06-faunan-natten.md` 3.7 |
 
 ---
 

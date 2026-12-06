@@ -1,10 +1,9 @@
 # Faunans svält: natten 6 december
 
 *Försöksrapport. nep-process, natten 5–6 december 2026, koden 0425–0429
-(da5d509, 03c19e4, 5d83a28, 7e02e15). **Status: preliminär.** Mätningarna på
-ett år är slutliga. Långkörningen på 150 år går fortfarande
-(`runs/natt-150-0427`), och avsnitt 3.7 uppdateras när den har kommit
-längre.*
+(da5d509, 03c19e4, 5d83a28, 7e02e15). **Status: slutlig för mätningarna på ett år.**
+Långkörningen (avsnitt 3.7) är avläst 6 december kl. 07 vid år 3,4–9,2,
+och den går fortfarande (`runs/natt-150-0427`).*
 
 ---
 
@@ -38,8 +37,8 @@ Den svält som är kvar har tre källor, och ingen av dem är byggd:
 - invandrarna klarar sig sämre än de födda.
 
 Långkörningen visade att 150 år inte går på en natt. Beståndet i
-`oppen6-256` växer till 900–1 300 djur inom tre år, och tiden per tick
-växer med det.
+`oppen6-256` växer till över 3 000 djur inom 3–8 år utan att krascha, och
+då tar en tick 3–5 s. Ett simulerat år tar alltså 8–13 timmar.
 
 ---
 
@@ -213,21 +212,32 @@ inget bättre och står kvar på en cell som betas ned.
 
 Beståndet i `oppen6-256` växer snabbt och svänger med årstiden.
 
-| månad | 6 | 12 | 18 | 24 | 30 | 36 | 42 | 48 | 54 | 60 | 66 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0425 frö 2 | 114 | 95 | 218 | 224 | 626 | 822 | | | | | |
-| 0425 frö 3 | 108 | 79 | 88 | 63 | 72 | 84 | 111 | 98 | 261 | 248 | 809 |
-| 0427 frö 1 | 112 | 93 | 123 | 84 | 119 | 88 | 113 | 101 | 119 | 106 | 226 |
-| 0427 frö 2 | 157 | 141 | 295 | 405 | | | | | | | |
-| 0427 frö 3 | 139 | 119 | 204 | 172 | 294 | 254 | 409 | | | | |
-| 0427 frö 4 | 99 | 81 | 116 | 101 | 160 | 130 | 216 | 195 | 400 | | |
+Antal djur, avläst var sjätte månad (kl. 07). Körningarna på 0425
+stoppades 01:52.
 
-- Vid 1 000 djur tar en tick omkring 0,5–0,6 s, mot 0,04 s vid 100.
-  Efter 75 minuter hade körningen på 0425 nått år 3–13.
+| månad | 12 | 24 | 36 | 48 | 54 | 60 | 66 | 72 | 78 | 84 | 90 | 96 | 102 | 108 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0425 frö 1 | 61 | 27 | 15 | 15 | 31 | 30 | 48 | 35 | 32 | 30 | 44 | 43 | 69 | 79 |
+| 0425 frö 2 | 95 | 224 | 822 | | | | | | | | | | | |
+| 0425 frö 3 | 79 | 63 | 84 | 98 | 261 | 248 | 809 | | | | | | | |
+| 0425 frö 4 | 70 | 52 | 51 | 129 | 374 | 398 | | | | | | | | |
+| 0427 frö 1 | 93 | 84 | 88 | 101 | 119 | 106 | 226 | 257 | 773 | 569 | 1 633 | 1 118 | 3 351 | 2 475 |
+| 0427 frö 2 | 141 | 405 | 3 154 | | | | | | | | | | | |
+| 0427 frö 3 | 119 | 172 | 254 | 406 | 825 | 907 | 2 311 | 3 240 | | | | | | |
+| 0427 frö 4 | 81 | 101 | 130 | 195 | 400 | 372 | 690 | 643 | 1 291 | 1 225 | 3 254 | 3 287 | | |
+
+- Beståndet växer ungefär tre gånger per år, med en dipp varje vinter.
+  Ingen krasch syns ännu, och taket (`max_antal` 8 192) är inte nått.
+- Med 0427 går boomen snabbare än med 0425. Det är väntat, eftersom färre
+  svälter.
+- Tiden per tick följer antalet djur: 0,04 s vid 100, omkring 0,5 s vid
+  1 000 och 3–5 s vid 3 000. Vid 3 000 tar ett simulerat år 8–13 timmar.
 - Körningarna på 0425 stoppades 01:52, så att processorn går till
   körningarna på 0427. Loggarna finns kvar i `runs/natt-150`.
 - Om beståndet kraschar efter boomen, som i alla tidigare körningar (P5:
   "boom och krasch"), är ännu inte sett.
+- Avläsningen kl. 02 underskattade beståndet. Skriptet läste `n_fauna=`
+  som ett eget fält, och över 999 djur smälter fältet ihop med talet.
 
 ## 4. Diskussion
 
@@ -289,15 +299,17 @@ reglering. Den här natten ändrade bara det förra.
    mognadsåldern).
 3. **Invandrarnas första månader.** Mät var de svälter (avstånd från randen,
    den egna cellens bladmassa) och om gruppen från 0390 håller ihop.
-4. **Långkörningen.** Låt `runs/natt-150-0427` gå så långt den hinner och
-   läs boomen och kraschen ur loggen. 150 år i `oppen6-256` kräver antingen
-   ett tak på beståndet eller dagar av räknetid.
+4. **Långkörningen.** 150 år i `oppen6-256` går inte med dagens reglering.
+   Vid 3 000 djur tar ett år 8–13 timmar. Körningarna i
+   `runs/natt-150-0427` går vidare tills de stoppas. Det de kan visa nu är
+   om och när kraschen kommer. Boomen är P5:s egentliga problem
+   (regleringen), inte en fråga om räknetid.
 
 **Beslut som väntar på användaren** (står också i TODO.md 4):
 
 - Om sökrörelsen ska byggas före vilan, som är den sista delen av
   tidsbudgeten (P5 punkt 3).
-- Om långkörningen ska få gå i dagar, eller om `max_antal` ska sänkas för
-  den.
+- Om långkörningen ska få gå vidare, stoppas eller köras med lägre
+  `max_antal`.
 - Hungern ur tarmen står som *Förslag* i `docs/metabolismen.md` 3 och
   byggs bara om en källa ger formen.
