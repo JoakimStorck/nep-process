@@ -21,8 +21,8 @@ på nätet; ingen fil är sparad och ingen människa har sett texten):
 |---|---|
 | fulltext | 64 |
 | hamtverktyg | 5 |
-| sammanfattning | 48 |
-| post | 169 |
+| sammanfattning | 49 |
+| post | 168 |
 | okand | 0 |
 
 ## Per kapitel
@@ -140,7 +140,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `csr-nd` | 13 | Research (u.å.). Earth's Gravity Definition | fulltext | – | [url](https://web.archive.org/web/2019/http://www2.csr.utexas.edu/grace/gravity/gravity_definition.html) |  |
 | † | `culling-1960` | 13 | Culling (1960). Analytical Theory of Erosion | sammanfattning | – | [doi](https://doi.org/10.1086/626663) |  |
 | † | `davidson-2006` | 16 | Davidson & Janssens (2006). Temperature sensitivity of soil carbon decomposition and feedbacks … | fulltext | – | [doi](https://doi.org/10.1038/nature04514) |  |
-| † | `daviesbarnard-2020` | 16 | Davies-Barnard & Friedlingstein (2020). The Global Distribution of Biological Nitrogen Fixation in Terrestr… | post | – | [doi](https://doi.org/10.1029/2019gb006387) |  |
+| † | `daviesbarnard-2020` | 16 | Davies-Barnard & Friedlingstein (2020). The Global Distribution of Biological Nitrogen Fixation in Terrestr… | sammanfattning | – | [doi](https://doi.org/10.1029/2019gb006387) |  |
 | † | `dawkins-1986` | 08 | Dawkins (1986). The Blind Watchmaker | post (gissad) | – |  |  |
 | † | `dawkins-1989` | 08 | Dawkins (1989). The Evolution of Evolvability | post (gissad) | – |  |  |
 | † | `deangelis-1992` | 10 | DeAngelis & Gross (1992). Individual-Based Models and Approaches in Ecology | post (gissad) | – | [doi](https://doi.org/10.1007/978-1-4757-0869-1) |  |
