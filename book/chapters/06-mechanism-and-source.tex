@@ -19,13 +19,12 @@ so that they are not mistaken for results.
 A model that has been adjusted to give the right result for the wrong
 reason gives the wrong result as soon as conditions change. The
 hydrologist James Kirchner called the requirement getting the right
-answers for the right reasons.\note{source needed: Kirchner 2006} Climate
+answers for the right reasons \parencite{kirchner-2006}. Climate
 modelling has a well-known example of the opposite. For years, coupled
 models of ocean and atmosphere were kept from drifting by an artificial
 term, the flux adjustment, which added and removed heat and water at the
 sea surface as needed. It was a counterforce built to reach a desired
-outcome, and it was retired as the models improved.\note{source needed:
-IPCC AR4 (2007), WG1 ch.~8, on flux adjustments}
+outcome, and it was retired as the models improved \parencite{randall-2007}.
 
 \begin{inmodel}[Decided]
 The project's first principle reads, in full: code shall model a process,
@@ -74,9 +73,9 @@ growth instead of the 6.5 degrees per kilometre of the real atmosphere.
 
 Much of what physiology knows about animals comes as \emph{allometries}:
 power laws in body mass. Max Kleiber found in 1932 that metabolic rate
-rises with mass to the power of about three quarters, from rat to
+rises with mass to the power of about three quarters, from dove to
 steer, and the same form has since been fitted to stride, lifespan, gut
-and sleep.\note{source needed: Kleiber 1932; Peters 1983} An allometry is
+and sleep \parencite{kleiber-1932, peters-1983}. An allometry is
 an empirical line through many species, with scatter around it. And every
 number from a source has a domain of validity, the species, sizes and
 climates it was measured in. Carrying it outside that domain is a liberty,
@@ -119,10 +118,10 @@ model's code, to an animal moving in the image.}
 Modellers usually sort their parameters into physical constants, measured
 values, calibrated values, which have been adjusted until the model hits
 some data, and free ones. A sensitivity analysis shows which of them
-matter.\note{source needed: Saltelli et al.\ 2008} One kind of calibration
+matter \parencite{saltelli-2008}. One kind of calibration
 is circular: a number tuned against the model's own behaviour, rather
 than against independent data, can only reproduce what it was tuned
-to.\note{source needed: Hartig et al.\ 2011}
+to.\note{source needed for circular calibration; Hartig et al.\ 2011 is about inference for stochastic models and does not carry it}
 
 \begin{inmodel}[Built]
 Some of the model's numbers are \emph{derived} and could not be
@@ -161,12 +160,11 @@ poor. The area of a cell, no.
 Science advances by discarding hypotheses, and it has a bad habit of
 forgetting which ones it discarded. Negative results are seldom published;
 they end in the file drawer, and the knowledge of what does not work is
-lost and paid for again.\note{source needed: Platt 1964; Rosenthal 1979}
+lost and paid for again \parencite{platt-1964, rosenthal-1979}.
 Software engineers meet the same problem and answer it by recording each
-decision together with its context. Ecological modellers have developed
+decision together with its context \parencite{nygard-2011}. Ecological modellers have developed
 standard forms for describing a model and for documenting how it was
-developed and tested (Chapter~\ref{ch:ecology-in-silico}).\note{source
-needed: Grimm et al.\ 2006 (ODD), 2014 (TRACE)}
+developed and tested (Chapter~\ref{ch:ecology-in-silico}) \parencite{grimm-2006, grimm-2014}.
 
 \figplaceholder{06-1}{The life of a claim: proposed, decided, built,
 measured, with the branches to falsified and withdrawn.}

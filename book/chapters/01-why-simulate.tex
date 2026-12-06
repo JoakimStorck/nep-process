@@ -23,19 +23,15 @@ A model is a deliberate simplification made to answer a question, and its
 worth is measured against the question, not against how much of reality it
 contains. The statistician George Box put it in a phrase that has been
 quoted ever since: all models are wrong, but some are
-useful.\note{source needed: Box 1976, ``Science and statistics''; the
-phrase itself in Box 1979, ``Robustness in the strategy of scientific model
-building''} Jorge Luis Borges made the same point as a fable. In his empire
+useful \parencite{box-1976, box-1979}. Jorge Luis Borges made the same point as a fable. In his empire
 the cartographers grew so exact that they drew a map as large as the empire
 itself, which coincided with it point for point; later generations found it
-useless and left it to the weather.\note{source needed: Borges 1946, ``Del
-rigor en la ciencia''} A model that leaves nothing out explains nothing.
+useless and left it to the weather \parencite{borges-1946}. A model that leaves nothing out explains nothing.
 
 What to leave out is the craft. The population biologist Richard Levins
 argued in 1966 that a model can seldom be general, realistic and precise
 all at once, and that the modeller must choose which of the three to give
-up.\note{source needed: Levins 1966, ``The strategy of model building in
-population biology''} A weather forecast gives up generality for precision.
+up \parencite{levins-1966}. A weather forecast gives up generality for precision.
 A textbook equation for predators and prey gives up realism for generality.
 
 Ecology has two traditions of modelling, and they sit at different corners
@@ -46,12 +42,10 @@ follows individuals. In 1972 Daniel Botkin, James Janak and James Wallis
 described a forest in which every tree on a small plot was tracked
 separately, shaded by its taller neighbours and growing according to its
 own light, and the composition of the forest was whatever came of
-that.\note{source needed: Botkin, Janak \& Wallis 1972 (JABOWA); Huston,
-DeAngelis \& Post 1988} In such a model the behaviour of the population is
+that \parencite{botkin-1972, huston-1988}. In such a model the behaviour of the population is
 not written down. It arises from the individuals, and the computer run
 that produces it is something between a theory and an experiment: an
-experiment on a world one has built oneself.\note{source needed: Winsberg
-2010; Peck 2004} Chapter~\ref{ch:ecology-in-silico} tells that history.
+experiment on a world one has built oneself \parencite{winsberg-2010, peck-2004}. Chapter~\ref{ch:ecology-in-silico} tells that history.
 
 \begin{inmodel}[Built]
 The model in this book is individual-based throughout. Every plant and
@@ -88,26 +82,25 @@ pattern appears. The first kind of model, called phenomenological, is
 honest inside the range of its data and unreliable outside it. The second
 kind, mechanistic, can be taken to places where no one has measured,
 because what it carries there is the cause and not the
-curve.\note{source needed: Levins 1966; Kirchner 2006}
+curve \parencite{kirchner-2006}.
 
 When a pattern at the level of the whole appears from local rules that
 never mention it, it is called \emph{emergent}. A flock of simulated birds
 arises from three rules about a bird's nearest neighbours; a traffic jam
 arises from drivers who each only watch the car in front. Some emergent
 patterns can be derived in no other way than by running the simulation and
-looking.\note{source needed: Bedau 1997, ``Weak emergence''; Reynolds 1987}
+looking \parencite{bedau-1997, reynolds-1987}.
 
 Emergence is seductive, and there is a trap in it. A model that reproduces
 one pattern may do so for the wrong reasons: many different structures,
 and many settings of the same structure, can give the same result. The
-hydrologist Keith Beven named this
-\emph{equifinality}.\note{source needed: Beven 2006} The remedy proposed
+hydrologist Keith Beven calls this
+\emph{equifinality} \parencite{beven-2006}. The remedy proposed
 by Volker Grimm and his colleagues is to test an individual-based model
 against several independent patterns at once, at different levels: the
 sizes of individuals, their arrangement in space, the course of the
 population over time. A wrong mechanism may pass one such test by luck; it
-seldom passes five.\note{source needed: Grimm et al.\ 2005,
-``Pattern-oriented modeling of agent-based complex systems''}
+seldom passes five \parencite{grimm-2005}.
 
 \begin{inmodel}[Measured]
 The first principle of the project is that code shall model a process, not
@@ -145,7 +138,7 @@ A simulation can show that a mechanism is \emph{enough}. If a few local
 rules, set running, produce the pattern, then nothing more is needed to
 explain it. Joshua Epstein and Robert Axtell, who grew whole artificial
 societies in this way, made that the test of an explanation: can you grow
-it?\note{source needed: Epstein \& Axtell 1996; Epstein 1999} What such a
+it \parencite{epstein-1996, epstein-1999}? What such a
 demonstration cannot show is that the mechanism is the one at work in
 nature. Sufficiency is not proof.
 
@@ -157,11 +150,10 @@ What a simulation of an open natural system cannot be is verified, in the
 strict sense in which a proof is verified. Naomi Oreskes and her
 colleagues argued that the most such a model can earn is confirmation: it
 agrees with what has been observed so far, and
-may yet fail.\note{source needed: Oreskes, Shrader-Frechette \& Belitz
-1994; Rykiel 1996} And where the system is chaotic, as weather is and as a
+may yet fail \parencite{oreskes-1994, rykiel-1996}. And where the system is chaotic, as weather is and as a
 population of wandering animals is, single runs carry little. Edward
-Lorenz showed in 1963 that two computed weathers starting a hair apart end
-up wholly different.\note{source needed: Lorenz 1963} Two runs of this
+Lorenz showed in 1963 that two solutions of a small model of convection,
+starting a hair apart, end up wholly different \parencite{lorenz-1963}. Two runs of this
 model that differ in one random number diverge in the same way, and only
 the statistics over many runs mean anything.
 

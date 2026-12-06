@@ -18,15 +18,14 @@ Ecologists distinguish the \emph{grain} of a study, the smallest unit it
 resolves, from its \emph{extent}, the whole area it covers. The patterns
 one finds depend on both, and Simon Levin argued in an influential essay
 that no single scale is the right one for an ecosystem: a leaf, a stand
-and a watershed each tell a different story.\note{source needed: Levin
-1992, ``The problem of pattern and scale in ecology''; Wiens 1989}
+and a watershed each tell a different story \parencite{levin-1992, wiens-1989}.
 
 The shape of the cell matters too. On a square grid a cell has four
 neighbours across its edges and four more across its corners, farther
 away, and anything that spreads from cell to cell spreads faster along the
 axes than along the diagonals. A hexagonal grid has six neighbours, all at
 the same distance, and spreading processes come out rounder for
-it.\note{source needed: Birch, Oom \& Beecham 2007}
+it \parencite{birch-2007}.
 
 \figplaceholder{03-1}{The hexagonal cell: 100 square metres, the distance
 between centres, the six neighbours, and the neighbourhoods of one and two
@@ -66,12 +65,9 @@ in a channel or the stride of an animal, to centuries, for the making of
 soil. A single time step must either follow the fastest process and waste
 effort on the slow ones, or skip what is fast. Numerical analysts have two
 ways out. One is to give each subsystem a step of its own and let them
-exchange results at agreed moments.\note{source needed: Gear \& Wells
-1984; Strang 1968 on operator splitting} The other, for a process much
+exchange results at agreed moments \parencite{gear-1984, strang-1968}. The other, for a process much
 faster than anything that depends on it, is not to follow it in time at
-all but to solve directly for the state it would settle into.\note{source
-needed: quasi-steady-state approximation; Courant, Friedrichs \& Lewy
-1928 for the stability limit of explicit schemes}
+all but to solve directly for the state it would settle into \parencite{segel-1989, hairer-1996, courant-1928}.
 
 \figplaceholderwide{03-3}{The rhythms: a time line over a day and a week,
 with the hourly steps of the animals, the daily reckoning of the world and
@@ -113,7 +109,7 @@ much computing, most of which later optimisation won back.
 A model in discrete time is an approximation to one in continuous time,
 and as the step shrinks the answers should converge. A result that changes
 in kind when the step is changed measures the numerics, not the
-model.\note{source needed: LeVeque 2007} The commonest way to break this
+model \parencite{leveque-2007}. The commonest way to break this
 is to write a probability per step. If an animal has a certain risk of
 dying per month, the chance that it dies in a step of length $\Delta t$
 is not the rate times the step but
@@ -121,10 +117,8 @@ is not the rate times the step but
   p = 1 - e^{-r\,\Delta t},
 \]
 which stays below one however long the step and adds up to the same risk
-however short.\note{source needed: Gillespie 1977 for rates as
-probabilities} Random jitter has its own rule: it grows with the square
-root of the step, not with the step itself.\note{source needed: Kloeden
-\& Platen 1992}
+however short \parencite{gillespie-1977}. Random jitter has its own rule: it grows with the square
+root of the step, not with the step itself \parencite{kloeden-1992}.
 
 \begin{inmodel}[Measured]
 Every new process is tested against the length of the step, and changing
@@ -160,12 +154,12 @@ A finite world has an edge, and what happens there is physics that the
 modeller must choose. The edge can be \emph{periodic}, so that what leaves
 on one side enters on the other; \emph{reflecting}; or \emph{absorbing}.
 For a field such as temperature one can fix the value at the edge or fix
-the flow across it.\note{source needed: Allen \& Tildesley 1987} A common
+the flow across it \parencite{allen-1987, leveque-2007}. A common
 device is a ring of \emph{ghost cells} outside the domain that carry the
 boundary condition, so that the rules inside need no special
-cases.\note{source needed: LeVeque 2002} Regional climate models go a step
+cases \parencite{leveque-2002}. Regional climate models go a step
 further and nest the region in a coarser global model that supplies its
-edges.\note{source needed: Giorgi 2019}
+edges \parencite{giorgi-2019}.
 
 \begin{inmodel}[Built]
 The model's first worlds were periodic: a torus, in which an animal

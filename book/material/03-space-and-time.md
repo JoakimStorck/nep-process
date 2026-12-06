@@ -25,8 +25,8 @@ och vad som händer vid världens kant.
 - Hexagonala rutnät har sex likvärdiga grannar på samma avstånd och saknar
   kvadratnätets skillnad mellan kant- och hörngrannar; de ger mindre
   riktningsberoende i diffusion och spridning. [allmän kunskap — källa
-  behövs; förslag: Birch CPD, Oom SP, Beecham JA (2007), "Rectangular versus
-  hexagonal grids for the simulation of spatial processes in ecology",
+  behövs; förslag: Birch CPD, Oom SP, Beecham JA (2007), "Rectangular and hexagonal grids used for observation, experiment and
+  simulation in ecology",
   *Ecol. Model.* 206: 347–359.] Axial- och kubkoordinater är standardsättet att
   räkna i hexnät. [allmän kunskap — källa behövs; förslag: Patel A,
   "Hexagonal Grids", *Red Blob Games* (webb, 2013).]

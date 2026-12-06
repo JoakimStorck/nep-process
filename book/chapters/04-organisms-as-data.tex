@@ -21,10 +21,10 @@ rules. The alternative is a single description for everything alive, in
 which the difference lies in the values of a number of properties. It is
 the same thought as the \emph{trait-based ecology} that describes a plant
 community not by its species but by leaf thickness, seed size, wood
-density.\note{source needed: McGill et al.\ 2006; Violle et al.\ 2007}
+density \parencite{mcgill-2006, violle-2007}.
 Game engines arrived at something similar from another direction, building
 each entity from components instead of from a family tree of
-classes.\note{source needed: entity--component--system; Nystrom 2014}
+classes \parencite{martin-2007, nystrom-2014}.
 
 \begin{inmodel}[Built]
 The project's founding document says that the world does not contain
@@ -54,13 +54,11 @@ other keeps an array per property, with all individuals side by side: a
 structure of arrays. A computation that needs two properties of every
 individual reads, in the second layout, just those two arrays, contiguous
 in memory, and the processor's cache and its instructions for doing
-several additions at once can be used to the full.\note{source needed:
-Drepper 2007; Fabian 2018; Acton 2014} It is the reasoning behind
+several additions at once can be used to the full \parencite{drepper-2007, fabian-2018, acton-2014}. It is the reasoning behind
 column-oriented databases, and in a language like Python the gain is
 larger still, because every visit to an object costs tens of nanoseconds
 while an operation on a whole array runs in compiled
-code.\note{source needed: Harris et al.\ 2020, ``Array programming with
-NumPy''}
+code \parencite{harris-2020}.
 
 \figplaceholder{04-1}{Objects against columns: three organisms as objects,
 and the same three as rows in a table of columns, with a computation that
@@ -93,7 +91,7 @@ row becomes free and the next one born moves in. The row is then no longer
 the same thing as the individual, and a program that confuses the two will
 one day take a newborn for the animal that died there. Game engines, which
 recycle memory in the same way, hand out separate handles for the same
-reason.\note{source needed: Nystrom 2014, ``Object Pool''; Gregory 2018}
+reason \parencite{gregory-2018, nystrom-2014}.\note{handles: page in Gregory 2018 not checked}
 
 \figplaceholder{04-2}{Row and identity: one row of the table reused over
 time by three different individuals.}
@@ -120,11 +118,10 @@ Finding out who is near whom by comparing every pair costs a number of
 comparisons that grows with the square of the population. Simulations
 therefore divide space into cells and keep a list of who is in each, so
 that a search touches only the nearest cells; physicists who simulate
-liquids and programmers of games do the same.\note{source needed: Allen \&
-Tildesley 1987; Samet 2006} In a model of living things the local search
+liquids and programmers of games do the same \parencite{allen-1987, samet-2006}. In a model of living things the local search
 is more than an economy. It is a rule about the world: Craig Reynolds's
 simulated birds respond only to neighbours within a radius, and that is
-why they flock.\note{source needed: Reynolds 1987}
+why they flock \parencite{reynolds-1987}.
 
 \begin{inmodel}[Built]
 It is forbidden in the model for any biological process to run through all
@@ -153,13 +150,11 @@ Scientific programmers know the two-language problem: a program is first
 written in a slow, readable language and then, when it must be fast,
 rewritten in another. A compiler that turns a subset of Python into
 machine code softens the problem but does not remove it, since there are
-still two versions of the same computation.\note{source needed: Lam,
-Pitrou \& Seibert 2015 (Numba)} And two correct versions need not agree.
+still two versions of the same computation \parencite{lam-2015}. And two correct versions need not agree.
 Floating-point addition is not associative: the sum of a long list depends
 on the order in which it is added, and two programs that add in different
-orders may differ in the last binary digit.\note{source needed: Goldberg
-1991; Higham 2002} The remedy is differential testing: run both on the
-same input and compare.\note{source needed: McKeeman 1998}
+orders may differ in the last binary digit \parencite{goldberg-1991, higham-2002}. The remedy is differential testing: run both on the
+same input and compare.\note{source needed: McKeeman 1998, ``Differential testing for software''; could not be verified}
 
 \begin{inmodel}[Built]
 The model keeps two versions of its heaviest computations, on purpose. One
@@ -191,10 +186,9 @@ the plants' weekly accounts.
 
 Gene Amdahl pointed out in 1967 that if only part of a job can be speeded
 up, the part that cannot sets the limit: make half the work infinitely
-fast and the whole is merely twice as fast.\note{source needed: Amdahl
-1967} Donald Knuth's remark that premature optimisation is the root of all
+fast and the whole is merely twice as fast \parencite{amdahl-1967}. Donald Knuth's remark that premature optimisation is the root of all
 evil says the same thing as advice: measure first, and work on the few per
-cent of the program that carry the time.\note{source needed: Knuth 1974}
+cent of the program that carry the time \parencite{knuth-1974}.
 
 \figplaceholder{04-7}{Where the time goes in the reference world: the cost
 of a simulated day divided among the animals' sight, decisions, movement

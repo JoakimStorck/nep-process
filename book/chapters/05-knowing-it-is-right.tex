@@ -12,9 +12,12 @@ does one know that the simulation computes what one believes it computes?
 There are two questions hidden in that one, and they are usually kept
 apart. \emph{Verification} asks whether the program solves the model's
 equations correctly; \emph{validation} asks whether the model resembles
-the world. In Patrick Roache's phrase, the first is solving the equations
-right and the second is solving the right equations.\note{source needed:
-Roache 1998; Sargent 2013} The comparison with the real world fills the
+the world. In a phrase that Patrick Roache made standard, following Barry
+Boehm and Frederick Blottner, the first is solving the equations right and
+the second is solving the right equations
+\parencite{roache-1998a, roache-1998b, sargent-2013}.\note{Boehm 1981 and
+Blottner 1990 not read; the chain rests on Roache's own attribution} The
+comparison with the real world fills the
 third part of this book. This chapter is about the first question, and
 about five tools the project uses to answer it: books that must balance,
 assertions checked while the model runs, a seed that makes chance
@@ -71,10 +74,8 @@ times what the rock gives. The plants live on their own litter
 An \emph{invariant} is a statement that must always hold: no mass is
 negative, every living organism has a unique identity, the books balance.
 Checking such statements while the program runs is an old idea in
-software, sometimes called design by contract.\note{source needed: Meyer
-1992} Ecological modellers have their own tradition of documenting how a
-model was tested alongside how it was built.\note{source needed: Grimm et
-al.\ 2014 (TRACE)}
+software, sometimes called design by contract \parencite{meyer-1992}. Ecological modellers have their own tradition of documenting how a
+model was tested alongside how it was built \parencite{grimm-2014}.
 
 \begin{inmodel}[Built]
 The model's suite has seventeen checks, all of which only read and none of
@@ -102,11 +103,10 @@ forty seconds.
 A computer's random numbers are not random. A generator produces a long
 sequence that looks random and is completely determined by a starting
 number, the \emph{seed}: the same seed gives the same
-sequence.\note{source needed: O'Neill 2014 (PCG); Matsumoto \& Nishimura
-1998} This is what makes a stochastic simulation repeatable, but the seed
+sequence \parencite{oneill-2014, matsumoto-1998}. This is what makes a stochastic simulation repeatable, but the seed
 is not enough. Repeating a run also takes the same program, the same
 libraries, the same order of the random draws and the same floating-point
-operations.\note{source needed: Peng 2011; Sandve et al.\ 2013} And since
+operations \parencite{peng-2011, sandve-2013}. And since
 the system is chaotic, two runs that differ in anything at all soon differ
 in everything.
 
@@ -134,10 +134,9 @@ whether that version had uncommitted changes, and the scenario.
 Programmers test for regressions by keeping the output of a known good
 run and comparing the output after each change. In climate modelling it
 is established practice to demand identical bits after a restart or a
-change in the number of processors.\note{source needed: bit-for-bit
-testing in climate models} The demand is hard to meet across compilers
+change in the number of processors \parencite{cime-testing, rosinski-1997}. The demand is hard to meet across compilers
 and machines, where the same formula may be rounded
-differently.\note{source needed: Monniaux 2008}
+differently \parencite{monniaux-2008}.
 
 \figplaceholder{05-5}{Two trajectories that differ in one bit: the
 population over time in two runs whose starting states differ in the
@@ -171,12 +170,12 @@ side by side (Chapter~\ref{ch:organisms-as-data}).
 A simulation that starts far from its settled state needs time before its
 averages mean anything, and the data from that run-in are thrown away;
 vegetation and climate models are spun up for centuries for this
-reason.\note{source needed: Law 2015} Independent replicates, runs with
+reason \parencite{law-2015, randall-2007}. Independent replicates, runs with
 different seeds, give the variance, and the number needed grows with the
 square of the ratio between the noise and the effect sought. Significance
 tests are of little use here, because with enough runs every difference
 becomes ``significant''; the size of the effect and its uncertainty are
-what count.\note{source needed: White et al.\ 2014} And skewed
+what count \parencite{white-2014}. And skewed
 distributions are better described by their percentiles than by their
 mean.
 

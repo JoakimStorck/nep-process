@@ -18,12 +18,11 @@ the model, and ends with what the two nevertheless share.
 A game's world exists to be experienced, and what is not experienced need
 not be computed. Game engines routinely simulate only the surroundings of
 the player and freeze, simplify or remove what is out of
-sight.\note{source needed: Gregory 2018, \emph{Game Engine Architecture}}
+sight \parencite{gregory-2018}.
 Difficulty and drama are managed. In Valve's \emph{Left 4 Dead} of 2008 an
 ``AI director'' sends in enemies according to how the players are faring,
 and racing games let those who fall behind catch up, a device known as
-rubber banding.\note{source needed: Booth 2009, ``The AI Systems of Left 4
-Dead''} Even in games where the simulation is the game, such as
+rubber banding \parencite{booth-2009}.\note{source needed: rubber banding in racing games} Even in games where the simulation is the game, such as
 \emph{SimCity}, it is tuned to be legible and playable rather than
 correct (Chapter~\ref{ch:games}).
 
@@ -47,20 +46,18 @@ dwindle, and sometimes do.
 Designers of game economies speak of \emph{faucets} and \emph{sinks}.
 Resources pour into the world from nowhere, as rewards or as a vein of ore
 that refills, and drain out again through fees and wear, and the designer
-adjusts the taps until the economy feels right.\note{source needed:
-Castronova 2005, \emph{Synthetic Worlds}}
+adjusts the taps until the economy feels right.\note{source needed for the terms faucets and sinks; Castronova 2005 is verified as a book but not for these words}
 
 Physical simulation rests on conservation laws instead. Mass, energy and
 momentum change only by flowing across a boundary or through a source or
 sink that is named. Numerically this gives \emph{conservative schemes}:
 every flow is subtracted from one cell and added to its neighbour in the
 same step, so that the total is kept exactly, apart from the rounding of
-the last digit.\note{source needed: LeVeque 2002; Patankar 1980} The
-alternative is not harmless. Early coupled climate models drifted over
-long runs unless the fluxes between ocean and atmosphere were corrected by
-hand, and much effort went into schemes that do not
-leak.\note{source needed: flux adjustment in coupled climate models;
-Arakawa 1966}
+the last digit \parencite{leveque-2002, patankar-1980}. Long
+runs demand it. Schemes for the motion of the atmosphere were designed
+early on to conserve energy exactly, because small errors that are not
+conserved away grow until a long integration breaks
+down \parencite{arakawa-1966}.
 
 \figplaceholder{02-2}{Faucets and sinks against conservation: a game
 economy beside the model's nitrogen cycle, with its named inflows
@@ -93,15 +90,12 @@ export.
 
 Games use \emph{spawn rules}. Enemies, animals and resources are put in
 where and when the game needs them, often just outside the camera, and
-taken away when no one sees them.\note{source needed: Gregory 2018;
-Nystrom 2014} The ecological counterpart is immigration, and an ecologist
+taken away when no one sees them \parencite{gregory-2018}. The ecological counterpart is immigration, and an ecologist
 treats it as a boundary condition: a flow of individuals across an edge,
-from a population that exists somewhere.\note{source needed: Hanski 1999;
-Pulliam 1988} How large such a flow should be is a question physics can
+from a population that exists somewhere \parencite{hanski-1999, pulliam-1988}. How large such a flow should be is a question physics can
 answer. For walkers moving at random, the number crossing a line per unit
 length and time is their density times their mean speed, divided by
-$\pi$; it is the kinetic theory of gases, laid flat.\note{source needed:
-Berg 1993, \emph{Random Walks in Biology}}
+$\pi$; it is the kinetic theory of gases, laid flat.\note{source needed for the flux $\rho\bar v/\pi$ across a line in two dimensions; Berg 1993 is verified as a book but not for the formula}
 
 \begin{inmodel}[Built]
 There are no spawn rules. The founders are set out once, plants and
@@ -136,11 +130,10 @@ A game draws at the rate of its frames, which varies with the machine and
 the scene. Physics stepped at a variable rate becomes unstable and depends
 on the speed of the computer, so the standard solution is a fixed physics
 step, with the picture interpolated between two physical
-states.\note{source needed: Fiedler, ``Fix Your Timestep!''; Nystrom 2014}
+states \parencite{fiedler-2004, nystrom-2014}.
 Game physics favours stability and speed over accuracy. In scientific
 simulation the step is set by the time scales of the processes and by
-conditions of stability, never by the screen.\note{source needed: Courant,
-Friedrichs \& Lewy 1928}
+conditions of stability, never by the screen \parencite{courant-1928}.
 
 \figplaceholder{02-1}{The game loop against the simulation loop: a fixed
 physics step with an interpolated picture, against fixed ticks and a
@@ -166,7 +159,7 @@ In science a picture is a tool of analysis. The eye sees deviations of
 shape and proportion that summary statistics hide; Francis Anscombe's four
 small data sets, identical in mean, variance and correlation and wholly
 different when plotted, are the standard
-demonstration.\note{source needed: Anscombe 1973; Tufte 1983} Game
+demonstration \parencite{anscombe-1973, tufte-1983}. Game
 graphics are made for impression instead, and are full of effects that
 correspond to nothing in the state of the game.
 
@@ -199,12 +192,11 @@ The two crafts share more than they differ in. \emph{Procedural
 generation} is one meeting place: games build terrain from noise and a
 seed, so that the same seed always gives the same world, a technique that
 goes back to Ken Perlin's noise function of
-1985.\note{source needed: Perlin 1985; Ebert et al.\ 2003}
+1985 \parencite{perlin-1985, ebert-2003}.
 \emph{Determinism} is another. Strategy games that send only the players'
 commands over the network require every machine to compute exactly the
 same thing, bit for bit; the makers of \emph{Age of Empires} described
-what that demands.\note{source needed: Bettner \& Terrano 2001, ``1500
-Archers on a 28.8''} And the way of laying out data that
+what that demands \parencite{bettner-2001}. And the way of laying out data that
 Chapter~\ref{ch:organisms-as-data} describes was worked out in game
 engines.
 
