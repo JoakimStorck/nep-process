@@ -4285,6 +4285,7 @@ class Agent:
         neighbour_memory=None,
         vilar: bool = False,
         Tloc: float | None = None,
+        hunger: float | None = None,
     ) -> list:
         """
         Bygg samtliga anspråk på rörelseriktningen.
@@ -4497,7 +4498,8 @@ class Agent:
         if bias_food is not None:
             # `sig` valde bäringen, den bär inte styrkans belopp: avstånd till
             # mat minskar inte hungern, det säger bara var maten troligen finns.
-            st = clamp(float(self.body.hunger()), 0.0, 1.0)
+            st = clamp(float(self.body.hunger()) if hunger is None else hunger,
+                       0.0, 1.0)
             if st > 0.0:
                 A.append(("födosök", styrning.NIVA_VARDAG, st, bias_food, 0.0, 1.0))
 
@@ -5633,7 +5635,7 @@ class Agent:
 
     
     def _plan_fore_valet(self, world: World, ctx: StepCtx, turn: float,
-                         explore_drive: float):
+                         explore_drive: float, Tloc=None, hunger=None):
         """
         Allt i `plan_actions` före valet: temperaturen, grannen, minnena,
         sällskapsbehovet och anspråken (`_samla_anspravk`). Returnerar
@@ -5643,8 +5645,13 @@ class Agent:
         för alla djur på en gång (`beslut_karna.valj_alla`) efter att varje
         djur har samlat sina anspråk här. `turn` och `explore_drive` är
         nätets avkodade utdata och bärs bara igenom till `_samla_anspravk`.
+
+        `Tloc` och `hunger` är temperaturen där djuret står och
+        `Body.hunger()`, när beslutspasset redan har räknat dem för alla
+        djur i svep (0452). Utan dem räknas de här, referensvägen.
         """
-        Tloc = float(world.temperature_at(self.x, self.y)) if hasattr(world, "temperature_at") else 0.0
+        if Tloc is None:
+            Tloc = float(world.temperature_at(self.x, self.y)) if hasattr(world, "temperature_at") else 0.0
     
         soc = float(getattr(self.pheno, "sociability", 0.0))
         pred = float(getattr(self.pheno, "predation", 0.0))
@@ -5759,6 +5766,7 @@ class Agent:
             neighbour_memory=nb_mem,
             vilar=bool(self._vilar),
             Tloc=Tloc,
+            hunger=hunger,
         )
         return anskrav, Tloc
 

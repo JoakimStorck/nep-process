@@ -2878,6 +2878,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0449~~ | betets begäran i kärna: önskat intag, verkningsgrader, tuggans mått och betestid för alla djur; kost och räckvidd i parametermatrisen, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 274,3 → 265,3 ms/tick (−3,3 %) |
 | ~~0450~~ | grannskapens spegling över randen i numbakärna (`cells_within_many` med `spegel`), för synen, budgetens och värmens mål och följandet; bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 264,7 → 236,2 ms/tick (−10,8 %), `oppen6` −20 % |
 | ~~0451~~ | valets indata i svep: kroppens djup och hungern i kärnor, vägkostnadens tal i parametermatrisen; `valj_alla` samlar dem inte längre per djur, bitlik | prestanda, P12 E4 | **klart**, se nedan — 3 000 djur −2,5 % till −5,2 % (brusig maskin) |
+| ~~0452~~ | temperaturen där djuren står och hungern i svep till `_plan_fore_valet`; förberedelse för anspråkens kärna, bitlik | prestanda, P12 E4 | **klart**, se nedan — vinsten inom bruset (−1,2 %, två par av fyra) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3113,6 +3114,36 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Temperaturen och hungern i svep till anspråken (0452)
+
+P12, anspråken. Bitlik. Ingen mätbar vinst.
+
+**Mätt före** (profil 6 december, 20 tick, 3 000 djur):
+`world.temperature_at` 8 % och `Body.hunger` 6 % av `_plan_fore_valet`
+under profileraren.
+
+**Ändringen.** Beslutspasset räknar temperaturen där varje djur står
+(cellen med `cell_of_many_spegel`, sedan samma summa som
+`temperature_of_cell`) och hungern (`hunger_kernel`, som också valet
+läser) för alla djur före slingan, och ger dem till `_plan_fore_valet`,
+som bär hungern vidare till födosökets anspråk. Utan argumenten räknar
+djuret dem självt, referensvägen. `beslutkoll.py` bär argumenten igenom
+sin störning.
+
+**Mätt:**
+- `beslutkoll.py`: `oppen6` störd (80 och 60 prov) och ostörd (60 prov)
+  och `oppen6-256` (16 prov): 0 fel.
+- Bitprovet mot cb1b823: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+  Övriga verktyg 0 fel. Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur, lasten 4–10: före 246,3, 239,0,
+  246,4, 236,2 ms per tick; efter 233,2, 243,7, 237,6, 242,2. Medel 242,0
+  → 239,2 (−1,2 %), två par av fyra. `oppen6`: 5,8 och 5,9 före, 6,1 och
+  5,8 efter.
+
+**Utfall:** vinsten går inte att skilja från bruset. Ändringen står kvar
+för att talen behövs som arrayer av anspråkens kärna.
 
 ### Valets indata i svep (0451)
 

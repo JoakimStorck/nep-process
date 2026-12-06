@@ -6194,13 +6194,31 @@ class Population:
         i den.
         """
         w = self.world
+        # Temperaturen där djuren står och hungern, i svep (0452). Inget i
+        # `_plan_fore_valet` ändrar läget eller kroppen, så talen är de som
+        # djuren hade räknat ett och ett.
+        FT = self.ft.T
+        rr = self.ft.rader(alive)
+        _n = len(alive)
+        P = self._parametrar(alive, rr)
+        _cl = self.grid.cell_of_many_spegel(FT[rr, K_X], FT[rr, K_Y])
+        _off = w._T_offset
+        if isinstance(_off, np.ndarray):
+            _tl = (float(w.T_air) + _off[_cl].astype(np.float64)).tolist()
+        else:
+            _tl = [float(w.T_air) + float(_off)] * _n
+        _hu = np.empty(_n, dtype=np.float64)
+        kk.hunger_kernel(np.ascontiguousarray(FT[rr, _ft_mod.KB0:_ft_mod.KB1]),
+                         np.ascontiguousarray(P[rr, _PK0:_PK1]), _KROPP_K, _hu)
+        _hl = _hu.tolist()
         fore = []
         for i, a in enumerate(alive):
             _h_dim = int(a._h.shape[0])
             if _h_dim > 0:
                 _o = int(a.OUT_DIM)
                 a._h = _T[i, _o:_o + _h_dim].copy()
-            fore.append(a._plan_fore_valet(w, ctx, _turn[i], _S[i][3]))
+            fore.append(a._plan_fore_valet(w, ctx, _turn[i], _S[i][3],
+                                           _tl[i], _hl[i]))
 
         # Nätets avkodade utdata som `plan_actions` får dem:
         # (thrust, allow_move, allow_eat, explore_drive).
@@ -6212,21 +6230,14 @@ class Population:
         # Djurens rader ur tabellen (0435–0436): läget, kursen och beslutens
         # tillstånd. Läses efter att anspråken är samlade, som skriver
         # `_mate_search`.
-        FT = self.ft.T
-        rr = self.ft.rader(alive)
         # Valets indata i svep ur tabellen (0451): kroppens djup och hungern
         # i kärnor, vägkostnadens tal ur parametermatrisen. Läses efter att
         # anspråken är samlade, som `valj_alla` läste dem per djur.
-        _n = len(alive)
-        P = self._parametrar(alive, rr)
         XP = np.empty((_n, 8), dtype=np.float64)
         _dj = np.empty(_n, dtype=np.float64)
         rk.djup_kernel(FT, P, rr, _ft_mod.KB0 + kk.S_M, _PR0 + rk.R_RHO,
                        _PR0 + rk.R_DEPTH_FLOOR, _ph.LEAN_DM_FRAC,
                        _ph.LENGTH_UNIT_M, _dj)
-        _hu = np.empty(_n, dtype=np.float64)
-        kk.hunger_kernel(np.ascontiguousarray(FT[rr, _ft_mod.KB0:_ft_mod.KB1]),
-                         np.ascontiguousarray(P[rr, _PK0:_PK1]), _KROPP_K, _hu)
         XP[:, 0] = _dj
         XP[:, 1] = 1.0 - P[rr, _PR0 + rk.R_BUOY]
         XP[:, 2] = P[rr, _P_KVIKT]

@@ -80,8 +80,8 @@ if STOR:
     from agent import Agent
     _fore = Agent._plan_fore_valet
 
-    def stord(self, world, ctx, turn, explore_drive):
-        anskrav, Tloc = _fore(self, world, ctx, turn, explore_drive)
+    def stord(self, world, ctx, turn, explore_drive, *extra):
+        anskrav, Tloc = _fore(self, world, ctx, turn, explore_drive, *extra)
         u = np.random.default_rng((int(self.id), provnr[0])).random(5).tolist()
         if u[0] < 1.0 / 7.0:
             namn, niva, tak, tmin, emult = (
