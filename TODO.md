@@ -768,7 +768,7 @@ och med sluttillståndet bitvis.
    mätbar skillnad; beslutens tillstånd, 0436, neutral; kroppens tillstånd, 0437, −9,5 %
    med 3 000 djur; rörelsens tillstånd, 0438, −3,3 %; planen, 0439,
    neutral; målet och sällskapets flagga, 0440, −3,4 %; parametermatrisen, 0441,
-   neutral. *Nästa:* betet och smältningen som kärna med kroppens indata
+   neutral; tarmens tillstånd och tömning, 0443, −1,6 %. *Nästa:* betet och smältningen som kärna med kroppens indata
    som kolumner, sedan anspråken (E4b–E4c), sinnena och budgetens mål
    (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I

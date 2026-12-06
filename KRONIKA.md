@@ -2869,6 +2869,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0440~~ | målet och sällskapets flagga i tabellen: `_mal` som tre kolumner, flaggan härledd ur sektorfältet; rörelsen läser i svep, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 334,1 → 322,6 ms/tick (−3,4 %) |
 | ~~0441~~ | parametermatrisen: kärnornas parametrar och sällskapligheten som `FaunaTabell.P`, räknade när raden är ny; rörelsens slinga per djur borta, bitlik | prestanda, P12 | **klart**, se nedan — neutral (322,5 → 320,5 ms/tick); vakt med deskriptor falsifierad (+1,5 %) |
 | ~~0442~~ | `_bunden_baring` var 0,0 i stället för None i en ny rad sedan 0436: förval som inte är noll står nu i `fauna_tabell.FORVAL`, och `agent.py` prövar alla flyttade fält vid import | rättelse, P12 | **klart**, se nedan — latent, bitlik |
+| ~~0443~~ | tarmens tillstånd i tabellen (`_tarm_F`, `_assim_ratio`) och tömningen som kärna (`tarm_karna.py`), bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 317,4 → 312,2 ms/tick (−1,6 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3104,6 +3105,39 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Tarmens tillstånd i tabellen, tömningen i kärna (0443)
+
+P12, E5. Bitlik.
+
+**Ändringen.**
+- Två kolumner: `_tarm_F` och `_assim_ratio` (förval 0,25 i
+  `fauna_tabell.FORVAL`).
+- Ny fil `tarm_karna.py` med `tom_kernel`: tarmens tömning för alla djur
+  över tabellen, med den våta massan summerad som `Body.M_wet` ur
+  kroppens kolumner. `Agent.tarm_tom` äger semantiken och är kvar som
+  referensväg bakom flaggan `population.TARM_I_KARNA`.
+- Nytt verktyg `runs/takter/tarmkoll.py`: kärnan mot `tarm_tom` på kopior,
+  per djur och tick.
+
+**Första försöket föll i bitprovet** (diff 130 rader i `oppen6`), fast
+kärnan var bitlik med `tarm_tom`: förvalet 0,25 för `_assim_ratio` blev
+0 i en ny rad. Det ledde till rättelsen 0442.
+
+**Mätt:**
+- Bitprovet mot 4ed3879: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `tarmkoll.py`: `oppen6` 20 dygn, 22 416 djurtick varav 22 082 tömda, och
+  `oppen6-256` 5 dygn, 9 906 djurtick: 0 fel.
+- `kroppkoll.py`, `rorelsekoll.py`, `beslutkoll.py` störd, `parkoll.py`
+  och radernas bokföring: 0 fel. Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur: före 310,6, 320,5, 325,2, 313,3
+  ms per tick; efter 321,6, 300,5, 318,7, 308,1. Medel 317,4 → 312,2
+  (−1,6 %), tre par av fyra. `oppen6`: 7,7 före, 7,7 och 7,6 efter.
+
+**Förbehåll:** maskinen var belastad när tidtagningen började (last 11
+under minuten före), och första paret går åt fel håll. Vinsten är liten
+och osäkert bestämd.
 
 ### Förvalen i en ny rad (0442)
 

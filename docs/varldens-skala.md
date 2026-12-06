@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0441
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0443
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1354,6 +1354,12 @@ Nästa steg i ordning:
    från 4,8 till 15,0 ns, och de läses hundratals gånger per djurtick:
    +1,5 % (313,9 → 318,5). Fenotypens fält i övrigt läggs i matrisen när
    en kärna läser dem, inte före.
+   **Tarmens kolumner** (*Byggt* 0443): `_tarm_F` och `_assim_ratio`, och
+   tarmens tömning som kärna över tabellen (`tarm_karna.tom_kernel`;
+   `Agent.tarm_tom` äger semantiken, `runs/takter/tarmkoll.py` jämför).
+   Utfall med 3 000 djur: 317,4 → 312,2 ms per tick (−1,6 %, tre par av
+   fyra). **Förval som inte är noll** står i `fauna_tabell.FORVAL` sedan
+   0442; `agent.py` prövar vid import att varje flyttat fält får sitt.
 2. Kroppens indata (`BodyStepInput`) som kolumner; de skrivs av
    `_efter_rorelsen` och hör ihop med betets och smältningens kärna.
 3. Sedan passen som ännu är Python per djur: anspråken (E4b–E4c), synen

@@ -140,6 +140,11 @@ vid sidan av.
   semantiken**, och `beslut_karna.py` ska ge samma resultat bitvis.
   `runs/takter/beslutkoll.py` jämför dem per djur och tick. Ett nytt
   anspråk får sin kod i `fauna_tabell.ANSPRAK_NAMN`.
+- Ett fält som flyttas till faunans tabell och har ett förval som inte är
+  noll (eller None) får förvalet i `fauna_tabell.FORVAL`; `agent.py`
+  prövar det vid import (0442). Tarmens tömning har två vägar sedan 0443:
+  `Agent.tarm_tom` äger semantiken, `tarm_karna.py` ska ge samma resultat
+  bitvis, och `runs/takter/tarmkoll.py` jämför dem.
 - Kärnornas parametrar ligger i `FaunaTabell.P` sedan 0441 och räknas
   bara när `K_PAR_OK` är 0 (nytt djur i tabellen, eller `apply_traits`).
   Den som byter `pheno` eller `AP` på ett levande djur anropar

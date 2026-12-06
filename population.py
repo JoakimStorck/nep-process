@@ -17,6 +17,7 @@ import styrning
 import kropp_karna as kk
 import rorelse_karna as rk
 import beslut_karna as bk
+import tarm_karna as tk
 import fauna_tabell as _ft_mod
 from fauna_tabell import (FaunaTabell, K_X, K_Y, K_HEAD, K_SITTANDE, K_VACKT,
                           K_BUNDEN_NAMN, K_BUNDEN_BARING, K_BUNDEN_HEADING)
@@ -525,6 +526,9 @@ AVKODA_SAMLAT = True
 # verktyg som lindar dem ska sätta `False`. Instrument som bara bokför valet
 # använder kroken `agent.EFTER_VALET`, som båda vägarna anropar.
 BESLUT_I_KARNA = True
+# Tarmens tömning i kärna över tabellen (0442); False går djur för djur
+# genom `Agent.tarm_tom`, som äger semantiken.
+TARM_I_KARNA = True
 # Instrumentet för reservuttagen (`run_headless.instrument_reserv`) sätter en
 # funktion `(etikett, begärt, givet, reserven före)` här; kärnan bokför då
 # uttagen och passet lämnar dem i stegets ordning.
@@ -8483,9 +8487,20 @@ class Population:
         self._step_metabolism_system(ctx)
         self._nattens_lage(ctx)
         # Tarmens tömning (0392), före allt som läser intagets tak.
-        if float(ctx.dt) < float(DYGN) * (1.0 - 1e-9):
-            for a in self.agents:
-                a.tarm_tom(float(ctx.dt))
+        if float(ctx.dt) < float(DYGN) * (1.0 - 1e-9) and self.agents:
+            if TARM_I_KARNA:
+                _kb = _ft_mod.KB0
+                tk.tom_kernel(
+                    self.ft.T, self.ft.rader(self.agents),
+                    _ft_mod.K_TARM_F, _ft_mod.K_ASSIM,
+                    _kb + kk.S_M, _kb + kk.S_M_FAST, _kb + kk.S_M_SLOW,
+                    _kb + kk.S_N_POOL,
+                    _ph.LEAN_DM_FRAC, _ph.GLYCOGEN_WATER_PER_KG,
+                    _ph.ADIPOSE_LIPID_FRAC, _ph.RETENTION_H_COEF,
+                    _ph.RETENTION_EXP, float(ctx.dt) / DYGN * 24.0)
+            else:
+                for a in self.agents:
+                    a.tarm_tom(float(ctx.dt))
         sense_batch = self._step_sense_system(ctx)
         decision_batch = self._step_decision_system(ctx, sense_batch)
         self._budget_mal(ctx)
