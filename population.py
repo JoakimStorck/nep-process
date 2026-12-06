@@ -533,6 +533,9 @@ TARM_I_KARNA = True
 # bokföring, aktiviteten och kroppens indata. False går djur för djur genom
 # `Agent._efter_rorelsen`, som äger semantiken.
 EFTER_I_KARNA = True
+# Betets begäran i kärna (0448); False går djur för djur genom
+# `Agent._bete_begaran`, som äger semantiken.
+BEGARAN_I_KARNA = True
 # Instrumentet för reservuttagen (`run_headless.instrument_reserv`) sätter en
 # funktion `(etikett, begärt, givet, reserven före)` här; kärnan bokför då
 # uttagen och passet lämnar dem i stegets ordning.
@@ -547,7 +550,10 @@ assert (kk.I_EXTRA, kk.I_TENV, kk.I_SUBM, kk.I_AGE, kk.I_CARRIED) == (12, 13, 14
 _PK0, _PK1 = 0, kk.NP
 _PR0, _PR1 = kk.NP, kk.NP + rk.NR
 _P_SOC = kk.NP + rk.NR
-_NPAR = _P_SOC + 1
+# Kostpreferensen och betets räckvidd i celler (0448).
+_P_DIET = _P_SOC + 1
+_P_REACH = _P_SOC + 2
+_NPAR = _P_SOC + 3
 # Efterarbetets kärna (0446): kolumnerna och konstanterna den läser.
 _EFTER_KOL = np.zeros(tk.NQ, dtype=np.int64)
 _EFTER_KOL[tk.Q_M] = _ft_mod.KB0 + kk.S_M
@@ -580,6 +586,46 @@ def _efter_konstanter() -> np.ndarray:
     C[tk.C_LIGNIN] = _ph.LIGNIN_SHARE_MAX
     C[tk.C_N_LAB] = _ph.NUTRIENT_PER_KG_LABILE
     C[tk.C_N_STRUCT] = _ph.NUTRIENT_PER_KG_STRUCT
+    return C
+
+
+# Betets begäran i kärna (0448): kolumnerna och konstanterna den läser.
+_BEG_KOL = np.zeros(tk.NRB, dtype=np.int64)
+_BEG_KOL[tk.R_M] = _ft_mod.KB0 + kk.S_M
+_BEG_KOL[tk.R_MFAST] = _ft_mod.KB0 + kk.S_M_FAST
+_BEG_KOL[tk.R_MSLOW] = _ft_mod.KB0 + kk.S_M_SLOW
+_BEG_KOL[tk.R_NPOOL] = _ft_mod.KB0 + kk.S_N_POOL
+_BEG_KOL[tk.R_TARM_F] = _ft_mod.K_TARM_F
+_BEG_KOL[tk.R_ASSIM] = _ft_mod.K_ASSIM
+_BEG_KOL[tk.R_ALLOW_EAT] = _ft_mod.K_P_ALLOW_EAT
+_BEG_KOL[tk.R_RES_CAP] = _ft_mod.KB0 + kk.S_RES_CAP
+_BEG_KOL[tk.R_KG_UT] = _ft_mod.KB0 + kk.S_KG_UT
+_BEG_KOL[tk.R_P_ELAB] = _PK0 + kk.P_E_LAB
+_BEG_KOL[tk.R_P_CAP] = _PK0 + kk.P_E_CAP_PER_M
+_BEG_KOL[tk.R_P_DIET] = _P_DIET
+
+
+def _begarans_konstanter() -> np.ndarray:
+    """Begärans konstanter i `tarm_karna.B_*`:s ordning, lästa nu."""
+    C = np.empty(tk.NB, dtype=np.float64)
+    C[tk.B_LEAN] = _ph.LEAN_DM_FRAC
+    C[tk.B_GLYC_W] = _ph.GLYCOGEN_WATER_PER_KG
+    C[tk.B_ADIPOSE] = _ph.ADIPOSE_LIPID_FRAC
+    C[tk.B_E_GLY] = _ph.E_GLYCOGEN_J_PER_KG
+    C[tk.B_E_LIP] = _ph.E_LIPID_J_PER_KG
+    C[tk.B_TARM_COEF] = _ph.TARM_DMC_COEF
+    C[tk.B_TARM_EXP] = _ph.TARM_DMC_EXP
+    C[tk.B_FARD_REF] = _ph.FARD_M_S_REF
+    C[tk.B_FARD_EXP] = _ph.FARD_EXP
+    C[tk.B_LENGTH_UNIT] = _ph.LENGTH_UNIT_M
+    C[tk.B_DIET_EXP] = _ph.DIET_EFF_EXP
+    C[tk.B_MUN_REF] = _ph.MUN_MM_REF
+    C[tk.B_MUN_EXP] = _ph.MUN_EXP
+    C[tk.B_TACKA] = _ph.TACKA_KG
+    C[tk.B_TAK_REF] = _ph.TUGG_TAK_KG_REF
+    C[tk.B_TAK_EXP] = _ph.TUGG_TAK_EXP
+    C[tk.B_TUGG_REF] = _ph.TUGGNING_KG_MIN_REF
+    C[tk.B_TUGG_EXP] = _ph.TUGGNING_EXP
     return C
 
 
@@ -6246,50 +6292,90 @@ class Population:
         n = len(rader)
         tuggor: list = [BETE_INGEN] * n
         upp: list = [None] * n
-        djur_k: list = []
-        beg: list = []
-        reach = None
-        for k, (i, a, plan) in enumerate(rader):
-            if a.utvandrad:
-                continue
-            r = a._bete_begaran(dt, float(plan.allow_eat), float(Ul[k][rk.U_SPEED]))
-            if r is None:
-                continue
-            ra = int(a.AP.graze_reach_cells)
-            if reach is None:
-                reach = ra
-            elif ra != reach:
+        kort = dt < float(DYGN) * (1.0 - 1e-9)
+        if BEGARAN_I_KARNA and kort and n:
+            # Begäran för alla djur i kärnan (0448), som slingan nedan.
+            djur = [r[1] for r in rader]
+            rr = self.ft.rader(djur)
+            P = self._parametrar(djur, rr)
+            Gm = np.zeros((n, tk.NG), dtype=np.float64)
+            tk.begaran_kernel(
+                self.ft.T, P, rr,
+                np.array([u[rk.U_SPEED] for u in Ul], dtype=np.float64),
+                np.fromiter((a.utvandrad for a in djur), dtype=np.bool_, count=n),
+                _BEG_KOL, _begarans_konstanter(), dt,
+                dt / float(DYGN) * 1440.0, Gm)
+            at = np.flatnonzero(Gm[:, tk.G_AT] != 0.0)
+            m = int(at.size)
+            if m == 0:
+                _tom = np.zeros(0, dtype=np.float64)
+                return tuggor, upp, (np.zeros(0, dtype=np.int64),
+                                     np.zeros((0, 7), dtype=np.float64), _tom, _tom)
+            # Olika räckvidd bland de betande: djur för djur, som förut.
+            _rv = P[rr[at], _P_REACH]
+            if (_rv != _rv[0]).any():
                 return None
-            djur_k.append(k)
-            beg.append(r)
-        m = len(djur_k)
-        if m == 0:
-            _tom = np.zeros(0, dtype=np.float64)
-            return tuggor, upp, (np.zeros(0, dtype=np.int64),
-                                 np.zeros((0, 7), dtype=np.float64), _tom, _tom)
-        xs = np.empty(m, dtype=np.float64)
-        ys = np.empty(m, dtype=np.float64)
-        amts = np.empty(m, dtype=np.float64)
-        c0s = np.empty(m, dtype=np.int64)
-        h_eff = np.empty(m, dtype=np.float64)
-        s_eff = np.empty(m, dtype=np.float64)
-        b_m = np.empty(m, dtype=np.float64)
-        tak = np.empty(m, dtype=np.float64)
-        Rt = np.empty(m, dtype=np.float64)
-        tbm = np.empty(m, dtype=np.float64)
-        # Läget ur tabellen (0435); inget i slingan flyttar ett djur.
-        _lage = self.ft.T[self.ft.rader([rader[k][1] for k in djur_k]), :2].tolist()
-        for q, k in enumerate(djur_k):
-            a = rader[k][1]
-            want_kg, diet, M_kg, t_bete = beg[q]
-            x, y = _lage[q]
-            xs[q] = x
-            ys[q] = y
-            amts[q] = float(want_kg)
-            c0s[q] = int(G.cell_of(x, y))
-            h_eff[q], s_eff[q] = diet_efficiency(float(diet))
-            b_m[q], tak[q], Rt[q] = _ph.tuggans_matt(max(1e-6, float(M_kg)))
-            tbm[q] = max(0.0, float(t_bete))
+            reach = int(_rv[0])
+            djur_k = at.tolist()
+            Ga = Gm[at]
+            xy = self.ft.T[rr[at], :2]
+            xs = np.ascontiguousarray(xy[:, 0])
+            ys = np.ascontiguousarray(xy[:, 1])
+            amts = np.ascontiguousarray(Ga[:, tk.G_WANT])
+            c0s = G.cell_of_many(xs, ys).astype(np.int64)
+            h_eff = np.ascontiguousarray(Ga[:, tk.G_H_EFF])
+            s_eff = np.ascontiguousarray(Ga[:, tk.G_S_EFF])
+            b_m = np.ascontiguousarray(Ga[:, tk.G_B])
+            tak = np.ascontiguousarray(Ga[:, tk.G_TAK])
+            Rt = np.ascontiguousarray(Ga[:, tk.G_R])
+            tbm = np.ascontiguousarray(Ga[:, tk.G_TBETE])
+            dieter = Ga[:, tk.G_DIET].tolist()
+        else:
+            djur_k: list = []
+            beg: list = []
+            reach = None
+            for k, (i, a, plan) in enumerate(rader):
+                if a.utvandrad:
+                    continue
+                r = a._bete_begaran(dt, float(plan.allow_eat), float(Ul[k][rk.U_SPEED]))
+                if r is None:
+                    continue
+                ra = int(a.AP.graze_reach_cells)
+                if reach is None:
+                    reach = ra
+                elif ra != reach:
+                    return None
+                djur_k.append(k)
+                beg.append(r)
+            m = len(djur_k)
+            if m == 0:
+                _tom = np.zeros(0, dtype=np.float64)
+                return tuggor, upp, (np.zeros(0, dtype=np.int64),
+                                     np.zeros((0, 7), dtype=np.float64), _tom, _tom)
+            xs = np.empty(m, dtype=np.float64)
+            ys = np.empty(m, dtype=np.float64)
+            amts = np.empty(m, dtype=np.float64)
+            c0s = np.empty(m, dtype=np.int64)
+            h_eff = np.empty(m, dtype=np.float64)
+            s_eff = np.empty(m, dtype=np.float64)
+            b_m = np.empty(m, dtype=np.float64)
+            tak = np.empty(m, dtype=np.float64)
+            Rt = np.empty(m, dtype=np.float64)
+            tbm = np.empty(m, dtype=np.float64)
+            # Läget ur tabellen (0435); inget i slingan flyttar ett djur.
+            _lage = self.ft.T[self.ft.rader([rader[k][1] for k in djur_k]), :2].tolist()
+            for q, k in enumerate(djur_k):
+                a = rader[k][1]
+                want_kg, diet, M_kg, t_bete = beg[q]
+                x, y = _lage[q]
+                xs[q] = x
+                ys[q] = y
+                amts[q] = float(want_kg)
+                c0s[q] = int(G.cell_of(x, y))
+                h_eff[q], s_eff[q] = diet_efficiency(float(diet))
+                b_m[q], tak[q], Rt[q] = _ph.tuggans_matt(max(1e-6, float(M_kg)))
+                tbm[q] = max(0.0, float(t_bete))
+            dieter = [float(b_[1]) for b_ in beg]
         nb = np.asarray(G.cells_within_many(c0s, int(reach)), dtype=np.int64)
         st_ = self.store
         meristem_keep = 1.0 + max(0.0, float(self.PP.flora_meristem_frac))
@@ -6328,7 +6414,7 @@ class Population:
         for q, k in enumerate(djur_k):
             u = Ut[q]
             bp = (u[5], u[6]) if u[4] != 0.0 else None
-            tuggor[k] = (float(beg[q][1]), u[0], u[1], u[2], u[3], bp)
+            tuggor[k] = (dieter[q], u[0], u[1], u[2], u[3], bp)
         # Betets fält följer med till efterarbetets kärna (0446).
         return tuggor, upp, (np.asarray(djur_k, dtype=np.int64), ut, h_eff, s_eff)
 
@@ -6354,6 +6440,8 @@ class Population:
             P[r, _PK0:_PK1] = kk.parametrar(a.body, a.pheno)
             P[r, _PR0:_PR1] = rk.parametrar(a)
             P[r, _P_SOC] = float(getattr(a.pheno, "sociability", 0.0))
+            P[r, _P_DIET] = float(getattr(a.pheno, "diet", 0.5))
+            P[r, _P_REACH] = float(int(a.AP.graze_reach_cells))
             FT[r, _ft_mod.K_PAR_OK] = 1.0
         return P
 

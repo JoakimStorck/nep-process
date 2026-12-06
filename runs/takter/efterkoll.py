@@ -8,7 +8,10 @@ bitvis: varje djurs hela rad i faunans tabell (läget, tarmen, kroppens
 indata, kroppen), världens detritus och näring, faunans läge i store och
 slumpgeneratorn. Originalet går vidare på kärnvägen.
 
-    REPO=<träd> efterkoll.py SCENARIO FRÖ VARM PROV [VAR]
+    REPO=<träd> [FLAGGA=BEGARAN_I_KARNA] efterkoll.py SCENARIO FRÖ VARM PROV [VAR]
+
+Med `FLAGGA=BEGARAN_I_KARNA` prövas i stället betets begäran i kärnan
+(0448, `tarm_karna.begaran_kernel`) mot `Agent._bete_begaran`.
 """
 import copy, gc, os, sys
 R = os.environ.get("REPO", "/home/joc/code/nep-process"); sys.path.insert(0, R); os.chdir(R)
@@ -19,6 +22,10 @@ import numpy as np, run_headless as rh, population as P, organism_store as OS, t
 import fauna_tabell as ft
 a_ = rh.parse_args(); rh.apply_scenario(a_); pop = rh.build_population(a_, seed)
 
+# Vilken kärna som prövas mot sin referensväg: EFTER_I_KARNA (0446) eller
+# BEGARAN_I_KARNA (0448).
+FLAGGA = os.environ.get("FLAGGA", "EFTER_I_KARNA")
+assert hasattr(P, FLAGGA), FLAGGA
 VARLD = ("detritus", "detritus_structure", "detritus_n", "nutrient", "carcass",
          "carcass_n", "carcass_structure")
 stat = {"djurtick": 0, "betande": 0, "exkrement": 0, "rest": 0, "gick": 0, "fel": 0}
@@ -61,9 +68,9 @@ for _ in range(varm):
 for t in range(prov):
     ref = copy.deepcopy(pop)
     rakn = copy.copy(OS._organism_id_counter)
-    P.EFTER_I_KARNA = False; ref.step()
+    setattr(P, FLAGGA, False); ref.step()
     OS._organism_id_counter = rakn
-    P.EFTER_I_KARNA = True; pop.step()
+    setattr(P, FLAGGA, True); pop.step()
     A, B = bild(ref), bild(pop)
     olika = [k for k in A if A[k] != B.get(k)]
     if olika:
@@ -85,6 +92,7 @@ for t in range(prov):
     gc.collect()
     for _ in range(var - 1):
         pop.step()
+print(FLAGGA, end=": ")
 print(f"{scen} frö {seed}, {prov} prov från tick {varm}, var {var}:e: " +
       ", ".join(f"{k} {v}" for k, v in stat.items()))
 print("SLUT fel", stat["fel"])

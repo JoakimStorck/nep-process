@@ -771,8 +771,9 @@ och med sluttillståndet bitvis.
    neutral; tarmens tillstånd och tömning, 0443, −1,6 %; läget till
    store i svep, 0444, −3,0 %; kroppens indata, 0445, −1,5 %;
    efterarbetet efter rörelsen i kärna, 0446, −2,4 %; kroppspassets
-   indata i svep, 0448, −2,3 %. *Nästa:* betet och smältningen som kärna med kroppens indata
-   som kolumner, sedan anspråken (E4b–E4c), sinnena och budgetens mål
+   indata i svep, 0448, −2,3 %; betets begäran i kärna, 0449, −3,3 %.
+   Steg 2 är därmed klart: omkring 317 → 265 ms per tick (−16 %). *Nästa:* anspråken (E4b–E4c, väntar på användarens vägval),
+   sinnena (`Agent.build_inputs` per djur) och budgetens mål
    (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger

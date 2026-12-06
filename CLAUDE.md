@@ -148,7 +148,10 @@ vid sidan av.
   rörelsen (smältningen, aktiviteten, kroppens indata) har två vägar
   sedan 0446: `Agent._efter_rorelsen` äger semantiken,
   `tarm_karna.efter_kernel` ska ge samma resultat, och
-  `runs/takter/efterkoll.py` och `smaltkoll.py` jämför dem.
+  `runs/takter/efterkoll.py` och `smaltkoll.py` jämför dem. Betets
+  begäran likaså sedan 0449: `Agent._bete_begaran` äger semantiken,
+  `tarm_karna.begaran_kernel` ska ge samma resultat, och `efterkoll.py`
+  med `FLAGGA=BEGARAN_I_KARNA` jämför dem.
 - Kärnornas parametrar ligger i `FaunaTabell.P` sedan 0441 och räknas
   bara när `K_PAR_OK` är 0 (nytt djur i tabellen, eller `apply_traits`).
   Den som byter `pheno` eller `AP` på ett levande djur anropar

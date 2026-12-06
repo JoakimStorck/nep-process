@@ -23,4 +23,6 @@ for t in range(nt):
         fel += rad[P._PK0:P._PK1].tobytes() != kk.parametrar(a.body, a.pheno).tobytes()
         fel += rad[P._PR0:P._PR1].tobytes() != rk.parametrar(a).tobytes()
         fel += rad[P._P_SOC] != float(getattr(a.pheno, "sociability", 0.0))
+        fel += rad[P._P_DIET] != float(getattr(a.pheno, "diet", 0.5))
+        fel += rad[P._P_REACH] != float(int(a.AP.graze_reach_cells))
 print(f"{scen}: {nt} tick, {n} djurtick med giltig rad, fel {fel}; nya djur {nya}, ännu oräknade vid tickens slut {ogiltiga}")

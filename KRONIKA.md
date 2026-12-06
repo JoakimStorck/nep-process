@@ -2875,6 +2875,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0446~~ | efterarbetet efter rörelsen i kärna: smältningen, tarmens bokföring, aktiviteten och kroppens indata för alla djur; världsanropen kvar i djurens ordning, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 302,8 → 295,5 ms/tick (−2,4 %) |
 | ~~0447~~ | `beslutkoll.py` släpper kopian efter varje prov: minnet växte utan gräns i `oppen6-256` | instrument, P12 | **klart**, se nedan — toppen 3,5 GB över 24 prov |
 | ~~0448~~ | kroppspassets indata i svep: nedsänkningen i kärna (`vatten_kernel`), åldern och den burna massan; ingen slinga per djur före kroppskärnan, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 280,7 → 274,3 ms/tick (−2,3 %) |
+| ~~0449~~ | betets begäran i kärna: önskat intag, verkningsgrader, tuggans mått och betestid för alla djur; kost och räckvidd i parametermatrisen, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 274,3 → 265,3 ms/tick (−3,3 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3110,6 +3111,55 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Betets begäran i kärna (0449)
+
+P12, sista delen av steg 2. Bitlik.
+
+**Mätt före** (profil 6 december): `_bete_begaran` och slingorna runt
+den i `_bete_alla` omkring 4 % av ticken under profileraren.
+
+**Ändringen.**
+- `tarm_karna.begaran_kernel`: för alla djur som får äta (planens
+  `allow_eat` över 0,20, inte utvandrat) det önskade intaget (det minsta
+  av tarmens lediga utrymme och energibehovet), kostens verkningsgrader,
+  munnens bredd, tuggans tak, tuggningens takt och betestiden, som
+  `Agent._bete_begaran` och det `_bete_alla` räknade per betande djur.
+- Parametermatrisen får två kolumner: kostpreferensen och betets
+  räckvidd i celler. Olika räckvidd bland de betande ger som förut betet
+  djur för djur.
+- De betandes celler räknas med `Grid.cell_of_many`.
+- Bara för tick kortare än ett dygn (tarmens form A, 0392); annars går
+  slingan som förut. `Agent._bete_begaran` äger semantiken och är kvar
+  bakom `population.BEGARAN_I_KARNA`.
+- `efterkoll.py` väljer med `FLAGGA` vilken kärna som prövas mot sin
+  referensväg, och `parkoll.py` prövar de två nya kolumnerna.
+
+**Mätt:**
+- `efterkoll.py` med `FLAGGA=BEGARAN_I_KARNA` (hela steget mot
+  referensvägen: djurens rader, världen, store, slumpgeneratorn):
+  `oppen6` frö 1 (120 prov) och frö 3 (80 prov från tick 900) och
+  `oppen6-256` frö 2 (30 prov): 0 fel. Efterarbetets flagga, 60 prov: 0
+  fel.
+- Bitprovet mot 46219b7: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `tarmkoll.py`, `kroppkoll.py`, `rorelsekoll.py`, `beslutkoll.py` störd,
+  `parkoll.py` (med de nya kolumnerna) och radernas bokföring: 0 fel.
+  Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur, lugn maskin: före 275,0, 274,6,
+  274,2, 273,4 ms per tick; efter 264,4, 268,2, 265,0, 263,6. Medel
+  274,3 → 265,3 (−3,3 %). `oppen6`: 7,3 och 7,4 före, 7,3 efter.
+
+**Förbehåll:**
+- Grenen med olika räckvidd bland de betande inträffar inte i
+  scenarierna; den är inte prövad.
+- Potenserna (`**`) räknas nu i kärnan i stället för med numpys skalärer.
+  De gav samma bitar i alla prov, men det är en empirisk likhet på den
+  här maskinens libm, inte en garanti.
+
+**Summan av steg 2** (0443–0449): omkring 317 → 265 ms per tick med
+3 000 djur, −16 %, sammanlagt över sex prestandapatchar mätta var för
+sig mot sin föregångare. Uppskattningen ur profilen var 8–12 %.
 
 ### Nedsänkningen, åldern och den burna massan i svep (0448)
 

@@ -200,3 +200,87 @@ def efter_kernel(T, P, rr, speed, e_move, eat, ut, h_eff, s_eff, KOL, C,
         T[r, ki + 8] = f6; T[r, ki + 9] = f7; T[r, ki + 10] = f8
         T[r, ki + 11] = f9
         T[r, ki + 12] = e_move[i]
+
+
+# --- Betets begäran (0448) ----------------------------------------------------
+(B_LEAN, B_GLYC_W, B_ADIPOSE, B_E_GLY, B_E_LIP, B_TARM_COEF, B_TARM_EXP,
+ B_FARD_REF, B_FARD_EXP, B_LENGTH_UNIT, B_DIET_EXP, B_MUN_REF, B_MUN_EXP,
+ B_TACKA, B_TAK_REF, B_TAK_EXP, B_TUGG_REF, B_TUGG_EXP) = range(18)
+NB = 18
+(R_M, R_MFAST, R_MSLOW, R_NPOOL, R_TARM_F, R_ASSIM, R_ALLOW_EAT, R_RES_CAP,
+ R_KG_UT, R_P_ELAB, R_P_CAP, R_P_DIET) = range(12)
+NRB = 12
+# Utdata per djur (G).
+(G_AT, G_WANT, G_DIET, G_H_EFF, G_S_EFF, G_B, G_TAK, G_R, G_TBETE) = range(9)
+NG = 9
+
+
+@njit(cache=True)
+def begaran_kernel(T, P, rr, speed, utv, KOL, C, dt, t_tick, G):
+    """
+    Betets begäran för alla djur (0448), som `Agent._bete_begaran` och det
+    `Population._bete_alla` räknar per betande djur: vad djuret vill ta
+    (det minsta av tarmens lediga utrymme och energibehovet), kostens
+    verkningsgrader, tuggans mått och betestiden. `G[i, G_AT]` är 1 för den
+    som äter. Bara för tick kortare än ett dygn (tarmens form A, 0392).
+    """
+    lean = C[B_LEAN]
+    for i in range(rr.shape[0]):
+        r = rr[i]
+        G[i, G_AT] = 0.0
+        if utv[i] or T[r, KOL[R_ALLOW_EAT]] <= 0.20:
+            continue
+        G[i, G_AT] = 1.0
+        M_lw = T[r, KOL[R_M]] / lean
+        # `tarmtak_kg`: tarmens lediga utrymme.
+        M_wet = (M_lw
+                 + (T[r, KOL[R_MFAST]] * (1.0 + C[B_GLYC_W])
+                    + T[r, KOL[R_MSLOW]] / C[B_ADIPOSE])
+                 + T[r, KOL[R_NPOOL]] / lean)
+        mw = M_wet if M_wet > 1e-9 else 1e-9          # np.maximum(1e-9, ·)
+        Gt = C[B_TARM_COEF] * mw ** C[B_TARM_EXP]
+        tak_t = Gt - T[r, KOL[R_TARM_F]]
+        if not (tak_t > 0.0):
+            tak_t = 0.0
+        # `energibehov_kg`.
+        rc = T[r, KOL[R_RES_CAP]]
+        cap = rc if rc != 0.0 else P[r, KOL[R_P_CAP]]
+        Ecap = cap * (M_lw if M_lw > 1e-9 else 1e-9)
+        Et = T[r, KOL[R_MFAST]] * C[B_E_GLY] + T[r, KOL[R_MSLOW]] * C[B_E_LIP]
+        utr = (Ecap - Et) / P[r, KOL[R_P_ELAB]]
+        if not (utr > 0.0):
+            utr = 0.0
+        forb = T[r, KOL[R_KG_UT]]
+        if not (forb > 0.0):
+            forb = 0.0
+        a = T[r, KOL[R_ASSIM]]
+        if not (a > 0.02):
+            a = 0.02
+        if not (a < 1.0):
+            a = 1.0
+        behov = (utr + forb) / a
+        want = tak_t
+        if behov < want:                 # min(tarmtak, energibehov)
+            want = behov
+        G[i, G_WANT] = want
+        diet = P[r, KOL[R_P_DIET]]
+        G[i, G_DIET] = diet
+        d = diet
+        if not (d > 0.0):
+            d = 0.0
+        if not (d < 1.0):
+            d = 1.0
+        G[i, G_H_EFF] = (1.0 - d) ** C[B_DIET_EXP]
+        G[i, G_S_EFF] = d ** C[B_DIET_EXP]
+        M_kg = M_lw
+        if not (M_kg > 1e-6):            # max(1e-6, M_lean_wet)
+            M_kg = 1e-6
+        G[i, G_B] = C[B_MUN_REF] * 1e-3 * M_kg ** C[B_MUN_EXP]
+        G[i, G_TAK] = C[B_TAK_REF] * (M_kg / C[B_TACKA]) ** C[B_TAK_EXP]
+        G[i, G_R] = C[B_TUGG_REF] * (M_kg / C[B_TACKA]) ** C[B_TUGG_EXP]
+        t_fard = (abs(speed[i]) * dt * C[B_LENGTH_UNIT]
+                  / (C[B_FARD_REF] * 60.0 * M_kg ** C[B_FARD_EXP]))
+        tb = t_tick - t_fard
+        if not (tb > 0.0):
+            tb = 0.0
+        G[i, G_TBETE] = tb

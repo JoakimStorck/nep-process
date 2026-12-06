@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0448
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0449
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1388,6 +1388,17 @@ Nästa steg i ordning:
    den burna massan fylls i svep. Kroppspasset har därmed ingen slinga
    per djur före kärnan. Utfall med 3 000 djur: 280,7 → 274,3 ms per tick
    (−2,3 %, fyra par åt samma håll).
+   **Betets begäran i kärna** (*Byggt* 0449):
+   `tarm_karna.begaran_kernel` räknar för alla djur vad de vill ta (det
+   minsta av tarmens lediga utrymme och energibehovet), kostens
+   verkningsgrader, tuggans mått och betestiden. Kostpreferensen och
+   betets räckvidd ligger i parametermatrisen. `Agent._bete_begaran` äger
+   semantiken och är kvar bakom `population.BEGARAN_I_KARNA`. Utfall med
+   3 000 djur: 274,3 → 265,3 ms per tick (−3,3 %, fyra par åt samma håll).
+   **Summan av steg 2** (0443–0449, 6 december): omkring 317 → 265 ms
+   per tick med 3 000 djur, alltså −16 %; profilen före antydde 8–12 %.
+   Kvar per djur i rörelsepasset: världsanropen för de betande, de
+   uppskjutna floraanropen, betesvandringen och den diande ungens plats.
 3. Sedan passen som ännu är Python per djur: anspråken (E4b–E4c), synen
    och betets begäran och smältning.
 
