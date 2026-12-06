@@ -3543,16 +3543,34 @@ class RaySensors:
 
 
 
-@dataclass
 class ActionPlan:
-    turn: float
-    thrust: float
-    allow_move: float
-    allow_eat: float
-    explore_drive: float
-    B0: float
-    C0: float
-    Tloc: float
+    """
+    Planen: det beslutet lämnar till rörelsen, betet och kroppen i samma
+    tick. Talen ägs av faunans tabell (`fauna_tabell.PLANENS`, 0439), och
+    planen är en vy över dem i djurets rad. Varje djur har en plan
+    (`Agent._plan`) hela livet; den skrivs om av varje beslut.
+    """
+    __slots__ = ("_a",)
+
+    def __init__(self, a) -> None:
+        self._a = a
+
+
+def _planens_egenskap(k: int) -> property:
+    def las(self):
+        a = self._a
+        return a._T.item(a._rad, k)
+
+    def skriv(self, v):
+        a = self._a
+        a._T[a._rad, k] = v
+
+    return property(las, skriv)
+
+
+for _k, _namn in enumerate(_ft.PLANENS):
+    setattr(ActionPlan, _namn, _planens_egenskap(_ft.KP0 + _k))
+del _k, _namn
 
 
 @dataclass
@@ -3596,6 +3614,7 @@ class Agent:
         ny.__dict__.update(self.__dict__)
         ny._T = self._T[self._rad].reshape(1, -1).copy()
         ny._rad = -1
+        ny._plan = ActionPlan(ny)
         return ny
 
     """
@@ -3779,6 +3798,7 @@ class Agent:
 
         self.body = Body(self.AP)
         _ft.knyt_kroppen(self)
+        self._plan = ActionPlan(self)
         self.obs_trace = np.zeros((8,), dtype=np.float32)
 
         self.birth_t = float(getattr(self, "birth_t", 0.0))
@@ -5831,16 +5851,13 @@ class Agent:
         if getattr(self, "_mate_search", False):
             explore_drive = max(explore_drive, 1.0 - _hunger)
 
-        return ActionPlan(
-            turn=float(turn),
-            thrust=float(thrust),
-            allow_move=float(allow_move),
-            allow_eat=float(allow_eat),
-            explore_drive=float(explore_drive),
-            B0=float(B0),
-            C0=float(C0),
-            Tloc=float(Tloc),
+        # Planen skrivs i djurets rad (0439), i `fauna_tabell.PLANENS`
+        # ordning.
+        self._T[self._rad, _ft.KP0:_ft.KP1] = (
+            float(turn), float(thrust), float(allow_move), float(allow_eat),
+            float(explore_drive), float(B0), float(C0), float(Tloc),
         )
+        return self._plan
     
     def execute_action_plan(
         self,

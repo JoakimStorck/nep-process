@@ -530,6 +530,11 @@ BESLUT_I_KARNA = True
 # uttagen och passet lämnar dem i stegets ordning.
 KROPP_RESERV_MATT = None
 _KROPP_S_HAMTA = operator.attrgetter(*kk.S_NAMN)
+# Planens fem första kolumner ligger i beslutskärnans ordning (0439).
+assert (bk.U_TURN, bk.U_THRUST, bk.U_ALLOW_MOVE, bk.U_ALLOW_EAT,
+        bk.U_EXPLORE) == (0, 1, 2, 3, 4)
+assert _ft_mod.PLANENS[:5] == ("turn", "thrust", "allow_move", "allow_eat",
+                               "explore_drive")
 # Rörelsekärnans indata och utdata som tabellens kolumner (0438).
 _RK_IN = (
     (rk.X_X, _ft_mod.K_X), (rk.X_Y, _ft_mod.K_Y), (rk.X_HEAD, _ft_mod.K_HEAD),
@@ -541,12 +546,14 @@ _RK_IN = (
     (rk.X_DRIFT_DX, _ft_mod.K_DRIFT_DX), (rk.X_DRIFT_DY, _ft_mod.K_DRIFT_DY),
     (rk.X_PATH, _ft_mod.K_PATH_LEN), (rk.X_DISP_X, _ft_mod.K_DISP_X),
     (rk.X_DISP_Y, _ft_mod.K_DISP_Y),
+    # planen (0439)
+    (rk.X_TURN, _ft_mod.K_P_TURN), (rk.X_THRUST, _ft_mod.K_P_THRUST),
+    (rk.X_ALLOW, _ft_mod.K_P_ALLOW_MOVE), (rk.X_EXPLORE, _ft_mod.K_P_EXPLORE),
 )
 _RK_X_IN = np.array([x for x, _ in _RK_IN], dtype=np.intp)
 _RK_K_IN = np.array([k for _, k in _RK_IN], dtype=np.intp)
-# Det som ännu samlas in per djur: planen, målet och sällskapligheten.
-_RK_X_EGNA = np.array([rk.X_TURN, rk.X_THRUST, rk.X_ALLOW, rk.X_EXPLORE,
-                       rk.X_MAL_TYP, rk.X_MAL_LANGD, rk.X_MAL_HEAD,
+# Det som ännu samlas in per djur: målet och sällskapligheten.
+_RK_X_EGNA = np.array([rk.X_MAL_TYP, rk.X_MAL_LANGD, rk.X_MAL_HEAD,
                        rk.X_SOC_FLAGGA, rk.X_SOC], dtype=np.intp)
 assert sorted(_RK_X_IN.tolist() + _RK_X_EGNA.tolist()) == list(range(rk.NX))
 _RK_UT = (
@@ -622,8 +629,11 @@ def _lamnar_flacken(forlorare, vinnare, plan):
         turn = max(-1.0, min(1.0, turn))
     else:
         turn = 0.0
-    return replace(plan, turn=float(turn), allow_move=1.0,
-                   thrust=max(float(plan.thrust), 0.95))
+    # Planen är en vy över djurets rad (0439) och skrivs om på plats.
+    plan.turn = float(turn)
+    plan.allow_move = 1.0
+    plan.thrust = max(float(plan.thrust), 0.95)
+    return plan
 
 
 def _rangminne(a) -> dict:
@@ -6109,8 +6119,14 @@ class Population:
         FT[_rb, K_BUNDEN_NAMN] = VKOD[_b]
         FT[_rb, K_BUNDEN_HEADING] = FT[_rb, K_HEAD]
 
+        # Planen skrivs i kolumnerna för alla djur (0439): kärnans fem tal,
+        # födan och kadavren i cellen, och temperaturen där djuret står.
+        FT[rr, _ft_mod.KP0:_ft_mod.KP0 + 5] = U[:, :5]
+        FT[rr, _ft_mod.K_P_B0:_ft_mod.K_P_C0 + 1] = np.array(
+            [(float(B0), float(C0)) for B0, C0 in BC_list], dtype=np.float64)
+        FT[rr, _ft_mod.K_P_TLOC] = [float(f[1]) for f in fore]
+
         vin = VIN.tolist()
-        Ul = U.tolist()
         nk_l = NK.tolist()
         kand_l = KAND.tolist()
         prof_l = PROF.tolist()
@@ -6134,15 +6150,10 @@ class Population:
                     a._dir_prof = None
             if krok is not None:
                 krok(a, namn)
-            u = Ul[i]
             nf = nf_l[i]
             a._dir_food = DF[i, :nf] if nf else None
             a._dir_vinnare = namn
-            B0, C0 = BC_list[i]
-            plans.append((a, ActionPlan(
-                turn=u[0], thrust=u[1], allow_move=u[2], allow_eat=u[3],
-                explore_drive=u[4], B0=float(B0), C0=float(C0),
-                Tloc=float(Tloc))))
+            plans.append((a, a._plan))
         FT[rr, K_VACKT] = U[:, bk.U_VACKT]
         return DecisionBatch(
             plans=plans,
@@ -6288,8 +6299,8 @@ class Population:
             return
         X = np.empty((n, rk.NX), dtype=np.float64)
         Rm = np.empty((n, rk.NR), dtype=np.float64)
-        # Det tabellen äger fylls ur djurens rader (0435, 0438): läget,
-        # kursen, kroppens fem tal, driften och vägens summor.
+        # Det tabellen äger fylls ur djurens rader (0435, 0438, 0439):
+        # läget, kursen, kroppens fem tal, driften, vägens summor och planen.
         FT = self.ft.T
         rr = self.ft.rader([r[1] for r in rader])
         _R = FT[rr]
@@ -6315,8 +6326,7 @@ class Population:
                 if len(_F) and float(np.sum(_F)) > 0.0:
                     soc_f = 1.0
             _egna.append((
-                float(plan.turn), float(plan.thrust), float(plan.allow_move),
-                float(plan.explore_drive), mt, ml, mh,
+                mt, ml, mh,
                 soc_f, float(getattr(a.pheno, "sociability", 0.0)),
             ))
             Rm[k] = rk.parametrar(a)

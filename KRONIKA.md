@@ -2865,6 +2865,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0431~~ | tuggorna för alla djur i en kärna (P12 E3 vidare), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 429 → 380 ms/tick |
 | ~~0437~~ | kroppens tillstånd i tabellen: de 31 fält `kropp_karna` läser och skriver, som ett block av raden; kärnan läser och skriver utan insamling, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 375,5 → 339,8 ms/tick (−9,5 %) |
 | ~~0438~~ | rörelsens tillstånd i tabellen: tio fält; `rorelse_karna` får tretton indata ur raderna och skriver elva utdata i ett svep, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 340,3 → 329,2 ms/tick (−3,3 %) |
+| ~~0439~~ | planen i tabellen: åtta kolumner, `ActionPlan` en vy över djurets rad; beslutskärnan skriver och rörelsekärnan läser i svep, bitlik | prestanda, P12 | **klart**, se nedan — neutral (329,7 → 327,3 ms/tick med 3 000 djur) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3100,6 +3101,44 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Planen i tabellen (0439)
+
+P12, E5. Bitlik. Neutral i fart.
+
+**Ändringen.**
+- `fauna_tabell.PLANENS`: `turn`, `thrust`, `allow_move`, `allow_eat`,
+  `explore_drive`, `B0`, `C0`, `Tloc` som kolumnerna `KP0`–`KP1`, de fem
+  första i beslutskärnans utdataordning.
+- `ActionPlan` är inte längre en dataklass med egna tal utan en vy över
+  kolumnerna i djurets rad. Varje djur har en plan hela livet
+  (`Agent._plan`), som varje beslut skriver om. Fälten har därmed en
+  ägare, tabellen.
+- `Agent.plan_actions` (referensvägen) skriver de åtta talen i raden och
+  lämnar vyn. `_beslut_i_karna` skriver dem för alla djur i tre
+  tilldelningar och skapar inga planobjekt.
+- `_lamnar_flacken` skriver om förlorarens plan på plats i stället för
+  att göra en ny med `replace`.
+- `_rorelse_i_karna` får `turn`, `thrust`, `allow_move` och
+  `explore_drive` ur raderna: sjutton av kärnans 22 indata kommer nu ur
+  tabellen. Kvar per djur: målet och sällskapets flagga.
+
+**Mätt:**
+- Bitprovet mot 5bb18a5: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `beslutkoll.py` (planen fält för fält mot `plan_actions`): 60 prov
+  ostörd och 100 prov störd, 0 fel. `rorelsekoll.py`: 41 852 djurtick i
+  två körningar, 0 fel, 0 rng-fel. `kroppkoll.py` 10 563 djurtick och
+  radernas bokföring 720 tick: 0 fel. Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur: före 326,8, 332,8, 328,0, 331,3
+  ms per tick; efter 327,5, 321,3, 326,8, 333,6. Medel 329,7 → 327,3
+  (−0,7 %), två par åt vardera hållet: neutral. `oppen6`: 8,0 och 7,9
+  före, 7,8 och 7,9 efter.
+
+**Varför neutral.** Beslutet slipper skapa ett planobjekt per djur och
+rörelsen slipper fyra läsningar, men betet och `_efter_rorelsen` läser
+`allow_eat`, `Tloc`, `B0` och `C0` per djur, nu genom egenskaper (omkring
+50 ns mot 9). Vinsten kommer när de passen läser kolumnerna samlat.
 
 ### Rörelsens tillstånd i tabellen (0438)
 

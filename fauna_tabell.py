@@ -90,7 +90,18 @@ KROPPENS = (
 )
 KB0 = len(KOLUMNER)            # kroppens första kolumn
 KB1 = KB0 + len(KROPPENS)      # en förbi den sista
-NK = KB1
+
+# Planen (0439): det beslutet lämnar till rörelsen, betet och kroppen i
+# samma tick. `agent.ActionPlan` är en vy över de här kolumnerna i djurets
+# rad. De fem första ligger i samma ordning som beslutskärnans utdata
+# (`beslut_karna.U_TURN` … `U_EXPLORE`).
+PLANENS = ("turn", "thrust", "allow_move", "allow_eat", "explore_drive",
+           "B0", "C0", "Tloc")
+KP0 = KB1                      # planens första kolumn
+KP1 = KP0 + len(PLANENS)       # en förbi den sista
+(K_P_TURN, K_P_THRUST, K_P_ALLOW_MOVE, K_P_ALLOW_EAT, K_P_EXPLORE,
+ K_P_B0, K_P_C0, K_P_TLOC) = range(KP0, KP1)
+NK = KP1
 
 
 def egenskap(k: int, slag: str) -> property:
