@@ -105,7 +105,7 @@ Garland -> Garland, Theodore
 Gilbert -> Gilbert, Grove Karl
 Givnish -> Givnish, Thomas
 Gompertz -> Gompertz, Benjamin
-Iain Gordon; Illius and Gordon -> Gordon, Iain
+I. J. Gordon; Illius and Gordon -> Gordon, I. J.
 Gosper -> Gosper, Bill
 Stephen Grand; Cliff and Grand -> Grand, Stephen
 Greenhill -> Greenhill, George
@@ -140,7 +140,7 @@ Houlton -> Houlton, Benjamin
 Hraber -> Hraber, Peter
 R. Hunt -> Hunt, R.
 Huston -> Huston, Michael
-Illius -> Illius, Andrew
+Illius -> Illius, A. W.
 Iwasa -> Iwasa, Yoh
 Robert Jackson -> Jackson, Robert
 Janak -> Janak, James
@@ -550,7 +550,6 @@ Silene
 spruce
 starling
 sugarcane
-vole
 wheat
 Norin -> wheat!Norin 10
 wildebeest
