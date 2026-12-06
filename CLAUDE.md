@@ -144,7 +144,11 @@ vid sidan av.
   noll (eller None) får förvalet i `fauna_tabell.FORVAL`; `agent.py`
   prövar det vid import (0442). Tarmens tömning har två vägar sedan 0443:
   `Agent.tarm_tom` äger semantiken, `tarm_karna.py` ska ge samma resultat
-  bitvis, och `runs/takter/tarmkoll.py` jämför dem.
+  bitvis, och `runs/takter/tarmkoll.py` jämför dem. Efterarbetet efter
+  rörelsen (smältningen, aktiviteten, kroppens indata) har två vägar
+  sedan 0446: `Agent._efter_rorelsen` äger semantiken,
+  `tarm_karna.efter_kernel` ska ge samma resultat, och
+  `runs/takter/efterkoll.py` och `smaltkoll.py` jämför dem.
 - Kärnornas parametrar ligger i `FaunaTabell.P` sedan 0441 och räknas
   bara när `K_PAR_OK` är 0 (nytt djur i tabellen, eller `apply_traits`).
   Den som byter `pheno` eller `AP` på ett levande djur anropar

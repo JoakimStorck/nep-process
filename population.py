@@ -529,6 +529,10 @@ BESLUT_I_KARNA = True
 # Tarmens tömning i kärna över tabellen (0442); False går djur för djur
 # genom `Agent.tarm_tom`, som äger semantiken.
 TARM_I_KARNA = True
+# Efterarbetet efter rörelsen i kärna (0446): smältningen, tarmens
+# bokföring, aktiviteten och kroppens indata. False går djur för djur genom
+# `Agent._efter_rorelsen`, som äger semantiken.
+EFTER_I_KARNA = True
 # Instrumentet för reservuttagen (`run_headless.instrument_reserv`) sätter en
 # funktion `(etikett, begärt, givet, reserven före)` här; kärnan bokför då
 # uttagen och passet lämnar dem i stegets ordning.
@@ -544,6 +548,41 @@ _PK0, _PK1 = 0, kk.NP
 _PR0, _PR1 = kk.NP, kk.NP + rk.NR
 _P_SOC = kk.NP + rk.NR
 _NPAR = _P_SOC + 1
+# Efterarbetets kärna (0446): kolumnerna och konstanterna den läser.
+_EFTER_KOL = np.zeros(tk.NQ, dtype=np.int64)
+_EFTER_KOL[tk.Q_M] = _ft_mod.KB0 + kk.S_M
+_EFTER_KOL[tk.Q_MFAST] = _ft_mod.KB0 + kk.S_M_FAST
+_EFTER_KOL[tk.Q_MSLOW] = _ft_mod.KB0 + kk.S_M_SLOW
+_EFTER_KOL[tk.Q_NPOOL] = _ft_mod.KB0 + kk.S_N_POOL
+_EFTER_KOL[tk.Q_TARM_F] = _ft_mod.K_TARM_F
+_EFTER_KOL[tk.Q_ASSIM] = _ft_mod.K_ASSIM
+_EFTER_KOL[tk.Q_ALLOW_EAT] = _ft_mod.K_P_ALLOW_EAT
+_EFTER_KOL[tk.Q_KI0] = _ft_mod.KI0
+_EFTER_KOL[tk.Q_P_ELAB] = _PK0 + kk.P_E_LAB
+_EFTER_KOL[tk.Q_P_PRED] = _PK0 + kk.P_PREDATION
+_EFTER_KOL[tk.Q_P_VREF] = _PK0 + kk.P_V_REF
+_EFTER_KOL[tk.Q_P_VREF_M] = _PK0 + kk.P_V_REF_M
+_EFTER_KOL[tk.Q_P_VEXP] = _PK0 + kk.P_V_EXP
+
+
+def _efter_konstanter() -> np.ndarray:
+    """Efterarbetets konstanter i `tarm_karna.C_*`:s ordning, lästa nu."""
+    C = np.empty(tk.NC, dtype=np.float64)
+    C[tk.C_LEAN] = _ph.LEAN_DM_FRAC
+    C[tk.C_GLYC_W] = _ph.GLYCOGEN_WATER_PER_KG
+    C[tk.C_ADIPOSE] = _ph.ADIPOSE_LIPID_FRAC
+    C[tk.C_RET_COEF] = _ph.RETENTION_H_COEF
+    C[tk.C_RET_EXP] = _ph.RETENTION_EXP
+    C[tk.C_FERM_RATE] = _ph.FERM_RATE_PER_H
+    C[tk.C_E_LABILE] = _ph.E_FOOD_LABILE_J_PER_KG
+    C[tk.C_E_FIBER] = _ph.E_FIBER_J_PER_KG
+    C[tk.C_FERM_LOSS] = _ph.FERMENTATION_LOSS
+    C[tk.C_LIGNIN] = _ph.LIGNIN_SHARE_MAX
+    C[tk.C_N_LAB] = _ph.NUTRIENT_PER_KG_LABILE
+    C[tk.C_N_STRUCT] = _ph.NUTRIENT_PER_KG_STRUCT
+    return C
+
+
 # Planens fem första kolumner ligger i beslutskärnans ordning (0439).
 assert (bk.U_TURN, bk.U_THRUST, bk.U_ALLOW_MOVE, bk.U_ALLOW_EAT,
         bk.U_EXPLORE) == (0, 1, 2, 3, 4)
@@ -6225,7 +6264,9 @@ class Population:
             beg.append(r)
         m = len(djur_k)
         if m == 0:
-            return tuggor, upp
+            _tom = np.zeros(0, dtype=np.float64)
+            return tuggor, upp, (np.zeros(0, dtype=np.int64),
+                                 np.zeros((0, 7), dtype=np.float64), _tom, _tom)
         xs = np.empty(m, dtype=np.float64)
         ys = np.empty(m, dtype=np.float64)
         amts = np.empty(m, dtype=np.float64)
@@ -6288,7 +6329,8 @@ class Population:
             u = Ut[q]
             bp = (u[5], u[6]) if u[4] != 0.0 else None
             tuggor[k] = (float(beg[q][1]), u[0], u[1], u[2], u[3], bp)
-        return tuggor, upp
+        # Betets fält följer med till efterarbetets kärna (0446).
+        return tuggor, upp, (np.asarray(djur_k, dtype=np.int64), ut, h_eff, s_eff)
 
     def _parametrar(self, djur, rr) -> np.ndarray:
         """
@@ -6407,11 +6449,52 @@ class Population:
         # Betet och resten, djur för djur i samma ordning som förut.
         t = float(ctx.t)
         gjord = set()
+        i_karna = alla is not None and EFTER_I_KARNA
+        if i_karna:
+            # Smältningen, tarmens bokföring, aktiviteten och kroppens indata
+            # för alla djur (0446). Världsanropen görs i slingan nedan, i
+            # djurens ordning.
+            _dk, _ut, _he, _se = alla[2]
+            _eat = np.full(n, -1, dtype=np.int64)
+            _eat[_dk] = np.arange(_dk.shape[0], dtype=np.int64)
+            SE = np.zeros((_dk.shape[0], 6), dtype=np.float64)
+            tk.efter_kernel(
+                FT, _P, rr, np.ascontiguousarray(U[:, rk.U_SPEED]),
+                np.ascontiguousarray(U[:, rk.U_E_MOVE]), _eat, _ut, _he, _se,
+                _EFTER_KOL, _efter_konstanter(),
+                float(ctx.dt) < float(DYGN) * (1.0 - 1e-9), SE)
+            _eat_l = _eat.tolist()
+            _Ut = _ut.tolist()
+            _SEl = SE.tolist()
+            _upp = alla[1]
         for k, (i, a, plan) in enumerate(rader):
             u = Ul[k]
             if alla is None:
                 body_in = a._efter_rorelsen(self.world, ctx, plan,
                                             u[rk.U_SPEED], u[rk.U_E_MOVE])
+            elif i_karna:
+                lista = _upp[k]
+                if lista is not None:
+                    for f, args in lista:
+                        f(*args)
+                q = _eat_l[k]
+                if q >= 0:
+                    # Som `Agent._bete_efter`: det stående djuret går till
+                    # betet, sedan exkrementen och kväveresten, växtfödan
+                    # före kadavret.
+                    bu = _Ut[q]
+                    if bu[4] != 0.0 and not u[rk.U_SPEED] > 0.0:
+                        a._ga_till_betet(bu[5], bu[6])
+                    se = _SEl[q]
+                    if se[0] > 0.0:
+                        w.excrete_at(a.x, a.y, se[0], se[1])
+                    if se[2] != 0.0:
+                        a.out_nutrient_kg_pending(w, se[2])
+                    if se[3] > 0.0:
+                        w.excrete_at(a.x, a.y, se[3], se[4])
+                    if se[5] != 0.0:
+                        a.out_nutrient_kg_pending(w, se[5])
+                body_in = a._indata
             else:
                 lista = alla[1][k]
                 if lista is not None:

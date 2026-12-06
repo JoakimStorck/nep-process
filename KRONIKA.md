@@ -2872,6 +2872,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0443~~ | tarmens tillstånd i tabellen (`_tarm_F`, `_assim_ratio`) och tömningen som kärna (`tarm_karna.py`), bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 317,4 → 312,2 ms/tick (−1,6 %) |
 | ~~0444~~ | faunans läge och cell skrivs till store i ett svep efter rörelsepasset, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 317,8 → 308,4 ms/tick (−3,0 %) |
 | ~~0445~~ | kroppens indata i tabellen: tretton kolumner, `BodyStepInput` en vy över djurets rad; kroppspasset hämtar blocket i svep, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 302,2 → 297,5 ms/tick (−1,5 %) |
+| ~~0446~~ | efterarbetet efter rörelsen i kärna: smältningen, tarmens bokföring, aktiviteten och kroppens indata för alla djur; världsanropen kvar i djurens ordning, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 302,8 → 295,5 ms/tick (−2,4 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3107,6 +3108,70 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Efterarbetet efter rörelsen i kärna (0446)
+
+P12, steg 2 i listan från 6 december. Bitlik.
+
+**Mätt före** (profil 6 december, 30 tick, 3 000 djur):
+`_efter_rorelsen` 7,9 % av ticken under profileraren, varav smältningen
+(`_digest`, två anrop per betande djur) och aktiviteten det mesta. 40 %
+av djurticken betar.
+
+**Ändringen.**
+- `tarm_karna.efter_kernel`: för alla djur smältningen av tuggan
+  (`_smalt`, som `Agent._digest`), tarmens fyllnad och
+  assimilationsandelen, aktiviteten (`_activity_proxy`) och de tretton
+  indatakolumnerna, skrivna rakt i tabellen.
+- Världsanropen ligger kvar i slingan i `_rorelse_i_karna`, i djurens
+  ordning och i samma följd som förut: de uppskjutna floraanropen,
+  betesvandringen för det stående djuret, exkrementen och kväveresten
+  (växtfödan före kadavret), och den diande ungens plats. Kärnan lämnar
+  talen per betande djur; noll betyder inget anrop.
+- `_bete_alla` lämnar betets fält (de betandes platser, tuggorna,
+  verkningsgraderna) vidare till kärnan.
+- Konstanterna läses ur `phenotype.py` vid varje anrop och ges som
+  argument, så att numbacachen inte bakar in dem.
+- `Agent._efter_rorelsen` äger semantiken och är kvar bakom
+  `population.EFTER_I_KARNA`. `rorelsekoll.py` går den vägen, eftersom det
+  jämför rörelsens fält i just det anropet.
+
+**Nya verktyg.**
+- `runs/takter/efterkoll.py`: kopian går steget med referensvägen och
+  originalet med kärnan; efteråt jämförs varje djurs hela rad i tabellen,
+  världens detritus, näring och kadaver, faunans läge i store och
+  slumpgeneratorn.
+- `runs/takter/smaltkoll.py`: `_smalt` mot `Agent._digest` på slumpade
+  måltider med ytterfallen, inklusive världsanropen.
+
+**Mätt:**
+- Bitprovet mot 4faf313: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `efterkoll.py`: `oppen6` frö 1 (120 prov) och frö 3 (80 prov från tick
+  900) och `oppen6-256` frö 2 (30 prov, 10 914 djurtick, 5 528 betande,
+  5 158 exkrement, 3 312 betesvandringar): 0 fel.
+- `smaltkoll.py`: 900 000 måltider i tre frön, 0 fel; per 300 000 omkring
+  4 300 med kväverest utan exkrement, 15 300 med rest efter exkrement och
+  120 000 kadaver.
+- `tarmkoll.py`, `kroppkoll.py`, `rorelsekoll.py`, `beslutkoll.py` störd,
+  `parkoll.py` och radernas bokföring: 0 fel. Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur: före 302,6, 303,0, 303,6, 302,1
+  ms per tick; efter 292,2, 298,8, 290,0, 300,9. Medel 302,8 → 295,5
+  (−2,4 %). `oppen6`: 7,9 och 7,8 före, 8,0 och 7,7 efter.
+
+**Förbehåll:**
+- I simuleringen inträffade kväverestens gren aldrig (`rest 0` i alla
+  `efterkoll`-körningar); den är prövad bara i `smaltkoll.py`.
+- Vinsten är mindre än profilen antydde. Världsanropen, betesvandringen
+  och den diande ungens plats går kvar per djur.
+
+**Verktygets minne.** `efterkoll.py` djupkopierar populationen före varje
+prövat steg. Utan att kopian släpps och skräpsamlaren körs toppade fyra
+steg i `oppen6-256` på 12,2 GB, och en körning med trettio steg tog
+minnet slut på maskinen två gånger (en gång stoppad utifrån, en gång tyst
+död). Med `del` och `gc.collect()` efter varje steg är toppen 3,5 GB.
+`beslutkoll.py` har samma mönster och är troligen förklaringen till den
+tysta döden som står antecknad vid 0433.
 
 ### Kroppens indata i tabellen (0445)
 

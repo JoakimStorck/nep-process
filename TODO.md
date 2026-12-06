@@ -769,7 +769,8 @@ och med sluttillståndet bitvis.
    med 3 000 djur; rörelsens tillstånd, 0438, −3,3 %; planen, 0439,
    neutral; målet och sällskapets flagga, 0440, −3,4 %; parametermatrisen, 0441,
    neutral; tarmens tillstånd och tömning, 0443, −1,6 %; läget till
-   store i svep, 0444, −3,0 %; kroppens indata, 0445, −1,5 %. *Nästa:* betet och smältningen som kärna med kroppens indata
+   store i svep, 0444, −3,0 %; kroppens indata, 0445, −1,5 %;
+   efterarbetet efter rörelsen i kärna, 0446, −2,4 %. *Nästa:* betet och smältningen som kärna med kroppens indata
    som kolumner, sedan anspråken (E4b–E4c), sinnena och budgetens mål
    (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I

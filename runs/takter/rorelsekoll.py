@@ -20,6 +20,9 @@ import agent as agmod
 import world as _w
 
 a_ = rh.parse_args(); rh.apply_scenario(a_); pop = rh.build_population(a_, seed)
+# Efterarbetet går referensvägen (0446), så att `_efter_rorelsen` anropas
+# per djur och kan jämföra rörelsens fält innan betet flyttar djuret.
+popmod.EFTER_I_KARNA = False
 FALT = ("x", "y", "heading", "last_speed", "_v_egen", "_mv_dir", "_mv_sd", "_mv_step",
         "path_len", "disp_x", "disp_y", "_drift_dx", "_drift_dy", "utvandrad")
 
