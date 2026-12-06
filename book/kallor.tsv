@@ -15,7 +15,7 @@ aguilar-2014	post	gissad
 aharonson-2001	fulltext	underlag		
 airy-1855	sammanfattning	underlag		
 allen-1987	post	gissad		maskingranskad 6 dec (omg. 13): anm: läst s. 23-31 (OCR av refs/inkommande/Allen_Tildesley.pdf); bär periodisk rand s. 24, inte fältens randvillkor; flytta hänvisningen
-amdahl-1967	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4
+amdahl-1967	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4; maskingranskad 6 dec (omg. 14): anm: bara första stycket (OpenAlex), som inte har argumentet; namn och år stämmer; saken belagd via hill-2008 s. 34 och gustafson-1988
 amthor-2000	sammanfattning	underlag		
 anderson-1999	sammanfattning	underlag		
 andreassian-2019	fulltext	underlag		
@@ -125,7 +125,7 @@ donald-1968	post	underlag
 donohue-2007	fulltext	underlag		maskingranskad 6 dec: stämmer
 doughty-2016	hamtverktyg	underlag		
 downing-2006	sammanfattning	underlag		
-drepper-2007	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 4
+drepper-2007	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: s. 51–54: få medlemmar används, dela posten; SIMD 2, 4, 8 värden åt gången; orden structure of arrays står inte
 dunne-1970	sammanfattning	underlag		
 durant-1988	post	gissad		
 dybzinski-2011	sammanfattning	underlag		
@@ -142,7 +142,7 @@ epstein-1996	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattni
 epstein-1999	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: fulltext; s. 42 mottot med slutet "its emergence"; "candidate explanation"
 erisman-2008	fulltext	underlag		
 evenson-2003	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
-fabian-2018	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4
+fabian-2018	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: node9: SoA och SIMD; förbehållet (inte cachevänligt i sig, bara när fälten inte läses som enhet) stämmer
 fatichi-2012	sammanfattning	underlag		
 feng-2013	fulltext	underlag		
 fiedler-2004	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: variabelt steg beror på bildtakten och kan explodera; interpolation mellan två tillstånd
@@ -170,7 +170,7 @@ gillespie-1977	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfatt
 ginoux-2017	fulltext	gissad		maskingranskad 6 dec: stämmer
 giorgi-2019	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: bara sammanfattning; bär årtalet (trettio år 2019), inte buffertzonen
 gleeson-2016	post	underlag		
-goldberg-1991	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4
+goldberg-1991	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: Oracles omtryck: (x+y)+z = 1 mot 0; enkel summa störd upp till nε; 'last binary digits' är läsning av gränsen
 good-2015	sammanfattning	underlag		
 gorczynski-1920	post	underlag		
 grand-1996	post	gissad		
@@ -199,7 +199,7 @@ harel-2016	post	underlag
 harfoot-2014	fulltext	gissad		maskingranskad 6 dec: stämmer
 harper-1977	post	underlag		
 harris-2008	post	gissad		
-harris-2020	fulltext	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad; läsnivå höjd 6 dec (post → fulltext), källpass kap. 4
+harris-2020	fulltext	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad; läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): anm: s. 358 (NumPy sköter loopen) och 361 (performance of C) stämmer; 'interpreted' står på s. 359
 hartig-2011	post	gissad		
 hatch-1966	sammanfattning	underlag		
 heath-1983	fulltext	underlag		maskingranskad 6 dec: stämmer
@@ -268,7 +268,7 @@ kozlowski-2004	sammanfattning	underlag
 kumar-2025	fulltext	gissad		maskingranskad 6 dec: stämmer
 kushner-2008	post	gissad		
 lague-2014	fulltext	underlag		
-lam-2015	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4
+lam-2015	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4; maskingranskad 6 dec (omg. 14): anm: bara sammanfattning: subset of the language into efficient machine code; 'softens the problem' står inte — flytta hänvisningen
 lambers-2008	post	underlag		
 langton-1984	fulltext	gissad		
 langton-1986	fulltext	gissad		
@@ -312,7 +312,7 @@ manske-1999	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
 manzoni-2010	sammanfattning	underlag		
 mariotti-2008	sammanfattning	underlag		
 mark-1984	post	underlag		
-martin-2007	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4
+martin-2007	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: del 1: entity/component systems i spelutveckling, Dungeon Siege; talar om spel, inte ordagrant engines
 matsumoto-1998	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
 matthew-1995	sammanfattning	underlag		
 mattson-1980	sammanfattning	underlag		
@@ -320,7 +320,7 @@ maxis-1992	post	gissad		maskingranskad 6 dec: stämmer
 maxis-2008	post	gissad		
 mccree-1970	post	underlag		
 mcdonnell-2009	fulltext	underlag		
-mcgill-2006	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4
+mcgill-2006	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: bara sammanfattning (PubMed): funktionella egenskaper i stället för parvisa artinteraktioner; samhällsekologi i allmänhet, inte särskilt växter
 mckinnon-2013	sammanfattning	underlag		
 mcnaughton-1997	sammanfattning	underlag		
 meentemeyer-1978	sammanfattning	underlag		
@@ -358,7 +358,7 @@ noaa-nd	fulltext	underlag
 nobelprize-1961	fulltext	underlag		
 north-1981	fulltext	underlag		
 nygard-2011	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 6
-nystrom-2014	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: Game Loop: extrapolation framåt; variabelt steg 'non-deterministic and unstable'
+nystrom-2014	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: Game Loop: extrapolation framåt; variabelt steg 'non-deterministic and unstable'; maskingranskad 6 dec (omg. 14): ja: kap. Component (komponenter i stället för arv) och Spatial Partition (O(n²), rutnät med lista per cell)
 ocallaghan-1984	post	underlag		
 ofria-2004	post	gissad		
 oki-2006	sammanfattning	underlag		
@@ -407,7 +407,7 @@ rasmussen-1990	post	gissad
 ray-1991	post	gissad		
 redfield-1958	fulltext	underlag		
 rendell-2002	post	gissad		
-reynolds-1987	fulltext	gissad		maskingranskad 6 dec (omg. 12): ja: tre regler om "nearby flockmates" ordagrant
+reynolds-1987	fulltext	gissad		maskingranskad 6 dec (omg. 12): ja: tre regler om "nearby flockmates" ordagrant; maskingranskad 6 dec (omg. 14): ja: limited, localized view; sfärisk zon med radie och exponent; bär även O(N²) och bins
 reynolds-nd	post	gissad		
 richards-1943	post	underlag		
 richards-1954	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
@@ -512,7 +512,7 @@ vangroenendael-1996	sammanfattning	underlag
 veihmeyer-1931	post	underlag		
 vicsek-1995	post	gissad		maskingranskad 6 dec: stämmer
 vilcek-2016	fulltext	underlag		
-violle-2007	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4
+violle-2007	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: bara sammanfattning (Crossref): trait-based approaches, plant trait
 vitousek-1975	sammanfattning	underlag		
 vitousek-1991	post	underlag		
 vitousek-1997	fulltext	underlag		
@@ -867,11 +867,11 @@ warner-1997	sammanfattning	underlag
 turner-1989	post	underlag		
 lax-1956	post	underlag		
 nowak-1992	post	underlag		maskingranskad 6 dec (omg. 13): anm: prövad i andra hand genom huberman-1993; stämmer där
-stonebraker-2005	fulltext	underlag		
-bezanson-2017	fulltext	underlag		
-llopis-2010	fulltext	underlag		
-hill-2008	fulltext	underlag		
-yang-2011	fulltext	underlag		
+stonebraker-2005	fulltext	underlag		maskingranskad 6 dec (omg. 14): ja: s. 553: kolumnvis lagring, läser bara de kolumner frågan behöver
+bezanson-2017	fulltext	underlag		maskingranskad 6 dec (omg. 14): ja: arXiv s. 1 och 4: prototype … rewrite; The Two Language Problem
+llopis-2010	fulltext	underlag		maskingranskad 6 dec (omg. 14): ja: index + räknare som höjs vid återbruk; handtaget har även typfält och fler skäl
+hill-2008	fulltext	underlag		maskingranskad 6 dec (omg. 14): ja: s. 34: modern version, applies broadly, gräns 1/(1−f); bär även Amdahls fall 1967 i andra hand
+yang-2011	fulltext	underlag		maskingranskad 6 dec (omg. 14): anm: In 1998, McKeeman coined the term stämmer; definitionen stämmer; 'compiler writers' är inte källans ord för användarna av termen
 gustafson-1988	sammanfattning	underlag		
 higham-1993	sammanfattning	underlag		
 baker-2015	fulltext	utgivarens pdf (gmd.copernicus.org, CC BY); läst s. 2829–2831 (sammanfattning, avsnitt 1–2 och början av 3)		

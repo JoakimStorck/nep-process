@@ -58,13 +58,13 @@ structure of arrays. A computation that needs two properties of every
 individual reads, in the second layout, just those two arrays, contiguous
 in memory, and the processor's cache and its instructions for doing
 several additions at once have something to work
-with \parencite{drepper-2007, fabian-2018}. The gain is there only when
+with \parencite{drepper-2007}. The gain is there only when
 the fields really are read apart; columns are not friendly to the cache
-in themselves. It is the reasoning behind
+in themselves \parencite{fabian-2018}. It is the reasoning behind
 column-oriented databases \parencite{stonebraker-2005}, and in a
 language like Python there is a second gain, because the loop over the
 elements moves out of the interpreter and into the array
-library \parencite[pp.~358, 361]{harris-2020}.
+library \parencite[pp.~358--359, 361]{harris-2020}.
 
 \figplaceholder{04-1}{Objects against columns: three organisms as objects,
 and the same three as rows in a table of columns, with a computation that
@@ -125,10 +125,11 @@ own.
 Finding out who is near whom by comparing every pair costs a number of
 comparisons that grows with the square of the population. Simulations
 therefore divide space into cells and keep a list of who is in each, so
-that a search touches only the nearest cells; those who simulate
-liquids and programmers of games do the
-same \parencite{allen-1987, samet-2006, nystrom-2014}.\note{Allen and
-Tildesley and Samet not read} In a model of living things the local search
+that a search touches only the nearest cells; programmers of games do
+the same \parencite{nystrom-2014}, and Reynolds proposed it for his
+flocks \parencite{reynolds-1987}. So do those who simulate
+liquids \parencite{allen-1987, samet-2006}.\note{Allen and
+Tildesley and Samet not checked for this} In a model of living things the local search
 is more than an economy. It is a rule about the world: Craig Reynolds's
 simulated birds respond only to neighbours within a radius, and their
 flocking depends on that limited, local view \parencite{reynolds-1987}.
@@ -161,7 +162,7 @@ Scientific programmers know the two-language problem: a program is first
 written in a slow, readable language and then, when it must be fast,
 rewritten in another \parencite{bezanson-2017}. A compiler that turns a
 subset of Python into
-machine code softens the problem \parencite{lam-2015}: the fast version
+machine code \parencite{lam-2015} softens the problem: the fast version
 is still Python. But it is a narrower Python, written loop by loop, and
 whoever keeps the readable version beside it has two versions of the same
 computation. And two correct versions need not agree.
@@ -170,7 +171,7 @@ on the order in which it is added, and two programs that add in different
 orders need not get the same sum. With well-behaved numbers they differ
 in the last binary digits, with ill-behaved ones in all of
 them \parencite{goldberg-1991, higham-2002}.\note{Higham 2002 read in its
-table of contents only} The remedy is what compiler writers call
+table of contents only} The remedy is what those who test compilers call
 differential testing, a term coined by McKeeman in 1998: run both on the
 same input and compare \parencite{yang-2011}.
 
@@ -204,7 +205,7 @@ the plants' weekly accounts.
 
 Gene Amdahl argued in 1967 that when work is shared among many
 processors, the part that must still be done in sequence sets the
-limit \parencite{amdahl-1967}. In its modern form the law is general:
+limit \parencites{amdahl-1967}[p.~34]{hill-2008}. In its modern form the law is general:
 make half the work infinitely fast and the whole is merely twice as
 fast \parencite[p.~34]{hill-2008}. Donald Knuth's remark that premature
 optimisation is the root of all
