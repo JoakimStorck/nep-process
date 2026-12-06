@@ -88,7 +88,7 @@ Eakins -> Eakins, Barry
 Ehleringer -> Ehleringer, James
 Elser -> Elser, James
 Brian Enquist; Niklas and Enquist -> Enquist, Brian
-Magnus Enquist -> Enquist, Magnus
+Enquist and Leimar
 Epstein -> Epstein, Joshua
 Euler -> Euler, Leonhard
 Falster -> Falster, Daniel
@@ -213,7 +213,7 @@ Musgrave -> Musgrave, F. Kenton
 Müller -> Müller, Dennis
 Neumann -> Neumann, John von
 Mark New; New et al -> New, Mark
-Alexander Nicholson -> Nicholson, Alexander
+A. J. Nicholson -> Nicholson, A. J.
 Niklas -> Niklas, Karl
 Nilson -> Nilson, Tiit
 Ofria -> Ofria, Charles
@@ -235,7 +235,6 @@ Wilfred Post -> Post, Wilfred
 Wesley Powell; Powell -> Powell, John Wesley
 John Pratt; Pratt -> Pratt, John
 Prentice -> Prentice, Colin
-George Price -> Price, George
 Prum -> Prum, Richard
 Pulliam -> Pulliam, Ronald
 Purves -> Purves, Drew
@@ -1306,7 +1305,6 @@ genetic drift; mutation–drift; mutation and drift; selection and drift; agains
 effective population -> population!effective size
 population size; mean population; thin population; small population -> population!size
 population died; world died -> population!collapse
-density dependence; density-dependent -> density dependence
 Allee -> Allee effect
 adaptation; adaptations -> adaptation
 evolution; evolve; evolves; evolved; evolutionary -> evolution
@@ -1501,7 +1499,6 @@ phenotype
 aggression
 scramble -> competition!scramble
 contest -> competition!contest
-hawk–dove; hawk dove -> hawk–dove game
 dopamine
 brainstem
 hibernat*; hibernation; hibernate -> hibernation

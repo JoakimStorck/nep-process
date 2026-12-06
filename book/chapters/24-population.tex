@@ -43,15 +43,24 @@ textbook for diploidy, crossing over, linkage, dominance}
 Variation in a population is a balance between two forces. Mutation adds
 it, a little in every generation; genetic drift, the random loss of variants
 in a finite population, takes it away. What matters is not the census count
-but the \emph{effective} population size, usually much smaller: the number
-of ideal, randomly mating individuals that would lose variation at the same
-rate. For a trait that is neutral and additive, the equilibrium variance is
-roughly twice the effective population size times the variance that
-mutation adds per generation, a relation worked out by Michael Lynch and
-William Hill in 1986.\note{source needed: Lynch \& Hill 1986,
-mutation--drift equilibrium} A population that passes through a bottleneck
-loses variation, and its traits can wander far without any selection at
-all.
+but the \emph{effective} population size: the number of individuals that
+would give the same rate of inbreeding if they bred as an ideal, randomly
+mating population \parencite[pp.~68--69]{falconer-1960}. It is usually
+much smaller. Across 192 estimates from 102 species, the effective size
+averaged about a tenth of the census count, pulled down above all by
+fluctuations in numbers and by unequal family sizes
+\parencite{frankham-1995}. For a trait under mutation and drift alone,
+the equilibrium variance lies between two and four times the effective
+population size times the variance that mutation adds per generation, a
+relation worked out by Michael Lynch and William Hill in 1986
+\parencite{lynch-1986}.\note{Lynch and Hill read in abstract only} A
+population that passes through a bottleneck loses variation, and its
+traits can wander far without any selection at all.
+
+How much of the variation in a trait is inherited has been measured many
+times. In 1\,120 estimates from wild, outbred animal populations, the
+mean heritability was 0.26 for life-history traits, 0.30 for behaviour
+and 0.46 for morphology \parencite[table~2]{mousseau-1987}.
 
 \begin{inmodel}[Built]
 Every organism in the model, plant or animal, carries the same genome: a row
@@ -73,7 +82,8 @@ decide what kind of animal it is, far more rarely.
 The size of the mutation step is not guessed but derived from the balance
 between mutation and drift. Early measurements found the spread among 264
 offspring so small that it implied an effective population of about five, in
-a population of twenty to fifty animals. To move a trait by half its range
+a population of twenty to fifty animals, a ratio in the range Frankham
+found. To move a trait by half its range
 in two hundred generations needs a mutation step several times larger, and
 that is what the model now uses.
 
@@ -83,10 +93,13 @@ in the results could tell that wall from a biological optimum. The clamp
 was widened to $\pm4$.
 
 The liberties are large. The animals are haploid and every locus is
-inherited on its own, with no chromosomes, no linkage and no dominance. The
+inherited on its own, with no chromosomes, no linkage and no dominance. There is no inbreeding depression, which is substantial where it has
+been measured in the wild \parencite{crnokrak-1999}. The
 network's weights are crossed one by one, which breaks up sets of weights
-that worked together---the problem that neuroevolution calls competing
-conventions.\note{source needed: competing conventions in neuroevolution}
+that worked together. Neuroevolution knows a related problem as
+\emph{competing conventions}: two parents that encode the same solution
+in different ways are likely to produce damaged offspring
+\parencite[section~2.2]{stanley-2002}.
 Whether two animals can breed is a roll of the dice weighted by how
 different their genomes are---about nine in ten for any pair---counting loci
 no real animal could see in a partner. And the founders' variation is a
@@ -100,19 +113,28 @@ mutation in the young.}
 
 \section{Two sexes}
 
-In 1930 Ronald Fisher explained why most animals produce sons and daughters
-in roughly equal numbers. If males are scarce, each male has more offspring,
-and parents who produce sons do better; the advantage reverses when males
-are common. The ratio is pulled towards one to one, or more precisely
-towards equal investment in the two sexes. It is selection that depends on
-frequency, and it is weak close to the balance point.\note{source needed:
-Fisher 1930} In mammals the sex chromosomes settle the matter: each young
-gets its sex by what amounts to a coin toss at conception.
+In 1930 R.~A. Fisher explained why most animals produce sons and
+daughters in roughly equal numbers. Each sex must supply half the
+ancestry of all future generations, so the total reproductive value of
+the males equals that of the females, and selection adjusts the sex ratio
+until the parents' total expenditure on sons and on daughters is equal
+\parencite[pp.~141--143]{fisher-1930}. In the familiar paraphrase: if
+males are scarce, each male has more offspring, and parents who produce
+sons do better; the advantage reverses when males are common. In mammals
+the sex chromosomes settle the matter: each young gets its sex by what
+amounts to a coin toss at conception. The sexes then live differently. In
+fruit flies, A.~J. Bateman found in 1948 that the males' contribution to
+the next generation varies more than the females', and depends more on
+the number of matings \parencite[pp.~366--367]{bateman-1948}.
 
-Two sexes are costly. Only half the population bears young, and a partner
-must be found. In a thin population that brings an Allee effect: growth
-falls when individuals become too few to find each other.\note{source needed:
-cost of sex, Allee effect}
+Two sexes are costly. Only half the population bears young, the often
+cited twofold cost of sex \parencite{lehtonen-2012}, and a partner must
+be found. In a thin population that can bring an Allee effect: growth
+falls when individuals become too few to find each other. Convincing
+evidence that it happens through the search for mates ``is still
+limited'', partly because rare populations are hard to count, and
+adaptations that make the search efficient at low density are very common
+\parencite[p.~355]{gascoigne-2009}.\note{Lehtonen read in abstract only}
 
 \begin{inmodel}[Built]
 Each animal is given its sex by a coin toss when it is born, enters as a
@@ -137,22 +159,31 @@ you the pregnancy, and adult mass collapsed towards its floor. An inherited
 locus for the tendency to carry closed the runaway, but it drifted like a
 family marker through each bottleneck; the share of carriers went from none
 to 80 per cent within one run, and Fisher's balance was never reached. With
-an effective population of about five, drift is stronger than Fisher's weak
-selection. \status{Falsified}
+an effective population of about five, drift is stronger than the
+selection Fisher described. \status{Falsified}
 
 The liberty: the ratio is given and cannot evolve, so Fisher's principle
 has no room to act. The sexes share one body, one weapon and one size, with
-no difference in form and no fighting over mates.
+no difference in form, no fighting over mates and none of Bateman's
+difference in the spread of success.
 \end{inmodel}
 
 \section{Reproduction as capital}
 
 Life-history theory distinguishes between \emph{capital breeders}, which
 pay for reproduction out of stored reserves, and \emph{income breeders},
-which pay for it from what they eat as they go. Small mammals are mostly
-income breeders, because they can store little.\note{source needed:
-J\"onsson 1997; Stephens et~al.\ 2009} For a female mammal, suckling is
-often dearer than pregnancy.\note{source needed: cost of lactation} And
+which pay for it from what they eat as they go
+\parencites{jonsson-1997}{stephens-2009}. Stores have costs of their own,
+so where food is predictable and plentiful, breeding from income is best;
+capital pays where food is unpredictable, time is short or foraging is
+risky \parencite{jonsson-1997}.\note{J\"onsson and Stephens read in
+abstract only} For a female mammal, suckling is dearer than pregnancy. In
+wild red deer the costs of gestation to the mother's later survival and
+breeding ``are slight compared to those of lactation''
+\parencite{cluttonbrock-1989}, and in mice the mother's energy intake is
+quoted as rising by 45 per cent in pregnancy and 270 per cent in
+lactation \parencite[p.~2]{douhard-2016}.\note{Clutton-Brock read in
+abstract only; the mouse figures at second hand} And
 every parent faces the trade-off that Christopher Smith and Stephen Fretwell
 set out in 1974: a fixed budget can buy many small offspring or a few large
 ones \parencite{smith-1974}. Grazers of temperate climates commonly breed
@@ -179,8 +210,8 @@ In the old world the mothers were well fed even during a crash: at mating
 their reserves were 95 to 99 per cent full. In a scramble there is always
 someone who is full, and that one mates. Regulation, such as it was, came
 from young being born and dying, not from fewer being born. During the boom
-the life history ran away: in the worst run the median body shrank fifteen
-times, from 0.37 to 0.02 kilograms, and parents gave birth at less than two
+the life history ran away: in the worst run the median body shrank
+from 0.37 to 0.02 kilograms, and parents gave birth at less than two
 months of age. Nothing makes a small body expensive enough in a crowded
 world.
 
@@ -201,24 +232,28 @@ recovery, season, mass and reserve, as shares of the animals' hours.}
 \section{Fighting, rank and giving way}
 
 Two animals that want the same thing can settle it in many ways, and very
-few of them involve killing. In 1974 John Maynard Smith described the
+few of them involve killing. In 1974 Maynard Smith described the
 \emph{war of attrition}: two contestants who pay for a resource in time and
-effort, where the one who gives up first loses. With George Price he had
-already shown with the hawk--dove game why most fights between animals are
-ritual displays rather than battles.\note{source needed: Maynard Smith \&
-Price 1973; Maynard Smith 1974} Magnus Enquist and Olof Leimar modelled a
+effort, where the one who gives up first loses
+\parencite{maynardsmith-1974}. With Price he had
+already shown with a game between fighting strategies why most fights
+between animals are ritual displays rather than battles
+\parencite{maynardsmith-1973}. Enquist and Leimar modelled a
 fight as a statistical test of the opponent's strength: animals that are
-evenly matched escalate and fight long, while unequal ones settle quickly.%
-\note{source needed: Enquist \& Leimar 1983}
+evenly matched escalate and fight long, while unequal ones settle quickly
+\parencite{enquist-1983}.\note{the three papers are verified as records
+only; what they say is from memory and unchecked}
 
-Repeated contests build rank. The Norwegian zoologist Thorleif
-Schjelderup-Ebbe described the pecking order of hens in 1922. It makes
-conflict cheap, since most disputes are settled by the lower animal giving
-way, and it can rest on individual recognition or on signals of
-status---size, horns, colour.\note{source needed: Schjelderup-Ebbe 1922 or a review of
-dominance hierarchies} An animal that has just won is more likely to win
-again. And the weapons matter: hoofed animals shove and seldom hurt each
-other, while carnivores bite and often do.
+Repeated contests build rank. Thorleif Schjelderup-Ebbe began recording
+which hen pecked which when he was ten years old, found that some hens
+were ``despots'' that could peck all the others, and in 1922 published
+the work that described the pecking order
+\parencite[pp.~1--2]{strauss-2022}. Rank is known to follow body size in
+some animals and badges of status in others, and in spotted hyenas it is
+inherited from the mother; hierarchies are consistently more orderly than
+chance would make them \parencite[p.~3]{strauss-2022}. An animal that has
+just won is more likely to win again, and one that has lost to lose
+\parencite{hsu-2006}.\note{Hsu read in abstract only}
 
 \begin{inmodel}[Built]
 The weapon is a locus for the size and sharpness of an animal's teeth and
@@ -281,12 +316,25 @@ time towards their limits $\theta$; the first to reach its limit gives way.}
 \section{Predator and prey}
 
 The classic picture of predation is the coupled oscillation of predators
-and prey in the equations of Alfred Lotka and Vito Volterra, and the
-\emph{functional response} of Crawford Holling, which describes how a
-predator's intake depends on the density of its prey.\note{source needed:
-Lotka--Volterra; Holling 1959} Predators mostly take the young, the old and
-the sick, and the prey strikes back: injuries from prey are a real cost of
-hunting.\note{source needed: prey selection and injury to predators}
+and prey in the equations of Lotka and Volterra
+\parencites{lotka-1925}{volterra-1926}, and the
+\emph{functional response} of C.~S. Holling, the response of what one
+predator consumes to the density of its prey
+\parencite{holling-1959b}.\note{Lotka and Volterra not read; Holling in
+abstract only} The best-known cycle in nature, the ten-year cycle of the
+snowshoe hare, is less simple. Among radio-collared hares in the Yukon
+predation was the immediate cause of death in 95 per cent of cases, yet
+the cycle ``is not strictly a lynx--hare cycle, as many textbooks
+claim'' \parencite[pp.~29--30]{krebs-2001}.
+
+Predators are said to take the young and the sick. When 122 gulls caught
+by falconers' birds were compared with 506 shot at random, the raptors
+had indeed taken more juveniles, more sick birds and more in poor muscle
+condition---but also more in unusually good condition
+\parencite{genovart-2010}. And the prey strikes back: though rarely
+documented, in some systems predators are frequently injured while
+hunting \parencite{mukherjee-2013}.\note{Mukherjee and Heithaus read in
+abstract only}
 
 \begin{inmodel}[Built]
 An animal attacks the nearest animal it has noticed within 15 metres if its
@@ -314,20 +362,37 @@ demands special equipment.
 
 \section{Boom and bust}
 
-In 1954 the Australian entomologist Alexander Nicholson distinguished two
-kinds of competition. In a \emph{scramble} everyone shares what there is;
+In 1954 A.~J. Nicholson argued that populations govern themselves
+through competition within the species
+\parencite{nicholson-1954}. Two kinds of competition are distinguished
+after him. In a \emph{scramble} everyone shares what there is;
 when it is not enough, everyone suffers, and the population can overshoot
 and crash. In a \emph{contest} some individuals take a full share and
-others none, and the population is held steady.\note{source needed:
-Nicholson 1954; Hassell 1975} The textbook crash is that of the reindeer
-on St Matthew Island in the Bering Sea. Twenty-nine animals released in 1944
-grew to about six thousand by 1963, ate the lichen down and fell to
-forty-two within a few years.\note{source needed: Klein 1968; numbers from
-memory, check} Ecologists have found many ways in which density can hold a
-population in check: animals interfering with each other's feeding,
-territories and emigration, reproduction that reads the food supply, parts
-of plants that grazers cannot reach, and predators.\note{source needed:
-density dependence, Beddington--DeAngelis interference}
+others none, and the population is held steady.\note{Nicholson read in
+abstract only, which does not use the words scramble and contest}
+
+The textbook crash is that of the reindeer on St Matthew Island in the
+Bering Sea. Twenty-nine animals released in 1944 had grown to 6\,000 by
+the summer of 1963. By then lichens had been eliminated from the winter
+diet and the adults weighed about 40 per cent less than six years
+before. In the late winter of 1963--64, under extreme snow, virtually the
+whole herd starved; 42 were counted in 1966, all but one of them females
+\parencite{klein-1968}, and the one male was infertile
+\parencite[p.~336]{klein-1987}.\note{Klein 1968 read in abstract and
+introduction only} The lesson is disputed. A later reading of the same
+data holds that the winter, not the lichen, was decisive: a decline from
+want of food would have taken several years, not one
+\parencite[p.~185]{miller-2005}. Twenty-two years after the crash the
+lichens had recovered to a tenth of their mass on a neighbouring island
+that was never grazed \parencite[p.~336]{klein-1987}.
+
+Ecologists have found many ways in which density can hold a
+population in check: animals interfering with each other's feeding
+\parencites{beddington-1975}{deangelis-1975}, territories and emigration,
+reproduction that reads the food supply, parts of plants that grazers
+cannot reach, and predators.\note{Beddington and DeAngelis read in
+abstract only, and concern predators and parasitoids; the rest of the
+list has no source read}
 
 \figplaceholder{24-2}{Boom and bust: the number of animals over 150 months
 in five runs of the old wrapped world.}
@@ -380,15 +445,23 @@ candidates that remain are taken up in Chapter~\ref{ch:what-is-missing}.
 
 No population in nature is closed. James Brown
 and Astrid Kodric-Brown showed in 1977 that immigration can rescue a small
-population from extinction; Ronald Pulliam described in 1988 how a
+population from extinction, and named it the rescue effect
+\parencite{brown-1977}; Ronald Pulliam described in 1988 how a
 \emph{sink} can stay populated by inflow from a \emph{source} even though it
-cannot sustain itself; and Richard Levins had already, in 1969, described
-networks of such patches as metapopulations.\note{source needed: Brown \&
-Kodric-Brown 1977; Pulliam 1988; Levins 1969} For animals moving in random
-directions on a plane, the number crossing a line per unit of its length is
-the density times the mean speed divided by $\pi$---the same geometry as in
-the kinetic theory of gases.\note{source needed: flux of random walkers
-across a line}
+cannot sustain itself \parencite{pulliam-1988}; and networks of such
+patches are called metapopulations, an idea usually traced to Levins
+\parencite{levins-1969}.\note{all three read in abstract only; Levins's
+abstract does not use the word} Mammals do not go far. The median distance
+from birthplace to breeding place in plant-eating and omnivorous mammals
+grows as $1.45\,M^{0.54}$ kilometres, with the mass in kilograms
+\parencite[table~2]{sutherland-2000}: a little under a kilometre for an
+animal of 400 grams.
+
+For animals moving in random directions on a plane, the expected number
+crossing a line, per unit of its length and of time, is twice the density
+times the speed divided by $\pi$, counting both directions
+\parencite[eq.~32]{hutchinson-2007}; half of that crosses each way. It
+is the geometry of the kinetic theory of gases.
 
 \begin{inmodel}[Built]
 The model's world is a hexagon cut from a landscape that continues beyond
@@ -417,7 +490,9 @@ again within ten days, which is what random walkers crossing a line do.%
 With the hourly tick, immigration fell by more than half, to about 580
 animals a year: an animal that is asleep goes nowhere.
 
-The liberties: the landscape outside is statistically a copy of the
+The liberties: the band's width is a month of wandering, not the
+lifetime dispersal that is measured in real mammals. The landscape
+outside is statistically a copy of the
 region, since the immigrants are copies of its own animals, so a poor region
 gets too little help. The time constants are chosen, and there is no wall
 to bounce off. Before the band there was the wrapped world, in which an
