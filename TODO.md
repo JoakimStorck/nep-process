@@ -748,7 +748,12 @@ och med sluttillståndet bitvis.
    samlat (0411, ~4 ms per dygn); sektorsummorna en gång per synrunda
    (0412, ~8 %). Vägkostnaden samlad prövades och drogs tillbaka (0413,
    ingen mätbar vinst). *Kvar:* anspråken och valet som en kärna över alla
-   djur, det enda som ger mer än en till två procent. Väntar på beslut.
+   djur, det enda som ger mer än en till två procent. *Beslutat 6 december
+   (användaren):* bygg den, och följandets siktprov samlat först om det är
+   billigt. Mätt med 3 000 djur (`runs/takter/cprofmanga.py`): kostnaden är
+   linjär, omkring 0,2 ms per djur och tick, och 95 % är Python per djur.
+   Rörelsen med betet efter steget tar 27 %, besluten 23 %, följandet 20 %,
+   synen 9 % och kroppen 9 %.
 6. **E5** ägarskapet till store. *Bedömt olönsamt* så länge besluten är
    Python (0413: läsningen genom store tre gånger dyrare än attributet).
    Byggs efter E4-kärnan, om den byggs.
@@ -758,7 +763,6 @@ och med sluttillståndet bitvis.
 
 | beslut | paket | var det står |
 |---|---|---|
-| P12 vidare: anspråken och valet som en kärna över alla djur (stort, objektbundna delar kvar i Python) och därefter E5, eller stanna vid ~290 ms per dygn i `oppen6-256` | P12 | KRONIKA 0413 |
 | granskningens åtgärdslista: H0–H6 klara (0282–0286), 0281 avvisad; H7–H11 i P4 (skissat i geologin 7.10, bygget godkänt 1 december); H12 har källa (Reich 2008) | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
@@ -766,7 +770,6 @@ och med sluttillståndet bitvis.
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
-| långkörningen i `oppen6-256`: beståndet når över 3 000 djur på 3–8 år utan krasch, och ett år tar då 8–13 timmar; låta de fyra körningarna i `runs/natt-150-0427` gå vidare för att se kraschen, stoppa dem, eller sänka `max_antal` | P5 | `rapporter/2026-12-06-faunan-natten.md` 3.7 |
 
 ---
 

@@ -2,8 +2,8 @@
 
 *Försöksrapport. nep-process, natten 5–6 december 2026, koden 0425–0429
 (da5d509, 03c19e4, 5d83a28, 7e02e15). **Status: slutlig för mätningarna på ett år.**
-Långkörningen (avsnitt 3.7) är avläst 6 december kl. 07 vid år 3,4–9,2,
-och den går fortfarande (`runs/natt-150-0427`).*
+Långkörningen (avsnitt 3.7) stoppades 6 december kl. 09.10, när tre av
+fyra körningar hade nått taket på 8 192 djur.*
 
 ---
 
@@ -234,8 +234,9 @@ stoppades 01:52.
   1 000 och 3–5 s vid 3 000. Vid 3 000 tar ett simulerat år 8–13 timmar.
 - Körningarna på 0425 stoppades 01:52, så att processorn går till
   körningarna på 0427. Loggarna finns kvar i `runs/natt-150`.
-- Om beståndet kraschar efter boomen, som i alla tidigare körningar (P5:
-  "boom och krasch"), är ännu inte sett.
+- Ingen krasch kom. Vid stoppet kl. 09.10 hade frö 2, 3 och 4 nått taket
+  (8 193–8 194 djur vid månad 43, 79 och 102), och frö 1 hade 7 409 djur
+  vid månad 114. En tick tog då 3,7–5,6 s.
 - Avläsningen kl. 02 underskattade beståndet. Skriptet läste `n_fauna=`
   som ett eget fält, och över 999 djur smälter fältet ihop med talet.
 
@@ -300,16 +301,14 @@ reglering. Den här natten ändrade bara det förra.
 3. **Invandrarnas första månader.** Mät var de svälter (avstånd från randen,
    den egna cellens bladmassa) och om gruppen från 0390 håller ihop.
 4. **Långkörningen.** 150 år i `oppen6-256` går inte med dagens reglering.
-   Vid 3 000 djur tar ett år 8–13 timmar. Körningarna i
-   `runs/natt-150-0427` går vidare tills de stoppas. Det de kan visa nu är
-   om och när kraschen kommer. Boomen är P5:s egentliga problem
+   Vid 3 000 djur tar ett år 8–13 timmar. Körningarna stoppades vid taket
+   (användaren 6 december). Boomen är P5:s egentliga problem
    (regleringen), inte en fråga om räknetid.
 
 **Beslut som väntar på användaren** (står också i TODO.md 4):
 
 - Om sökrörelsen ska byggas före vilan, som är den sista delen av
   tidsbudgeten (P5 punkt 3).
-- Om långkörningen ska få gå vidare, stoppas eller köras med lägre
-  `max_antal`.
+- ~~Om långkörningen ska få gå vidare~~: stoppad 6 december.
 - Hungern ur tarmen står som *Förslag* i `docs/metabolismen.md` 3 och
   byggs bara om en källa ger formen.
