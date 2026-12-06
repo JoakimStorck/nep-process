@@ -85,7 +85,7 @@ chapin-2003	hamtverktyg	underlag
 chapin-2011	post	underlag		
 chow-1959	post	underlag		
 christensen-1995	sammanfattning	underlag		
-cime-testing	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
+cime-testing	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: ERS, ERP, PEM, baselines
 cliff-1999	sammanfattning	gissad		
 codd-1968	post	gissad		
 collalti-2019	sammanfattning	underlag		
@@ -184,7 +184,7 @@ grimm-2005book	post	gissad
 grimm-2006	post	gissad		
 grimm-2010	post	gissad		
 grimm-2012	post	gissad		
-grimm-2014	post	gissad		
+grimm-2014	post	gissad		maskingranskad 6 dec (omg. 15): anm: finns som refs/inkommande/2014Grimmetal.pdf, läst; 'have a format' överdriver bruket (s. 129, 131); noten kan strykas
 grimm-2020	fulltext	gissad		maskingranskad 6 dec: stämmer
 gutschick-1981	sammanfattning	underlag		
 hack-1957	fulltext	underlag		
@@ -249,8 +249,8 @@ king-1990	sammanfattning	underlag
 kingsland-1985	post	gissad		
 kious-1996	fulltext	underlag		
 kirchner-1989	post	gissad		
-kirchner-2006	fulltext	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: fulltext (refs/inkommande); "right answers for the right reasons" s. 1; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 6
-kleiber-1932	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 6
+kirchner-2006	fulltext	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: fulltext (refs/inkommande); "right answers for the right reasons" s. 1; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 6; maskingranskad 6 dec (omg. 16): ja: rad 20–23 och 138; [2] s. 1, [10], [13], [20]
+kleiber-1932	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 6; maskingranskad 6 dec (omg. 16): ja: januari 1932; 0,74/0,73, '¾ power'; ringduva 0,15 kg till stut 679 kg
 klimes-1997	post	underlag		
 kloeden-1992	post	gissad		
 knapp-2001	sammanfattning	underlag		
@@ -313,7 +313,7 @@ manzoni-2010	sammanfattning	underlag
 mariotti-2008	sammanfattning	underlag		
 mark-1984	post	underlag		
 martin-2007	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: del 1: entity/component systems i spelutveckling, Dungeon Siege; talar om spel, inte ordagrant engines
-matsumoto-1998	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
+matsumoto-1998	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: svagt: period och frö tekniskt; förtryck
 matthew-1995	sammanfattning	underlag		
 mattson-1980	sammanfattning	underlag		
 maxis-1992	post	gissad		maskingranskad 6 dec: stämmer
@@ -325,7 +325,7 @@ mckinnon-2013	sammanfattning	underlag
 mcnaughton-1997	sammanfattning	underlag		
 meentemeyer-1978	sammanfattning	underlag		
 melillo-1982	sammanfattning	underlag		
-meyer-1992	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
+meyer-1992	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: förnamn, metod, historikrutan stämmer
 middleton-1997	post	underlag		
 miller-1986	sammanfattning	underlag		
 minamino-2014	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
@@ -334,7 +334,7 @@ mitchell-1993	fulltext	gissad
 mitchell-1996	post	gissad		
 mock-2008	post	underlag		
 mokany-2006	sammanfattning	underlag		
-monniaux-2008	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
+monniaux-2008	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: s. 1, 12, 14 (arXiv v5)
 monteith-1965	post	underlag		
 monteith-1972	sammanfattning	underlag		
 montgomery-2002	fulltext	underlag		
@@ -357,14 +357,14 @@ noaa-2023	post	gissad
 noaa-nd	fulltext	underlag		
 nobelprize-1961	fulltext	underlag		
 north-1981	fulltext	underlag		
-nygard-2011	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 6
+nygard-2011	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 6; maskingranskad 6 dec (omg. 16): anm: problemet är förlorade skäl bakom beslut; 'architecturally significant' beslut, inte varje
 nystrom-2014	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: Game Loop: extrapolation framåt; variabelt steg 'non-deterministic and unstable'; maskingranskad 6 dec (omg. 14): ja: kap. Component (komponenter i stället för arv) och Spatial Partition (O(n²), rutnät med lista per cell)
 ocallaghan-1984	post	underlag		
 ofria-2004	post	gissad		
 oki-2006	sammanfattning	underlag		
 olson-1963	post	underlag		
-oneill-2014	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
-oreskes-1994	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: verifiering omöjlig i öppna system; "at best confirmation"; framtida observationer
+oneill-2014	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: tryckt s. 7
+oreskes-1994	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: verifiering omöjlig i öppna system; "at best confirmation"; framtida observationer; maskingranskad 6 dec (omg. 16): ja: avsnittet Calibration of Numerical Models; fil utan sidnummer
 otero-2018	fulltext	underlag		maskingranskad 6 dec: stämmer
 pacala-1996	post	gissad		
 packard-1988	post	gissad		
@@ -402,7 +402,7 @@ purves-2013	post	gissad
 quasar-2018	post	gissad		
 raes-2012	fulltext	underlag		maskingranskad 6 dec: stämmer
 rafler-2011	sammanfattning	gissad		
-randall-2007	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
+randall-2007	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): anm: s. 607 'a few centuries', 'partially adjust'; 'for this reason' är kapitlets; maskingranskad 6 dec (omg. 16): ja: s. 591, 596, 607, 619; värme, vatten, rörelsemängd; 'most'
 rasmussen-1990	post	gissad		
 ray-1991	post	gissad		
 redfield-1958	fulltext	underlag		
@@ -423,7 +423,7 @@ roe-2005	fulltext	underlag
 roering-1999	sammanfattning	underlag		
 rosenblatt-1994	sammanfattning	underlag		
 rosenthal-1979	post	gissad		
-rosinski-1997	sammanfattning	gissad		
+rosinski-1997	sammanfattning	gissad		maskingranskad 6 dec (omg. 15): ja: bara sammanfattning; avrundningsfelens tillväxt stämmer
 ruimy-1994	sammanfattning	underlag		
 ruimy-1999	sammanfattning	underlag		
 ryan-1997	sammanfattning	underlag		
@@ -433,8 +433,8 @@ sage-2004	sammanfattning	underlag
 sala-1988	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 saltelli-2008	post	gissad		
 samet-2006	post	gissad		
-sandve-2013	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
-sargent-2013	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 5
+sandve-2013	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: regel 3 och 4, s. 2
+sargent-2013	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 5; maskingranskad 6 dec (omg. 15): anm: bara sammanfattning; bär inte definitionerna, citera sargent-2010 (s. 166)
 saugier-2001	post	underlag		
 sausen-1988	post	gissad		
 saxton-2006	sammanfattning	underlag		
@@ -468,7 +468,7 @@ sitch-2003	sammanfattning	gissad
 smhi-nd	fulltext	underlag		
 smil-2001	post	underlag		
 smith-1999	sammanfattning	underlag		
-smith-2001	fulltext	gissad		
+smith-2001	fulltext	gissad		maskingranskad 6 dec (omg. 15): ja: s. 627, 2000 år från bar mark
 smith-2014	post	gissad		maskingranskad 6 dec: stämmer
 soros-2014	post	gissad		
 stanley-2002	fulltext	gissad		maskingranskad 6 dec (omg. 8): avsnitt 2.2 nästan ordagrant
@@ -874,19 +874,19 @@ hill-2008	fulltext	underlag		maskingranskad 6 dec (omg. 14): ja: s. 34: modern v
 yang-2011	fulltext	underlag		maskingranskad 6 dec (omg. 14): anm: In 1998, McKeeman coined the term stämmer; definitionen stämmer; 'compiler writers' är inte källans ord för användarna av termen
 gustafson-1988	sammanfattning	underlag		
 higham-1993	sammanfattning	underlag		
-baker-2015	fulltext	utgivarens pdf (gmd.copernicus.org, CC BY); läst s. 2829–2831 (sammanfattning, avsnitt 1–2 och början av 3)		
-lee-2015	fulltext	utgivarens html (jasss.org/18/4/4.html), text i k05/txt/lee-2015.txt; läst st. 2.1–2.16, 4.4–4.5 och bilaga B; ingen pdf sparad		
-oberkampf-2002	fulltext	Sandiarapporten SAND2002-0529 från OSTI (osti.gov/servlets/purl/793406); läst s. 8, 14–15, 18 och referenslistan; tidskriftsversionen (Prog. Aerosp. Sci. 38: 209–272) ej läst		
-sargent-2010	fulltext	konferensens eget arkiv (informs-sim.org/wsc10papers/016.pdf); läst s. 166–169 och sökt hela texten efter Roache, Boehm, Blottner, equations		
-wilson-2014	fulltext	utgivarens pdf (journals.plos.org); läst s. 2–4 (ruta 1, avsnitten om versionshantering och Plan for mistakes)		
+baker-2015	fulltext	utgivarens pdf (gmd.copernicus.org, CC BY); läst s. 2829–2831 (sammanfattning, avsnitt 1–2 och början av 3)		maskingranskad 6 dec (omg. 15): anm: s. 2831 'quite important'; s. 2829 'same machine and processor counts' — bär inte ändrat processorantal eller omstart; statistiska testet stämmer
+lee-2015	fulltext	utgivarens html (jasss.org/18/4/4.html), text i k05/txt/lee-2015.txt; läst st. 2.1–2.16, 4.4–4.5 och bilaga B; ingen pdf sparad		maskingranskad 6 dec (omg. 15): anm: st. 1.3, 2.13, bilaga B stämmer; formeln har s²/δ, bär inte kvadratlagen; 'of little use' och 'its uncertainty' står inte
+oberkampf-2002	fulltext	Sandiarapporten SAND2002-0529 från OSTI (osti.gov/servlets/purl/793406); läst s. 8, 14–15, 18 och referenslistan; tidskriftsversionen (Prog. Aerosp. Sci. 38: 209–272) ej läst		maskingranskad 6 dec (omg. 15): ja: åtskillnaden s. 14, 18; Patrick s. 5; frasen 'equations right' och 'usually credited' finns inte
+sargent-2010	fulltext	konferensens eget arkiv (informs-sim.org/wsc10papers/016.pdf); läst s. 166–169 och sökt hela texten efter Roache, Boehm, Blottner, equations		maskingranskad 6 dec (omg. 15): ja: s. 166 definitionerna; ej citerad i kapitlet
+wilson-2014	fulltext	utgivarens pdf (journals.plos.org); läst s. 2–4 (ruta 1, avsnitten om versionshantering och Plan for mistakes)		maskingranskad 6 dec (omg. 15): anm: s. 4 rätt; 'keeping the output of a known good run' står inte så
 hatton-1997	fulltext	författarens egen version (leshatton.org, 'Version 2nd Apr 97, for CS & E'); läst sammanfattningen och avsnittet om T2; tidskriftens sidnummer ej sedda		
-salmon-2011	fulltext	författarens sida (thesalmons.org/john/random123); läst s. 1–2 och avsnittet om API och atom-id		
+salmon-2011	fulltext	författarens sida (thesalmons.org/john/random123); läst s. 1–2 och avsnittet om API och atom-id		maskingranskad 6 dec (omg. 15): anm: s. 1 seriellt beroende; slutsatsen om upprepning är kapitlets
 lecuyer-2007	fulltext	författarens sida (iro.umontreal.ca/~lecuyer); läst s. 1–3 (sammanfattning, inledning, avsnitt 2)		
 hong-2013	sammanfattning	bara sammanfattningen, ur Crossrefs post; journals.ametsoc.org gav 403		
-chamberlin-1890	fulltext	underlag		
-fanelli-2010	fulltext	underlag		
-schmidt-2017	fulltext	underlag		
-iooss-2015	fulltext	underlag		
+chamberlin-1890	fulltext	underlag		maskingranskad 6 dec (omg. 16): anm: s. 93; bär flera hypoteser samtidigt, 'some … will die', snarare än 'hypotheses that can fail'
+fanelli-2010	fulltext	underlag		maskingranskad 6 dec (omg. 16): ja: 2434; 2045 (84 %) 'positive or partial support'; s. 1, 3, 7
+schmidt-2017	fulltext	underlag		maskingranskad 6 dec (omg. 16): ja: s. 3207 och 3219; närliggande parameterindelning s. 3208
+iooss-2015	fulltext	underlag		maskingranskad 6 dec (omg. 16): ja: läst i förtrycket arXiv 1404.2405v1, s. 1
 fanelli-2012	sammanfattning	underlag		
 hourdin-2017	sammanfattning	underlag		
 mauritsen-2012	sammanfattning	underlag		

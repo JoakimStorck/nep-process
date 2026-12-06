@@ -13,8 +13,11 @@ does one know that the simulation computes what one believes it computes?
 There are two questions hidden in that one, and they are usually kept
 apart. \emph{Verification} asks whether the program solves the model's
 equations correctly; \emph{validation} asks whether the model resembles
-the world \parencite{sargent-2013, oberkampf-2002}. In a phrase usually
-credited to Patrick Roache, the first is solving the equations right and
+the world \parencite{sargent-2010, sargent-2013, oberkampf-2002}. The
+first, as Patrick Roache is cited as putting it, is a matter of
+mathematics and the second a matter of
+physics \parencite[pp.~8, 18]{oberkampf-2002}; in a phrase often quoted,
+the first is solving the equations right and
 the second is solving the right equations
 \parencite{roache-1998a, roache-1998b}.\note{Roache not read; no source
 that has been read contains the phrase} The
@@ -30,7 +33,7 @@ statistics that tell an effect from noise.
 Those who model the Earth's cycles of water, carbon and nitrogen present
 budgets: every pool and every flow in and out. The global nitrogen
 budget, with its entries for lightning,
-bacteria, fertiliser factories and rivers, is a famous example
+bacteria, fertiliser factories and rivers, is one example
 \parencite{galloway-2004}. In nature the entries are estimates, and what
 is left over is assigned to whatever cannot be measured; in a model every
 entry is known, and the remainder should be nought. A budget that does not
@@ -80,10 +83,9 @@ negative, every living organism has a unique identity, the books balance.
 Stating such conditions in the program and having them checked as it runs
 is an old idea in
 software; Bertrand Meyer built a method on it and called it design by
-contract \parencite{meyer-1992}. Ecological modellers have a format,
-TRACE, for documenting how a
-model was tested alongside how it was built \parencite{grimm-2014}.\note{Grimm
-2014 not read}
+contract \parencite{meyer-1992}. A format, TRACE, has been proposed to
+ecological modellers for documenting how a
+model was tested alongside how it was built \parencite{grimm-2014}.
 
 \begin{inmodel}[Built]
 The model's suite has seventeen checks, all of which only read and none of
@@ -114,7 +116,8 @@ number, the \emph{seed}: the same seed gives the same
 sequence \parencite{oneill-2014, matsumoto-1998}. This is what makes a stochastic simulation repeatable, but the seed
 is not enough. Repeating a run also takes the same program and the same
 versions of everything it depends on \parencite{sandve-2013}, the same
-order of the random draws \parencite{salmon-2011}, and the same
+order of the random draws, since each number an ordinary generator
+gives depends on the one before \parencite{salmon-2011}, and the same
 floating-point operations \parencite{monniaux-2008}. And since
 the system is chaotic, two runs that differ in anything at all soon
 follow different histories.
@@ -140,12 +143,13 @@ whether that version had uncommitted changes, and the scenario.
 
 \section{The bit-identical trajectory}
 
-Programmers test for regressions by keeping the output of a known good
-run and comparing the output after each
-change \parencite[p.~4]{wilson-2014}. In climate modelling it
-has been usual to demand identical bits after a restart or a
-change in the number of
-processors \parencite{cime-testing, baker-2015}. The demand is hard to
+Programmers test for regressions: tests rerun after every change to
+check that the program's behaviour has not altered, often by comparing
+its output with earlier results that are
+trusted \parencite[p.~4]{wilson-2014}. In climate modelling identical
+bits have long been prized \parencite{baker-2015}, and the test suite
+shared by two of the large models demands them after a restart or a
+change in the number of processors \parencite{cime-testing}. The demand is hard to
 meet across compilers
 and machines, where the same formula may be rounded
 differently \parencite{monniaux-2008} and a difference the size of the
@@ -184,19 +188,19 @@ side by side (Chapter~\ref{ch:organisms-as-data}).
 
 A simulation that starts far from its settled state needs time before its
 averages mean anything, and the data from that run-in are thrown away;
-climate models are spun up for centuries for this
-reason \parencite[p.~607]{randall-2007} and vegetation models for longer
-still, two thousand years from bare ground in one
-case \parencites[p.~627]{smith-2001}{law-2015}.\note{Law 2015 not read}
+climate models are run for a few centuries before the experiment proper
+begins \parencite[p.~607]{randall-2007}, and one vegetation model for
+two thousand years from bare
+ground \parencites[p.~627]{smith-2001}{law-2015}.\note{Law 2015 not read}
 Independent replicates, runs with
 different seeds, give the variance, and the number needed is set by the
 spread of the results and the size of the difference
-sought \parencite{lee-2015}; by the usual rule it grows with the
+sought \parencite{lee-2015}. By the textbook rule it grows with the
 square of the ratio between the two. Significance
-tests are of little use here, because with enough runs any difference,
-however small, becomes ``significant''; the size of the effect and its
-uncertainty are
-what count \parencite{white-2014, lee-2015}.\note{White 2014 not read}
+tests can mislead here, because with enough runs even a minute
+difference becomes ``significant''; many argue that the size of the
+effect is
+what counts \parencite{lee-2015, white-2014}.\note{White 2014 not read}
 And skewed
 distributions are better described by their percentiles than by their
 mean.

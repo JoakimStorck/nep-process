@@ -50,16 +50,17 @@ The audit mattered because of what the work on water had just shown. Time
 after time the outcome had been decided by a constant without a source,
 and when such constants were exchanged for physics and data the vegetation
 moved by a factor of two or more. The water a plant spent per kilogram of
-growth went from 1\,740 kilograms to 200, level with the 180--300 that
-follow from the water productivity of field crops
-\parencite[p.~240]{steduto-2012} at an evaporative demand of three to five
-millimetres a day.
+growth went from 1\,740 kilograms to 200, level with the roughly 180--300
+that follow from a mid-range water productivity for C3 field crops, 17
+grams of dry matter per square metre in a range of 14 to 20
+\parencite[p.~240]{steduto-2012}, at an evaporative demand of three to
+five millimetres a day.
 \end{inmodel}
 
 \figplaceholder{06-4}{The price of carbon in water before and after the
 sourceless constants were replaced: from 1\,740 to 200 kilograms of water
 per kilogram of dry matter, against the range that follows from the
-water productivity of field crops.}
+water productivity of C3 field crops.}
 
 One stand-in remains, and the rule about it is strict. Seedlings in the
 model are held back by a crowding term that does the work of a mechanism
@@ -72,8 +73,8 @@ number and behaves like a number, but it cannot be held against anything
 outside the model, and so it cannot be set wrongly in a way that anyone
 notices. The model's heights were once unitless, and the fall of
 temperature with altitude was chosen for what it did to the plants'
-growth instead of the 6.5 degrees per kilometre of the standard
-atmosphere \parencite[p.~223]{allen-1998}.
+growth instead of the constant lapse rate of 6.5 degrees per
+kilometre \parencite[p.~223]{allen-1998}.
 
 \section{Numbers from the literature}
 
@@ -81,8 +82,8 @@ Much of what physiology knows about animals comes as \emph{allometries}:
 power laws in body mass. Max Kleiber found in 1932 that metabolic rate
 rises with mass to the power of about three quarters, from dove to
 steer \parencite{kleiber-1932}, and the same form has since been fitted
-to stride, lifespan and
-sleep \parencite{heglund-1988, savage-2007, peters-1983}.\note{Peters
+to stride, to lifespan and to the ratio of sleep to
+waking \parencite{heglund-1988, peters-1983, savage-2007}.\note{Peters
 1983 not read} An allometry is
 an empirical line through many species, with scatter around it. And every
 number from a source has a domain of validity, the species, sizes and
@@ -129,9 +130,9 @@ model's code, to an animal moving in the image.}
 
 \section{Derived, calibrated and chosen}
 
-Modellers usually sort their parameters into physical constants, measured
-values, calibrated values, which have been adjusted until the model hits
-some data, and free ones. A sensitivity analysis shows which of them
+A model's parameters range from physical constants through measured
+values to those constrained by neither, which are adjusted until the
+model hits some data \parencite{schmidt-2017}. A sensitivity analysis shows which of them
 matter \parencite{iooss-2015, saltelli-2008}.\note{Saltelli 2008 not
 read} A calibrated number carries a debt. Agreement with the data a model
 was tuned to is no evidence for the
@@ -175,16 +176,17 @@ poor. The area of a cell, no.
 
 \section{Built, measured, decided, proposed, falsified}
 
-Science advances by setting up hypotheses that can fail and letting
-them \parencite{chamberlin-1890, platt-1964}. It is worse at remembering
+Science advances by keeping several hypotheses in play at once and
+letting the weaker ones die \parencite{chamberlin-1890, platt-1964}. It is worse at remembering
 the failures. Negative results are published less often than positive
 ones: of 2\,434 papers that said they had tested a hypothesis, 84 per
-cent reported support for it \parencite{fanelli-2010}, and the
+cent reported full or partial support for it \parencite{fanelli-2010}, and the
 unpublished remainder is what Robert Rosenthal called the file
 drawer \parencite{rosenthal-1979}.\note{Platt and Rosenthal not read;
 they stand for what their titles carry}
-Software engineers meet the same problem and answer it by recording each
-decision together with its context \parencite{nygard-2011}. Ecological modellers have developed
+Software engineers meet a related problem, the lost reasons behind old
+decisions, and answer it by recording each significant decision together
+with its context \parencite{nygard-2011}. Ecological modellers have developed
 standard forms for describing a model and for documenting how it was
 developed and tested (Chapter~\ref{ch:ecology-in-silico}) \parencite{grimm-2006, grimm-2014}.
 
