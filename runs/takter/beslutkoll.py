@@ -41,7 +41,7 @@ VARM är antal tick före första provet, PROV antal prövade steg, VAR
 avståndet mellan dem i tick (förval 1). Med `SJALV=1` går båda sidor
 referensvägen, som kontroll av verktyget självt.
 """
-import copy, os, struct, sys
+import copy, gc, os, struct, sys
 R = os.environ.get("REPO", "/home/joc/code/nep-process"); sys.path.insert(0, R); os.chdir(R)
 scen, seed, varm, prov = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 var = int(sys.argv[5]) if len(sys.argv) > 5 else 1
@@ -192,6 +192,11 @@ for t in range(prov):
         stat["stegfel"] += 1
         print(f"prov {t}: tillståndet efter steget skiljer i",
               [k for k in ea if ea[k] != eb.get(k)], flush=True)
+    # Kopian släpps genast (0447): den bär hela världen och floran, och
+    # utan det växer minnet för varje prov tills maskinen tar slut.
+    del ref, A, B, ea, eb, krok_ref
+    _ = None
+    gc.collect()
     for _ in range(var - 1):
         pop.step()
 print(f"{scen} frö {seed}, {prov} prov från tick {varm}, var {var}:e: "

@@ -2873,6 +2873,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0444~~ | faunans läge och cell skrivs till store i ett svep efter rörelsepasset, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 317,8 → 308,4 ms/tick (−3,0 %) |
 | ~~0445~~ | kroppens indata i tabellen: tretton kolumner, `BodyStepInput` en vy över djurets rad; kroppspasset hämtar blocket i svep, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 302,2 → 297,5 ms/tick (−1,5 %) |
 | ~~0446~~ | efterarbetet efter rörelsen i kärna: smältningen, tarmens bokföring, aktiviteten och kroppens indata för alla djur; världsanropen kvar i djurens ordning, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 302,8 → 295,5 ms/tick (−2,4 %) |
+| ~~0447~~ | `beslutkoll.py` släpper kopian efter varje prov: minnet växte utan gräns i `oppen6-256` | instrument, P12 | **klart**, se nedan — toppen 3,5 GB över 24 prov |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3108,6 +3109,22 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Beslutkoll släpper kopian (0447)
+
+Instrument. Ingen kod i simuleringen ändras.
+
+`beslutkoll.py` djupkopierar populationen före varje prov, och kopian
+hölls kvar av fångsten, krokloggen och slingans sista variabel. I
+`oppen6-256` växte minnet för varje prov; det är den troliga förklaringen
+till körningen som dog tyst vid 0433, och samma fel i `efterkoll.py` tog
+minnet slut på maskinen två gånger vid 0446. Nu släpps kopian och
+skräpsamlaren körs efter varje prov.
+
+**Mätt** (`/usr/bin/time -v`, `oppen6-256` frö 2, vart fjärde tick): 12
+prov toppade på 6,4 GB med bara kopian släppt, 24 prov på 3,5 GB när
+också slingans sista referens släpptes; 0 fel i båda. Störd körning i
+`oppen6`, 80 prov: 0 fel, som förut.
 
 ### Efterarbetet efter rörelsen i kärna (0446)
 
