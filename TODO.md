@@ -754,9 +754,12 @@ och med sluttillståndet bitvis.
    linjär, omkring 0,2 ms per djur och tick, och 95 % är Python per djur.
    Rörelsen med betet efter steget tar 27 %, besluten 23 %, följandet 20 %,
    synen 9 % och kroppen 9 %. *Klart:* följandet (0430, −16 %), tuggorna
-   (0431, −12 %), alltså 500 → 380 ms per tick med 3 000 djur. *Nästa:*
-   E4a–E4d enligt `docs/varldens-skala.md` 2.5 ("E4, beslutskedjan").
-   Bygget görs i en egen chatt (användaren 6 december).
+   (0431, −12 %), alltså 500 → 380 ms per tick med 3 000 djur. *E4a
+   klart* (0432–0433): valet och efterarbetet i `beslut_karna.py`,
+   bitlikt (`runs/takter/beslutkoll.py`), men utan vinst med 3 000 djur
+   (362 → 364 ms per tick): insamlingen ur djuren kostar lika mycket som
+   valet den ersätter. *Nästa:* E4b–E4d, eller arrayformen för det
+   insamlingen bär (se beslutet i avsnitt 4).
 6. **E5** ägarskapet till store. *Beslutat 6 december (användaren):
    arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger
@@ -770,6 +773,7 @@ och med sluttillståndet bitvis.
 
 | beslut | paket | var det står |
 |---|---|---|
+| E4a gav ingen vinst med 3 000 djur, för att tillståndet bärs till och från kärnan. Fortsätta med E4b–E4c i samma form (mer i kärnan, mer att bära), eller först ge det insamlingen bär arrayform (`hunger`, kroppens djup, sektorfälten, planen)? Claude föreslår det senare. | P12 | `docs/varldens-skala.md` 2.5, "E4a byggt" |
 | granskningens åtgärdslista: H0–H6 klara (0282–0286), 0281 avvisad; H7–H11 i P4 (skissat i geologin 7.10, bygget godkänt 1 december); H12 har källa (Reich 2008) | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |

@@ -2863,6 +2863,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0429~~ | den torra vägens kedja (0427) i en numbakärna, prestanda, bitlik | prestanda | **klart**, se nedan — 26,7 → 25,0 ms/tick i rökprovet |
 | ~~0430~~ | följandets siktprov (0425) samlat över paren, prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 500 → 419 ms/tick, rökprovet 23,7 → 19,9 |
 | ~~0431~~ | tuggorna för alla djur i en kärna (P12 E3 vidare), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 429 → 380 ms/tick |
+| ~~0433~~ | valet och efterarbetet för alla djur i en kärna (P12 E4a), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — bitlikt, men ingen vinst med 3 000 djur (362 → 364 ms/tick); `oppen6` 8,0 → 7,65 |
 | ~~0432~~ | arbitreringens bokföring (`--stats`) lindade `Agent._valj_anspravk` och skulle tystna när valet görs i en kärna; nu en krok efter valet, `agent.EFTER_VALET` | instrument, P12 | **klart**, se nedan — bitprovet diff 0 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
@@ -3094,6 +3095,84 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Valet och efterarbetet i en kärna (0433)
+
+P12, etapp E4a (`docs/varldens-skala.md` 2.5). Prestanda och bitlik.
+**Utfallet är ingen vinst med 3 000 djur.**
+
+**Ändringen.**
+- `Agent.plan_actions` är delad. `_plan_fore_valet` är steg 2–9
+  (temperaturen, grannen, minnena, sällskapsbehovet, anspråken), flyttade
+  oförändrade, och båda vägarna anropar den. Valet (`_valj_anspravk`) och
+  efterarbetet står kvar i `plan_actions`, som äger semantiken.
+- `beslut_karna.py`: anspråken packas till en array (djur × anspråk ×
+  fält) med namnen som koder. `valj_kernel` gör `styrning.valj`, den
+  vilandes filter och kandidaterna. `np.cos` och `np.sin` räknas i numpy
+  över hela matrisen. `vag_kernel` gör vägkostnaden (med
+  `kostnad_vag_kernel`), profilen, bundenhetens marginal, `thrust_min` och
+  `explore_mult`, väckningen, den vilandes nollor, födan under djuret och
+  per sektor, och utforskningens dämpning.
+- `Population._beslut_i_karna` samlar anspråken djur för djur, anropar
+  kärnorna och skriver utfallet i djuren i samma följd som `plan_actions`,
+  med kroken `EFTER_VALET` (0432) på samma ställe.
+- `BESLUT_I_KARNA = False` väljer referensvägen. Den används också på
+  torus och utan vatten.
+
+**Varför valen kan göras efteråt.** Inget i `_plan_fore_valet` läser ett
+annat djurs `_sittande`, `_bunden_*`, `_vackt` eller `_dir_*`, och inget i
+planvägen drar slumptal.
+
+**Mätt, bitlikheten:**
+- `runs/takter/beslutkoll.py` (det nya E0-verktyget för besluten) kopierar
+  populationen, kör steget med `plan_actions` på kopian och med kärnan på
+  originalet, och jämför planen och fjorton fält per djur bitvis och med
+  typ, vad kroken ser, och tillståndet efter steget. Med `STOR=1` får båda
+  sidor påhittade anspråk på flykt, jakt och parning, djur utan sektorer
+  och djur utan födoaggregat. 0 avvikelser i alla:
+
+  | körning | djurtick | grenar utöver vardagen |
+  |---|---|---|
+  | `oppen6` frö 1, 90 dygn, vart tredje tick | 40 703 | svält 226, nedkylning 27, parning 7, väckta 223 |
+  | `oppen6` frö 3, störd, 90 dygn, vart tredje | 32 804 | flykt 1 298, parning 671, jakt 669, svält 277, utan sektorer 891 |
+  | `oppen6-256` frö 2, 30 dygn, vart sjätte | 10 442 | svält 54 |
+  | 3 000 djur, frö 1, tio prov | 30 448 | svält 30, nedkylning 13 |
+  | 3 000 djur, frö 2, störd, åtta prov | 24 253 | flykt 1 065, jakt 412, parning 397, utan sektorer 696 |
+
+  Den bundna bäringen var kandidat i ungefär hälften av djurticken och stod
+  kvar i knappt hälften av dem.
+- Verktyget prövat: med referensvägen på båda sidor (`SJALV=1`) ger det 0,
+  och en ulp inlagd i ett djurs `explore_drive` upptäcks.
+- Bitprovet mot 0239fc6 ger diff 0 i alla fyra körningarna (87, 86, 83 och
+  33 rader, med `--stats`), invariantsviten godkänd.
+- `dumpkoll.sh`: 15 arrayer bitvis lika i båda världarna, pop- och
+  livsloggen lika.
+
+**Mätt, farten** (referensträdet mot arbetsträdet, växelvis, två omgångar):
+- 3 000 djur: 362,2 och 361,1 ms per tick före, 364,6 och 363,8 efter.
+- `oppen6`, 56 djur, 1 200 tick: 8,0 och 8,0 före, 7,7 och 7,6 efter.
+- Beslutspasset med 3 000 djur: 86–92 ms per tick före, 92 efter. Kärnorna
+  tar 1,8 ms av dem, insamlingen ur djuren omkring 20 ms (6 µs per djur:
+  radens attribut 1,8, sektorfälten 0,8, `hunger` 0,6, kroppens djup 0,6,
+  `np.array` 0,45), och tillbakaskrivningen omkring 3 µs per djur.
+
+**Slutsats.** Valet i Python kostade lika mycket som att bära tillståndet
+till och från kärnan, och hälften av djuren vilar utan vinnare. Samma
+lärdom som mikroprovet 5 december och 0413. Kärnan står kvar som förval
+därför att E4b–E4d och E5 bygger på den och bitprovet då vaktar den; den
+kostar inget mätbart. Vad som tar bort transporten står i grunddokumentet.
+
+**Förbehåll:**
+- Verktyg som lindar `Agent._valj_anspravk` eller `_kostnad_vag`
+  (`runs/takter/vilbeslut.py`, `perklass.py`, `runs/p0395/tid.py`,
+  `runs/malavstand/probe_mal.py`, `runs/kalender/prof.py` nämner dem) ser
+  inte kärnvägen och ska sätta `BESLUT_I_KARNA = False`. De är inte
+  genomgångna.
+- Den första `beslutkoll`-körningen i `oppen6-256` dog utan utskrift när
+  tretton processer gick samtidigt. Ensam gick den igenom. Orsaken är inte
+  fastställd; minnet är det troliga (verktyget djupkopierar världen).
+- Flykt, jakt och parning med partner i sikte är bara prövade med
+  påhittade anspråk, eftersom scenarierna har växtätare.
 
 ### Bokföringen av valet i en krok (0432)
 

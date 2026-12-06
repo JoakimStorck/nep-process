@@ -10,9 +10,13 @@ import numpy as np
 
 from world import World, WorldParams, DYGN
 from mlp import MLPGenome
-from agent import Agent, AgentParams, DIAG_FLUX_INDEX, DIAG_LEDGER_INDEX, BETE_INGEN
+from agent import (Agent, AgentParams, DIAG_FLUX_INDEX, DIAG_LEDGER_INDEX, BETE_INGEN,
+                   ActionPlan, NATTENS_VACKARE)
+import agent as _agentmod
+import styrning
 import kropp_karna as kk
 import rorelse_karna as rk
+import beslut_karna as bk
 import grid as _grid_mod
 from genetics import (
     child_genome_from_parent,
@@ -512,6 +516,12 @@ BETE_ALLA_I_KARNA = True
 # **Nätets utdata avkodas samlat (0411).** `False` avkodar djur för djur i
 # `Agent.plan_actions`, referensvägen.
 AVKODA_SAMLAT = True
+# **Valet och efterarbetet i kärnan (P12 E4a, 0433).** `False` går djur för
+# djur genom `Agent.plan_actions`, referensvägen, som äger semantiken.
+# Kärnvägen går förbi `Agent._valj_anspravk` och `Agent._kostnad_vag`:
+# verktyg som lindar dem ska sätta `False`. Instrument som bara bokför valet
+# använder kroken `agent.EFTER_VALET`, som båda vägarna anropar.
+BESLUT_I_KARNA = True
 # Instrumentet för reservuttagen (`run_headless.instrument_reserv`) sätter en
 # funktion `(etikett, begärt, givet, reserven före)` här; kärnan bokför då
 # uttagen och passet lämnar dem i stegets ordning.
@@ -6008,8 +6018,13 @@ class Population:
         # float64-exp ger samma bitar för en matris som för ett tal (prövat
         # på 5 000 slumpade rader, numpy 2.4.2); bitprovet vaktar resten.
         _T = np.tanh(Y)
-        _S = (1.0 / (1.0 + np.exp(-Y[:, 1:5].astype(np.float64)))).tolist()
+        _Sa = 1.0 / (1.0 + np.exp(-Y[:, 1:5].astype(np.float64)))
+        _S = _Sa.tolist()
         _turn = _T[:, 0].tolist()
+        if (BESLUT_I_KARNA and not self.grid.torus
+                and getattr(self.world, "drainage", None) is not None):
+            return self._beslut_i_karna(ctx, alive, alive_slots, BC_list,
+                                        _T, _Sa, _S, _turn)
         for i, a in enumerate(alive):
             B0, C0 = BC_list[i]
             _h_dim = int(a._h.shape[0])
@@ -6027,7 +6042,90 @@ class Population:
             plan_slots=np.asarray(plan_slots, dtype=np.int32),
         )
 
-           
+    def _beslut_i_karna(self, ctx: "StepCtx", alive, alive_slots, BC_list,
+                        _T, _Sa, _S, _turn) -> DecisionBatch:
+        """
+        Beslutspasset med valet och efterarbetet i kärnan (P12 E4a, 0433,
+        prestanda, bitlik med `Agent.plan_actions` djur för djur).
+
+        1. Varje djur samlar sina anspråk i `Agent._plan_fore_valet`, i
+           djurens ordning. Inget där läser ett annat djurs val, så valen kan
+           göras efteråt.
+        2. `beslut_karna.valj_alla` väljer vinnaren, vägen och gör
+           efterarbetet för alla djur.
+        3. Utfallet skrivs i djuren i deras ordning, i samma följd som
+           `plan_actions` skriver: först valet (`_dir_prof`, `_sittande`,
+           `_bunden_*`), sedan instrumentens krok, sedan `_vackt`,
+           `_dir_food` och `_dir_vinnare`.
+
+        `_dir_food` är en vy i en matris som är ny varje tick; ingen skriver
+        i den.
+        """
+        w = self.world
+        fore = []
+        for i, a in enumerate(alive):
+            _h_dim = int(a._h.shape[0])
+            if _h_dim > 0:
+                _o = int(a.OUT_DIM)
+                a._h = _T[i, _o:_o + _h_dim].copy()
+            fore.append(a._plan_fore_valet(w, ctx, _turn[i], _S[i][3]))
+
+        # Nätets avkodade utdata som `plan_actions` får dem:
+        # (thrust, allow_move, allow_eat, explore_drive).
+        T4 = np.empty((len(alive), 4), dtype=np.float64)
+        T4[:, 0] = _Sa[:, 0]
+        T4[:, 1] = 1.0 - _Sa[:, 1]
+        T4[:, 2] = 1.0 - _Sa[:, 2]
+        T4[:, 3] = _Sa[:, 3]
+        VIN, U, KAND, PROF, NK, BIAS, DF, nfood, nang = bk.valj_alla(
+            w, alive, fore, BC_list, T4, NATTENS_VACKARE, styrning.LAMBDA,
+            styrning.N_NIVAER, styrning.HYSTERES)
+
+        vin = VIN.tolist()
+        Ul = U.tolist()
+        nk_l = NK.tolist()
+        bias_l = BIAS.tolist()
+        kand_l = KAND.tolist()
+        prof_l = PROF.tolist()
+        nf_l = nfood.tolist()
+        na_l = nang.tolist()
+        krok = _agentmod.EFTER_VALET
+        plans = []
+        for i, a in enumerate(alive):
+            anskrav, Tloc = fore[i]
+            v = vin[i]
+            if v < 0:
+                namn = ""
+                a._dir_prof = None
+            else:
+                namn = anskrav[v][0]
+                nk = nk_l[i]
+                if nk:
+                    a._bunden_baring = bias_l[i]
+                    a._bunden_namn = namn
+                    a._bunden_heading = float(a.heading)
+                    a._dir_prof = (tuple(kand_l[i][:nk]), tuple(prof_l[i][:nk]),
+                                   float(anskrav[v][2]), int(na_l[i]))
+                else:
+                    a._dir_prof = None
+            a._sittande = namn
+            if krok is not None:
+                krok(a, namn)
+            u = Ul[i]
+            a._vackt = u[5] != 0.0
+            nf = nf_l[i]
+            a._dir_food = DF[i, :nf] if nf else None
+            a._dir_vinnare = namn
+            B0, C0 = BC_list[i]
+            plans.append((a, ActionPlan(
+                turn=u[0], thrust=u[1], allow_move=u[2], allow_eat=u[3],
+                explore_drive=u[4], B0=float(B0), C0=float(C0),
+                Tloc=float(Tloc))))
+        return DecisionBatch(
+            plans=plans,
+            plan_slots=np.asarray([int(s) for s in alive_slots], dtype=np.int32),
+        )
+
     def _bete_alla(self, ctx: "StepCtx", rader, Ul) -> tuple[list, list] | None:
         """
         Betet för alla djur på en gång (P12, 0431, prestanda, bitlik med

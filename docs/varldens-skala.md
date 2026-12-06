@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1146,9 +1146,59 @@ veckotakten och timticken).
 - **E4d:** minnena (`_nb_mem`, `_hort`, `_flock_sett`) som kanttabeller,
   som förberedelse för E5.
 
-Jämförelseverktyget blir `runs/takter/beslutkoll.py`. Det kör
-`plan_actions` på kopior av djuren och jämför planen och sidoeffekterna
-fält för fält, som `kroppkoll.py` och `betekoll.py`.
+Jämförelseverktyget är `runs/takter/beslutkoll.py`. Det kör
+`plan_actions` på en kopia av populationen och jämför planen och
+sidoeffekterna fält för fält, som `kroppkoll.py` och `betekoll.py`.
+
+**E4a byggt (0432–0433), mätt** (6 december). Valet och efterarbetet görs
+för alla djur i `beslut_karna.py`; `Agent._valj_anspravk` och slutet av
+`plan_actions` står kvar och äger semantiken (`BESLUT_I_KARNA = False`).
+- `plan_actions` är delad: `_plan_fore_valet` (steg 2–9) samlar anspråken
+  djur för djur och används av båda vägarna. Inget där läser ett annat
+  djurs val, så valen kan göras efteråt.
+- Anspråken packas till en array (djur × anspråk × fält) med namnen som
+  koder (`beslut_karna.NAMN`).
+- Två kärnor med numpy emellan: `valj_kernel` väljer vinnaren och bygger
+  kandidaterna, `np.cos` och `np.sin` räknas över hela matrisen som
+  referensen räknar dem per djur, och `vag_kernel` gör vägkostnaden,
+  profilen, marginalen och efterarbetet.
+- Instrumentens bokföring av valet går genom kroken `agent.EFTER_VALET`
+  (0432), som båda vägarna anropar i samma läge.
+
+Bitlikt: `beslutkoll.py` gav 0 avvikelser på 139 000 djurtick, störda och
+ostörda, och bitprovet och sluttillståndet är lika (krönikan, 0433).
+
+Farten (referensträdet mot arbetsträdet, växelvis, två omgångar):
+
+| | före | efter |
+|---|---|---|
+| `oppen6`, 56 djur, ms per tick | 8,0 | 7,65 |
+| `oppen6-256`, 3 000 djur, ms per tick | 362 | 364 |
+| beslutspasset, 3 000 djur, ms per tick | 86–92 | 92 |
+
+Med 3 000 djur ger E4a alltså ingen vinst. Kärnorna tar 1,8 ms per tick,
+0,6 µs per djur. Insamlingen ur djuren tar omkring 20 ms, 6 µs per djur,
+och det är lika mycket som valet den ersätter:
+
+| insamlingens del | µs per djur |
+|---|---|
+| radens 21 attribut till en tupel | 1,8 |
+| sektorfälten till matriser (`_stapla`) | 0,8 |
+| `Body.hunger` | 0,6 |
+| `Agent._body_depth` | 0,6 |
+| `np.array` över raderna | 0,45 |
+| anspråkens tupler till koder, och resten | omkring 1,5 |
+
+Därtill kommer tillbakaskrivningen, omkring 3 µs per djur. Hälften av
+djuren vilar utan vinnare och var redan billiga i Python. Det är samma
+slutsats som mikroprovet ovan och som 0413: en kärna lönar sig när
+tillståndet redan ligger i arrayer. E4a är därmed ställningen som E4b–E4d
+och E5 bygger på, inte en vinst i sig. Det som tar bort transporten:
+- `hunger`, kroppens djup och fenotypens tal som arrayer (E5, eller en
+  cachad parameterrad per djur som i `rorelse_karna.parametrar`);
+- sektorfälten som en matris redan i synpasset;
+- planen som arrayer till rörelsens kärna, i stället för ett `ActionPlan`
+  per djur.
 
 **Läget 6 december** (3 000 grundare i `oppen6-256`,
 `runs/takter/cprofmanga.py`, efter 0431): omkring 380 ms per tick.

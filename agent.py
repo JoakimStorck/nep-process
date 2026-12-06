@@ -4675,6 +4675,11 @@ class Agent:
         Hårt val: en vinnare, en riktning. Hysteres på den sittande.
 
         Returnerar `(turn, thrust, explore_drive, namn)`.
+
+        Två vägar sedan 0433: den här metoden och efterarbetet i
+        `plan_actions` äger semantiken, och `beslut_karna.py` gör samma
+        räkning för alla djur (`Population._beslut_i_karna`). Ändras den ena
+        ändras den andra; `runs/takter/beslutkoll.py` jämför dem.
         """
         # Profilen gäller innevarande tick. Utan nollställningen skulle en
         # läsare se förra tickens fördelning för ett djur som inte fick något
@@ -5560,39 +5565,18 @@ class Agent:
         return 0.03 + 0.45 * speed_n + 0.10 * ate
 
     
-    def plan_actions(
-        self,
-        world: World,
-        ctx: StepCtx,
-        y: np.ndarray,
-        B0: float,
-        C0: float,
-        avkodat=None,
-    ) -> ActionPlan:
+    def _plan_fore_valet(self, world: World, ctx: StepCtx, turn: float,
+                         explore_drive: float):
         """
-        Planeringsdel av gamla apply_outputs():
-          - tolka policy-output
-          - lokala reflexer/social steering
-          - food steering
-    
-        Ingen state-exekvering här:
-          - ingen rörelse
-          - ingen feeding
-          - ingen body.step()
-    
-        Returnerar ett litet beslutspaket som move_system senare verkställer.
+        Allt i `plan_actions` före valet: temperaturen, grannen, minnena,
+        sällskapsbehovet och anspråken (`_samla_anspravk`). Returnerar
+        `(anspråk, Tloc)`.
 
-        `avkodat` är `(turn, thrust, allow_move, allow_eat, explore_drive)` när
-        beslutspasset redan har avkodat utdata och uppdaterat `_h` för alla
-        djur på en gång (0411). Utan det avkodas `y` här, referensvägen.
+        Utbrutet ur `plan_actions` i 0433, oförändrat, så att valet kan göras
+        för alla djur på en gång (`beslut_karna.valj_alla`) efter att varje
+        djur har samlat sina anspråk här. `turn` och `explore_drive` är
+        nätets avkodade utdata och bärs bara igenom till `_samla_anspravk`.
         """
-        if avkodat is None:
-            y = self._split_recurrent_output(y)
-            turn, thrust, allow_move, allow_eat, explore_drive = \
-                self._decode_action_outputs(y)
-        else:
-            turn, thrust, allow_move, allow_eat, explore_drive = avkodat
-    
         Tloc = float(world.temperature_at(self.x, self.y)) if hasattr(world, "temperature_at") else 0.0
     
         soc = float(getattr(self.pheno, "sociability", 0.0))
@@ -5709,6 +5693,42 @@ class Agent:
             vilar=bool(self._vilar),
             Tloc=Tloc,
         )
+        return anskrav, Tloc
+
+    def plan_actions(
+        self,
+        world: World,
+        ctx: StepCtx,
+        y: np.ndarray,
+        B0: float,
+        C0: float,
+        avkodat=None,
+    ) -> ActionPlan:
+        """
+        Planeringsdel av gamla apply_outputs():
+          - tolka policy-output
+          - lokala reflexer/social steering
+          - food steering
+    
+        Ingen state-exekvering här:
+          - ingen rörelse
+          - ingen feeding
+          - ingen body.step()
+    
+        Returnerar ett litet beslutspaket som move_system senare verkställer.
+
+        `avkodat` är `(turn, thrust, allow_move, allow_eat, explore_drive)` när
+        beslutspasset redan har avkodat utdata och uppdaterat `_h` för alla
+        djur på en gång (0411). Utan det avkodas `y` här, referensvägen.
+        """
+        if avkodat is None:
+            y = self._split_recurrent_output(y)
+            turn, thrust, allow_move, allow_eat, explore_drive = \
+                self._decode_action_outputs(y)
+        else:
+            turn, thrust, allow_move, allow_eat, explore_drive = avkodat
+    
+        anskrav, Tloc = self._plan_fore_valet(world, ctx, turn, explore_drive)
         # **Natten** (0391, `docs/varldens-skala.md` 2.3, användarens beslut
         # 5 december). Det lugna eller sovande djuret fattar inga vardagliga
         # beslut: bara hot, kyla och svält väcker det. Vinner inget av dem

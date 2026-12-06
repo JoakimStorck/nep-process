@@ -135,6 +135,11 @@ vid sidan av.
   `runs/takter/kroppkoll.py` jämför dem per djur och tick. Ändras steget
   ändras båda; bitprovet mot sig själv ser inte en ändring som bara gjorts
   i den ena.
+- Beslutens val och efterarbete har två vägar sedan 0433:
+  `Agent._valj_anspravk` och slutet av `Agent.plan_actions` **äger
+  semantiken**, och `beslut_karna.py` ska ge samma resultat bitvis.
+  `runs/takter/beslutkoll.py` jämför dem per djur och tick. Ett nytt
+  anspråk får sin kod i `beslut_karna.NAMN`.
 - Traitsemantik ägs av `phenotype.py`, mutation och arv av `genetics.py` —
   ny biologisk logik byggs där och anropas från passen.
 - Tidsenheten är **månader**, och ticken är en timme sedan 0398:
