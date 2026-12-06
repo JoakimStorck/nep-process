@@ -6,9 +6,10 @@
 \asof{0425}
 
 Can a machine make a copy of itself? The question sounds like science
-fiction, and it was first answered with pencil and paper, by a
-mathematician who wanted to know what was logically required. The answer
-turned out to describe living cells before anyone had seen how they do it.
+fiction, and it was answered with pencil and paper, by a
+mathematician who wanted to know what was logically required. He compared
+his answer to what was then known of genes; the molecule that carries
+them was described a few years later.
 The world in which it could be proved, a grid of cells that each follow a
 local rule, then became a subject of its own: a place where almost no rules
 at all proved enough for unbounded richness, and from which a research
@@ -17,18 +18,24 @@ programme, artificial life, took both its name and its attitude.
 \section{Von Neumann's automaton}
 
 In the late 1940s John von Neumann set out to found a theory of automata
-that would hold for computers and living things alike. He first presented
-it at a symposium in Pasadena in September 1948, and developed it in five
+that would hold for computers and living things alike. He presented
+it publicly at a symposium in Pasadena in September 1948, having tried it
+that June on a small group at the Institute for Advanced Study, and
+developed it in five
 lectures at the University of Illinois in December 1949
-\parencite{vonneumann-1951, vonneumann-1966}. The question, as his editor
-Arthur Burks later put it, was what kind of logical organisation suffices
-for an automaton to control itself in such a way that it reproduces
-\parencite{burks-1969}. Von Neumann did not want to imitate the chemistry
+\parencites{vonneumann-1951}[pp.~xv, 81]{vonneumann-1966}. The question,
+as his editor
+Arthur Burks put it, was what kind of logical organisation is sufficient
+for an automaton to be able to reproduce itself
+\parencites[p.~19]{vonneumann-1966}{burks-1969}. Von Neumann did not want
+to imitate the chemistry
 of the cell. He wanted its logical form.
 
-His first model was mechanical. An automaton floats on a lake full of
+His first model was mechanical. An automaton floats on a surface among
+an unlimited supply of
 loose parts, girders, switches, a muscle, picks them up and joins them
-according to a description on a tape. The heart of the solution is three
+according to a description on a tape
+\parencite[pp.~81--83]{vonneumann-1966}. The heart of the solution is three
 parts and that description \parencite[pp.~84--86]{vonneumann-1966}. A
 \emph{constructor} builds whatever a description tells it to. A
 \emph{copier} makes a duplicate of a description. A \emph{controller} has
@@ -41,12 +48,16 @@ The point is that the description is used in two ways. It is
 \emph{interpreted}, as instructions, and it is \emph{copied},
 uninterpreted, as data. Christopher Langton later remarked that this is
 what molecules in a cell do, translation and transcription
-\parencite[p.~137]{langton-1984}; the lectures were given four years
-before the double helix.\note{source needed: Watson \& Crick 1953. Do not
-write that von Neumann foresaw DNA without reservation} Inheritance and
+\parencite[p.~137]{langton-1984}.\note{Langton 1984 not re-read in this
+pass} The comparison with the gene was von Neumann's own
+\parencite[pp.~74, 130]{vonneumann-1966}; the lectures were given more
+than three years before Watson and Crick published the structure of
+DNA \parencite{watson-1953}, and the book never mentions the molecule.
+Inheritance and
 evolution come with the scheme. A random change to the machine's parts is
 usually fatal. A change in the description of its essential parts gives
-sterile offspring. But a change in the description of some further part
+sterile offspring. But a change in the description of something the
+machine builds besides itself
 gives offspring that reproduce the change:
 ``the normal pattern of an inheritable mutation''
 \parencite[pp.~86--87]{vonneumann-1966}.
@@ -55,30 +66,37 @@ gives offspring that reproduce the change:
 controller with the description of all three, and the two uses of the
 description, interpreted and copied.}
 
-The mechanical model was hard to make rigorous, since motion and sensing
-drew in physics that did not belong to the question. The mathematician
-Stanisław Ulam suggested a cellular framework instead
+The mechanical model was hard to treat rigorously. Von Neumann wanted a
+first investigation to avoid even geometry and kinematics, and to let
+mechanics, physics and chemistry come in
+later \parencite[p.~102]{vonneumann-1966}. According to Burks it was
+Stan Ulam who suggested a cellular framework instead
 \parencite[p.~94]{vonneumann-1966}: an endless grid of squares, each
 containing the same simple automaton and speaking only to the four
-neighbours it shares a side with. Von Neumann's cell has 29 states: empty,
-several kinds of element that pass signals in a given direction, and
-transitional states used when an empty cell is being built into an
-element \parencite{burks-1969}. In this world he designed a pattern of
-tens of thousands of cells that builds a copy of itself
-\parencite{tempesti-1995}. He began the manuscript in the autumn of 1952,
+neighbours it shares a side with. Von Neumann's cell has 29 states: one
+empty, twenty that carry or combine signals, and eight transitional
+states, each lasting a single moment, used when an empty cell is being
+built into an
+element \parencite[p.~107]{vonneumann-1966}. In this world he set out to
+design a pattern that builds a copy of itself; as completed it takes
+tens of thousands of cells
+\parencites[p.~94]{vonneumann-1966}{tempesti-1995}. He began the
+manuscript in the autumn of 1952,
 worked on it for about a year and never finished it. He died in 1957;
 Burks completed the construction and published it in 1966
-\parencite{vonneumann-1966}. As late as 1984 the machine had, as far as
-anyone knew, never actually been run \parencite[p.~136]{langton-1984}.
+\parencite{vonneumann-1966}. As late as 1995 only parts of the machine
+had been simulated, and running the whole was still held to be out of
+reach \parencite{tempesti-1995}.
 
 \section{Cellular automata and Conway's Life}
 
 A cellular automaton, then, is a grid of cells, a finite number of states
 for each, and a rule that gives a cell's next state from its own and its
-neighbours'; all cells are updated at once by the same rule. John Horton
-Conway, a mathematician at Cambridge, went looking for rules that were as
-simple as possible and yet unpredictable. His group tried rules for more
-than two years, on Go boards \parencite{thomas-2002}.
+neighbours'; all cells are updated at once by the same rule. John
+Conway, a mathematician, went looking for a spectacularly simple system
+that could still carry out any computation. He and a group of graduate
+students and colleagues tried rules over two years of tea and coffee
+breaks, on Go boards \parencite{thomas-2002}.
 
 The rules he settled on were printed by Martin Gardner in his column in
 \emph{Scientific American} in October 1970 \parencite{gardner-1970}. Each
@@ -89,14 +107,17 @@ three live neighbours comes alive. That is all. Gardner advised his
 readers to play with counters on a board. The column showed the
 \emph{glider}, five cells that crawl diagonally across the grid, and a
 pattern of five cells that Conway had followed for 460 moves without
-knowing how it would end.
+knowing how it would end.\note{Gardner 1970 and 1971 not read: the
+rules as printed, the advice about counters, the 460 moves, the
+conjecture and the deadline all rest on them}
 
 Conway conjectured that no finite pattern could grow without limit, and
 offered fifty dollars to whoever proved or disproved it before the end of
 the year. A group at the Massachusetts Institute of Technology led by
-Bill Gosper found the \emph{glider gun}, a pattern that emits an endless
-stream of gliders \parencite{thomas-2002, gardner-1971}. With gliders as
-signals one can build logical gates, and within weeks both groups had
+R.~W. Gosper found the \emph{glider gun}, a pattern that emits an endless
+stream of gliders \parencite{thomas-2002, gardner-1971}. Conway's group
+had already built logical gates out of gliders, and within two weeks of
+the gun's discovery both groups had
 shown that Life can in principle compute anything a computer can
 \parencite{thomas-2002, berlekamp-1982}. Two states and three rules,
 against von Neumann's twenty-nine, and still a universe able to hold a
@@ -108,13 +129,19 @@ Gosper's glider gun.}
 Stephen Wolfram went the other way. Instead of one ingenious rule he
 examined \emph{all} rules of the simplest kind: a row of cells with two
 states, where the rule sees only a cell and its two nearest neighbours.
-There are 256 of them \parencite{wolfram-1983}. In 1984 he proposed that
-their behaviour falls into four classes: everything dies down to one
+There are 256 of them \parencite{wolfram-1983}. In 1984, from a larger
+sample of one-dimensional rules, he proposed that
+the behaviour of cellular automata falls into four classes: everything
+dies down to one
 state; it settles into fixed or repeating structures; it becomes chaotic;
 or, in the fourth class, it produces complex, localised structures, some
-of them long-lived \parencite{wolfram-1984}. He conjectured that rules of
-the fourth class can compute anything, and for one of them, rule 110,
-this was later proved \parencite{cook-2004, wolfram-2002}.
+of them long-lived \parencite[p.~5]{wolfram-1984}. He conjectured that
+rules of
+the fourth class can compute anything, and at the time he thought the
+256 simplest rules too simple for
+it \parencite[pp.~2, 31]{wolfram-1984}. By 1985 he suspected otherwise
+of one of them, rule 110, and Matthew Cook later proved
+it \parencites[p.~1]{cook-2004}[p.~1115]{wolfram-2002}.
 
 \section{Langton and life at the edge of chaos}
 
@@ -141,12 +168,15 @@ In 1986 Langton put a name in a title, ``Studying artificial life with
 cellular automata'' \parencite{langton-1986}. Biochemistry studies how
 life arises from the interaction of lifeless molecules; a cellular
 automaton offers logical universes in which to ask whether the molecular
-logic of life can be built from artificial molecules. In September 1987 he
-organised the first workshop on artificial life, at Los Alamos, with some
-160 participants; its proceedings appeared two years later
-\parencite{langton-1989}.
+logic of life can be built from artificial molecules. In September 1987
+a workshop on artificial life was held at Los Alamos; its proceedings,
+edited by Langton, appeared two years later
+\parencite{langton-1989}.\note{that it was the first, that Langton
+organised it and the number of participants need the book's preface}
 
-His best-known idea came in 1990 \parencite{langton-1990}. Under what
+He set out his idea about computation in full in
+1990 \parencite{langton-1990}; the parameter it rests on he had
+introduced in the 1986 paper. Under what
 conditions can a physical system support computation, that is, transmit,
 store and modify information? Langton ordered the rules of cellular
 automata by a single parameter, roughly the share of a rule's outcomes
@@ -159,13 +189,19 @@ living systems are examples of the computation that can arise near such a
 transition, and evolution has taught them to stay there, between ``too
 much order and too much chaos''.
 
-The phrase, the edge of chaos, travelled further than the evidence.
-Norman Packard had reported that cellular automata evolved for a
-computational task were drawn towards the critical values
-\parencite{packard-1988}. Melanie Mitchell, Peter Hraber and James
-Crutchfield repeated the experiment in 1993 and got, as they wrote, quite
-different results; they noted, too, that Langton's averages show no sharp
-transition \parencite{mitchell-1993}. The edge of chaos is a hypothesis
+The phrase, the edge of chaos, which Norman Packard had used in a title
+two years earlier \parencite{packard-1988}, travelled further than the
+evidence.
+Packard had reported that cellular automata evolved for a
+computational task were drawn towards the critical
+values.\note{Packard 1988 not read; reported here as Mitchell et al.\
+describe it}
+Melanie Mitchell, Peter Hraber and James
+Crutchfield ran a similar experiment in 1993 and got, as they wrote,
+``quite different results'' \parencite[p.~89]{mitchell-1993}; they noted,
+too, that Langton's averaged statistics showed no sharp transition,
+though later work suggested that the transition narrows as the number of
+states grows \parencite[p.~95]{mitchell-1993}. The edge of chaos is a hypothesis
 and an image, not an established result.
 
 \begin{inmodel}[Built]

@@ -5,7 +5,7 @@
 # granskad: datum då stället i boken kontrollerats mot filen i refs/; tomt tills dess
 acton-2014	post	gissad		
 adair-2008	sammanfattning	underlag		
-adami-1994	post	gissad		maskingranskad 6 dec: stämmer
+adami-1994	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 8
 adami-2000	post	gissad		
 adams-2006	post	gissad		
 adams-2017	post	gissad		maskingranskad 6 dec: stämmer
@@ -39,7 +39,7 @@ batjes-1996	sammanfattning	underlag
 beck-2018	fulltext	underlag		
 bedau-1997	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: förtryck; "As far as anyone knows", "underivability except by finite simulation"
 bedau-2000	fulltext	gissad		maskingranskad 6 dec: stämmer
-beer-1992	post	gissad		
+beer-1992	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 9
 befus-2017	fulltext	underlag		
 berg-1993	post	gissad		
 berlekamp-1982	post	gissad		
@@ -92,13 +92,13 @@ collalti-2019	sammanfattning	underlag
 colwell-2008	sammanfattning	underlag		
 conrad-1941	post	underlag		
 conrad-1946	sammanfattning	underlag		
-cook-2004	sammanfattning	gissad		maskingranskad 6 dec: stämmer
+cook-2004	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 7
 cordonnier-2016	sammanfattning	underlag		
 cornwell-2008	sammanfattning	underlag		
 coughenour-1985	sammanfattning	underlag		
 courant-1928	fulltext	underlag		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: s. 32-33 och 61 stämmer; konvergens bara när maskförhållandet uppfyller olikhet (κ<1 konvergerar inte); maskingranskad 6 dec (omg. 13): ja: s. 33 och 61 stämmer (tyska, OCR)
 courant-1967	fulltext	underlag		
-couzin-2002	post	gissad		
+couzin-2002	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 9
 cowan-1977	post	underlag		
 cox-2000	post	gissad		
 cramer-2001	post	gissad		
@@ -127,7 +127,7 @@ doughty-2016	hamtverktyg	underlag
 downing-2006	sammanfattning	underlag		
 drepper-2007	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: s. 51–54: få medlemmar används, dela posten; SIMD 2, 4, 8 värden åt gången; orden structure of arrays står inte
 dunne-1970	sammanfattning	underlag		
-durant-1988	post	gissad		
+durant-1988	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 8
 dybzinski-2011	sammanfattning	underlag		
 earle-2019	fulltext	underlag		
 ebert-2003	post	gissad		
@@ -157,7 +157,7 @@ fowler-2013	hamtverktyg	underlag
 fox-1985	sammanfattning	underlag		
 frank-1994	post	underlag		
 frank-1997	sammanfattning	underlag		
-fraser-1957	post	gissad		
+fraser-1957	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 8
 gabriel-1962	sammanfattning	underlag		
 galin-2019	fulltext	underlag		
 gardner-1970	post	gissad		
@@ -360,7 +360,7 @@ north-1981	fulltext	underlag
 nygard-2011	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 6; maskingranskad 6 dec (omg. 16): anm: problemet är förlorade skäl bakom beslut; 'architecturally significant' beslut, inte varje
 nystrom-2014	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: Game Loop: extrapolation framåt; variabelt steg 'non-deterministic and unstable'; maskingranskad 6 dec (omg. 14): ja: kap. Component (komponenter i stället för arv) och Spatial Partition (O(n²), rutnät med lista per cell)
 ocallaghan-1984	post	underlag		
-ofria-2004	post	gissad		
+ofria-2004	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 8
 oki-2006	sammanfattning	underlag		
 olson-1963	post	underlag		
 oneill-2014	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: tryckt s. 7
@@ -404,11 +404,11 @@ raes-2012	fulltext	underlag		maskingranskad 6 dec: stämmer
 rafler-2011	sammanfattning	gissad		
 randall-2007	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): anm: s. 607 'a few centuries', 'partially adjust'; 'for this reason' är kapitlets; maskingranskad 6 dec (omg. 16): ja: s. 591, 596, 607, 619; värme, vatten, rörelsemängd; 'most'
 rasmussen-1990	post	gissad		
-ray-1991	post	gissad		
+ray-1991	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 8
 redfield-1958	fulltext	underlag		
 rendell-2002	post	gissad		
 reynolds-1987	fulltext	gissad		maskingranskad 6 dec (omg. 12): ja: tre regler om "nearby flockmates" ordagrant; maskingranskad 6 dec (omg. 14): ja: limited, localized view; sfärisk zon med radie och exponent; bär även O(N²) och bins
-reynolds-nd	post	gissad		
+reynolds-nd	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 9
 richards-1943	post	underlag		
 richards-1954	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 richards-1985	sammanfattning	underlag		
@@ -455,14 +455,14 @@ scurlock-2001	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad elle
 segal-2005	post	gissad		
 segel-1989	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: s. 446, 450 stämmer; 'holds when' är hos källan nödvändigt villkor; 'Chemists' = biochemistry
 seitzinger-2006	sammanfattning	underlag		
-shaikh-2020	post	gissad		maskingranskad 6 dec: stämmer
+shaikh-2020	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 9
 shinozaki-1964	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
 shugart-1977	post	gissad		
 shugart-1980	fulltext	gissad		
 shugart-1984	post	gissad		
-sims-1991	post	gissad		
+sims-1991	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 8
 sims-1994a	fulltext	gissad		
-sims-1994b	post	gissad		
+sims-1994b	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 9
 sinclair-1984	sammanfattning	underlag		
 sitch-2003	sammanfattning	gissad		
 smhi-nd	fulltext	underlag		
@@ -472,9 +472,9 @@ smith-2001	fulltext	gissad		maskingranskad 6 dec (omg. 15): ja: s. 627, 2000 år
 smith-2014	post	gissad		maskingranskad 6 dec: stämmer
 soros-2014	post	gissad		
 stanley-2002	fulltext	gissad		maskingranskad 6 dec (omg. 8): avsnitt 2.2 nästan ordagrant
-stanley-2005	sammanfattning	gissad		
+stanley-2005	fulltext	gissad		läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 9
 stanley-2015	post	gissad		
-stanley-2019	post	gissad		
+stanley-2019	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 9
 stanley-2019b	post	gissad		
 statfi-2025	fulltext	underlag		
 steduto-2007	sammanfattning	underlag		
@@ -490,12 +490,12 @@ strong-2025	post	gissad
 subalusky-2017	sammanfattning	underlag		
 tanner-1983	sammanfattning	underlag		
 taylor-2015	fulltext	gissad		
-taylor-2016	sammanfattning	gissad		maskingranskad 6 dec: stämmer
+taylor-2016	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 8
 tcherkez-2006	post	underlag		
 tempesti-1995	fulltext	gissad		
 thinmatrix-2018	post	gissad		
 thom-1993	sammanfattning	underlag		
-thomas-2002	post	gissad		
+thomas-2002	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 7
 thornley-1970	post	underlag		
 thornley-1972	sammanfattning	underlag		
 thornley-2011	fulltext	underlag		
@@ -510,7 +510,7 @@ vanandel-1983	post	underlag
 vanderploeg-1999	sammanfattning	underlag		
 vangroenendael-1996	sammanfattning	underlag		
 veihmeyer-1931	post	underlag		
-vicsek-1995	post	gissad		maskingranskad 6 dec: stämmer
+vicsek-1995	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 9
 vilcek-2016	fulltext	underlag		
 violle-2007	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: bara sammanfattning (Crossref): trait-based approaches, plant trait
 vitousek-1975	sammanfattning	underlag		
@@ -557,9 +557,9 @@ winter-1998	fulltext	underlag
 winter-2005	sammanfattning	underlag		
 wmo-2023	fulltext	underlag		
 wolf-2013	fulltext	underlag		
-wolfram-1983	post	gissad		
-wolfram-1984	post	gissad		
-wolfram-2002	post	gissad		
+wolfram-1983	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 7
+wolfram-1984	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 7
+wolfram-2002	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 7
 wood-2008	sammanfattning	gissad		
 wright-1990	post	gissad		
 yaeger-1994	fulltext	gissad		
@@ -890,3 +890,17 @@ iooss-2015	fulltext	underlag		maskingranskad 6 dec (omg. 16): ja: läst i förtr
 fanelli-2012	sammanfattning	underlag		
 hourdin-2017	sammanfattning	underlag		
 mauritsen-2012	sammanfattning	underlag		
+watson-1953	post	underlag		
+wootters-1990	post	underlag		
+mitchell-1999	fulltext	underlag		
+lehman-2020	fulltext	underlag		
+levy-1992b	fulltext	underlag		
+dawkins-2015	fulltext	underlag		
+delaware-1992	fulltext	underlag		
+msu-2003	fulltext	underlag		
+holland-1973	post	underlag		
+fogel-1998	post	underlag		
+aoki-1982	fulltext	underlag		
+reynolds-1999	fulltext	underlag		
+dvoretskii-2022	fulltext	underlag		
+holland-2003	post	underlag		

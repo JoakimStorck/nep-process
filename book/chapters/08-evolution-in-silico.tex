@@ -22,28 +22,32 @@ experiments were made by Nils Aall Barricelli in von Neumann's group at
 the Institute for Advanced Study in Princeton, between 1953 and 1956. In a
 row of numbers that changed by a local rule he saw collections of numbers
 that copied themselves, which he called symbioorganisms, and among them
-crossing, parasitism and self-repair
-\parencite{taylor-2015, barricelli-1962}. Geneticists used the new
+crossing, parasitism and self-maintenance
+\parencites[pp.~1--2]{taylor-2015}{barricelli-1962}. Geneticists used the new
 machines for their own purposes \parencite{fraser-1957}. But from the
 middle of the 1950s to the middle of the 1980s most of the work treated
 evolution as a practical tool for optimisation
 \parencite[p.~2]{taylor-2015}.
 
-The central figure is John Holland, who in 1959 took what was arguably
-one of the world's first doctorates in computer science, at the University
-of Michigan, and stayed for more than fifty years
+The central figure is John Holland, who in 1959 received what was
+arguably
+one of the world's first doctorates in computer science, and who served
+on the faculty of the University of Michigan for more than fifty years
 \parencite[p.~58]{forrest-2016}. His aim was a general theory of
 adaptation. Genetic algorithms were invented in the 1960s
 \parencite{holland-1962} and got their collected form in his book
 \emph{Adaptation in Natural and Artificial Systems} in 1975
-\parencite{holland-1975}. Their marks are a search carried on by a whole
-\emph{population} of candidates, chance in the selection, and
-\emph{crossing} between individuals as the decisive operation
+\parencite{holland-1975}. Their marks are a stochastic search carried on
+by a whole
+\emph{population} of candidates, and
+\emph{crossing} between individuals as a critical operation, the one
+that lets successful building blocks be recombined and tested in new
+contexts
 \parencite[p.~60]{forrest-2016}. In the usual form each candidate is a
-string of bits; a measure of fitness decides which of them leave
-offspring, and offspring are formed by crossing two parents, with an
-occasional mutation \parencite{mitchell-1996}.\note{Mitchell 1996
-verified as a record, not read}
+string of bits; a fitness function gives each a number, the fitter are
+more likely to be chosen as parents, and offspring are formed by crossing
+two parents, with an
+occasional mutation \parencite[pp.~594--595]{mitchell-1999}.
 
 Holland's leading idea was that good solutions are found in stages: first
 \emph{building blocks}, sets of features that together give fitness, then
@@ -71,14 +75,16 @@ Richard Dawkins's \emph{The Blind Watchmaker} appeared in 1986
 selection, many small steps each of which is kept, can achieve what a
 single stroke of chance never can. Its best-known demonstration is a
 computer program. A \emph{biomorph} is a branching tree-like figure drawn
-by a simple recursive rule, an embryology, and the rule is governed by
+by a simple rule, which Dawkins called its embryology, and the rule is
+governed by
 nine genes, each a number. All possible biomorphs are points in a space of
 nine dimensions, where nearest neighbours differ by a single mutation
-\parencite{durant-1988}.
+\parencite{durant-1988, dawkins-2015}.
 
 Selection is the eye. The screen shows a parent and its mutated offspring;
 the person at the computer clicks on the one she likes best, it becomes
-the parent of the next litter, and so on. There is no goal and no fitness
+the parent of the next litter, and so on \parencite{dawkins-2015}. There
+is no goal and no fitness
 function, only a whim that is consistent over the generations. From plain
 trees there came in a short time figures that looked like something, and
 Dawkins named them: swallowtail, scorpion, tree frog, fox
@@ -87,9 +93,10 @@ gradual, irreversible and governed by the nearest advantage. It is also
 about embryology. Which forms can be reached at all depends on how genes
 are translated into a body, and Dawkins took up exactly this at Langton's
 workshop in 1987, in a talk called ``The Evolution of Evolvability''
-\parencite{dawkins-1989}. Karl Sims soon carried the same device,
+\parencite{dawkins-1989, dawkins-2015}.\note{Dawkins 1986 and 1989 not
+read} Karl Sims, among others, soon carried the same device,
 selection with a human as the environment, into computer graphics
-\parencite{sims-1991}.
+\parencite[p.~319]{sims-1991}.
 
 \figplaceholder{08-2}{Biomorphs: a parent and its litter of mutants, one
 gene changed in each, and a line of descent chosen by eye.}
@@ -103,56 +110,75 @@ one instruction each; a program loses when it is made to execute an
 instruction that cannot be carried out \parencite{dewdney-1984}. The
 simplest warrior, the Imp, is a single line that copies itself one step
 ahead at every turn. Core War has struggle but no mutation: its programs
-are written by people. A group at Los Alamos let chance loose in such a
-memory instead and studied what arose \parencite{rasmussen-1990}.
+are written by people.\note{Dewdney 1984 not re-read in this pass} Steen
+Rasmussen and his colleagues instead built such a memory in which the
+copying instruction sometimes wrote a random instruction in place of the
+intended one, and studied what
+arose \parencites{rasmussen-1990}[p.~192]{ofria-2004}.
 
 Thomas Ray was a tropical ecologist with fieldwork in the rainforest of
 Costa Rica. When he took his idea of evolving self-copying programs to
 the artificial-life researchers at Los Alamos they warned him that
 machine code is too brittle; mutations would simply stop the system
-\parencite{levy-1992}. Ray built it anyway, and called it Tierra
+\parencite[p.~24]{levy-1992b}. Ray built it anyway, and called it Tierra
 \parencite{ray-1991}. It is a virtual computer, so that nothing can
 escape into a real one. Processor time is the counterpart of energy and
 memory of space, and programs that copy themselves compete for both. The
 ``soup'' is a block of memory holding 60\,000 instructions. The language
 has 32 instructions, and its jumps are addressed not by numbers but by
 \emph{templates}: an instruction seeks the nearest pattern complementary
-to its own, as molecules recognise each other by their surfaces, which
-makes the code robust to mutation. A ``reaper'' begins to kill when the
-memory is four fifths full, oldest first. And bits are flipped at random,
+to its own, as molecules recognise each other by their surfaces. Ray
+counted these two things, a small instruction set without numeric
+operands and addressing by template, as what made the language
+evolvable \parencite[pp.~376--377]{ray-1991}. A ``reaper'' begins to kill
+when the memory is filled to a set level, 80 per cent in Ray's runs. It
+takes whoever is at the top of a queue: generally the oldest, though a
+creature whose instructions fail moves up
+faster \parencite[pp.~379, 382]{ray-1991}. And bits are flipped at random,
 in the soup at large and at a higher rate during copying.
 
 Ray wrote a single creature to test the system: eighty instructions that
 measure their own length, ask for memory, copy themselves into it, and do
 nothing else. ``As it turns out, I never had to write another creature''
-\parencite{levy-1992}. He started the first run on the night of 3 January
+\parencite[p.~26]{levy-1992b}. He started the first run on the night of
+3 January
 1990. The soup filled with copies of the ancestor. Then came mutants,
-first a strain of 79 instructions, then shorter ones, and within the
-first few million instructions a creature of 45. It lacks the copying
-loop and cannot reproduce alone, but near a host its template finds the
-host's copying code and runs it. Ray called it a parasite. After it came
+first a strain of 79 instructions, then shorter ones, and then a
+creature of 45 \parencite[pp.~26--27]{levy-1992b}; such creatures
+typically appear within the first few million instructions of a
+run \parencite[p.~384]{ray-1991}. It lacks the copy procedure and cannot
+reproduce alone, but near a host its template finds the
+host's copy procedure and runs it. Ray called it a parasite. After it came
 hosts that were immune, parasites that got round the immunity,
-\emph{hyperparasites} that seize the processor of a parasite borrowing
-their code, so that the parasite copies the host instead, and social
+\emph{hyperparasites} that seize control from a parasite borrowing
+their code, so that the parasite thereafter copies the host's genome
+instead, and social
 creatures that can copy themselves only in groups, with cheaters to
 exploit them \parencite{ray-1991}. None of these relations was written
 in.
 
 \figplaceholderwide{08-3}{Tierra: the ancestor of 80 instructions and the
-parasite of 45, which runs the copying loop of its host; and the shares of
+parasite of 45, which runs the copy procedure of its host; and the shares of
 the soup held by hosts and parasites over time.}
 
 Ray's stated aim was to synthesise life rather than simulate it, and his
-hope was something like the Cambrian explosion. What he got, by his own
-account, was closer to a world of naked self-copying molecules.
+hope was something parallel to the Cambrian explosion. What he had made,
+by his own
+account, was closer to the RNA world of self-replicating molecules,
+``still falling far short of the Cambrian
+explosion'' \parencite[pp.~372--373]{ray-1991}.
 
-Avida, described in 1994 by Chris Adami and Titus Brown at the California
-Institute of Technology, is a system inspired by Tierra in which the
-creatures lie in a grid and interact only with their nearest neighbours
-\parencite{adami-1994, ofria-2004}. Its important difference is that a
-creature can earn more processor time by \emph{computing}: one that
-performs a logical function on numbers from its surroundings is rewarded
-with energy.
+Avida, begun in the summer of 1993 by Chris Adami, Charles Ofria and
+Titus Brown at the California
+Institute of Technology \parencite[p.~193]{ofria-2004} and first
+described the following year \parencite{adami-1994}, is a system inspired
+by Tierra in which the
+creatures lie in a grid and interact only with their nearest neighbours.
+Its important difference is that a
+creature can earn more processor time by \emph{computing}: in the first
+paper by adding two numbers from its surroundings, in later versions by
+performing logical functions on
+them \parencite{adami-1994, ofria-2004}.
 
 Its best-known experiment asked Darwin's question about the eye: how can a
 complex feature arise by small steps \parencite{lenski-2003}? Richard
@@ -168,7 +194,11 @@ harmful ones turned out to be a precondition for the decisive step. Then
 the control: when only EQU was rewarded and none of the simpler functions,
 not one of 50 populations found it. Complex functions evolved, the authors
 concluded, by building on simpler functions that had evolved earlier,
-provided that these were also favoured by selection.
+provided that these were also favoured by selection.\note{the paper
+itself could not be fetched in this pass. Read in its supplement: one
+logical instruction, at least five of them for EQU, 111 steps, 18
+harmful. Not checked: 3\,600 copies, 23 of 50, none of 50, and 45 and 48,
+where a count in the supplement's table gives 44 and 49}
 
 \begin{inmodel}[Built]
 The model has genomes, mutation and inheritance, and no fitness function.
@@ -191,5 +221,7 @@ rewards are the ones an ecosystem pays.
 
 Digital evolution showed that selection without a yardstick is enough for
 parasites, arms races and composite functions. It did not show the
-unbounded growth of novelty that Ray had hoped for, and that open question
+unbounded growth of novelty that Ray had hoped for: each run of Tierra
+eventually reached a stasis in which only selectively neutral variants
+appeared \parencite[p.~418]{taylor-2016}. That open question
 has a chapter of its own (Chapter~\ref{ch:open-questions}).

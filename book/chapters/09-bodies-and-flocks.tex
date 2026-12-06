@@ -16,9 +16,11 @@ leader, body and brain from selection, and a neural network in the genome.
 
 \section{Braitenberg's vehicles}
 
-In 1984 the neuroscientist Valentino Braitenberg published a small book of
+In 1984 the cyberneticist Valentino Braitenberg published a small book of
 thought experiments, \emph{Vehicles: Experiments in Synthetic Psychology}
-\parencite{braitenberg-1984}. Its fourteen vehicles rise in complexity, but
+\parencite{braitenberg-1984, shaikh-2020}.\note{Braitenberg 1984 not
+read; the fourteen vehicles and the names 2a--3b to be checked against
+the book} Its fourteen vehicles rise in complexity, but
 the simplest carry the argument. Take a cart with two sensors in front and
 two wheels behind, and connect each sensor to a wheel so that more light
 means more speed. If each sensor drives the wheel on its own side, the cart
@@ -27,17 +29,20 @@ and it turns towards the lamp and speeds up until it rams it. Make the
 connections inhibiting instead, so that more light means less speed, and
 one cart approaches the lamp and comes to rest beside it while the other
 turns away and hurries off \parencite{shaikh-2020}. Braitenberg gave the
-behaviours names: fear, aggression, love.\note{check the names and the
-numbering 2a--3b against the book} That is the point. The observer sees
+vehicles names that belong to psychology; later writers list them as the
+coward, the aggressive one and the one that
+loves \parencite{dvoretskii-2022}. That is the point. The observer sees
 intention where there are four wires.
 
 He drew a methodological moral, which he called the law of uphill analysis
 and downhill invention: it is easier to build a mechanism that gives a
 behaviour than to infer the mechanism from the
-behaviour.\note{page in Braitenberg 1984 needed; here after Shaikh \&
-Rañó 2020} The neurophysiologist Grey Walter had built light-seeking
-robots of metal a generation earlier and described them in
-\emph{Scientific American} \parencite{walter-1950}.\note{Walter 1950 not
+behaviour \parencite[sec.~1.1]{shaikh-2020}. The neurophysiologist Grey
+Walter had built autonomous robot ``turtles'' in the late 1940s and
+described them in
+\emph{Scientific American} \parencite{walter-1950}; Reynolds counts them
+among the first machines to show emergent, lifelike
+behaviour \parencite{reynolds-1999}.\note{Walter 1950 not
 read}
 
 \figplaceholderwide{09-1}{Four vehicles: uncrossed and crossed, exciting
@@ -67,22 +72,31 @@ alignment and cohesion: steer to avoid crowding your neighbours, steer
 towards their average heading, steer towards their average position
 \parencite{reynolds-nd}. What matters most is that a boid sees only its
 neighbourhood. Reynolds reports that an earlier version, in which each boid
-was drawn towards the centre of the \emph{whole} flock, behaved plainly
-wrong, and concludes that what we perceive as a flock depends on a
-limited, local view of the world \parencite{reynolds-1987}.
+was drawn towards the centre of the \emph{whole} flock, gave ``unusual
+effects'', a scattered flock converging all at once on its centroid, and
+concludes that what we recognise as flocking ``depends upon a
+limited, localized view of the world'' \parencite{reynolds-1987}.
 
 The price was high for its day. With eighty boids, each compared with
 every other, one frame of film took about 95 seconds to compute, and a
-ten-second test took some eight hours \parencite{reynolds-1987}. The
-technique nevertheless went straight to the cinema: the swarms of bats and
-the flocks of penguins in \emph{Batman Returns} (1992) were boids
-\parencite{reynolds-nd}. A few months after the paper Reynolds spoke at
-Christopher Langton's first workshop on artificial life
+ten-second test took some eight hours \parencite{reynolds-1987}. Five
+years later the technique reached the cinema: the bat swarms and penguin
+flocks of \emph{Batman Returns} (1992) were made with modified versions
+of the boids software
+\parencite{reynolds-nd}. A few months after the paper Reynolds gave an
+informal presentation at
+Christopher Langton's workshop on artificial life
 (Chapter~\ref{ch:automata}), and boids became the field's textbook case of
 a pattern that exists in the whole without standing in any rule.
-Physicists and biologists took the idea further
-\parencite{vicsek-1995, couzin-2002}, and measurements on real starlings
-later showed that birds count six or seven neighbours rather than a
+Biologists had been there before him: Ichiro Aoki's simulated fish
+school of 1982 already moved as one with three local interactions and no
+consistent leader \parencite{aoki-1982}. Physicists reached the same
+question from their own side, with particles that take on the average
+heading of their neighbours \parencite{vicsek-1995}, and biologists built
+on Aoki and Reynolds together \parencite[p.~2]{couzin-2002}.
+Measurements on real starlings
+later showed that each bird interacts with a fixed number of neighbours,
+six to seven on average, rather than with all those within a fixed
 distance \parencite{ballerini-2008}.
 
 \figplaceholder{09-2}{Reynolds's three rules: separation, alignment and
@@ -105,12 +119,13 @@ cost energy and no food; the aim was that it should look right.
 
 In 1994 Karl Sims, then at Thinking Machines Corporation, showed a film of
 creatures that no one had designed \parencite{sims-1994a}. They are built
-of rigid blocks joined by hinges. Both the body and its control system are
+of rigid blocks joined by joints of several kinds. Both the body and its control system are
 described in the genome as graphs: a node is a body part with its
 dimensions, a connection says where the next part sits, and a node may
 point to itself so that a part repeats. The world is a simulation of
 physics, with gravity, collisions and, if wanted, water. Selection is
-breeding towards a measure: distance swum, distance walked, height jumped,
+breeding towards a measure: speed of swimming, speed over ground, height
+jumped,
 or success in following a light. A typical population was 300, of which a
 fifth survived each round, and a run of a hundred generations took about
 three hours on a parallel computer with 32 processors. In a second paper
@@ -123,8 +138,9 @@ leaks from non-conservation, or even round-off errors, will inevitably be
 discovered and exploited by the evolving creatures''
 \parencite[sec.~4]{sims-1994a}.
 
-The same year brought the nearest relative of this book's animals. Larry
-Yaeger, at Apple, presented \emph{PolyWorld}
+The same year saw the publication of the nearest relative of this book's
+animals. Larry
+Yaeger, at Apple, described \emph{PolyWorld}
 \parencite{yaeger-1994}: a flat world with freely growing food, in which
 each organism \emph{sees}. The world is drawn from the organism's point of
 view and the pixels are fed into its neural network as if they were light
@@ -133,13 +149,13 @@ fighting, moving forward, turning, focusing, and lighting up the body's
 colour. Everything costs energy, thinking included, and whoever dies
 becomes food. The genome carries the body's traits and the
 \emph{architecture} of the network, while the strengths of its connections
-are learnt during life. There is no goal but survival. Yaeger found
-recurring ``species'' and named them: frenetic joggers that run straight
+are learnt during life. There is no goal but survival. Yaeger describes
+recurring ``species'' that had acquired names: frenetic joggers that run straight
 ahead, edge runners that circle the rim of the world, and indolent
 cannibals that stand in clusters, mate, fight and eat one another. The
 cannibals were commonest before parents were made to give some of their
-own energy to their young; they had been exploiting, in Yaeger's words, an
-essentially free source of energy. Three hundred organisms took about
+own energy to their young; they had been exploiting ``an
+essentially free energy source'' \parencite[sec.~10]{yaeger-1994}. Three hundred organisms took about
 thirteen seconds a step, and five hundred generations about a week.
 
 \figplaceholder{09-4}{PolyWorld: an organism's field of view as a row of
@@ -169,8 +185,11 @@ such rule, but it has immigration across its boundary
 
 \section{Neuroevolution}
 
-Letting selection tune a neural network is as old as the field
-\parencite{beer-1992}. The difficulty comes when the \emph{structure} of
+Letting selection tune the weights of a neural network was an active
+line of work by the turn of the 1990s; Randall Beer and John Gallagher,
+who evolved controllers for chemotaxis and six-legged walking, could
+already speak of ``a great deal of interest in combining neural networks
+and GAs'' \parencite[p.~95]{beer-1992}. The difficulty comes when the \emph{structure} of
 the network is to evolve as well, and it lies in crossing two parents. Two
 networks can compute the same thing with their inner units in a different
 order; crossed naively, the offspring gets some parts twice and others not
@@ -182,9 +201,13 @@ be lined up when two genomes are crossed. The population is divided into
 species by likeness, so that a structural novelty competes with its like
 and has time to be tuned before it meets the rest. And the first
 generation has no inner units at all; structure is only added, so that
-only what pays remains. On a standard test, balancing two poles on a cart,
-NEAT needed many times fewer trials than earlier methods, and the paper
-shows by removing one part at a time that all three are needed. The same
+only what pays remains. On the harder version of a standard test,
+balancing two poles on a cart without velocity inputs,
+NEAT needed five times fewer evaluations than the best fixed-structure
+method and twenty-five times fewer than an earlier method that evolved
+structure, and the paper
+shows by removing one part at a time that each is
+needed \parencite[secs.~4--5]{stanley-2002}. The same
 group later moved the method into a game in which the player trains teams
 of robots whose networks evolve while the game is played
 \parencite{stanley-2005}; a later review follows the idea into the age of
