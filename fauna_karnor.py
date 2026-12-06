@@ -391,3 +391,22 @@ def bete_tugga_kernel(cells, idx_cells, idx_starts, cell_slots,
             doda[q] = sl[k]
             q += 1
     return tot_take, E_sum, doda, True, bx, by
+
+
+@njit(cache=True)
+def torr_vag_kernel(torr, par, ring, ordning):
+    """
+    Den torra vägens kedja i `Population._torr_vag` (0429, prestanda,
+    bitlik med numpyvägen där): en cell nås när den själv och föräldern
+    på ringen innanför nås. `ordning` är cellerna sorterade på ring, så att
+    föräldern alltid är klar före barnet. Den egna cellen nås alltid.
+    """
+    n, m = torr.shape
+    nar = np.ones((n, m), dtype=np.bool_)
+    for a in range(n):
+        for k in range(ordning.shape[0]):
+            i = ordning[k]
+            if ring[i] == 0:
+                continue
+            nar[a, i] = torr[a, i] and nar[a, par[i]]
+    return nar
