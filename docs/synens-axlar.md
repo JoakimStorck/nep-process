@@ -1806,6 +1806,11 @@ budgetens mål och före rörelsen):
 - **Målet.** Följaren går mot kamraten med starkast affinitet bland dem
   den ser gå, till den ätbara planta i kamratens målcell som står närmast
   följaren.
+- **Vägen** (0428). Bara en kamrat vars målcell följaren når torrskodd kan
+  följas (`_torr_vag`, som budgetens mål i 0427). Når följaren ingen av
+  målen står den kvar. Mätt (`oppen6`, ett år, frö 1–12, mot 0427):
+  följare per tick 0,117 → 0,101, svältdöden per djurår 0,55 ± 0,04 →
+  0,47 ± 0,04 (omkring 1,4 standardfel), medelbeståndet 79 → 77.
 
 *Mätt* (`oppen6`, ett år, sex frön, `betesmatt.py`, mot 0424; närheten
 var 24:e tick):

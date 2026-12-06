@@ -7885,7 +7885,9 @@ class Population:
         utfallet är fixpunkten av kedjan.
 
         **Vart.** Den som följer går mot den kamrat det har starkast
-        affinitet till bland dem det ser gå, inte efter en medelkurs. Målet är
+        affinitet till bland dem det ser gå och vars målcell det når
+        torrskodd (0428, `_torr_vag`), inte efter en medelkurs. Når det
+        ingen av målen står det kvar, också när takten säger följ. Målet är
         den ätbara planta i den kamratens målcell som står närmast följaren
         (som budgeten, 0418); saknas en sådan, kamratens mål.
 
@@ -7925,10 +7927,15 @@ class Population:
         for k, a in enumerate(kand):
             if c0[k] >= 0:
                 per_r.setdefault(max(1, int(round(float(a.AP.ray_len_front)))), []).append(k)
+        # Cellerna kandidaten når torrskodd (0428, `_torr_vag`).
+        nas: list = [frozenset() for _ in kand]
         for r, kk in per_r.items():
             kk = np.asarray(kk, dtype=np.int64)
             cells = G.cells_within_many(c0[kk], r, spegel=True).astype(np.int64)
             tau = self._genomslapp(cells, self._ogon([kand[k] for k in kk]), r)
+            nar = self._torr_vag(cells, np.array([kand[k]._body_depth() for k in kk]), r)
+            for q, k in enumerate(kk):
+                nas[int(k)] = frozenset(cells[q][nar[q]].tolist())
             for q, k in enumerate(kk):
                 a = kand[int(k)]
                 r_eg = float(a.AP.ray_len_front)
@@ -7952,6 +7959,7 @@ class Population:
                       int(self._tick))
         dt_s = float(ctx.dt) / float(DYGN) * 86400.0
         mal_cell = {cid: a._mal for cid, a in gar.items()}
+        mal_c = {cid: int(G.cell_of(float(m[0]), float(m[1]))) for cid, m in mal_cell.items()}
         foljer: dict = {}
         andrad = True
         while andrad:
@@ -7966,9 +7974,15 @@ class Population:
                 S = 1.0 + sum(w for cid, w in ser[k] if cid not in mal_cell)
                 mu = FOLJ_ALFA_PER_S * D ** FOLJ_BETA / S ** FOLJ_GAMMA
                 if u[k] < 1.0 - math.exp(-mu * dt_s):
-                    led = max((t for t in ser[k] if t[0] in mal_cell), key=lambda t: t[1])[0]
+                    # Bara en kamrat vars mål djuret når torrskodd kan
+                    # följas (0428).
+                    led_ok = [t for t in ser[k] if t[0] in mal_cell and mal_c[t[0]] in nas[k]]
+                    if not led_ok:
+                        continue
+                    led = max(led_ok, key=lambda t: t[1])[0]
                     foljer[aid] = (k, led)
                     mal_cell[aid] = mal_cell[led]
+                    mal_c[aid] = mal_c[led]
                     andrad = True
         if not foljer:
             return

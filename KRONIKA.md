@@ -2859,6 +2859,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0425~~ | flocken följer uppbrotten: den som ser en kamrat bryta upp följer med Pillots takt (2011), i kedja genom gruppen, till kamratens målcell; ersätter den öppna punkten från 0424 | flockningen, steg c | **klart**, se nedan — grupperna tätare, svälten oförändrad 343 → 336 |
 | ~~0426~~ | värmens mål ur budgeten: cellen där termoregleringens vinst under resten av ticken överstiger färdens kostnad mest, annars står djuret kvar; förut följde det gradienten, som är brus | tidsbudgeten, P5 punkt 3 | **klart**, se nedan — svälten 680 → 493 på tolv frön |
 | ~~0427~~ | budgetens mål låg bortom vatten: 72 % av de hungriga djurens mål hade vatten djupare än kroppen på linjen, och där stod djuret still vid stranden tick efter tick; nu kan bara celler som nås torrskodd längs siktlinjens kedja bli mål | tidsbudgeten, rörelsen | **klart**, se nedan — medelbeståndet 61 → 79, svälten per djurår 0,68 → 0,55 |
+| ~~0428~~ | följarna (0425) prövade inte vägen: nu följs bara en kamrat vars målcell följaren når torrskodd | flockningen, rörelsen | **klart**, se nedan — svälten per djurår 0,55 → 0,47, omkring 1,4 standardfel |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3086,6 +3087,37 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Följarna prövar vägen (0428)
+
+Förbehållet i 0427: följarna gick till ledarens målcell utan att pröva om
+de själva nådde den. De kunde då stå vid en strand som budgetens djur
+gjorde före 0427.
+
+**Ändringen** (`Population._folj_uppbrotten`): kandidatens torra celler
+räknas med `_torr_vag`. Bara en kamrat vars målcell finns bland dem kan
+väljas som ledare. Når kandidaten ingen står den kvar, också när Pillots
+takt säger följ. Takten själv är oförändrad: D och S räknar alla kamrater
+djuret ser gå och stå.
+
+**Mätt** (`oppen6`, ett år, frö 1–12, `betesmatt.py`, mot 0427). Rökprovet
+och invariantsviten är godkända.
+
+| | 0427 | 0428 |
+|---|---|---|
+| följare per tick | 0,117 | 0,101 |
+| svältdöd, summa | 512 | 420 |
+| svältdöd per djurår | 0,55 ± 0,04 | 0,47 ± 0,04 |
+| medelbestånd | 78,7 ± 3,8 | 77,1 ± 5,2 |
+| skada i strid | 341 | 371 |
+| intag per djur och tick, g | 1,40 | 1,48 |
+
+- Svälten per frö: 28, 47, 30, 42, 24, 40, 42, 33, 20, 35, 47, 32, mot
+  36, 41, 31, 53, 31, 60, 36, 45, 33, 31, 71, 44.
+- Skillnaden per djurår är omkring 1,4 standardfel, alltså svag.
+
+**Förbehåll:** att en följare stod vid stranden mättes inte direkt före
+ändringen. Effekten på svälten kan vara brus.
 
 ### Budgetens mål kräver torr väg (0427)
 
