@@ -18,7 +18,7 @@ the model, and ends with what the two nevertheless share.
 
 A game's world exists to be experienced, and what is not experienced need
 not be computed. Tarn Adams, writing of the simulation in \emph{Dwarf Fortress}, gives it
-as a principle: ``Operate at the
+as advice: ``Operate at the
 level of what the player sees or one layer below''
 \parencite[p.~520]{adams-2015}. Game engines use cheaper movement for
 characters more than ten metres away, update those out of view less
@@ -27,13 +27,12 @@ often, and delete them altogether when they are too far
 not read}
 Drama is managed. In Valve's \emph{Left 4 Dead}, released in 2008
 \parencite{valve-2008}, an ``AI Director'' estimates the emotional
-intensity of each player, removes the major threats for a while when it
-runs too high and otherwise sends in more; what it adjusts is, in its
-designer's words, ``pacing, not difficulty''
-\parencite[pp.~79, 92]{booth-2009}. Racing games keep the computer's
+intensity of each of the four Survivors, removes the major threats for a while when it
+runs too high and otherwise sends in more; what it adjusts is, in the words of Valve's Michael Booth, ``pacing, not
+difficulty'' \parencite[pp.~79, 92]{booth-2009}. Racing games keep the computer's
 cars near the player, slowing those ahead and speeding up those behind, a
 device known as rubber banding \parencite[p.~507]{melder-2013}. The
-reasoning is stated plainly in a framework for game design, which proposes to mend \emph{Monopoly} by rewarding the players who are
+reasoning is stated plainly in a framework for game design, which imagines mending \emph{Monopoly} by rewarding the players who are
 behind: that might spoil the game as a picture of monopoly, ``but reality
 isn't always `fun'\,'' \parencite{hunicke-2004}. Even in games where the simulation is the game, such as
 \emph{SimCity}, it is tuned to be legible and playable rather than
@@ -57,9 +56,10 @@ dwindle, and sometimes do.
 \section{Conservation instead of budgets}
 
 Designers of game economies speak of \emph{faucets} and \emph{drains}.
-Currency pours into the world from nowhere, as gold from killing monsters
-or completing quests, and drains out again through fees and wear, and the
-designer balances the two so that the tub neither empties nor floods
+Currency is injected into the world, as gold from killing monsters
+or completing quests, and has to drain out again, or the tub fills and
+prices inflate; many developers set out to balance the creation of
+currency against its destruction
 \parencite{ludgate-2011}. It was not for want of trying the other way.
 \emph{Ultima Online} began with a closed economy, which failed, and
 moved to what one of its designers calls the more typical faucets and
@@ -111,7 +111,7 @@ Games use \emph{spawn rules}. Enemies, animals and resources are put in
 where and when the game needs them. The Director of \emph{Left 4 Dead}
 looks for ``a spot near the Survivors, not visible to any of them'', and
 creates and destroys its population as the players move through the
-level \parencite[pp.~57, 59]{booth-2009}. The ecological counterpart is
+level \parencite[pp.~57, 59, 69]{booth-2009}. The ecological counterpart is
 immigration, and an ecologist
 treats it as a boundary condition: a flow of individuals across an edge,
 from a population that exists somewhere
@@ -226,14 +226,16 @@ description or a seed, far smaller than what it expands into
 function that Ken Perlin published in 1985 as a tool for synthesising
 images \parencite{perlin-1985, ebert-2003}.\note{Perlin read in abstract
 only; Ebert not read}
-\emph{Determinism} is another. Strategy games that send only the players'
-commands over the network require every machine to compute exactly the
-same thing: ``exact down to the bit-level'', as Glenn Fiedler puts it \parencite{fiedler-2014}. The makers of \emph{Age of Empires}
-described what that demands: a deer placed slightly differently when the
+\emph{Determinism} is another. Games that send only the players' inputs
+over the network, not the state of the world, require every machine to
+compute exactly the same thing: ``exact down to the bit-level'', as Glenn
+Fiedler puts it of networked physics \parencite{fiedler-2014}. The makers
+of the strategy game \emph{Age of Empires}, which was built that way,
+described what it demands: a deer placed slightly differently when the
 map was made would forage slightly differently, and the two games would
 drift apart \parencite{bettner-2001}. And the way of laying out data that
-Chapter~\ref{ch:organisms-as-data} describes was worked out in game
-engines.\note{source needed}
+Chapter~\ref{ch:organisms-as-data} describes is one that game
+engines have made their own.\note{source needed}
 
 \begin{inmodel}[Built]
 The model's terrain is procedural: one seed is one planet. The difference

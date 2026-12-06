@@ -45,7 +45,7 @@ berg-1993	post	gissad
 berlekamp-1982	post	gissad		
 berry-1978	post	underlag		
 berry-2004	post	underlag		
-bettner-2001	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2
+bettner-2001	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: hjorten, out-of-sync, identiska kommandon stämmer
 beven-2006	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 1
 beven-2021	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 birch-2007	post	gissad		
@@ -53,7 +53,7 @@ blottner-1990	post	gissad
 bobbink-2010	fulltext	underlag		
 boehm-1981	post	gissad		
 bohannon-2008	post	gissad		
-booth-2009	fulltext	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad; läsnivå höjd 6 dec (post → fulltext), källpass kap. 2
+booth-2009	fulltext	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad; läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): anm: bild 57, 59, 79, 92 och båda citaten stämmer; 'its designer' obelagt (bara 'Michael Booth, Valve'); 'each Survivor', inte 'each player'; bild 69 stärker rad 111-112
 borges-1946	post	gissad		
 borlaug-1970	fulltext	underlag		
 botkin-1972	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1
@@ -96,7 +96,7 @@ cook-2004	sammanfattning	gissad		maskingranskad 6 dec: stämmer
 cordonnier-2016	sammanfattning	underlag		
 cornwell-2008	sammanfattning	underlag		
 coughenour-1985	sammanfattning	underlag		
-courant-1928	fulltext	underlag		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2
+courant-1928	fulltext	underlag		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: s. 32-33 och 61 stämmer; konvergens bara när maskförhållandet uppfyller olikhet (κ<1 konvergerar inte)
 courant-1967	fulltext	underlag		
 couzin-2002	post	gissad		
 cowan-1977	post	underlag		
@@ -145,7 +145,7 @@ evenson-2003	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
 fabian-2018	post	gissad		
 fatichi-2012	sammanfattning	underlag		
 feng-2013	fulltext	underlag		
-fiedler-2004	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2
+fiedler-2004	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: variabelt steg beror på bildtakten och kan explodera; interpolation mellan två tillstånd
 field-1998	fulltext	underlag		
 fisher-2018	post	gissad		maskingranskad 6 dec: stämmer
 fishkind-1993	post	gissad		
@@ -358,7 +358,7 @@ noaa-nd	fulltext	underlag
 nobelprize-1961	fulltext	underlag		
 north-1981	fulltext	underlag		
 nygard-2011	post	gissad		
-nystrom-2014	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2
+nystrom-2014	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: Game Loop: extrapolation framåt; variabelt steg 'non-deterministic and unstable'
 ocallaghan-1984	post	underlag		
 ofria-2004	post	gissad		
 oki-2006	sammanfattning	underlag		
@@ -753,7 +753,7 @@ krebs-2001	fulltext	underlag		maskingranskad 6 dec (omg. 8): s. 29 (95 %), s. 30
 klein-1987	fulltext	underlag		maskingranskad 6 dec (omg. 8): s. 336: infertil hane; lavarna 'only 10%' (slutsatsen s. 338 'less than 10%')
 miller-2005	fulltext	underlag		maskingranskad 6 dec (omg. 8): s. 185 stämmer
 sutherland-2000	fulltext	underlag		maskingranskad 6 dec (omg. 8): tabell 2: 1,45 M^0,54 km, H+O, median; 0,4 kg ger 0,88 km
-hutchinson-2007	fulltext	underlag		maskingranskad 6 dec (omg. 8): ekv. 32 (förtrycket): 2ρavt/π; båda håll följer av integralen
+hutchinson-2007	fulltext	underlag		maskingranskad 6 dec (omg. 8): ekv. 32 (förtrycket): 2ρavt/π; båda håll följer av integralen; maskingranskad 6 dec (omg. 11): ja: ekv. 32 = 2ρavt/π åt båda håll; ρv/π åt ett håll stämmer; raka spår, likformig riktning, konstant fart
 lynch-1986	sammanfattning	underlag		maskingranskad 6 dec (omg. 8): mot sammanfattningen; 'lies between' fastare än 'unlikely to be much less than 2NVm or more than 4NVm'
 lehtonen-2012	sammanfattning	underlag		maskingranskad 6 dec (omg. 8): mot sammanfattningen; kostnadens källa är där en öppen fråga
 jonsson-1997	sammanfattning	underlag		maskingranskad 6 dec (omg. 8): mot sammanfattningen
@@ -819,24 +819,24 @@ foley-2008	sammanfattning	underlag		maskingranskad 6 dec (omg. 10): r. 212–216
 hassell-1975	post	underlag		
 tolkien-1977	post	underlag		
 tolkien-1980	post	underlag		
-melder-2013	fulltext	underlag		
-sunshine-hill-2013	fulltext	underlag		
-adams-2015	fulltext	underlag		
+melder-2013	fulltext	underlag		maskingranskad 6 dec (omg. 11): ja: s. 507 stämmer
+sunshine-hill-2013	fulltext	underlag		maskingranskad 6 dec (omg. 11): ja: s. 185 stämmer, tio meter, lägre takt utom synhåll, borttagning
+adams-2015	fulltext	underlag		maskingranskad 6 dec (omg. 11): anm: citat och s. 520 stämmer; rådet står under principen Don't Overcomplicate, är inte själva principen
 smith-2015	fulltext	underlag		
-hunicke-2004	fulltext	underlag		
+hunicke-2004	fulltext	underlag		maskingranskad 6 dec (omg. 11): anm: citat stämmer; källan 'can imagine ways', två vägar varav kapitlet nämner en
 hunicke-2004b	fulltext	underlag		
 hunicke-2005	post	underlag		
-togelius-2011	fulltext	underlag		
+togelius-2011	fulltext	underlag		maskingranskad 6 dec (omg. 11): ja: förtryck s. 1: short description (parameterisation or seed), much smaller than expanded content; källan garderar med 'typically'
 perlin-2002	fulltext	underlag		
-fiedler-2014	fulltext	underlag		
+fiedler-2014	fulltext	underlag		maskingranskad 6 dec (omg. 11): anm: citatet 'Exact down to the bit-level' stämmer; texten gäller nätverkad fysik, nämner inte strategispel
 fiedler-2010	fulltext	underlag		
-ludgate-2011	fulltext	underlag		
-koster-2017	fulltext	underlag		
-lehdonvirta-2008	fulltext	underlag		
+ludgate-2011	fulltext	underlag		maskingranskad 6 dec (omg. 11): anm: faucets/drains, monster och uppdrag (Stites ord), karet stämmer; 'fees and wear' och 'neither empties' finns inte i källan
+koster-2017	fulltext	underlag		maskingranskad 6 dec (omg. 11): ja: failed closed economy, more typical faucet-drain; 'designers' belagt
+lehdonvirta-2008	fulltext	underlag		maskingranskad 6 dec (omg. 11): ja: förtryck s. 5: komplex realistisk ekonomi, kriser, faucet-drain; ordet 'closed' står inte här
 lehdonvirta-2014	post	underlag		
 lehdonvirta-2014b	sammanfattning	underlag		
 adams-2012	post	underlag		
-valve-2008	fulltext	underlag		
+valve-2008	fulltext	underlag		maskingranskad 6 dec (omg. 11): ja: utgiven 21 november 2008
 hasnesbeninson-2024	fulltext	underlag		
 epstein-2006	fulltext	underlag		
 epstein-2008	fulltext	underlag		
