@@ -728,7 +728,7 @@ map and territory; Borges -> map and the territory, the
 game engine* -> games!engines
 game econom*; faucets; budgets -> games!economies
 rubber banding -> games!rubber banding
-AI director; “AI director” -> games!AI director
+AI Director; “AI Director” -> games!AI Director
 game mechanic -> games!evolution as a mechanic
 strategy game*; Strategy game* -> games!strategy
 player -> games!the player

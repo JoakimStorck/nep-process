@@ -45,7 +45,7 @@ berg-1993	post	gissad
 berlekamp-1982	post	gissad		
 berry-1978	post	underlag		
 berry-2004	post	underlag		
-bettner-2001	post	gissad		
+bettner-2001	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2
 beven-2006	post	gissad		
 beven-2021	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 birch-2007	post	gissad		
@@ -53,7 +53,7 @@ blottner-1990	post	gissad
 bobbink-2010	fulltext	underlag		
 boehm-1981	post	gissad		
 bohannon-2008	post	gissad		
-booth-2009	post	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad
+booth-2009	fulltext	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad; läsnivå höjd 6 dec (post → fulltext), källpass kap. 2
 borges-1946	post	gissad		
 borlaug-1970	fulltext	underlag		
 botkin-1972	post	gissad		
@@ -96,7 +96,7 @@ cook-2004	sammanfattning	gissad		maskingranskad 6 dec: stämmer
 cordonnier-2016	sammanfattning	underlag		
 cornwell-2008	sammanfattning	underlag		
 coughenour-1985	sammanfattning	underlag		
-courant-1928	post	underlag		
+courant-1928	fulltext	underlag		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2
 courant-1967	fulltext	underlag		
 couzin-2002	post	gissad		
 cowan-1977	post	underlag		
@@ -145,7 +145,7 @@ evenson-2003	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
 fabian-2018	post	gissad		
 fatichi-2012	sammanfattning	underlag		
 feng-2013	fulltext	underlag		
-fiedler-2004	post	gissad		
+fiedler-2004	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2
 field-1998	fulltext	underlag		
 fisher-2018	post	gissad		maskingranskad 6 dec: stämmer
 fishkind-1993	post	gissad		
@@ -358,7 +358,7 @@ noaa-nd	fulltext	underlag
 nobelprize-1961	fulltext	underlag		
 north-1981	fulltext	underlag		
 nygard-2011	post	gissad		
-nystrom-2014	post	gissad		
+nystrom-2014	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2
 ocallaghan-1984	post	underlag		
 ofria-2004	post	gissad		
 oki-2006	sammanfattning	underlag		
@@ -382,7 +382,7 @@ peng-2011	post	gissad
 penman-1948	sammanfattning	underlag		
 penningdevries-1974	post	underlag		
 penningdevries-1975	sammanfattning	underlag		
-perlin-1985	post	underlag		
+perlin-1985	sammanfattning	underlag		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 2
 perron-2009	sammanfattning	underlag		
 pesavento-1995	post	gissad		
 peters-1983	post	gissad		
@@ -819,3 +819,21 @@ foley-2008	sammanfattning	underlag		maskingranskad 6 dec (omg. 10): r. 212–216
 hassell-1975	post	underlag		
 tolkien-1977	post	underlag		
 tolkien-1980	post	underlag		
+melder-2013	fulltext	underlag		
+sunshine-hill-2013	fulltext	underlag		
+adams-2015	fulltext	underlag		
+smith-2015	fulltext	underlag		
+hunicke-2004	fulltext	underlag		
+hunicke-2004b	fulltext	underlag		
+hunicke-2005	post	underlag		
+togelius-2011	fulltext	underlag		
+perlin-2002	fulltext	underlag		
+fiedler-2014	fulltext	underlag		
+fiedler-2010	fulltext	underlag		
+ludgate-2011	fulltext	underlag		
+koster-2017	fulltext	underlag		
+lehdonvirta-2008	fulltext	underlag		
+lehdonvirta-2014	post	underlag		
+lehdonvirta-2014b	sammanfattning	underlag		
+adams-2012	post	underlag		
+valve-2008	fulltext	underlag		

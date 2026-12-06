@@ -17,13 +17,25 @@ the model, and ends with what the two nevertheless share.
 \section{The game world serves the player}
 
 A game's world exists to be experienced, and what is not experienced need
-not be computed. Game engines routinely simulate only the surroundings of
-the player and freeze, simplify or remove what is out of
-sight \parencite{gregory-2018}.
-Difficulty and drama are managed. In Valve's \emph{Left 4 Dead} of 2008 an
-``AI director'' sends in enemies according to how the players are faring,
-and racing games let those who fall behind catch up, a device known as
-rubber banding \parencite{booth-2009}.\note{source needed: rubber banding in racing games} Even in games where the simulation is the game, such as
+not be computed. Tarn Adams, writing of the simulation in \emph{Dwarf Fortress}, gives it
+as a principle: ``Operate at the
+level of what the player sees or one layer below''
+\parencite[p.~520]{adams-2015}. Game engines use cheaper movement for
+characters more than ten metres away, update those out of view less
+often, and delete them altogether when they are too far
+\parencites[p.~185]{sunshine-hill-2013}{gregory-2018}.\note{Gregory 2018
+not read}
+Drama is managed. In Valve's \emph{Left 4 Dead}, released in 2008
+\parencite{valve-2008}, an ``AI Director'' estimates the emotional
+intensity of each player, removes the major threats for a while when it
+runs too high and otherwise sends in more; what it adjusts is, in its
+designer's words, ``pacing, not difficulty''
+\parencite[pp.~79, 92]{booth-2009}. Racing games keep the computer's
+cars near the player, slowing those ahead and speeding up those behind, a
+device known as rubber banding \parencite[p.~507]{melder-2013}. The
+reasoning is stated plainly in a framework for game design, which proposes to mend \emph{Monopoly} by rewarding the players who are
+behind: that might spoil the game as a picture of monopoly, ``but reality
+isn't always `fun'\,'' \parencite{hunicke-2004}. Even in games where the simulation is the game, such as
 \emph{SimCity}, it is tuned to be legible and playable rather than
 correct (Chapter~\ref{ch:games}).
 
@@ -44,23 +56,29 @@ dwindle, and sometimes do.
 
 \section{Conservation instead of budgets}
 
-Designers of game economies speak of \emph{faucets} and \emph{sinks}.
-Resources pour into the world from nowhere, as rewards or as a vein of ore
-that refills, and drain out again through fees and wear, and the designer
-adjusts the taps until the economy feels right.\note{source needed for the terms faucets and sinks; Castronova 2005 is verified as a book but not for these words}
+Designers of game economies speak of \emph{faucets} and \emph{drains}.
+Currency pours into the world from nowhere, as gold from killing monsters
+or completing quests, and drains out again through fees and wear, and the
+designer balances the two so that the tub neither empties nor floods
+\parencite{ludgate-2011}. It was not for want of trying the other way.
+\emph{Ultima Online} began with a closed economy, which failed, and
+moved to what one of its designers calls the more typical faucets and
+drains
+\parencites{lehdonvirta-2008}{koster-2017}.
 
 Physical simulation rests on conservation laws instead. Mass, energy and
 momentum change only by flowing across a boundary or through a source or
 sink that is named. Numerically this gives \emph{conservative schemes}:
 every flow is subtracted from one cell and added to its neighbour in the
 same step, so that the total is kept exactly, apart from the rounding of
-the last digit \parencite{leveque-2002, patankar-1980}. Long
+the last digit \parencite{leveque-2002, patankar-1980}.\note{LeVeque,
+Patankar and Arakawa not read; the paragraph is unchecked} Long
 runs demand it. Schemes for the motion of the atmosphere were designed
 early on to conserve energy exactly, because small errors that are not
 conserved away grow until a long integration breaks
 down \parencite{arakawa-1966}.
 
-\figplaceholder{02-2}{Faucets and sinks against conservation: a game
+\figplaceholder{02-2}{Faucets and drains against conservation: a game
 economy beside the model's nitrogen cycle, with its named inflows
 (weathering, the air) and outflows (leaching, the boundary).}
 
@@ -90,13 +108,20 @@ export.
 \section{Nothing comes from nothing}
 
 Games use \emph{spawn rules}. Enemies, animals and resources are put in
-where and when the game needs them, often just outside the camera, and
-taken away when no one sees them \parencite{gregory-2018}. The ecological counterpart is immigration, and an ecologist
+where and when the game needs them. The Director of \emph{Left 4 Dead}
+looks for ``a spot near the Survivors, not visible to any of them'', and
+creates and destroys its population as the players move through the
+level \parencite[pp.~57, 59]{booth-2009}. The ecological counterpart is
+immigration, and an ecologist
 treats it as a boundary condition: a flow of individuals across an edge,
-from a population that exists somewhere \parencite{hanski-1999, pulliam-1988}. How large such a flow should be is a question physics can
-answer. For walkers moving at random, the number crossing a line per unit
-length and time is their density times their mean speed, divided by
-$\pi$; it is the kinetic theory of gases, laid flat.\note{source needed for the flux $\rho\bar v/\pi$ across a line in two dimensions; Berg 1993 is verified as a book but not for the formula}
+from a population that exists somewhere
+\parencite{hanski-1999, pulliam-1988}.\note{Hanski not read; Pulliam in
+abstract only} How large such a flow should be is a question physics can
+answer. For animals moving in straight lines in random directions, the
+number crossing a line in one direction, per unit of its length and of
+time, is their density times their speed, divided by $\pi$
+\parencite[from eq.~32]{hutchinson-2007}; it is the kinetic theory of
+gases, laid flat.
 
 \begin{inmodel}[Built]
 There are no spawn rules. The founders are set out once, plants and
@@ -129,12 +154,16 @@ and forth. The band with a state of its own replaced it.
 
 A game draws at the rate of its frames, which varies with the machine and
 the scene. Physics stepped at a variable rate becomes unstable and depends
-on the speed of the computer, so the standard solution is a fixed physics
+on the speed of the computer, so the usual advice is a fixed physics
 step, with the picture interpolated between two physical
-states \parencite{fiedler-2004, nystrom-2014}.
-Game physics favours stability and speed over accuracy. In scientific
-simulation the step is set by the time scales of the processes and by
-conditions of stability, never by the screen \parencite{courant-1928}.
+states \parencite{fiedler-2004} or extrapolated a little ahead of the
+last one \parencite{nystrom-2014}.
+Game physics is an approximation made to run in real time. In scientific
+simulation the step is set by the processes, never by the screen. As
+early as 1928 Courant, Friedrichs and Lewy showed that a difference
+scheme for wave-like equations converges only if the step in time is
+small enough in proportion to the mesh in space
+\parencite[pp.~32--33, 61]{courant-1928}.
 
 \figplaceholder{02-1}{The game loop against the simulation loop: a fixed
 physics step with an interpolated picture, against fixed ticks and a
@@ -157,10 +186,11 @@ weekly reckoning, and it does not interpolate between hours.
 \section{The image as an instrument}
 
 In science a picture is a tool of analysis. The eye sees deviations of
-shape and proportion that summary statistics hide; Francis Anscombe's four
+shape and proportion that summary statistics hide; F.~J. Anscombe's four
 small data sets, identical in mean, variance and correlation and wholly
 different when plotted, are the standard
-demonstration \parencite{anscombe-1973, tufte-1983}. Game
+demonstration \parencite{anscombe-1973, tufte-1983}.\note{neither read;
+the publisher's site refused the fetch} Game
 graphics are made for impression instead, and are full of effects that
 correspond to nothing in the state of the game.
 
@@ -190,21 +220,26 @@ web client, with the list of what is drawn by convention.}
 \section{Where simulations and games meet}
 
 The two crafts share more than they differ in. \emph{Procedural
-generation} is one meeting place: games build terrain from noise and a
-seed, so that the same seed always gives the same world, a technique that
-goes back to Ken Perlin's noise function of
-1985 \parencite{perlin-1985, ebert-2003}.
+generation} is one meeting place: games build their content from a short
+description or a seed, far smaller than what it expands into
+\parencite{togelius-2011}, and much terrain is built from the noise
+function that Ken Perlin published in 1985 as a tool for synthesising
+images \parencite{perlin-1985, ebert-2003}.\note{Perlin read in abstract
+only; Ebert not read}
 \emph{Determinism} is another. Strategy games that send only the players'
 commands over the network require every machine to compute exactly the
-same thing, bit for bit; the makers of \emph{Age of Empires} described
-what that demands \parencite{bettner-2001}. And the way of laying out data that
+same thing: ``exact down to the bit-level'', as Glenn Fiedler puts it \parencite{fiedler-2014}. The makers of \emph{Age of Empires}
+described what that demands: a deer placed slightly differently when the
+map was made would forage slightly differently, and the two games would
+drift apart \parencite{bettner-2001}. And the way of laying out data that
 Chapter~\ref{ch:organisms-as-data} describes was worked out in game
-engines.
+engines.\note{source needed}
 
 \begin{inmodel}[Built]
 The model's terrain is procedural: one seed is one planet. The difference
 from a game is that the roughness of the land is fitted to the statistics
-of real elevation data \parencite{perron-2008, amante-2009}
+of real elevation data \parencite{perron-2008, amante-2009}\note{Amante
+and Eakins is ETOPO1 of 2009; Chapter 13 says the 2022 edition was used}
 (Chapter~\ref{ch:planet-and-landscape}). The viewer is game technology
 through and through, a three-dimensional scene in a web browser with
 detailed plants nearby, flat stand-ins at middle distance and a canopy far
