@@ -3716,7 +3716,8 @@ class Agent:
     # Används bara när ticken är kortare än ett dygn.
     _tarm_F: float = field(init=False, default=0.0, repr=False, compare=False)
     # Tidsbudgetens mål (0374): None, () för att stå kvar, eller (x, y).
-    # Ägare: `Population._budget_mal`; läsare: rörelsen.
+    # Ägare: `Population._budget_mal`; läsare: rörelsen. Tre kolumner i
+    # faunans tabell sedan 0440 (`fauna_tabell.malets_egenskap`).
     _mal: object = field(init=False, default=None, repr=False, compare=False)
     # Temperatur per riktningssektor i kroppsram, satt av sensingpasset.
     _temp_sectors: object = field(init=False, default=None, repr=False, compare=False)
@@ -6059,4 +6060,5 @@ for _k, (_namn, _slag) in enumerate(_ft.KOLUMNER):
     setattr(Agent, _namn, _ft.egenskap(_k, _slag))
 for _k, (_namn, _slag) in enumerate(_ft.KROPPENS):
     setattr(Body, _namn, _ft.egenskap(_ft.KB0 + _k, _slag))
+Agent._mal = _ft.malets_egenskap()
 del _k, _namn, _slag

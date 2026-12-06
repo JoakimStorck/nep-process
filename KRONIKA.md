@@ -2866,6 +2866,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0437~~ | kroppens tillstånd i tabellen: de 31 fält `kropp_karna` läser och skriver, som ett block av raden; kärnan läser och skriver utan insamling, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 375,5 → 339,8 ms/tick (−9,5 %) |
 | ~~0438~~ | rörelsens tillstånd i tabellen: tio fält; `rorelse_karna` får tretton indata ur raderna och skriver elva utdata i ett svep, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 340,3 → 329,2 ms/tick (−3,3 %) |
 | ~~0439~~ | planen i tabellen: åtta kolumner, `ActionPlan` en vy över djurets rad; beslutskärnan skriver och rörelsekärnan läser i svep, bitlik | prestanda, P12 | **klart**, se nedan — neutral (329,7 → 327,3 ms/tick med 3 000 djur) |
+| ~~0440~~ | målet och sällskapets flagga i tabellen: `_mal` som tre kolumner, flaggan härledd ur sektorfältet; rörelsen läser i svep, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 334,1 → 322,6 ms/tick (−3,4 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3101,6 +3102,47 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Målet och sällskapets flagga i tabellen (0440)
+
+P12, E5. Bitlik.
+
+**Ändringen.**
+- Fyra kolumner: `K_MAL_TYP` (0 inget mål, 1 står kvar, 2 går mot en
+  punkt), `K_MAL_X`, `K_MAL_Y` och `K_SOC_SER`.
+- `Agent._mal` är en egenskap över de tre första och har kvar sin form
+  (None, `()`, `(x, y)`), så budgetpassen och mätverktygen läser och
+  skriver som förut. `_budget_mal` nollställer slaget för alla levande
+  djur med en tilldelning.
+- `K_SOC_SER` är härledd: 1 när sällskapets sektorfält har någon
+  artfrände i sig. Den skrivs av sinnespasset på samma ställe som
+  `_soc_sectors`, för de djur som sensar den ticken, och står kvar
+  däremellan precis som sektorerna. Fältet är icke-negativt (interpolerade
+  antal), så summans ordning påverkar inte tecknet.
+- `_rorelse_i_karna` läser slaget och flaggan i svep. Avståndet och
+  bäringen till målet räknas med `math.hypot` och `math.atan2` per djur,
+  men bara för dem som går mot en punkt. Summan över sektorfältet per
+  djur och tick (`np.sum`) är borta. Kvar i slingan: parametrarna och
+  sällskapligheten.
+
+**Mätt:**
+- Bitprovet mot 6a5217e: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `rorelsekoll.py`: tre körningar, 53 774 djurtick, 22 803 med mål, 0
+  fel, 0 rng-fel. `beslutkoll.py` störd 80 prov och radernas bokföring
+  720 tick: 0 fel. Rökprovet godkänt.
+- Flaggan mot sektorerna, `oppen6` 480 tick: 22 426 djurtick, alla med
+  sällskaplighet över 0,5, 21 019 med sällskap i sikte, 0 avvikelser.
+- Farten, växelvis, fyra par, 3 000 djur: före 332,1, 330,1, 331,7, 342,4
+  ms per tick; efter 324,2, 322,1, 325,0, 319,0. Medel 334,1 → 322,6
+  (−3,4 %); utan det sista paret, där referensen stack iväg, −2,3 %.
+  `oppen6`, två par: 7,8 före och efter.
+
+**Förbehåll:**
+- Flaggan är en andra bild av det sektorfältet redan säger. Den har en
+  skrivare, på samma ställe som sektorerna; den som börjar skriva
+  `_soc_sectors` någon annanstans måste skriva flaggan med.
+- `kroppkoll.py` kördes inte; kroppen är orörd.
 
 ### Planen i tabellen (0439)
 

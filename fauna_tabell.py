@@ -101,7 +101,45 @@ KP0 = KB1                      # planens första kolumn
 KP1 = KP0 + len(PLANENS)       # en förbi den sista
 (K_P_TURN, K_P_THRUST, K_P_ALLOW_MOVE, K_P_ALLOW_EAT, K_P_EXPLORE,
  K_P_B0, K_P_C0, K_P_TLOC) = range(KP0, KP1)
-NK = KP1
+
+# Målet och sällskapet (0440). Tidsbudgetens mål (`Agent._mal`) är tre
+# kolumner: slaget (0 inget mål, 1 står kvar, 2 går mot en punkt) och
+# punkten. `K_SOC_SER` är härledd: 1 när sällskapets sektorfält
+# (`Agent._soc_sectors`) har någon artfrände i sig. Den skrivs av
+# sinnespasset tillsammans med sektorerna och läses av rörelsen.
+(K_MAL_TYP, K_MAL_X, K_MAL_Y, K_SOC_SER) = range(KP1, KP1 + 4)
+MAL_INGET, MAL_STA, MAL_GA = 0.0, 1.0, 2.0
+NK = KP1 + 4
+
+
+def malets_egenskap() -> property:
+    """
+    `Agent._mal` som förut: None (budgeten styr inte), `()` (står kvar)
+    eller `(x, y)`.
+    """
+    def las(self):
+        T = self._T
+        r = self._rad
+        t = T.item(r, K_MAL_TYP)
+        if t == MAL_INGET:
+            return None
+        if t == MAL_STA:
+            return ()
+        return (T.item(r, K_MAL_X), T.item(r, K_MAL_Y))
+
+    def skriv(self, v):
+        T = self._T
+        r = self._rad
+        if v is None:
+            T[r, K_MAL_TYP] = MAL_INGET
+        elif len(v) == 0:
+            T[r, K_MAL_TYP] = MAL_STA
+        else:
+            T[r, K_MAL_TYP] = MAL_GA
+            T[r, K_MAL_X] = v[0]
+            T[r, K_MAL_Y] = v[1]
+
+    return property(las, skriv)
 
 
 def egenskap(k: int, slag: str) -> property:

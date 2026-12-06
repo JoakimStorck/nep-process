@@ -767,7 +767,7 @@ och med sluttillståndet bitvis.
    +1,5 % med 3 000 djur; samlade läsningar ur kolumnerna, 0435, utan
    mätbar skillnad; beslutens tillstånd, 0436, neutral; kroppens tillstånd, 0437, −9,5 %
    med 3 000 djur; rörelsens tillstånd, 0438, −3,3 %; planen, 0439,
-   neutral. *Nästa:* målet som kolumner, fenotypen och parametrarna som matris
+   neutral; målet och sällskapets flagga, 0440, −3,4 %. *Nästa:* fenotypen och parametrarna som matris
    (`kk.parametrar`, `rk.parametrar`) och kroppens indata (ordningen i `docs/varldens-skala.md` 2.5,
    "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I

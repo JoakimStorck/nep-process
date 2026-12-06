@@ -552,10 +552,6 @@ _RK_IN = (
 )
 _RK_X_IN = np.array([x for x, _ in _RK_IN], dtype=np.intp)
 _RK_K_IN = np.array([k for _, k in _RK_IN], dtype=np.intp)
-# Det som ännu samlas in per djur: målet och sällskapligheten.
-_RK_X_EGNA = np.array([rk.X_MAL_TYP, rk.X_MAL_LANGD, rk.X_MAL_HEAD,
-                       rk.X_SOC_FLAGGA, rk.X_SOC], dtype=np.intp)
-assert sorted(_RK_X_IN.tolist() + _RK_X_EGNA.tolist()) == list(range(rk.NX))
 _RK_UT = (
     (rk.U_X, _ft_mod.K_X), (rk.U_Y, _ft_mod.K_Y), (rk.U_HEAD, _ft_mod.K_HEAD),
     (rk.U_SPEED, _ft_mod.K_LAST_SPEED), (rk.U_V_EGEN, _ft_mod.K_V_EGEN),
@@ -5947,6 +5943,12 @@ class Population:
             sec_row[i] = (secB[k], secC[k])
             alive[i]._temp_sectors = secT[k]
             alive[i]._soc_sectors = (secF[k], secHX[k], secHY[k])
+        if sensing:
+            # Sällskapet syns (0440): summan av sektorfältet är positiv, som
+            # rörelsen prövar det. Fältet är icke-negativt, så summans
+            # ordning spelar ingen roll.
+            self.ft.T[self.ft.rader([alive[i] for i in sensing]),
+                      _ft_mod.K_SOC_SER] = secF.sum(axis=1) > 0.0
         # Tomt uppslag betyder "ingen artfrände inom räckhåll", inte "ej
         # beräknat". Utan den skillnaden faller just de djur som inget ser
         # tillbaka på strålmarschen — och det är precis de dyraste fallen.
@@ -6306,31 +6308,31 @@ class Population:
         _R = FT[rr]
         X[:, _RK_X_IN] = _R[:, _RK_K_IN]
         _lage = _R[:, :2].tolist()
-        _egna = []
-        for k, (i, a, plan) in enumerate(rader):
-            x, y = _lage[k]
-            _mal = getattr(a, "_mal", None)
-            if _mal is None:
-                mt, ml, mh = 0.0, 0.0, 0.0
-            elif len(_mal) == 0:
-                mt, ml, mh = 1.0, 0.0, 0.0
-            else:
-                _tx, _ty = float(_mal[0]) - x, float(_mal[1]) - y
+        # Målet (0440): slaget ur kolumnen, och avståndet och bäringen för
+        # dem som går mot en punkt, räknade med `math` som i
+        # `_integrate_motion`.
+        _mt = _R[:, _ft_mod.K_MAL_TYP]
+        X[:, rk.X_MAL_TYP] = _mt
+        X[:, rk.X_MAL_LANGD] = 0.0
+        X[:, rk.X_MAL_HEAD] = 0.0
+        _gar = np.flatnonzero(_mt == _ft_mod.MAL_GA)
+        if _gar.size:
+            _punkt = _R[_gar, _ft_mod.K_MAL_X:_ft_mod.K_MAL_Y + 1].tolist()
+            for k, (mx, my) in zip(_gar.tolist(), _punkt):
+                x, y = _lage[k]
+                _tx, _ty = mx - x, my - y
                 ml = math.hypot(_tx, _ty)
-                mh = math.atan2(_ty, _tx) if ml > 0.0 else 0.0
-                mt = 2.0
-            soc_f = 0.0
-            _soc = getattr(a, "_soc_sectors", None)
-            if _soc is not None and float(getattr(a.pheno, "sociability", 0.0)) > 0.5:
-                _F = _soc[0]
-                if len(_F) and float(np.sum(_F)) > 0.0:
-                    soc_f = 1.0
-            _egna.append((
-                mt, ml, mh,
-                soc_f, float(getattr(a.pheno, "sociability", 0.0)),
-            ))
+                X[k, rk.X_MAL_LANGD] = ml
+                if ml > 0.0:
+                    X[k, rk.X_MAL_HEAD] = math.atan2(_ty, _tx)
+        # Sällskapligheten är fenotyp och samlas ännu in per djur, som
+        # parametrarna.
+        _soc = np.empty(n, dtype=np.float64)
+        for k, (i, a, plan) in enumerate(rader):
+            _soc[k] = float(getattr(a.pheno, "sociability", 0.0))
             Rm[k] = rk.parametrar(a)
-        X[:, _RK_X_EGNA] = np.array(_egna, dtype=np.float64)
+        X[:, rk.X_SOC] = _soc
+        X[:, rk.X_SOC_FLAGGA] = (_R[:, _ft_mod.K_SOC_SER] != 0.0) & (_soc > 0.5)
         Z = ctx.rng.normal(0.0, 1.0, size=n)
         w = self.world
         har_dran = getattr(w, "drainage", None) is not None
@@ -7961,8 +7963,8 @@ class Population:
         Intaget räknas med samma intagstakt där djuret står (0424).
         """
         ag = [a for a in self.agents if a.body.alive]
-        for a in ag:
-            a._mal = None
+        if ag:
+            self.ft.T[self.ft.rader(ag), _ft_mod.K_MAL_TYP] = _ft_mod.MAL_INGET
         ag = [a for a in ag if getattr(a, "_sittande", "") in ("födosök", "svält")]
         if not ag:
             return
