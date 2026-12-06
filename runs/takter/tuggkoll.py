@@ -63,6 +63,9 @@ def kollad(self, *a, **k):
         rel(self, int(s_))
     return r_k
 popmod.Population._consume_flora_from_store = kollad
+# Kroken ser bara tuggorna djur för djur (0431).
+if hasattr(popmod, "BETE_ALLA_I_KARNA"):
+    popmod.BETE_ALLA_I_KARNA = False
 for _ in range(nt):
     pop.step()
 print(f"{scen} frö {seed} {nt} tick: {stat['tuggor']} tuggor, fel {stat['fel']}, döda {stat['doda']}")

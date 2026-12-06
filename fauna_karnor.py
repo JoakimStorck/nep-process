@@ -410,3 +410,165 @@ def torr_vag_kernel(torr, par, ring, ordning):
                 continue
             nar[a, i] = torr[a, i] and nar[a, par[i]]
     return nar
+
+
+@njit(inline="always")
+def _klam01(v):
+    # `min(1.0, max(0.0, v))` i Python.
+    w = v if v > 0.0 else 0.0
+    return w if w < 1.0 else 1.0
+
+
+@njit(cache=True)
+def bete_alla_kernel(start, xs, ys, amts, c0s, nb, h_eff, s_eff, b_m, tak, Rt, tbm,
+                     idx_cells, idx_starts, cell_slots, fidx_cells, fidx_starts,
+                     fcell_slots, alive, kind, mass, root, structure, deficit,
+                     cell_idx, flora_cell_mass, energy, pos_x, pos_y,
+                     carcass, carcass_n, carcass_st, carcass_member,
+                     meristem_keep, E_lab, E_lab_varld, L2, T_BIT, DIG, eps_kad,
+                     ut):
+    """
+    Betet för alla djur i en slinga (0431, prestanda, bitlik med
+    `Population.consume_food` djur för djur).
+
+    Per djur k, från `start`, i djurens ordning, som `consume_food`:
+    - kadavrets och bladens värde (`assimilated_fraction`) avgör vilken
+      källa som tas först; kadavret bara om det är värt mer;
+    - bladen: tätheten i den egna cellen (`_parvis_summa` över cellens
+      levande plantor, som `.sum()`), tuggans tak `I(M, ρ) · t_bete` och
+      tuggan i `bete_tugga_kernel`;
+    - kadavret: `World._consume_from_field` med kvävet och avaktiveringen.
+
+    `ut[k]` får `(got_l, got_d, e_l, e_d, har betesplats, bx, by)`.
+
+    Returnerar `(nästa, döda slotar, avaktiverat)`. Kärnan stannar efter ett
+    djur vars tugga dödade plantor, så att anroparen hinner frigöra dem före
+    nästa djurs tugga. `nästa` är då djuret efter, annars `n`.
+    `avaktiverat` säger om något kadaver tömdes (`_carcass_dirty`).
+    """
+    n = xs.shape[0]
+    nidx = idx_cells.shape[0]
+    ncell = carcass.shape[0]
+    tom = np.empty(0, dtype=np.int64)
+    avakt = False
+    km1 = meristem_keep - 1.0
+    for k in range(start, n):
+        gl = 0.0
+        gd = 0.0
+        el = 0.0
+        ed = 0.0
+        hb = 0.0
+        bx = 0.0
+        by = 0.0
+        doda = tom
+        amt = amts[k]
+        if not (amt > 0.0 and amt < np.inf):
+            ut[k, 0] = 0.0
+            ut[k, 1] = 0.0
+            ut[k, 2] = 0.0
+            ut[k, 3] = 0.0
+            ut[k, 4] = 0.0
+            ut[k, 5] = 0.0
+            ut[k, 6] = 0.0
+            continue
+        x = xs[k]
+        y = ys[k]
+        cell = c0s[k]
+        cw = cell if cell >= 0 else ncell + cell
+        v_carc = (1.0 - _klam01(carcass_st[cw])) * DIG * _klam01(s_eff[k])
+        v_flo = (1.0 - 0.0) * DIG * _klam01(h_eff[k])
+        kadaver_forst = v_carc > v_flo
+        left = amt
+        for steg in range(2):
+            if left <= 1e-15:
+                break
+            ta_kadaver = (steg == 0) == kadaver_forst
+            if ta_kadaver:
+                g = 0.0
+                if left > 0.0 and x == x and y == y and abs(x) < np.inf \
+                        and abs(y) < np.inf:
+                    avail = carcass[cw]
+                    if avail == avail and avail < np.inf and avail > 1e-12:
+                        got = left if left < avail else avail
+                        carcass[cw] = avail - got
+                        carcass_n[cw] = carcass_n[cw] * (1.0 - got / avail)
+                        struct = carcass_st[cw]
+                        if carcass_member[cw] and carcass[cw] <= eps_kad:
+                            carcass[cw] = 0.0
+                            carcass_st[cw] = 0.0
+                            carcass_n[cw] = 0.0
+                            carcass_member[cw] = False
+                            avakt = True
+                        e = got * E_lab_varld * (1.0 - struct)
+                        gd = gd + got
+                        ed = ed + e
+                        g = got
+                left = left - g
+            else:
+                g = 0.0
+                want = left
+                if want > 0.0:
+                    hb = 0.0
+                    # Tätheten i den egna cellen.
+                    rho = 0.0
+                    i = np.searchsorted(idx_cells, cell)
+                    if cell >= 0 and i < nidx and idx_cells[i] == cell:
+                        a0 = idx_starts[i]
+                        a1 = idx_starts[i + 1]
+                        vals = np.empty(a1 - a0, dtype=np.float64)
+                        q = 0
+                        for p in range(a0, a1):
+                            j = cell_slots[p]
+                            if alive[j] and kind[j] == 1:
+                                mk = np.float64(mass[j])
+                                rk = np.float64(root[j])
+                                mn = mk if mk <= rk else rk
+                                bl = _npmax0(_npmax0(mk - mn)
+                                             * (1.0 - np.float64(structure[j]))
+                                             - np.float64(deficit[j]))
+                                vals[q] = _npmax0(bl - km1 * rk)
+                                q += 1
+                        if q > 0:
+                            rho = _parvis_summa(vals[:q]) / L2
+                    mm = _npmax0(rho) * b_m[k] * b_m[k]
+                    s = mm if mm <= tak[k] else tak[k]
+                    cap = (s / (T_BIT + s / Rt[k])) * tbm[k]
+                    a_ = want
+                    if cap < a_:
+                        a_ = cap
+                    if a_ > 1e-12:
+                        m_nb = nb.shape[1]
+                        nv = 0
+                        for p in range(m_nb):
+                            if nb[k, p] >= 0:
+                                nv += 1
+                        cells = np.empty(nv, dtype=np.int64)
+                        nv = 0
+                        for p in range(m_nb):
+                            if nb[k, p] >= 0:
+                                cells[nv] = nb[k, p]
+                                nv += 1
+                        got, en, dd, skrev, px, py = bete_tugga_kernel(
+                            cells, idx_cells, idx_starts, cell_slots, fidx_cells,
+                            fidx_starts, fcell_slots, alive, kind, mass, root,
+                            structure, deficit, a_, meristem_keep, E_lab,
+                            cell_idx, flora_cell_mass, energy, x, y, pos_x, pos_y)
+                        if skrev:
+                            hb = 1.0
+                            bx = px
+                            by = py
+                            doda = dd
+                            gl = gl + got
+                            el = el + en
+                            g = got
+                left = left - g
+        ut[k, 0] = gl
+        ut[k, 1] = gd
+        ut[k, 2] = el
+        ut[k, 3] = ed
+        ut[k, 4] = hb
+        ut[k, 5] = bx
+        ut[k, 6] = by
+        if doda.shape[0] > 0:
+            return k + 1, doda, avakt
+    return n, tom, avakt

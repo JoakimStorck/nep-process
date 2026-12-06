@@ -47,6 +47,9 @@ def tg(self, x, y, amount, max_radius=1, M_kg=0.0, t_bete_min=0.0):
         cur[0][5]=(amount,g,t_bete_min)
     return g,e
 popmod.Population._consume_flora_from_store = tg
+# Kroken ser bara tuggorna djur för djur (0431).
+if hasattr(popmod, "BETE_ALLA_I_KARNA"):
+    popmod.BETE_ALLA_I_KARNA = False
 for _ in range(nt): pop.step()
 r=rec; n=len(r); print("gå-tick med hunger>0.8:",n)
 if n:

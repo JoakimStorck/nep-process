@@ -10,7 +10,7 @@ import numpy as np
 
 from world import World, WorldParams, DYGN
 from mlp import MLPGenome
-from agent import Agent, AgentParams, DIAG_FLUX_INDEX, DIAG_LEDGER_INDEX
+from agent import Agent, AgentParams, DIAG_FLUX_INDEX, DIAG_LEDGER_INDEX, BETE_INGEN
 import kropp_karna as kk
 import rorelse_karna as rk
 import grid as _grid_mod
@@ -30,7 +30,8 @@ import time as _time
 
 import phenotype as _ph
 from fauna_karnor import (bete_uttag_kernel, bete_tugga_kernel, genomslapp_kernel,
-                          torr_vag_kernel)
+                          torr_vag_kernel, bete_alla_kernel)
+import world as _world_mod
 from grid_karnor import plantans_plats, plantplatser_kernel
 from phenotype import (
     _T_SOC,
@@ -504,6 +505,10 @@ RORELSE_I_KARNA = True
 # **Tuggan i kärnan (0410).** `False` kör numpyvägen i
 # `_consume_flora_from_store`, referensvägen.
 BETE_I_KARNA = True
+# Tuggorna för alla djur i en kärna (0431). `False` tar dem djur för djur
+# genom `Agent._perform_feeding`, som äger semantiken. Instrument som kopplar
+# in sig i `_consume_flora_from_store` ska sätta `False`.
+BETE_ALLA_I_KARNA = True
 # **Nätets utdata avkodas samlat (0411).** `False` avkodar djur för djur i
 # `Agent.plan_actions`, referensvägen.
 AVKODA_SAMLAT = True
@@ -4236,24 +4241,33 @@ class Population:
         s_ut = np.where(ut > 0.0, (r * struct + fall_s) / np.maximum(ut, 1e-300), 0.0)
         world.excrete_cells(cells, ut, s_ut, r * nutrient_content_array(struct) + fall_n)
 
-    def _staende_dod_faller(self, slots) -> None:
-        """De stående döda faller till förnan när plantan dör (0361)."""
+    def _staende_dod_faller(self, slots, uppskjut: list | None = None) -> None:
+        """
+        De stående döda faller till förnan när plantan dör (0361).
+
+        Med `uppskjut` läggs skrivningen till förnan i listan i stället för att
+        göras, och anroparen gör den senare i rätt ordning (betet över alla
+        djur, 0431).
+        """
         store = self.store
         slots = np.asarray(slots, dtype=np.int64)
         d = store.flora_dod[slots]
         har = d > 0.0
         if np.any(har):
             sl = slots[har]
-            self.world.excrete_cells(
-                store.cell_idx[sl].astype(np.int64), d[har],
-                np.minimum(1.0, store.flora_dod_struktur[sl] / d[har]),
-                store.flora_dod_n[sl],
-            )
+            args = (store.cell_idx[sl].astype(np.int64), d[har],
+                    np.minimum(1.0, store.flora_dod_struktur[sl] / d[har]),
+                    store.flora_dod_n[sl])
+            if uppskjut is None:
+                self.world.excrete_cells(*args)
+            else:
+                uppskjut.append((self.world.excrete_cells, args))
         store.flora_dod[slots] = 0.0
         store.flora_dod_struktur[slots] = 0.0
         store.flora_dod_n[slots] = 0.0
 
-    def _release_flora_slot(self, slot: int, return_nutrient: bool = True) -> None:
+    def _release_flora_slot(self, slot: int, return_nutrient: bool = True,
+                            uppskjut: list | None = None) -> None:
         """
         Avregistrera en floraindivid och frigör dess slot.
 
@@ -4265,6 +4279,9 @@ class Population:
         Tillväxtkärnan gör den inuti passet, före anspråksberäkningen, eftersom
         det är där numpy-vägen gör den — näringen ska hinna bli tillgänglig för
         grannarna samma tick.
+
+        Med `uppskjut` läggs återföringen i listan i stället för att göras,
+        som i `_staende_dod_faller` (0431).
         """
         s = int(slot)
         if return_nutrient:
@@ -4272,7 +4289,10 @@ class Population:
                     + float(self.store.flora_repro_pool[s]))
             cell = int(self.store.cell_idx[s])
             if held > 0.0 and cell >= 0:
-                self.world.add_nutrient(cell, held)
+                if uppskjut is None:
+                    self.world.add_nutrient(cell, held)
+                else:
+                    uppskjut.append((self.world.add_nutrient, (cell, held)))
         self.store.flora_reserve[s] = 0.0
         self.store.flora_repro_pool[s] = 0.0
         # Kolpoolen och kolförrådet är inte näring och har ingen ledger att
@@ -6008,6 +6028,119 @@ class Population:
         )
 
            
+    def _bete_alla(self, ctx: "StepCtx", rader, Ul) -> tuple[list, list] | None:
+        """
+        Betet för alla djur på en gång (P12, 0431, prestanda, bitlik med
+        tuggan djur för djur i `Agent._perform_feeding`).
+
+        Varje djurs begäran (`Agent._bete_begaran`) läser bara den egna
+        kroppen och räknas först. Sedan tar `fauna_karnor.bete_alla_kernel`
+        tuggorna, bladen och kadavret, i djurens ordning, så att den som betar
+        efter ser det som redan är uppätet. Smältningen och resten görs sedan
+        djur för djur (`Agent._bete_efter`).
+
+        Ordningen kan delas därför att tuggan bara läser och skriver bladen,
+        cellernas skottförråd och kadavret, medan smältningen skriver förnan
+        och den fria näringen. Där de möts, när en planta dör av betet och
+        faller till förnan, skjuts skrivningen upp till djurets tur
+        (`uppskjut`). Plantorna frigörs däremot genast: kärnan stannar efter
+        tuggan och fortsätter när de är frigjorda.
+
+        Returnerar `(tuggor, uppskjutet)` per rad, där en tugga är
+        `(diet, got_l, got_d, e_l, e_d, betesplats)` eller `BETE_INGEN`, eller
+        None när betet ska tas djur för djur (ingen tuggkrok från floran,
+        olika räckvidd).
+        """
+        w = self.world
+        if getattr(w, "consume_food_hook", None) != self.consume_food or not BETE_I_KARNA:
+            return None
+        dt = float(ctx.dt)
+        G = self.grid
+        n = len(rader)
+        tuggor: list = [BETE_INGEN] * n
+        upp: list = [None] * n
+        djur_k: list = []
+        beg: list = []
+        reach = None
+        for k, (i, a, plan) in enumerate(rader):
+            if a.utvandrad:
+                continue
+            r = a._bete_begaran(dt, float(plan.allow_eat), float(Ul[k][rk.U_SPEED]))
+            if r is None:
+                continue
+            ra = int(a.AP.graze_reach_cells)
+            if reach is None:
+                reach = ra
+            elif ra != reach:
+                return None
+            djur_k.append(k)
+            beg.append(r)
+        m = len(djur_k)
+        if m == 0:
+            return tuggor, upp
+        xs = np.empty(m, dtype=np.float64)
+        ys = np.empty(m, dtype=np.float64)
+        amts = np.empty(m, dtype=np.float64)
+        c0s = np.empty(m, dtype=np.int64)
+        h_eff = np.empty(m, dtype=np.float64)
+        s_eff = np.empty(m, dtype=np.float64)
+        b_m = np.empty(m, dtype=np.float64)
+        tak = np.empty(m, dtype=np.float64)
+        Rt = np.empty(m, dtype=np.float64)
+        tbm = np.empty(m, dtype=np.float64)
+        for q, k in enumerate(djur_k):
+            a = rader[k][1]
+            want_kg, diet, M_kg, t_bete = beg[q]
+            x = float(a.x)
+            y = float(a.y)
+            xs[q] = x
+            ys[q] = y
+            amts[q] = float(want_kg)
+            c0s[q] = int(G.cell_of(x, y))
+            h_eff[q], s_eff[q] = diet_efficiency(float(diet))
+            b_m[q], tak[q], Rt[q] = _ph.tuggans_matt(max(1e-6, float(M_kg)))
+            tbm[q] = max(0.0, float(t_bete))
+        nb = np.asarray(G.cells_within_many(c0s, int(reach)), dtype=np.int64)
+        st_ = self.store
+        meristem_keep = 1.0 + max(0.0, float(self.PP.flora_meristem_frac))
+        E_lab = float(self.WP.E_labile_J_per_kg)
+        E_lab_v = float(w.WP.E_labile_J_per_kg)
+        L2 = _ph.LENGTH_UNIT_M ** 2
+        ut = np.zeros((m, 7), dtype=np.float64)
+        start = 0
+        avakt_alla = False
+        while start < m:
+            nasta, doda, avakt = bete_alla_kernel(
+                start, xs, ys, amts, c0s, nb, h_eff, s_eff, b_m, tak, Rt, tbm,
+                st_.flora_idx_cells, st_.flora_idx_starts, st_.flora_cell_slots,
+                st_.fauna_idx_cells, st_.fauna_idx_starts, st_.fauna_cell_slots,
+                st_.alive, st_.kind, st_.mass, st_.flora_root_mass, st_.structure,
+                st_.flora_leaf_deficit, st_.cell_idx, st_.flora_cell_mass,
+                st_.energy, st_.pos_x, st_.pos_y,
+                w.carcass, w.carcass_n, w.carcass_structure, w._carcass_member,
+                float(meristem_keep), E_lab, E_lab_v, float(L2),
+                float(_ph.T_BIT_MIN), float(_ph.DIGEST_EFF_LABILE),
+                float(_world_mod._DETRITUS_EPS), ut)
+            avakt_alla = avakt_alla or bool(avakt)
+            if doda.size:
+                # Djuret före `nasta` dödade plantor med sin tugga.
+                lista: list = []
+                self._staende_dod_faller(doda, uppskjut=lista)
+                for s_dead in doda:
+                    self._release_flora_slot(int(s_dead), uppskjut=lista)
+                upp[djur_k[int(nasta) - 1]] = lista
+            start = int(nasta)
+        if avakt_alla:
+            w._carcass_dirty = True
+        if np.any(ut[:, 0] > 0.0):
+            self._flora_summary_cache = None
+        Ut = ut.tolist()
+        for q, k in enumerate(djur_k):
+            u = Ut[q]
+            bp = (u[5], u[6]) if u[4] != 0.0 else None
+            tuggor[k] = (float(beg[q][1]), u[0], u[1], u[2], u[3], bp)
+        return tuggor, upp
+
     def _rorelse_i_karna(self, ctx: "StepCtx", plans, plan_slots, _mor,
                          body_inputs: list, body_slots: list) -> None:
         """
@@ -6107,13 +6240,25 @@ class Population:
             if u[rk.U_UTVANDRAD] != 0.0:
                 a.utvandrad = True
 
+        # Tuggorna för alla djur på en gång (0431).
+        alla = self._bete_alla(ctx, rader, Ul) if BETE_ALLA_I_KARNA else None
+
         # Betet och resten, djur för djur i samma ordning som förut.
         t = float(ctx.t)
         gjord = set()
         for k, (i, a, plan) in enumerate(rader):
             u = Ul[k]
-            body_in = a._efter_rorelsen(self.world, ctx, plan,
-                                        u[rk.U_SPEED], u[rk.U_E_MOVE])
+            if alla is None:
+                body_in = a._efter_rorelsen(self.world, ctx, plan,
+                                            u[rk.U_SPEED], u[rk.U_E_MOVE])
+            else:
+                lista = alla[1][k]
+                if lista is not None:
+                    for f, args in lista:
+                        f(*args)
+                body_in = a._efter_rorelsen(self.world, ctx, plan,
+                                            u[rk.U_SPEED], u[rk.U_E_MOVE],
+                                            tugga=alla[0][k])
             if a.dias(t):
                 m = _mor.get(int(a.mother_id))
                 if m is not None and m is not a:

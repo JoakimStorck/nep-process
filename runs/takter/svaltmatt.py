@@ -69,6 +69,9 @@ def tg(self, x, y, amount, *a, **k):
 
 
 popmod.Population._consume_flora_from_store = tg
+# Kroken ser bara tuggorna djur för djur (0431).
+if hasattr(popmod, "BETE_ALLA_I_KARNA"):
+    popmod.BETE_ALLA_I_KARNA = False
 
 DODA = []
 JFR = []

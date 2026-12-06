@@ -2862,6 +2862,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0428~~ | följarna (0425) prövade inte vägen: nu följs bara en kamrat vars målcell följaren når torrskodd | flockningen, rörelsen | **klart**, se nedan — svälten per djurår 0,55 → 0,47, omkring 1,4 standardfel |
 | ~~0429~~ | den torra vägens kedja (0427) i en numbakärna, prestanda, bitlik | prestanda | **klart**, se nedan — 26,7 → 25,0 ms/tick i rökprovet |
 | ~~0430~~ | följandets siktprov (0425) samlat över paren, prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 500 → 419 ms/tick, rökprovet 23,7 → 19,9 |
+| ~~0431~~ | tuggorna för alla djur i en kärna (P12 E3 vidare), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 429 → 380 ms/tick |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3092,6 +3093,61 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Tuggorna för alla djur i en kärna (0431)
+
+P12, etapp E3 fortsatt. Prestanda och bitlik.
+
+**Mätt före** (`cprofmanga.py`, 3 000 djur, efter 0430). Betet efter
+steget (`Agent._efter_rorelsen`) tog 23 % av tiden, varav anropskedjan för
+tuggan 14 %: `World.consume_food` → `Population.consume_food` →
+`_consume_flora_from_store` med cellens uppslag, tätheten i numpy och
+tuggkärnan, omkring 70 µs per tugga.
+
+**Ändringen.**
+- `Agent._perform_feeding` är delad i `_bete_begaran` (vad djuret vill ta;
+  läser bara den egna kroppen) och `_bete_efter` (gå till betet, smälta,
+  tarmen). Den hela vägen står kvar och äger semantiken.
+- `Population._bete_alla` räknar alla djurs begäran och tar sedan
+  tuggorna i `fauna_karnor.bete_alla_kernel`, i djurens ordning. Kärnan gör
+  det `consume_food` gör: värdeordningen mellan kadaver och blad, tätheten
+  i den egna cellen med numpys parvisa summa, tuggans tak och kadavrets
+  uttag med kvävet och avaktiveringen. Den anropar 0410:s tuggkärna för
+  bladen.
+- `phenotype.tuggans_matt` ger munnens bredd, tuggans tak och tuggningens
+  takt. `tugga_kg` och `intagstakt_kg_min` läser dem därifrån med samma
+  uttryck som förut.
+
+**Varför ordningen kan delas.** Tuggan läser och skriver bladen, cellernas
+skottförråd och kadavret. Smältningen skriver förnan och den fria näringen.
+Två ställen möts:
+- **En planta som dör av betet** faller till förnan och lämnar sin näring.
+  Kärnan stannar efter den tuggan, så att plantan frigörs före nästa djurs
+  tugga. Skrivningarna till förnan och näringen skjuts upp till djurets tur
+  (`uppskjut` i `_staende_dod_faller` och `_release_flora_slot`), så att de
+  hamnar i samma ordning som exkrementen.
+- **Den diande ungens position** läser moderns plats efter hennes
+  betesvandring. Den görs fortfarande djur för djur, efter tuggorna.
+
+**Mätt:**
+- `runs/takter/betekoll.py` (det nya E0-verktyget för betet) kopierar
+  populationen och kör ett steg med båda vägarna. Kopiorna störs lika:
+  - kadaver i djurens celler och kadaverkost för var tredje djur, så att
+    kadavret tas före bladen;
+  - små plantor utan rot i var fjärde djurs cell, så att tuggan dödar dem.
+  Efter steget jämförs store, världens fält och djurens tillstånd bitvis.
+  Sex prov i `oppen6`, 0,05–0,17 kg kadaver ätet och 0–2 plantor dödade
+  per prov, gav 0 avvikelser.
+- Bitprovet mot eb182bb ger diff 0 i alla fyra körningarna.
+- `dumpkoll.sh` visar sluttillståndet bitvis lika.
+- `oppen6-256` med 3 000 grundare, 480 tick med `--stats`: utskriften är
+  lika.
+- Med 3 000 djur gick tiden från 429 till 380 ms per tick (−12 %), två
+  omgångar var, växelvis. Rökprovet gick från 22,9 till 20,6 ms per tick.
+
+**Förbehåll:** mätverktyg som kopplar in sig i `_consume_flora_from_store`
+(`betesmatt.py`, `svaltmatt.py`, `malvag.py`, `tuggkoll.py`) sätter nu
+`BETE_ALLA_I_KARNA = False` och mäter på den gamla vägen.
 
 ### Följandets siktprov samlat (0430)
 

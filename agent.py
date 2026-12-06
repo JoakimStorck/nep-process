@@ -128,6 +128,10 @@ def _clamp01(x: float) -> float:
 # för förlopp som anges i minuter, som ett anfall (0243).
 MINUTER_PER_MANAD = 60.0 * 24.0 * 365.25 / 12.0   # 43 830
 
+# Markören för ett djur som inte äter under ticken, när betet tagits för alla
+# djur på en gång (`Population._bete_alla`, 0431).
+BETE_INGEN = ("ingen tugga",)
+
 # -------------------------
 # Params
 # -------------------------
@@ -5337,8 +5341,32 @@ class Agent:
         massan färdig och behöver inte räkna om verkningsgrader — det var den
         dubbleringen som lät kostpreferensen slå på energin men inte på massan.
         """
-        if allow_eat <= 0.20:
+        beg = self._bete_begaran(dt, allow_eat, fart)
+        if beg is None:
             return (0.0,) * 10
+        want_kg, diet, M_kg, t_bete = beg
+        got_l, got_d, e_l, e_d, betesplats = world.consume_food(
+            self.x,
+            self.y,
+            amount=want_kg,
+            diet=diet,
+            reach=int(self.AP.graze_reach_cells),
+            M_kg=M_kg,
+            t_bete_min=t_bete,
+        )
+        return self._bete_efter(world, dt, fart, diet, got_l, got_d, e_l, e_d,
+                                betesplats)
+
+    def _bete_begaran(self, dt: float, allow_eat: float,
+                      fart: float = 0.0) -> tuple[float, float, float, float] | None:
+        """
+        Betets första halva (0431, bruten ur `_perform_feeding`): vad djuret
+        vill ta, `(want_kg, diet, M_kg, t_bete)`, eller None om det inte äter.
+        Läser bara djurets egen kropp, så den kan räknas för alla djur före
+        tuggorna (`Population._bete_alla`).
+        """
+        if allow_eat <= 0.20:
+            return None
 
         # **Aptiten begränsas av hur mycket som får plats.**
         #
@@ -5375,15 +5403,17 @@ class Agent:
         t_tick = float(dt) / float(DYGN) * 1440.0
         t_fard = abs(float(fart)) * float(dt) * LENGTH_UNIT_M / float(fardfart_m_min(M_kg))
         t_bete = max(0.0, t_tick - t_fard)
-        got_l, got_d, e_l, e_d, betesplats = world.consume_food(
-            self.x,
-            self.y,
-            amount=want_kg,
-            diet=diet,
-            reach=int(self.AP.graze_reach_cells),
-            M_kg=M_kg,
-            t_bete_min=t_bete,
-        )
+        return want_kg, diet, M_kg, t_bete
+
+    def _bete_efter(self, world: World, dt: float, fart: float, diet: float,
+                    got_l: float, got_d: float, e_l: float, e_d: float,
+                    betesplats) -> tuple[float, float, float, float, float,
+                                         float, float, float, float, float]:
+        """
+        Betets andra halva (0431, bruten ur `_perform_feeding`): djuret går
+        till betet, smälter det som togs och bokför tarmen. Tar emot tuggan
+        som `World.consume_food` gav den.
+        """
         # **Betesvandringen** (0418, `docs/synens-axlar.md`). Djuret betar av
         # plantorna närmast först och står efter tuggan vid den sista det
         # betade. Före 0418 stod det kvar där rörelsen lämnat det, i
@@ -5785,11 +5815,16 @@ class Agent:
         plan: ActionPlan,
         speed: float,
         E_move: float,
+        tugga=None,
     ) -> BodyStepInput:
         """
         Det som följer på rörelsen i `execute_action_plan`: betet, aktiviteten
         och kroppens underlag. Rörelsepassets kärna (0408) räknar rörelsen för
         alla djur först och anropar sedan den här djur för djur.
+
+        `tugga` är tuggan som `Population._bete_alla` redan tagit (0431):
+        `(diet, got_l, got_d, e_l, e_d, betesplats)`, eller `BETE_INGEN` när
+        djuret inte äter. None tar tuggan här, genom `_perform_feeding`.
         """
         dt = float(ctx.dt)
         (
@@ -5803,12 +5838,15 @@ class Agent:
             assim_carcass_J,
             assim_bio_N,
             assim_carcass_N,
-        ) = (0.0,) * 10 if self.utvandrad else self._perform_feeding(
-            world=world,
-            dt=dt,
-            allow_eat=float(plan.allow_eat),
-            fart=float(speed),
-        )
+        ) = (0.0,) * 10 if self.utvandrad else (
+            self._perform_feeding(
+                world=world,
+                dt=dt,
+                allow_eat=float(plan.allow_eat),
+                fart=float(speed),
+            ) if tugga is None else (
+                (0.0,) * 10 if tugga is BETE_INGEN
+                else self._bete_efter(world, dt, float(speed), *tugga)))
     
         activity = self._activity_proxy(
             speed=speed,

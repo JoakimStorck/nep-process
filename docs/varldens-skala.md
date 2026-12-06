@@ -1047,6 +1047,13 @@ cellerna, och hela tuggan räknas i en kärna. Utfall: omkring 41 ms per
 dygn. Resten av betet (aptit, matsmältning, kadaver, exkrement) är
 utspritt på småfunktioner.
 
+**E3 fortsatt (0431).** Tuggorna för alla djur tas i en kärna,
+`bete_alla_kernel`, i djurens ordning, med kadavret och tätheten.
+Begäran och smältningen görs djur för djur före och efter. Där tuggan och
+smältningen delar en pool, när en planta dör av betet och faller till
+förnan, skjuts skrivningen upp till djurets tur. Jämförelseverktyget är
+`runs/takter/betekoll.py`. Utfall med 3 000 djur: −12 %.
+
 **E4 delvis byggt (0411–0412), mätt (0413).**
 - **0411:** nätets utdata avkodas för alla djur på en gång.
 - **0412:** värmens och flockens sektorsummor räknas en gång per synrunda.

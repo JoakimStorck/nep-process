@@ -1937,20 +1937,32 @@ def atplats_yta_m2(M_kg):
     return ATPLATS_HALVVINKEL_RAD * r * r
 
 
+def tuggans_matt(M_kg):
+    """
+    Det i tuggan som bara beror på massan: munnens bredd `b` (m), tuggans
+    tak `tak` (kg) och tuggningens takt `R` (kg per minut). Bruten ur
+    `tugga_kg` och `intagstakt_kg_min` (0431), så att betet över alla djur
+    kan räkna dem en gång per djur och tick.
+    """
+    b = munbredd_m(M_kg)
+    tak = TUGG_TAK_KG_REF * (np.maximum(1e-6, M_kg) / TACKA_KG) ** TUGG_TAK_EXP
+    R = TUGGNING_KG_MIN_REF * (np.maximum(1e-6, M_kg) / TACKA_KG) ** TUGGNING_EXP
+    return b, tak, R
+
+
 def tugga_kg(M_kg, rho_kg_m2):
     """
     Tuggans massa: det som står under munnen i glest bete, munnens tak i tätt.
     `rho_kg_m2` är den åtkomliga biomassan per ytenhet.
     """
-    b = munbredd_m(M_kg)
-    tak = TUGG_TAK_KG_REF * (np.maximum(1e-6, M_kg) / TACKA_KG) ** TUGG_TAK_EXP
+    b, tak, _ = tuggans_matt(M_kg)
     return np.minimum(np.maximum(0.0, rho_kg_m2) * b * b, tak)
 
 
 def intagstakt_kg_min(M_kg, rho_kg_m2):
     """Shipleys form: tuggan delad med tiden att bita och tugga den."""
     s = tugga_kg(M_kg, rho_kg_m2)
-    R = TUGGNING_KG_MIN_REF * (np.maximum(1e-6, M_kg) / TACKA_KG) ** TUGGNING_EXP
+    _, _, R = tuggans_matt(M_kg)
     return s / (T_BIT_MIN + s / R)
 
 
