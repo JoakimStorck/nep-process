@@ -29,17 +29,53 @@ of its own.
 The radiation arriving at the top of the atmosphere is set entirely by
 astronomy: the solar constant, the Earth's distance from the sun (which
 varies by a few per cent over the year), the sun's declination, and the
-latitude \parencite[eqs.~21--25]{allen-1998}. The seasons come from the
-tilt of the Earth's axis, 23.44°. Over a year the sun's declination
-wanders between 23.44° north and south of the equator, changing both the
-height of the sun at noon and the length of the day.
+latitude \parencite[eqs.~21--25]{allen-1998}. The solar constant, the power
+of sunlight on a surface facing the sun at the Earth's mean distance, is
+1\,361 watts per square metre by the best measurements from space
+\parencite{kopp-2011}; the handbooks of a generation ago, the FAO's among
+them, have 1\,367, the difference being stray light in the older
+instruments and not a change in the sun.
+
+The seasons come from the tilt of the Earth's axis, 23.44°, and not from
+the distance to the sun. The distance does vary: the Earth's orbit is an
+ellipse, and the sunlight at the top of the atmosphere is 3.3 per cent
+above its mean in early January and 3.3 per cent below in early July
+\parencite[eq.~23]{allen-1998}. The Earth is nearest the sun in the
+northern winter. The tilt outweighs this many times over. Over a year the
+sun's declination wanders between 23.44° north and south of the equator,
+changing both the height of the sun at noon and the length of the day, and
+at 48° north the two together change the day's sunlight almost fivefold
+between the solstices (Table~\ref{tab:14-solstice}).
+
+The table holds a surprise. At midsummer the top of the atmosphere over
+48° north receives slightly more in a day than over 30° north: the sun
+stands lower, but the day is two hours longer. All of the difference
+between the two latitudes lies in the winter half of the year. A high
+latitude is not a place with a weak summer sun. It is a place with a
+winter.
+
+\begin{table}[tbp]\centering\footnotesize
+\caption{The solstices at two latitudes: the length of the day, the height
+of the sun at noon and the day's radiation at the top of the atmosphere
+(megajoules per square metre). Computed from the equations of
+\textcite[eqs.~21--25, 34]{allen-1998}.}\label{tab:14-solstice}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{30°\,N} & \multicolumn{2}{c}{48°\,N} \\
+ & June & Dec. & June & Dec. \\
+\midrule
+length of day (hours) & 13.9 & 10.1 & 15.8 & 8.2 \\
+sun at noon & 83° & 37° & 65° & 19° \\
+radiation, top of atmosphere & 41.2 & 19.7 & 41.8 & 8.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Only part of that radiation reaches the ground, and how much depends above
-all on the clouds. The classic description, named after the Swedish
-physicist Anders Ångström and the Australian soil scientist James Prescott,
-ties the radiation at the ground to the fraction of the day's possible
-hours of sunshine that were actually sunny.\note{source needed: Ångström
-1924 and Prescott 1940} With the default constants of the Food and
+all on the clouds. The classic description, which goes back to the Swedish
+physicist Anders Ångström \parencite{angstrom-1924}, ties the radiation at
+the ground to the fraction of the day's possible hours of sunshine that
+were actually sunny. With the default constants of the Food and
 Agriculture Organization's manual on evapotranspiration, a completely
 overcast day lets through a quarter of the radiation at the top of the
 atmosphere and a cloudless one three quarters
@@ -67,10 +103,10 @@ latitude.
 The clouds cannot be derived, so they are fitted. The fraction of sunny
 hours is a smooth seasonal function of latitude and of how
 \emph{continental} the climate is, fitted to the climate normals for
-1961--90 compiled by Mark New and colleagues at the Climatic Research Unit
+1961--90 compiled by Mark New and colleagues with the Climatic Research Unit
 \parencite{new-2002}, on 427\,698 land cells between 15 and 70°. Latitude
 alone explains 60 per cent of the variation in the yearly mean. The
-radiation at the ground then follows from Ångström and Prescott's relation,
+radiation at the ground then follows from Ångström's relation,
 and the light available to plants is 43.3 per cent of it.
 
 Four parts of the model read the sun: the plants, for their light
@@ -78,8 +114,9 @@ Four parts of the model read the sun: the plants, for their light
 (Chapter~\ref{ch:day-and-herd}); the image, which places the sun in the
 sky (Chapter~\ref{ch:image}); and the evaporation described below.
 
-The liberties: Ångström and Prescott's constants are the FAO defaults, not
-fitted to the place. The clouds are an average year, with no cloudy and
+The liberties: the constants in Ångström's relation are the FAO defaults,
+not fitted to the place, and the solar constant is the FAO's older figure,
+0.4 per cent above today's. The clouds are an average year, with no cloudy and
 clear days. The hourly path of the sun wakes the animals but does not
 reach the plants, whose light is reckoned per day. And the fit has a weak
 spot exactly where the model's region lies: between 25 and 35°, the cloudy
@@ -108,22 +145,42 @@ longest day (hours) & 13.9 & 15.8 & 18.5 \\
 \section{Temperature}
 
 Temperature follows the sun but lags behind it. The ground, and above all
-the sea, store heat, so that the warmest month comes after midsummer. The
-sea's inertia also damps the swing of the seasons. Copenhagen and Moscow
-lie at the same latitude, yet Copenhagen has a yearly mean of 9\,°C and a
-swing of 8 degrees between the mean of its warmest and coldest months,
-while Moscow has 5.8 and 14.5.\note{source needed: station normals for
-Copenhagen and Moscow} Over land the lag is short. In the Climatic
-Research Unit's normals it is between 0.83 and 0.96 of a month in every
-band of continentality, as an analysis made for the model found.
+the sea, store heat, so that the warmest month comes after midsummer.
+Outside the tropics the yearly cycle of temperature runs 29 days behind the
+sun over land, on average, and 56 days behind over the ocean
+\parencite[p.~436]{stine-2009}: four weeks against eight. What a place gets
+depends on how long its air has travelled over water
+\parencite{mckinnon-2013}. In the Climatic Research Unit's normals the lag
+over land is between 0.83 and 0.96 of a month in every band of
+continentality, as an analysis made for the model found, which is the same
+four weeks.
 
-With height the air cools: by 6.5 degrees per kilometre in the standard
-atmosphere, between the 9.8 degrees of dry air rising and about 5 for
-saturated air. Locally, the opposite can happen. On clear nights cold air
-drains into hollows and creates inversions of several degrees, and slopes
-facing the sun are warmer than those facing away---differences that are
-real over a few hundred metres.\note{source needed: a climatology
-textbook for lapse rates, inversions and slope climate}
+The sea's inertia also damps the swing of the seasons, and nothing shows it
+better than two weather stations at the same latitude. Valentia, on the
+Atlantic coast of Ireland, and Irkutsk, in the middle of Siberia, both lie
+at 52° north and receive the same sun. At Valentia the warmest month is 8
+degrees warmer than the coldest; at Irkutsk, 37 degrees
+\parencite{wmo-2023}. The summers hardly differ, 15.4\,°C against 19.0. The
+whole difference is winter: 7.4\,°C above freezing at Valentia, 17.6 below
+at Irkutsk. Climatologists have long turned this into an index of
+\emph{continentality}, the yearly range of temperature divided by the sine
+of the latitude, scaled so that the open ocean scores near zero and the
+heart of Asia near a hundred \parencite[eq.~2]{vilcek-2016}. Valentia
+scores $-3$ and Irkutsk 58.
+
+With height the air cools. A parcel of dry air that rises expands and
+cools by 9.8 degrees per kilometre; moist air cools less, because the
+vapour condensing in it gives back heat \parencite[pp.~51--52]{oke-1987}.
+The standard figure for the atmosphere as it is found, 6.5 degrees per
+kilometre, lies between \parencite[annex~3]{allen-1998}. Locally, the
+opposite can happen. On clear nights the air next to the ground cools,
+slides down the slopes at two or three metres a second and pools in the
+valley floor, so that temperature there rises with height. Frost is
+likeliest in the lowest places, and just above the pool of cold air lies a
+thermal belt, where by long custom the orchards and vineyards are planted
+\parencite[pp.~178--180]{oke-1987}. Slopes facing the sun are warmer than
+those facing away: a north-facing slope of 45° gets very little direct sun
+even at the equinox \parencite[p.~172]{oke-1987}.
 
 \figplaceholder{14-3}{The year's temperature against the radiation at the
 top of the atmosphere, showing the lag.}
@@ -171,24 +228,64 @@ recorded as falsified.
 \section{Rain}
 
 Warm air can hold more water vapour than cold, about 7 per cent more per
-degree, as the Clausius--Clapeyron relation says.\note{source needed:
-Clausius--Clapeyron and the 7 per cent per degree} But how much rain falls
-depends on what lifts the air: convection on hot days, the fronts between
-air masses, and mountains. Moist air forced up a slope cools and rains
-out, so precipitation increases with height. Valentin Dura and colleagues
+degree, as the Clausius--Clapeyron relation says
+\parencite[p.~5686]{held-2006}; ten degrees of cooling halve what the air
+can hold \parencite[p.~648]{roe-2005}. It is tempting to conclude that warm
+places and warm seasons are wet ones. They are not, because the relation
+governs the air's capacity and not the rain. Rain needs air that rises and
+cools, and the amount that falls over the whole Earth is limited by the
+energy available to evaporate water in the first place: in climate models
+a degree of warming adds 7 per cent to the vapour in the air but only about
+2 per cent to the rain \parencite{held-2006,trenberth-2003}.
+
+So the question is where the air rises. The largest answer is as old as
+1735, when George Hadley explained the trade winds: air
+heated at the equator rises and flows poleward aloft, while air from the
+cooler latitudes moves in beneath it, falling behind the turning Earth as
+it comes and so arriving from the north-east and the south-east
+\parencite[pp.~58--62]{hadley-1735}. Hadley said nothing about rain. But
+the circulation that bears his name reaches from the equator to about 30°
+in each hemisphere \parencite[p.~656]{schneider-2006}, rising near the equator and sinking again at its outer edge, and sinking air
+is warmed and dried. Along 30° lie the Sahara, the Arabian and Australian
+deserts and the dry south-west of North America
+\parencite{noaa-2023}.\note{the link from the sinking branch of the Hadley
+cell to the desert belt is read only on a NOAA teaching page; find a
+textbook}
+
+The second answer is mountains. Moist air forced up a slope cools and
+rains out, so precipitation increases with height. In the Southern Alps of
+New Zealand, which stand across the westerly winds, the western lowlands
+get two to three metres of rain a year, the slopes twenty kilometres short
+of the divide eleven to twelve, and the plains to the east less than one
+\parencite[p.~649]{roe-2005}. Valentin Dura and colleagues
 estimated that increase across the 23 massifs of the French Alps, with a
 fine-grained climate model checked against weather stations, and found on
 average 4.7 per cent more per hundred metres in winter and 2.8 per cent in
 summer \parencite[p.~2592]{dura-2024}. Beyond the ridge lies the rain
 shadow.
 
-Rain is also intermittent: it falls on a limited number of days, and wet
-days tend to follow wet days.\note{source needed: persistence of wet days}
-And it is hard to predict from a position. The Sahara and monsoon India
-both lie near 20° north and differ by three thousand millimetres a
-year.\note{source needed: annual rainfall, Sahara and India} In an
-analysis made for the model, position explained only 26 per cent of the
-spread in the Climatic Research Unit's normals.
+For all that, rain is hard to predict from a position. Between 20 and 30°
+north the weather stations' normals run from 0.6 millimetres a year at
+Wadi Halfa in Sudan and 25 at Cairo to 759 at New Delhi, 1\,317 at Houston,
+2\,502 at Mumbai, nearly all of it in the four months of the monsoon, and
+11\,176 at Cherrapunji in the hills of north-east India
+\parencite{wmo-2023}. Houston and Cairo lie on the same parallel and have
+almost the same temperatures, winter and summer. One has fifty times the rain
+of the other. In an analysis made for the model, position explained only 26
+per cent of the spread in the Climatic Research Unit's normals.
+
+Rain is also intermittent, and more so than one would guess. It comes in
+spells: at weather stations across the United States it rains on 45 per
+cent of the days that follow a wet day and on 22 per cent of those that
+follow a dry one \parencite[table~A1; medians of 139
+stations]{richardson-1984}, a pattern first fitted to the rains of Tel
+Aviv in 1962 \parencite{gabriel-1962}. And a few days carry the year. At
+stations around the world, half of the year's precipitation falls on the
+twelve wettest days and three-quarters on the thirty wettest; the single
+wettest day brings 8 per cent \parencite[p.~11\,983,
+table~1]{pendergrass-2018}. Nor are the years alike: a year's total says
+almost nothing about the next, and where the rain is confined to one
+season a poor season is a poor year \parencite{fatichi-2012}.
 
 \begin{inmodel}[Built]
 The model therefore does not derive rain from position. The yearly total
@@ -218,8 +315,13 @@ for 46--50° north, while the region at 30° takes its temperature and sun
 from there: it has central European rain under a subtropical sun. No
 scenario yet sets its rain for its own place.\note{the two positions are
 flagged in the model's documents as worth a decision} Rain days are
-independent of one another, and every rain day in a month brings the same
-amount. There is no rain shadow, which would need a wind direction, and no
+independent of one another, where real rain is twice as likely after a wet
+day as after a dry one, and every rain day in a month brings the same
+amount. Half of the model's yearly rain therefore takes about sixty days
+to fall where real rain takes twelve. For plants the difference may be
+small; for runoff, which begins only when the ground is full
+(Chapter~\ref{ch:water}), it is probably the largest simplification in the
+weather. And every year is the same year. There is no rain shadow, which would need a wind direction, and no
 snow. Dura's gradient comes from alpine massifs; here it is applied to a
 hill of fifty metres, where it makes a difference of about 2 per cent.
 \end{inmodel}
@@ -235,15 +337,22 @@ evaporate a millimetre of water from a square metre takes 2.45 megajoules,
 and the vapour must be carried off by wind into air that is not already
 saturated \parencite[pp.~1--4]{allen-1998}. Radiation, temperature, humidity and
 wind are therefore the four quantities that decide how thirsty the air is.
-In 1948 the British physicist Howard Penman combined the energy budget
-with the transport of vapour in one equation, using nothing but records of
-sunshine, temperature, humidity and wind \parencite[p.~19]{allen-1998};
-John Monteith later added the resistance of the plant's own
-surface.\note{source needed: Monteith 1965; Penman 1948 as the
-original} The FAO made their equation the standard
-for the \emph{reference evapotranspiration}, written ET$_0$: the
-evaporation from an imagined lawn of grass 12 centimetres high, well
-watered and covering the ground \parencite[p.~15]{allen-1998}. In
+Before 1948 there were two ways to reckon evaporation, one from the
+turbulent transport of vapour and one from the energy that evaporation
+uses up, and both needed the temperature of the evaporating surface,
+which nobody measures. The British physicist Howard Penman combined the
+two so that the surface temperature dropped out, and for the first time
+the evaporation from open water could be worked out from the ordinary
+records of a weather station: sunshine, temperature, humidity and wind
+\parencites{penman-1948}[pp.~18--19]{allen-1998}. John Monteith later
+extended the equation from water to vegetation by adding the resistance
+the vapour meets on its way out through the stomata of the leaves
+\parencite{monteith-1965,dolman-2014}. The FAO made their equation the
+standard for the \emph{reference evapotranspiration}, written ET$_0$: the
+evaporation from an imagined surface that resembles a wide lawn of green
+grass 12 centimetres high, well watered and shading the ground
+completely. The lawn is imagined because real grass differs from one
+variety and one climate to the next \parencite[p.~23]{allen-1998}. In
 millimetres per day,
 \begin{equation}
   \mathrm{ET}_0 = \frac{0.408\,\Delta\,(R_n - G) + \gamma\,\frac{900}{T+273}\,u_2\,(e_s - e_a)}
@@ -256,11 +365,62 @@ pressure deficit $e_s-e_a$, the gap between what the air could hold and
 what it holds. $\Delta$ and $\gamma$ weigh the two against each other, and
 $T$ is the temperature.
 
-ET$_0$ is the thirst of the air, whatever grows there. The water that
-actually evaporates is ET$_0$ times a factor for the plant or the soil,
-limited by the water available (Chapter~\ref{ch:water}). The ratio of rain
-to ET$_0$ separates humid climates from dry ones.\note{source needed:
-aridity index}
+ET$_0$ is the thirst of the air, whatever grows there. In a cool, humid
+temperate climate it is 1 to 2 millimetres a day; in a hot, dry one, 6 to
+9 \parencite[table~2]{allen-1998}. The water that actually evaporates is
+ET$_0$ times a factor for the plant or the soil, limited by the water
+available (Chapter~\ref{ch:water}).
+
+The ratio of rain to thirst separates humid climates from dry ones. Where
+the year's rain is less than 65 per cent of the year's potential
+evaporation, the land counts as dryland: dry subhumid down to 50 per cent,
+semi-arid down to 20, arid down to 5 and hyper-arid below that. Drylands
+so defined cover about two-fifths of the Earth's land
+\parencite[pp.~10081--10082]{feng-2013}.
+
+\section{Naming a climate}
+
+The oldest and still the commonest way to name a climate needs only a
+thermometer and a rain gauge. Wladimir Köppen worked on it from 1884 to
+1936, and his idea was that
+vegetation is the best instrument for measuring climate: the boundaries
+between his classes are set where one kind of plant cover gives way to
+another \parencite{koppen-1936,peel-2007}. Five main classes, lettered A to
+E, run from the tropics to the ice. Four are defined by temperature. The
+fifth, B for dry, is defined by rain, and with some cunning. A climate is
+dry if its yearly rain in millimetres is less than twenty times its yearly
+mean temperature in degrees, plus 280 if the rain comes in summer, 140 if
+it comes all year, and nothing if it comes in winter
+\parencite[table~1]{peel-2007}. The same rain makes a steppe if it falls
+in the hot season, when most of it evaporates, and not if it falls in the
+cool. Half the threshold separates steppe from desert.
+
+By this reckoning the dry climates are the commonest on Earth: 30 per cent
+of the land, against 25 for the climates with cold winters, 19 for the
+tropics and 13 each for the temperate and the polar. The commonest single
+type is hot desert, with 14 per cent
+\parencite[p.~1642]{peel-2007}.
+
+\begin{inmodel}[Measured]
+Put through Köppen's rules, the model's present world is a hot steppe. Its
+yearly mean is 21.7\,°C, which sets the threshold for a dry climate at 574
+millimetres for rain spread over the year; the model's rain is 551. The
+margin is 23 millimetres. With that much more rain the same world would be
+classed as humid subtropical, the climate of Houston, which has the
+model's temperatures and 1\,317 millimetres. By the aridity index it is
+semi-arid, 551 against about 1\,400, a ratio of 0.39.
+
+The older world at 48°\,N sits on another boundary. Its coldest month is
+just below freezing, which makes it a continental climate with a hot
+summer by the modern rules and a temperate one by Köppen's own, which put
+the line at three degrees of frost \parencite{kottek-2006}. Its aridity
+index is 0.65, exactly where dryland ends.
+
+Neither world was chosen for its class. They were worked out for this
+book, and the result is a caution: a climate assembled from a latitude and
+a borrowed rain can land on a boundary where a small change in one number
+gives it another name.
+\end{inmodel}
 
 \figplaceholder{14-9}{Penman--Monteith as an energy budget: radiation in,
 heat to the ground, vapour out, and the wind carrying it away.}
@@ -271,7 +431,7 @@ region. The temperature is the day's mean, with the highest and lowest
 from the fitted daily range. The humidity is a relative humidity for each
 calendar month, 65 to 86 per cent, and the wind a monthly value of 3.0 to
 4.1 metres per second at ten metres, converted to two, both from the
-Climatic Research Unit's normals. The radiation is Ångström and Prescott's,
+Climatic Research Unit's normals. The radiation is Ångström's,
 and the air pressure follows the height.
 
 ET$_0$ is read by the evaporation from bare soil and from lakes, by the
@@ -311,4 +471,5 @@ temperature and the clouds follow from fits to the world's weather
 stations. The rain, the humidity and the wind are borrowed from a place
 eighteen degrees further north. That last borrowing is the largest
 liberty in the model's world, and it shows: an air two and a half times
-thirstier than its rain.
+thirstier than its rain, and a climate that Köppen would have called a hot
+steppe, where the rain was measured over the meadows of central Europe.
