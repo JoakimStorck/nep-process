@@ -1,7 +1,7 @@
 % The Animal Body. Material: material/20-animal-body.md
 % DRAFT lifted from the material notes (6 December 2026). To be reworked by
 % the author into his own voice. Working notes appear as \note{...}.
-\openingimage{20}{Kleiber's mouse-to-elephant line as he drew it, or an animal from the simulation in close-up.}
+\openingimage{20}{The mouse-to-elephant curve of metabolism against body mass, or an animal from the simulation in close-up.}
 \chapter{The Animal Body}\label{ch:animal-body}
 \asof{0424}
 
@@ -36,7 +36,9 @@ An animal has two needs that cannot stand in for each other. Energy comes
 from oxidising carbon: sugar, fat and protein are burnt to carbon dioxide
 and water. Nitrogen is building material. It sits in protein, which is
 about 16 per cent nitrogen, and no amount of energy can replace
-it.\note{source needed: nitrogen content of protein}
+it. The figure is a convention of long standing: a paper of 1935 counts
+``2 mg.\ of nitrogen, or 12.5 mg.\ of conventional protein''
+\parencite[p.~427]{smuts-1935}.
 
 Plants and animals are made in different proportions. James Elser and
 colleagues compiled the chemistry of food webs and found that the leaves of
@@ -45,12 +47,20 @@ herbivorous insects about six \parencite[fig.~1]{elser-2000}. A green leaf
 is about 2 per cent nitrogen \parencite[table~2]{vergutz-2012}. A herbivore
 must therefore eat a great deal of carbon to obtain its nitrogen, and
 nitrogen can limit it even when energy is plentiful.\note{source needed:
-nitrogen limitation of herbivores, e.g.\ White 1993, not in refs}
+nitrogen limitation of herbivores; Mattson 1980 and White 1993 are in the
+bibliography but not read in full}
 
-Nitrogen is lost even at rest: the body's proteins are continually rebuilt,
-and some nitrogen escapes as urea, about two milligrams per kilocalorie of
-basal metabolism by Samuel Brody's rule of thumb.\note{source needed: Brody
-1945} Mass, by contrast, is no unit of account. Carbon leaves the body as
+Nitrogen is lost even at rest. In 1935 D.~B. Smuts measured the basal
+metabolism and the nitrogen in the urine of the same animals, fed without
+protein, in five species from mice to pigs, and found a constant
+proportion: ``approximately 2.00 mg.\ of endogenous nitrogen excreted for
+every calorie of basal heat'', the calorie being the kilocalorie
+\parencite[pp.~423, 430]{smuts-1935}. Samuel Brody repeated the figure in
+his book ten years later, with Smuts's values by species---1.92 for
+mice, 2.00 for rats, 2.04 for rabbits, 2.10 for pigs---and noted that it
+``tends to be the same in small and large animals''. Counting the nitrogen
+of the faeces as well, earlier workers had found 2.3 to 2.9 milligrams
+\parencite[p.~380]{brody-1945}. Mass, by contrast, is no unit of account. Carbon leaves the body as
 carbon dioxide, and an animal loses weight simply by breathing. What is
 conserved is energy and the elements.
 
@@ -66,7 +76,8 @@ Growth, foetuses and milk are built from protein drawn from a nitrogen
 pool; the reserve of fat and glycogen contains no nitrogen. Nitrogen eaten
 in excess is deaminated, as in a real body: the energy of its carbon
 skeleton goes to the reserve, the nitrogen leaves as urea. The loss at rest
-is Brody's number.
+is Smuts's number, two milligrams per kilocalorie, which counts the urine
+and not the faeces.
 
 The liberties: nitrogen and phosphorus are one ``nutrient''; minerals are
 built from nothing and vanish when tissue is broken down; there is no water
@@ -78,16 +89,26 @@ noticed.
 
 \section{What a body is made of}
 
-Lean tissue is about three-quarters water. Glycogen, the quick store of
-sugar, is held in about three grams of water per gram; fatty tissue is
-about 85 per cent lipid. Carbohydrate and protein yield about 17
-megajoules per kilogram, fat about 38. Counted wet, a joule stored as fat
-weighs a ninth of one stored as glycogen, which is why animals store for
-the long term in fat and keep glycogen for hours or a day. A small rodent
-that does not hibernate carries 5--15 per cent fat; a ground squirrel
-before hibernation about 40; a dormouse, or a songbird before migration,
-50--60.\note{source needed: water contents, energy densities, body fat by
-life form}
+Lean tissue is about three-quarters water. A compilation of whole-body
+analyses of cattle found the fat-free body to be 72.9 per cent water, 21.6
+per cent protein and 5.3 per cent ash, and the proportions vary little:
+the ash is 19.7 per cent of the fat-free dry matter, give or take 1.7, in
+251 animals \parencite[pp.~1352, 1357]{reid-1955}. At 16 per cent of the
+protein, nitrogen is then about 3.5 per cent of the fat-free body.
+
+Glycogen, the quick store of sugar, is held in about three grams of water
+per gram; fatty tissue is about 85 per cent lipid. Carbohydrate and
+protein yield about 17 megajoules per kilogram, fat about 38. Counted wet,
+a joule stored as fat weighs a ninth of one stored as glycogen, which is
+why animals store for the long term in fat and keep glycogen for hours or
+a day. A small rodent that does not hibernate carries 5--15 per cent fat
+and a ground squirrel before hibernation about 40.\note{source needed:
+water of glycogen, lipid of fatty tissue, energy densities, body fat of
+rodents} Birds about to migrate can carry more. Bar-tailed godwits
+killed against a radar dome in Alaska at the start of a flight of
+11\,000 kilometres carried fat loads ``among the highest ever recorded in
+birds (ca.\ 55\% of fresh body mass)''
+\parencite{piersma-1998}.\note{Piersma read in abstract only}
 
 \begin{inmodel}[Built]
 The animal's state is dry matter in five compartments: lean tissue (protein
@@ -108,7 +129,9 @@ its gene was driven to the top of its range and stayed there, because
 nothing made a smaller pool better. A gene without an inner optimum, as the
 model's notes put it, is a constant in disguise.
 
-The liberties: water is fixed, independent of thirst; and a reserve over
+The liberties: water is fixed, independent of thirst. The share of ash is
+free to evolve over a wide range, though in Reid's cattle it is nearly a
+constant. And a reserve over
 its ceiling is burnt rather than excreted, because the model's litter has a
 fixed nitrogen content and nitrogen-free fat dropped into it would have
 created nitrogen from nothing.
@@ -125,11 +148,46 @@ starch, protein---are digested by the animal's own enzymes. The cell walls
 no mammal can break down itself; microbes in the gut ferment them to fatty
 acids, losing some energy as methane and heat, either before the stomach,
 as in cattle, or in the hindgut, as in rabbits and many rodents. Lignin
-passes almost untouched.\note{source needed: plant cell walls and
-fermentation}
+passes almost untouched.\note{source needed: losses in fermentation;
+lignin}
+
+How well the fermenters do has been measured side by side. Peter Udén and
+Peter Van Soest fed the same mature timothy hay to cattle, sheep, goats,
+horses, ponies and rabbits (Table~\ref{tab:20-fibre}). Cattle digested half
+the cell wall, the horse a third, and the rabbit about a tenth, with or
+without eating its soft droppings again. Among the ruminants digestibility
+rose with body weight; among the others it did not
+\parencite[pp.~267--268]{uden-1982}.
+
+\begin{table}[tbp]\centering\footnotesize
+\caption{Share of the cell wall of mature timothy hay that is digested
+\parencite[table~2]{uden-1982}. The rabbits were given the hay ground and
+pelleted, with supplements, because they would not eat enough of it
+otherwise.}\label{tab:20-fibre}
+\begin{tabular}{@{}lc@{}}
+\toprule
+ & digested \\
+\midrule
+large heifers (555 kg) & 0.52 \\
+small heifers (243 kg) & 0.51 \\
+goats & 0.44 \\
+sheep & 0.44 \\
+ponies & 0.37 \\
+horses & 0.33 \\
+rabbits (1.3 kg) & 0.11 \\
+rabbits (5.1 kg) & 0.07 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 For four decades the relation between body size and diet was explained by
-the Jarman--Bell principle. The volume of the gut grows in proportion to
+the Jarman--Bell principle. In its classical form, set out by Montague
+Demment and Van Soest in 1985, the gut's capacity grows in step with body
+weight, so the ratio of metabolism to capacity falls with size and
+retention follows it; small herbivores are forced to rapid passage and
+easily digested food, and rumination pays only in a middle range of sizes
+\parencite{demment-1985}.\note{Demment and Van Soest read in abstract
+only; the first name is from the bibliographic record} In numbers: The volume of the gut grows in proportion to
 body mass, the energy requirement only as mass to the power 0.75; so the
 time food stays in the gut should grow as mass to the power 0.25, and a
 large animal should digest tough food better
@@ -190,7 +248,9 @@ sleep in most of the rest.\note{measured before the mouth cap, which now
 binds in 28 per cent of bites; remeasure together}
 
 The liberties: one form of fermentation, with no foregut or hindgut; a
-fermentation rate calibrated to rabbits; carrion valued as plant tissue,
+fermentation rate said to be calibrated to rabbits, which at one kilogram
+would digest 22 per cent of fibre where Udén and Van Soest's rabbits
+digested 7 to 11; carrion valued as plant tissue,
 which undervalues its fat. Müller's animals were fed in captivity, with
 food always available.
 \end{inmodel}
@@ -206,34 +266,90 @@ the night shaded, showing the meal at dawn and the steady intake after.}
 
 \section{The cost of living}
 
-In the early 1930s Max Kleiber, a Swiss animal scientist working in
-California, plotted the resting metabolism of animals against their mass
-and found that it grew neither in proportion to mass nor to surface area,
-but in between:\note{source needed: Kleiber 1932 in the original}
+In 1932 Max Kleiber compared the resting metabolism of thirteen groups of
+animals ``from 150 gram ring doves to a 679 kg.\ steer''. Per unit of
+weight the coefficient of variation was 80 per cent, per unit of surface
+34: neither measure made animals alike. The metabolism grew with a power of the mass
+in between. Returning to the question in 1947, from the College of
+Agriculture at Davis in California, with 26 groups, he found the
+power to be 0.756; his ten groups of mammals from 1932 give 0.739
+\parencite[pp.~511, 525, 528]{kleiber-1947}. He proposed three-quarters, in
+part because it is ``mathematically simpler since it can be calculated
+without logarithms'', and gave the level as 70 kilocalories per day per
+kilogram to the three-quarters, ``from mice to cattle''
+\parencite[pp.~534, 538]{kleiber-1947}:
 \begin{equation}
   B \approx 3.4\ \mathrm{W} \times \left(\frac{M}{1\ \mathrm{kg}}\right)^{0.75},
 \end{equation}
 or 293 kilojoules a day \parencite[eq.~5, after Kleiber 1961]{garland-1983}.
-Per gram, a mouse burns several times as much as an elephant. A free-living
-mammal spends two to three times its basal rate
-\parencite[eqs.~6--8]{garland-1983}.
+Per gram, a mouse burns several times as much as an elephant. The elephant
+itself was in Kleiber's diagram but outside his calculation, since it had
+not been measured under standard conditions; the ``mouse-to-elephant
+curve'' is Brody's phrase, for his own line with the power 0.734
+\parencite[pp.~369--373]{brody-1945}.
 
-Moving costs more per kilogram for a small animal: about 10.7 joules per
-kilogram and metre for a one-kilo animal, falling as mass to the power
-$-0.3$, in the treadmill measurements of Richard Taylor and colleagues
-\parencite[eq.~4]{garland-1983}. Norman Heglund and Taylor later showed
+Kleiber's law is the best-known number in animal physiology, and it is
+less secure than its fame suggests. Craig White and Roger Seymour
+assembled basal rates for 619 species of mammals over five orders of
+magnitude in mass. All the data gave a power of 0.69, with a confidence
+interval that excluded both three-quarters and two-thirds; corrected for
+body temperature, and without the ruminants and some others, whose gut is
+never empty enough for a true resting measurement, it was 0.68
+\parencite[pp.~4047--4048]{white-2003}.\note{White and Seymour read from
+an archived copy; the file is not yet on record} For the 357 mammals under
+ten kilograms another analysis gave 0.668, rising as larger species were
+included, to 0.707 up to a thousand kilograms \parencite{dodds-2001}.
+Reported powers range from about 0.1 to 1.6, mostly between 0.5 and 1, and
+the variation is systematic, not noise \parencite{glazier-2022}. The
+best-known explanation of three-quarters derives it from the geometry of
+branching supply networks \parencite{west-1997}; but the derivation holds
+only in the limit of an infinitely large network, and for mammals of
+finite size the same model predicts 0.81, ``seemingly at odds with data''
+\parencite[pp.~1--2]{savage-2008}.\note{West, Brown and Enquist read in
+abstract only}
+
+An animal at large spends more than its basal rate, and the measurements
+are now made on free animals with doubly labelled water. In 1\,498
+individuals of 133 species the field rate of mammals grew as mass to the
+power 0.64 and that of birds as 0.71, with large differences between
+orders \parencite[p.~1009]{hudson-2013}. Since that is shallower than the
+basal rate, the ratio of the two is not a constant: a small mammal lives
+at a higher multiple of its basal rate than a large one. Garland's
+equations put a free-living mammal at two to three times basal
+\parencite[eqs.~6--8]{garland-1983}; mammals in zoos eat 1.8 times their
+resting rate \parencite{hou-2008}. One proposal is that the ceiling on
+what an animal can spend is set by how fast it can get rid of heat
+\parencite{speakman-2010}.\note{Speakman and Kr\'ol read in abstract
+only}
+
+Moving costs more per kilogram for a small animal. From
+measurements on 62 species of birds and mammals, C.~R. Taylor and
+colleagues found that the power spent per kilogram rises in a straight
+line with speed. The slope, the cost of each further metre, is 10.7
+joules per kilogram and metre for a one-kilo animal and falls as mass to
+the power $-0.316$; to it comes a term that does not depend on speed, of
+about 6 watts per kilogram at one kilo
+\parencite{taylor-1982}.\note{Taylor read in abstract only} At a walk of
+half a metre a second that second term doubles the cost of a metre. Heglund and Taylor later showed
 why: the energy per kilogram per \emph{stride} is nearly the same for all
 sizes, and small animals take more strides \parencite{heglund-1988}. Yet
-moving is a small item. Theodore Garland combined the distances mammals
+moving is a small item. Garland combined the distances mammals
 walk each day with the cost per metre and found that herbivores of 0.1 to
 one kilogram spend 1--2 per cent of their daily energy getting about,
 carnivores 3--5 per cent \parencite[eq.~10]{garland-1983}.
 
-Heat is the other large cost. A warm-blooded animal loses heat through its
-surface, which grows as mass to the two-thirds, while it makes heat as
-mass to the three-quarters. Below its thermoneutral zone the waste heat of
-metabolism no longer suffices, and it must produce heat for its own
-sake.\note{source needed: thermoregulation; Herreid and Kessel 1967}
+Heat is the other large cost. In 1950 P.~F. Scholander and colleagues
+measured arctic and tropical mammals and birds in the cold. Below a
+critical temperature the heat lost is proportional to the difference
+between body and air, and the animal must raise its metabolism to match;
+where the critical point lies depends on the insulation. The larger
+arctic animals did not raise their metabolism even at $-30$\,°C, while in
+tropical species the critical difference was often only ten degrees
+\parencite[p.~256]{scholander-1950}. Size helps too. Across 178 species of
+mammals the basal rate grows as mass to the power 0.73 but the least
+conductance of heat only as 0.56, more slowly than the surface, which
+goes as two-thirds: the larger the animal, the better it stands the cold
+\parencite[p.~15935]{fristoe-2015}.
 
 \begin{inmodel}[Built]
 Every hour the model draws its animal's costs from the reserve. Basal
@@ -259,9 +375,17 @@ because the model's foraging path of 1.4 kilometres a day is somewhat
 long. Counting waste heat mattered: before it was counted, keeping warm
 cost half the basal metabolism; afterwards, 2--3 per cent.
 
-The liberties: heat conductance is about half of Herreid and Kessel's
-allometry; surplus heat is shed freely, with no panting; and movement
-carries only lean tissue, so fat and foetus travel free.
+The liberties: the exponent three-quarters is used where the compilations
+for small mammals point nearer two-thirds, and the model's animals weigh
+0.05 to 5 kilograms. Heat conductance grows with the surface, as mass to
+the two-thirds, where Fristoe and colleagues measured 0.56, and is about
+half of Herreid and Kessel's allometry.\note{Herreid and Kessel 1967 not
+read} Movement is charged by the slope of Taylor's line only, without the
+term that does not depend on speed, and carries only lean tissue, so fat
+and foetus travel free. And surplus heat is shed freely, with no panting.
+That liberty is not small: mice suckling young at 30\,°C ate 38 per cent
+less than at 21\,°C and gave 43 per cent less energy in milk
+\parencite[pp.~2, 5]{zhao-2016}.
 \end{inmodel}
 
 \figplaceholder{20-6}{Kleiber's law: basal metabolism against mass, the
@@ -270,14 +394,41 @@ walking a kilometre as a share of the day's basal.}
 
 \section{Reserves, starvation and growth}
 
-Starvation runs in phases. Glycogen goes within hours. Then the animal
-lives on fat while protein is spared, and when the fat is gone protein is
-broken down fast; it is this phase that kills. Fat can be released only at
-a certain rate, so an animal can die of hunger with fat still on it.
+Starvation runs in phases. Glycogen goes first.\note{source needed: the
+hours glycogen lasts} Then the animal lives on fat while protein is
+spared. The third phase begins before the fat is gone: ``Once
+$\sim$80\% of initial fat stores have been exhausted in both rats and
+birds, protein utilization increases'' \parencite[p.~2]{bertile-2016}. It
+is this phase that kills, and animals seem to know it. Of king penguins
+fasting on the egg about 94 per cent left the nest while still in the
+second phase; of those that entered the third, two-thirds abandoned the
+egg, and in captivity penguins in the third phase were three and a half
+times as active, a signal to go and feed \parencite[p.~2]{bertile-2016}.
+Penguins, bears and seals fast for months without starving, and the
+biochemistry of such fasting differs from that of starvation
+\parencite{castellini-1992}. Fat can be released only at a certain rate:
+in underfed humans at most about 290 kilojoules per kilogram of fat per
+day, and a deficit beyond that is taken from the lean body
+\parencite{alpert-2005}. An animal can therefore die of hunger with fat
+still on it.
+
+When food returns, animals overeat. Hamsters held at 85 per cent of their
+intake for four weeks and then fed freely ate more for a short time and
+regained their mass and fat without overshooting
+\parencite[p.~1]{zhao-2013}. Such catching-up is widespread, and it lowers
+components of fitness
+\parencite{hector-2012}.\note{Castellini and Rea, Alpert and Hector read
+in abstract only}
+
 Growth follows an S-shaped curve towards adult size, in the classic form of
-Ludwig von Bertalanffy, and building tissue costs more than its
-material.\note{source needed: phases of starvation (Castellini and Rea
-1992); von Bertalanffy; costs of deposition}
+Ludwig von Bertalanffy: building up less breaking down, each a power of
+the weight. When metabolism follows the surface, the curve of weight turns
+``at about one-third of the final weight''; he found the form in fish and
+several classes of invertebrates ``and also, with certain restrictions, in
+mammals'' \parencite[pp.~223--225]{bertalanffy-1957}. Building tissue
+costs more than its material. Dry tissue holds about 24 kilojoules per
+gram, and the work of making it is on average about a third of that in
+mammals and birds, with a wide spread \parencite{hou-2008}.
 
 \begin{inmodel}[Built]
 A deficit is drawn from glycogen, then from fat, which can be released at
@@ -298,7 +449,10 @@ Bertalanffy's curve towards an inherited adult mass of 0.2 to 4
 kilograms, reaching 95 per cent at an inherited age of maturity of 5 to 20
 months.
 
-The liberties: the threshold of 65 per cent is the model's choice; the
+The liberties: the threshold of 65 per cent is the model's choice. The
+limit on the release of fat follows the basal rate, where the one
+measurement read here has it follow the amount of fat. Nothing turns to
+protein with a fifth of the fat left, as rats and birds do. The
 age of maturity does not grow with adult size, as it should; and the cost
 of building, and of breaking down, rests on an energy density that no
 longer holds since the body got its chemistry. In starvation the body
@@ -309,13 +463,35 @@ measured.
 
 \section{Pregnancy and suckling}
 
-Gestation lengthens with body size, roughly as mass to the power 0.25.
-Lactation is the most expensive phase in a small mammal's life, two to
-four times the basal rate at its peak. A rabbit's milk is about 30 per
-cent dry matter, much of it protein and fat. Young small mammals are
-weaned at 20--40 per cent of adult weight, when they can manage on their
-own, not when a clock runs out.\note{source needed: gestation scaling,
-cost of lactation, rabbit milk (e.g.\ Oftedal), weaning mass}
+Physiological times are
+classically said to lengthen as mass to the power of one-quarter
+\parencite{lindstedt-1981}, and gestation with them. Measured, the
+relation is much weaker. Among 845 species of placental mammals the
+length of gestation rose with mass as a power of 0.11 in rodents, 0.04 in
+even-toed ungulates, 0.09 in primates and 0.13 in carnivores, and in
+several orders, the bats and the seals among them, not significantly at
+all; the results ``challenge the notion that gestation length scales
+uniformly with body mass'' \parencite[pp.~2--4, table~1]{danis-2024}.
+
+``Lactation is the time of greatest energy demand in most mammals''
+\parencite[p.~1]{zhao-2016}. Mice at the peak of lactation took in 277
+kilojoules a day and put 137 of them into milk
+\parencite[table~1]{zhao-2016}: by the resting rate measured on the same
+mothers, about four times their resting metabolism eaten and twice given
+away. A rabbit's milk is about 30 per cent dry matter, and at three weeks
+some 45 per cent of that is fat, 41 per cent protein and 7 per cent sugar
+\parencite[tables~5--6]{ludwiczak-2021}.\note{the table head in Ludwiczak
+gives g\,kg$^{-1}$ but the figures are plainly per cent; the shares of
+dry matter are computed here} In large mammals the young is weaned when
+it has reached about four times its weight at birth, and the length of
+suckling follows body mass only weakly \parencite{lee-1991}: weaning is
+a matter of size, not of a clock running out. Mammals differ also in
+where the cost is taken from. A \emph{capital breeder} pays for
+reproduction from stores, an \emph{income breeder} from what it eats
+at the time \parencite{stephens-2009}.\note{Lindstedt and Calder, Lee and
+Stephens read in abstract only; the multiples of the resting rate are
+computed here from Zhao's table and resting rate; source still needed for weaning mass in
+small mammals}
 
 \begin{inmodel}[Built]
 The foetus is built after the mother's upkeep is paid, from protein in her
@@ -333,32 +509,67 @@ size is inherited (Chapter~\ref{ch:population}).
 Two earlier versions show what the accounting is for. When the foetus was
 built at a rate independent of size, small animals bred at a pace no
 mammal achieves. And before the foetus was carried, a full litter could
-weigh 128 per cent of its mother and cost her nothing. The liberties: a
+weigh 128 per cent of its mother and cost her nothing. The liberties:
+gestation that lengthens as mass to the power 0.25 follows the classical
+rule and not the measurements, in which rodents show 0.11; a
 fixed milk, no resorption of a failing pregnancy, and a litter that can
 still outweigh its mother.
 \end{inmodel}
 
 \section{Ageing without a clock}
 
-In 1825 the actuary Benjamin Gompertz observed that human mortality rises
-roughly exponentially with age after youth; many animals show the
-same.\note{source needed: Gompertz 1825} Yet ageing has no single shape.
+In June 1825 Benjamin Gompertz read a paper to the Royal Society on the
+law of human mortality. Suppose, he wrote, that a man in equal small
+intervals of time ``lost equal portions of his remaining power to oppose
+destruction''; then the intensity of his mortality at age $x$ ``might be
+denoted by $a q^x$'' \parencite[p.~518]{gompertz-1825}: mortality rises
+exponentially with age. Yet ageing has no single shape.
 Owen Jones and colleagues compared mortality curves for 46 species, from
 11 mammals to 12 vascular plants and a green alga, and found rising,
 constant, falling, humped and bowed curves; the standard theories explain
 only the rising ones \parencite{jones-2014}. One of them, Thomas Kirkwood's
 \emph{disposable soma}, sees ageing as a trade-off: limited resources are
 divided between repairing the body and reproducing, and the body is kept
-only as well as it pays to \parencite[p.~2]{jones-2014}.
+only as well as it pays to \parencite[p.~2]{jones-2014}; in Kirkwood's own
+words, mortality may come from ``an energy-saving strategy of reduced
+error regulation in somatic cells'' \parencite{kirkwood-1977}. Twenty
+years earlier George Williams had argued that selection weighs early
+effects more heavily than late ones, so that genes which favour youth at
+the cost of age will spread, and drew the consequence that ``low adult
+death rates should be associated with low rates of senescence''
+\parencite[p.~404]{williams-1957}.\note{Kirkwood read in abstract only}
 
-Among mammals lifespan grows roughly as mass to the power 0.2--0.25 while
-metabolism per kilogram falls as mass to the power $-0.25$, so a kilogram
-of tissue spends about the same energy in a lifetime. Wild animals rarely
-die of old age; they die of hunger or predators because age has made them
-worse at avoiding them. And the body's protein is rebuilt at 2--3 per cent
-a day, at a cost of 10--25 per cent of basal metabolism.\note{source
-needed: lifespan scaling (e.g.\ Lindstedt and Calder 1981), death in the
-wild, protein turnover}
+Large mammals live longer, but less so than the quarter-power rule
+suggests. Over 856 species the greatest recorded lifespan grows as mass
+to the power 0.153, and once mass and ancestry are allowed for, the basal
+rate does not predict lifespan
+\parencite{demagalhaes-2007}.\note{de Magalh\~aes read from an archived
+copy of the manuscript; the file is not yet on record} The old idea that
+every gram of tissue spends the same energy in a lifetime holds only if
+the resting rate is used; counted on what animals actually spend in a
+day, tissue in small animals uses more before it dies
+\parencite{speakman-2005}.
+
+Do wild animals grow old at all? Williams thought hardly: ``recognizably
+senile individuals are not often found in the wild''
+\parencite[p.~398]{williams-1957}. That view has not survived. A review found senescence documented in the wild in 340
+studies of 175 species, and calls the belief that wild animals die before
+ageing can show ``clearly fallacious'' \parencite{nussey-2013}. What is
+true is that they seldom die of age itself. They die of hunger or
+predators because age has made them worse at avoiding them, and teeth
+show how. A deer's molars are worn down and not replaced. Roe deer does
+with the most worn teeth weighed 33.7 per cent less than does of the same
+size with little wear \parencite[pp.~1, 8]{chirichella-2021}; in red deer
+the stags' teeth wear out sooner than the hinds', in line with their
+shorter reproductive lives \parencite{carranza-2004}.
+
+And the body is rebuilt all the time. Of the oxygen an animal uses at
+rest, about nine-tenths is used in the mitochondria, four-fifths of that
+is coupled to making ATP, and a quarter to a third of the ATP goes to
+making protein \parencite{rolfe-1997}: some 18 to 22 per cent of the
+resting metabolism.\note{Speakman 2005, Carranza and Rolfe and Brown read
+in abstract only; the 18--22 per cent is computed here from Rolfe and
+Brown's shares}
 
 \figplaceholder{20-9}{The two flows of ageing: turnover paid inside the
 basal metabolism, the share actually repaired, and the irreparable
@@ -395,6 +606,10 @@ the grazed area, so the path from ageing to hunger may be weaker}
 
 The first attempt was a damage term that grew with age. Repair mended it
 every hour; it was a second clock under another name, and was removed.
+The liberties are in the anchors. Turnover takes 11 per cent of the
+basal rate where Rolfe and Brown's shares give 18 to 22. Lifespan that
+follows mass to the power 0.25 is the classical rule; the measured power
+is 0.153. And the model's animals have no teeth to wear.
 The calibrations that remain: the irreparable fraction is set so that a
 two-kilogram herbivore has a maximum lifespan of 10--12 years; the rate of
 wear is older still; and work does not age the body, since running and

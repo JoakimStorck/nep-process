@@ -8,21 +8,21 @@ står i `README.md` under Källor.*
 
 | | antal |
 |---|---|
-| citerade källor | 520 |
+| citerade källor | 559 |
 | … granskade mot fulltext i `refs/` (inget märke) | 96 |
-| … fulltext finns, inte granskad (‡) | 82 |
-| … ingen fulltext hos oss (†) | 342 |
-| poster i `book-extra.bib` som ingen text citerar | 204 |
+| … fulltext finns, inte granskad (‡) | 101 |
+| … ingen fulltext hos oss (†) | 362 |
+| poster i `book-extra.bib` som ingen text citerar | 206 |
 
 Läsnivån hos de citerade källor som saknar fil (vad ett källpass har läst
 på nätet; ingen fil är sparad och ingen människa har sett texten):
 
 | läsnivå | antal |
 |---|---|
-| fulltext | 69 |
+| fulltext | 74 |
 | hamtverktyg | 8 |
-| sammanfattning | 94 |
-| post | 171 |
+| sammanfattning | 108 |
+| post | 172 |
 | okand | 0 |
 
 ## Per kapitel
@@ -48,7 +48,7 @@ på nätet; ingen fil är sparad och ingen människa har sett texten):
 | 17 | 48 | 19 | 3 | 26 |
 | 18 | 43 | 14 | 11 | 18 |
 | 19 | 60 | 17 | 19 | 24 |
-| 20 | 9 | 9 | 0 | 0 |
+| 20 | 48 | 9 | 19 | 20 |
 | 21 | 20 | 16 | 1 | 3 |
 | 22 | 11 | 10 | 0 | 1 |
 | 23 | 21 | 15 | 1 | 5 |
@@ -95,6 +95,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `aguera-2024` | 12 | Agüera y Arcas m.fl. (2024). Computational Life: How Well-Formed, Self-Replicating Programs Emer… | sammanfattning (gissad) | – |  |  |
 | † | `airy-1855` | 13 | Airy (1855). On the Computation of the Effect of the Attraction of Mountain-Mass… | sammanfattning | – | [doi](https://doi.org/10.1098/rstl.1855.0003) |  |
 | † | `alexander-1979` | 21 | Alexander m.fl. (1979). Allometry of the limb bones of mammals from shrews to elephant | post | – |  |  |
+| † | `alpert-2005` | 20 | Alpert (2005). A limit on the energy transfer rate from the human fat store in hyp… | sammanfattning | – | [doi](https://doi.org/10.1016/j.jtbi.2004.08.029) |  |
 | † | `amdahl-1967` | 04 | Amdahl (1967). Validity of the single processor approach to achieving large scale … | post (gissad) | – | [doi](https://doi.org/10.1145/1465482.1465560) |  |
 | † | `angstrom-1924` | 14 | Ångström (1924). Solar and terrestrial radiation. Report to the international commis… | post | – | [doi](https://doi.org/10.1002/qj.49705021008) |  |
 | † | `anscombe-1973` | 02 | Anscombe (1973). Graphs in statistical analysis | post (gissad) | – | [doi](https://doi.org/10.1080/00031305.1973.10478966) |  |
@@ -116,6 +117,8 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `beer-1992` | 09 | Beer & Gallagher (1992). Evolving Dynamical Neural Networks for Adaptive Behavior | post (gissad) | – | [doi](https://doi.org/10.1177/105971239200100105) |  |
 | † | `befus-2017` | 15 | Befus m.fl. (2017). The Rapid yet Uneven Turnover of Earth's Groundwater | fulltext | – | [doi](https://doi.org/10.1002/2017GL073322) |  |
 | † | `berlekamp-1982` | 07 | Berlekamp m.fl. (1982). Winning Ways for Your Mathematical Plays | post (gissad) | – |  |  |
+| ‡ | `bertalanffy-1957` | 20 | von Bertalanffy (1957). Quantitative Laws in Metabolism and Growth | fulltext | inkommande | [doi](https://doi.org/10.1086/401873) |  |
+| ‡ | `bertile-2016` | 20 | Bertile m.fl. (2016). The Safety Limits Of An Extended Fast: Lessons from a Non-Model Org… | fulltext | inkommande | [doi](https://doi.org/10.1038/srep39008) |  |
 | † | `bettner-2001` | 02 | Bettner & Terrano (2001). 1500 Archers on a 28.8: Network Programming in Age of Empires and B… | post (gissad) | – | [url](https://www.gamedeveloper.com/programming/1500-archers-on-a-28-8-network-programming-in-age-of-empires-and-beyond) |  |
 | † | `beven-2006` | 01 | Beven (2006). A manifesto for the equifinality thesis | post (gissad) | – | [doi](https://doi.org/10.1016/j.jhydrol.2005.07.007) |  |
 | ‡ | `beven-2021` | 15 | Beven (2021). The Era of Infiltration | fulltext | inkommande | [doi](https://doi.org/10.5194/hess-25-851-2021) | maskingranskad 6 dec: anmärkning, rättad eller noterad |
@@ -134,17 +137,21 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `brienen-2025` | 19 | Brienen m.fl. (2025). Contrasting pathways to tree longevity in gymnosperms and angiosperms | fulltext | inkommande | [doi](https://doi.org/10.1038/s41467-025-67619-2) | maskingranskad 6 dec (omg. 3): stämmer |
 | † | `briggs-1912` | 15 | Briggs & Shantz (1912). The Wilting Coefficient for Different Plants and Its Indirect Deter… | fulltext | – | [doi](https://doi.org/10.5962/bhl.title.64958) |  |
 | † | `briggs-1914` | 17 | Briggs & Shantz (1914). Relative Water Requirement of Plants | fulltext | – | [url](https://archive.org/details/in.ernet.dli.2015.41347) |  |
+| † | `brody-1945` | 20 | Brody (1945). Bioenergetics and Growth | fulltext | – |  |  |
 | ‡ | `brouwer-1962` | 18 | Brouwer (1962). Nutritive influences on the distribution of dry matter in the plant | fulltext | inkommande | [doi](https://doi.org/10.18174/njas.v10i5.17581) | maskingranskad 6 dec (omg. 2): stämmer |
 | † | `budyko-1974` | 15 | Budyko (1974). Climate and Life | post | – |  |  |
 | ‡ | `bullock-2017` | 19 | Bullock m.fl. (2017). A synthesis of empirical plant dispersal kernels | fulltext | inkommande | [doi](https://doi.org/10.1111/1365-2745.12666) | maskingranskad 6 dec (omg. 3): stämmer |
 | † | `burks-1969` | 07 | Burks (1969). Von Neumann's Self-Reproducing Automata | fulltext (gissad) | – |  |  |
 | ‡ | `canadell-1996` | 18 | Canadell m.fl. (1996). Maximum rooting depth of vegetation types at the global scale | fulltext | inkommande | [doi](https://doi.org/10.1007/BF00329030) | maskingranskad 6 dec (omg. 2): stämmer |
+| † | `carranza-2004` | 20 | Carranza m.fl. (2004). Disposable-soma senescence mediated by sexual selection in an ungulate | sammanfattning | – | [doi](https://doi.org/10.1038/nature03004) |  |
+| † | `castellini-1992` | 20 | Castellini & Rea (1992). The biochemistry of natural fasting at its limits | sammanfattning | – | [doi](https://doi.org/10.1007/BF01920242) |  |
 | † | `caussan-2025` | 11 | Caussan (2025). The Bibites: Digital Life | post (gissad) | – | [url](https://store.steampowered.com/app/2736860/The_Bibites_Digital_Life/) |  |
 | ‡ | `chan-2019` | 12 | Chan (2019). Lenia: Biology of Artificial Life | fulltext (gissad) | inkommande | [doi](https://doi.org/10.25088/complexsystems.28.3.251) | maskingranskad 6 dec: stämmer |
 | ‡ | `chan-2020` | 12 | Chan (2020). Lenia and Expanded Universe | sammanfattning (gissad) | inkommande | [doi](https://doi.org/10.1162/isal_a_00297) | maskingranskad 6 dec: stämmer |
 | † | `chapin-2003` | 17 | Chapin (2003). Effects of Plant Traits on Ecosystem and Regional Processes: a Conc… | hamtverktyg | – | [doi](https://doi.org/10.1093/aob/mcg041) |  |
 | † | `chapin-2011` | 16 | Chapin m.fl. (2011). Principles of Terrestrial Ecosystem Ecology | post | – | [doi](https://doi.org/10.1007/978-1-4419-9504-9) |  |
 | † | `chesson-2000` | 19 | Chesson (2000). Mechanisms of Maintenance of Species Diversity | sammanfattning | – | [doi](https://doi.org/10.1146/annurev.ecolsys.31.1.343) |  |
+| ‡ | `chirichella-2021` | 20 | Chirichella m.fl. (2021). Dentition and body condition: tooth wear as a correlate of weight l… | fulltext | inkommande | [doi](https://doi.org/10.1186/s12983-021-00433-w) |  |
 | † | `christensen-1995` | 13 | Christensen & Mooney (1995). Seismic Velocity Structure and Composition of the Continental Crust… | sammanfattning | – | [doi](https://doi.org/10.1029/95JB00259) |  |
 | † | `cime-testing` | 05 | developers (u.å.). System Testing | post (gissad) | – | [url](https://esmci.github.io/cime/versions/master/html/system_testing.html) |  |
 | ‡ | `clark-1998` | 19 | Clark m.fl. (1998). Reid's Paradox of Rapid Plant Migration: Dispersal theory and inter… | fulltext | inkommande | [doi](https://doi.org/10.2307/1313224) | maskingranskad 6 dec (omg. 3): stämmer |
@@ -161,6 +168,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `cramer-2001` | 10 | Cramer m.fl. (2001). Global Response of Terrestrial Ecosystem Structure and Function to … | post (gissad) | – | [doi](https://doi.org/10.1046/j.1365-2486.2001.00383.x) |  |
 | † | `csr-nd` | 13 | Research (u.å.). Earth's Gravity Definition | fulltext | – | [url](https://web.archive.org/web/2019/http://www2.csr.utexas.edu/grace/gravity/gravity_definition.html) |  |
 | † | `culling-1960` | 13 | Culling (1960). Analytical Theory of Erosion | sammanfattning | – | [doi](https://doi.org/10.1086/626663) |  |
+| ‡ | `danis-2024` | 20 | Danis & Rokas (2024). The evolution of gestation length in eutherian mammals | fulltext | inkommande | [doi](https://doi.org/10.1098/rspb.2024.1412) |  |
 | ‡ | `darwin-1859` | 19 | Darwin (1859). On the Origin of Species by Means of Natural Selection, or the Pres… | fulltext | inkommande | [url](http://darwin-online.org.uk/content/frameset?itemID=F373&viewtype=text&pageseq=1) | maskingranskad 6 dec (omg. 3): stämmer |
 | ‡ | `davidson-2006` | 16 | Davidson & Janssens (2006). Temperature sensitivity of soil carbon decomposition and feedbacks … | fulltext | inkommande | [doi](https://doi.org/10.1038/nature04514) | maskingranskad 6 dec: stämmer |
 | † | `daviesbarnard-2020` | 16 | Davies-Barnard & Friedlingstein (2020). The Global Distribution of Biological Nitrogen Fixation in Terrestr… | sammanfattning | – | [doi](https://doi.org/10.1029/2019gb006387) |  |
@@ -168,11 +176,14 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `dawkins-1989` | 08 | Dawkins (1989). The Evolution of Evolvability | post (gissad) | – |  |  |
 | † | `deangelis-1992` | 10 | DeAngelis & Gross (1992). Individual-Based Models and Approaches in Ecology | post (gissad) | – | [doi](https://doi.org/10.1007/978-1-4757-0869-1) |  |
 | ‡ | `deangelis-2014` | 10 | DeAngelis & Grimm (2014). Individual-based models in ecology after four decades | fulltext (gissad) | inkommande | [doi](https://doi.org/10.12703/p6-39) | maskingranskad 6 dec: stämmer |
+| † | `demagalhaes-2007` | 20 | de Magalh~aes m.fl. (2007). An Analysis of the Relationship Between Metabolism, Developmental S… | fulltext | – | [doi](https://doi.org/10.1093/gerona/62.2.149) | läst ur Wayback-kopia av PMC (agenten gick runt spärr); filen inte införd, hämtas för hand |
+| † | `demment-1985` | 20 | Demment & Van Soest (1985). A Nutritional Explanation for Body-Size Patterns of Ruminant and No… | sammanfattning | – | [doi](https://doi.org/10.1086/284369) |  |
 | † | `dewdney-1984` | 08 | Dewdney (1984). Computer Recreations: In the Game Called Core War Hostile Programs … | post (gissad) | – | [doi](https://doi.org/10.1038/scientificamerican0584-14) |  |
 | † | `dewit-1958` | 17 | de Wit (1958). Transpiration and crop yields | fulltext | – | [url](https://edepot.wur.nl/186445) |  |
 | † | `dewitte-2010` | 17 | de Witte & Stöcklin (2010). Longevity of clonal plants: why it matters and how to measure it | hamtverktyg | – | [doi](https://doi.org/10.1093/aob/mcq191) |  |
 | † | `dewoody-2008` | 17 | DeWoody m.fl. (2008). ``Pando'' Lives: Molecular Genetic Evidence of a Giant Aspen Clone … | sammanfattning | – | [doi](https://doi.org/10.3398/1527-0904-68.4.493) |  |
 | ‡ | `dixon-1895` | 18 | Dixon & Joly (1895). On the ascent of sap | fulltext | inkommande | [doi](https://doi.org/10.1098/rstb.1895.0012) | maskingranskad 6 dec (omg. 2): stämmer |
+| ‡ | `dodds-2001` | 20 | Dodds m.fl. (2001). Re-examination of the ``3/4-law'' of Metabolism | fulltext | inkommande | [doi](https://doi.org/10.1006/jtbi.2000.2238) |  |
 | † | `dolman-2014` | 14 | Dolman m.fl. (2014). Fifty years since Monteith's 1965 seminal paper: the emergence of g… | sammanfattning | – | [doi](https://doi.org/10.1002/eco.1505) |  |
 | ‡ | `dolson-2019` | 12 | Dolson m.fl. (2019). The MODES Toolbox: Measurements of Open-Ended Dynamics in Evolving … | post (gissad) | inkommande | [doi](https://doi.org/10.1162/artl_a_00280) | maskingranskad 6 dec: stämmer |
 | ‡ | `donohue-2007` | 15 | Donohue m.fl. (2007). On the Importance of Including Vegetation Dynamics in Budyko's Hydr… | fulltext | inkommande | [doi](https://doi.org/10.5194/hess-11-983-2007) | maskingranskad 6 dec: stämmer |
@@ -201,6 +212,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `fournier-1982` | 13 | Fournier m.fl. (1982). Computer Rendering of Stochastic Models | sammanfattning | – | [doi](https://doi.org/10.1145/358523.358553) |  |
 | † | `fowler-2013` | 16 | Fowler m.fl. (2013). The global nitrogen cycle in the twenty-first century | hamtverktyg | – | [doi](https://doi.org/10.1098/rstb.2013.0164) |  |
 | † | `fraser-1957` | 08 | Fraser (1957). Simulation of Genetic Systems by Automatic Digital Computers. I. In… | post (gissad) | – | [doi](https://doi.org/10.1071/BI9570484) |  |
+| ‡ | `fristoe-2015` | 20 | Fristoe m.fl. (2015). Metabolic heat production and thermal conductance are mass-independ… | fulltext | inkommande | [doi](https://doi.org/10.1073/pnas.1521662112) |  |
 | † | `gabriel-1962` | 14 | Gabriel & Neumann (1962). A Markov chain model for daily rainfall occurrence at Tel Aviv | sammanfattning | – | [doi](https://doi.org/10.1002/qj.49708837511) |  |
 | † | `galin-2019` | 13 | Galin m.fl. (2019). A Review of Digital Terrain Modeling | fulltext | – | [doi](https://doi.org/10.1111/cgf.13657) |  |
 | † | `gardner-1970` | 07 | Gardner (1970). Mathematical Games: The Fantastic Combinations of John Conway's New… | post (gissad) | – | [doi](https://doi.org/10.1038/scientificamerican1070-120) |  |
@@ -213,7 +225,9 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `ginelli-2015` | 23 | Ginelli m.fl. (2015). Intermittent collective dynamics emerge from conflicting imperative… | post | inkommande | [doi](https://doi.org/10.1073/pnas.1503749112) |  |
 | ‡ | `ginoux-2017` | 10 | Ginoux (2017). The Paradox of Vito Volterra's Predator-Prey Model | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1007/s40329-017-0200-6) | maskingranskad 6 dec: stämmer |
 | † | `giorgi-2019` | 03 | Giorgi (2019). Thirty years of regional climate modeling: where are we and where a… | post (gissad) | – | [doi](https://doi.org/10.1029/2018JD030094) |  |
+| ‡ | `glazier-2022` | 20 | Glazier (2022). Variable metabolic scaling breaks the law: from `Newtonian' to `Dar… | fulltext | inkommande | [doi](https://doi.org/10.1098/rspb.2022.1605) |  |
 | † | `goldberg-1991` | 04 | Goldberg (1991). What every computer scientist should know about floating-point arit… | post (gissad) | – | [doi](https://doi.org/10.1145/103162.103163) |  |
+| ‡ | `gompertz-1825` | 20 | Gompertz (1825). On the nature of the function expressive of the law of human mortal… | fulltext | inkommande | [doi](https://doi.org/10.1098/rstl.1825.0026) |  |
 | † | `good-2015` | 15 | Good m.fl. (2015). Hydrologic Connectivity Constrains Partitioning of Global Terrestri… | sammanfattning | – | [doi](https://doi.org/10.1126/science.aaa5931) |  |
 | † | `grand-1997` | 11 | Grand m.fl. (1997). Creatures: Artificial Life Autonomous Software Agents for Home Ente… | fulltext (gissad) | – | [doi](https://doi.org/10.1145/267658.267663) |  |
 | † | `greenhill-1881` | 18 | Greenhill (1881). Determination of the greatest height consistent with stability that… | post | – |  |  |
@@ -238,6 +252,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `hatch-1966` | 17 | Hatch & Slack (1966). Photosynthesis by sugar-cane leaves. A new carboxylation reaction a… | sammanfattning | – | [doi](https://doi.org/10.1042/bj1010103) |  |
 | ‡ | `heath-1983` | 15 | Heath (1983). Basic Ground-Water Hydrology | fulltext | inkommande | [doi](https://doi.org/10.3133/wsp2220) | maskingranskad 6 dec: stämmer |
 | † | `hecker-2008` | 11 | Hecker m.fl. (2008). Real-Time Motion Retargeting to Highly Varied User-Created Morpholo… | post (gissad) | – | [doi](https://doi.org/10.1145/1360612.1360626) |  |
+| † | `hector-2012` | 20 | Hector & Nakagawa (2012). Quantitative analysis of compensatory and catch-up growth in divers… | sammanfattning | – | [doi](https://doi.org/10.1111/j.1365-2656.2011.01942.x) |  |
 | † | `hedin-1995` | 16 | Hedin m.fl. (1995). Patterns of Nutrient Loss from Unpolluted, Old-Growth Temperate For… | sammanfattning | – | [doi](https://doi.org/10.2307/1941208) |  |
 | † | `held-2006` | 14 | Held & Soden (2006). Robust Responses of the Hydrological Cycle to Global Warming | fulltext | – | [doi](https://doi.org/10.1175/JCLI3990.1) |  |
 | † | `helfield-2001` | 16 | Helfield & Naiman (2001). Effects of Salmon-Derived Nitrogen on Riparian Forest Growth and Im… | sammanfattning | – | [doi](https://doi.org/10.1890/0012-9658(2001)082[2403:eosdno]2.0.co;2) |  |
@@ -253,9 +268,11 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `holland-1962` | 08 | Holland (1962). Outline for a Logical Theory of Adaptive Systems | post (gissad) | – | [doi](https://doi.org/10.1145/321127.321128) |  |
 | † | `holland-1975` | 08 | Holland (1975). Adaptation in Natural and Artificial Systems: An Introductory Analy… | post (gissad) | – |  |  |
 | † | `horton-1933` | 15 | Horton (1933). The R^ole of Infiltration in the Hydrologic Cycle | sammanfattning | – | [doi](https://doi.org/10.1029/TR014i001p00446) |  |
+| † | `hou-2008` | 20 | Hou m.fl. (2008). Energy Uptake and Allocation During Ontogeny | fulltext | – | [doi](https://doi.org/10.1126/science.1162302) |  |
 | ‡ | `houlton-2018` | 16 | Houlton m.fl. (2018). Convergent Evidence for Widespread Rock Nitrogen Sources in Earth's… | fulltext | inkommande | [doi](https://doi.org/10.1126/science.aan4399) | maskingranskad 6 dec: stämmer |
 | † | `howard-1983` | 13 | Howard & Kerby (1983). Channel Changes in Badlands | sammanfattning | – | [doi](https://doi.org/10.1130/0016-7606(1983)94<739:CCIB>2.0.CO;2) |  |
 | † | `huang-1989` | 13 | Huang & Turcotte (1989). Fractal Mapping of Digitized Images: Application to the Topography … | sammanfattning | – | [doi](https://doi.org/10.1029/JB094iB06p07491) |  |
+| ‡ | `hudson-2013` | 20 | Hudson m.fl. (2013). The relationship between body mass and field metabolic rate among i… | fulltext | inkommande | [doi](https://doi.org/10.1111/1365-2656.12086) |  |
 | † | `hughes-2024` | 12 | Hughes m.fl. (2024). Position: Open-Endedness Is Essential for Artificial Superhuman Int… | fulltext (gissad) | – |  |  |
 | † | `huston-1992` | 10 | Huston (1992). Individual-Based Forest Succession Models and the Theory of Plant C… | post (gissad) | – | [doi](https://doi.org/10.1007/978-1-4757-0869-1_18) |  |
 | † | `iwasa-1985` | 18 | Iwasa m.fl. (1985). Tree height and crown shape, as results of competitive games | post | – |  |  |
@@ -269,7 +286,9 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `king-1990` | 18 | King (1990). The Adaptive Significance of Tree Height | sammanfattning | – | [doi](https://doi.org/10.1086/285075) |  |
 | † | `kingsolver-2001` | 19 | Kingsolver m.fl. (2001). The Strength of Phenotypic Selection in Natural Populations | sammanfattning | – | [doi](https://doi.org/10.1086/319193) |  |
 | ‡ | `kingsolver-2012` | 19 | Kingsolver m.fl. (2012). Synthetic analyses of phenotypic selection in natural populations: … | fulltext | inkommande | [doi](https://doi.org/10.1007/s10682-012-9563-5) | maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad |
+| † | `kirkwood-1977` | 20 | Kirkwood (1977). Evolution of ageing | sammanfattning | – | [doi](https://doi.org/10.1038/270301a0) |  |
 | † | `kleiber-1932` | 06 | Kleiber (1932). Body size and metabolism | post (gissad) | – | [doi](https://doi.org/10.3733/hilg.v06n11p315) |  |
+| ‡ | `kleiber-1947` | 20 | Kleiber (1947). Body Size and Metabolic Rate | fulltext | inkommande | [doi](https://doi.org/10.1152/physrev.1947.27.4.511) |  |
 | † | `kloeden-1992` | 03 | Kloeden & Platen (1992). Numerical Solution of Stochastic Differential Equations | post (gissad) | – | [doi](https://doi.org/10.1007/978-3-662-12616-5) |  |
 | † | `knuth-1974` | 04 | Knuth (1974). Structured programming with textttgo to statements | post (gissad) | – | [doi](https://doi.org/10.1145/356635.356640) |  |
 | † | `koch-2004` | 18 | Koch m.fl. (2004). The limits to tree height | sammanfattning | – | [doi](https://doi.org/10.1038/nature02417) |  |
@@ -289,6 +308,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `larman-2003` | 27 | Larman & Basili (2003). Iterative and incremental development: a brief history | post (gissad) | – | [doi](https://doi.org/10.1109/MC.2003.1204375) |  |
 | † | `law-2015` | 05 | Law (2015). Simulation Modeling and Analysis | post (gissad) | – |  |  |
 | † | `lebauer-2008` | 16 | LeBauer & Treseder (2008). Nitrogen Limitation of Net Primary Productivity in Terrestrial Ecos… | fulltext | – | [doi](https://doi.org/10.1890/06-2057.1) |  |
+| † | `lee-1991` | 20 | Lee m.fl. (1991). Growth, weaning and maternal investment from a comparative perspective | sammanfattning | – | [doi](https://doi.org/10.1111/j.1469-7998.1991.tb03804.x) |  |
 | † | `lehman-2008` | 12 | Lehman & Stanley (2008). Exploiting Open-Endedness to Solve Problems Through the Search for … | fulltext (gissad) | – |  |  |
 | † | `lehman-2011` | 12 | Lehman & Stanley (2011). Abandoning Objectives: Evolution Through the Search for Novelty Alone | fulltext (gissad) | – | [doi](https://doi.org/10.1162/evco_a_00025) |  |
 | † | `lehmann-2015` | 16 | Lehmann & Kleber (2015). The contentious nature of soil organic matter | fulltext | – | [doi](https://doi.org/10.1038/nature16069) |  |
@@ -301,11 +321,13 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `levy-1992` | 08 | Levy (1992). Artificial Life: The Quest for a New Creation | post (gissad) | – |  |  |
 | † | `likens-1970` | 16 | Likens m.fl. (1970). Effects of Forest Cutting and Herbicide Treatment on Nutrient Budge… | sammanfattning | – | [doi](https://doi.org/10.2307/1942440) |  |
 | † | `linder-2018` | 18 | Linder m.fl. (2018). Global grass (Poaceae) success underpinned by traits facilitating c… | sammanfattning | – | [doi](https://doi.org/10.1111/brv.12388) |  |
+| † | `lindstedt-1981` | 20 | Lindstedt & Calder (1981). Body Size, Physiological Time, and Longevity of Homeothermic Animals | sammanfattning | – | [doi](https://doi.org/10.1086/412080) |  |
 | † | `lorenz-1963` | 01 | Lorenz (1963). Deterministic nonperiodic flow | post (gissad) | – | [doi](https://doi.org/10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2) |  |
 | † | `lotka-1920` | 10 | Lotka (1920). Analytical Note on Certain Rhythmic Relations in Organic Systems | post (gissad) | – | [doi](https://doi.org/10.1073/pnas.6.7.410) |  |
 | † | `lotka-1925` | 10 | Lotka (1925). Elements of Physical Biology | post (gissad) | – |  |  |
 | † | `lovelock-1972` | 10 | Lovelock (1972). Gaia as Seen through the Atmosphere | post (gissad) | – | [doi](https://doi.org/10.1016/0004-6981(72)90076-5) |  |
 | † | `lovelock-1974` | 10 | Lovelock & Margulis (1974). Atmospheric Homeostasis by and for the Biosphere: The Gaia Hypothesis | post (gissad) | – | [doi](https://doi.org/10.3402/tellusa.v26i1-2.9731) |  |
+| ‡ | `ludwiczak-2021` | 20 | Ludwiczak m.fl. (2021). Reproductive Performance of Hycole Rabbit Does, Growth of Kits and … | fulltext | inkommande | [doi](https://doi.org/10.3390/ani11092608) |  |
 | † | `mandelbrot-1967` | 13 | Mandelbrot (1967). How Long Is the Coast of Britain? Statistical Self-Similarity and F… | sammanfattning | – | [doi](https://doi.org/10.1126/science.156.3775.636) |  |
 | ‡ | `manske-1999` | 18 | Manske (1999). General Description of Grass Growth Development | fulltext | inkommande | [url](https://ndsu.edu/agriculture/sites/default/files/2022-10/General_Description_of_Grass_Growth_Development.pdf) | maskingranskad 6 dec (omg. 2): stämmer |
 | † | `mariotti-2008` | 16 | Mariotti m.fl. (2008). Converting Nitrogen into Protein---Beyond 6.25 and Jones' Factors | sammanfattning | – | [doi](https://doi.org/10.1080/10408390701279749) |  |
@@ -345,6 +367,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `noaa-nd` | 13 | Oceanic & Administration (u.å.). What is the geoid? | fulltext | – | [url](https://oceanservice.noaa.gov/facts/geoid.html) |  |
 | † | `nobelprize-1961` | 17 | Outreach (u.å.). The Nobel Prize in Chemistry 1961 | fulltext | – | [url](https://www.nobelprize.org/prizes/chemistry/1961/summary/) |  |
 | † | `north-1981` | 13 | North m.fl. (1981). Energy Balance Climate Models | fulltext | – | [doi](https://doi.org/10.1029/RG019i001p00091) |  |
+| † | `nussey-2013` | 20 | Nussey m.fl. (2013). Senescence in natural populations of animals: Widespread evidence a… | fulltext | – | [doi](https://doi.org/10.1016/j.arr.2012.07.004) |  |
 | † | `nygard-2011` | 06 | Nygard (2011). Documenting Architecture Decisions | post (gissad) | – | [url](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) |  |
 | † | `ofria-2004` | 08 | Ofria & Wilke (2004). Avida: A Software Platform for Research in Computational Evolutiona… | post (gissad) | – | [doi](https://doi.org/10.1162/106454604773563612) |  |
 | † | `olson-1963` | 16 | Olson (1963). Energy Storage and the Balance of Producers and Decomposers in Ecol… | post | – | [doi](https://doi.org/10.2307/1932179) |  |
@@ -363,6 +386,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `penman-1948` | 14 | Penman (1948). Natural evaporation from open water, bare soil and grass | sammanfattning | – | [doi](https://doi.org/10.1098/rspa.1948.0037) |  |
 | † | `peters-1983` | 06 | Peters (1983). The Ecological Implications of Body Size | post (gissad) | – | [doi](https://doi.org/10.1017/CBO9780511608551) |  |
 | ‡ | `pierce-2017` | 19 | Pierce m.fl. (2017). A global method for calculating plant CSR ecological strategies app… | fulltext | inkommande | [doi](https://doi.org/10.1111/1365-2435.12722) | maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad |
+| † | `piersma-1998` | 20 | Piersma & Gill (1998). Guts Don't Fly: Small Digestive Organs in Obese Bar-Tailed Godwits | sammanfattning | – | [doi](https://doi.org/10.2307/4089124) |  |
 | † | `pineau-2024` | 17 | Pineau m.fl. (2024). Mosaic of somatic mutations in one of Earth's largest organisms, Pando | sammanfattning | – | [doi](https://doi.org/10.1101/2024.10.19.619233) |  |
 | ‡ | `plantec-2023` | 12 | Plantec m.fl. (2023). Flow-Lenia: Towards Open-Ended Evolution in Cellular Automata throu… | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1162/isal_a_00651) | maskingranskad 6 dec: stämmer |
 | ‡ | `plantec-2025` | 12 | Plantec m.fl. (2025). Flow-Lenia: Emergent Evolutionary Dynamics in Mass Conservative Con… | sammanfattning (gissad) | inkommande | [doi](https://doi.org/10.1162/artl_a_00471) | maskingranskad 6 dec: stämmer |
@@ -378,6 +402,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `rasmussen-1990` | 08 | Rasmussen m.fl. (1990). The Coreworld: Emergence and Evolution of Cooperative Structures in… | post (gissad) | – | [doi](https://doi.org/10.1016/0167-2789(90)90070-6) |  |
 | † | `ray-1991` | 08 | Ray (1991). An Approach to the Synthesis of Life | post (gissad) | – |  |  |
 | † | `redfield-1958` | 16 | Redfield (1958). The Biological Control of Chemical Factors in the Environment | fulltext | – | [url](https://www.jstor.org/stable/27827150) |  |
+| ‡ | `reid-1955` | 20 | Reid m.fl. (1955). Some Relationships Among the Major Chemical Components of the Bovin… | fulltext | inkommande | [doi](https://doi.org/10.3168/jds.S0022-0302(55)95117-1) |  |
 | † | `reynolds-nd` | 09 | Reynolds (u.å.). Boids: Background and Update | post (gissad) | – | [url](https://www.red3d.com/cwr/boids/) |  |
 | ‡ | `richards-1954` | 15 | Staff (1954). Diagnosis and Improvement of Saline and Alkali Soils | fulltext | inkommande | [url](https://www.ars.usda.gov/ARSUserFiles/20360500/hb60_pdf/hb60complete.pdf) | maskingranskad 6 dec: anmärkning, rättad eller noterad |
 | † | `richards-1985` | 17 | Richards & Caldwell (1985). Soluble Carbohydrates, Concurrent Photosynthesis and Efficiency in … | sammanfattning | – | [doi](https://doi.org/10.2307/2403239) |  |
@@ -387,6 +412,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `roache-1998b` | 05 | Roache (1998). Verification of codes and calculations | post (gissad) | – | [doi](https://doi.org/10.2514/2.457) |  |
 | † | `rodell-2015` | 15 | Rodell m.fl. (2015). The Observed State of the Water Cycle in the Early Twenty-First Cen… | fulltext | – | [doi](https://doi.org/10.1175/JCLI-D-14-00555.1) |  |
 | † | `roe-2005` | 14 | Roe (2005). Orographic Precipitation | fulltext | – | [doi](https://doi.org/10.1146/annurev.earth.33.092203.122541) |  |
+| † | `rolfe-1997` | 20 | Rolfe & Brown (1997). Cellular energy utilization and molecular origin of standard metabo… | sammanfattning | – | [doi](https://doi.org/10.1152/physrev.1997.77.3.731) |  |
 | † | `rosenthal-1979` | 06 | Rosenthal (1979). The file drawer problem and tolerance for null results | post (gissad) | – | [doi](https://doi.org/10.1037/0033-2909.86.3.638) |  |
 | † | `rosinski-1997` | 05 | Rosinski & Williamson (1997). The accumulation of rounding errors and port validation for global … | sammanfattning (gissad) | – | [doi](https://doi.org/10.1137/S1064827594275534) |  |
 | † | `rykiel-1996` | 01 | Rykiel (1996). Testing ecological models: the meaning of validation | post (gissad) | – | [doi](https://doi.org/10.1016/0304-3800(95)00152-2) |  |
@@ -398,12 +424,14 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `samet-2006` | 04 | Samet (2006). Foundations of Multidimensional and Metric Data Structures | post (gissad) | – |  |  |
 | ‡ | `sandve-2013` | 05 | Sandve m.fl. (2013). Ten simple rules for reproducible computational research | post (gissad) | inkommande | [doi](https://doi.org/10.1371/journal.pcbi.1003285) | maskingranskad 6 dec: stämmer |
 | † | `sargent-2013` | 05 | Sargent (2013). Verification and validation of simulation models | post (gissad) | – | [doi](https://doi.org/10.1057/jos.2012.20) |  |
+| ‡ | `savage-2008` | 20 | Savage m.fl. (2008). Sizing Up Allometric Scaling Theory | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pcbi.1000171) |  |
 | † | `scb-2025` | 13 | centralbyrån (2025). Land- och vattenareal per den 1 januari efter region och arealtyp. … | fulltext | – | [url](https://api.scb.se/OV0104/v1/doris/sv/ssd/MI/MI0802/Areal2012NN) |  |
 | † | `schelling-1971` | 10 | Schelling (1971). Dynamic Models of Segregation | post (gissad) | – | [doi](https://doi.org/10.1080/0022250x.1971.9989794) |  |
 | ‡ | `schenk-2002` | 18 | Schenk & Jackson (2002). The global biogeography of roots | fulltext | inkommande | [doi](https://doi.org/10.1890/0012-9615(2002)072[0311:TGBOR]2.0.CO;2) | maskingranskad 6 dec (omg. 2): stämmer |
 | † | `schlaepfer-2014` | 15 | Schlaepfer m.fl. (2014). Terrestrial Water Fluxes Dominated by Transpiration: Comment | fulltext | – | [doi](https://doi.org/10.1890/ES13-00391.1) |  |
 | † | `schneider-2006` | 14 | Schneider (2006). The General Circulation of the Atmosphere | fulltext | – | [doi](https://doi.org/10.1146/annurev.earth.34.031405.125144) |  |
 | † | `schnyder-1999` | 17 | Schnyder & de Visser (1999). Fluxes of Reserve-Derived and Currently Assimilated Carbon and Nitr… | sammanfattning | – | [doi](https://doi.org/10.1104/pp.119.4.1423) |  |
+| ‡ | `scholander-1950` | 20 | Scholander m.fl. (1950). Heat Regulation in Some Arctic and Tropical Mammals and Birds | fulltext | inkommande | [doi](https://doi.org/10.2307/1538741) |  |
 | ‡ | `schulze-2005` | 15 | Schulze m.fl. (2005). Simulating River Flow Velocity on Global Scale | fulltext | inkommande | [doi](https://doi.org/10.5194/adgeo-5-133-2005) | maskingranskad 6 dec: stämmer |
 | ‡ | `schumann-2007` | 16 | Schumann & Huntrieser (2007). The Global Lightning-Induced Nitrogen Oxides Source | fulltext | inkommande | [doi](https://doi.org/10.5194/acp-7-3823-2007) | maskingranskad 6 dec: anmärkning, rättad eller noterad |
 | † | `schwinning-1998` | 17 | Schwinning & Weiner (1998). Mechanisms determining the degree of size asymmetry in competition … | post | – |  |  |
@@ -421,11 +449,15 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `sitch-2003` | 10 | Sitch m.fl. (2003). Evaluation of Ecosystem Dynamics, Plant Geography and Terrestrial C… | sammanfattning (gissad) | – | [doi](https://doi.org/10.1046/j.1365-2486.2003.00569.x) |  |
 | † | `smith-2001` | 10 | Smith m.fl. (2001). Representation of Vegetation Dynamics in the Modelling of Terrestri… | fulltext (gissad) | – | [doi](https://doi.org/10.1046/j.1466-822x.2001.t01-1-00256.x) |  |
 | ‡ | `smith-2014` | 10 | Smith m.fl. (2014). Implications of Incorporating N Cycling and N Limitations on Primar… | post (gissad) | inkommande | [doi](https://doi.org/10.5194/bg-11-2027-2014) | maskingranskad 6 dec: stämmer |
+| ‡ | `smuts-1935` | 20 | Smuts (1935). The Relation Between the Basal Metabolism and the Endogenous Nitrog… | fulltext | inkommande | [doi](https://doi.org/10.1093/jn/9.4.403) |  |
+| † | `speakman-2005` | 20 | Speakman (2005). Body size, energy metabolism and lifespan | sammanfattning | – | [doi](https://doi.org/10.1242/jeb.01556) |  |
+| † | `speakman-2010` | 20 | Speakman & Krol (2010). Maximal heat dissipation capacity and hyperthermia risk: neglected … | sammanfattning | – | [doi](https://doi.org/10.1111/j.1365-2656.2010.01689.x) |  |
 | † | `stanley-2002` | 09 | Stanley & Miikkulainen (2002). Evolving Neural Networks through Augmenting Topologies | fulltext (gissad) | – | [doi](https://doi.org/10.1162/106365602320169811) |  |
 | † | `stanley-2005` | 09 | Stanley m.fl. (2005). Real-Time Neuroevolution in the NERO Video Game | sammanfattning (gissad) | – | [doi](https://doi.org/10.1109/TEVC.2005.856210) |  |
 | † | `stanley-2015` | 12 | Stanley & Lehman (2015). Why Greatness Cannot Be Planned: The Myth of the Objective | post (gissad) | – | [doi](https://doi.org/10.1007/978-3-319-15524-1) |  |
 | † | `stanley-2019` | 09 | Stanley m.fl. (2019). Designing Neural Networks through Neuroevolution | post (gissad) | – | [doi](https://doi.org/10.1038/s42256-018-0006-z) |  |
 | † | `statfi-2025` | 13 | Finland (2025). Finland in Figures 2025 | fulltext | – | [url](https://otos.stat.fi/bitstreams/f814d535-d394-411b-b813-daea6e78ead3/download) |  |
+| † | `stephens-2009` | 20 | Stephens m.fl. (2009). Capital breeding and income breeding: their meaning, measurement, a… | sammanfattning | – | [doi](https://doi.org/10.1890/08-1369.1) |  |
 | † | `stepney-2024` | 12 | Stepney & Hickinbotham (2024). On the Open-Endedness of Detecting Open-Endedness | post (gissad) | – | [doi](https://doi.org/10.1162/artl_a_00399) |  |
 | † | `still-2003` | 17 | Still m.fl. (2003). Global distribution of Ctextsubscript3 and Ctextsubscript4 vegetati… | sammanfattning | – | [doi](https://doi.org/10.1029/2001GB001807) |  |
 | † | `stine-2009` | 14 | Stine m.fl. (2009). Changes in the phase of the annual cycle of surface temperature | fulltext | – | [doi](https://doi.org/10.1038/nature07675) |  |
@@ -433,6 +465,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `strang-1968` | 03 | Strang (1968). On the construction and comparison of difference schemes | post (gissad) | – | [doi](https://doi.org/10.1137/0705041) |  |
 | † | `strong-2025` | 11 | Play (2025). Tamagotchi | post (gissad) | – | [url](https://www.museumofplay.org/games/tamagotchi/) |  |
 | † | `subalusky-2017` | 16 | Subalusky m.fl. (2017). Annual mass drownings of the Serengeti wildebeest migration influen… | sammanfattning | – | [doi](https://doi.org/10.1073/pnas.1614778114) |  |
+| † | `taylor-1982` | 20 | Taylor m.fl. (1982). Energetics and mechanics of terrestrial locomotion I | post | – |  |  |
 | ‡ | `taylor-2002` | 19 | Taylor m.fl. (2002). Heartwood Formation and Natural Durability---A Review | fulltext | inkommande | [url](https://wfs.swst.org/index.php/wfs/article/view/539) | maskingranskad 6 dec (omg. 3): stämmer |
 | † | `taylor-2015` | 08 | Taylor m.fl. (2015). Digital Genesis: Computers, Evolution and Artificial Life | fulltext (gissad) | – | [url](https://arxiv.org/abs/1512.02100) |  |
 | ‡ | `taylor-2016` | 12 | Taylor m.fl. (2016). Open-Ended Evolution: Perspectives from the OEE Workshop in York | sammanfattning (gissad) | inkommande | [doi](https://doi.org/10.1162/artl_a_00210) | maskingranskad 6 dec: stämmer |
@@ -448,6 +481,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `tufte-1983` | 02 | Tufte (1983). The Visual Display of Quantitative Information | post (gissad) | – |  |  |
 | † | `turnbull-2000` | 19 | Turnbull m.fl. (2000). Are plant populations seed-limited? A review of seed sowing experim… | sammanfattning | – | [doi](https://doi.org/10.1034/j.1600-0706.2000.880201.x) |  |
 | † | `twarakavi-2009` | 15 | Twarakavi m.fl. (2009). An Objective Analysis of the Dynamic Nature of Field Capacity | sammanfattning | – | [doi](https://doi.org/10.1029/2009WR007944) |  |
+| ‡ | `uden-1982` | 20 | Uden & Van Soest (1982). Comparative digestion of timothy (emphPhleum pratense) fibre by rum… | fulltext | inkommande | [doi](https://doi.org/10.1079/BJN19820035) |  |
 | † | `venable-2007` | 19 | Venable (2007). Bet Hedging in a Guild of Desert Annuals | sammanfattning | – | [doi](https://doi.org/10.1890/06-1495) |  |
 | ‡ | `vicsek-1995` | 09 | Vicsek m.fl. (1995). Novel Type of Phase Transition in a System of Self-Driven Particles | post (gissad) | inkommande | [doi](https://doi.org/10.1103/PhysRevLett.75.1226) | maskingranskad 6 dec: stämmer |
 | † | `vilcek-2016` | 14 | Vilček m.fl. (2016). Minimal change of thermal continentality in Slovakia within the per… | fulltext | – | [doi](https://doi.org/10.5194/esd-7-735-2016) |  |
@@ -468,11 +502,14 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `wei-2017` | 15 | Wei m.fl. (2017). Revisiting the Contribution of Transpiration to Global Terrestrial … | fulltext | – | [doi](https://doi.org/10.1002/2016GL072235) |  |
 | † | `weiner-2010` | 18 | Weiner m.fl. (2010). Evolutionary Agroecology: the potential for cooperative, high densi… | fulltext | – | [doi](https://doi.org/10.1111/j.1752-4571.2010.00144.x) |  |
 | † | `weller-1987` | 18 | Weller (1987). A Reevaluation of the -3/2 Power Rule of Plant Self-Thinning | sammanfattning | – | [doi](https://doi.org/10.2307/1942637) |  |
+| † | `west-1997` | 20 | West m.fl. (1997). A General Model for the Origin of Allometric Scaling Laws in Biology | sammanfattning | – | [doi](https://doi.org/10.1126/science.276.5309.122) |  |
 | † | `white-1978` | 16 | White (1978). The importance of a relative shortage of food in animal ecology | sammanfattning | – | [doi](https://doi.org/10.1007/bf00376997) |  |
 | † | `white-1992` | 13 | White m.fl. (1992). Oceanic Crustal Thickness from Seismic Measurements and Rare Earth … | sammanfattning | – | [doi](https://doi.org/10.1029/92JB01749) |  |
+| † | `white-2003` | 20 | White & Seymour (2003). Mammalian basal metabolic rate is proportional to body mass$^2/3$ | fulltext | – | [doi](https://doi.org/10.1073/pnas.0436428100) | läst ur Wayback-kopia av PMC (agenten gick runt spärr); filen inte införd, hämtas för hand |
 | † | `white-2014` | 05 | White m.fl. (2014). Ecologists should not use statistical significance tests to interpr… | post (gissad) | – | [doi](https://doi.org/10.1111/j.1600-0706.2013.01073.x) |  |
 | † | `wiens-1989` | 03 | Wiens (1989). Spatial scaling in ecology | post (gissad) | – | [doi](https://doi.org/10.2307/2389612) |  |
 | † | `wilkinson-2012` | 21 | Wilkinson & Ruxton (2012). Understanding selection for long necks in different taxa | post | – |  |  |
+| ‡ | `williams-1957` | 20 | Williams (1957). Pleiotropy, Natural Selection, and the Evolution of Senescence | fulltext | inkommande | [doi](https://doi.org/10.2307/2406060) |  |
 | † | `winsberg-2010` | 01 | Winsberg (2010). Science in the Age of Computer Simulation | post (gissad) | – | [doi](https://doi.org/10.7208/chicago/9780226902050.001.0001) |  |
 | † | `wmo-2023` | 14 | Nations (2023). WMO Climatological Standard Normals for 1991--2020 (NCEI Accession … | fulltext | – | [doi](https://doi.org/10.25921/800j-vn07) |  |
 | † | `wolfram-1983` | 07 | Wolfram (1983). Statistical Mechanics of Cellular Automata | post (gissad) | – | [doi](https://doi.org/10.1103/RevModPhys.55.601) |  |
@@ -485,6 +522,8 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `young-1990` | 19 | Young (1990). Evolution of semelparity in Mount Kenya lobelias | fulltext | inkommande | [doi](https://doi.org/10.1007/BF02270913) | maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad |
 | † | `young-nd` | 13 | Young (u.å.). Distance to the Horizon | fulltext | – | [url](https://aty.sdsu.edu/explain/atmos_refr/horizon.html) |  |
 | † | `zhang-2008` | 16 | Zhang m.fl. (2008). Rates of litter decomposition in terrestrial ecosystems: global pat… | hamtverktyg | – | [doi](https://doi.org/10.1093/jpe/rtn002) |  |
+| ‡ | `zhao-2013` | 20 | Zhao m.fl. (2013). Energy Budget, Behavior and Leptin in Striped Hamsters Subjected to… | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pone.0054244) |  |
+| ‡ | `zhao-2016` | 20 | Zhao m.fl. (2016). Limits to sustained energy intake XXV: milk energy output and therm… | fulltext | inkommande | [doi](https://doi.org/10.1038/srep31626) |  |
 | † | `zhu-2008` | 17 | Zhu m.fl. (2008). What is the maximum efficiency with which photosynthesis can conver… | sammanfattning | – | [doi](https://doi.org/10.1016/j.copbio.2008.02.004) |  |
 | † | `zimmer-2008` | 11 | Zimmer (2008). Gaming Evolves | post (gissad) | – | [url](https://carlzimmer.com/gaming-evolves-394/) |  |
 
@@ -591,4 +630,4 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 
 ## Poster som ingen text citerar
 
-`adair-2008`, `adami-2000`, `aguilar-2014`, `aharonson-2001`, `amthor-2000`, `anderson-1999`, `andreassian-2019`, `anten-2005`, `arnaudhaond-2012`, `asner-2003`, `augustine-2001`, `batjes-1996`, `beck-2018`, `berg-1993`, `berry-1978`, `berry-2004`, `blottner-1990`, `bobbink-2010`, `boehm-1981`, `bouwman-2013`, `bradford-2016`, `briggs-1913`, `bugmann-2001`, `byl-1989`, `carlson-1984`, `castronova-2005`, `channon-2006`, `chapin-1990`, `chow-1959`, `codd-1968`, `colwell-2008`, `conrad-1941`, `conrad-1946`, `cowan-1977`, `davidowitz-2002`, `delucia-2007`, `dentener-2006`, `donald-1968`, `downing-2006`, `dybzinski-2011`, `ehleringer-1997`, `ellis-1979`, `enquist-1998`, `evenson-2003`, `fox-1985`, `frank-1994`, `frank-1997`, `gende-2002`, `gleeson-2016`, `gorczynski-1920`, `grand-1996`, `grand-1998`, `grand-2000`, `gutschick-1981`, `hack-1957`, `hack-1960`, `harberd-1961`, `hardin-1968`, `harel-2016`, `harper-1977`, `hartig-2011`, `hedden-2003`, `hendry-1993`, `hewlett-1967`, `hoeks-2021`, `hoffman-2014`, `holland-1995`, `holloway-2002`, `horton-1945`, `howard-1994`, `huxman-2004`, `jenkinson-1977`, `jobbagy-2000`, `johanson-2018`, `karakotsios-1992`, `kays-1974`, `kelley-1988`, `kemeny-1955`, `kingsland-1985`, `kious-1996`, `kirchner-1989`, `klimes-1997`, `knapp-2001`, `komosinski-1999`, `koppen-1884`, `koppen-1900`, `koppen-2011`, `koppes-2009`, `kozlowski-2004`, `lambers-2008`, `lawson-2014`, `lemoine-1998`, `lenski-1999`, `lenton-2001`, `li-2001`, `lindsay-2006`, `lipson-2000`, `long-2006`, `lonsdale-1990`, `mandelbrot-1968`, `mandelbrot-1982`, `manning-1891`, `manzoni-2010`, `mark-1984`, `mcnaughton-1997`, `melillo-1982`, `middleton-1997`, `miller-1986`, `minamino-2014`, `minchin-2005`, `mock-2008`, `monteith-1972`, `montgomery-2002`, `mooney-1998`, `moritz-2000`, `morvanbertrand-2001`, `naiman-2002`, `nasa-2025`, `niklas-1994`, `noaa-1976`, `ocallaghan-1984`, `oki-2006`, `pacala-1996`, `parton-2007`, `pavlis-2012`, `peng-1999`, `penningdevries-1974`, `penningdevries-1975`, `perron-2009`, `pesavento-1995`, `planchon-2002`, `polis-1996`, `pollock-1991`, `prescott-1951`, `rendell-2002`, `richards-1943`, `richardson-1981`, `ricklefs-2008`, `rigon-1996`, `roering-1999`, `rosenblatt-1994`, `ruimy-1994`, `ruimy-1999`, `ryan-1997`, `ryan-2006`, `saugier-2001`, `sausen-1988`, `saxton-2006`, `sayles-1978`, `scheffer-1995`, `schenk-2002b`, `schlesinger-2014`, `schwember-2019`, `segal-2005`, `shugart-1984`, `sinclair-1984`, `smhi-nd`, `smil-2001`, `smith-1999`, `soros-2014`, `stanley-2019b`, `steduto-2007`, `stefan-2018`, `sterner-2002`, `strahler-1957`, `tanner-1983`, `tcherkez-2006`, `thornley-1970`, `thornley-1972`, `trenberth-2007`, `turcotte-1997`, `turcotte-2002`, `uchmanski-1996`, `vanandel-1983`, `vangroenendael-1996`, `veihmeyer-1931`, `vitousek-1975`, `vitousek-1991`, `vitousek-2010`, `vonwehrden-2012`, `voss-1985`, `voss-1988`, `walker-2016`, `wang-2006`, `watt-1947`, `weaver-1926`, `west-1999`, `westoby-1984`, `whipple-1999`, `white-1993`, `whittaker-1975`, `whittaker-1975b`, `wiegand-2003`, `wilke-2001`, `wilks-1999`, `williams-2024`, `winter-1998`, `winter-2005`, `wolf-2013`, `wright-1990`, `yedid-2002`, `zhang-2004`, `zhu-2010`, `zomer-2022`
+`adair-2008`, `adami-2000`, `aguilar-2014`, `aharonson-2001`, `amthor-2000`, `anderson-1999`, `andreassian-2019`, `anten-2005`, `arnaudhaond-2012`, `asner-2003`, `augustine-2001`, `batjes-1996`, `beck-2018`, `berg-1993`, `berry-1978`, `berry-2004`, `blottner-1990`, `bobbink-2010`, `boehm-1981`, `bouwman-2013`, `bradford-2016`, `briggs-1913`, `bugmann-2001`, `byl-1989`, `carlson-1984`, `castronova-2005`, `channon-2006`, `chapin-1990`, `chow-1959`, `codd-1968`, `colwell-2008`, `conrad-1941`, `conrad-1946`, `cowan-1977`, `davidowitz-2002`, `delucia-2007`, `dentener-2006`, `donald-1968`, `downing-2006`, `dybzinski-2011`, `ehleringer-1997`, `ellis-1979`, `enquist-1998`, `evenson-2003`, `fox-1985`, `frank-1994`, `frank-1997`, `gende-2002`, `gleeson-2016`, `gorczynski-1920`, `grand-1996`, `grand-1998`, `grand-2000`, `gutschick-1981`, `hack-1957`, `hack-1960`, `harberd-1961`, `hardin-1968`, `harel-2016`, `harper-1977`, `hartig-2011`, `hedden-2003`, `hendry-1993`, `hewlett-1967`, `hoeks-2021`, `hoffman-2014`, `holland-1995`, `holloway-2002`, `horton-1945`, `howard-1994`, `huxman-2004`, `jenkinson-1977`, `jobbagy-2000`, `johanson-2018`, `karakotsios-1992`, `kays-1974`, `kelley-1988`, `kemeny-1955`, `kingsland-1985`, `kious-1996`, `kirchner-1989`, `klimes-1997`, `knapp-2001`, `komosinski-1999`, `koppen-1884`, `koppen-1900`, `koppen-2011`, `koppes-2009`, `kozlowski-2004`, `lambers-2008`, `lawson-2014`, `lemoine-1998`, `lenski-1999`, `lenton-2001`, `li-2001`, `lindsay-2006`, `lipson-2000`, `long-2006`, `lonsdale-1990`, `mandelbrot-1968`, `mandelbrot-1982`, `manning-1891`, `manzoni-2010`, `mark-1984`, `mcnaughton-1997`, `melillo-1982`, `middleton-1997`, `miller-1986`, `minamino-2014`, `minchin-2005`, `mock-2008`, `monteith-1972`, `montgomery-2002`, `mooney-1998`, `moritz-2000`, `morvanbertrand-2001`, `nagy-2005`, `naiman-2002`, `nasa-2025`, `niklas-1994`, `noaa-1976`, `ocallaghan-1984`, `oki-2006`, `pacala-1996`, `parton-2007`, `pavlis-2012`, `peng-1999`, `penningdevries-1974`, `penningdevries-1975`, `perron-2009`, `pesavento-1995`, `planchon-2002`, `polis-1996`, `pollock-1991`, `prescott-1951`, `rendell-2002`, `richards-1943`, `richardson-1981`, `ricklefs-2008`, `rigon-1996`, `roering-1999`, `rosenblatt-1994`, `ruimy-1994`, `ruimy-1999`, `ryan-1997`, `ryan-2006`, `saugier-2001`, `sausen-1988`, `saxton-2006`, `sayles-1978`, `scheffer-1995`, `schenk-2002b`, `schlesinger-2014`, `schwember-2019`, `secor-2009`, `segal-2005`, `shugart-1984`, `sinclair-1984`, `smhi-nd`, `smil-2001`, `smith-1999`, `soros-2014`, `stanley-2019b`, `steduto-2007`, `stefan-2018`, `sterner-2002`, `strahler-1957`, `tanner-1983`, `tcherkez-2006`, `thornley-1970`, `thornley-1972`, `trenberth-2007`, `turcotte-1997`, `turcotte-2002`, `uchmanski-1996`, `vanandel-1983`, `vangroenendael-1996`, `veihmeyer-1931`, `vitousek-1975`, `vitousek-1991`, `vitousek-2010`, `vonwehrden-2012`, `voss-1985`, `voss-1988`, `walker-2016`, `wang-2006`, `watt-1947`, `weaver-1926`, `west-1999`, `westoby-1984`, `whipple-1999`, `white-1993`, `whittaker-1975`, `whittaker-1975b`, `wiegand-2003`, `wilke-2001`, `wilks-1999`, `williams-2024`, `winter-1998`, `winter-2005`, `wolf-2013`, `wright-1990`, `yedid-2002`, `zhang-2004`, `zhu-2010`, `zomer-2022`

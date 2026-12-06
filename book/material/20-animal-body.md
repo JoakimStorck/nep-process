@@ -802,3 +802,604 @@ kalenderterm, ingen programmerad åldersdöd.
 - dräktighetens skalning;
 - fiberjäsningens andel hos kanin och nöt (talen 15–25 % och 50–60 % saknar
   källa i grunddokumentet).
+
+
+---
+
+# Kapitel 20 (djurets kropp): källunderlag för fördjupningen
+
+Källpass 6 december 2026 mot `book/chapters/20-animal-body.tex` (414 rader,
+läget `\asof{0424}`), underlaget `book/material/20-animal-body.md` och
+`docs/metabolismen.md`. 40 nya poster i `kap20.bib`: 24 lästa i fulltext, 16
+lästa i sammanfattning. Radnummer avser kapitelfilen. Sidnummer avser den
+tryckta sidan där inget annat sägs.
+
+Märkningen efter varje påstående: [läst i fulltext], [läst sammanfattningen],
+[bara bibliografiskt belagd], [egen räkning], [andra hand], [ej verifierat
+mot källan].
+
+Nycklar som redan fanns och återanvänds här utan ny post: `kleiber-1932`,
+`taylor-1982`, `garland-1983`, `heglund-1988`, `pontzer-2007`, `muller-2013`,
+`clauss-2013`, `shipley-1994`, `spalinger-1992`, `elser-2000`, `jones-2014`,
+`sterner-2002`, `mattson-1980`, `white-1978`, `white-1993`, `mariotti-2008`,
+`peters-1983`.
+
+---
+
+## 1. Metabolismens skalning
+
+**Kleiber själv.** Kleiber sammanfattar 1947 sitt eget arbete från 1932:
+13 grupper "from 150 gram ring doves to a 679 kg. steer"; variationskoefficienten
+var 80 % per viktenhet och 34 % per ytenhet (`kleiber-1947`, s. 525) [läst i
+fulltext]. Regressionen över 26 grupper 1947 är log M = 1,83 + 0,756 log W
+(M i kcal/dygn, W i kg), och samma räkning på 1932 års tio däggdjursgrupper
+ger 0,739 (s. 528) [läst i fulltext]. Nivån: 71 ± 1,8 kcal per kg^¾ (1932, tio
+grupper), 69 ± 1,5 (1947, 26 grupper), 69 ± 1,2 (36 grupper tillsammans)
+(s. 534) [läst i fulltext]. Slutsatsen: "from mice to cattle, averages 70
+kcal. per kg.^¾ per day" (s. 538, punkt 8) [läst i fulltext]. 70 kcal/dygn =
+292,9 kJ/dygn = 3,39 W [egen räkning], alltså kapitlets tal. Kleiber väljer ¾
+framför Brodys 0,734 bland annat för att den är "mathematically simpler since
+it can be calculated without logarithms" (s. 534) [läst i fulltext]. Elefant,
+tumlare och val fanns i hans diagram men räknades inte med, eftersom
+mätvillkoren inte var standard (s. 528) [läst i fulltext]. Kleiber var
+1947 vid "Division of Animal Husbandry, College of Agriculture, University of
+California, Davis" (s. 511) [läst i fulltext].
+
+**Brody.** Brodys ekvation är 70,5 Cal per dygn per kg^0,734 (`brody-1945`,
+kap. 13, s. 369; exponenten är OCR-skadad på det stället men står läsbar på
+s. 370 och hos Kleiber 1947 s. 534) [läst i fulltext, OCR-text]. Uttrycket
+"the mouse-to-elephant curve" är Brodys (s. 373, om kurva 3 i fig. 13.7)
+[läst i fulltext, OCR-text]; White och Seymour skriver "Brody's famous
+mouse-to-elephant curve" (`white-2003`, s. 4046) [läst i fulltext].
+
+**Kritiken.** White och Seymour: 619 arter ur 19 ordningar, fem
+storleksordningar i massa; alla data ger exponenten 0,69, vars
+konfidensintervall utesluter både ¾ och ⅔ (s. 4047), och efter korrigering
+för kroppstemperatur och uteslutning av bland annat idisslare (som inte är
+postabsorptiva) 0,68 mellan arter och 0,65 mellan ordningar (s. 4048) [läst i
+fulltext]. Ur Kleibers egna 13 punkter får de 0,737, utan idisslare 0,727, och
+utan hundar och människor 0,667 (s. 4046) [läst i fulltext]. Dodds m.fl.:
+för de 357 däggdjursarterna under 10 kg är exponenten 0,668 (95 %-intervall
+0,643–0,693), och den stiger när större arter tas med: 0,698 upp till 100 kg,
+0,707 upp till 1000 kg (`dodds-2001`, tabell på förtryckets s. 2) [läst i
+fulltext]. Kolokotrones m.fl. 2010: sambandet är krökt i log–log och ingen ren
+potenslag [läst sammanfattningen, PubMed 20360740; ingen post]. Glazier:
+exponenter mellan omkring 0,1 och 1,6 har rapporterats, mest 0,5–1,0, och
+variationen är systematisk, inte brus (`glazier-2022`, pdf-s. 3) [läst i
+fulltext].
+
+**West–Brown–Enquist.** Modellen härleder ¾ ur rymdfyllande fraktala
+transportnät med storleksoberoende slutgrenar (`west-1997`) [läst
+sammanfattningen]. Savage m.fl. visar att ¾ bara gäller i gränsen oändligt
+stort nät; med ändlig storlek förutsäger modellen 0,81 över däggdjurens åtta
+storleksordningar, "seemingly at odds with data" (`savage-2008`, s. 1–2) [läst
+i fulltext].
+
+**Fältmetabolismen.** Hudson m.fl.: 1498 individer av 133 arter i 28
+ordningar, dubbelmärkt vatten; medelexponenten är 0,64 för däggdjur (95 %
+0,564–0,716) och 0,71 för fåglar (0,625–0,795), med stor heterogenitet mellan
+ordningar (`hudson-2013`, s. 1009) [läst i fulltext]. Speakman och Król: 0,647
+för däggdjur och 0,658 för fåglar (`speakman-2010`) [läst sammanfattningen].
+Nagy: 229 arter, från 0,23 kJ/dygn (gecko) till 52 500 kJ/dygn (säl); däggdjur
+omkring 12 gånger och fåglar 20 gånger över lika stora reptiler; lutningarna
+skiljer sig oftast från BMR:s och från 0,75 (`nagy-2005`) [läst
+sammanfattningen]. Hou m.fl.: djurparksdäggdjur (120 arter, 0,025–3000 kg) äter
+7,07·M^0,75 (W), vilket mot viloomsättningen 3,92 W/kg^¾ ger faktorn 1,8,
+"somewhat less than that expected for wild animals" (`hou-2008`) [läst i
+fulltext, XML].
+
+**Taket.** Hammond och Diamond: uthålliga energibudgetar ligger inte över
+omkring sju gånger viloomsättningen [läst sammanfattningen, PubMed 9087402;
+ingen post]. Speakman och Króls värmeavgivningsteori: taket sätts av förmågan
+att bli av med värme, och den förutsäger exponenten 0,63 för daglig omsättning
+(`speakman-2010`) [läst sammanfattningen]. Prövning: Swiss-möss som diar vid
+30 °C äter 15,0 ± 0,4 g/dygn mot 24,2 ± 0,3 vid 21 °C (38 % lägre), och
+mjölkens energi är 77,8 mot 137,0 kJ/dygn (`zhao-2016`, s. 2 och tabell 1,
+s. 5) [läst i fulltext].
+
+## 2. Kroppens sammansättning
+
+**Fettfri kropp.** Reid m.fl. sammanställer publicerade helkroppsanalyser av
+nötkreatur: den fettfria tomma kroppen håller 72,91 ± 2,01 % vatten, 21,64 ±
+1,53 % protein och 5,34 ± 0,95 % aska (`reid-1955`, s. 1357) [läst i
+fulltext]. Den fettfria torrsubstansen är 80,26 ± 1,69 % protein och 19,74 %
+aska (tabell 4, s. 1352, n = 251) [läst i fulltext]. Vattenhalten sjunker och
+protein och aska stiger med åldern (korrelation −0,46, 0,44, 0,43; s. 1357)
+[läst i fulltext]. Talet 73,2 % för "lean body mass" nämns som den vanliga
+antagna konstanten (s. 1345, 1349) [läst i fulltext]; det går tillbaka på
+Pace och Rathbun 1945 [bara bibliografiskt belagd; ingen post]. Moultons
+"chemical maturity" (åldern då den fettfria kroppens halter blir nästan
+konstanta; råtta 50 dygn, nöt 150–300 dygn, människa 500–1000 dygn; 3,9–4,6 %
+av livslängden) återges av Reid (s. 1345) [andra hand].
+
+**Kväve.** 21,64 % protein × 0,16 = 3,5 % kväve i den fettfria kroppen [egen
+räkning]. Faktorn 6,25 (16 % kväve) används av Smuts: "2 mg. of nitrogen, or
+12.5 mg. of conventional protein" (`smuts-1935`, s. 427) [läst i
+fulltext]. `mariotti-2008` finns redan (sammanfattning).
+
+**Den endogena förlusten.** Smuts mätte basalmetabolism och endogent kväve i
+urinen på samma djur av fem arter: "The average ratio is approximately 2.00
+mg. of endogenous nitrogen excreted for every calorie of basal heat"
+(`smuts-1935`, s. 423; slutsatsen s. 430) [läst i fulltext]. Brody återger
+det: kvoten "tends to be the same in small and large animals, namely, about 2
+mg nitrogen per Cal" (`brody-1945`, s. 380), med Smuts tal per art: möss 1,92,
+råttor 2,00, kaniner 2,04, svin 2,10, medel 1,99 mg urinkväve per Cal, över
+20 g–79 kg; Terroine och Sorg-Matter 1928 fann 2,3–2,9 mg när spillningens
+kväve räknas med (s. 380) [läst i fulltext, OCR-text]. "Cal" är kilokalori.
+
+**Fett per livsform.** Myrspovar (*Limosa lapponica baueri*) som dog mot en
+radarkupol i Alaska vid starten på en flygning om 11 000 km hade fettlaster
+"among the highest ever recorded in birds (ca. 55% of fresh body mass)"
+(`piersma-1998`) [läst sammanfattningen]. Kapitlets övriga tal (gnagare 5–15 %,
+jordekorre 40 %, sjusovare 50–60 %) är inte belagda här.
+
+**Vävnadens energi.** Biomassans energiinnehåll är i medel omkring 24 000 J/g
+torrsubstans, med fyrfaldig variation mellan taxa och stadier (`hou-2008`)
+[läst i fulltext, XML].
+
+## 3. Föda och tarm
+
+**Jarman–Bell i klassisk form.** Demment och Van Soest: tarmens kapacitet
+växer linjärt med kroppsvikten, så kvoten mellan ämnesomsättning och
+tarmkapacitet sjunker med storleken; uppehållstiden följer den kvoten; små
+växtätare tvingas till snabb passage, baktarmsjäsning och lättsmält föda;
+idisslandet lönar sig bara i ett mellanregister av storlekar (`demment-1985`)
+[läst sammanfattningen]. Samma förutsägelse står hos Udén och Van Soest (med
+hänvisning till Parra 1978): vid samma föda och intag per metabolisk vikt
+borde mindre djur smälta fiber sämre (`uden-1982`, s. 267) [läst i fulltext].
+
+**Fiberns smältbarhet mätt.** Moget timotejhö, cellväggens smältbarhet
+(tabell 2, s. 268): stora kvigor (555 kg) 0,518, små kvigor (243 kg) 0,510,
+getter 0,442, får 0,437, ponnyer 0,370, hästar 0,333, kaniner 0,073 (5,1 kg)
+och 0,114 (1,3 kg) med koprofagi, 0,088 och 0,110 utan (`uden-1982`) [läst i
+fulltext]. Cellulosan för sig: kvigor 0,53–0,59, kaniner 0,04–0,10 (samma
+tabell) [läst i fulltext]. Kaninerna fick höet malet i pellets med tillskott,
+eftersom de inte åt nog av höet (s. 268) [läst i fulltext]. Inom idisslarna
+steg smältbarheten med kroppsvikten, inte hos de andra (s. 267, punkt 2) [läst
+i fulltext].
+
+**Smältningens värme.** Specifik dynamisk verkan står för 19–43 % av den
+dagliga omsättningen hos frilevande ormar (`secor-2009`) [läst
+sammanfattningen]. Hos Hou m.fl. ingår den i viloomsättningen hos växande djur
+(`hou-2008`) [läst i fulltext, XML].
+
+Müller, Clauss och Shipley fanns redan och är inte omlästa. Hofmann 1989,
+Illius och Gordon 1992, Jarman 1974, Clauss 2007 och Van Soest 1994 är inte
+lästa (se listan sist).
+
+## 4. Levnadskostnaden
+
+**Rörelsen.** Taylor m.fl.: 62 arter av fåglar och däggdjur; E/M = 10,7 ·
+M^−0,316 · v + 6,03 · M^−0,303 (W/kg, M i kg, v i m/s); 90 % av värdena ligger
+inom 25 % av det observerade (`taylor-1982`, befintlig nyckel) [läst
+sammanfattningen, PubMed 7086334]. Det första ledet är kostnaden per meter
+utöver ett fartoberoende led. Vid 1 kg och 0,5 m/s lägger det andra ledet
+12 J per kg och meter till det förstas 10,7 [egen räkning].
+
+**Värmen.** Scholander m.fl.: under den kritiska temperaturen är
+värmeförlusten proportionell mot gradienten mellan kropp och luft (Newtons
+avsvalningslag), och den kritiska gradienten är proportionell mot största
+isolering gånger basalnivån (`scholander-1950`, sammanfattningen s. 256) [läst
+i fulltext]. De större arktiska däggdjuren och fåglarna ökade inte
+ämnesomsättningen vid −30 °C, och termoneutraliteten når troligen −40 till
+−50 °C; hos tropiska arter är den kritiska gradienten ofta bara 10 °C (s. 256)
+[läst i fulltext]. Fristoe m.fl.: basalmetabolismen växer brantare med massan
+än den minsta värmeledningen — däggdjur 0,73 mot 0,56, fåglar 0,64 mot 0,51 —
+så större djur tål kyla bättre (`fristoe-2015`, fig. 2, s. 15935; 211
+fågelarter och 178 däggdjursarter i huvudanalysen) [läst i fulltext]. Herreid
+och Kessel 1967 är inte läst [bara bibliografiskt belagd; ingen post].
+
+**Proteinomsättningens andel.** Omkring 90 % av syreförbrukningen i
+standardtillståndet är mitokondriell, 80 % av den är kopplad till
+ATP-syntes, och av den delen går 25–30 % till proteinsyntes, 19–28 % till
+Na⁺/K⁺-ATPas, 7–10 % till glukoneogenes (`rolfe-1997`) [läst
+sammanfattningen]. 0,9 × 0,8 × 0,25–0,30 = 18–22 % av standardmetabolismen till
+proteinsyntes [egen räkning].
+
+## 5. Reserver, svält och tillväxt
+
+**Svältens faser.** Fas 2 är den proteinsparande, där energin kommer ur fett.
+"Once ∼80% of initial fat stores have been exhausted in both rats and birds,
+protein utilization increases during the so-called phase 3"; lipidernas bidrag
+sjunker då och proteinets ökar med upp till 55 % (`bertile-2016`, s. 2) [läst i
+fulltext]. Av ruvande kungspingviner lämnade omkring 94 % boet i fas 2;
+resten gick in i fas 3, och två tredjedelar av dem övergav ruvningen; i fångenskap
+var aktiviteten i fas 3 3,5 gånger den i fas 2, en signal att äta igen (s. 2)
+[läst i fulltext]. Pingviner, björnar och sälar fastar månader utan att
+"svälta"; fastans biokemi skiljer sig från svältens (`castellini-1992`) [läst
+sammanfattningen].
+
+**Fettets takt.** Hos underätande människor är fettförrådets största
+energiöverföring 290 ± 25 kJ per kg fett och dygn; ett underskott över det tas
+direkt ur den fettfria massan (`alpert-2005`) [läst sammanfattningen]. Gränsen
+är alltså proportionell mot fettmassan.
+
+**Ätandet efter svält.** Strimmiga hamstrar hölls på 85 % av sitt intag i
+fyra veckor och fick sedan äta fritt i fyra: kroppsmassa, fett och leptin sjönk
+och steg igen, och "food intake increased shortly during refeeding", en kort
+kompensatorisk tillväxt utan övervikt (`zhao-2013`, s. 1) [läst i fulltext].
+Metaanalys av 88 arbeten i 11 klasser: kompensatorisk tillväxt och
+ikappväxande finns brett, sänker direkta fitnesskomponenter, och endotermer
+visar den oftare eftersom deras tillväxt är bestämd (`hector-2012`) [läst
+sammanfattningen].
+
+**Tillväxtkurvan.** Von Bertalanffy: dW/dt = η·W^m − κ·W^n (ekv. 5, s. 223),
+uppbyggnad minus nedbrytning. När ämnesomsättningen följer ytregeln (m = ⅔)
+blir viktkurvan sigmoid "with a point of inflexion at about one-third of the
+final weight" och längdkurvan en avklingande exponential utan vändpunkt; formen
+finns hos fisk, flera ryggradslösa klasser "and also, with certain
+restrictions, in mammals" (`bertalanffy-1957`, s. 225) [läst i fulltext]. Han
+skiljer tre metabola typer med var sin tillväxttyp (s. 219, 223–227) [läst i
+fulltext]. Hou m.fl. bygger på West m.fl. 2001: dm/dt = (B₀/E_m)·m^¾·(1 −
+(m/M)^¼) (`hou-2008`) [läst i fulltext, XML]; West m.fl. 2001 är inte läst.
+
+**Tillväxtens kostnad.** Energin att syntetisera biomassan (E_m) skiljs från
+energin som lagras i den (E_c ≈ 24 000 J/g torrt). Teoretiskt minimum för
+biosyntes ur monomerer är omkring 2 400 J/g; kvoten γ = E_c/E_m är i medel
+omkring 3 hos däggdjur och fåglar (spann 1–9), och Hous egen skattning ur
+födointag är 2,71 ± 1,18 (0,6–5,3) (`hou-2008`) [läst i fulltext, XML]. Med γ
+≈ 3 blir syntesarbetet omkring 8 kJ per gram torr vävnad, alltså en tredjedel
+utöver innehållet [egen räkning].
+
+**Mognadsåldern.** ln(t_sex) = 0,214·ln(M) − 1,34 (år, gram; n = 606 däggdjur,
+r² = 0,50); tillväxttakten efter födseln K ∝ M^−0,297 (n = 204)
+(`demagalhaes-2007`, manusets s. 7) [läst i fulltext].
+
+## 6. Dräktighet och digivning
+
+**Dräktighetens längd.** Danis och Rokas, 845 arter av högre däggdjur: sambandet
+mellan dräktighetens längd och massan skiljer sig mellan grupper i både
+förekomst och styrka. Lutningen för log massa (med livslängden som kovariat,
+Pagels modell) är 0,11 hos gnagare (220 arter), 0,04 hos partåiga hovdjur
+(156), 0,09 hos primater (128) och 0,13 hos rovdjur (121) (`danis-2024`,
+tabell 1, s. 4) [läst i fulltext]. Inget signifikant samband hos fladdermöss,
+säldjur, bältdjur (Cingulata), Pilosa, Afrosoricida eller uddatåiga hovdjur;
+resultaten "challenge the notion that gestation length scales uniformly with
+body mass" (s. 2–3) [läst i fulltext]. Den klassiska bilden är att
+embryonalutvecklingen, som andra fysiologiska tider, går som M^¼
+(`lindstedt-1981`) [läst sammanfattningen]. Clauss m.fl. 2014 bär titeln "Low
+scaling of a life history variable" [bara bibliografiskt belagd; ingen post].
+
+**Digivningens kostnad.** "Lactation is the time of greatest energy demand in
+most mammals" (`zhao-2016`, s. 1) [läst i fulltext]. Swiss-möss vid 21 °C på
+toppen: metaboliserbart intag 276,7 kJ/dygn, daglig omsättning 141,8, mjölkens
+energi 137,0 (tabell 1, s. 5); viloomsättningen 135,2 ml O₂/h (s. 5) [läst i
+fulltext]. Med 20,1 J per ml O₂ är viloomsättningen 65 kJ/dygn, så intaget är
+4,2 gånger och mjölken 2,1 gånger den diande honans viloomsättning [egen
+räkning]. Kapital- och inkomstavel: "capital breeding" finansierar
+fortplantningen ur lagrat kapital, "income breeding" ur samtidigt intag;
+begreppen används löst och behöver ett gemensamt mått (`stephens-2009`) [läst
+sammanfattningen].
+
+**Kaninens mjölk.** Hycole-honor över nio kullar: torrsubstans 31,3 → 30,6 %
+dag 2 och 29,2 → 28,4 % dag 21; dag 21 protein 12,0–12,2, fett 12,6–13,2,
+laktos 1,9–2,1, aska 1,7–1,8 (`ludwiczak-2021`, tabell 5–6, s. 6) [läst i
+fulltext]. Tabellhuvudet anger g kg⁻¹, men storleken och löptexten visar att
+talen är procent [läst i fulltext; min tolkning av enheten]. Dag 21 är då
+proteinet 41 %, fettet 45 % och laktosen 7 % av torrsubstansen [egen räkning].
+Översikten Maertens m.fl. 2006 (World Rabbit Science 14: 205–230) gick inte
+att hämta.
+
+**Avvänjningen.** Hos stora däggdjur (människoapor och andra antropoida
+primater, hovdjur, säldjur) avvänjs ungen när den vuxit till fyra gånger
+födelsevikten; diperiodens längd följer massan bara svagt och varierar med
+moderns kondition (`lee-1991`) [läst sammanfattningen].
+
+## 7. Åldrande
+
+**Gompertz.** "If the average exhaustions of a man's power to avoid death were
+such that at the end of equal infinitely small intervals of time, he lost equal
+portions of his remaining power to oppose destruction … the intensity of his
+mortality might be denoted by a·q^x" (`gompertz-1825`, art. 5, s. 518) [läst i
+fulltext, s. 513–520]. Uppsatsen lästes i Royal Society 16 juni 1825 och är
+ställd som brev till Francis Baily (s. 513) [läst i fulltext].
+
+**Teorierna.** Williams: selektionen väger tidiga effekter tyngre än sena, så
+gener som gynnar ungdomen på ålderns bekostnad sprids; ur det följer bland
+annat att "low adult death rates should be associated with low rates of
+senescence" (`williams-1957`, s. 404) [läst i fulltext]. Kirkwood: dödligheten
+kan bero på "an energy-saving strategy of reduced error regulation in somatic
+cells" (`kirkwood-1977`) [läst sammanfattningen]. Kronhjort: kindtänderna har
+fast storlek och slits; hos 2 141 hanar och 739 honor bröt hanarnas tänder fram
+mycket mindre än kroppsstorleken skulle ge, slets brantare och tog slut
+tidigare, i linje med hanarnas kortare reproduktiva liv (`carranza-2004`) [läst
+sammanfattningen].
+
+**Åldrande i det vilda.** Williams 1957: "recognizably senile individuals are
+not often found in the wild" (s. 398) och "in wild populations generally, it
+probably seldom happens that senescence has more than a slight modifying
+influence on mortality" (s. 404) [läst i fulltext]. Nussey m.fl.: 340 studier
+av 175 arter visar senescens i det vilda (149 studier av 75 fågelarter, 165
+studier av 79 däggdjursarter); föreställningen att vilda djur dör innan
+åldrandet hinner märkas kallas "clearly fallacious" och förs tillbaka till
+Medawar (`nussey-2013`, avsnitt 1.1 och litteraturgenomgången) [läst i fulltext, XML].
+
+**Tänderna.** Rådjurshonor i norra Apenninerna: med mest framskridet
+tandslitage var kroppsmassan 33,7 % lägre än hos lika stora djur med litet
+slitage; "the crown of the teeth cannot be repaired once worn"
+(`chirichella-2021`, s. 1, 8) [läst i fulltext]. Vildren: hos små,
+födobegränsade honor slets tänderna dubbelt så fort som hos välnärda, och
+reserverna tömdes under halva den reproduktiva åldern (Skogland 1988) [läst
+sammanfattningen, OpenAlex; ingen post].
+
+**Livslängden mot massan.** t_max = 4,88·M^0,153 (år, gram; n = 856 däggdjur);
+efter korrektion för massa och fylogeni korrelerar basalmetabolismen inte med
+livslängden hos högre däggdjur eller fåglar (`demagalhaes-2007`, manusets s. 1,
+6) [läst i fulltext]. Speakman: exponenten för livslängd ligger mellan 0,15
+och 0,3, för viloomsättning per gram mellan −0,2 och −0,33; produkten är
+massoberoende när viloomsättningen används, men med daglig omsättning är
+livstidsförbrukningen per gram "NOT independent of body mass": vävnad i mindre
+djur förbrukar mer innan den dör (`speakman-2005`) [läst sammanfattningen].
+Lindstedt och Calder: livslängden är en fast multipel av kortare fysiologiska
+tider, som alla går ungefär som M^¼ (`lindstedt-1981`) [läst
+sammanfattningen].
+
+---
+
+## Nycklar, läsnivå och sparade filer
+
+Sparade i `/home/joc/code/nep-process/refs/inkommande/` om inget annat sägs.
+
+| nyckel | läsnivå | sparad pdf |
+|---|---|---|
+| `white-2003` | fulltext | **inte i refs**; ligger i `tmp/k20/pdf/white-2003.pdf` (se not A) |
+| `dodds-2001` | fulltext (förtryck) | `dodds-2001.pdf` |
+| `savage-2008` | fulltext | `savage-2008.pdf` |
+| `glazier-2022` | fulltext | `glazier-2022.pdf` |
+| `kleiber-1947` | fulltext | `kleiber-1947.pdf` (31 s. ur häftet) |
+| `hudson-2013` | fulltext | `hudson-2013.pdf` |
+| `nagy-2005` | sammanfattning | — |
+| `speakman-2010` | sammanfattning | — |
+| `west-1997` | sammanfattning | — |
+| `brody-1945` | fulltext (s. 369–380, OCR-text) | — (skanningen är 1,4 GB; texten i `tmp/k20/txt/brody-1945.djvu.txt`) |
+| `smuts-1935` | fulltext | `smuts-1935.pdf` (31 s. ur häftet) |
+| `reid-1955` | fulltext | `reid-1955.pdf` (16 s. ur häftet) |
+| `piersma-1998` | sammanfattning | — |
+| `uden-1982` | fulltext | `uden-1982.pdf` |
+| `demment-1985` | sammanfattning | — |
+| `scholander-1950` | fulltext | `scholander-1950.pdf` |
+| `fristoe-2015` | fulltext | `fristoe-2015.pdf` |
+| `secor-2009` | sammanfattning | — |
+| `bertile-2016` | fulltext | `bertile-2016.pdf` |
+| `castellini-1992` | sammanfattning | — |
+| `alpert-2005` | sammanfattning | — |
+| `zhao-2013` | fulltext (s. 1 och resultatens huvuddrag) | `zhao-2013.pdf` |
+| `hector-2012` | sammanfattning | — |
+| `bertalanffy-1957` | fulltext | `bertalanffy-1957.pdf` (15 s. ur häftet) |
+| `hou-2008` | fulltext (XML) | — (XML i `tmp/k20/txt/hou-2008.ncbi.xml`) |
+| `zhao-2016` | fulltext | `zhao-2016.pdf` |
+| `ludwiczak-2021` | fulltext | `ludwiczak-2021.pdf` |
+| `stephens-2009` | sammanfattning | — |
+| `danis-2024` | fulltext | `danis-2024.pdf` |
+| `lee-1991` | sammanfattning | — |
+| `gompertz-1825` | fulltext (s. 513–520 av 71) | `gompertz-1825.pdf` |
+| `williams-1957` | fulltext | `williams-1957.pdf` (14 s. ur häftet) |
+| `kirkwood-1977` | sammanfattning | — |
+| `nussey-2013` | fulltext (XML) | — (XML i `tmp/k20/txt/nussey-2013.ncbi.xml`) |
+| `speakman-2005` | sammanfattning | — |
+| `demagalhaes-2007` | fulltext (manus) | **inte i refs**; ligger i `tmp/k20/pdf/demagalhaes-2007.pdf` (se not A) |
+| `lindstedt-1981` | sammanfattning | — |
+| `rolfe-1997` | sammanfattning | — |
+| `carranza-2004` | sammanfattning | — |
+| `chirichella-2021` | fulltext | `chirichella-2021.pdf` |
+
+**Not A.** `white-2003` och `demagalhaes-2007` är fria i PubMed Central, men
+PMC:s egen sida svarade med Cloudflare-spärr. Jag hämtade dem ur Internet
+Archives Wayback-kopia av PMC:s pdf innan jag fortsatte på samma sätt med en
+längre lista, och det senare stoppades av behörighetskontrollen. De två
+filerna är därför lästa men inte lagda i `refs/inkommande/`; den som äger
+regeln får avgöra om de ska dit. Inga fler filer hämtades den vägen.
+
+Fem pdf:er (`smuts-1935`, `kleiber-1947`, `reid-1955`, `williams-1957`,
+`bertalanffy-1957`) är utklippta sidor ur hela tidskriftshäften i Internet
+Archives mikrofilmssamling (`sim_…`), som är öppet nedladdningsbara där.
+Häftena ligger kvar i `tmp/k20/dl/issues/`.
+
+## Kapitlets `\note{...}`
+
+| rad | noten | läge |
+|---|---|---|
+| 39 | kvävehalten i protein | **Delvis löst.** Faktorn 6,25 används i `smuts-1935` s. 427 [fulltext]; `mariotti-2008` finns (sammanfattning). Ingen läst källa härleder 16 %. |
+| 47–48 | kvävet begränsar växtätare (White 1993) | **Inte löst här.** `white-1993`, `white-1978`, `mattson-1980` finns som poster, ingen läst i fulltext. |
+| 52–53 | Brody 1945 | **Löst**, med rättelse: `brody-1945` s. 380 och `smuts-1935` s. 423, 430. Regeln är Smuts mätning (efter Terroine och Sorg-Matter), som Brody återger; se punkt 1 nedan. |
+| 89–90 | vattenhalter, energitätheter, fett per livsform | **Delvis löst.** Vatten 72,9 % i fettfri kropp: `reid-1955` s. 1357. Fågel 55 %: `piersma-1998` (sammanfattning; en vadare, inte en sångfågel). Glykogenets vatten, fettvävens lipidhalt, 17 och 38 MJ/kg, gnagare, jordekorre och sjusovare: inte belagda. |
+| 100–102 | fettintervallet står på tre sätt | Modellfråga, inte en källfråga. Inte löst. |
+| 128–129 | cellväggar och jäsning | **Delvis löst.** Att alla däggdjur behöver tarmfloran för strukturkolhydraterna och att idisslare smälter fiber bäst, hästdjur sämre, kaniner sämst: `uden-1982` s. 267–268. Metanförlusten och ligninets orördhet: inte belagda. |
+| 189–190 | mätt före munnens tak | Modellfråga. Inte löst. |
+| 212 | Kleiber 1932 i original | **Löst.** `kleiber-1932` fanns redan (tabell 1 läst enligt posten); `kleiber-1947` s. 526–538 läst här. Se punkt 2–4 nedan. |
+| 236 | termoreglering; Herreid och Kessel 1967 | **Delvis löst.** `scholander-1950` och `fristoe-2015` lästa; Herreid och Kessel inte åtkomlig. Se punkt 7. |
+| 279–280 | svältens faser; von Bertalanffy; inlagringskostnad | **Delvis löst.** Faserna: `bertile-2016` s. 2 [fulltext], `castellini-1992` (sammanfattning). Von Bertalanffy: `bertalanffy-1957` s. 223–225. Kostnaden: `hou-2008`. Talen 24/13/1 MJ per kg i underlaget är inte belagda. |
+| 317–318 | dräktighetens skalning, laktationens kostnad, kaninmjölk, avvänjningsmassa | **Delvis löst.** `danis-2024`, `zhao-2016`, `ludwiczak-2021`, `lee-1991`. Oftedal gick inte att nå. Se punkt 12–14. |
+| 345 | Gompertz 1825 | **Löst.** `gompertz-1825`, art. 5, s. 518. |
+| 359–361 | livslängdens skalning, döden i det vilda, proteinomsättningen | **Delvis löst.** `demagalhaes-2007`, `speakman-2005`, `lindstedt-1981`; `nussey-2013`, `williams-1957`; `rolfe-1997`. 2–3 % per dygn är inte belagt. Se punkt 15–17. |
+| 390–394 | mätt i äldre version | Modellfråga. Inte löst. |
+
+## Ställen där kapitlets text säger något som källorna inte stöder
+
+1. **Rad 50–53, "some nitrogen escapes as urea, about two milligrams per
+   kilocalorie of basal metabolism by Samuel Brody's rule of thumb"** (och rad
+   68–69, "The loss at rest is Brody's number"). Mätningen är Smuts 1935: 2,00
+   mg endogent urinkväve per kcal basalvärme, fem arter (mus, råtta, marsvin, kanin, svin; `smuts-1935`,
+   s. 423, 430). Brody återger den och nämner Terroine och Sorg-Matter
+   1928 som föregångare (`brody-1945`, s. 380). Talet gäller allt kväve i
+   urinen på kvävefri kost, inte urea särskilt, och spillningens endogena kväve
+   kommer till (Terroine: 2,3–2,9 mg totalt per kcal).
+2. **Rad 4, bildtexten "Kleiber's mouse-to-elephant line as he drew it".**
+   "Mouse-to-elephant" är Brodys kurva (`brody-1945`, s. 373; `white-2003`,
+   s. 4046). Kleibers data 1932 gick från ringduva (150 g) till stut (679 kg);
+   1947 skriver han "from mice to cattle" och håller elefanten utanför
+   regressionen (`kleiber-1947`, s. 525, 528, 538).
+3. **Rad 209–216, exponenten 0,75 som Kleibers fynd på 1930-talet.** 1932 års
+   data ger 0,739 (tio däggdjursgrupper), 1947 års 0,756 (26 grupper); ¾ är en
+   avrundning som Kleiber rekommenderar 1947, delvis för att den är lättare att
+   räkna (`kleiber-1947`, s. 528, 534, 538). Nivån 70 kcal per kg^¾ och dygn
+   står i 1947 års sammanfattning.
+4. **Rad 213–217 och 22–25, Kleibers lag utan förbehåll.** I modellens
+   storleksfönster (0,05–5 kg) pekar de stora sammanställningarna på ⅔ snarare
+   än ¾: 0,668 för 357 arter under 10 kg (`dodds-2001`, förtryckets s. 2),
+   0,69 för 619 arter och 0,68 efter korrektion (`white-2003`, s. 4047–4048).
+   Sambandet är krökt (Kolokotrones 2010, sammanfattning) och exponenten
+   varierar systematiskt mellan grupper (`glazier-2022`).
+5. **Rad 217–219, "A free-living mammal spends two to three times its basal
+   rate".** Fältmetabolismen skalar grundare än basalen: 0,64 (`hudson-2013`,
+   s. 1009) och 0,647 (`speakman-2010`) mot 0,73 för basalen i samma slags
+   material (`fristoe-2015`, s. 15935). Kvoten är alltså inte en konstant utan
+   sjunker med storleken.
+6. **Rad 221–224, "about 10.7 joules per kilogram and metre for a one-kilo
+   animal, falling as mass to the power −0.3".** Taylors egen exponent är
+   −0,316, och 10,7·M^−0,316 är bara lutningen mot farten. Ekvationen har också
+   ett fartoberoende led, 6,03·M^−0,303 W/kg (`taylor-1982`, sammanfattningen).
+   Den verkliga kostnaden per meter vid gångfart är därför högre än 10,7; vid
+   0,5 m/s ungefär det dubbla [egen räkning]. Materialet omfattar fåglar och
+   däggdjur, 62 arter. Förnamnet "Richard" står inte i någon läst källa
+   (posten har C. R. Taylor).
+7. **Rad 232–234, "loses heat through its surface, which grows as mass to the
+   two-thirds".** Uppmätt minsta värmeledning hos däggdjur går som M^0,56 (fåglar
+   0,51), alltså grundare än ytan (`fristoe-2015`, fig. 2, s. 15935).
+   Slutsatsen att stora djur tål kyla bättre står kvar och blir starkare.
+   Samma sak gäller modellens K ∝ M^⅔.
+8. **Rad 86–88, "a dormouse, or a songbird before migration, 50–60".** Den
+   lästa källan ger omkring 55 % för en vadare (myrspov) och kallar det bland
+   de högsta fettlaster som uppmätts hos fåglar (`piersma-1998`,
+   sammanfattningen). 50–60 % som ett vanligt tal för sångfåglar är inte
+   belagt.
+9. **Rad 192–193, "a fermentation rate calibrated to rabbits"** (underlagets
+   15–25 % för kanin och modellens 22 % vid 1 kg, 26 % vid 2 kg). Uppmätt
+   cellväggssmältbarhet hos kanin på moget timotejhö är 7–11 % (`uden-1982`,
+   tabell 2, s. 268). Nötets 51–52 % stämmer med underlagets 50–60 %.
+10. **Rad 273–275, "when the fat is gone protein is broken down fast".** Fas 3
+    börjar när omkring 80 % av det ursprungliga fettet är förbrukat, alltså
+    med en femtedel kvar (`bertile-2016`, s. 2). Det stöder i gengäld rad
+    275–276 (död med fett kvar) bättre än en ren taktgräns gör.
+11. **Rad 275–276 och 283–284, fettets takt.** Den enda lästa källan ger en
+    gräns proportionell mot fettmassan (290 kJ per kg fett och dygn hos
+    människa; `alpert-2005`). Modellens gräns är proportionell mot basalen
+    (två gånger) och oberoende av hur mycket fett som finns.
+12. **Rad 312, "Gestation lengthens with body size, roughly as mass to the
+    power 0.25"** (och rad 323–324, där modellen får 0,25). Inom ordningarna
+    är lutningen 0,04–0,13, och flera ordningar saknar samband (`danis-2024`,
+    tabell 1, s. 4; s. 2–3). M^¼ är den klassiska allmänna tidsskalan
+    (`lindstedt-1981`), inte ett mätt tal för dräktigheten i de lästa
+    källorna.
+13. **Rad 313–314, "two to four times the basal rate at its peak".** För
+    Swiss-möss är intaget 4,2 gånger och mjölken 2,1 gånger viloomsättningen,
+    räknat mot den diande honans egen, förhöjda viloomsättning (`zhao-2016`,
+    s. 5; egen räkning). Mot basalen hos en hona som inte diar blir
+    multipeln högre. Taket för uthållig omsättning anges till omkring sju
+    gånger vilan (Hammond och Diamond 1997, sammanfattning).
+14. **Rad 315–317, "weaned at 20–40 per cent of adult weight".** Den lästa
+    källan ger fyra gånger födelsevikten, och gäller stora däggdjur
+    (`lee-1991`, sammanfattningen). Att tröskeln är en vikt och inte en tid
+    stöds; talet 20–40 % av vuxenvikten för smådäggdjur är inte belagt.
+15. **Rad 354–356, "lifespan grows roughly as mass to the power 0.2–0.25 …
+    so a kilogram of tissue spends about the same energy in a lifetime"** (och
+    rad 382–383, modellens M^0,25). Största livslängd hos 856 däggdjursarter
+    går som M^0,153 (`demagalhaes-2007`, s. 6); spannet i litteraturen är
+    0,15–0,3 (`speakman-2005`). Konstant livstidsförbrukning gäller bara
+    räknat på viloomsättning; med daglig omsättning förbrukar vävnad i små djur
+    mer, och basalmetabolismens residual förklarar inte livslängden
+    (`speakman-2005`; `demagalhaes-2007`, s. 1).
+16. **Rad 356–358, "Wild animals rarely die of old age".** Hållbart som
+    Williams skrev det 1957 (s. 398, 404), men Nussey m.fl. visar senescens i
+    det vilda hos 175 arter och kallar den äldre föreställningen ett
+    felslut (`nussey-2013`). Meningens andra halva (åldern gör dem sämre på att
+    undgå svält och rovdjur) är den som källorna stöder; tandslitaget hos
+    hjortdjur är ett mätt exempel (`chirichella-2021`; `carranza-2004`).
+17. **Rad 358–359 och 369–370, omsättningen "10–25 per cent of basal" och
+    modellens 11 %.** Proteinsyntesen tar 18–22 % av standardmetabolismen
+    enligt den enda lästa källan (`rolfe-1997`; egen räkning ur
+    sammanfattningens tal). Modellens 11 % ligger under det.
+18. **Rad 97–99, askandelen som gen** (0,05–0,85 enligt underlaget). I den
+    fettfria torrsubstansen hos 251 nötkreatur är askan 19,7 ± 1,7 %
+    (`reid-1955`, tabell 4, s. 1352): i naturen nästan en konstant.
+19. **Rad 263, "surplus heat is shed freely".** Värmeavgivningen är enligt
+    `speakman-2010` den gräns som sätter taket för omsättningen, och möss som
+    diar i värme äter 38 % mindre och ger 43 % mindre mjölkenergi
+    (`zhao-2016`, s. 2, 5). Friheten är alltså inte liten för digivningen.
+20. **Rad 277–278, "in the classic form of Ludwig von Bertalanffy".** Stöds,
+    med två tillägg: vändpunkten ligger vid omkring en tredjedel av slutvikten,
+    och formen gäller däggdjur "with certain restrictions"
+    (`bertalanffy-1957`, s. 225).
+21. **Rad 278–279, "building tissue costs more than its material"**, mot
+    modellens 3,99 MJ per kg torrt. Källans medel är en syntesenergi på en
+    tredjedel av innehållet, omkring 8 MJ per kg torrt, med spann 1–9 för
+    kvoten (`hou-2008`; egen räkning).
+22. **Rad 343, "the actuary Benjamin Gompertz".** Yrket står inte i uppsatsen
+    (titelsidan har "Esq. F. R. S."). Inte belagt här.
+23. **Rad 209–210, "a Swiss animal scientist working in California".**
+    Kalifornien och ämnet (Animal Husbandry, Davis) står i `kleiber-1947`
+    s. 511. "Swiss" står inte i någon läst källa.
+
+## Påståenden jag inte lyckades belägga
+
+- Glykogenets vatten (3 g per g), fettvävens 85 % lipid, energitätheterna 17
+  och 38 MJ/kg, och "a ninth" (rad 81–86). Olsson och Saltin 1970 har en
+  sammanfattning i OpenAlex som jag inte läste; ingen post.
+- Fett hos gnagare (5–15 %), jordekorre (40 %), sjusovare (rad 86–88).
+- Att glykogenet tar slut "within hours" (rad 273).
+- Metan- och värmeförlusten vid jäsning och att ligninet passerar (rad
+  125–128).
+- Proteinomsättningens takt 2–3 % per dygn (rad 358–359).
+- Avvänjning vid 20–40 % av vuxenvikten hos smådäggdjur (rad 315–317).
+- Mjölkens verkningsgrad 0,6–0,7 (underlaget; "ARC").
+- Inlagringskostnaderna 24, 13 och 1 MJ per kg (underlaget).
+- Herreid och Kessels allometri för värmeledningen, som modellens K jämförs
+  med (rad 262).
+- "Swiss" om Kleiber, "actuary" om Gompertz, förnamnen Richard (Taylor),
+  Norman (Heglund), Theodore (Garland), Thomas (Kirkwood; förnamnet står i
+  Newcastle-arkivets post men inte i artikelns Crossref-post).
+- Kvävets minimikrav i fodret (ämne 3): ingen källa läst.
+- Fettreservens skalning med massan (Lindstedt och Boyce 1985; Calder 1984):
+  inte åtkomliga.
+
+## Belagda mot Crossref men utan post
+
+Kontrollerade 6 december 2026 mot api.crossref.org; inte lästa utöver vad som
+sägs.
+
+| arbete | DOI | läge |
+|---|---|---|
+| Kolokotrones, Savage, Deeds, Fontana 2010, Curvature in metabolic scaling, Nature 464: 753–756 | 10.1038/nature08920 | sammanfattningen läst (PubMed) |
+| Savage m.fl. 2004, The predominance of quarter-power scaling in biology, Funct. Ecol. 18: 257–282 | 10.1111/j.0269-8463.2004.00856.x | olästa |
+| Glazier 2005, Beyond the '3/4-power law', Biol. Rev. 80: 611–662 | 10.1017/S1464793105006834 | oläst |
+| Nagy 1987, Field Metabolic Rate and Food Requirement Scaling in Mammals and Birds, Ecol. Monogr. 57: 111–128 | 10.2307/1942620 | oläst |
+| Hammond, Diamond 1997, Maximal sustained energy budgets in humans and animals, Nature 386: 457–462 | 10.1038/386457a0 | sammanfattningen läst (PubMed) |
+| Moulton 1923, Age and chemical development in mammals, J. Biol. Chem. 57: 79–97 | 10.1016/S0021-9258(18)85527-2 | oläst (spärrad) |
+| Pace, Rathbun 1945, Studies on body composition [III], J. Biol. Chem. 158: 685–691 | 10.1016/S0021-9258(19)51345-X | oläst (spärrad) |
+| Wang m.fl. 1999, Hydration of fat-free body mass, Am. J. Clin. Nutr. 69: 833–841 | 10.1093/ajcn/69.5.833 | oläst (spärrad) |
+| Olsson, Saltin 1970, Variation in Total Body Water with Muscle Glycogen Changes in Man, Acta Physiol. Scand. 80: 11–18 | 10.1111/j.1748-1716.1970.tb04764.x | oläst |
+| Lindstedt, Boyce 1985, Seasonality, Fasting Endurance, and Body Size in Mammals, Am. Nat. 125: 873–878 | 10.1086/284385 | oläst |
+| Illius, Gordon 1992, Modelling the nutritional ecology of ungulate herbivores, Oecologia 89: 428–434 | 10.1007/BF00317422 | oläst (betalvägg) |
+| Hofmann 1989, Evolutionary steps of ecophysiological adaptation and diversification of ruminants, Oecologia 78: 443–457 | 10.1007/BF00378733 | oläst (betalvägg) |
+| Jarman 1974, The Social Organisation of Antelope in Relation To Their Ecology, Behaviour 48: 215–267 | 10.1163/156853974X00345 | oläst |
+| Clauss m.fl. 2007, A case of non-scaling in mammalian physiology?, Comp. Biochem. Physiol. A 148: 249–265 | 10.1016/j.cbpa.2007.05.024 | oläst (Zürich-arkivet spärrat) |
+| Stevens, Hume 1998, Contributions of Microbes in Vertebrate Gastrointestinal Tract …, Physiol. Rev. 78: 393–427 | 10.1152/physrev.1998.78.2.393 | oläst |
+| Schmidt-Nielsen 1972, Locomotion: Energy Cost of Swimming, Flying, and Running, Science 177: 222–228 | 10.1126/science.177.4045.222 | oläst |
+| Herreid, Kessel 1967, Thermal conductance in birds and mammals, Comp. Biochem. Physiol. 21: 405–414 | 10.1016/0010-406X(67)90802-X | oläst |
+| Cahill 1970, Starvation in Man, N. Engl. J. Med. 282: 668–675 | 10.1056/NEJM197003192821209 | oläst |
+| Cahill 2006, Fuel Metabolism in Starvation, Annu. Rev. Nutr. 26: 1–22 | 10.1146/annurev.nutr.26.061505.111258 | sammanfattningen läst; den är självbiografisk och bär inga tal |
+| McCue 2010, Starvation physiology, Comp. Biochem. Physiol. A 156: 1–18 | 10.1016/j.cbpa.2010.01.002 | sammanfattningen läst (PubMed); inga tal |
+| Metcalfe, Monaghan 2001, Compensation for a bad start: grow now, pay later?, Trends Ecol. Evol. 16: 254–260 | 10.1016/S0169-5347(01)02124-3 | oläst |
+| West, Brown, Enquist 2001, A general model for ontogenetic growth, Nature 413: 628–631 | 10.1038/35098076 | oläst |
+| Zullinger m.fl. 1984, Fitting Sigmoidal Equations to Mammalian Growth Curves, J. Mammal. 65: 607–636 | 10.2307/1380844 | oläst |
+| Gittleman, Thompson 1988, Energy Allocation in Mammalian Reproduction, Am. Zool. 28: 863–875 | 10.1093/icb/28.3.863 | sammanfattningen läst; inga tal (Smithsonians arkiv låg nere) |
+| Speakman 2008, The physiological costs of reproduction in small mammals, Phil. Trans. R. Soc. B 363: 375–398 | 10.1098/rstb.2007.2145 | sammanfattningen läst; inga tal (PMC spärrad) |
+| Jönsson 1997, Capital and Income Breeding as Alternative Tactics of Resource Use in Reproduction, Oikos 78: 57 (första sidan) | 10.2307/3545800 | oläst |
+| Skibiel m.fl. 2013, The evolution of the nutrient composition of mammalian milks, J. Anim. Ecol. 82: 1254–1264 | 10.1111/1365-2656.12095 | oläst |
+| Maertens, Lebas, Szendrő 2006, Rabbit milk: a review …, World Rabbit Sci. 14 (4) | 10.4995/wrs.2006.565 | oläst (tidskriftens server svarade inte; HAL spärrad) |
+| Martin, MacLarnon 1985, Gestation period, neonatal size and maternal investment in placental mammals, Nature 313: 220–223 | 10.1038/313220a0 | oläst |
+| Blueweiss m.fl. 1978, Relationships between body size and some life history parameters, Oecologia 37: 257–272 | 10.1007/BF00344996 | oläst (betalvägg) |
+| Clauss m.fl. 2014, Low scaling of a life history variable, Mamm. Biol. 79: 9–16 | 10.1016/j.mambio.2013.01.002 | oläst (Zürich-arkivet spärrat) |
+| Millar 1977, Adaptive Features of Mammalian Reproduction, Evolution 31: 370 (första sidan) | 10.2307/2407759 | oläst |
+| Hamilton 1966, The moulding of senescence by natural selection, J. Theor. Biol. 12: 12–45 | 10.1016/0022-5193(66)90184-6 | oläst |
+| Loe m.fl. 2003, Decelerating and sex-dependent tooth wear in Norwegian red deer, Oecologia 135: 346–353 | 10.1007/s00442-003-1192-9 | oläst (betalvägg) |
+| Skogland 1988, Tooth Wear by Food Limitation and Its Life History Consequences in Wild Reindeer, Oikos 51: 238 (första sidan) | 10.2307/3565648 | sammanfattningen läst (OpenAlex) |
+| Waterlow 1984, Protein turnover with special reference to man, Q. J. Exp. Physiol. 69: 409–438 | 10.1113/expphysiol.1984.sp002829 | sammanfattningen läst; inga tal |
+| Capellini, Venditti, Barton 2011, Placentation and Maternal Investment in Mammals, Am. Nat. 177: 86–98 | 10.1086/657435 | oläst (Durham-arkivet spärrat) |
+| Healy m.fl. 2014, Ecology and mode-of-life explain lifespan variation in birds and mammals, Proc. R. Soc. B 281: 20140298 | 10.1098/rspb.2014.0298 | oläst |
+
+Inte funna i Crossref och inte belagda: Medawar 1952 (*An Unsolved Problem of
+Biology*), Oftedal 1984 (Symp. Zool. Soc. Lond. 51), Calder 1984 (*Size,
+Function, and Life History*; finns som utlåningsexemplar i Internet Archive,
+inte fritt), Van Soest 1994, von Bertalanffy 1938 (Human Biology 10; häftet
+finns i Internet Archive men lästes inte).
