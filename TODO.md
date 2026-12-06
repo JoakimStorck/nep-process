@@ -297,7 +297,9 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    i `oppen6` är alltid. Svälten 680 → 493 på tolv frön. *Torr väg till
    målet (0427):* budgeten valde mål bortom sjöar, där rörelsen stannar
    vid stranden; 72 % av de hungriga djurens mål. Medelbeståndet 61 → 79,
-   svälten per djurår 0,68 → 0,55. Kvar: vilan.
+   svälten per djurår 0,68 → 0,55. Följarna prövar vägen (0428), svälten
+   per djurår 0,55 → 0,47 (svagt). Kvar: vilan, och det hungriga djuret
+   som inte ser något (se `rapporter/2026-12-06-faunan-natten.md`).
 4. **Sikten skyms av terrängen och växterna** (användaren 4 december,
    `docs/synens-axlar.md` 4): flockande djur ska hålla sig så nära varandra
    som landskapet kräver för att se varandra. *Mätt med prob:* plantorna
@@ -383,7 +385,10 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    inom 10 m 14 → 18 %), men svälten är oförändrad (343 → 336). **Öppet:**
    hungern läser reserven och inte att tuggan blev för liten. Flockande
    djur som får under halva aptiten har födosöket med styrkan 0,24 mot
-   flockens 0,51, så den hungrige bryter inte upp. Synkroniseringen av
+   flockens 0,51, så den hungrige bryter inte upp. *Natten 6 december:*
+   de som svälter ihjäl är dock inte flockande (födosök och svält vinner
+   63 % av deras sista vecka), och hungern ur tarmen saknar källa för
+   formen (*Förslag*, `docs/metabolismen.md` 3). Synkroniseringen av
    vila och bete (punkt 4 i grunddokumentet) är inte byggd. Kvar: d–e.
 6. **Möten längs banan:** parningen på närmaste avstånd längs
    budgetens delsträckor.
@@ -760,6 +765,8 @@ och med sluttillståndet bitvis.
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
+| sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
+| långkörningen i `oppen6-256`: låta den gå i dagar (beståndet når 1 000 djur, 0,5 s per tick) eller sänka `max_antal` för den | P5 | `rapporter/2026-12-06-faunan-natten.md` 3.7 |
 
 ---
 
@@ -812,6 +819,14 @@ finns i krönikan.
   vinner 14–33 % av besluten, födosök och värme vinner även med en kamrat
   i sikte, och den som tappat kontakten har inget minne att söka efter
   (paketet, punkt 2).
+- P5, *ny 6 december* (natten, `rapporter/2026-12-06-faunan-natten.md`).
+  Den svält som är kvar efter 0427–0428 har tre källor:
+  - det hungriga djuret som står kvar ser ingen annan cell än sin egen i
+    64 % av fallen, och betar 28 g/m² där bästa cellen inom synvidden har
+    118;
+  - 42 av 45 födda svältdöda är diande ungar vars mor dött;
+  - invandrarna är 55 % av svältdöden mot 43 % av de levande, fast de
+    kommer in mätta.
 - ~~P10, *ny 4 december:* invandrarna kommer in ensamma (paketet, punkt 5).~~ Rättat i 0390.
 - P6: plantor i sjöar svälter av torka i stället för att kvävas; 2,5 % av
   plantorna står i sjöceller efter två år (förslag i floran 10.10).

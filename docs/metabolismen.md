@@ -144,6 +144,24 @@ Jästa andelar: 11 % vid 100 g, 26 % vid 2 kg, 70 % vid 500 kg, mot uppmätta
 - **Hungern** (`Body.hunger`) ser bara energi: reservens fyllnad, massan mot
   kroppens egen topp, och full hunger vid underskott. Den ser inte kvävet.
 
+**Hungern ur tarmen — *Förslag* 6 december, inte byggt.** Den öppna
+punkten från 0425 var att hungern läser reserven och inte tarmens
+fyllnad. Ett djur med full tarm och tom reserv är då lika hungrigt som ett
+med tom tarm. Förslaget var att låta fyllnaden (0392) dämpa hungern.
+
+- **Källäget är blandat.** Vommens fyllnad är en av flera signaler för att
+  sluta äta hos idisslare, inte den enda (Freer & Campling 1963; Grovum
+  1979; Allens översikt över leverns oxidation som mättnadssignal). Hos
+  sorken förklaras måltidernas rytm inte av matsmältningen (Daan &
+  Slopsema 1978). Det finns ingen källa för formen för en gnagare på ett
+  kilo, och ingen av fulltexterna ligger i `refs/`.
+- **Mätningen talar emot verkan.** De svältdöda var inte mätta djur som
+  slutade äta. Deras sista vecka (0427, `runs/natt-svalt/`) hade hunger
+  0,90–0,99, och födosök och svält vann 63 % av tiden. Det som saknades
+  var föda inom räckhåll, inte vilja att äta.
+- Byggs först om en källa ger formen och en mätning visar djur som svälter
+  med full tarm.
+
 **Mätt (0252):** aptiten är 250–350 g rå föda per dygn för djur på omkring en
 kilo, alltså 25–35 % av kroppsvikten. Hos svältande djur når den taket
 `eat_rate · dt` = 2,96 kg. Orsaken är att behovet räknar hela reservens lediga
