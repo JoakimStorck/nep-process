@@ -353,6 +353,16 @@ def _hunger(s, p, K):
     return h
 
 
+@njit(cache=True)
+def hunger_kernel(S, Pm, K, ut):
+    """
+    `Body.hunger` för alla djur (0451): `S` är kroppens tillstånd per djur,
+    `Pm` kroppskärnans parametrar. Beslutspasset läser hungern i svep.
+    """
+    for i in range(S.shape[0]):
+        ut[i] = _hunger(S[i], Pm[i], K)
+
+
 @njit
 def kropp_kernel(S, Pm, I, K, dt, har_rng, T, status, p_haz, dra,
                  klamp, varst, DMG, REP, LED, FLX, matt, RM):

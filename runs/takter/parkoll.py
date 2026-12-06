@@ -25,4 +25,7 @@ for t in range(nt):
         fel += rad[P._P_SOC] != float(getattr(a.pheno, "sociability", 0.0))
         fel += rad[P._P_DIET] != float(getattr(a.pheno, "diet", 0.5))
         fel += rad[P._P_REACH] != float(int(a.AP.graze_reach_cells))
+        fel += rad[P._P_KVIKT] != float(a.AP.kostnad_vikt)
+        fel += rad[P._P_MARG] != float(a.AP.baring_marginal)
+        fel += rad[P._P_NPROV] != float(max(1, int(a.AP.kostnad_prov)))
 print(f"{scen}: {nt} tick, {n} djurtick med giltig rad, fel {fel}; nya djur {nya}, ännu oräknade vid tickens slut {ogiltiga}")

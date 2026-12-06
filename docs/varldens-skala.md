@@ -1409,6 +1409,13 @@ Nästa steg i ordning:
    Utfall med 3 000 djur: 264,7 → 236,2 ms per tick (−10,8 %); `oppen6`
    7,15 → 5,7 (−20 %). Fyndet kom ur de 46 ms per tick som låg utanför de
    klockade passen: `_folj_uppbrotten` 37 ms och `_budget_mal_varme` 9 ms.
+   **Valets indata i svep** (*Byggt* 0451, första steget i anspråken):
+   `beslut_karna.valj_alla` samlade per djur kroppens djup, hungern och
+   vägkostnadens tal. Nu räknas djupet (`rorelse_karna.djup_kernel`) och
+   hungern (`kropp_karna.hunger_kernel`) i svep över tabellen, och
+   vägkostnadens vikt, bäringens marginal och antalet prov ligger i
+   parametermatrisen. Utfall med 3 000 djur, brusig maskin: −2,5 % över
+   fyra par och −5,2 % över tre.
 3. Sedan passen som ännu är Python per djur: anspråken (E4b–E4c), synen
    och betets begäran och smältning.
 

@@ -2877,6 +2877,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0448~~ | kroppspassets indata i svep: nedsänkningen i kärna (`vatten_kernel`), åldern och den burna massan; ingen slinga per djur före kroppskärnan, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 280,7 → 274,3 ms/tick (−2,3 %) |
 | ~~0449~~ | betets begäran i kärna: önskat intag, verkningsgrader, tuggans mått och betestid för alla djur; kost och räckvidd i parametermatrisen, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 274,3 → 265,3 ms/tick (−3,3 %) |
 | ~~0450~~ | grannskapens spegling över randen i numbakärna (`cells_within_many` med `spegel`), för synen, budgetens och värmens mål och följandet; bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 264,7 → 236,2 ms/tick (−10,8 %), `oppen6` −20 % |
+| ~~0451~~ | valets indata i svep: kroppens djup och hungern i kärnor, vägkostnadens tal i parametermatrisen; `valj_alla` samlar dem inte längre per djur, bitlik | prestanda, P12 E4 | **klart**, se nedan — 3 000 djur −2,5 % till −5,2 % (brusig maskin) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3112,6 +3113,44 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Valets indata i svep (0451)
+
+P12, första steget i anspråken (E4b–E4c, användarens vägval 6 december
+kväll). Bitlik.
+
+**Mätt före** (0433 och profilen 6 december): insamlingen i `valj_alla`
+tog omkring 6 µs per djur, varav `Body.hunger` 0,6, `Agent._body_depth`
+0,6 och radens attribut 1,8.
+
+**Ändringen.**
+- `kropp_karna.hunger_kernel`: `Body.hunger` för alla djur, med kärnans
+  egen `_hunger` över kroppens kolumner.
+- `rorelse_karna.djup_kernel`: `Agent._body_depth` för alla djur, samma
+  räkning som rörelsekärnan och `vatten_kernel` redan gör.
+- Parametermatrisen får tre kolumner: vägkostnadens vikt, bäringens
+  marginal och antalet prov längs vägen. Räckvidden, flytkraften och
+  kosten låg där redan.
+- `valj_alla` tar talen som en matris (`XP`) och födan i cellen som en
+  array; slingan över djuren samlar bara anspråkens tupler och
+  sektorfälten.
+
+**Mätt:**
+- `beslutkoll.py`: `oppen6` störd frö 3 (80 prov) och ostörd frö 1 (60
+  prov) och `oppen6-256` frö 2 (16 prov): 0 fel. `parkoll.py` med de nya
+  kolumnerna: 0 fel.
+- Bitprovet mot 191990b: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+  Övriga verktyg 0 fel. Rökprovet godkänt.
+- Farten, växelvis, 3 000 djur. Tre par före prövningen: före 255,6,
+  261,7, 256,5 ms per tick; efter 246,6, 246,8, 240,1 (−5,2 %). Fyra par
+  i prövningen: före 255,6, 244,3, 243,8, 252,9; efter 243,5, 236,7,
+  246,4, 244,9 (−2,5 %, tre par av fyra). `oppen6`: 5,9 före, 5,8 och 5,9
+  efter.
+
+**Förbehåll:** en annan process sökte igenom disken under mätningarna
+(lasten 3,5–8,5), och referensen spred sig över 18 ms. Vinsten är säker
+till tecknet men inte till storleken.
 
 ### Grannskapens spegling i kärna (0450)
 

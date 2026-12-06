@@ -553,7 +553,14 @@ _P_SOC = kk.NP + rk.NR
 # Kostpreferensen och betets räckvidd i celler (0448).
 _P_DIET = _P_SOC + 1
 _P_REACH = _P_SOC + 2
-_NPAR = _P_SOC + 3
+# Vägkostnadens tal för valet (0451): vikten, bäringens marginal och
+# antalet prov längs vägen.
+_P_KVIKT = _P_SOC + 3
+_P_MARG = _P_SOC + 4
+_P_NPROV = _P_SOC + 5
+_NPAR = _P_SOC + 6
+assert (bk.X_REF, bk.X_HIND, bk.X_VIKT, bk.X_MARG, bk.X_RACK, bk.X_NPROV,
+        bk.X_HUNGER, bk.X_DIET) == tuple(range(bk.X_REF, bk.X_REF + 8))
 # Efterarbetets kärna (0446): kolumnerna och konstanterna den läser.
 _EFTER_KOL = np.zeros(tk.NQ, dtype=np.int64)
 _EFTER_KOL[tk.Q_M] = _ft_mod.KB0 + kk.S_M
@@ -6207,8 +6214,31 @@ class Population:
         # `_mate_search`.
         FT = self.ft.T
         rr = self.ft.rader(alive)
+        # Valets indata i svep ur tabellen (0451): kroppens djup och hungern
+        # i kärnor, vägkostnadens tal ur parametermatrisen. Läses efter att
+        # anspråken är samlade, som `valj_alla` läste dem per djur.
+        _n = len(alive)
+        P = self._parametrar(alive, rr)
+        XP = np.empty((_n, 8), dtype=np.float64)
+        _dj = np.empty(_n, dtype=np.float64)
+        rk.djup_kernel(FT, P, rr, _ft_mod.KB0 + kk.S_M, _PR0 + rk.R_RHO,
+                       _PR0 + rk.R_DEPTH_FLOOR, _ph.LEAN_DM_FRAC,
+                       _ph.LENGTH_UNIT_M, _dj)
+        _hu = np.empty(_n, dtype=np.float64)
+        kk.hunger_kernel(np.ascontiguousarray(FT[rr, _ft_mod.KB0:_ft_mod.KB1]),
+                         np.ascontiguousarray(P[rr, _PK0:_PK1]), _KROPP_K, _hu)
+        XP[:, 0] = _dj
+        XP[:, 1] = 1.0 - P[rr, _PR0 + rk.R_BUOY]
+        XP[:, 2] = P[rr, _P_KVIKT]
+        XP[:, 3] = P[rr, _P_MARG]
+        XP[:, 4] = P[rr, _PR0 + rk.R_KOST_RACK]
+        XP[:, 5] = P[rr, _P_NPROV]
+        XP[:, 6] = _hu
+        XP[:, 7] = P[rr, _P_DIET]
+        BC = np.array([(float(B0), float(C0)) for B0, C0 in BC_list],
+                      dtype=np.float64).reshape(_n, 2)
         VIN, VKOD, U, KAND, PROF, NK, BIAS, DF, nfood, nang = bk.valj_alla(
-            w, alive, fore, BC_list, T4, FT[rr], NATTENS_VACKARE, styrning.LAMBDA,
+            w, alive, fore, BC, T4, FT[rr], XP, NATTENS_VACKARE, styrning.LAMBDA,
             styrning.N_NIVAER, styrning.HYSTERES)
         # Valet skrivs i kolumnerna för alla djur. `_vackt` skrivs efter
         # slingan, så att instrumentens krok ser förra tickens värde, som i
@@ -6223,8 +6253,7 @@ class Population:
         # Planen skrivs i kolumnerna för alla djur (0439): kärnans fem tal,
         # födan och kadavren i cellen, och temperaturen där djuret står.
         FT[rr, _ft_mod.KP0:_ft_mod.KP0 + 5] = U[:, :5]
-        FT[rr, _ft_mod.K_P_B0:_ft_mod.K_P_C0 + 1] = np.array(
-            [(float(B0), float(C0)) for B0, C0 in BC_list], dtype=np.float64)
+        FT[rr, _ft_mod.K_P_B0:_ft_mod.K_P_C0 + 1] = BC
         FT[rr, _ft_mod.K_P_TLOC] = [float(f[1]) for f in fore]
 
         vin = VIN.tolist()
@@ -6442,6 +6471,9 @@ class Population:
             P[r, _P_SOC] = float(getattr(a.pheno, "sociability", 0.0))
             P[r, _P_DIET] = float(getattr(a.pheno, "diet", 0.5))
             P[r, _P_REACH] = float(int(a.AP.graze_reach_cells))
+            P[r, _P_KVIKT] = float(a.AP.kostnad_vikt)
+            P[r, _P_MARG] = float(a.AP.baring_marginal)
+            P[r, _P_NPROV] = float(max(1, int(a.AP.kostnad_prov)))
             FT[r, _ft_mod.K_PAR_OK] = 1.0
         return P
 

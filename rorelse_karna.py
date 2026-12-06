@@ -338,6 +338,21 @@ def vatten_kernel(T, P, rr, k_x, k_y, k_M, p_rho, p_floor, p_buoy, C,
         ut[i] = depth * (1.0 - P[r, p_buoy])
 
 
+@njit(cache=True)
+def djup_kernel(T, P, rr, k_M, p_rho, p_floor, lean, length_unit, ut):
+    """
+    `Agent._body_depth` för alla djur på faunans tabell (0451): kroppens
+    djup i längdenheter, samma räkning som i `rorelse_kernel` och
+    `vatten_kernel`. `lean` är `LEAN_DM_FRAC` och `length_unit`
+    `LENGTH_UNIT_M`, givna som argument.
+    """
+    for i in range(rr.shape[0]):
+        r = rr[i]
+        m_bd = _pmax(1e-9, T[r, k_M] / lean)
+        bd = (m_bd / P[r, p_rho]) ** (1.0 / 3.0) / length_unit
+        ut[i] = _pmax(P[r, p_floor], bd)
+
+
 def parametrar(a) -> np.ndarray:
     """
     Kärnans parametrar för ett djur, i `R_NAMN`:s ordning, med samma förval

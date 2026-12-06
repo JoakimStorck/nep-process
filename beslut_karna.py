@@ -256,11 +256,14 @@ def _stapla(lst, n):
     return M, langd
 
 
-def valj_alla(world, alive, fore, BC_list, T4, rad, vackare, lam, n_niv, hyst):
+def valj_alla(world, alive, fore, BC, T4, rad, XP, vackare, lam, n_niv, hyst):
     """
     Valet och efterarbetet för alla djur i `alive`.
 
-    `fore[i]` är `(anspråk, Tloc)` ur `Agent._plan_fore_valet`, `T4` nätets
+    `fore[i]` är `(anspråk, Tloc)` ur `Agent._plan_fore_valet`, `BC` födan
+    och kadavren i cellen per djur, `XP` kolumnerna `X_REF`–`X_DIET` räknade
+    i svep ur tabellen (0451: kroppens djup, flytkraftens hinder,
+    vägkostnadens tal, hungern och kosten), `T4` nätets
     avkodade `(thrust, allow_move, allow_eat, explore_drive)` per djur,
     `rad` djurens rader ur faunans tabell (`fauna_tabell`, 0435–0436):
     läget, kursen och beslutens tillstånd,
@@ -275,11 +278,10 @@ def valj_alla(world, alive, fore, BC_list, T4, rad, vackare, lam, n_niv, hyst):
     n = len(alive)
     flat = []
     ant = []
-    rader = []
     angs = []
     aBs = []
     aCs = []
-    for a, (anskrav, _Tloc), (B0, C0) in zip(alive, fore, BC_list):
+    for a, (anskrav, _Tloc) in zip(alive, fore):
         for k in anskrav:
             flat.append((KOD[k[0]], k[1], k[2], k[3], k[4], k[5]))
         ant.append(len(anskrav))
@@ -287,19 +289,13 @@ def valj_alla(world, alive, fore, BC_list, T4, rad, vackare, lam, n_niv, hyst):
         angs.append(getattr(sn, "_acc_dir_ang", None))
         aBs.append(getattr(sn, "_acc_dir_B", None))
         aCs.append(getattr(sn, "_acc_dir_C", None))
-        AP = a.AP
-        ph = a.pheno
-        rader.append((
-            0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-            # Kroppens djup behövs bara för den som har ett anspråk.
-            a._body_depth() if anskrav else 0.0,
-            1.0 - float(getattr(ph, "buoyancy", 0.0)),
-            AP.kostnad_vikt, AP.baring_marginal, AP.kostnad_rackvidd,
-            max(1, int(AP.kostnad_prov)),
-            a.body.hunger(), float(getattr(ph, "diet", 0.5)), B0, C0,
-            0.0,
-        ))
-    X = np.array(rader, dtype=np.float64).reshape(n, NX)
+    nA = np.array(ant, dtype=np.int64)
+    X = np.zeros((n, NX), dtype=np.float64)
+    X[:, X_REF:X_DIET + 1] = XP
+    # Kroppens djup behövs bara för den som har ett anspråk.
+    X[nA == 0, X_REF] = 0.0
+    X[:, X_B0] = BC[:, 0]
+    X[:, X_C0] = BC[:, 1]
     # Det tabellen äger läses ur raderna, utan insamling per djur.
     X[:, X_X] = rad[:, ft.K_X]
     X[:, X_Y] = rad[:, ft.K_Y]
@@ -314,7 +310,6 @@ def valj_alla(world, alive, fore, BC_list, T4, rad, vackare, lam, n_niv, hyst):
     X[:, X_B_KOD] = rad[:, ft.K_BUNDEN_NAMN]
     X[:, X_B_HEAD] = rad[:, ft.K_BUNDEN_HEADING]
     X[:, X_MATE] = rad[:, ft.K_MATE_SEARCH]
-    nA = np.array(ant, dtype=np.int64)
     A = np.zeros((n, max(1, int(nA.max()) if n else 1), NA), dtype=np.float64)
     if flat:
         start = np.cumsum(nA) - nA
