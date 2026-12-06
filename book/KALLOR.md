@@ -131,7 +131,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `blackman-1919` | 19 | Blackman (1919). The Compound Interest Law and Plant Growth | fulltext | inkommande | [doi](https://doi.org/10.1093/oxfordjournals.aob.a089727) | maskingranskad 6 dec (omg. 3): stämmer |
 | † | `bohannon-2008` | 11 | Bohannon (2008). Flunking Spore | post (gissad) | – | [doi](https://doi.org/10.1126/science.322.5901.531b) |  |
 | ‡ | `booth-2009` | 02 | Booth (2009). The AI Systems of Left 4 Dead | post (gissad) | inkommande | [url](https://cdn.fastly.steamstatic.com/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf) | maskingranskad 6 dec: anmärkning, rättad eller noterad |
-| ‡ | `borbely-2016` | 23 | Borbély m.fl. (2016). The two-process model of sleep regulation: a reappraisal | fulltext | inkommande | [doi](https://doi.org/10.1111/jsr.12371) |  |
+| ‡ | `borbely-2016` | 23 | Borbély m.fl. (2016). The two-process model of sleep regulation: a reappraisal | fulltext | inkommande | [doi](https://doi.org/10.1111/jsr.12371) | maskingranskad 6 dec (omg. 7): citat och avsn. 3.2, 3.4–3.6 stämmer |
 | † | `borges-1946` | 01 | Borges (1946). Del rigor en la ciencia | post (gissad) | – |  |  |
 | † | `borlaug-1970` | 18 | Borlaug (1970). The Green Revolution, Peace, and Humanity | fulltext | – | [url](https://www.nobelprize.org/prizes/peace/1970/borlaug/lecture/) |  |
 | † | `botkin-1972ibm` | 10 | Botkin m.fl. (1972). Rationale, Limitations, and Assumptions of a Northeastern Forest Gr… | sammanfattning (gissad) | – | [doi](https://doi.org/10.1147/rd.162.0101) |  |
@@ -153,7 +153,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `cameron-2009` | 23 | Cameron m.fl. (2009). Social bonds between unrelated females increase reproductive succes… | sammanfattning | – | [doi](https://doi.org/10.1073/pnas.0900639106) |  |
 | ‡ | `campione-2012` | 21 | Campione & Evans (2012). A universal scaling relationship between body mass and proximal lim… | fulltext | inkommande | [doi](https://doi.org/10.1186/1741-7007-10-60) | maskingranskad 6 dec (omg. 5): stämmer |
 | ‡ | `canadell-1996` | 18 | Canadell m.fl. (1996). Maximum rooting depth of vegetation types at the global scale | fulltext | inkommande | [doi](https://doi.org/10.1007/BF00329030) | maskingranskad 6 dec (omg. 2): stämmer |
-| † | `capellini-2008` | 23 | Capellini m.fl. (2008). Phylogenetic analysis of the ecology and evolution of mammalian sleep | fulltext | – | [doi](https://doi.org/10.1111/j.1558-5646.2008.00392.x) |  |
+| † | `capellini-2008` | 23 | Capellini m.fl. (2008). Phylogenetic analysis of the ecology and evolution of mammalian sleep | fulltext | – | [doi](https://doi.org/10.1111/j.1558-5646.2008.00392.x) | maskingranskad 6 dec (omg. 7): 61 arter; ingen korrelation med massa; diet och sovplats |
 | † | `carbone-2005` | 21 | Carbone m.fl. (2005). How Far Do Animals Go? Determinants of Day Range in Mammals | sammanfattning | – | [doi](https://doi.org/10.1086/426790) |  |
 | † | `carranza-2004` | 20 | Carranza m.fl. (2004). Disposable-soma senescence mediated by sexual selection in an ungulate | sammanfattning | – | [doi](https://doi.org/10.1038/nature03004) |  |
 | † | `castellini-1992` | 20 | Castellini & Rea (1992). The biochemistry of natural fasting at its limits | sammanfattning | – | [doi](https://doi.org/10.1007/BF01920242) |  |
@@ -179,7 +179,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `cornwell-2008` | 16 | Cornwell m.fl. (2008). Plant species traits are the predominant control on litter decompos… | sammanfattning | – | [doi](https://doi.org/10.1111/j.1461-0248.2008.01219.x) |  |
 | † | `coughenour-1985` | 18 | Coughenour (1985). Graminoid Responses to Grazing by Large Herbivores: Adaptations, Ex… | sammanfattning | – | [doi](https://doi.org/10.2307/2399227) |  |
 | † | `courant-1967` | 15 | Courant m.fl. (1967). On the Partial Difference Equations of Mathematical Physics | fulltext | – | [doi](https://doi.org/10.1147/rd.112.0215) |  |
-| ‡ | `couzin-2005` | 23 | Couzin m.fl. (2005). Effective leadership and decision-making in animal groups on the move | fulltext | inkommande | [doi](https://doi.org/10.1038/nature03236) |  |
+| ‡ | `couzin-2005` | 23 | Couzin m.fl. (2005). Effective leadership and decision-making in animal groups on the move | fulltext | inkommande | [doi](https://doi.org/10.1038/nature03236) | maskingranskad 6 dec (omg. 7): s. 513 |
 | † | `cox-2000` | 10 | Cox m.fl. (2000). Acceleration of global warming due to carbon-cycle feedbacks in a c… | post (gissad) | – | [doi](https://doi.org/10.1038/35041539) |  |
 | † | `cramer-2001` | 10 | Cramer m.fl. (2001). Global Response of Terrestrial Ecosystem Structure and Function to … | post (gissad) | – | [doi](https://doi.org/10.1046/j.1365-2486.2001.00383.x) |  |
 | † | `csr-nd` | 13 | Research (u.å.). Earth's Gravity Definition | fulltext | – | [url](https://web.archive.org/web/2019/http://www2.csr.utexas.edu/grace/gravity/gravity_definition.html) |  |
@@ -260,7 +260,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `good-2015` | 15 | Good m.fl. (2015). Hydrologic Connectivity Constrains Partitioning of Global Terrestri… | sammanfattning | – | [doi](https://doi.org/10.1126/science.aaa5931) |  |
 | † | `gordon-1988` | 21 | Gordon & Illius (1988). Incisor Arcade Structure and Diet Selection in Ruminants | sammanfattning | – | [doi](https://doi.org/10.2307/2389455) |  |
 | † | `grand-1997` | 11 | Grand m.fl. (1997). Creatures: Artificial Life Autonomous Software Agents for Home Ente… | fulltext (gissad) | – | [doi](https://doi.org/10.1145/267658.267663) |  |
-| ‡ | `gravett-2017` | 23 | Gravett m.fl. (2017). Inactivity/sleep in two wild free-roaming African elephant matriarc… | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pone.0171903) |  |
+| ‡ | `gravett-2017` | 23 | Gravett m.fl. (2017). Inactivity/sleep in two wild free-roaming African elephant matriarc… | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pone.0171903) | maskingranskad 6 dec (omg. 7): −0,14, P = 0,0611; 8,4 i kg riktigt; 35 d, 2 h, 46 h; 7 h 31 min, 95,7 min |
 | † | `greenhill-1881` | 18 | Greenhill (1881). Determination of the greatest height consistent with stability that… | post | – |  |  |
 | † | `grime-1975` | 19 | Grime & Hunt (1975). Relative growth-rate: its range and adaptive significance in a loca… | post | – |  |  |
 | † | `grime-1977` | 19 | Grime (1977). Evidence for the Existence of Three Primary Strategies in Plants an… | sammanfattning | – | [doi](https://doi.org/10.1086/283244) |  |
@@ -289,7 +289,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `held-2006` | 14 | Held & Soden (2006). Robust Responses of the Hydrological Cycle to Global Warming | fulltext | – | [doi](https://doi.org/10.1175/JCLI3990.1) |  |
 | † | `helfield-2001` | 16 | Helfield & Naiman (2001). Effects of Salmon-Derived Nitrogen on Riparian Forest Growth and Im… | sammanfattning | – | [doi](https://doi.org/10.1890/0012-9658(2001)082[2403:eosdno]2.0.co;2) |  |
 | † | `hellriegel-1888` | 16 | Hellriegel & Wilfarth (1888). Untersuchungen über die Stickstoffnahrung der Gramineen und Legumin… | post | – | [doi](https://doi.org/10.5962/bhl.title.27102) |  |
-| ‡ | `helm-2010` | 23 | Helm & Visser (2010). Heritable circadian period length in a wild bird population | fulltext | inkommande | [doi](https://doi.org/10.1098/rspb.2010.0871) |  |
+| ‡ | `helm-2010` | 23 | Helm & Visser (2010). Heritable circadian period length in a wild bird population | fulltext | inkommande | [doi](https://doi.org/10.1098/rspb.2010.0871) | maskingranskad 6 dec (omg. 7): 23,83 h; h² 0,86 ± 0,24; 0,5 lux |
 | † | `henery-2001` | 19 | Henery & Westoby (2001). Seed mass and seed nutrient content as predictors of seed output va… | sammanfattning | – | [doi](https://doi.org/10.1034/j.1600-0706.2001.920309.x) |  |
 | † | `herbertread-2011` | 23 | Herbert-Read m.fl. (2011). Inferring the rules of interaction of shoaling fish | sammanfattning | – | [doi](https://doi.org/10.1073/pnas.1109355108) |  |
 | † | `hetherington-2003` | 17 | Hetherington & Woodward (2003). The role of stomata in sensing and driving environmental change | sammanfattning | – | [doi](https://doi.org/10.1038/nature01843) |  |
@@ -319,9 +319,9 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `judson-1994` | 10 | Judson (1994). The rise of the individual-based model in ecology | post (gissad) | – | [doi](https://doi.org/10.1016/0169-5347(94)90225-9) |  |
 | ‡ | `kahl-2017` | 19 | Kahl m.fl. (2017). Wood decay rates of 13 temperate tree species in relation to wood p… | fulltext | inkommande | [doi](https://doi.org/10.1016/j.foreco.2017.02.012) | maskingranskad 6 dec (omg. 3): stämmer |
 | † | `kareiva-1983` | 22 | Kareiva & Shigesada (1983). Analyzing insect movement as a correlated random walk | post | – | [doi](https://doi.org/10.1007/BF00379695) |  |
-| ‡ | `katz-2011` | 23 | Katz m.fl. (2011). Inferring the structure and dynamics of interactions in schooling fish | fulltext | inkommande | [doi](https://doi.org/10.1073/pnas.1107583108) |  |
+| ‡ | `katz-2011` | 23 | Katz m.fl. (2011). Inferring the structure and dynamics of interactions in schooling fish | fulltext | inkommande | [doi](https://doi.org/10.1073/pnas.1107583108) | maskingranskad 6 dec (omg. 7): citatet ordagrant; två- och trefiskstim |
 | † | `king-1990` | 18 | King (1990). The Adaptive Significance of Tree Height | sammanfattning | – | [doi](https://doi.org/10.1086/285075) |  |
-| ‡ | `king-2012` | 23 | King m.fl. (2012). Selfish-herd behaviour of sheep under threat | fulltext | inkommande | [doi](https://doi.org/10.1016/j.cub.2012.05.008) |  |
+| ‡ | `king-2012` | 23 | King m.fl. (2012). Selfish-herd behaviour of sheep under threat | fulltext | inkommande | [doi](https://doi.org/10.1016/j.cub.2012.05.008) | maskingranskad 6 dec (omg. 7): s. R561, n = 46 |
 | † | `kingsolver-2001` | 19 | Kingsolver m.fl. (2001). The Strength of Phenotypic Selection in Natural Populations | sammanfattning | – | [doi](https://doi.org/10.1086/319193) |  |
 | ‡ | `kingsolver-2012` | 19 | Kingsolver m.fl. (2012). Synthetic analyses of phenotypic selection in natural populations: … | fulltext | inkommande | [doi](https://doi.org/10.1007/s10682-012-9563-5) | maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad |
 | † | `kirkwood-1977` | 20 | Kirkwood (1977). Evolution of ageing | sammanfattning | – | [doi](https://doi.org/10.1038/270301a0) |  |
@@ -348,7 +348,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `law-2015` | 05 | Law (2015). Simulation Modeling and Analysis | post (gissad) | – |  |  |
 | † | `lebauer-2008` | 16 | LeBauer & Treseder (2008). Nitrogen Limitation of Net Primary Productivity in Terrestrial Ecos… | fulltext | – | [doi](https://doi.org/10.1890/06-2057.1) |  |
 | † | `lee-1991` | 20 | Lee m.fl. (1991). Growth, weaning and maternal investment from a comparative perspective | sammanfattning | – | [doi](https://doi.org/10.1111/j.1469-7998.1991.tb03804.x) |  |
-| † | `lee-2021` | 23 | Lee m.fl. (2021). The neural circuitry of social homeostasis: Consequences of acute v… | fulltext | – | [doi](https://doi.org/10.1016/j.cell.2021.02.028) |  |
+| † | `lee-2021` | 23 | Lee m.fl. (2021). The neural circuitry of social homeostasis: Consequences of acute v… | fulltext | – | [doi](https://doi.org/10.1016/j.cell.2021.02.028) | maskingranskad 6 dec (omg. 7): akut mot kronisk; börvärdet som hypotes |
 | † | `lehman-2008` | 12 | Lehman & Stanley (2008). Exploiting Open-Endedness to Solve Problems Through the Search for … | fulltext (gissad) | – |  |  |
 | † | `lehman-2011` | 12 | Lehman & Stanley (2011). Abandoning Objectives: Evolution Through the Search for Novelty Alone | fulltext (gissad) | – | [doi](https://doi.org/10.1162/evco_a_00025) |  |
 | † | `lehmann-2015` | 16 | Lehmann & Kleber (2015). The contentious nature of soil organic matter | fulltext | – | [doi](https://doi.org/10.1038/nature16069) |  |
@@ -369,7 +369,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `lovelock-1972` | 10 | Lovelock (1972). Gaia as Seen through the Atmosphere | post (gissad) | – | [doi](https://doi.org/10.1016/0004-6981(72)90076-5) |  |
 | † | `lovelock-1974` | 10 | Lovelock & Margulis (1974). Atmospheric Homeostasis by and for the Biosphere: The Gaia Hypothesis | post (gissad) | – | [doi](https://doi.org/10.3402/tellusa.v26i1-2.9731) |  |
 | ‡ | `ludwiczak-2021` | 20 | Ludwiczak m.fl. (2021). Reproductive Performance of Hycole Rabbit Does, Growth of Kits and … | fulltext | inkommande | [doi](https://doi.org/10.3390/ani11092608) | maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad |
-| † | `malungo-2021` | 23 | Malungo m.fl. (2021). Sleep in two free-roaming blue wildebeest (Connochaetes taurinus), … | fulltext | – | [doi](https://doi.org/10.1016/j.ibneur.2021.02.005) |  |
+| † | `malungo-2021` | 23 | Malungo m.fl. (2021). Sleep in two free-roaming blue wildebeest (Connochaetes taurinus), … | fulltext | – | [doi](https://doi.org/10.1016/j.ibneur.2021.02.005) | maskingranskad 6 dec (omg. 7): 34 = NREM-episoder (REM 9,7 till); två hanar i hägn |
 | † | `mandelbrot-1967` | 13 | Mandelbrot (1967). How Long Is the Coast of Britain? Statistical Self-Similarity and F… | sammanfattning | – | [doi](https://doi.org/10.1126/science.156.3775.636) |  |
 | ‡ | `manske-1999` | 18 | Manske (1999). General Description of Grass Growth Development | fulltext | inkommande | [url](https://ndsu.edu/agriculture/sites/default/files/2022-10/General_Description_of_Grass_Growth_Development.pdf) | maskingranskad 6 dec (omg. 2): stämmer |
 | † | `mariotti-2008` | 16 | Mariotti m.fl. (2008). Converting Nitrogen into Protein---Beyond 6.25 and Jones' Factors | sammanfattning | – | [doi](https://doi.org/10.1080/10408390701279749) |  |
@@ -431,7 +431,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `peng-2011` | 05 | Peng (2011). Reproducible research in computational science | post (gissad) | – | [doi](https://doi.org/10.1126/science.1213847) |  |
 | † | `penman-1948` | 14 | Penman (1948). Natural evaporation from open water, bare soil and grass | sammanfattning | – | [doi](https://doi.org/10.1098/rspa.1948.0037) |  |
 | † | `peters-1983` | 06 | Peters (1983). The Ecological Implications of Body Size | post (gissad) | – | [doi](https://doi.org/10.1017/CBO9780511608551) |  |
-| ‡ | `phillips-2010` | 23 | Phillips m.fl. (2010). Mammalian Sleep Dynamics: How Diverse Features Arise from a Common … | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pcbi.1000826) |  |
+| ‡ | `phillips-2010` | 23 | Phillips m.fl. (2010). Mammalian Sleep Dynamics: How Diverse Features Arise from a Common … | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pcbi.1000826) | maskingranskad 6 dec (omg. 7): 0,29 gäller icke-primater; alla 17 arter 0,28 |
 | ‡ | `pierce-2017` | 19 | Pierce m.fl. (2017). A global method for calculating plant CSR ecological strategies app… | fulltext | inkommande | [doi](https://doi.org/10.1111/1365-2435.12722) | maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad |
 | † | `piersma-1998` | 20 | Piersma & Gill (1998). Guts Don't Fly: Small Digestive Organs in Obese Bar-Tailed Godwits | sammanfattning | – | [doi](https://doi.org/10.2307/4089124) |  |
 | † | `pineau-2024` | 17 | Pineau m.fl. (2024). Mosaic of somatic mutations in one of Earth's largest organisms, Pando | sammanfattning | – | [doi](https://doi.org/10.1101/2024.10.19.619233) |  |
@@ -447,7 +447,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `raes-2012` | 17 | Raes m.fl. (2012). AquaCrop Version 4.0 Reference Manual. Chapter 3: Calculation proce… | fulltext | inkommande | [url](https://www.fao.org/fileadmin/user_upload/faowater/docs/AquaCropV40Chapter3.pdf) | maskingranskad 6 dec: stämmer |
 | † | `rafler-2011` | 12 | Rafler (2011). Generalization of Conway's ``Game of Life'' to a Continuous Domain … | sammanfattning (gissad) | – |  |  |
 | † | `rasmussen-1990` | 08 | Rasmussen m.fl. (1990). The Coreworld: Emergence and Evolution of Cooperative Structures in… | post (gissad) | – | [doi](https://doi.org/10.1016/0167-2789(90)90070-6) |  |
-| ‡ | `rattenborg-2008` | 23 | Rattenborg m.fl. (2008). Sleeping outside the box: electroencephalographic measures of sleep… | fulltext | inkommande | [doi](https://doi.org/10.1098/rsbl.2008.0203) |  |
+| ‡ | `rattenborg-2008` | 23 | Rattenborg m.fl. (2008). Sleeping outside the box: electroencephalographic measures of sleep… | fulltext | inkommande | [doi](https://doi.org/10.1098/rsbl.2008.0203) | maskingranskad 6 dec (omg. 7): tre honor, BCI Panama, 9,63 mot 15,85 h |
 | † | `ray-1991` | 08 | Ray (1991). An Approach to the Synthesis of Life | post (gissad) | – |  |  |
 | † | `redfield-1958` | 16 | Redfield (1958). The Biological Control of Chemical Factors in the Environment | fulltext | – | [url](https://www.jstor.org/stable/27827150) |  |
 | ‡ | `reid-1955` | 20 | Reid m.fl. (1955). Some Relationships Among the Major Chemical Components of the Bovin… | fulltext | inkommande | [doi](https://doi.org/10.3168/jds.S0022-0302(55)95117-1) | maskingranskad 6 dec (omg. 4): stämmer |
@@ -500,7 +500,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `smith-2001` | 10 | Smith m.fl. (2001). Representation of Vegetation Dynamics in the Modelling of Terrestri… | fulltext (gissad) | – | [doi](https://doi.org/10.1046/j.1466-822x.2001.t01-1-00256.x) |  |
 | ‡ | `smith-2014` | 10 | Smith m.fl. (2014). Implications of Incorporating N Cycling and N Limitations on Primar… | post (gissad) | inkommande | [doi](https://doi.org/10.5194/bg-11-2027-2014) | maskingranskad 6 dec: stämmer |
 | ‡ | `smuts-1935` | 20 | Smuts (1935). The Relation Between the Basal Metabolism and the Endogenous Nitrog… | fulltext | inkommande | [doi](https://doi.org/10.1093/jn/9.4.403) | maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad |
-| † | `snydermackler-2020` | 23 | Snyder-Mackler m.fl. (2020). Social determinants of health and survival in humans and other animals | fulltext | – | [doi](https://doi.org/10.1126/science.aax9553) |  |
+| † | `snydermackler-2020` | 23 | Snyder-Mackler m.fl. (2020). Social determinants of health and survival in humans and other animals | fulltext | – | [doi](https://doi.org/10.1126/science.aax9553) | maskingranskad 6 dec (omg. 7): minst fyra ordningar |
 | † | `speakman-2005` | 20 | Speakman (2005). Body size, energy metabolism and lifespan | sammanfattning | – | [doi](https://doi.org/10.1242/jeb.01556) |  |
 | † | `speakman-2010` | 20 | Speakman & Krol (2010). Maximal heat dissipation capacity and hyperthermia risk: neglected … | sammanfattning | – | [doi](https://doi.org/10.1111/j.1365-2656.2010.01689.x) |  |
 | † | `stanley-2002` | 09 | Stanley & Miikkulainen (2002). Evolving Neural Networks through Augmenting Topologies | fulltext (gissad) | – | [doi](https://doi.org/10.1162/106365602320169811) |  |
@@ -513,7 +513,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `still-2003` | 17 | Still m.fl. (2003). Global distribution of Ctextsubscript3 and Ctextsubscript4 vegetati… | sammanfattning | – | [doi](https://doi.org/10.1029/2001GB001807) |  |
 | † | `stine-2009` | 14 | Stine m.fl. (2009). Changes in the phase of the annual cycle of surface temperature | fulltext | – | [doi](https://doi.org/10.1038/nature07675) |  |
 | † | `stock-1999` | 13 | Stock & Montgomery (1999). Geologic Constraints on Bedrock River Incision Using the Stream Pow… | sammanfattning | – | [doi](https://doi.org/10.1029/98JB02139) |  |
-| † | `strandburgpeshkin-2015` | 23 | Strandburg-Peshkin m.fl. (2015). Shared decision-making drives collective movement in wild baboons | fulltext | – | [doi](https://doi.org/10.1126/science.aaa5099) |  |
+| † | `strandburgpeshkin-2015` | 23 | Strandburg-Peshkin m.fl. (2015). Shared decision-making drives collective movement in wild baboons | fulltext | – | [doi](https://doi.org/10.1126/science.aaa5099) | maskingranskad 6 dec (omg. 7): 25 babianer, GPS varje sekund |
 | † | `strang-1968` | 03 | Strang (1968). On the construction and comparison of difference schemes | post (gissad) | – | [doi](https://doi.org/10.1137/0705041) |  |
 | † | `strong-2025` | 11 | Play (2025). Tamagotchi | post (gissad) | – | [url](https://www.museumofplay.org/games/tamagotchi/) |  |
 | † | `subalusky-2017` | 16 | Subalusky m.fl. (2017). Annual mass drownings of the Serengeti wildebeest migration influen… | sammanfattning | – | [doi](https://doi.org/10.1073/pnas.1614778114) |  |
@@ -533,8 +533,8 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `thornley-2011` | 17 | Thornley (2011). Plant growth and respiration re-visited: maintenance respiration de… | fulltext | – | [doi](https://doi.org/10.1093/aob/mcr238) |  |
 | † | `tinbergen-1951` | 22 | Tinbergen (1951). The Study of Instinct | post | – |  |  |
 | † | `tolman-1948` | 22 | Tolman (1948). Cognitive maps in rats and men | fulltext | – | [doi](https://doi.org/10.1037/h0061626) | maskingranskad 6 dec (omg. 6): citat s. 192 stämmer; mat/vatten-försöket var Spence & Lippitts, mätta råttor med mild belöning |
-| † | `tomova-2020` | 23 | Tomova m.fl. (2020). Acute social isolation evokes midbrain craving responses similar to… | fulltext | – | [doi](https://doi.org/10.1038/s41593-020-00742-z) |  |
-| ‡ | `toulet-2015` | 23 | Toulet m.fl. (2015). Imitation Combined with a Characteristic Stimulus Duration Results … | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pone.0140188) |  |
+| † | `tomova-2020` | 23 | Tomova m.fl. (2020). Acute social isolation evokes midbrain craving responses similar to… | fulltext | – | [doi](https://doi.org/10.1038/s41593-020-00742-z) | maskingranskad 6 dec (omg. 7): rad 329–332 följer sammanfattningen men utelämnar: anatomisk SN/VTA ej signifikant (P = 0,50); mot baslinjen ingen höjning |
+| ‡ | `toulet-2015` | 23 | Toulet m.fl. (2015). Imitation Combined with a Characteristic Stimulus Duration Results … | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pone.0140188) | maskingranskad 6 dec (omg. 7): 8, 16, 32; allt eller inget; stimulusens varaktighet |
 | † | `trenberth-2003` | 14 | Trenberth m.fl. (2003). The Changing Character of Precipitation | sammanfattning | – | [doi](https://doi.org/10.1175/BAMS-84-9-1205) |  |
 | † | `tufte-1983` | 02 | Tufte (1983). The Visual Display of Quantitative Information | post (gissad) | – |  |  |
 | † | `turnbull-2000` | 19 | Turnbull m.fl. (2000). Are plant populations seed-limited? A review of seed sowing experim… | sammanfattning | – | [doi](https://doi.org/10.1034/j.1600-0706.2000.880201.x) |  |
@@ -548,7 +548,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `violle-2007` | 04 | Violle m.fl. (2007). Let the concept of trait be functional! | post (gissad) | – | [doi](https://doi.org/10.1111/j.0030-1299.2007.15559.x) |  |
 | † | `vitousek-1997` | 16 | Vitousek m.fl. (1997). Human Alteration of the Global Nitrogen Cycle: Sources and Conseque… | fulltext | – | [doi](https://doi.org/10.1890/1051-0761(1997)007[0737:HAOTGN]2.0.CO;2) |  |
 | † | `vitousek-2013` | 16 | Vitousek m.fl. (2013). Biological nitrogen fixation: rates, patterns and ecological contro… | hamtverktyg | – | [doi](https://doi.org/10.1098/rstb.2013.0119) |  |
-| ‡ | `voirin-2014` | 23 | Voirin m.fl. (2014). Ecology and Neurophysiology of Sleep in Two Wild Sloth Species | fulltext | inkommande | [doi](https://doi.org/10.5665/sleep.3584) |  |
+| ‡ | `voirin-2014` | 23 | Voirin m.fl. (2014). Ecology and Neurophysiology of Sleep in Two Wild Sloth Species | fulltext | inkommande | [doi](https://doi.org/10.5665/sleep.3584) | maskingranskad 6 dec (omg. 7): jämförelse mellan två arter/platser |
 | † | `volterra-1926` | 10 | Volterra (1926). Fluctuations in the Abundance of a Species Considered Mathematically | post (gissad) | – | [doi](https://doi.org/10.1038/118558a0) |  |
 | † | `volterra-1928` | 10 | Volterra (1928). Variations and Fluctuations of the Number of Individuals in Animal … | post (gissad) | – | [doi](https://doi.org/10.1093/icesjms/3.1.3) |  |
 | † | `vonneumann-1951` | 07 | von Neumann (1951). The General and Logical Theory of Automata | post (gissad) | – |  |  |
@@ -580,7 +580,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `wood-2008` | 10 | Wood m.fl. (2008). Daisyworld: A Review | sammanfattning (gissad) | – | [doi](https://doi.org/10.1029/2006rg000217) |  |
 | † | `yaeger-1994` | 09 | Yaeger (1994). Computational Genetics, Physiology, Metabolism, Neural Systems, Lea… | fulltext (gissad) | – |  |  |
 | † | `yashina-2012` | 19 | Yashina m.fl. (2012). Regeneration of whole fertile plants from 30,000-y-old fruit tissue… | sammanfattning | – | [doi](https://doi.org/10.1073/pnas.1118386109) |  |
-| † | `yetish-2015` | 23 | Yetish m.fl. (2015). Natural Sleep and Its Seasonal Variations in Three Pre-industrial S… | fulltext | – | [doi](https://doi.org/10.1016/j.cub.2015.09.046) |  |
+| † | `yetish-2015` | 23 | Yetish m.fl. (2015). Natural Sleep and Its Seasonal Variations in Three Pre-industrial S… | fulltext | – | [doi](https://doi.org/10.1016/j.cub.2015.09.046) | maskingranskad 6 dec (omg. 7): 3,3 h; Tsimane och Hadza en timme före; citatet ordagrant |
 | † | `yoda-1963` | 18 | Yoda m.fl. (1963). Self-thinning in overcrowded pure stands under cultivated and natur… | post | – |  |  |
 | ‡ | `young-1990` | 19 | Young (1990). Evolution of semelparity in Mount Kenya lobelias | fulltext | inkommande | [doi](https://doi.org/10.1007/BF02270913) | maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad |
 | † | `young-nd` | 13 | Young (u.å.). Distance to the Horizon | fulltext | – | [url](https://aty.sdsu.edu/explain/atmos_refr/horizon.html) |  |
