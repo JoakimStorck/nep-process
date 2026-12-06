@@ -257,12 +257,13 @@ def _stapla(lst, n):
     return M, langd
 
 
-def valj_alla(world, alive, fore, BC_list, T4, vackare, lam, n_niv, hyst):
+def valj_alla(world, alive, fore, BC_list, T4, lage, vackare, lam, n_niv, hyst):
     """
     Valet och efterarbetet för alla djur i `alive`.
 
     `fore[i]` är `(anspråk, Tloc)` ur `Agent._plan_fore_valet`, `T4` nätets
     avkodade `(thrust, allow_move, allow_eat, explore_drive)` per djur,
+    `lage` djurens `(x, y, kurs)` ur faunans tabell (0435),
     `vackare` namnen som väcker den vilande, och `lam`, `n_niv`, `hyst`
     trappans tal ur `styrning`. Världen ska vara den öppna regionen med
     vatten (`world.drainage`); anroparen vaktar det.
@@ -289,7 +290,7 @@ def valj_alla(world, alive, fore, BC_list, T4, vackare, lam, n_niv, hyst):
         ph = a.pheno
         bunden = a._bunden_baring
         rader.append((
-            a._vilar, a._sover, KOD[a._sittande], a.heading, a.x, a.y,
+            a._vilar, a._sover, KOD[a._sittande], 0.0, 0.0, 0.0,
             bunden is not None, 0.0 if bunden is None else bunden,
             KOD[a._bunden_namn], a._bunden_heading,
             # Kroppens djup behövs bara för den som har ett anspråk.
@@ -301,6 +302,9 @@ def valj_alla(world, alive, fore, BC_list, T4, vackare, lam, n_niv, hyst):
             a._mate_search,
         ))
     X = np.array(rader, dtype=np.float64).reshape(n, NX)
+    X[:, X_X] = lage[:, 0]
+    X[:, X_Y] = lage[:, 1]
+    X[:, X_HEAD] = lage[:, 2]
     nA = np.array(ant, dtype=np.int64)
     A = np.zeros((n, max(1, int(nA.max()) if n else 1), NA), dtype=np.float64)
     if flat:

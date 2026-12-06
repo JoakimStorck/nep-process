@@ -2863,7 +2863,8 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0429~~ | den torra vägens kedja (0427) i en numbakärna, prestanda, bitlik | prestanda | **klart**, se nedan — 26,7 → 25,0 ms/tick i rökprovet |
 | ~~0430~~ | följandets siktprov (0425) samlat över paren, prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 500 → 419 ms/tick, rökprovet 23,7 → 19,9 |
 | ~~0431~~ | tuggorna för alla djur i en kärna (P12 E3 vidare), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 429 → 380 ms/tick |
-| ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +2,3 % med 3 000 djur (364 → 372,5 ms/tick) |
+| ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
+| ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
 | ~~0433~~ | valet och efterarbetet för alla djur i en kärna (P12 E4a), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — bitlikt, men ingen vinst med 3 000 djur (362 → 364 ms/tick); `oppen6` 8,0 → 7,65 |
 | ~~0432~~ | arbitreringens bokföring (`--stats`) lindade `Agent._valj_anspravk` och skulle tystna när valet görs i en kärna; nu en krok efter valet, `agent.EFTER_VALET` | instrument, P12 | **klart**, se nedan — bitprovet diff 0 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
@@ -3097,6 +3098,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
 
+### Läget läses samlat ur kolumnerna (0435)
+
+P12, E5. Bitlik. **Ingen mätbar skillnad i fart.**
+
+**Ändringen.**
+- `FaunaTabell.rader(djur)` ger raderna för en lista djur, i deras
+  ordning. Lösa rader har numret −1, och ett sådant djur i listan ger ett
+  fel i stället för att läsa fel rad.
+- 22 uppräkningar i `population.py` av formen
+  `np.fromiter((a.x for a in alive), …)` och `np.array([a.x for a in ag])`
+  läser `T[rader, K_X]`.
+- Rörelsens och betets insamling tar läget ur tabellen före slingan, och
+  `beslut_karna.valj_alla` får det som en array.
+- Skrivningarna i rörelsepasset görs som förut, djur för djur: betet läser
+  andra djurs lägen (`_strid_om_betet`) mellan flytten och nästa djurs tur.
+
+**Mätt:**
+- Bitprovet mot 3781897: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen
+  lika. `beslutkoll.py` störd, 120 prov: 0 fel. Radernas bokföring, 720
+  tick: 0 fel.
+- `lasningar.py`: fältläsningarna på `Agent` går från 361 till 314 per
+  djurtick.
+- Farten, tre träd växelvis, tre omgångar, 3 000 djur, lugn maskin:
+
+  | träd | ms per tick |
+  |---|---|
+  | före tabellen (3781897) | 360,4, 361,0, 361,8 |
+  | 0434 | 365,4, 368,3, 366,2 |
+  | 0435 | 365,1, 369,7, 365,5 |
+
+  0434 kostar alltså 1,5 %, inte 2,3 % som den första mätningen gav, och
+  0435 ändrar ingenting: uppslaget av raderna per läsning kostar lika
+  mycket som egenskapsläsningarna det ersätter.
+
+**Förbehåll:** två tidigare mätomgångar gjordes medan en annan session
+körde på maskinen och är strukna (samma träd gav 357–410 ms). I `oppen6`
+mättes 0434 till 7,65 → 7,85 ms per tick (+2,6 %); 0435 är inte mätt där.
+
 ### Faunans tillstånd i en tabell (0434)
 
 P12, E5 påbörjad. Användarens beslut 6 december efter E4a: lagringen
@@ -3130,7 +3170,8 @@ omkring 50 ns mot attributets 9.
 - `beslutkoll.py` (störd, `oppen6` frö 3, 120 prov): 0 fel. Den
   djupkopierar populationen, så kopian får sin egen tabell.
 - Farten, växelvis, två omgångar, 3 000 djur: 364,9 och 363,1 ms per tick
-  före, 372,6 och 372,4 efter (+2,3 %). `lasningar.py`: `x` och `y` läses
+  före, 372,6 och 372,4 efter (+2,3 %). Ommätt i 0435 med tre omgångar:
+  361,1 → 366,6 (+1,5 %). `lasningar.py`: `x` och `y` läses
   17,5 gånger var per djurtick och `heading` 8,7.
 
 **Förbehåll:** en grund kopia av ett djur (`copy.copy`) delar rad med

@@ -764,8 +764,8 @@ och med sluttillståndet bitvis.
    lagringen först*, kolumngrupp för kolumngrupp i `fauna_tabell.py`,
    trots att Pythons läsningar blir dyrare under vägen (mätt: omkring
    50 ns mot 9). *Klart:* tabellen och läget (`x`, `y`, `heading`), 0434,
-   +2,3 % med 3 000 djur. *Nästa:* kärnorna läser läget direkt; sedan
-   beslutens och rörelsens tillstånd, kroppens, och fenotypen som matris
+   +1,5 % med 3 000 djur; samlade läsningar ur kolumnerna, 0435, utan
+   mätbar skillnad. *Nästa:* beslutens och rörelsens tillstånd, kroppens, och fenotypen som matris
    (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger

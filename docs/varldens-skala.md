@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0435
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1271,15 +1271,26 @@ skriver `a.x` är oförändrad.
 - En djupkopia av populationen får sin egen tabell, som dess djur delar.
 
 Första gruppen är läget och kursen (`x`, `y`, `heading`), 44 läsningar
-och 3 skrivningar per djurtick. Bitlikt. Pris med 3 000 djur: 364 → 372,5
-ms per tick (+2,3 %, omkring 60 ns per läsning), i `oppen6` inom bruset.
-Det är den kostnad (b) tar under vägen, och den kommer tillbaka när
-passen som läser fälten läser kolumnerna i kärnor.
+och 3 skrivningar per djurtick. Bitlikt. Pris med 3 000 djur: 361,1 →
+366,6 ms per tick (+1,5 %, tre omgångar på lugn maskin; den första
+mätningen gav +2,3 %), och i `oppen6` 7,65 → 7,85 (+2,6 %). Det är den
+kostnad (b) tar under vägen.
+
+**Samlade läsningar ur kolumnerna** (*Byggt* 0435). `FaunaTabell.rader`
+ger raderna för en lista djur, och 22 uppräkningar över djuren, rörelsens
+och betets insamling och beslutens val läser läget som `T[rader, K]`.
+Egenskapsläsningarna föll från 44 till omkring 20 per djurtick. Farten är
+oförändrad mot 0434 (366,8 mot 366,6 ms per tick): uppslaget av raderna
+kostar lika mycket som läsningarna det ersätter. Lärdomen är densamma som
+för E4a: att flytta enskilda läsningar ger inget; vinsten kommer när ett
+helt pass räknas i en kärna över kolumnerna, med raderna uppslagna en gång.
+Lösa rader har numret −1, så att ett djur utanför populationen i en samlad
+läsning ger ett fel i stället för fel rad.
 
 Nästa steg i ordning:
-1. Kärnorna som redan finns läser och skriver läget direkt i tabellen
-   (rörelsen, beslutens val), så att deras insamling av de fälten
-   försvinner.
+1. ~~Kärnorna som redan finns läser läget direkt i tabellen~~ (0435).
+   Skrivningarna i rörelsepasset görs fortfarande djur för djur, eftersom
+   betet läser andra djurs lägen mellan flytten och nästa djurs tur.
 2. Beslutens tillstånd (`_vilar`, `_sover`, `_sittande` som kod,
    `_bunden_*`, `_mate_search`) och rörelsens (`path_len`, `disp_*`,
    `last_speed`).

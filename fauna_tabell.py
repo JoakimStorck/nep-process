@@ -13,7 +13,9 @@ Raden:
   (`FaunaTabell.ta`). Raden flyttar aldrig så länge djuret lever där.
 - Ett djur utanför populationen, alltså nyskapat och ännu inte infört,
   eller dött och borttaget, har en egen lös rad (`los_rad`). Fälten finns
-  därmed alltid, och ett dött djur behåller sina sista värden.
+  därmed alltid, och ett dött djur behåller sina sista värden. Den lösa
+  radens nummer är −1 (sista och enda raden i den egna arrayen), så att
+  `rader` ser ett djur som inte hör till tabellen.
 - Rader återanvänds, som slotarna i store. Raden är inget id: kod som
   följer ett djur över tid använder `Agent.id`.
 - Ordningen bland raderna betyder ingenting. Passen går i djurens ordning
@@ -29,7 +31,11 @@ mot attributets 9.
 """
 from __future__ import annotations
 
+from operator import attrgetter
+
 import numpy as np
+
+_RAD = attrgetter("_rad")
 
 # Kolumnerna, i ordning. Index heter K_<NAMN>.
 KOLUMNER = ("x", "y", "heading")
@@ -67,6 +73,16 @@ class FaunaTabell:
         a._T = self.T
         a._rad = rad
 
+    def rader(self, djur) -> np.ndarray:
+        """
+        Raderna för `djur`, i deras ordning, för samlad läsning och skrivning
+        av kolumner: `T[rader, K_X]`. Alla ska ha sin rad i den här tabellen.
+        """
+        r = np.fromiter(map(_RAD, djur), dtype=np.intp, count=len(djur))
+        if r.size and r.min() < 0:
+            raise ValueError("ett djur utan rad i populationens tabell i en samlad läsning")
+        return r
+
     def slapp(self, a) -> None:
         """Djuret `a` lämnar tabellen och tar sina värden med till en lös rad."""
         if a._T is not self.T:
@@ -75,6 +91,6 @@ class FaunaTabell:
         egen = los_rad()
         egen[0] = self.T[rad]
         a._T = egen
-        a._rad = 0
+        a._rad = -1
         self.agare[rad] = None
         self.fria.append(rad)

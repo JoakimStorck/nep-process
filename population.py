@@ -17,7 +17,7 @@ import styrning
 import kropp_karna as kk
 import rorelse_karna as rk
 import beslut_karna as bk
-from fauna_tabell import FaunaTabell
+from fauna_tabell import FaunaTabell, K_X, K_Y, K_HEAD
 import grid as _grid_mod
 from genetics import (
     child_genome_from_parent,
@@ -4906,8 +4906,8 @@ class Population:
             return 0.0
 
         grid = self.grid
-        xs = np.fromiter((a.x for a in alive), dtype=np.float64, count=len(alive))
-        ys = np.fromiter((a.y for a in alive), dtype=np.float64, count=len(alive))
+        xs = self.ft.T[self.ft.rader(alive), K_X]
+        ys = self.ft.T[self.ft.rader(alive), K_Y]
         cells = grid.cell_of_many(xs, ys).astype(np.int64, copy=False)
 
         vatten = np.asarray(world.water, dtype=np.float64)
@@ -5077,8 +5077,8 @@ class Population:
         r_max = max(1, int(round(float(AP0.ray_len_front))))
         dq, dr, dist, sec, w = self._sector_tables(r_max, S)
 
-        xs = np.fromiter((a.x for a in alive), dtype=np.float64, count=n)
-        ys = np.fromiter((a.y for a in alive), dtype=np.float64, count=n)
+        xs = self.ft.T[self.ft.rader(alive), K_X]
+        ys = self.ft.T[self.ft.rader(alive), K_Y]
         cell0 = self.grid.cell_of_many(xs, ys).astype(np.int64, copy=False)
         cells = self.grid.cells_within_many(cell0, r_max, spegel=True).astype(np.int64, copy=False)
 
@@ -5171,7 +5171,7 @@ class Population:
         Hy = agg(f_vy[cells])
 
         # Rotation till kroppsram: fraktionell cirkulär förskjutning.
-        head = np.fromiter((a.heading for a in alive), dtype=np.float64, count=n)
+        head = self.ft.T[self.ft.rader(alive), K_HEAD]
         shift = head / (2.0 * math.pi / S)
         i0 = np.floor(shift).astype(np.int64)
         frac = (shift - i0)[:, None].astype(np.float32)
@@ -5463,9 +5463,9 @@ class Population:
                 rop.append(a)
         if not rop:
             return
-        rx = np.array([a.x for a in rop]); ry = np.array([a.y for a in rop])
+        rx = self.ft.T[self.ft.rader(rop), K_X]; ry = self.ft.T[self.ft.rader(rop), K_Y]
         rid = np.array([int(a.id) for a in rop])
-        lx = np.array([a.x for a in alive]); ly = np.array([a.y for a in alive])
+        lx = self.ft.T[self.ft.rader(alive), K_X]; ly = self.ft.T[self.ft.rader(alive), K_Y]
         lid = np.array([int(a.id) for a in alive])
         dx = rx[None, :] - lx[:, None]
         dy = ry[None, :] - ly[:, None]
@@ -5536,8 +5536,8 @@ class Population:
 
         sub = [alive[i] for i in idx]
         n = len(sub)
-        xs = np.fromiter((a.x for a in sub), dtype=np.float64, count=n)
-        ys = np.fromiter((a.y for a in sub), dtype=np.float64, count=n)
+        xs = self.ft.T[self.ft.rader(sub), K_X]
+        ys = self.ft.T[self.ft.rader(sub), K_Y]
         cell0 = self.grid.cell_of_many(xs, ys).astype(np.int64, copy=False)
         # Klippt och inte speglat: artfränden är en individ som går att möta,
         # och en spegelbild bortom randen är ingen (P10 steg 6). Sektorfälten
@@ -5590,7 +5590,7 @@ class Population:
             dy = by - ay
         dist = np.sqrt(dx * dx + dy * dy)
 
-        heads = np.fromiter((a.heading for a in sub), dtype=np.float64, count=n)
+        heads = self.ft.T[self.ft.rader(sub), K_HEAD]
         self_ids = np.fromiter((int(a.id) for a in sub), dtype=np.int64, count=n)
         rel = (np.arctan2(dy, dx) - heads[cand_row]) % (2.0 * math.pi)
 
@@ -6082,9 +6082,12 @@ class Population:
         T4[:, 1] = 1.0 - _Sa[:, 1]
         T4[:, 2] = 1.0 - _Sa[:, 2]
         T4[:, 3] = _Sa[:, 3]
+        # Läget och kursen ur tabellen (0435).
+        lage = self.ft.T[self.ft.rader(alive), :3]
         VIN, U, KAND, PROF, NK, BIAS, DF, nfood, nang = bk.valj_alla(
-            w, alive, fore, BC_list, T4, NATTENS_VACKARE, styrning.LAMBDA,
+            w, alive, fore, BC_list, T4, lage, NATTENS_VACKARE, styrning.LAMBDA,
             styrning.N_NIVAER, styrning.HYSTERES)
+        kurs_l = lage[:, 2].tolist()
 
         vin = VIN.tolist()
         Ul = U.tolist()
@@ -6108,7 +6111,7 @@ class Population:
                 if nk:
                     a._bunden_baring = bias_l[i]
                     a._bunden_namn = namn
-                    a._bunden_heading = float(a.heading)
+                    a._bunden_heading = kurs_l[i]
                     a._dir_prof = (tuple(kand_l[i][:nk]), tuple(prof_l[i][:nk]),
                                    float(anskrav[v][2]), int(na_l[i]))
                 else:
@@ -6191,11 +6194,12 @@ class Population:
         tak = np.empty(m, dtype=np.float64)
         Rt = np.empty(m, dtype=np.float64)
         tbm = np.empty(m, dtype=np.float64)
+        # Läget ur tabellen (0435); inget i slingan flyttar ett djur.
+        _lage = self.ft.T[self.ft.rader([rader[k][1] for k in djur_k]), :2].tolist()
         for q, k in enumerate(djur_k):
             a = rader[k][1]
             want_kg, diet, M_kg, t_bete = beg[q]
-            x = float(a.x)
-            y = float(a.y)
+            x, y = _lage[q]
             xs[q] = x
             ys[q] = y
             amts[q] = float(want_kg)
@@ -6269,10 +6273,11 @@ class Population:
             return
         X = np.empty((n, rk.NX), dtype=np.float64)
         Rm = np.empty((n, rk.NR), dtype=np.float64)
+        # Läget och kursen ur tabellen (0435), för alla djur före rörelsen.
+        _lage = self.ft.T[self.ft.rader([r[1] for r in rader]), :3].tolist()
         for k, (i, a, plan) in enumerate(rader):
             b = a.body
-            x = float(a.x)
-            y = float(a.y)
+            x, y, _kurs = _lage[k]
             _mal = getattr(a, "_mal", None)
             if _mal is None:
                 mt, ml, mh = 0.0, 0.0, 0.0
@@ -6290,7 +6295,7 @@ class Population:
                 if len(_F) and float(np.sum(_F)) > 0.0:
                     soc_f = 1.0
             X[k] = (
-                x, y, float(a.heading), float(b.Fg), float(b.M),
+                x, y, _kurs, float(b.Fg), float(b.M),
                 float(getattr(b, "_M_peak", 0.0)), float(b.D), float(b.A),
                 float(plan.turn), float(plan.thrust), float(plan.allow_move),
                 float(plan.explore_drive), mt, ml, mh,
@@ -7943,7 +7948,7 @@ class Population:
         nc = int(G.n_cells)
         dt = float(ctx.dt)
         steg_m = _ph.LENGTH_UNIT_M
-        xs = np.array([a.x for a in ag]); ys = np.array([a.y for a in ag])
+        xs = self.ft.T[self.ft.rader(ag), K_X]; ys = self.ft.T[self.ft.rader(ag), K_Y]
         c0 = G.cell_of_many(xs, ys).astype(np.int64)
         per_r: dict = {}
         for i, a in enumerate(ag):
@@ -8069,7 +8074,7 @@ class Population:
         dt = float(ctx.dt)
         dt_min = dt / float(DYGN) * 1440.0
         steg_m = _ph.LENGTH_UNIT_M
-        xs = np.array([a.x for a in ag]); ys = np.array([a.y for a in ag])
+        xs = self.ft.T[self.ft.rader(ag), K_X]; ys = self.ft.T[self.ft.rader(ag), K_Y]
         c0 = G.cell_of_many(xs, ys).astype(np.int64)
         per_r: dict = {}
         for i, a in enumerate(ag):
@@ -8181,8 +8186,8 @@ class Population:
         G = self.grid
         # Kamraterna varje kandidat ser just nu: (kamrat-id, affinitet).
         ser: list = [[] for _ in kand]
-        xs = np.fromiter((a.x for a in kand), dtype=np.float64, count=len(kand))
-        ys = np.fromiter((a.y for a in kand), dtype=np.float64, count=len(kand))
+        xs = self.ft.T[self.ft.rader(kand), K_X]
+        ys = self.ft.T[self.ft.rader(kand), K_Y]
         c0 = G.cell_of_many(xs, ys).astype(np.int64)
         per_r: dict = {}
         for k, a in enumerate(kand):
@@ -8214,8 +8219,8 @@ class Population:
             pqa = np.asarray(pq, dtype=np.int64)
             pk = kk[pqa]
             n_p = len(pb)
-            bx = np.fromiter((b.x for b in pb), dtype=np.float64, count=n_p)
-            by = np.fromiter((b.y for b in pb), dtype=np.float64, count=n_p)
+            bx = self.ft.T[self.ft.rader(pb), K_X]
+            by = self.ft.T[self.ft.rader(pb), K_Y]
             r_eg = np.fromiter((float(kand[int(k)].AP.ray_len_front) for k in kk),
                                dtype=np.float64, count=kk.size)[pqa]
             d = np.hypot(bx - xs[pk], by - ys[pk])
@@ -8335,7 +8340,7 @@ class Population:
                                minlength=nc) / cell_m2
 
         M = np.array([max(1e-6, a.body.M_lean_wet()) for a in ag])
-        xs = np.array([a.x for a in ag]); ys = np.array([a.y for a in ag])
+        xs = self.ft.T[self.ft.rader(ag), K_X]; ys = self.ft.T[self.ft.rader(ag), K_Y]
         c0 = self.grid.cell_of_many(xs, ys).astype(np.int64)
         tick_min = dt * 30.436875 * 24.0 * 60.0
         somn = _ph.somn_h_per_dygn(M)

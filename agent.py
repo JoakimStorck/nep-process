@@ -3566,7 +3566,7 @@ class Agent:
     def __new__(cls, *args, **kwargs):
         o = object.__new__(cls)
         o._T = _ft.los_rad()
-        o._rad = 0
+        o._rad = -1
         return o
 
     """
