@@ -111,7 +111,8 @@ resolves about one minute of arc; at the point of fixation, once the eye's optic
 resolution follows the spacing of the cones \parencite{rossi-2010}, which
 in the centre of the retina number about 199\,000 to the square
 millimetre \parencite{curcio-1990}.\note{the figure of one minute of arc
-has no source read; Curcio read in abstract only} A screen 1\,920 pixels wide showing 90 degrees is about three times
+has no source read; Curcio's figure is a mean, with individual eyes from
+100,000 to 324,000 (pp.~497, 507)} A screen 1\,920 pixels wide showing 90 degrees is about three times
 coarser, so the screen sets the limit. From the consequences of that one
 number, a landscape's character follows.
 
@@ -136,7 +137,8 @@ open ground, sharp edges, strips along the streams.
 Drawing such a landscape is an old problem of computer graphics, and its
 solutions follow the same three distances. James Clark proposed in 1976
 to keep a hierarchy of versions of each object, so that the detail drawn
-can vary with what is visible \parencite{clark-1976}. Whole plant
+can vary with how much of the screen the object
+covers \parencite{clark-1976}. Whole plant
 communities are drawn by instancing, in which similar plants are replaced
 by copies of a few representatives: scenes of up to 100\,000 detailed
 plants were made that way in 1998 \parencite{deussen-1998}. A distant object can be reduced to a set of flat, textured planes
@@ -209,8 +211,9 @@ have a blue sky'' \parencite{rayleigh-1899}. Scattering by the larger
 particles of haze and dust is called Mie scattering
 \parencite[pp.~176--177]{nishita-1993}. So distant woods turn blue-grey and distant fields pale,
 and the layers of a view are separated by the air between them. Computer
-graphics now computes the light of the sky from precalculated tables
-\parencite{bruneton-2008,hillaire-2020}.
+graphics now computes the light of the sky from lookup tables, at first
+heavy and calculated in advance \parencite{bruneton-2008}, later small
+enough to be rebuilt as the air changes \parencite{hillaire-2020}.
 
 A canopy has its own light. Li and Strahler treated a pixel over vegetation
 as a mixture of four surfaces: sunlit crown, shaded crown, sunlit ground and
@@ -258,12 +261,19 @@ in one direction, and a source for visible albedo is missing.
 
 The liberties are named on the screen. The sky is always clear, since the
 picture does not model clouds, and the exposure is automatic. The 30
-kilometres of visibility is a convention. The constants of the air are those of Hillaire's table
-\parencite[table~1]{hillaire-2020}.\note{compared by the source pass on 6
-December with the code as read, not run: scattering, ozone, scale heights,
-radii and asymmetry agree. One doubt: the code takes the table's 4.40 for
-the aerosol as extinction (albedo 0.91), while the table heads that column
-absorption (albedo 0.48); Bruneton and Neyret's paper has 0.9} The colours of leaves and soil are
+kilometres of visibility is a convention. The constants of the air are
+those of Hillaire's reference atmosphere
+\parencite[section~4 and table~1]{hillaire-2020}, with one reservation:
+for the haze the picture takes the table's second figure as extinction,
+which makes nine-tenths of the light it meets scatter on, where the
+table's own heading would make it less than half.\note{checked against
+the article on 7 December, code read, not run: Rayleigh, ozone, scale
+heights (8 and 1.2 km), radii (6360/6460 km) and g = 0.8 agree. Open:
+table 1 prints the Mie pair as scattering 3.996 and absorption 4.40
+(albedo 0.476); the code uses 3.996/4.40 as albedo (0.908), i.e. reads
+4.40 as extinction. 3.996/0.9 = 4.44 suggests a mislabelled column, but
+the article does not say so; settle against Bruneton 2017 or Hillaire's
+published code} The colours of leaves and soil are
 conventions, not leaf optics: soil darkens with moisture and browns with
 litter, but a table of reflectances with a source is still to come.
 \end{inmodel}

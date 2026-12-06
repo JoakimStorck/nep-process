@@ -24,7 +24,8 @@ level of what the player sees or one layer below''
 characters more than ten metres away, update those out of view less
 often, and delete them altogether when they are too far
 \parencites[p.~185]{sunshine-hill-2013}{gregory-2018}.\note{Gregory 2018
-not read}
+read only in the publisher's preview (contents and pp.~1--68); the claim
+is not there and rests on Sunshine-Hill}
 Drama is managed. In Valve's \emph{Left 4 Dead}, released in 2008
 \parencite{valve-2008}, an ``AI Director'' estimates the emotional
 intensity of each of the four Survivors, removes the major threats for a while when it
@@ -71,12 +72,16 @@ momentum change only by flowing across a boundary or through a source or
 sink that is named. Numerically this gives \emph{conservative schemes}:
 every flow is subtracted from one cell and added to its neighbour in the
 same step, so that the total is kept exactly, apart from the rounding of
-the last digit \parencite{leveque-2002, patankar-1980}.\note{LeVeque,
-Patankar and Arakawa not read; the paragraph is unchecked} Long
-runs demand it. Schemes for the motion of the atmosphere were designed
-early on to conserve energy exactly, because small errors that are not
-conserved away grow until a long integration breaks
-down \parencite{arakawa-1966}.
+the last digit \parencite{leveque-2002, patankar-1980}.\note{LeVeque
+read in the publisher's sample only (contents and pp.~1--10; the flux
+through the cell edges, pp.~4--5); that the total is kept to rounding is
+not in the sample. Patankar not read} Long
+runs demand it. In the 1960s Akio Arakawa designed a scheme for fluid
+motion, soon used in a model of the atmosphere's general circulation,
+whose differences in space conserve both the kinetic energy and the mean
+square of the vorticity; with the usual differences the errors of the
+grid feed a false growth of energy until a long integration blows
+up \parencite{arakawa-1966}.
 
 \figplaceholder{02-2}{Faucets and drains against conservation: a game
 economy beside the model's nitrogen cycle, with its named inflows
@@ -112,11 +117,9 @@ where and when the game needs them. The Director of \emph{Left 4 Dead}
 looks for ``a spot near the Survivors, not visible to any of them'', and
 creates and destroys its population as the players move through the
 level \parencite[pp.~57, 59, 69]{booth-2009}. The ecological counterpart is
-immigration, and an ecologist
-treats it as a boundary condition: a flow of individuals across an edge,
-from a population that exists somewhere
-\parencite{hanski-1999, pulliam-1988}.\note{Hanski not read; Pulliam in
-abstract only} How large such a flow should be is a question physics can
+immigration, and in the ecologist's bookkeeping every immigrant comes
+from somewhere: from another habitat, or from outside the area under
+study \parencite{hanski-1999, pulliam-1988}.\note{Hanski not read} How large such a flow should be is a question physics can
 answer. For animals moving in straight lines in random directions, the
 number crossing a line in one direction, per unit of its length and of
 time, is their density times their speed, divided by $\pi$
@@ -189,8 +192,8 @@ In science a picture is a tool of analysis. The eye sees deviations of
 shape and proportion that summary statistics hide; F.~J. Anscombe's four
 small data sets, identical in mean, variance and correlation and wholly
 different when plotted, are the standard
-demonstration \parencite{anscombe-1973, tufte-1983}.\note{neither read;
-the publisher's site refused the fetch} Game
+demonstration \parencite{anscombe-1973, tufte-1983}.\note{Anscombe read in
+full; Tufte not read} Game
 graphics are made for impression instead, and are full of effects that
 correspond to nothing in the state of the game.
 
@@ -224,8 +227,9 @@ generation} is one meeting place: games build their content from a short
 description or a seed, far smaller than what it expands into
 \parencite{togelius-2011}, and much terrain is built from the noise
 function that Ken Perlin published in 1985 as a tool for synthesising
-images \parencite{perlin-1985, ebert-2003}.\note{Perlin read in abstract
-only; Ebert not read}
+images \parencite{perlin-1985, ebert-2003}.\note{Perlin read in full:
+it is about textures and says nothing of terrain, which rests on Ebert,
+not read}
 \emph{Determinism} is another. Games that send only the players' inputs
 over the network, not the state of the world, require every machine to
 compute exactly the same thing: ``exact down to the bit-level'', as Glenn
