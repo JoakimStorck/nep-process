@@ -402,3 +402,312 @@ fosforns utarmning; en källa för förnans mängd i tempererad fuktig gräsmark
 räkna Booths halter till förråd per m²); fixeringens kolkostnad (Holland m.fl.
 2023 föreslås i `refs/README.md`); en källa för djurens näringstransport i
 landskapet.
+
+---
+
+# Fördjupning 6 december: källunderlag
+
+# Kapitel 16 (näringen): källunderlag för fördjupningen
+
+Sammanställt 6 december 2026. BibLaTeX-posterna står i `kap16.bib` i samma katalog (68 nya poster).
+
+**Märkning.** [läst i fulltext] = jag har läst texten och talet står där jag anger. [läst sammanfattningen] = bara sammanfattningen (abstract) är läst. [bara bibliografiskt belagd] = posten är kontrollerad mot Crossref eller motsvarande, men ingen text är läst. [ej verifierat mot källan] = sakpåståendet är gängse uppgift eller minneskunskap som jag inte har kunnat läsa i källan. [egen räkning] = härlett här ur lästa tal. [andra hand] = läst i en annan källa som återger den.
+
+**Återanvända nycklar** (finns redan i `book/references.bib`, ingen ny post): `heimsath-1997`, `parton-1987`, `post-1985`, `cleveland-1999`, `galloway-2004`, `booth-2005`, `schmidt-2011`, `lloyd-1994`, `sierra-2015`, `elser-2000`, `vergutz-2012`, `gordon-2000`, `scurlock-2002`. Tre av dem saknar DOI och fulla förnamn i dag: `heimsath-1997` är 10.1038/41056 (Arjun M. Heimsath, William E. Dietrich, Kunihiko Nishiizumi, Robert C. Finkel; Nature 388(6640):358–361), `parton-1987` är 10.2136/sssaj1987.03615995005100050015x, `post-1985` är 10.1038/317613a0 (Wilfred M. Post, John Pastor, Paul J. Zinke, Alan G. Stangenberger; Nature 317(6038):613–616). Alla tre kontrollerade mot Crossref.
+
+**Om åtkomsten.** `heimsath-1997.pdf` finns inte i `refs/` (README säger "ingen åtkomst"), och jag kom inte åt artikeln: Nature och Springer kräver en kakväxling som jag inte gick runt. Sammanfattningar för Springer- och Nature-artiklar är därför hämtade ur OpenAlex och Europe PMC där de finns. Wiley, JSTOR, Annual Reviews och ScienceDirect var stängda. Fulltexter som lästes ligger som text under `k16/pdf/` i jobbkatalogen.
+
+---
+
+## 1. Varför just kväve
+
+**Minimilagen.** Den brukar tillskrivas Liebig 1840, men van der Ploeg, Böhm och Kirkham visar att Carl Sprengel (1787–1859) publicerade en artikel 1826 som vederlade humusteorin och 1828 en längre tidskriftsartikel om markkemi och växternas mineralnäring som "contained in essence the Law of the Minimum"; Liebigs böcker 1840 och 1855 återger Sprengels lära. De föreslår namnet "Sprengel–Liebig Law of the Minimum" (`vanderploeg-1999`) [läst sammanfattningen]. Tunnbilden och Sprengels egen formulering är [ej verifierat mot källan].
+
+**Kvävet begränsar på land.** LeBauer och Treseder gick igenom 126 kvävegödslingsförsök: växternas ovanjordiska tillväxt ökade i medel 29 % (svarskvot R = 1,29, 95 % konfidensintervall 1,22–1,35). Tempererad gräsmark svarade starkast av de tempererade biomen, R = 1,53 (1,37–1,71, n = 32); tempererad skog 1,19, tropisk skog 1,60, tropisk gräsmark 1,26, våtmark 1,16, tundra 1,35; öknen ensam gav inget säkert svar (1,11; 0,80–1,55; n = 3) (`lebauer-2008`, sammanfattningen och tabell 1, s. 374) [läst i fulltext]. Vitousek m.fl.: produktionen är begränsad av kvävetillgången "over much of Earth's surface ... particularly in temperate and boreal regions" (`vitousek-1997`) [läst i fulltext]. Vitousek och Howarth 1991 är standardhänvisningen för *varför* begränsningen kan bestå (`vitousek-1991`) [bara bibliografiskt belagd].
+
+**Men fosforn är lika viktig.** Elser m.fl. samlade 653 sötvattens-, 243 marina och 173 landförsök (s. 1136): fosforbegränsningen är lika stark i alla tre miljöerna, kväve och fosfor är *likvärdiga* på land och i sötvatten, och båda tillsammans ger ett starkt synergistiskt svar, "contrary to some prevailing paradigms" (`elser-2007`, sammanfattningen och s. 1140) [läst i fulltext]. Lärobokssatsen "kväve på land, fosfor i sjöar" håller alltså inte i den formen.
+
+**Unga och gamla jordar.** Walker och Syers (`walker-1976`) [bara bibliografiskt belagd; innehållet i andra hand]: fosforn binds allt hårdare genom mineralogiska omvandlingar över 10³–10⁵ år, så att tropiska ekosystem som aldrig nedisats oftare tros vara fosforbegränsade (`elser-2007`, s. 1135) [läst i fulltext]. Vitousek m.fl. kallar det utarmningsdriven begränsning, som slutar i det Walker och Syers kallade ett "terminal steady state" (`vitousek-2010`) [läst sammanfattningen].
+
+Källor: `vanderploeg-1999`, `lebauer-2008`, `vitousek-1997`, `vitousek-1991`, `elser-2007`, `walker-1976`, `vitousek-2010`.
+
+---
+
+## 2. Vittring
+
+**Vad berget ger.** Att vittringen frigör fosfor, kalium, kalcium och magnesium är lärobokskunskap; jag har ingen läst källa med tal. `chapin-2011` (lärobok) är [bara bibliografiskt belagd] och `vitousek-2010` nämner bara "weathering of P-containing minerals" [läst sammanfattningen]. Påståendet står kvar som [ej verifierat mot källan].
+
+**Jordbildningens takt.** Heimsath m.fl. (`heimsath-1997`) [läst i sammandrag i andra hand, via ideas.repec.org:s återgivning av sammanfattningen]: två oberoende metoder i norra Kalifornien, sluttningens krökning och kosmogent ¹⁰Be och ²⁶Al i berget under olika djup jord, visar att jordproduktionen avtar exponentiellt med jorddjupet, "the first empirical soil production function". Talen (ur minnet 77 m per miljon år vid noll djup och e-faldigt avtagande per omkring 43 cm) är [ej verifierat mot källan]. Montgomerys sammanställning ger storleksordningarna (`montgomery-2007`, tabell 1) [läst i fulltext]: jordproduktion median 0,017 och medel 0,036 mm/år (n = 188); geologisk erosion median 0,029 och medel 0,173 mm/år (n = 925); erosion under naturlig vegetation median 0,013 mm/år (n = 65); plöjd åker median 1,54 och medel 3,94 mm/år (n = 448). Åkern eroderar alltså en till två tiopotenser fortare än jorden bildas, och en jordmån på decimetrar till en meter går åt på "a few hundred to a few thousand years". 0,017 mm/år är 17 mm per årtusende, eller en meter på omkring 60 000 år [egen räkning].
+
+**Berget ger också kväve.** Holloway och Dahlgren: halterna går från spår (< 200 mg N/kg) i granit till över 1 000 mg N/kg i vissa sedimentära och metasedimentära bergarter; kvävet kommer ur organiskt material i sedimenten (`holloway-2002`) [läst sammanfattningen]. Houlton m.fl.: omkring 19–31 Tg N per år frigörs ur ytnära berg, varav 11–18 Tg vittrar kemiskt på plats; det höjer den förindustriella kvävebalansen på land med 8–26 %. Sedimentära och metasedimentära bergarter, som täcker omkring 75 % av jordytan, håller omkring 500–600 mg N/kg, magmatiska ofta under 100 (s. 58); berget kan stå för över 29 % av tillförseln till boreal skog, medan stora delar av Afrika saknar kväverikt berg (`houlton-2018`, sammanfattningen, s. 58 och s. 61–62; sidorna räknade i författarkopian) [läst i fulltext]. Sammanfattningens första mening: "Historical and contemporary views assume that nitrogen enters Earth's land-surface ecosystems from the atmosphere."
+
+**Jämförelse med modellen** [egen räkning]: 11–18 Tg mot en biologisk fixering på 58–100 Tg (samma artikel, s. 61) är 11–31 %. Modellens vittring är en tiondel av kvävet ur luften (0,03 mot 0,3 g/m²·år). Den "felaktiga källan" har alltså ungefär rätt storlek globalt.
+
+Källor: `heimsath-1997`, `montgomery-2007`, `holloway-2002`, `houlton-2018`, `chapin-2011`.
+
+---
+
+## 3. Kvävet i luften
+
+**Trippelbindningen.** Omkring 78 % av atmosfären är N₂, otillgängligt "because of the strength of the triple bond"; bara ett begränsat antal bakterier och arkéer kan omvandla det (`galloway-2004`, s. 154) [läst i fulltext]. Bindningsenergin är 0,94 MJ/mol för N₂ mot 0,50 för O₂ (`schumann-2007`, s. 3842, efter Howard och Rees 1996) [läst i fulltext].
+
+**Blixten.** Het blixtkanal (över 30 000 K) spjälkar O₂ och N₂ till NO. Schumann och Huntrieser, efter tre decenniers forskning: 44 ± 5 blixtar per sekund globalt, 15 (2–40) × 10²⁵ molekyler NO per blixt, det vill säga 3,5 kg N, och 5 ± 3 Tg N per år (`schumann-2007`, sammanfattningen och s. 3842) [läst i fulltext]. Galloway: 3–10 Tg, använt värde 5,4 (`galloway-2004`, s. 158); Fowler: 2–10, använt 5 (`fowler-2013`, avsnitt 2b) [lästa i fulltext].
+
+**Biologisk fixering.** Hellriegel och Wilfarth 1888: baljväxterna kan inte själva ta upp luftens kväve; markens mikroorganismer måste medverka (`hellriegel-1888`; citatet i andra hand ur `galloway-2004`, s. 154, som tar det ur Smil 2001). Nitrogenaset förbrukar 16 ATP och 8 elektroner per N₂ (`lepetit-2023`, s. 5) [läst i fulltext]; enzymet arbetar "at ambient temperature and pressure" (`hoffman-2014`, inledningen) [läst]. Kolkostnaden: knölarna kan ta över 25 % av fotosyntesprodukterna, och kostnaden varierar "from 1.4 to 12 g C per gram fixed N" med art, stadium och miljö (`lepetit-2023`, s. 3, efter `schwember-2019`) [läst i fulltext; Schwember i andra hand]. Minchin och Wittys teoretiska intervall 2,78–4,81 g C/g N och sojamodellens 4,13 (Holland m.fl. 2023) såg jag bara som sökträff: [ej verifierat mot källan]. Gutschick behandlar energetiken, men sammanfattningen har inga tal (`gutschick-1981`) [läst sammanfattningen].
+
+**Globala tal för land, och hur de har krympt.**
+
+| källa | metod | naturlig fixering på land, Tg N/år | märkning |
+|---|---|---|---|
+| `cleveland-1999` | uppskalning av fältmätningar | 195 (100–290) | läst (i `refs/`) |
+| `galloway-2004`, s. 161–162 | samma data, nedräknat | 128 "naturlig värld"; 120 år 1860; 107 i dag | läst i fulltext |
+| `vitousek-2013`, avsnitt 3 | kvävebalans och ¹⁵N | 58 (40–100); 44 med bergets kväve | läst i fulltext |
+| `daviesbarnard-2020` | metaanalys av fältmätningar | 88 (52–130) | läst sammanfattningen |
+
+Galloway själv: "symbiotic BNF rates for several biome types are based on one-to-few published rates" (s. 158). Vitousek: 195 sänktes till 128 "largely because any higher estimate suggested too large a contribution of BNF relative to the quantity of N cycling within ecosystems". Davies-Barnard och Friedlingstein fann "no evidence for any statistically significant relationship between BNF and evapotranspiration" eller produktion, och att fritt levande fixerare står för minst en tredjedel.
+
+**Människan.** Haber lämnade in patentet den 13 oktober 1908. Gödselkvävet är omkring 100 Tg per år; 2008 levde 48 % av mänskligheten på Haber–Bosch-kväve; processen kräver minst 32 MJ per kg N (`erisman-2008`, s. 636–638) [läst i fulltext]. Fowler: Haber–Bosch 120, odlingens fixering 60 (50–70), förbränning 30; total fixering 413 Tg, varav 210 antropogent; marin fixering 140 ± 50 (`fowler-2013`) [läst i fulltext]. Vitousek: 187 Tg antropogent 2005, en ökning av landets fixering med 320 % (190–470 %) i stället för de 100–150 % som äldre tal gav (`vitousek-2013`). "Ungefär lika mycket som naturen" gäller alltså bara om havet räknas in; mot naturlig fixering på land (58 + 5) är människans 210 Tg drygt tre gånger större [egen räkning].
+
+Källor: `galloway-2004`, `schumann-2007`, `fowler-2013`, `hellriegel-1888`, `lepetit-2023`, `schwember-2019`, `hoffman-2014`, `gutschick-1981`, `minchin-2005`, `cleveland-1999`, `vitousek-2013`, `daviesbarnard-2020`, `erisman-2008`, `smil-2001`.
+
+---
+
+## 4. Nedfallet
+
+Utan mänsklig påverkan är nedfallet "~0.5 kg N ha⁻¹ yr⁻¹ or less", alltså högst 50 mg N/m²·år; i stora delar av världen överstiger det nu 10 kg/ha (1 g/m²), mer än en tiopotens över det naturliga (`erisman-2008`, s. 638) [läst i fulltext]. Galloways karta för 1860: 50–100 mg N/m²·år i avlägsna landområden, upp till några hundra nära befolkade områden och 5–25 över hav (s. 167); nedfall över 750 mg fanns 1860 bara i en liten del av södra Asien, i början av 1990-talet över stora delar av Nordamerika, Europa och Asien, med betydande områden över 1 000 (s. 172–173) (`galloway-2004`) [läst i fulltext]. Observera att 1860 inte är förindustriellt i strikt mening; Erismans tal är lägre.
+
+Dentener m.fl., 23 modeller: 11 % av världens naturliga vegetation får över 1 000 mg N/m²·år, den "kritiska belastningen" (USA 20 %, Västeuropa 30 %, Östeuropa 80 %, Sydasien 60 %); 36–51 % av allt nedfall hamnar i havet (`dentener-2006`) [läst sammanfattningen]. Bobbink m.fl.: före jordbruks- och industrirevolutionerna var nedfallet "a relatively unimportant source"; 1860 dominerade naturliga processer (omkring 120 Tg mot 16 antropogena), 2005 var det antropogena omkring 210 Tg (`bobbink-2010`, s. 31) [läst i fulltext]. I samma artikel ligger effekttrösklarna för känslig vegetation på 5–10 kg N/ha·år.
+
+**För modellen** [egen räkning]: 0,3 g/m²·år är 3 kg/ha. Summan fixering 0,23–0,31 plus nedfall 0,05–0,10 står sig mot Galloway, men mot Erisman (högst 0,05) och mot de nedräknade fixeringstalen i avsnitt 3 ligger 0,3 snarare i överkant än i nederkant.
+
+Källor: `erisman-2008`, `galloway-2004`, `dentener-2006`, `bobbink-2010`.
+
+---
+
+## 5. Förna och nedbrytning
+
+**Olsons modell.** Förnan avtar exponentiellt, andelen kvar = exp(−k·t), och vid jämvikt är förrådet tillförseln delad med k (`olson-1963`) [bara bibliografiskt belagd; formeln är gängse men ej verifierat mot källan]. Halveringstiden är 0,693/k och 95 % är borta efter 3/k [egen räkning].
+
+**Typiska k.** Zhang m.fl., 293 k-värden ur 70 studier: från 0,006 till 4,99 per år, median 0,30 och medel 0,58; biommedel från 1,3 i regnskog till 0,18 på tundra; gräsmarken ligger i mitten (ordningen i texten är RF > SW > BF > MF > GL > SL > CF > TU, som jag läser som regnskog, sumpmark, lövskog, blandskog, gräsmark, buskmark, barrskog, tundra), och förnatypernas ordning börjar med G, troligen gräs; medelvärdena per typ står bara i figur 4, som jag inte såg (`zhang-2008`, resultatavsnittet) [läst i fulltext via sammandrag; förkortningarnas tolkning är min]. Melillo m.fl.: k 0,08–0,47 per år för sex lövträdsarter, r² = 0,89 mot kvoten lignin:kväve (`melillo-1982`) [läst sammanfattningen]. Modellens referenstakt 0,077 per månad är 0,92 per år: halveringstid nio månader, alltså i den snabba delen av spannet [egen räkning].
+
+**Klimat eller kvalitet?** Källorna säger emot varandra. Meentemeyer: verklig avdunstning ensam förklarar 51 % av variansen, ligninet 2 %; klimatet är "several orders of magnitude more important" (`meentemeyer-1978`). Aerts: globalt är klimatet bäst, inom en klimatregion kemin (`aerts-1997`). Cornwell m.fl., 818 arter i 66 försök: artskillnaderna är "much larger than previously thought and greater than climate-driven variation" (`cornwell-2008`). Zhang: C:N och total näring förklarar 70 %. Bradford m.fl.: platsmedelvärden blåser upp klimatets roll (`bradford-2016`) [alla lästa i sammanfattning].
+
+**Temperatur och fukt.** Q10 = 2 är en tumregel; van 't Hoff fann "roughly double or triple", och Arrhenius ekvation ger Q10 nära 2 vid aktiveringsenergi kring 50 kJ/mol mellan 0 och 30 °C men *avtagande* Q10 med stigande temperatur (`davidson-2006`, ruta 1, s. 166) [läst i fulltext]. Modellens Lloyd–Taylor-kurva ger Q10 3,3 mellan 0 och 10 °C och 2,3 mellan 10 och 20 °C [egen räkning ur kapitlets tal]. LIDET-försökens bästa modell har tre pooler och klimatet som vattenstress gånger just Lloyd och Taylors funktion (`adair-2008`) [läst sammanfattningen].
+
+**Mineralisering mot immobilisering.** Mooshammer m.fl. fann brytpunkten vid C:N 20 (± 4,6) i substratet: däröver är mikroberna kvävebegränsade och behåller kvävet, därunder släpper de ammonium (`mooshammer-2014`, s. 3–4) [läst i fulltext]. Manzoni m.fl., 2 600 förnapåsar: den kritiska kvoten stiger med förnans egen C:N, eftersom nedbrytarna sänker sin kolverkningsgrad (`manzoni-2010`); Parton m.fl., tio år på 21 platser: nettofrisättningen styrs av förnans begynnelsehalt av kväve oavsett klimat; rötter släpper kväve linjärt nästan utan immobilisering (`parton-2007`) [lästa i sammanfattning]. Modellens levande vävnad har C:N 22, precis vid tröskeln [egen räkning].
+
+**CENTURY.** Förnan delas i strukturell och metabolisk del efter kvoten lignin:kväve; markens organiska material i aktiv, långsam och passiv pool med omsättningstider på typiskt 2, 20 och 1 000 år för tempererad gräsmark; ligninet går direkt till den långsamma poolen; leran styr hur mycket som blir passivt (`parton-1992`, s. 283) [läst i fulltext]. Originalet `parton-1987` är [läst sammanfattningen]: 24 gräsmarksplatser, fyra platsvariabler (temperatur, fukt, textur, växternas lignin). Rothamsted-modellen har halveringstider 0,165, 2,31, 1,69, 49,5 och 1 980 år (`jenkinson-1977`) [läst sammanfattningen].
+
+Källor: `olson-1963`, `zhang-2008`, `melillo-1982`, `meentemeyer-1978`, `aerts-1997`, `cornwell-2008`, `bradford-2016`, `davidson-2006`, `lloyd-1994`, `adair-2008`, `mooshammer-2014`, `manzoni-2010`, `parton-2007`, `parton-1992`, `parton-1987`, `jenkinson-1977`.
+
+---
+
+## 6. Humus och markens förråd
+
+**Hur mycket.** Världens jordar håller 133–140 Pg kväve i den översta metern och 1 462–1 548 Pg organiskt kol; C:N går från 9,9 i torra jordar till 25,8 i torvjordar (`batjes-1996`) [läst sammanfattningen]. Fördelat på omkring 130 miljoner km² isfritt land är det ungefär 1 kg N/m² [egen räkning; landarean är mitt antagande]. Gräsmarksjord: 45,2 g C och 3,9 g N per kg, C:N 12,4 (`booth-2005`, s. 147 och fig. 8) [läst i fulltext]. Med skrymdensiteten 1,3 g/cm³ (antagen) håller bara de översta 10 cm omkring 500 g N/m² [egen räkning]. I gräsmark ligger 42 % av meterns kol i de översta 20 cm (`jobbagy-2000`) [läst sammanfattningen]. Modellens 21 g/m² är alltså en femtiondel av en verklig gräsmarks förråd, inte en tiondel.
+
+**Uppehållstider.** Organiskt material omsätts på år till decennier nära ytan, medan radiokolåldrar på 1 000 till över 10 000 år är vanliga på djupet (`schmidt-2011`, s. 49–50). Reaktivt kväve stannar "a few decades" i landekosystem, 10²–10³ år i torvmark (`fowler-2013`, sammanfattningen) [läst i fulltext]. Det stöder modellens 53 år.
+
+**Den moderna synen.** Schmidt m.fl.: beständigheten är en egenskap hos ekosystemet, inte hos molekylen; deras tabell 1 pekar ut just CENTURY-typens kaskad av allt mer svårnedbrutna pooler som det som bör ersättas. Lehmann och Kleber går längre: "the available evidence does not support the formation of large-molecular-size and persistent 'humic substances' in soils. Instead, soil organic matter is a continuum of progressively decomposing organic compounds"; bland tusentals arbeten om humusämnen finns inte ett som oberoende visar att det som lakas ut med lut finns i jorden (`lehmann-2015`, s. 60–61) [läst i fulltext]. En långsam pool i modellen bör därför motiveras med mineralskydd och åtkomlighet, inte med "humifiering".
+
+Källor: `batjes-1996`, `post-1985` (ej läst), `booth-2005`, `jobbagy-2000`, `schmidt-2011`, `fowler-2013`, `lehmann-2015`.
+
+---
+
+## 7. Stökiometri
+
+**Redfield.** Planktonanalyser från många platser ger i medel atomkvoterna P:N:C = 1:16:106, och oxidationen kräver 276 syreatomer; havsvattnets nitrat, fosfat och karbonat varierar i nästan samma kvoter, 1:15:105 (`redfield-1958`, s. 206–207, tabell 1) [läst i fulltext]. Redfield prövar tre förklaringar (slump, organismernas anpassning, eller att organismerna styr havets kemi) och finner att den tredje "deserves serious consideration" (s. 210–211). Poängen för kapitlet: det är livet som sätter vattnets kemi, inte tvärtom.
+
+**Växt mot djur.** Landväxternas blad har i medel C:N 36, växtätande insekter 6,5; landets näringsvävar är byggda på "an extremely nutrient-poor autotroph base" (`elser-2000`, fig. 1–2) [läst, i `refs/`]. Sterner och Elsers bok är standardverket (`sterner-2002`) [bara bibliografiskt belagd].
+
+**Proteinets kväve.** Faktorn 6,25 förutsätter 16 % kväve i protein. Jones faktorer från 1931, "including 6.25 as the standard, default conversion factor", hade 2008 använts i 75 år. Mariotti m.fl.: när 6,25 används oavsett livsmedel är "protein" bara kväve i en annan enhet; de livsmedelsspecifika faktorerna är "scientifically flawed"; de föreslår 5,6 som förval (`mariotti-2008`) [läst sammanfattningen]. 5,6 motsvarar 17,9 % kväve i det som faktiskt är aminosyror, och säger att en del av kvävet inte sitter i protein [egen räkning och tolkning]. Jones cirkulär är inte läst och har ingen post.
+
+**Vad det betyder för växtätare.** White: för de flesta djur, växtätare som rovdjur, är den viktigaste begränsningen "a relative shortage of nitrogenous food for the very young"; djuren lever i "a variably inadequate environment", begränsade underifrån (`white-1978`) [läst sammanfattningen]. Mattson: bristen är relativ, inte absolut; växter saknar oorganiskt kväve, djur saknar organiskt, och växtätarna har utvecklat beteenden, kroppsbyggnad och fysiologi för att klara det (`mattson-1980`) [läst början av sammanfattningen]. Mattsons tal för växters och djurs kvävehalt är [ej verifierat mot källan].
+
+Källor: `redfield-1958`, `elser-2000`, `sterner-2002`, `mariotti-2008`, `white-1978`, `white-1993`, `mattson-1980`.
+
+---
+
+## 8. Vägen till havet
+
+**Nitratet rör sig.** Nitrat är "a mobile anion that can move through soils to streams and groundwater, pulling cations with it" (`vitousek-1997`) [läst i fulltext]. Hubbard Brook: när ett avrinningsområde kalhöggs och hölls kalt steg bäckens nitrathalt 41 gånger första året och 56 gånger det andra, och nettoförlusten blev omkring 142 kg nitratkväve per hektar och år; i orörd skog är nederbördens nitrat normalt större än bäckens (`likens-1970`) [läst sammanfattningen]. Växterna är alltså det som håller kvävet kvar.
+
+**Hur täta är orörda system?** Hedin m.fl., 31 bäckar i gammal oförorenad skog i södra Chile: 95 % av kväveförlusten var löst *organiskt* kväve, nitratet 0,2 % och ammonium 4,8 %; den förlusten styrs inte av växternas upptag (`hedin-1995`) [läst sammanfattningen]. Vitousek och Reiners: förlusterna är störst tidigt i successionen och i system i jämvikt, där inget netto byggs upp (`vitousek-1975`) [läst sammanfattningen]. "Snåla" betyder alltså att förlusten är liten mot det inre flödet, inte att systemet håller kvar det som kommer in.
+
+**Denitrifikationen.** Markerna står för 22 % av världens denitrifikation, kontinentalsocklarnas sediment för 44 %, havets syrefattiga zoner 14 %, sötvatten omkring 20 % och estuarier 1 %; per ytenhet är takten i mark en tiondel av den i vatten (`seitzinger-2006`) [läst sammanfattningen]. Bouwman m.fl.: markens N₂-produktion var 52 Tg år 1900 och 96 Tg år 2000, mot tillförsel på 155 och 345 Tg (`bouwman-2013`) [läst sammanfattningen], alltså en tredjedel respektive drygt en fjärdedel av tillförseln [egen räkning]. Galloway: för orörda system på lång sikt bör fixeringen balanseras av denitrifikationen; 1860 var den övre gränsen 98 av 141 Tg, 70 %; floderna för 48 Tg till kusten; fördelningen mellan lagring och denitrifikation är "arguably the largest uncertainty" i alla kvävebudgetar (`galloway-2004`, s. 171–174) [läst i fulltext]. "At the scale of large river basins, the majority of nitrogen inputs to a region probably are denitrified" (`vitousek-1997`).
+
+**Fosforn och partiklarna.** Att fosfor binds till partiklar och följer sedimentet är [ej verifierat mot källan].
+
+**Hjulström.** Avhandlingen om Fyrisån. Erosionskurvan har ett minimum, inte i origo utan "within the range 0.1–0.5 mm": lös finsand är lättast att erodera, medan både lera (kohesion) och grövre sand och grus kräver högre fart. Den lägsta transportfarten är omkring två tredjedelar av erosionsfarten (efter Schaffernak). Mellan kurvorna kan material bäras utan att botten eroderas (`hjulstrom-1935`, s. 297–298 med fig. 17–18 för minimet, s. 320–321 för transportfarten) [läst i fulltext; OCR-läst skanning, sidnumren ungefärliga].
+
+Källor: `vitousek-1997`, `likens-1970`, `hedin-1995`, `vitousek-1975`, `seitzinger-2006`, `bouwman-2013`, `galloway-2004`, `hjulstrom-1935`.
+
+---
+
+## 9. Djur som bär näring uppför
+
+**Laxen och björnarna.** Träd och buskar vid lekbäckar får omkring 22–24 % av bladens kväve från lax, och sitkagranen växer märkbart fortare där (`helfield-2001`) [läst sammanfattningen]. På Kenaihalvön flyttade en vuxen brunbjörnshona i medel 37,2 ± 2,9 kg laxkväve per år upp på land (23,1–56,3), 96 % i urinen, 3 % i spillningen; 15,5–17,8 % av granbarrens kväve inom 500 m från bäcken kom från lax, och björnarna hade burit 83–84 % av det (`hilderbrand-1999`) [läst sammanfattningen]. Översikterna `naiman-2002` och `gende-2002` är [bara bibliografiskt belagda].
+
+**Sjöfåglarna.** På öar i Californiaviken ger havet, inte landväxterna, mest energi på 16 av 19 öar; leddjuren är 85–560 gånger talrikare i strandzonen och 2,2 gånger talrikare på fågelöar (`polis-1996`). Guanon höjer markens kväve och fosfor upp till sex gånger och växternas halter 1,6–2,4 gånger (`anderson-1999`) [lästa i sammanfattning]. Globalt utsöndrar sjöfåglarna 591 Gg kväve och 99 Gg fosfor per år (`otero-2018`) [läst i fulltext].
+
+**Betesdjuren.** Serengeti: växttillgängligt kväve och natrium är klart högre i hårt betade områden, och stängselförsök visar att djuren själva höjer kvävetillgången (`mcnaughton-1997`). Yellowstone: betarna höjer markens δ¹⁵N med 0,7 ‰, vilket tyder på att de *ökar* kväveförlusten genom urin- och spillningsfläckar (`frank-1997`). Augustine och Frank: bara 2,5 % av den betade ytan var nyligen träffad av urin; ändå är marken jämnare i liten skala där det betas, och författarna drar slutsatsen att den dominerande mekanismen går "through the plant community", inte genom fläckarna (`augustine-2001`) [alla lästa i sammanfattning]. `frank-1994` är [bara bibliografiskt belagd].
+
+**Megafaunan.** Wolf m.fl. beskriver djurens transport som diffusion; spillningen bär storleksordningar mer än kropparna, och stora djur bidrar oproportionerligt (`wolf-2013`) [läst i fulltext]. Doughty m.fl.: förmågan växer som kroppsmassan upphöjt till 1,17; landdäggdjurens förmåga har fallit från 180 000 till 16 000 km² per år, omkring 8 %; havsdäggdjurens fosforlyft från 340 (260–430) till omkring 75 miljoner kg per år; sjöfåglar och vandringsfisk bar 146 miljoner kg fosfor per år från hav till land (fisken 140, fåglarna 6,3), nu under 4 % (`doughty-2016`) [läst i fulltext]. Det är modellräkningar ur allometri och utbredningskartor, med författarnas förbehåll att "each value has many uncertainties".
+
+**Åt andra hållet.** Vid gnuernas korsning av Marafloden drunknar i medel 6 250 djur per år, 1 100 ton; halva torrvikten är ben som tar sju år att brytas ned (`subalusky-2017`) [läst sammanfattningen]. Djuren bär alltså också näring *ned* i vattnet.
+
+Källor: `helfield-2001`, `hilderbrand-1999`, `naiman-2002`, `gende-2002`, `polis-1996`, `anderson-1999`, `otero-2018`, `mcnaughton-1997`, `frank-1994`, `frank-1997`, `augustine-2001`, `wolf-2013`, `doughty-2016`, `subalusky-2017`.
+
+---
+
+## Alla nycklar
+
+| nyckel | läge | ämne |
+|---|---|---|
+| `adair-2008` | läst sammanfattningen | 5 |
+| `aerts-1997` | läst sammanfattningen (slutsida saknas i posten) | 5 |
+| `anderson-1999` | läst sammanfattningen | 9 |
+| `augustine-2001` | läst sammanfattningen | 9 |
+| `batjes-1996` | läst sammanfattningen | 6 |
+| `bobbink-2010` | läst i fulltext (s. 31) | 4 |
+| `booth-2005` (befintlig) | läst i fulltext (s. 147) | 6 |
+| `bouwman-2013` | läst sammanfattningen | 8 |
+| `bradford-2016` | läst sammanfattningen | 5 |
+| `chapin-2011` | ej läst | 2 |
+| `cleveland-1999` (befintlig) | i `refs/`; bara delvis omläst här (tabell 5b, avsnittet om avdunstningen) | 3 |
+| `cornwell-2008` | läst sammanfattningen | 5 |
+| `daviesbarnard-2020` | läst sammanfattningen | 3 |
+| `davidson-2006` | läst i fulltext (s. 166) | 5 |
+| `dentener-2006` | läst sammanfattningen | 4 |
+| `doughty-2016` | läst i fulltext (via sammandrag av PMC-sidan) | 9 |
+| `elser-2000` (befintlig) | läst i fulltext | 7 |
+| `elser-2007` | läst i fulltext (s. 1135–1136, 1140) | 1 |
+| `erisman-2008` | läst i fulltext (s. 636–638) | 3, 4 |
+| `fowler-2013` | läst i fulltext (via sammandrag av PMC-sidan) | 3, 6 |
+| `frank-1994` | ej läst | 9 |
+| `frank-1997` | läst sammanfattningen | 9 |
+| `galloway-2004` (befintlig) | läst i fulltext (s. 154, 158, 161–162, 167, 171–174) | 3, 4, 8 |
+| `gende-2002` | ej läst | 9 |
+| `gutschick-1981` | läst sammanfattningen (inga tal) | 3 |
+| `hedin-1995` | läst sammanfattningen | 8 |
+| `heimsath-1997` (befintlig) | ej läst; sammanfattningen i andra hand | 2 |
+| `helfield-2001` | läst sammanfattningen | 9 |
+| `hellriegel-1888` | ej läst; citat i andra hand | 3 |
+| `hilderbrand-1999` | läst sammanfattningen | 9 |
+| `hjulstrom-1935` | läst i fulltext (OCR, s. 297–298, 320–321) | 8 |
+| `hoffman-2014` | inledningen läst | 3 |
+| `holloway-2002` | läst sammanfattningen | 2 |
+| `houlton-2018` | läst i fulltext | 2 |
+| `jenkinson-1977` | läst sammanfattningen | 5 |
+| `jobbagy-2000` | läst sammanfattningen | 6 |
+| `lebauer-2008` | läst i fulltext (tabell 1, s. 374) | 1 |
+| `lehmann-2015` | läst i fulltext (s. 60–61) | 6 |
+| `lepetit-2023` | läst i fulltext (s. 3, 5) | 3 |
+| `likens-1970` | läst sammanfattningen | 8 |
+| `lloyd-1994` (befintlig) | i `refs/`; inte omläst här | 5 |
+| `manzoni-2010` | läst sammanfattningen | 5 |
+| `mariotti-2008` | läst sammanfattningen | 7 |
+| `mattson-1980` | läst början av sammanfattningen | 7 |
+| `mcnaughton-1997` | läst sammanfattningen | 9 |
+| `meentemeyer-1978` | läst sammanfattningen | 5 |
+| `melillo-1982` | läst sammanfattningen | 5 |
+| `minchin-2005` | ej läst | 3 |
+| `montgomery-2007` | läst i fulltext (via sammandrag av PMC-sidan; tabell 1) | 2 |
+| `mooshammer-2014` | läst i fulltext (s. 3–4) | 5 |
+| `naiman-2002` | ej läst | 9 |
+| `olson-1963` | ej läst | 5 |
+| `otero-2018` | läst i fulltext | 9 |
+| `parton-1987` (befintlig) | läst sammanfattningen | 5 |
+| `parton-1992` | läst i fulltext (s. 283) | 5 |
+| `parton-2007` | läst sammanfattningen | 5 |
+| `polis-1996` | läst sammanfattningen | 9 |
+| `post-1985` (befintlig) | ej läst | 6 |
+| `redfield-1958` | läst i fulltext (s. 206–207, 210–211) | 7 |
+| `schmidt-2011` (befintlig) | läst i fulltext (s. 49–50, tabell 1) | 6 |
+| `schumann-2007` | läst i fulltext (sammanfattningen, s. 3842) | 3 |
+| `schwember-2019` | läst sammanfattningen; talet i andra hand | 3 |
+| `seitzinger-2006` | läst sammanfattningen | 8 |
+| `smil-2001` | ej läst | 3 |
+| `sterner-2002` | ej läst | 7 |
+| `subalusky-2017` | läst sammanfattningen | 9 |
+| `vanderploeg-1999` | läst sammanfattningen | 1 |
+| `vitousek-1975` | läst sammanfattningen | 8 |
+| `vitousek-1991` | ej läst | 1 |
+| `vitousek-1997` | läst i fulltext (textkopia utan sidbrytning) | 1, 8 |
+| `vitousek-2010` | läst sammanfattningen | 1 |
+| `vitousek-2013` | läst i fulltext (via sammandrag av PMC-sidan) | 3 |
+| `walker-1976` | ej läst; innehållet i andra hand | 1 |
+| `white-1978` | läst sammanfattningen | 7 |
+| `white-1993` | ej läst | 7 |
+| `wolf-2013` | läst i fulltext (sammanfattning och inledning) | 9 |
+| `zhang-2008` | läst i fulltext (via sammandrag av förlagets sida) | 5 |
+
+"Via sammandrag" betyder att texten lästes genom ett hämtverktyg som återger sidan i urval; talen är citerade ordagrant därifrån men bör ses en gång i originalet före tryck.
+
+**Utan bib-post**, eftersom uppgifterna inte gick att kontrollera tillräckligt: Sprengel 1828 (bara känd genom `vanderploeg-1999`); Liebig 1840 (Crossref har bara 1841 års tryckning hos Vieweg, 10.5962/bhl.title.42117); Jones 1931 (USDA Circular 183, 22 s., augusti 1931, reviderad februari 1941, enligt bibliotekskataloger som jag bara såg som sökträffar; katalogsidorna svarade 403); Holland m.fl. 2023 (New Phytologist 240(2):744–756, 10.1111/nph.19203, finns i Crossref men förlagssidan svarade 403 och talet 4,13 g C/g N är oläst); Howard och Rees 1996 (Chemical Reviews 96:2965–2982, 10.1021/cr9500545, i Crossref, oläst).
+
+---
+
+## Kapitlets `\note{source needed ...}`: vad som nu kan lösas
+
+| rad | noten | lösning | nyckel |
+|---|---|---|---|
+| 12 | kvävebegränsning i tempererad gräsmark | löst: R = 1,53, n = 32 | `lebauer-2008` (tabell 1, s. 374); nyans `elser-2007` |
+| 39 | vittringen frigör P, K, Ca, Mg | delvis: lärobok belagd men oläst | `chapin-2011` |
+| 45 | Heimsaths tal | inte löst: artikeln oläst; storleksordning ur Montgomery | `montgomery-2007` (tabell 1) |
+| 48 | kvävet vittrar knappt; viss berggrund ger kväve | löst, och texten bör mildras | `houlton-2018`, `holloway-2002` |
+| 50 | Walker och Syers | delvis: posten belagd, innehållet i andra hand | `walker-1976`, `elser-2007` s. 1135, `vitousek-2010` |
+| 84 | trippelbindningen | löst: 0,94 MJ/mol | `galloway-2004` s. 154, `schumann-2007` s. 3842 |
+| 143 | fixeringens kolkostnad 2,5–4 g C/g N | delvis: läst spann är 1,4–12; 2,5–4 är inte belagt | `lepetit-2023` s. 3 (`schwember-2019`) |
+| 154 | nedbrytare och ammonium | delvis: mineralisering och mikrobernas upptag | `booth-2005`, `mooshammer-2014`, `parton-2007` |
+| 181 | CENTURY kunde inte hämtas | delvis: poolerna och tiderna lästa; strukturpoolens 0,2 % kväve inte funnen | `parton-1992` s. 283 |
+| 196 | förnans 2,2 kg/m² verkar hög | inte löst; se punkt 9 nedan | `zhang-2008` för k |
+| 227 | växtätarens kvävefattiga överflöd | löst | `white-1978`, `mattson-1980`, `elser-2000` |
+| 228 | protein 16 %, Jones faktor | löst med förbehåll | `mariotti-2008` |
+| 262 | orörda system är snåla | löst med nyans | `hedin-1995`, `vitousek-1975`, `likens-1970` |
+| 267 | de tre vägarna, denitrifikation | löst | `galloway-2004` s. 171–174, `seitzinger-2006`, `bouwman-2013`, `vitousek-1997` |
+| 270 | Hjulströms diagram | löst | `hjulstrom-1935` (fig. 17–18) |
+| 273 | djuren som näringstransport | löst | `doughty-2016`, `wolf-2013`, `hilderbrand-1999`, `helfield-2001`, `polis-1996`, `otero-2018`, `mcnaughton-1997`, `augustine-2001` |
+
+---
+
+## Ställen där kapitlets text säger något som källorna inte stöder
+
+1. **Rad 94–95 och 139–140: "Across ecosystems, fixation rises with evapotranspiration."** Det är Clevelands samband från 1999. `daviesbarnard-2020` fann inget statistiskt säkert samband mellan fixering och avdunstning eller produktion. Friheten "the supply does not follow evapotranspiration as Cleveland found" bör skrivas om: det är inte längre klart att naturen gör det.
+2. **Rad 90–92: 100–290 Tg, bästa skattning 195.** Talet är nedräknat tre gånger: 128 (`galloway-2004`, där Cleveland är medförfattare), 58 (40–100) (`vitousek-2013`) och 88 (52–130) (`daviesbarnard-2020`). Kapitlet bör ge historien, inte bara 1999 års tal. Följden för modellen: gräsmarkens 0,23–0,31 g/m²·år kommer ur samma uppskalning och är troligen i överkant, men ingen läst källa räknar om just gräsmarken.
+3. **Rad 47–48: "It hardly weathers at all; it comes from the air."** För starkt. `houlton-2018`: 11–18 Tg N per år vittrar kemiskt, 8–26 % ovanpå den förindustriella balansen. Och modellens förhållande vittring till luft (en tiondel) råkar stämma med det globala.
+4. **Rad 97–100: sidhänvisningen.** 50–100 mg N/m²·år står på s. 167 i `galloway-2004`, inte s. 172–173 (där står > 750). Talet gäller dessutom 1860 års karta, inte "before industry"; `erisman-2008` anger högst 50 mg utan mänsklig påverkan.
+5. **Rad 321–322: "whose soil holds more than ten times as much nitrogen".** Underskattat. Batjes globala medel är omkring 1 kg N/m² i översta metern och Booths halt ger omkring 500 g/m² i de översta 10 cm, mot modellens 21: 25 till 50 gånger [egen räkning, med antagen skrymdensitet och landarea].
+6. **Rad 268–270: "what reaches the sea is buried in its sediments."** Inte för kväve. `seitzinger-2006`: kontinentalsocklarnas sediment står för 44 % av världens denitrifikation; kvävet som når havet går till stor del tillbaka till luften som N₂. `galloway-2004` (s. 171): i orörda system balanseras fixeringen av denitrifikationen, inte av begravning.
+7. **Rad 271–273: "The only thing that moves them up is an animal."** Luften gör det också: nedfallet (avsnitt 4) bär kväve uppströms, och i `hedin-1995` förklaras förlusten av de flesta ämnen nästan helt av tillförsel av marina aerosoler. "Det enda" bör bli "det enda utom vinden" eller liknande. Dessutom bär djuren näring åt båda håll (`subalusky-2017`), och i Yellowstone verkar betarna mest genom växtsamhället, inte genom urinfläckarna (`augustine-2001`).
+8. **Rad 180–181: 0,2 % kväve "as in the structural pool of the CENTURY soil model".** Inte funnet i `parton-1992` eller i sammanfattningen av `parton-1987`. Ur minnet har CENTURY:s strukturpool C:N 150, vilket med 44 % kol är 0,29 %, inte 0,2 % [ej verifierat mot källan]. Hänvisningen bör strykas eller kontrolleras mot originalet.
+9. **Rad 196–198: förnans 2,2 kg/m².** Med Olsons jämvikt är förrådet tillförseln delad med k. En tillförsel i storleksordningen modellens produktion, 0,235 kg/m²·år, och 2,2 kg i förråd ger effektivt k ≈ 0,1 per år [egen räkning; tillförseln är mitt antagande]. Det är långsammare än tundrans medel 0,18 i `zhang-2008` och långt under medianen 0,30, trots referenstakten 0,92. Noten har alltså fog för sig.
+10. **Rad 206–210: "humus".** Ordet och tanken på humifiering är ifrågasatta (`lehmann-2015`); `schmidt-2011`, som kapitlet redan citerar, pekar ut CENTURY-typens pooler som det som bör ersättas. Förslaget håller som "en långsam pool", men bör inte kallas humus utan förbehåll.
+11. **Rad 228: "protein, which is 16 per cent nitrogen".** Konvention, inte mätvärde: `mariotti-2008` kallar 6,25 vilseledande som allmän faktor och föreslår 5,6.
+12. **Rad 261–262: "thrifty".** Stämmer för oorganiskt kväve i orörd skog, men 95 % av förlusten där är löst organiskt kväve som växterna inte styr (`hedin-1995`).
+13. **Rad 10–12: "in most temperate grassland it is nitrogen that sets the limit".** Stöds av `lebauer-2008`, men `elser-2007` finner fosforn lika begränsande på land. Modellens enda näringsämne är en större frihet än texten antyder.
+14. **Rad 85–87: blixten 3–10 Tg.** Stämmer med `galloway-2004` s. 158; nyare och snävare är 5 ± 3 (`schumann-2007`).
+
+Det som stämmer och får stöd: uppehållstiden 53 år (`fowler-2013`: "a few decades"); "one of the strongest [bonds]" (0,94 MJ/mol); bladens C:N 36 mot insekternas omkring 6 (6,5 i `elser-2000`); Lloyd och Taylors avtagande känslighet (`davidson-2006`).
+
+---
+
+## Påståenden jag inte lyckades belägga
+
+1. Heimsaths tal (P₀, h₀). Artikeln oläst; bara sammanfattningen i andra hand, utan tal.
+2. Att vittringen frigör P, K, Ca och Mg, med tal per bergart. Ingen läst källa.
+3. Walker och Syers 1976 i original; Vitousek och Howarth 1991 i original.
+4. Sprengels och Liebigs egna formuleringar av minimilagen, och tunnbildens ursprung.
+5. Kolkostnaden 2,5–4 g C per g N (kapitlets tal). Läst spann är 1,4–12; Minchin och Wittys 2,78–4,81 och Hollands 4,13 är bara sökträffar. Gutschicks tal är inte lästa.
+6. Nitrogenasets fulla reaktionsformel ur en primärkälla (står som bild i `hoffman-2014`); 16 ATP och 8 elektroner är lästa i `lepetit-2023`, s. 5. Haber–Bosch-processens tryck och temperatur.
+7. Olsons ekvationer och hans egna k-värden.
+8. CENTURY:s kvävehalt i strukturpoolen (C:N 150 ur minnet) och 1987 års omsättningstider (ofta återgivna som 1,5, 25 och 1 000 år); lästa är 2, 20 och 1 000 år ur `parton-1992`.
+9. Den kritiska kvoten "C:N 20–30" som lärobokstal; läst är brytpunkten 20 ± 4,6 hos `mooshammer-2014`.
+10. Post m.fl. 1985: markens kväve per biom (ofta 95 Pg globalt). Oläst.
+11. Sterner och Elser 2002: tal för C:N i växter och djur. Mattsons tal. Däggdjurens C:N.
+12. Jones 1931 i original; proteiners faktiska kvävehalt per livsmedel.
+13. Fosforns bindning till partiklar; hur mycket kväve och fosfor som begravs i sjö- och havssediment.
+14. Naiman m.fl. 2002 och Gende m.fl. 2002 (laxens massflöden); Frank m.fl. 1994 (Yellowstones kvävebudget).
+15. Uppmätt förna i tempererad fuktig gräsmark, g/m² (fortfarande inte funnen).
+16. Skrymdensitet och matjordsdjup för att räkna Booths halter till förråd; 1,3 g/cm³ här är antagen.
+17. Att Shields diagram har ersatt Hjulströms i praktiken (sökträff, oläst).
