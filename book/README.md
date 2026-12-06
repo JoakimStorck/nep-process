@@ -27,7 +27,7 @@ with AI (Part IV). The outline is in `OUTLINE.md`.
 ## Format and typography
 
 - **Page:** 215 × 260 mm (8.5 × 10.25 in), two columns of 85 mm with an 8 mm
-  gap, 10 pt type. Changing the trim size later touches only the `geometry`
+  gap, 9 pt type (about 60 characters per line). Changing the trim size later touches only the `geometry`
   line in `book.tex`.
 - **In the model.** The recurring passages that describe how the model builds
   what the surrounding text describes in nature stand in their own
