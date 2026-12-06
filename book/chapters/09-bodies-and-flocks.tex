@@ -18,26 +18,26 @@ leader, body and brain from selection, and a neural network in the genome.
 
 In 1984 the cyberneticist Valentino Braitenberg published a small book of
 thought experiments, \emph{Vehicles: Experiments in Synthetic Psychology}
-\parencite{braitenberg-1984, shaikh-2020}.\note{Braitenberg 1984 not
-read; the fourteen vehicles and the names 2a--3b to be checked against
-the book} Its fourteen vehicles rise in complexity, but
+\parencite{braitenberg-1984}. Its fourteen vehicles rise in complexity, but
 the simplest carry the argument. Take a cart with two sensors in front and
 two wheels behind, and connect each sensor to a wheel so that more light
 means more speed. If each sensor drives the wheel on its own side, the cart
 turns away from a lamp and slows down once it has escaped. Cross the wires
 and it turns towards the lamp and speeds up until it rams it. Make the
 connections inhibiting instead, so that more light means less speed, and
-one cart approaches the lamp and comes to rest beside it while the other
-turns away and hurries off \parencite{shaikh-2020}. Braitenberg gave the
-vehicles names that belong to psychology; later writers list them as the
-coward, the aggressive one and the one that
-loves \parencite{dvoretskii-2022}. That is the point. The observer sees
-intention where there are four wires.
+one cart approaches the lamp and comes to rest facing it, while the other
+ends up facing away and, once it drifts off, speeds up the farther it
+gets \parencite{braitenberg-1984, shaikh-2020}. Braitenberg described
+them in the words of psychology: the first is a coward, the second
+aggressive, the third loves the lamp, and the fourth is an
+explorer \parencite[pp.~9, 12]{braitenberg-1984}. That is the point. The
+observer sees
+intention where there are two wires.
 
 He drew a methodological moral, which he called the law of uphill analysis
 and downhill invention: it is easier to build a mechanism that gives a
 behaviour than to infer the mechanism from the
-behaviour \parencite[sec.~1.1]{shaikh-2020}. The neurophysiologist Grey
+behaviour \parencites[p.~20]{braitenberg-1984}[sec.~1.1]{shaikh-2020}. The neurophysiologist Grey
 Walter had built autonomous robot ``turtles'' in the late 1940s and
 described them in
 \emph{Scientific American} \parencite{walter-1950}; Reynolds counts them
@@ -61,10 +61,10 @@ with a strength and a direction, and the strongest gets the legs
 
 Craig Reynolds was working in the graphics division of the computer maker
 Symbolics when, in 1986, he wrote a model of a flock of birds; he presented
-it at the SIGGRAPH conference the following year \parencite{reynolds-1987}.
+it at the SIGGRAPH conference the following
+year \parencite{reynolds-1987, reynolds-nd}.
 His problem was an animator's. Drawing the path of every bird in a flock by
-hand is tedious, and the result cannot be changed without being done
-again. His answer was to give each bird a behaviour of its own and let the
+hand is tedious, and the result is hard to change afterwards. His answer was to give each bird a behaviour of its own and let the
 flock be the sum. He called the birds \emph{boids}, for bird-oid objects.
 
 Each boid follows three rules, which Reynolds later named separation,
@@ -86,8 +86,9 @@ of the boids software
 \parencite{reynolds-nd}. A few months after the paper Reynolds gave an
 informal presentation at
 Christopher Langton's workshop on artificial life
-(Chapter~\ref{ch:automata}), and boids became the field's textbook case of
-a pattern that exists in the whole without standing in any rule.
+(Chapter~\ref{ch:automata}), and boids became an often-cited example of
+a pattern that exists in the whole without standing in any
+rule \parencite{reynolds-nd}.
 Biologists had been there before him: Ichiro Aoki's simulated fish
 school of 1982 already moved as one with three local interactions and no
 consistent leader \parencite{aoki-1982}. Physicists reached the same
@@ -117,13 +118,14 @@ cost energy and no food; the aim was that it should look right.
 
 \section{Evolved creatures}
 
-In 1994 Karl Sims, then at Thinking Machines Corporation, showed a film of
+In 1994 Karl Sims, then at Thinking Machines Corporation, described
 creatures that no one had designed \parencite{sims-1994a}. They are built
 of rigid blocks joined by joints of several kinds. Both the body and its control system are
 described in the genome as graphs: a node is a body part with its
 dimensions, a connection says where the next part sits, and a node may
 point to itself so that a part repeats. The world is a simulation of
-physics, with gravity, collisions and, if wanted, water. Selection is
+physics, with collisions, friction and either gravity or, for swimming,
+the drag of water. Selection is
 breeding towards a measure: speed of swimming, speed over ground, height
 jumped,
 or success in following a light. A typical population was 300, of which a
@@ -145,8 +147,8 @@ Yaeger, at Apple, described \emph{PolyWorld}
 each organism \emph{sees}. The world is drawn from the organism's point of
 view and the pixels are fed into its neural network as if they were light
 falling on a retina. The network controls seven acts: eating, mating,
-fighting, moving forward, turning, focusing, and lighting up the body's
-colour. Everything costs energy, thinking included, and whoever dies
+fighting, moving forward, turning, focusing, and brightening a patch on
+the front of its body. Everything costs energy, thinking included, and whoever dies
 becomes food. The genome carries the body's traits and the
 \emph{architecture} of the network, while the strengths of its connections
 are learnt during life. There is no goal but survival. Yaeger describes
@@ -155,8 +157,9 @@ ahead, edge runners that circle the rim of the world, and indolent
 cannibals that stand in clusters, mate, fight and eat one another. The
 cannibals were commonest before parents were made to give some of their
 own energy to their young; they had been exploiting ``an
-essentially free energy source'' \parencite[sec.~10]{yaeger-1994}. Three hundred organisms took about
-thirteen seconds a step, and five hundred generations about a week.
+essentially free energy source'' \parencite[sec.~10]{yaeger-1994}. Some three hundred organisms took about
+thirteen seconds a step, and five hundred generations about a
+week \parencite[sec.~3]{yaeger-1994}.
 
 \figplaceholder{09-4}{PolyWorld: an organism's field of view as a row of
 pixels into its network, and the acts that come out.}
@@ -177,8 +180,8 @@ model's animals vary only in measures and proportions
 Sims's warning and Yaeger's cannibals apply directly. The conservation
 checks of Chapter~\ref{ch:knowing-it-is-right} exist partly because
 selection will otherwise find the leak first. One likeness should be
-admitted too. PolyWorld needed a background routine that kept the world
-populated until a self-sustaining population had arisen. The model has no
+admitted too. PolyWorld has a background routine that keeps the world
+populated until a self-sustaining population has arisen. The model has no
 such rule, but it has immigration across its boundary
 (Chapter~\ref{ch:simulation-and-games}).
 \end{inmodel}
@@ -206,10 +209,11 @@ balancing two poles on a cart without velocity inputs,
 NEAT needed five times fewer evaluations than the best fixed-structure
 method and twenty-five times fewer than an earlier method that evolved
 structure, and the paper
-shows by removing one part at a time that each is
-needed \parencite[secs.~4--5]{stanley-2002}. The same
-group later moved the method into a game in which the player trains teams
-of robots whose networks evolve while the game is played
+shows, on the easier version of the task, that the method does markedly
+worse when any one of its parts is taken
+away \parencite[secs.~4--5]{stanley-2002}. The same
+group later moved the method into a game in which the player trains a
+team of robots whose networks evolve while the game is played
 \parencite{stanley-2005}; a later review follows the idea into the age of
 deep networks \parencite{stanley-2019}.
 

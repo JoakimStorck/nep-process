@@ -34,8 +34,10 @@ arguably
 one of the world's first doctorates in computer science, and who served
 on the faculty of the University of Michigan for more than fifty years
 \parencite[p.~58]{forrest-2016}. His aim was a general theory of
-adaptation. Genetic algorithms were invented in the 1960s
-\parencite{holland-1962} and got their collected form in his book
+adaptation. Genetic algorithms were invented in the
+1960s \parencite[p.~58]{forrest-2016}, out of a formal theory of
+adaptation that Holland had begun to set out in
+1962 \parencite{holland-1962}, and got their collected form in his book
 \emph{Adaptation in Natural and Artificial Systems} in 1975
 \parencite{holland-1975}. Their marks are a stochastic search carried on
 by a whole
@@ -51,14 +53,17 @@ occasional mutation \parencite[pp.~594--595]{mitchell-1999}.
 
 Holland's leading idea was that good solutions are found in stages: first
 \emph{building blocks}, sets of features that together give fitness, then
-crossings that put them together. His example from biology was the citric
-acid cycle, conserved through nearly everything alive. He framed the
+crossings that put them together. His usual example from biology was the
+citric
+acid cycle, highly conserved across living things. He framed the
 underlying dilemma as a slot machine with two arms of unknown payout: how
 should one divide one's pulls between exploring and exploiting? His answer
 was that the arm that looks better should get slightly more than
-exponentially more pulls, and that a population under selection does just
-this with its building blocks, without anyone keeping statistics. How well
-that describes what genetic algorithms actually do is disputed
+exponentially many pulls, counted against the pulls given to the other
+arm, and that a population under selection comes close to doing this
+with its building blocks, implicitly, without anyone keeping statistics.
+How far adaptive systems, genetic algorithms among them, are actually
+governed by these principles is disputed
 \parencite[pp.~59--60]{forrest-2016}.
 
 What a genetic algorithm lacks is the thing that makes evolution natural.
@@ -73,8 +78,9 @@ are not free to invent their own fitness functions
 Richard Dawkins's \emph{The Blind Watchmaker} appeared in 1986
 \parencite{dawkins-1986}. Its errand is to show that \emph{cumulative}
 selection, many small steps each of which is kept, can achieve what a
-single stroke of chance never can. Its best-known demonstration is a
-computer program. A \emph{biomorph} is a branching tree-like figure drawn
+single stroke of chance never can. Its most engaging demonstration, as
+one reviewer called it, is a
+computer program \parencite{durant-1988}. A \emph{biomorph} is a branching tree-like figure drawn
 by a simple rule, which Dawkins called its embryology, and the rule is
 governed by
 nine genes, each a number. All possible biomorphs are points in a space of
@@ -93,8 +99,8 @@ gradual, irreversible and governed by the nearest advantage. It is also
 about embryology. Which forms can be reached at all depends on how genes
 are translated into a body, and Dawkins took up exactly this at Langton's
 workshop in 1987, in a talk called ``The Evolution of Evolvability''
-\parencite{dawkins-1989, dawkins-2015}.\note{Dawkins 1986 and 1989 not
-read} Karl Sims, among others, soon carried the same device,
+\parencites{dawkins-1989, dawkins-2015}[p.~2]{taylor-2015}.\note{Dawkins
+1986 and 1989 not read} Karl Sims, among others, soon carried the same device,
 selection with a human as the environment, into computer graphics
 \parencite[p.~319]{sims-1991}.
 
@@ -120,7 +126,7 @@ Thomas Ray was a tropical ecologist with fieldwork in the rainforest of
 Costa Rica. When he took his idea of evolving self-copying programs to
 the artificial-life researchers at Los Alamos they warned him that
 machine code is too brittle; mutations would simply stop the system
-\parencite[p.~24]{levy-1992b}. Ray built it anyway, and called it Tierra
+\parencite[pp.~24, 26]{levy-1992b}. Ray built it anyway, and called it Tierra
 \parencite{ray-1991}. It is a virtual computer, so that nothing can
 escape into a real one. Processor time is the counterpart of energy and
 memory of space, and programs that copy themselves compete for both. The
@@ -139,7 +145,8 @@ in the soup at large and at a higher rate during copying.
 
 Ray wrote a single creature to test the system: eighty instructions that
 measure their own length, ask for memory, copy themselves into it, and do
-nothing else. ``As it turns out, I never had to write another creature''
+nothing else. ``But as it turns out, I never had to write another
+creature''
 \parencite[p.~26]{levy-1992b}. He started the first run on the night of
 3 January
 1990. The soup filled with copies of the ancestor. Then came mutants,
@@ -168,24 +175,26 @@ account, was closer to the RNA world of self-replicating molecules,
 ``still falling far short of the Cambrian
 explosion'' \parencite[pp.~372--373]{ray-1991}.
 
-Avida, begun in the summer of 1993 by Chris Adami, Charles Ofria and
-Titus Brown at the California
-Institute of Technology \parencite[p.~193]{ofria-2004} and first
+Avida, begun in the summer of 1993 when Charles Ofria and Titus Brown
+joined Chris Adami \parencite[p.~193]{ofria-2004} at the California
+Institute of Technology, and first
 described the following year \parencite{adami-1994}, is a system inspired
 by Tierra in which the
 creatures lie in a grid and interact only with their nearest neighbours.
-Its important difference is that a
-creature can earn more processor time by \emph{computing}: in the first
+What matters here is that a
+creature can earn more processor time by \emph{computing}, an idea Adami
+had first tried in Tierra itself \parencite[p.~193]{ofria-2004}: in the
+first Avida
 paper by adding two numbers from its surroundings, in later versions by
 performing logical functions on
 them \parencite{adami-1994, ofria-2004}.
 
-Its best-known experiment asked Darwin's question about the eye: how can a
-complex feature arise by small steps \parencite{lenski-2003}? Richard
+One much-cited experiment asked how a complex feature, such as the eye,
+can arise by small steps \parencite{lenski-2003}. Richard
 Lenski, Charles Ofria, Robert Pennock and Adami started each population
 with 3\,600 copies of an ancestor that could copy itself and do nothing
 else. Nine logical functions gave rewards, from the simplest, worth a
-doubling of energy, to the hardest, called EQU, worth thirty-two times.
+doubling of processor time, to the hardest, called EQU, worth thirty-two times.
 The language has only one logical instruction, and EQU takes at least
 five of them in the right arrangement. In 23 of 50 populations EQU
 evolved. In the lineage followed in detail it appeared after 111 steps,
@@ -196,9 +205,11 @@ not one of 50 populations found it. Complex functions evolved, the authors
 concluded, by building on simpler functions that had evolved earlier,
 provided that these were also favoured by selection.\note{the paper
 itself could not be fetched in this pass. Read in its supplement: one
-logical instruction, at least five of them for EQU, 111 steps, 18
-harmful. Not checked: 3\,600 copies, 23 of 50, none of 50, and 45 and 48,
-where a count in the supplement's table gives 44 and 49}
+logical instruction, at least five of them for EQU, 111 steps, and 45
+gains, 48 unmarked and 18 losses by the table's bold and italic marking.
+Not checked: the eye as the paper's own question, 3\,600 copies, 23 of
+50, none of 50, the sizes of the rewards, and the harmful step as
+precondition}
 
 \begin{inmodel}[Built]
 The model has genomes, mutation and inheritance, and no fitness function.
@@ -220,7 +231,8 @@ rewards are the ones an ecosystem pays.
 \end{inmodel}
 
 Digital evolution showed that selection without a yardstick is enough for
-parasites, arms races and composite functions. It did not show the
+parasites and arms races, and that composite functions can be built step
+by step when the steps are rewarded. It did not show the
 unbounded growth of novelty that Ray had hoped for: each run of Tierra
 eventually reached a stasis in which only selectively neutral variants
 appeared \parencite[p.~418]{taylor-2016}. That open question

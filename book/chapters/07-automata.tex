@@ -8,8 +8,8 @@
 Can a machine make a copy of itself? The question sounds like science
 fiction, and it was answered with pencil and paper, by a
 mathematician who wanted to know what was logically required. He compared
-his answer to what was then known of genes; the molecule that carries
-them was described a few years later.
+his answer to what was then known of genes; the structure of the molecule
+that carries them was described a few years later.
 The world in which it could be proved, a grid of cells that each follow a
 local rule, then became a subject of its own: a place where almost no rules
 at all proved enough for unbounded richness, and from which a research
@@ -23,7 +23,7 @@ it publicly at a symposium in Pasadena in September 1948, having tried it
 that June on a small group at the Institute for Advanced Study, and
 developed it in five
 lectures at the University of Illinois in December 1949
-\parencites{vonneumann-1951}[pp.~xv, 81]{vonneumann-1966}. The question,
+\parencites{vonneumann-1951}[pp.~xv, 53, 81]{vonneumann-1966}. The question,
 as his editor
 Arthur Burks put it, was what kind of logical organisation is sufficient
 for an automaton to be able to reproduce itself
@@ -84,9 +84,10 @@ tens of thousands of cells
 manuscript in the autumn of 1952,
 worked on it for about a year and never finished it. He died in 1957;
 Burks completed the construction and published it in 1966
-\parencite{vonneumann-1966}. As late as 1995 only parts of the machine
-had been simulated, and running the whole was still held to be out of
-reach \parencite{tempesti-1995}.
+\parencite[pp.~xv, 94]{vonneumann-1966}. In 1995 Gianluca Tempesti could
+still write that only parts of the machine had been simulated and that
+simulating the whole remained virtually
+impossible \parencite{tempesti-1995}.
 
 \section{Cellular automata and Conway's Life}
 
@@ -116,11 +117,12 @@ offered fifty dollars to whoever proved or disproved it before the end of
 the year. A group at the Massachusetts Institute of Technology led by
 R.~W. Gosper found the \emph{glider gun}, a pattern that emits an endless
 stream of gliders \parencite{thomas-2002, gardner-1971}. Conway's group
-had already built logical gates out of gliders, and within two weeks of
+had already built nearly all the parts a computer needs, logical gates
+among them, and within two weeks of
 the gun's discovery both groups had
 shown that Life can in principle compute anything a computer can
 \parencite{thomas-2002, berlekamp-1982}. Two states and three rules,
-against von Neumann's twenty-nine, and still a universe able to hold a
+against von Neumann's twenty-nine states, and still a universe able to hold a
 computer; and the lesson reached its public through a magazine column.
 
 \figplaceholder{07-3}{Life: the rules, the phases of the glider, and
@@ -181,12 +183,14 @@ conditions can a physical system support computation, that is, transmit,
 store and modify information? Langton ordered the rules of cellular
 automata by a single parameter, roughly the share of a rule's outcomes
 that are something other than rest. As the parameter rises, the typical
-behaviour passes from fixed to periodic to complex to chaotic. Near a
+behaviour passes from fixed to periodic to complex to
+chaotic \parencite[p.~94]{mitchell-1993}. Near a
 critical value the transients grow ever longer, and there the long-lived
 structures appear that are neither periodic nor random. He compared it to
 the transition between solid and fluid, and took the step to biology:
-living systems are examples of the computation that can arise near such a
-transition, and evolution has taught them to stay there, between ``too
+living systems are, he suggested, examples of the computation that can
+arise near such a transition, and evolution the process by which they
+learned to stay there, between ``too
 much order and too much chaos''.
 
 The phrase, the edge of chaos, which Norman Packard had used in a title
@@ -200,7 +204,8 @@ Melanie Mitchell, Peter Hraber and James
 Crutchfield ran a similar experiment in 1993 and got, as they wrote,
 ``quite different results'' \parencite[p.~89]{mitchell-1993}; they noted,
 too, that Langton's averaged statistics showed no sharp transition,
-though later work suggested that the transition narrows as the number of
+though Wootters and Langton had given evidence that the transition region
+narrows as the number of
 states grows \parencite[p.~95]{mitchell-1993}. The edge of chaos is a hypothesis
 and an image, not an established result.
 
