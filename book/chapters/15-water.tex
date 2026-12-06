@@ -14,14 +14,109 @@ rain has stopped. Some reaches a lake and waits there for a year or more. A
 little reaches the sea.
 
 This chapter follows a drop of rain along those paths, first in nature and
-then in the model. At the end we come to a choice that shapes the model's
-whole hydrology: it does not let water trickle from cell to cell, as a game
-might, but solves its path at equilibrium once a day. The reason is a matter
-of time scales.
+then in the model. It begins with the largest question, how much of the rain
+goes back to the sky and how much runs away, because the answer is a test
+the model can be put to. At the end we come to a choice that shapes the
+model's whole hydrology: it does not let water trickle from cell to cell, as
+a game might, but solves its path at equilibrium once a day. The reason is a
+matter of time scales.
 
 \figplaceholderwide{15-1}{The path of a drop: rain, surface layer, root zone,
 groundwater, channel, lake and sea, with what the model keeps as state and
 what it computes afresh each day.}
+
+\section{Where the rain goes}
+
+Of the rain and snow that fall on the land of the Earth, more goes back up
+than runs away. A budget for the first decade of this century, closed with
+satellite measurements, puts the precipitation on land at 116\,500 cubic
+kilometres a year, of which 70\,600 return to the air and 45\,900 run to the
+sea: 61 per cent and 39 \parencite[p.~8302]{rodell-2015}. Other reckonings
+differ by a few per cent either way.
+
+The part that goes back up takes two routes, through the plants and past
+them, and how it divides between the two was for a long time anyone's guess.
+Estimates of the plants' share have ranged from 24 to 90 per cent
+\parencite[p.~2792]{wei-2017}. In 2013 a study of the isotopes of water in
+large lakes put it at 80 to 90 per cent \parencite{jasechko-2013}, which
+made transpiration the largest movement of water on land by far. The figure
+has not stood. Its central assumption, that a lake's water carries the mark
+of all the evaporation in its catchment, was called invalid within a year
+\parencite[p.~1]{schlaepfer-2014}, and later estimates lie near 60 per cent:
+57 with an uncertainty of 7 in a compilation scaled by leaf area
+\parencite{wei-2017}, 64 with an uncertainty of 13 from another isotope
+budget \parencite{good-2015}. What decides the share from place to place is
+less the kind of vegetation than the area of its leaves
+\parencite[p.~2798]{wei-2017}.
+
+How the rain is divided between the sky and the stream depends on the
+climate, and it does so with surprising regularity. The Russian
+climatologist Mikhail Budyko compared, for each of some 1\,200 river basins,
+two numbers: the rain, and the evaporation that the energy of the sun could
+drive if water were unlimited. Their ratio is the \emph{aridity index}.
+Where it is below one, there is more rain than the sun can evaporate, and
+the surplus must run off; where it is above one, the air could take more
+than falls, and the runoff shrinks towards nothing. Budyko found that the
+basins lay along a single curve, which accounted for about nine-tenths of
+the differences between them \parencite[p.~985]{donohue-2007,budyko-1974}.
+Table~\ref{tab:15-budyko} gives the curve as numbers. The world's average,
+39 per cent of the rain running off, corresponds to an aridity index of
+about 0.8.
+
+\begin{table}[tbp]\centering\footnotesize
+\caption{Budyko's curve: the share of the rain that runs off, by aridity
+index (the evaporation the climate could drive, divided by the rain).
+Computed from the formula as given by
+\textcite[eq.~12]{donohue-2007}.}\label{tab:15-budyko}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+aridity index & 0.5 & 0.7 & 1.0 & 1.5 & 2.0 & 3.0 \\
+\midrule
+runoff, share of rain & 0.57 & 0.44 & 0.31 & 0.18 & 0.11 & 0.04 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The curve has no soil in it, no plants and no terrain. It says that, over
+years and over a whole catchment, the climate settles most of the matter,
+and the landscape adjusts the rest: forest, with its deep roots, sends
+somewhat more back to the air than grassland in the same climate
+\parencite[eq.~14]{donohue-2007}.
+
+\figplaceholder{15-12}{Budyko's curve, redrawn after
+\textcite{donohue-2007}: the share of rain that evaporates against the
+aridity index, with the two limits (no more than the rain, no more than the
+energy allows) and the model's two climates marked.}
+
+\begin{inmodel}[Measured]
+Budyko's curve is a test the model was not built to pass, which makes it a
+good one. The model's rain is 551 millimetres a year
+(Chapter~\ref{ch:climate}). In the older world at 48°\,N the thirst of the
+air, the reference evapotranspiration, was 849 millimetres, an aridity index
+of 1.5; the curve expects about 17 per cent of the rain to run off, some 90
+millimetres. The model sent between 0 and 78 millimetres to the sea,
+depending on the stage of its construction, and 3 to 6 in the last full
+budget (Table~\ref{tab:15-staircase}). It keeps too much. One likely reason
+is its lakes: water that reaches a closed hollow can only leave by
+evaporating, and the model has several times too many hollows
+(Chapter~\ref{ch:planet-and-landscape}). That explanation has not been
+tested.
+
+The plants' share fails the other way. In a later budget of the same world
+the plants transpired 160--180 millimetres, about 30 per cent of the rain and so about
+30 per cent of what went back to the air, against some 60 in the field. This
+is the leaf area again: the model's canopy is a tenth of a real meadow's
+(Chapter~\ref{ch:plants-and-light}), and with few leaves the soil lies bare
+to the sun.
+
+The present world lies at 30°\,N with the same rain and about 1\,400
+millimetres of thirst. Its aridity index is 2.5, a dry climate, in which the
+curve expects 7 per cent of the rain to run off.\note{the water budget of
+the current world at 30°\,N has not been measured; needs a run of a few
+years with the budget probe} The climate normals were taken for one latitude
+and the sun for another (Chapter~\ref{ch:climate}), and nowhere does it show
+as plainly as in the water.
+\end{inmodel}
 
 \section{Soil water}
 
@@ -30,9 +125,52 @@ through it under gravity for a day or two, until what remains is held by the
 fine pores and the surfaces of the grains. That amount is the soil's
 \emph{field capacity}. Plants then draw the water down, and what is left is
 held ever more tightly, until the roots can pull no more: the \emph{wilting
-point}. The difference between the two, over the depth of the roots, is the
-water a plant can use, which the FAO manual calls the total available water
-\parencite[eq.~82]{allen-1998}:
+point}.
+
+What holds the water is the same pair of forces that draws it up a thin
+glass tube: the attraction of water molecules for one another and their
+attraction to solid surfaces \parencite[p.~16]{heath-1983}. The finer the
+pore, the stronger the hold. Above a water table, water rises about 125
+millimetres in coarse sand, 400 in fine sand and a metre in silt
+\parencite[p.~16]{heath-1983}. A soil is a tangle of pores of every size,
+and as it dries it empties them in order, the widest first. Gravity can
+empty only the widest; a root, which can pull far harder than gravity, goes
+on to finer ones; the finest of all, and the films on the grains, nothing
+living can empty.\note{pore sizes at the two limits (about 9 and 0.2
+micrometres) are my own calculation from the capillary law; cite a soil
+physics text before stating them}
+
+That is why clay is a poor provider although it holds the most water. Half
+the volume of a clay is pore space, but only 2 per cent of its volume drains
+freely and 48 stay behind; in a sand a quarter is pore space, of which 22
+drain and 3 stay \parencite[p.~9]{heath-1983}. The clay's pores are too fine
+for gravity and mostly too fine for roots as well. The water a plant can use
+is greatest in the soils in between.
+
+The two limits have a history, and it is more modest than the textbooks'
+crisp definitions suggest. In 1912 Lyman Briggs and Homer Shantz grew plants
+in sealed pots of soil until they wilted and measured the water that was
+left. It ranged from 1 per cent of the soil's dry weight in coarse dune sand
+to 30 or more in the heaviest clays, and the surprise was how little the
+plant mattered: differences between species were ``much less than have
+heretofore been supposed'' and almost nothing beside the difference between
+soils \parencite[pp.~7, 73--74]{briggs-1912}. The wilting point is a property
+of the soil. The figure that is quoted today, a suction of 15 atmospheres,
+came later, with a laboratory apparatus that could press the water out of a
+sample; the manual of the United States Salinity Laboratory recommended it
+in 1954 as an index ``for all practical purposes''
+\parencite[pp.~22--23]{richards-1954}. The upper limit is less firm still.
+The same manual gives a third of an atmosphere as a laboratory stand-in for
+field capacity, and says in so many words that ``no generally satisfactory
+laboratory method has been found'' for it, because how much a soil holds
+after rain depends on the whole profile and on how deeply it was wetted
+\parencite[pp.~22--23]{richards-1954}. Field capacity is a useful
+convention, not a constant of nature, and soil physicists still say so
+\parencite{twarakavi-2009,assouline-2014}.
+
+With that caution, the difference between the two limits, over the depth of
+the roots, is the water a plant can use, which the FAO manual calls the
+total available water \parencite[eq.~82]{allen-1998}:
 \begin{equation}
   \mathrm{TAW} = 1000\,(\theta_{\mathrm{FC}} - \theta_{\mathrm{WP}})\,Z_r ,
 \end{equation}
@@ -75,14 +213,37 @@ capacity, the FAO's threshold for pasture; by the decomposers of the next
 chapter, which work slowly in dry soil; and by the image
 (Chapter~\ref{ch:image}).
 
+It helps to follow one cell through a dry spell. Take a cell whose soil is
+full, 150 millimetres, on the morning after a rain, with leaves covering a
+fifth of the ground, in a week of summer when the air's demand is 5
+millimetres a day. The bare four-fifths of the surface can lose 1.2 times
+that, so the cell evaporates 4.8 millimetres on the first day and 4.8 on the
+second. By then the surface layer has lost more than its 9 easy millimetres,
+and the brake comes on: 4.5 on the third day, 2.3 on the fourth, 1.2 on the
+fifth, 0.6 on the sixth. After a week the soil has given up 18.6 millimetres
+to the air and will give no more than 19 however long the drought lasts. The
+plants meanwhile take 0.9 millimetres a day, their fifth of the ground times
+0.9 times the demand, and they go on taking it. After a month without rain
+the cell has lost 19 millimetres from its surface and 27 through its leaves,
+and still holds 104. Stress begins at 60, two and a half months into the
+drought.
+
+The same sums explain where most of the model's rain goes. The rain falls on
+134 days of the year (Chapter~\ref{ch:climate}), so that a rainy day brings
+4 millimetres on average and comes every third day or so. Four millimetres
+do not fill a soil that is below capacity; they wet the surface layer, and
+the surface layer gives them back at the full rate within a day. Under a
+sparse canopy most showers never get past the top ten centimetres. Only a
+run of wet days carries water down to where roots and groundwater can have
+it.
+
 The liberties are large and simple. The soil is the same everywhere, with no
 texture, depth or rooting depth that differs from place to place, and this is
 the main reason moisture varies so little across the model's landscape. There
 is a single layer, and no water rises into it from below. All rain soaks in
 as long as there is room: the overland flow that runs off when rain falls
-faster than the ground can take it\note{source needed: Horton overland flow,
-a hydrology textbook} does not exist, only runoff from soil that is already
-full. There is no snow, no frozen ground and no spring flood. And every run
+faster than the ground can take it does not exist, only runoff from soil
+that is already full (see the section on how runoff begins). There is no snow, no frozen ground and no spring flood. And every run
 begins with the soil at capacity, an assumption rather than an equilibrium.
 \end{inmodel}
 
@@ -115,6 +276,27 @@ standard field of grass.
 
 \figplaceholder{15-3}{After a rain: the surface layer dries day by day;
 evaporation runs at full rate for the first 9 millimetres and stops at 19.}
+\begin{table*}[tbp]\centering\footnotesize
+\caption{The water budget, step by step. Each row is the model after one
+more mechanism had replaced a number set by trial. Millimetres per year over
+the land, and the plants' yearly production; two runs each, years 90--100,
+in an older world at 48°\,N with 551 millimetres of rain. A dash marks what
+was not recorded.}\label{tab:15-staircase}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+step & soil evaporation & transpiration & to the sea & production (g/m$^2$) \\
+\midrule
+before water had units & 434 & 95 & 2 & 58 \\
+millimetres, and a soil of 150 mm & 373 & 153 & 0 & 87 \\
+the surface layer, with rain as daily drizzle & 505 & 42 & 0 & 27 \\
+rain on some days only & 450--459 & 62--74 & 0 & 39--45 \\
+the price of water from the air's demand & 470--478 & 28--33 & 9--15 & 140--161 \\
+rain with a season & 419--431 & 44--45 & 41--55 & 195--198 \\
+humidity and wind & 395--409 & --- & 64--78 & 194--198 \\
+groundwater & --- & 129--146 & 3--6 & 219--226 \\
+\bottomrule
+\end{tabular}
+\end{table*}
 \begin{inmodel}[Built]
 The model follows the FAO's two coefficients. Bare soil evaporates at 1.2
 times the reference while its surface is wet, the FAO's ceiling, times the
@@ -129,16 +311,38 @@ reference, the FAO's figure for shallow open water. Plants transpire up to
 cent of capacity. What the water buys them is the subject of
 Chapter~\ref{ch:plants-and-light}.
 
-Each piece replaced a calibrated number, and one step teaches something.
-The surface layer, added on its own, made matters worse: soil evaporation
-rose to 92 per cent of the rain and production fell to a third. The model's
-rain fell as a drizzle every day, so the crust never formed. The missing
-mechanism lay not in the soil but in the weather: rain that falls on some
-days and not on others (Chapter~\ref{ch:climate}). Once it was in place, the
-plants' share rose step by step; in the last full budget, from an older world
-at 48°\,N, they transpired 160--180 millimetres a year, and production was
-nearly four times what it had been before the water had units.\note{a full water budget for the current
-world at 30°\,N has not been measured}
+Each piece replaced a number that had been set by trial, and the pieces went
+in one at a time, each with a measurement of what it did.
+Table~\ref{tab:15-staircase} is the record, and it does not read as steady
+progress.
+
+At the start water had no unit. The numbers for rain, soil and evaporation
+had been tuned against one another until the plants grew, and when they were
+at last compared with real rain, water turned out to be four to six times
+too dear for the plants and the soil's store two and a half times too small.
+Giving everything millimetres and the soil the FAO's 150 was the first step,
+and production rose by half.
+
+The second step made matters worse. The surface layer was added exactly as
+the FAO describes it, and soil evaporation rose to 92 per cent of the rain
+while production fell to a third. The mechanism was right and the world
+around it was wrong: the model's rain fell as a drizzle every day, so the
+surface was always freshly wet and the protecting crust never formed. The
+missing piece lay not in the soil but in the weather, and the third step was
+rain that falls on some days and not on others (Chapter~\ref{ch:climate}).
+It would have been easy, after the second step, to conclude that the surface
+layer was a mistake and take it out again.
+
+The fourth step is the largest in the table. Until then a plant paid a fixed
+amount of water for each kilogram it grew, and the amount was nine times too
+high: about 1\,750 kilograms of water per kilogram of dry matter, where
+field crops pay 180 to 300. When the price was derived from the air's demand
+instead (Chapter~\ref{ch:plants-and-light}), it came out at 200, the plants
+used less water than before, and production more than tripled. The later
+steps gave the rain a season, let humidity and wind into the air's demand,
+and replaced the soil's drain with groundwater, of which more below. By the
+end production was nearly four times what it had been before the water had
+units, and no number in the chain was tuned to get it there.
 
 The liberties: the shade of the leaves on the soil is the same number as
 their interception of light; no rain is caught on leaves and evaporated from
@@ -146,10 +350,85 @@ there; and transpiration is one potential for the whole region, divided
 among the cells by their cover and soil water.
 \end{inmodel}
 
+\section{How runoff begins}
+
+A stream rises within hours of a storm. For most of the twentieth century
+the explanation was the one Robert Horton gave in 1933: the soil can take in
+water only at a certain rate, and rain that falls faster than that runs off
+over the surface \parencite{horton-1933}. The rates are easy to believe. A
+mature forest on sandy soil takes in about 25 millimetres an hour, a clay or
+silt a few millimetres, a pavement nothing \parencite[p.~5]{heath-1983}.
+Horton's sheet of water running downhill became the basis of engineering
+hydrology.
+
+The difficulty was that in vegetated country almost nobody saw it. At the
+Coweeta forest in the southern Appalachians the streams answered rain
+quickly ``with seemingly no overland flow'' except at the very edge of the
+channel, and in 1967 John Hewlett and Alden Hibbert proposed turning the
+assumption round: suppose that all the flow goes through the soil until
+there is evidence otherwise. They went through two hundred catchment-years of
+records from fifteen small forested catchments; in none of them did more than a
+third of the stream's water come as quick flow after storms
+\parencite[as recounted by][pp.~288--291]{mcdonnell-2009}. Three years later
+Thomas Dunne and Richard Black, working on gentler ground in Vermont, found
+water running over the surface after all, but only on the small part of the
+catchment where the water table had risen to the surface. Rain that falls on
+ground already full has nowhere to go. Those patches, along the streams and
+in the hollows, grew through a storm and through a wet season and shrank
+again \parencite{dunne-1970}. The stream is fed from a \emph{variable source
+area}, and what runs off is decided less by how hard it rains than by how
+full the ground already is.
+
+Keith Beven, looking back at Horton's own measurements, concluded that
+Horton can seldom have seen his mechanism at work on his own experimental
+ground: widespread overland flow would have occurred there once in two to
+five years \parencite[p.~854]{beven-2021}. His theory still has its places,
+semi-arid land with bare, crusted soil among them, but how far it reaches
+has never been established \parencite[pp.~861--863]{beven-2021}. And the
+water that comes down the stream in the storm is, in many catchments, mostly
+not that storm's rain. It is older water, which the new rain has pushed out
+of the ground \parencite[p.~862]{beven-2021}.
+
+\begin{inmodel}[Built]
+The model has runoff of one kind only: from soil that is full. Rain is added
+to the cell's store, and what exceeds the capacity goes down to the
+groundwater and from there, over days, to the stream. However hard it rains,
+nothing runs over ground that has room. For vegetated land that is the side
+of the argument the field hydrologists came down on, though the model
+reached it by leaving something out rather than by putting something in.
+
+What it lacks is the rest of the picture. Water does not move sideways
+through the model's soil, so no slope feeds the hollow at its foot, and the
+wet patches along the streams exist only in so far as passing water soaks
+back in (below). There is no water table that rises to the surface. And in
+the dry climate of the present world, where Horton's mechanism would have
+its best claim, the model has no crust and no cloudbursts: a rainy day's
+rain is spread over the day.
+\end{inmodel}
+
 \section{Groundwater}
 
 Water that sinks past the roots fills the groundwater, which lets it go
-slowly to the streams. That is why streams run between rains. Hydrologists
+slowly to the streams. That is why streams run between rains.
+
+Slowly is the word. Water in the ground moves through the pores, driven by
+the slope of the water table, and Ralph Heath's primer for the United States
+Geological Survey gives two worked examples: 0.3 metres a day through coarse
+sand under a gentle slope, and through clay, under a slope a hundred times
+steeper, seven millimetres a year. The speed of groundwater, he remarks, ``is
+greatly overestimated by many people''; it is better pictured as the water
+in the middle of a very large lake drained by a very small stream
+\parencite[p.~25]{heath-1983}. Taken over the whole Earth, the groundwater in
+the upper two kilometres of the crust is replaced once in some thousands of
+years \parencite[table~1]{befus-2017}.
+
+Yet about a third of the water in the world's rivers fell as rain less than
+two or three months earlier \parencite[p.~126]{jasechko-2016}. Both things
+are true. The young water comes from a sliver of the ground, close to the
+streams, and the rest waits for years or decades. And a stream can rise
+within hours of a storm without any of the storm's water having reached it,
+because what travels fast through wet ground is pressure, not water: rain
+entering at the top of a slope pushes old water out at the bottom. Hydrologists
 call this slowly varying part of a stream's flow the \emph{baseflow}: the
 share that comes from groundwater, lakes, wetlands and melting snow
 \parencite[pp.~7843--7844]{beck-2013}. When the rain stops, the baseflow
@@ -161,10 +440,12 @@ reservoir, in which the outflow $Q$ is proportional to what is stored, $S$:
 so that the store empties exponentially \parencite[eq.~1]{beck-2013}.
 
 Hylke Beck and his colleagues estimated $\kappa$ for 3\,394 catchments
-around the world. In temperate climates without a dry season the median was
-0.08 per day; in climates with a cold winter, 0.05
-\parencite[table~4]{beck-2013}. At
-0.08 per day, half of a groundwater store has drained in about nine days.
+around the world and mapped it by climate. In temperate climates without a
+dry season the median is 0.08 per day; in climates with a cold winter, 0.05;
+in the tropical rainforest, 0.05. Dry climates are another matter: 0.17 in
+steppe and 0.27 in desert \parencite[table~4]{beck-2013}. At 0.08 per day,
+half of a groundwater store has drained in about nine days; at 0.27, in less
+than three. Where rain is rare the streams are flashy, and soon dry.
 
 \begin{inmodel}[Built]
 Every cell of land has a groundwater store, in millimetres. Water
@@ -181,9 +462,11 @@ been saturated (Chapter~\ref{ch:nutrients}).
 
 The liberties: the groundwater is one store per cell. It does not flow
 sideways and has no water table, so it cannot pass beneath a watershed or wet
-a valley floor from below. One $\kappa$ serves all cells and climates,
-although the current world at 30°\,N belongs to another of Beck's
-classes.\note{source for $\kappa$ in a drier climate (Köppen B)} And there is
+a valley floor from below. One $\kappa$ serves all cells and climates.
+It is Beck's value for a moist temperate climate, and the present world at
+30°\,N is a dry one, for which his medians are two to three times
+higher.\note{which Köppen class the current world falls in has not been
+worked out; if steppe, $\kappa$ = 0.17 per day} And there is
 no deep groundwater, with residence times of years to centuries.
 \end{inmodel}
 
@@ -202,11 +485,28 @@ in][p.~1]{perron-2008}. Lakes fill the hollows until the water reaches the
 lowest point of their rim and spills on. They are reservoirs, and traps for
 whatever the water carries.
 
+Once in a channel, water is quick. Luna Leopold and Thomas Maddock gathered
+the measurements of about a hundred American gauging stations in 1953; at
+ordinary flow the water moved at between 0.2 and 1.5 metres a second, and at
+about half a metre a second at the middle station
+\parencite[appendix~A]{leopold-1953}.\note{read from a scanned table, 65 of
+about 100 rows; check before print} Half a metre a second is 43 kilometres a
+day. They also overturned something every walker knows. A mountain brook
+looks faster than a lowland river, and it is not: speed increases
+downstream, because the growing depth more than makes up for the gentler
+slope \parencite[p.~14]{leopold-1953}. The rule behind this is the one
+engineers call Manning's formula, in which the speed of water in a channel
+grows with its depth and with the square root of its slope and falls with
+the roughness of the bed \parencite{arcement-1989,schulze-2005}. Width,
+depth and speed all grow as powers of the flow; at a single station, as a
+river rises, its depth grows as the flow to the power 0.40
+\parencite[p.~9]{leopold-1953}.
+
 Lakes are more common than most maps suggest. Mathis Messager and colleagues
 counted 1.42 million natural lakes larger than ten hectares, covering 1.8 per
 cent of the land, with a shoreline four times as long as the coast of the
-sea; the median time water stays in them is 456 days
-\parencite{messager-2016}. Counting down to ponds of two thousand square
+sea. The median time water stays in them is 456 days, the mean five years,
+and in Lake Baikal 375 years \parencite[pp.~4--5]{messager-2016}. Counting down to ponds of two thousand square
 metres, Charles Verpoorter and colleagues found 117 million, covering 3.7 per
 cent of the land outside the ice sheets \parencite{verpoorter-2014}.
 
@@ -216,11 +516,24 @@ lake.}
 \begin{inmodel}[Built]
 The drainage network is computed once, when the world is created, because
 the terrain does not change. It is built in four steps, each a standard
-method for elevation models.\note{source needed: priority flood and steepest
-descent, e.g.\ Barnes et al.\ 2014 (not checked)} A \emph{priority flood}
-works inward from the sea and from the edge of the region and gives each cell
-the lowest height it could have and still have a way out that never climbs;
-where that filled height lies above the ground, there is a lake. Each cell is
+method from the craft of reading rivers out of elevation maps. That craft
+has a difficulty at its centre: every measured or generated terrain is full
+of hollows, and water sent downhill cell by cell stops in the first one. In
+1988 S.~K. Jenson and J.~O. Domingue made the remedy routine: raise each
+hollow to the lowest point of its rim, so that every cell has a way out,
+then give each cell a direction towards its steepest neighbour, then count
+how many cells drain through each \parencite{jenson-1988}. The filling was
+slow until it was noticed, several times independently, that the whole map
+can be flooded inward from its edges in a single pass if the lowest cell on
+the advancing shoreline is always taken next. Richard Barnes and his
+colleagues traced the idea back to 1989, gave it its name, the
+\emph{priority flood}, and wrote it down in twenty lines
+\parencite{barnes-2014}.
+
+The model's priority flood works inward from the sea and from the edge of
+the region and gives each cell the lowest height it could have and still
+have a way out that never climbs; where that filled height lies above the
+ground, there is a lake. Each cell is
 given a direction of flow, towards the steepest of its six neighbours. The cells are put in order from source to mouth, so that one sweep gathers
 everything. And the cells of each lake are sorted by height with their
 accumulated volume, so that the lake's level follows from how much water it
@@ -241,13 +554,29 @@ at the level its store gives, and a cell is a channel when more than twenty
 cells' worth of average rain passes through it in a day. The channels lie in
 the valleys and grow after wet spells.
 
+A lake's level was for a time the most visible error in the model. The
+lakes' volumes are kept in millimetres and the terrain in units of ten
+metres, and for a stretch of the model's history the one was added to the
+other without conversion. Every lake stood ten thousand times too high above
+its rim: on average 70 metres deep, the deepest 1\,375. No test failed,
+because the water balance still closed. The error was found in the image,
+where the lakes stood as plateaus with vertical sides
+(Chapter~\ref{ch:image}). With the unit put right the average depth was 8
+centimetres and the greatest one metre, and the animals, which until then
+had died out within a few years in a land largely closed to them by deep
+water, survived.\note{one run with one seed before and after}
+
 The model has too many lakes: 15 per cent of the land in the reference
 world, against 2 to 4 per cent in real landscapes and about 10 in glaciated
 ones. The terrain has not been eroded, and in nature rivers cut down the rims that would otherwise hold
 water back (Chapter~\ref{ch:planet-and-landscape}).
 
 The liberties: the reinfiltration limit, the channel threshold and the rule
-for a channel's depth are calibrated or chosen, not derived. The lakes start full
+for a channel's depth are calibrated or chosen, not derived. The depth grows
+as the flow to the power 0.4, which happens to be Leopold and Maddock's
+exponent for a river rising at one station, but the model's figure was set
+to keep the channels' depths unchanged when the units were introduced, not
+taken from them; the width of a channel is not modelled at all. The lakes start full
 and have no life of their own, no layers and no ice. The sea takes and gives
 nothing back. Water that leaves the region never returns, and no river
 enters it from outside.
@@ -260,8 +589,8 @@ each cell.}
 \section{Why water is solved at equilibrium}
 
 Water in nature moves at two very different speeds. In a stream it flows at
-between half a metre and a few metres a second,\note{source needed: typical
-stream velocities} and crosses a landscape a few kilometres wide in hours.
+about half a metre a second and crosses a landscape a few kilometres wide in
+an hour or two.
 Stored water keeps another clock. The soil is governed by the weeks between
 rains; groundwater drains with a half-life of about nine days; a lake keeps
 its water for more than a year. Nature has, in effect, a fast hydrology for
@@ -269,7 +598,16 @@ what flows and a slow one for what is stored.
 
 The obvious way to simulate it, and the way of many games, is to let each
 cell pass water to its neighbours at every step. But such a scheme has a
-speed limit built in: in one step, water moves at most about one cell. The model's cells are ten metres
+speed limit built in: in one step, water moves at most about one cell. The
+limit is older than the computer. In 1928 Richard Courant, Kurt Friedrichs
+and Hans Lewy, writing pure mathematics, showed that a calculation on a grid
+cannot follow a wave if the wave travels more than one mesh in one step of
+time: the true answer at a point then depends on places the calculation has
+not yet looked at, and no refinement of the grid will make it converge
+\parencites{courant-1928}[p.~228]{courant-1967}. Their paper was translated
+into English for the users of computers almost forty years later, and the
+condition has carried their initials since
+(Chapter~\ref{ch:space-and-time}). The model's cells are ten metres
 across and its water is updated once a day. A river that in nature crosses
 the region in an afternoon would need the better part of a year, held back by
 nothing but the arithmetic. To let water move at its proper speed, the step
