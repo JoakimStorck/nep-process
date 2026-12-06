@@ -2,8 +2,9 @@
 
 Drafts are written from the material notes (`material/NN-….md`, in Swedish)
 and the model's documents, and then reworked by the author into his own
-voice. The reference chapter is `chapters/17-plants-and-light.tex`: read it
-before writing.
+voice. The reference chapters for depth and tone are
+`chapters/15-water.tex` and `chapters/14-climate.tex`: read one before
+writing.
 
 ## Voice and reader
 
@@ -19,6 +20,120 @@ before writing.
   teaches something. Never a chronicle of patches.
 - Be honest about what is missing or uncertain, briefly and without
   apology.
+
+## Language
+
+*Proposed 6 December 2026, drawn from how the drafts are written; the author
+decides. Where a rule here and the author's own text disagree, the author's
+text wins and the rule is changed.*
+
+### Spelling and usage
+
+- British spelling with **-ise** (organise, colonise, recognise), *metre*,
+  *colour*, *grey*, *programme* (but a computer *program*), *modelling*,
+  *per cent* in two words and never the sign in running text.
+- Single quotation marks are not used; quotations stand in double marks
+  (` ``…'' `), with the full stop outside unless it belongs to the quotation.
+  A quotation is word for word from a source that has been read.
+- The dash is the unspaced em dash (`---`) for an aside---like this---and
+  the en dash (`--`) for ranges and pairs: 2--3 per cent, the
+  Lotka--Volterra equations. At most one pair of dashes in a sentence.
+- No serial comma, except where a list would otherwise be misread.
+- *That* for a clause that defines, *which* after a comma for one that adds.
+- Numbers one to ten in words when they count things, figures when they
+  measure (three plants, 3 metres). Decimal point, never comma. Always a
+  unit, and the same unit for the same quantity throughout the book.
+- Species by English name; the Latin name once, in italics, at first
+  mention, if it matters.
+
+### Sentences
+
+- Plain declarative sentences, the main clause first. The drafts run at
+  about twenty words a sentence; a paragraph should mix shorter ones in.
+  Break a sentence that needs two semicolons.
+- Active voice with the real agent as subject: *water runs downhill*, *the
+  model moves a tenth of the surplus each day*, *Monsi and Saeki carried a
+  light meter*. The passive only when the agent does not matter.
+- One idea a paragraph, and the paragraph's first sentence says what it is
+  about. No summary sentence at the end that repeats the paragraph.
+- A technical term is explained where it first appears and set in
+  `\emph{…}` there, once. After that the same word is used every time:
+  do not vary terms for elegance (not *leaf area index*, then *foliage
+  density*, then *canopy cover*).
+- No sentence that only announces the next ("Let us now turn to…"), no
+  rhetorical questions in a row, no exclamation marks.
+
+### Tense and person
+
+- **Nature** in the present: *a plant opens its stomata*.
+- **History** in the past, with the year and the person: *in 1855 Pratt
+  worked out*.
+- **The model as it is** in the present: *each cell holds*. **What was
+  measured** in the past, with the run it came from: *over 150 years the
+  share fell to*.
+- **The reader** is not addressed as *you* except in a thought experiment
+  (*stand on a hill thirty metres high*). The impersonal *one* is kept
+  rare.
+- **The author** is *I*, in the foreword and wherever the building of the
+  model is told: what was tried, what failed, what surprised. That is where
+  the book gets its personal voice. *We* means the author and the reader
+  following an argument together, never a team. *(To be settled with the
+  author: the drafts are almost wholly impersonal today.)*
+
+### Nature and model kept apart
+
+- A sentence is about the world or about the model, and the reader must
+  never wonder which. Outside the boxes, anything about the model says so:
+  *the model's plants*, *in the model*.
+- Animals and plants in the model do things; they do not want, know or
+  decide unless the text has said what that means in the mechanism.
+  *The animal moves towards the herd* rather than *the animal feels
+  lonely*, except where the model has a quantity by that name and the text
+  has introduced it.
+- Claims are graded by what carries them: *is* for what is measured and
+  sourced, *is thought to* or *the evidence suggests* where the sources
+  disagree, *in the model* for what only the model shows. One hedge a
+  claim, never two.
+
+### Words to avoid
+
+- Emphasis that adds nothing: *very*, *really*, *quite*, *extremely*,
+  *incredibly*, *simply*, *obviously*, *of course*, *it is important to
+  note that*, *interestingly*.
+- Hype: *revolutionary*, *groundbreaking*, *stunning*, *powerful*,
+  *cutting-edge*.
+- Programmer's words in running text: *implement*, *parameter* (say what
+  the number is), *output*, *run-time*, *array*, except in Part I where they
+  are the subject and are explained.
+- Vague quantities where a number exists: *a lot*, *huge*, *tiny*,
+  *significant* (keep it for statistics).
+
+### English written by a Swede
+
+Things worth a second look, because Swedish pulls the other way:
+
+- **False friends:** *eventually* (till slut, not eventuellt), *actual*
+  (verklig, not aktuell), *control* (styra, not kontrollera = *check*),
+  *consequent* (not konsekvent = *consistent*), *fabric* (not fabrik),
+  *sympathetic*, *overtake*.
+- **Prepositions:** *different from*, *depend on*, *consist of*, *at a
+  rate*, *on a scale*, *in the 1970s*, *for forty years* (not *since*
+  forty years).
+- **Articles:** abstract and mass nouns take none in English (*evolution
+  works on variation*, *nature*, *life*, *society*), where Swedish often
+  has the definite form.
+- **Tense:** *I have wanted this since I was ten* (still true) against *I
+  wanted it then* (over). No present for the future (*I will show*, not *I
+  show later*).
+- **Sentence joins:** two main clauses take *and*, a semicolon or a full
+  stop, not a comma. A *because*-clause is not a sentence of its own.
+- **Word order:** the adverb before the main verb (*it often rains*), and
+  no verb-second after an opening phrase (*In 1953 two botanists
+  carried…*).
+- **Compounds:** English writes most of them apart or hyphenates before a
+  noun (*leaf area index*, *a two-column page*).
+- **Register:** contractions (*didn't*, *it's*) belong to the foreword and
+  the personal passages, not to the exposition.
 
 ## Shape of a chapter
 
@@ -62,10 +177,18 @@ before writing.
 - Cite with biblatex: `\textcite{key}` or `\parencite[table~5]{key}`,
   `\parencite[p.~553]{key}`, `\parencite[eq.~1]{key}`. The key is the refs
   file name without extension (`muller-2013`). **Only keys that exist in
-  `references.bib`** — check with `grep -c '{key,' references.bib`.
-- A claim not backed by a source in `refs/`: write it if it is standard
-  knowledge and mark it `\note{source needed: …}`. Never invent a citation
-  key or bibliographic detail.
+  `references.bib` or `book-extra.bib`.**
+- A claim without a source: write it if it is standard knowledge and mark
+  it `\note{source needed: …}`. Never invent a citation key or
+  bibliographic detail.
+- A source is not checked until its full text lies in `refs/` and the
+  passage has been read against it; until then it carries a mark in the
+  draft. The procedure is in `README.md` under *Collecting and checking
+  sources*.
+- Say what a source did and found, with the number and where it stands
+  (page, table, equation). Do not attribute to a source what was computed
+  from it: write that it follows from the source's figures, and mark the
+  calculation with a `\note`.
 - The material notes mark general knowledge as "[allmän kunskap — källa
   behövs]"; carry that over as `\note{source needed}`.
 
@@ -95,10 +218,11 @@ Chapters are labelled `ch:` plus the file name without number:
 
 ## Length
 
-The book aims at 150–160 pages in its two-column format, about 70 000
-words. Each chapter has a word budget (see OUTLINE.md); keep within ±10 %.
-Cut detail before cutting nature: the comparison with the real world is the
-point.
+Length is not a constraint for now (the author's decision, 6 December
+2026): chapters are deepened first, and the book is cut afterwards if it
+needs it. The word budgets in OUTLINE.md are a first sketch, not a limit.
+When something must go, cut detail before cutting nature: the comparison
+with the real world is the point.
 
 ## Working notes
 
