@@ -1200,6 +1200,59 @@ och E5 bygger på, inte en vinst i sig. Det som tar bort transporten:
 - planen som arrayer till rörelsens kärna, i stället för ett `ActionPlan`
   per djur.
 
+**Lagringen: ska allt ligga i arrayer från början?** (*Mätt* 6 december,
+användarens fråga efter E4a; vägvalet *Förslag*.) Tre mätningar med
+3 000 djur:
+
+1. *Insamlingen går inte att snabba upp i Python.* `operator.attrgetter`
+   över listan av djur, alltså slingan i C, tar 1,76 µs för 23 fält, lika
+   mycket som Python-slingan. `np.array` över raderna tar 0,5 µs till.
+   Golvet är omkring 75–100 ns per fält och djur så länge fälten är
+   attribut på objekt. Bara arrayer som äger fälten tar bort det.
+2. *Vad Python läser* (`runs/takter/lasningar.py`, per djur och tick):
+
+   | | fältläsningar | metoduppslag | skrivningar |
+   |---|---|---|---|
+   | `Agent` | 267 | 37 | 41 |
+   | `Body` | 138 | 51 | 7 (kärnan skriver genom `__dict__`) |
+
+   De mest lästa: `body` 56, `pheno` 27, `Body.alive` 26, `AP` 23,
+   `Body.M` 23, `x` och `y` 17,5 var, `M_slow` och `M_fast` 13 var,
+   `store_slot` 12, `id` 10, `heading` 9.
+3. *Vad en läsning kostar:* attributet 9 ns, en lista 10 ns, `array[i]`
+   36 ns, en egenskap som läser arrayen 50 ns.
+
+Slutsatser:
+- Ett djurtick kostar omkring 120 µs. De 405 läsningarna är 4–8 µs av
+  dem. Kostnaden är alltså inte var talen ligger, utan att Python kör
+  per djur. En kärna gör samma räkning på omkring 1 µs.
+- Flyttas alla fält till arrayer medan Python fortfarande läser dem blir
+  varje läsning 30–40 ns dyrare: omkring 12–16 µs per djurtick, alltså
+  10–13 % långsammare. Det är samma tal som 0413 kom fram till.
+- Kroppen ensam går jämnt upp: insamlingen och tillbakaskrivningen för
+  kärnan (omkring 80 fält, 4 µs) mot 138 dyrare läsningar (omkring 5 µs).
+- Vinsten kommer alltså först när ett pass både äger sina fält i arrayer
+  och räknas helt i en kärna. Varje mellanläge kostar: kärna utan
+  ägarskap betalar insamlingen (E4a), ägarskap utan kärna betalar
+  läsningarna.
+
+Två ordningar leder till samma mål:
+
+| | (a) kärnorna först, som hittills | (b) lagringen först |
+|---|---|---|
+| varje steg | bitlikt, referensvägen står kvar | bitlikt; referensvägen läser genom egenskaper |
+| farten under vägen | oförändrad per steg (E4a: ±1 %) | 10–13 % långsammare först, sedan full vinst per pass som blir kärna |
+| kod som kastas | insamling och tillbakaskrivning per pass | egenskaperna på `Agent` och `Body`, när sista läsaren är borta |
+| risk | vinsten syns först vid E5, och varje kärna byggs två gånger (med och utan insamling) | en stor omläggning tidigt; slotindex återanvänds, så raderna måste följa store |
+
+Förslag: (b), kolumngrupp för kolumngrupp i en float64-tabell per slot
+bredvid store (läge och kurs, kroppens tillstånd, beslutens tillstånd,
+fenotypen och parametrarna som matris), med `lasningar.py` som mätning av
+vad varje grupp kostar innan den flyttas. Skälet är att målet är beslutat,
+att E4a visade att (a) inte ger något mätbart före E5, och att (a) skriver
+transportkod som sedan ska bort. Det som inte är tal (flockens minnen,
+anspråkens namn) får arrayform i samma ordning som i (a).
+
 **Läget 6 december** (3 000 grundare i `oppen6-256`,
 `runs/takter/cprofmanga.py`, efter 0431): omkring 380 ms per tick.
 

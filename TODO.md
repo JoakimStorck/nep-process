@@ -773,7 +773,7 @@ och med sluttillståndet bitvis.
 
 | beslut | paket | var det står |
 |---|---|---|
-| E4a gav ingen vinst med 3 000 djur, för att tillståndet bärs till och från kärnan. Fortsätta med E4b–E4c i samma form (mer i kärnan, mer att bära), eller först ge det insamlingen bär arrayform (`hunger`, kroppens djup, sektorfälten, planen)? Claude föreslår det senare. | P12 | `docs/varldens-skala.md` 2.5, "E4a byggt" |
+| P12:s ordning efter E4a. Insamlingen går inte att snabba upp i Python (75–100 ns per fält och djur), och arrayer som äger fälten gör Pythons läsningar 30–40 ns dyrare (10–13 % långsammare tills passen är kärnor). (a) kärnorna först som hittills, utan mätbar vinst före E5, eller (b) lagringen först, kolumngrupp för kolumngrupp, långsammare under vägen men utan transportkod? Claude föreslår (b). | P12 | `docs/varldens-skala.md` 2.5, "Lagringen" |
 | granskningens åtgärdslista: H0–H6 klara (0282–0286), 0281 avvisad; H7–H11 i P4 (skissat i geologin 7.10, bygget godkänt 1 december); H12 har källa (Reich 2008) | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
