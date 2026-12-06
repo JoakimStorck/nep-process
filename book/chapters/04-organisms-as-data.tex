@@ -21,11 +21,13 @@ creature a class of its own: a grass, a rabbit, a fox, each with its own
 rules. The alternative is a single description for everything alive, in
 which the difference lies in the values of a number of properties. It is
 the same thought as the \emph{trait-based ecology} that describes a plant
-community not by its species but by leaf thickness, seed size, wood
-density \parencite{mcgill-2006, violle-2007}.
-Game engines arrived at something similar from another direction, building
+community not by its species but by its
+traits \parencite{mcgill-2006, violle-2007}: leaf mass per area, seed
+mass, wood density \parencite{westoby-1998, wright-2004, chave-2009}.
+Game engines arrived at something similar from another
+direction \parencite{martin-2007}, building
 each entity from components instead of from a family tree of
-classes \parencite{martin-2007, nystrom-2014}.
+classes \parencite{nystrom-2014}.
 
 \begin{inmodel}[Built]
 The project's founding document says that the world does not contain
@@ -55,11 +57,14 @@ other keeps an array per property, with all individuals side by side: a
 structure of arrays. A computation that needs two properties of every
 individual reads, in the second layout, just those two arrays, contiguous
 in memory, and the processor's cache and its instructions for doing
-several additions at once can be used to the full \parencite{drepper-2007, fabian-2018, acton-2014}. It is the reasoning behind
-column-oriented databases, and in a language like Python the gain is
-larger still, because every visit to an object passes through the
-interpreter while an operation on a whole array runs in compiled
-code \parencite[p.~358]{harris-2020}.
+several additions at once have something to work
+with \parencite{drepper-2007, fabian-2018}. The gain is there only when
+the fields really are read apart; columns are not friendly to the cache
+in themselves. It is the reasoning behind
+column-oriented databases \parencite{stonebraker-2005}, and in a
+language like Python there is a second gain, because the loop over the
+elements moves out of the interpreter and into the array
+library \parencite[pp.~358, 361]{harris-2020}.
 
 \figplaceholder{04-1}{Objects against columns: three organisms as objects,
 and the same three as rows in a table of columns, with a computation that
@@ -91,8 +96,10 @@ A table that never shrinks must reuse its rows: when an organism dies its
 row becomes free and the next one born moves in. The row is then no longer
 the same thing as the individual, and a program that confuses the two will
 one day take a newborn for the animal that died there. Game engines, which
-recycle memory in the same way, hand out separate handles for the same
-reason \parencite{gregory-2018, nystrom-2014}.\note{handles: page in Gregory 2018 not checked}
+recycle memory in the same way, hand out handles for the same
+reason: an index together with a counter that is raised each time the
+slot is reused, so that an old handle can be told from a new
+one \parencite{llopis-2010, gregory-2018}.\note{Gregory 2018 not read}
 
 \figplaceholder{04-2}{Row and identity: one row of the table reused over
 time by three different individuals.}
@@ -118,11 +125,13 @@ own.
 Finding out who is near whom by comparing every pair costs a number of
 comparisons that grows with the square of the population. Simulations
 therefore divide space into cells and keep a list of who is in each, so
-that a search touches only the nearest cells; physicists who simulate
-liquids and programmers of games do the same \parencite{allen-1987, samet-2006}. In a model of living things the local search
+that a search touches only the nearest cells; those who simulate
+liquids and programmers of games do the
+same \parencite{allen-1987, samet-2006, nystrom-2014}.\note{Allen and
+Tildesley and Samet not read} In a model of living things the local search
 is more than an economy. It is a rule about the world: Craig Reynolds's
-simulated birds respond only to neighbours within a radius, and that is
-why they flock \parencite{reynolds-1987}.
+simulated birds respond only to neighbours within a radius, and their
+flocking depends on that limited, local view \parencite{reynolds-1987}.
 
 \begin{inmodel}[Built]
 It is forbidden in the model for any biological process to run through all
@@ -141,21 +150,29 @@ the model's running time.
 What an animal perceives is built from the same index. Every cell within
 its range is gathered into one of six sectors, one for each neighbouring
 direction of the hexagonal grid, with nearer cells counting for more.
-Leaves and terrain block the view, and a call carries 47 metres
-\parencite{green-2020} (Chapter~\ref{ch:senses-and-decisions}).
+Leaves and terrain block the view, and a call carries 47 metres, reckoned from the
+source level, hearing threshold and attenuation that \textcite{green-2020}
+measured; their own estimate is about 50 (Chapter~\ref{ch:senses-and-decisions}).
 \end{inmodel}
 
 \section{Computing fast: reference path and kernel}
 
 Scientific programmers know the two-language problem: a program is first
 written in a slow, readable language and then, when it must be fast,
-rewritten in another. A compiler that turns a subset of Python into
-machine code softens the problem but does not remove it, since there are
-still two versions of the same computation \parencite{lam-2015}. And two correct versions need not agree.
+rewritten in another \parencite{bezanson-2017}. A compiler that turns a
+subset of Python into
+machine code softens the problem \parencite{lam-2015}: the fast version
+is still Python. But it is a narrower Python, written loop by loop, and
+whoever keeps the readable version beside it has two versions of the same
+computation. And two correct versions need not agree.
 Floating-point addition is not associative: the sum of a long list depends
 on the order in which it is added, and two programs that add in different
-orders may differ in the last binary digit \parencite{goldberg-1991, higham-2002}. The remedy is differential testing: run both on the
-same input and compare.\note{source needed: McKeeman 1998, ``Differential testing for software''; could not be verified}
+orders need not get the same sum. With well-behaved numbers they differ
+in the last binary digits, with ill-behaved ones in all of
+them \parencite{goldberg-1991, higham-2002}.\note{Higham 2002 read in its
+table of contents only} The remedy is what compiler writers call
+differential testing, a term coined by McKeeman in 1998: run both on the
+same input and compare \parencite{yang-2011}.
 
 \begin{inmodel}[Built]
 The model keeps two versions of its heaviest computations, on purpose. One
@@ -185,11 +202,16 @@ the plants' weekly accounts.
 
 \section{Where the time goes}
 
-Gene Amdahl pointed out in 1967 that if only part of a job can be speeded
-up, the part that cannot sets the limit: make half the work infinitely
-fast and the whole is merely twice as fast \parencite{amdahl-1967}. Donald Knuth's remark that premature optimisation is the root of all
-evil says the same thing as advice: measure first, and work on the few per
-cent of the program that carry the time \parencite{knuth-1974}.
+Gene Amdahl argued in 1967 that when work is shared among many
+processors, the part that must still be done in sequence sets the
+limit \parencite{amdahl-1967}. In its modern form the law is general:
+make half the work infinitely fast and the whole is merely twice as
+fast \parencite[p.~34]{hill-2008}. Donald Knuth's remark that premature
+optimisation is the root of all
+evil is the same arithmetic turned into advice: find the few per
+cent of the program that carry the time, and work
+there \parencite{knuth-1974}.\note{Amdahl read in its first paragraph
+only; Knuth not read, the wording and page (268?) to be checked by hand}
 
 \figplaceholder{04-7}{Where the time goes in the reference world: the cost
 of a simulated day divided among the animals' sight, decisions, movement

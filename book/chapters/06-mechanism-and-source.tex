@@ -18,14 +18,15 @@ so that they are not mistaken for results.
 \section{Mechanism before heuristic}
 
 A model that has been adjusted to give the right result for the wrong
-reason gives the wrong result as soon as conditions change. The
-hydrologist James Kirchner called the requirement getting the right
+reason is liable to give the wrong result when conditions change.
+James Kirchner called the requirement getting the right
 answers for the right reasons \parencite{kirchner-2006}. Climate
 modelling has a well-known example of the opposite. For years, coupled
 models of ocean and atmosphere were kept from drifting by an artificial
-term, the flux adjustment, which added and removed heat and water at the
+term, the flux adjustment, which added and removed heat, water and
+momentum at the
 sea surface as needed. It was a counterforce built to reach a desired
-outcome, and it was retired as the models improved \parencite{randall-2007}.
+outcome, and most models had retired it by 2007 \parencite{randall-2007}.
 
 \begin{inmodel}[Decided]
 The project's first principle reads, in full: code shall model a process,
@@ -49,13 +50,16 @@ The audit mattered because of what the work on water had just shown. Time
 after time the outcome had been decided by a constant without a source,
 and when such constants were exchanged for physics and data the vegetation
 moved by a factor of two or more. The water a plant spent per kilogram of
-growth went from 1\,740 kilograms to 200, level with the 180--300 of
-field crops \parencite{steduto-2012}.
+growth went from 1\,740 kilograms to 200, level with the 180--300 that
+follow from the water productivity of field crops
+\parencite[p.~240]{steduto-2012} at an evaporative demand of three to five
+millimetres a day.
 \end{inmodel}
 
 \figplaceholder{06-4}{The price of carbon in water before and after the
 sourceless constants were replaced: from 1\,740 to 200 kilograms of water
-per kilogram of dry matter, against the range measured in the field.}
+per kilogram of dry matter, against the range that follows from the
+water productivity of field crops.}
 
 One stand-in remains, and the rule about it is strict. Seedlings in the
 model are held back by a crowding term that does the work of a mechanism
@@ -68,15 +72,18 @@ number and behaves like a number, but it cannot be held against anything
 outside the model, and so it cannot be set wrongly in a way that anyone
 notices. The model's heights were once unitless, and the fall of
 temperature with altitude was chosen for what it did to the plants'
-growth instead of the 6.5 degrees per kilometre of the real atmosphere.
+growth instead of the 6.5 degrees per kilometre of the standard
+atmosphere \parencite[p.~223]{allen-1998}.
 
 \section{Numbers from the literature}
 
 Much of what physiology knows about animals comes as \emph{allometries}:
 power laws in body mass. Max Kleiber found in 1932 that metabolic rate
 rises with mass to the power of about three quarters, from dove to
-steer, and the same form has since been fitted to stride, lifespan, gut
-and sleep \parencite{kleiber-1932, peters-1983}. An allometry is
+steer \parencite{kleiber-1932}, and the same form has since been fitted
+to stride, lifespan and
+sleep \parencite{heglund-1988, savage-2007, peters-1983}.\note{Peters
+1983 not read} An allometry is
 an empirical line through many species, with scatter around it. And every
 number from a source has a domain of validity, the species, sizes and
 climates it was measured in. Carrying it outside that domain is a liberty,
@@ -86,26 +93,32 @@ not an anchoring.
 The sources are kept in full text beside the model, and the documents
 refer to them by file. A number read from a source is marked with where it
 stands: the equation, the table, or ``read off the figure''. A few
-examples show the range. The speed of an animal's trot is 1.09 metres per
+examples show the range. An animal's preferred trotting speed is 1.09
+metres per
 second times its mass in kilograms to the power 0.222
-\parencite[table~3]{heglund-1988}. Its need for sleep falls with mass
+\parencite[table~2]{heglund-1988}. Its need for sleep falls with mass
 \parencite{savage-2007}, and the width of its mouth rises with it
 \parencite{illius-1987}. What it costs to carry a kilogram one metre
 follows from the length of the leg
-\parencite[fig.~2A, table~4]{pontzer-2007}. Temperate grassland fixes
-0.23--0.31 grams of nitrogen per square metre and year from the air
-\parencite[table~5b]{cleveland-1999}. A stream's flow between rains decays
-by 8 per cent a day \parencite[table~4]{beck-2013}. The climate rests on
-astronomy, on the standard equation for evaporation
-\parencite{allen-1998} and on a gridded climatology of the Earth
-\parencite{new-2002}.
+\parencite[fig.~2A, table~4]{pontzer-2007}. Grassland fixes
+an estimated 0.23--0.31 grams of nitrogen per square metre and year from the air
+\parencite[table~5b]{cleveland-1999}. In a temperate climate
+without a dry season a stream's flow between rains decays by about 8 per
+cent a day \parencite[table~4]{beck-2013}. The climate rests on
+astronomy, on the standard equation for reference evapotranspiration
+\parencite{allen-1998} and on a gridded climatology of the Earth's land
+surface \parencite{new-2002}.
 
 The gaps are written down as well. The density of the model's animals has
 been compared only with a rule of thumb for which no source has been
-found, and the documents say so. Allometries measured on animals from
-tens of grams to tonnes are applied to animals of about a kilogram, well
-inside their range, but where a source does not cover the model's range
-that is noted. The audit states of itself that no page reference in it
+found, and the documents say so. Most of the allometries were measured on
+animals from
+tens of grams to hundreds of kilograms or more and are applied to animals
+of about a kilogram, well
+inside their range. The width of the mouth is the exception: it was
+measured on grazing ruminants from 30 kilograms up
+\parencite{illius-1987} and is carried a long way below
+them.\note{check that the documents note this extrapolation} The audit states of itself that no page reference in it
 has been made up, and candidates not yet checked are marked ``source to
 be found''.
 \end{inmodel}
@@ -119,10 +132,14 @@ model's code, to an animal moving in the image.}
 Modellers usually sort their parameters into physical constants, measured
 values, calibrated values, which have been adjusted until the model hits
 some data, and free ones. A sensitivity analysis shows which of them
-matter \parencite{saltelli-2008}. One kind of calibration
-is circular: a number tuned against the model's own behaviour, rather
-than against independent data, can only reproduce what it was tuned
-to.\note{source needed for circular calibration; Hartig et al.\ 2011 is about inference for stochastic models and does not carry it}
+matter \parencite{iooss-2015, saltelli-2008}.\note{Saltelli 2008 not
+read} A calibrated number carries a debt. Agreement with the data a model
+was tuned to is no evidence for the
+model \parencite{oreskes-1994, kirchner-2006}, and climate modellers now
+ask that the targets of tuning be stated, so that accommodation is not
+mistaken for skill \parencite{schmidt-2017}. A number tuned against the
+model's own earlier behaviour is the limiting case: it can only
+reproduce what it was tuned to.
 
 \begin{inmodel}[Built]
 Some of the model's numbers are \emph{derived} and could not be
@@ -158,10 +175,14 @@ poor. The area of a cell, no.
 
 \section{Built, measured, decided, proposed, falsified}
 
-Science advances by discarding hypotheses, and it has a bad habit of
-forgetting which ones it discarded. Negative results are seldom published;
-they end in the file drawer, and the knowledge of what does not work is
-lost and paid for again \parencite{platt-1964, rosenthal-1979}.
+Science advances by setting up hypotheses that can fail and letting
+them \parencite{chamberlin-1890, platt-1964}. It is worse at remembering
+the failures. Negative results are published less often than positive
+ones: of 2\,434 papers that said they had tested a hypothesis, 84 per
+cent reported support for it \parencite{fanelli-2010}, and the
+unpublished remainder is what Robert Rosenthal called the file
+drawer \parencite{rosenthal-1979}.\note{Platt and Rosenthal not read;
+they stand for what their titles carry}
 Software engineers meet the same problem and answer it by recording each
 decision together with its context \parencite{nygard-2011}. Ecological modellers have developed
 standard forms for describing a model and for documenting how it was

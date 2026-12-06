@@ -15,7 +15,7 @@ aguilar-2014	post	gissad
 aharonson-2001	fulltext	underlag		
 airy-1855	sammanfattning	underlag		
 allen-1987	post	gissad		
-amdahl-1967	post	gissad		
+amdahl-1967	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4
 amthor-2000	sammanfattning	underlag		
 anderson-1999	sammanfattning	underlag		
 andreassian-2019	fulltext	underlag		
@@ -85,7 +85,7 @@ chapin-2003	hamtverktyg	underlag
 chapin-2011	post	underlag		
 chow-1959	post	underlag		
 christensen-1995	sammanfattning	underlag		
-cime-testing	post	gissad		
+cime-testing	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
 cliff-1999	sammanfattning	gissad		
 codd-1968	post	gissad		
 collalti-2019	sammanfattning	underlag		
@@ -125,7 +125,7 @@ donald-1968	post	underlag
 donohue-2007	fulltext	underlag		maskingranskad 6 dec: stämmer
 doughty-2016	hamtverktyg	underlag		
 downing-2006	sammanfattning	underlag		
-drepper-2007	post	gissad		maskingranskad 6 dec: stämmer
+drepper-2007	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 4
 dunne-1970	sammanfattning	underlag		
 durant-1988	post	gissad		
 dybzinski-2011	sammanfattning	underlag		
@@ -142,7 +142,7 @@ epstein-1996	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattni
 epstein-1999	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: fulltext; s. 42 mottot med slutet "its emergence"; "candidate explanation"
 erisman-2008	fulltext	underlag		
 evenson-2003	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
-fabian-2018	post	gissad		
+fabian-2018	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4
 fatichi-2012	sammanfattning	underlag		
 feng-2013	fulltext	underlag		
 fiedler-2004	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: variabelt steg beror på bildtakten och kan explodera; interpolation mellan två tillstånd
@@ -170,7 +170,7 @@ gillespie-1977	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfatt
 ginoux-2017	fulltext	gissad		maskingranskad 6 dec: stämmer
 giorgi-2019	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3
 gleeson-2016	post	underlag		
-goldberg-1991	post	gissad		
+goldberg-1991	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4
 good-2015	sammanfattning	underlag		
 gorczynski-1920	post	underlag		
 grand-1996	post	gissad		
@@ -199,7 +199,7 @@ harel-2016	post	underlag
 harfoot-2014	fulltext	gissad		maskingranskad 6 dec: stämmer
 harper-1977	post	underlag		
 harris-2008	post	gissad		
-harris-2020	post	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad
+harris-2020	fulltext	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad; läsnivå höjd 6 dec (post → fulltext), källpass kap. 4
 hartig-2011	post	gissad		
 hatch-1966	sammanfattning	underlag		
 heath-1983	fulltext	underlag		maskingranskad 6 dec: stämmer
@@ -249,8 +249,8 @@ king-1990	sammanfattning	underlag
 kingsland-1985	post	gissad		
 kious-1996	fulltext	underlag		
 kirchner-1989	post	gissad		
-kirchner-2006	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: fulltext (refs/inkommande); "right answers for the right reasons" s. 1
-kleiber-1932	post	gissad		
+kirchner-2006	fulltext	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: fulltext (refs/inkommande); "right answers for the right reasons" s. 1; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 6
+kleiber-1932	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 6
 klimes-1997	post	underlag		
 kloeden-1992	post	gissad		
 knapp-2001	sammanfattning	underlag		
@@ -268,7 +268,7 @@ kozlowski-2004	sammanfattning	underlag
 kumar-2025	fulltext	gissad		maskingranskad 6 dec: stämmer
 kushner-2008	post	gissad		
 lague-2014	fulltext	underlag		
-lam-2015	post	gissad		
+lam-2015	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4
 lambers-2008	post	underlag		
 langton-1984	fulltext	gissad		
 langton-1986	fulltext	gissad		
@@ -312,20 +312,20 @@ manske-1999	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
 manzoni-2010	sammanfattning	underlag		
 mariotti-2008	sammanfattning	underlag		
 mark-1984	post	underlag		
-martin-2007	post	gissad		
-matsumoto-1998	post	gissad		
+martin-2007	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4
+matsumoto-1998	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
 matthew-1995	sammanfattning	underlag		
 mattson-1980	sammanfattning	underlag		
 maxis-1992	post	gissad		maskingranskad 6 dec: stämmer
 maxis-2008	post	gissad		
 mccree-1970	post	underlag		
 mcdonnell-2009	fulltext	underlag		
-mcgill-2006	post	gissad		
+mcgill-2006	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4
 mckinnon-2013	sammanfattning	underlag		
 mcnaughton-1997	sammanfattning	underlag		
 meentemeyer-1978	sammanfattning	underlag		
 melillo-1982	sammanfattning	underlag		
-meyer-1992	post	gissad		
+meyer-1992	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
 middleton-1997	post	underlag		
 miller-1986	sammanfattning	underlag		
 minamino-2014	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
@@ -334,7 +334,7 @@ mitchell-1993	fulltext	gissad
 mitchell-1996	post	gissad		
 mock-2008	post	underlag		
 mokany-2006	sammanfattning	underlag		
-monniaux-2008	post	gissad		maskingranskad 6 dec: stämmer
+monniaux-2008	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
 monteith-1965	post	underlag		
 monteith-1972	sammanfattning	underlag		
 montgomery-2002	fulltext	underlag		
@@ -357,13 +357,13 @@ noaa-2023	post	gissad
 noaa-nd	fulltext	underlag		
 nobelprize-1961	fulltext	underlag		
 north-1981	fulltext	underlag		
-nygard-2011	post	gissad		
+nygard-2011	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 6
 nystrom-2014	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: Game Loop: extrapolation framåt; variabelt steg 'non-deterministic and unstable'
 ocallaghan-1984	post	underlag		
 ofria-2004	post	gissad		
 oki-2006	sammanfattning	underlag		
 olson-1963	post	underlag		
-oneill-2014	post	gissad		maskingranskad 6 dec: stämmer
+oneill-2014	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
 oreskes-1994	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: verifiering omöjlig i öppna system; "at best confirmation"; framtida observationer
 otero-2018	fulltext	underlag		maskingranskad 6 dec: stämmer
 pacala-1996	post	gissad		
@@ -378,7 +378,7 @@ peck-2004	post	gissad
 peel-2007	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 pendergrass-2018	fulltext	underlag		maskingranskad 6 dec: stämmer
 peng-1999	sammanfattning	underlag		
-peng-2011	post	gissad		
+peng-2011	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
 penman-1948	sammanfattning	underlag		
 penningdevries-1974	post	underlag		
 penningdevries-1975	sammanfattning	underlag		
@@ -402,7 +402,7 @@ purves-2013	post	gissad
 quasar-2018	post	gissad		
 raes-2012	fulltext	underlag		maskingranskad 6 dec: stämmer
 rafler-2011	sammanfattning	gissad		
-randall-2007	post	gissad		maskingranskad 6 dec: stämmer
+randall-2007	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
 rasmussen-1990	post	gissad		
 ray-1991	post	gissad		
 redfield-1958	fulltext	underlag		
@@ -433,8 +433,8 @@ sage-2004	sammanfattning	underlag
 sala-1988	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 saltelli-2008	post	gissad		
 samet-2006	post	gissad		
-sandve-2013	post	gissad		maskingranskad 6 dec: stämmer
-sargent-2013	post	gissad		
+sandve-2013	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
+sargent-2013	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 5
 saugier-2001	post	underlag		
 sausen-1988	post	gissad		
 saxton-2006	sammanfattning	underlag		
@@ -512,7 +512,7 @@ vangroenendael-1996	sammanfattning	underlag
 veihmeyer-1931	post	underlag		
 vicsek-1995	post	gissad		maskingranskad 6 dec: stämmer
 vilcek-2016	fulltext	underlag		
-violle-2007	post	gissad		
+violle-2007	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4
 vitousek-1975	sammanfattning	underlag		
 vitousek-1991	post	underlag		
 vitousek-1997	fulltext	underlag		
@@ -867,3 +867,26 @@ warner-1997	sammanfattning	underlag
 turner-1989	post	underlag		
 lax-1956	post	underlag		
 nowak-1992	post	underlag		
+stonebraker-2005	fulltext	underlag		
+bezanson-2017	fulltext	underlag		
+llopis-2010	fulltext	underlag		
+hill-2008	fulltext	underlag		
+yang-2011	fulltext	underlag		
+gustafson-1988	sammanfattning	underlag		
+higham-1993	sammanfattning	underlag		
+baker-2015	fulltext	utgivarens pdf (gmd.copernicus.org, CC BY); läst s. 2829–2831 (sammanfattning, avsnitt 1–2 och början av 3)		
+lee-2015	fulltext	utgivarens html (jasss.org/18/4/4.html), text i k05/txt/lee-2015.txt; läst st. 2.1–2.16, 4.4–4.5 och bilaga B; ingen pdf sparad		
+oberkampf-2002	fulltext	Sandiarapporten SAND2002-0529 från OSTI (osti.gov/servlets/purl/793406); läst s. 8, 14–15, 18 och referenslistan; tidskriftsversionen (Prog. Aerosp. Sci. 38: 209–272) ej läst		
+sargent-2010	fulltext	konferensens eget arkiv (informs-sim.org/wsc10papers/016.pdf); läst s. 166–169 och sökt hela texten efter Roache, Boehm, Blottner, equations		
+wilson-2014	fulltext	utgivarens pdf (journals.plos.org); läst s. 2–4 (ruta 1, avsnitten om versionshantering och Plan for mistakes)		
+hatton-1997	fulltext	författarens egen version (leshatton.org, 'Version 2nd Apr 97, for CS & E'); läst sammanfattningen och avsnittet om T2; tidskriftens sidnummer ej sedda		
+salmon-2011	fulltext	författarens sida (thesalmons.org/john/random123); läst s. 1–2 och avsnittet om API och atom-id		
+lecuyer-2007	fulltext	författarens sida (iro.umontreal.ca/~lecuyer); läst s. 1–3 (sammanfattning, inledning, avsnitt 2)		
+hong-2013	sammanfattning	bara sammanfattningen, ur Crossrefs post; journals.ametsoc.org gav 403		
+chamberlin-1890	fulltext	underlag		
+fanelli-2010	fulltext	underlag		
+schmidt-2017	fulltext	underlag		
+iooss-2015	fulltext	underlag		
+fanelli-2012	sammanfattning	underlag		
+hourdin-2017	sammanfattning	underlag		
+mauritsen-2012	sammanfattning	underlag		

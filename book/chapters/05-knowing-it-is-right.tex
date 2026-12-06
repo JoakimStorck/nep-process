@@ -13,11 +13,11 @@ does one know that the simulation computes what one believes it computes?
 There are two questions hidden in that one, and they are usually kept
 apart. \emph{Verification} asks whether the program solves the model's
 equations correctly; \emph{validation} asks whether the model resembles
-the world. In a phrase that Patrick Roache made standard, following Barry
-Boehm and Frederick Blottner, the first is solving the equations right and
+the world \parencite{sargent-2013, oberkampf-2002}. In a phrase usually
+credited to Patrick Roache, the first is solving the equations right and
 the second is solving the right equations
-\parencite{roache-1998a, roache-1998b, sargent-2013}.\note{Boehm 1981 and
-Blottner 1990 not read; the chain rests on Roache's own attribution} The
+\parencite{roache-1998a, roache-1998b}.\note{Roache not read; no source
+that has been read contains the phrase} The
 comparison with the real world fills the
 third part of this book. This chapter is about the first question, and
 about five tools the project uses to answer it: books that must balance,
@@ -28,10 +28,13 @@ statistics that tell an effect from noise.
 \section{Bookkeeping: what must not vanish}
 
 Those who model the Earth's cycles of water, carbon and nitrogen present
-budgets: every pool, every flow in and out, and a remainder that should be
-nought. The global nitrogen budget, with its entries for lightning,
+budgets: every pool and every flow in and out. The global nitrogen
+budget, with its entries for lightning,
 bacteria, fertiliser factories and rivers, is a famous example
-\parencite{galloway-2004}. A budget that does not close is the first sign
+\parencite{galloway-2004}. In nature the entries are estimates, and what
+is left over is assigned to whatever cannot be measured; in a model every
+entry is known, and the remainder should be nought. A budget that does not
+close is the first sign
 of an error, in a model as in a firm. The likeness to double-entry
 bookkeeping is exact: every transaction is entered in two accounts, and
 the two entries cancel.
@@ -74,9 +77,13 @@ times what the rock gives. The plants live on their own litter
 
 An \emph{invariant} is a statement that must always hold: no mass is
 negative, every living organism has a unique identity, the books balance.
-Checking such statements while the program runs is an old idea in
-software, sometimes called design by contract \parencite{meyer-1992}. Ecological modellers have their own tradition of documenting how a
-model was tested alongside how it was built \parencite{grimm-2014}.
+Stating such conditions in the program and having them checked as it runs
+is an old idea in
+software; Bertrand Meyer built a method on it and called it design by
+contract \parencite{meyer-1992}. Ecological modellers have a format,
+TRACE, for documenting how a
+model was tested alongside how it was built \parencite{grimm-2014}.\note{Grimm
+2014 not read}
 
 \begin{inmodel}[Built]
 The model's suite has seventeen checks, all of which only read and none of
@@ -105,11 +112,12 @@ A computer's random numbers are not random. A generator produces a long
 sequence that looks random and is completely determined by a starting
 number, the \emph{seed}: the same seed gives the same
 sequence \parencite{oneill-2014, matsumoto-1998}. This is what makes a stochastic simulation repeatable, but the seed
-is not enough. Repeating a run also takes the same program, the same
-libraries, the same order of the random draws and the same floating-point
-operations \parencite{peng-2011, sandve-2013}. And since
-the system is chaotic, two runs that differ in anything at all soon differ
-in everything.
+is not enough. Repeating a run also takes the same program and the same
+versions of everything it depends on \parencite{sandve-2013}, the same
+order of the random draws \parencite{salmon-2011}, and the same
+floating-point operations \parencite{monniaux-2008}. And since
+the system is chaotic, two runs that differ in anything at all soon
+follow different histories.
 
 \begin{inmodel}[Built]
 The model has two seeds with two tasks. One determines the planet. The
@@ -133,11 +141,17 @@ whether that version had uncommitted changes, and the scenario.
 \section{The bit-identical trajectory}
 
 Programmers test for regressions by keeping the output of a known good
-run and comparing the output after each change. In climate modelling it
-is established practice to demand identical bits after a restart or a
-change in the number of processors \parencite{cime-testing, rosinski-1997}. The demand is hard to meet across compilers
+run and comparing the output after each
+change \parencite[p.~4]{wilson-2014}. In climate modelling it
+has been usual to demand identical bits after a restart or a
+change in the number of
+processors \parencite{cime-testing, baker-2015}. The demand is hard to
+meet across compilers
 and machines, where the same formula may be rounded
-differently \parencite{monniaux-2008}.
+differently \parencite{monniaux-2008} and a difference the size of the
+rounding grows quickly \parencite{rosinski-1997}; where it fails, a
+statistical test of likeness has been proposed in its
+place \parencite{baker-2015}.
 
 \figplaceholder{05-5}{Two trajectories that differ in one bit: the
 population over time in two runs whose starting states differ in the
@@ -170,13 +184,20 @@ side by side (Chapter~\ref{ch:organisms-as-data}).
 
 A simulation that starts far from its settled state needs time before its
 averages mean anything, and the data from that run-in are thrown away;
-vegetation and climate models are spun up for centuries for this
-reason \parencite{law-2015, randall-2007}. Independent replicates, runs with
-different seeds, give the variance, and the number needed grows with the
-square of the ratio between the noise and the effect sought. Significance
-tests are of little use here, because with enough runs every difference
-becomes ``significant''; the size of the effect and its uncertainty are
-what count \parencite{white-2014}. And skewed
+climate models are spun up for centuries for this
+reason \parencite[p.~607]{randall-2007} and vegetation models for longer
+still, two thousand years from bare ground in one
+case \parencites[p.~627]{smith-2001}{law-2015}.\note{Law 2015 not read}
+Independent replicates, runs with
+different seeds, give the variance, and the number needed is set by the
+spread of the results and the size of the difference
+sought \parencite{lee-2015}; by the usual rule it grows with the
+square of the ratio between the two. Significance
+tests are of little use here, because with enough runs any difference,
+however small, becomes ``significant''; the size of the effect and its
+uncertainty are
+what count \parencite{white-2014, lee-2015}.\note{White 2014 not read}
+And skewed
 distributions are better described by their percentiles than by their
 mean.
 
