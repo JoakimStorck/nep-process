@@ -57,9 +57,9 @@ individual reads, in the second layout, just those two arrays, contiguous
 in memory, and the processor's cache and its instructions for doing
 several additions at once can be used to the full \parencite{drepper-2007, fabian-2018, acton-2014}. It is the reasoning behind
 column-oriented databases, and in a language like Python the gain is
-larger still, because every visit to an object costs tens of nanoseconds
-while an operation on a whole array runs in compiled
-code \parencite{harris-2020}.
+larger still, because every visit to an object passes through the
+interpreter while an operation on a whole array runs in compiled
+code \parencite[p.~358]{harris-2020}.
 
 \figplaceholder{04-1}{Objects against columns: three organisms as objects,
 and the same three as rows in a table of columns, with a computation that

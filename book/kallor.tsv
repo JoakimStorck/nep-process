@@ -5,10 +5,10 @@
 # granskad: datum då stället i boken kontrollerats mot filen i refs/; tomt tills dess
 acton-2014	post	gissad		
 adair-2008	sammanfattning	underlag		
-adami-1994	post	gissad		
+adami-1994	post	gissad		maskingranskad 6 dec: stämmer
 adami-2000	post	gissad		
 adams-2006	post	gissad		
-adams-2017	post	gissad		
+adams-2017	post	gissad		maskingranskad 6 dec: stämmer
 aerts-1997	sammanfattning	underlag		
 aguera-2024	sammanfattning	gissad		
 aguilar-2014	post	gissad		
@@ -22,21 +22,21 @@ andreassian-2019	fulltext	underlag
 angstrom-1924	post	underlag		
 anscombe-1973	post	gissad		
 arakawa-1966	post	gissad		
-arcement-1989	fulltext	underlag		
+arcement-1989	fulltext	underlag		maskingranskad 6 dec: stämmer
 arnaudhaond-2012	fulltext	underlag		
 asner-2003	sammanfattning	underlag		
 assouline-2014	sammanfattning	underlag		
 augustine-2001	sammanfattning	underlag		
 axtell-2002	post	gissad		
 banzhaf-2016	post	gissad		
-barnes-2014	fulltext	underlag		
+barnes-2014	fulltext	underlag		maskingranskad 6 dec: stämmer
 baron-2019	fulltext	underlag		
 barrett-2015	sammanfattning	underlag		
 barricelli-1962	post	gissad		
 batjes-1996	sammanfattning	underlag		
 beck-2018	fulltext	underlag		
 bedau-1997	post	gissad		
-bedau-2000	fulltext	gissad		
+bedau-2000	fulltext	gissad		maskingranskad 6 dec: stämmer
 beer-1992	post	gissad		
 befus-2017	fulltext	underlag		
 berg-1993	post	gissad		
@@ -44,13 +44,13 @@ berlekamp-1982	post	gissad
 berry-1978	post	underlag		
 bettner-2001	post	gissad		
 beven-2006	post	gissad		
-beven-2021	fulltext	underlag		
+beven-2021	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 birch-2007	post	gissad		
 blottner-1990	post	gissad		
 bobbink-2010	fulltext	underlag		
 boehm-1981	post	gissad		
 bohannon-2008	post	gissad		
-booth-2009	post	gissad		
+booth-2009	post	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad
 borges-1946	post	gissad		
 botkin-1972	post	gissad		
 botkin-1972ibm	sammanfattning	gissad		
@@ -71,8 +71,8 @@ byl-1989	post	gissad
 carlson-1984	post	underlag		
 castronova-2005	post	gissad		
 caussan-2025	post	gissad		
-chan-2019	fulltext	gissad		
-chan-2020	sammanfattning	gissad		
+chan-2019	fulltext	gissad		maskingranskad 6 dec: stämmer
+chan-2020	sammanfattning	gissad		maskingranskad 6 dec: stämmer
 channon-2006	post	gissad		
 chapin-1990	post	underlag		
 chapin-2003	hamtverktyg	underlag		
@@ -86,7 +86,7 @@ collalti-2019	sammanfattning	underlag
 colwell-2008	sammanfattning	underlag		
 conrad-1941	post	underlag		
 conrad-1946	sammanfattning	underlag		
-cook-2004	sammanfattning	gissad		
+cook-2004	sammanfattning	gissad		maskingranskad 6 dec: stämmer
 cordonnier-2016	sammanfattning	underlag		
 cornwell-2008	sammanfattning	underlag		
 courant-1928	post	underlag		
@@ -98,12 +98,12 @@ cramer-2001	post	gissad
 csr-nd	fulltext	underlag		
 culling-1960	sammanfattning	underlag		
 davidowitz-2002	sammanfattning	underlag		
-davidson-2006	fulltext	underlag		
+davidson-2006	fulltext	underlag		maskingranskad 6 dec: stämmer
 daviesbarnard-2020	sammanfattning	underlag		
 dawkins-1986	post	gissad		
 dawkins-1989	post	gissad		
 deangelis-1992	post	gissad		
-deangelis-2014	fulltext	gissad		
+deangelis-2014	fulltext	gissad		maskingranskad 6 dec: stämmer
 delucia-2007	sammanfattning	underlag		
 dentener-2006	sammanfattning	underlag		
 dewdney-1984	post	gissad		
@@ -111,11 +111,11 @@ dewit-1958	fulltext	underlag
 dewitte-2010	hamtverktyg	underlag		
 dewoody-2008	sammanfattning	underlag		
 dolman-2014	sammanfattning	underlag		
-dolson-2019	post	gissad		
-donohue-2007	fulltext	underlag		
+dolson-2019	post	gissad		maskingranskad 6 dec: stämmer
+donohue-2007	fulltext	underlag		maskingranskad 6 dec: stämmer
 doughty-2016	hamtverktyg	underlag		
 downing-2006	sammanfattning	underlag		
-drepper-2007	post	gissad		
+drepper-2007	post	gissad		maskingranskad 6 dec: stämmer
 dunne-1970	sammanfattning	underlag		
 durant-1988	post	gissad		
 earle-2019	fulltext	underlag		
@@ -124,7 +124,7 @@ edgeloe-2022	fulltext	underlag
 ehleringer-1977	sammanfattning	underlag		
 ehleringer-1997	sammanfattning	underlag		
 ellis-1979	post	underlag		
-elser-2007	fulltext	underlag		
+elser-2007	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 epstein-1996	post	gissad		
 epstein-1999	post	gissad		
 erisman-2008	fulltext	underlag		
@@ -133,7 +133,7 @@ fatichi-2012	sammanfattning	underlag
 feng-2013	fulltext	underlag		
 fiedler-2004	post	gissad		
 field-1998	fulltext	underlag		
-fisher-2018	post	gissad		
+fisher-2018	post	gissad		maskingranskad 6 dec: stämmer
 fishkind-1993	post	gissad		
 foley-1996	post	gissad		
 ford-1992	sammanfattning	underlag		
@@ -150,9 +150,9 @@ gardner-1970	post	gissad
 gardner-1971	post	gissad		
 gear-1984	post	gissad		
 gende-2002	post	underlag		
-gilbert-1877	fulltext	underlag		
+gilbert-1877	fulltext	underlag		maskingranskad 6 dec: stämmer
 gillespie-1977	post	gissad		
-ginoux-2017	fulltext	gissad		
+ginoux-2017	fulltext	gissad		maskingranskad 6 dec: stämmer
 giorgi-2019	post	gissad		
 gleeson-2016	post	underlag		
 goldberg-1991	post	gissad		
@@ -170,22 +170,22 @@ grimm-2006	post	gissad
 grimm-2010	post	gissad		
 grimm-2012	post	gissad		
 grimm-2014	post	gissad		
-grimm-2020	fulltext	gissad		
+grimm-2020	fulltext	gissad		maskingranskad 6 dec: stämmer
 gutschick-1981	sammanfattning	underlag		
 hack-1957	fulltext	underlag		
 hack-1960	post	underlag		
 hadley-1735	fulltext	underlag		
 hairer-1996	post	gissad		
-hamon-2025	sammanfattning	gissad		
+hamon-2025	sammanfattning	gissad		maskingranskad 6 dec: stämmer
 hanski-1999	post	gissad		
 harel-2016	post	underlag		
-harfoot-2014	fulltext	gissad		
+harfoot-2014	fulltext	gissad		maskingranskad 6 dec: stämmer
 harper-1977	post	underlag		
 harris-2008	post	gissad		
-harris-2020	post	gissad		
+harris-2020	post	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad
 hartig-2011	post	gissad		
 hatch-1966	sammanfattning	underlag		
-heath-1983	fulltext	underlag		
+heath-1983	fulltext	underlag		maskingranskad 6 dec: stämmer
 hecker-2008	post	gissad		
 hedin-1995	sammanfattning	underlag		
 held-2006	fulltext	underlag		
@@ -194,7 +194,7 @@ hellriegel-1888	post	underlag
 hendry-1993	sammanfattning	underlag		
 hetherington-2003	sammanfattning	underlag		
 hewlett-1967	post	underlag		
-higham-2002	post	gissad		
+higham-2002	post	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad
 hilderbrand-1999	sammanfattning	underlag		
 hirose-2005	hamtverktyg	underlag		
 hjulstrom-1935	fulltext	underlag		
@@ -207,7 +207,7 @@ holland-1995	post	gissad
 holloway-2002	sammanfattning	underlag		
 horton-1933	sammanfattning	underlag		
 horton-1945	post	underlag		
-houlton-2018	fulltext	underlag		
+houlton-2018	fulltext	underlag		maskingranskad 6 dec: stämmer
 howard-1983	sammanfattning	underlag		
 howard-1994	sammanfattning	underlag		
 huang-1989	sammanfattning	underlag		
@@ -243,7 +243,7 @@ koppen-1936	post	underlag
 koppen-2011	post	underlag		
 koppes-2009	post	underlag		
 kottek-2006	fulltext	underlag		
-kumar-2025	fulltext	gissad		
+kumar-2025	fulltext	gissad		maskingranskad 6 dec: stämmer
 kushner-2008	post	gissad		
 lague-2014	fulltext	underlag		
 lam-2015	post	gissad		
@@ -251,7 +251,7 @@ lambers-2008	post	underlag
 langton-1984	fulltext	gissad		
 langton-1986	fulltext	gissad		
 langton-1989	post	gissad		
-langton-1990	fulltext	gissad		
+langton-1990	fulltext	gissad		maskingranskad 6 dec: stämmer
 larman-2003	post	gissad		
 law-2015	post	gissad		
 lawson-2014	sammanfattning	underlag		
@@ -263,8 +263,8 @@ lemoine-1998	fulltext	underlag
 lenski-1999	post	gissad		
 lenski-2003	fulltext	gissad		
 lenton-2001	post	gissad		
-leopold-1953	fulltext	underlag		
-lepetit-2023	fulltext	underlag		
+leopold-1953	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
+lepetit-2023	fulltext	underlag		maskingranskad 6 dec: stämmer
 leveque-2002	post	gissad		
 leveque-2007	post	gissad		
 levin-1992	post	gissad		
@@ -290,7 +290,7 @@ mark-1984	post	underlag
 martin-2007	post	gissad		
 matsumoto-1998	post	gissad		
 mattson-1980	sammanfattning	underlag		
-maxis-1992	post	gissad		
+maxis-1992	post	gissad		maskingranskad 6 dec: stämmer
 maxis-2008	post	gissad		
 mccree-1970	post	underlag		
 mcdonnell-2009	fulltext	underlag		
@@ -306,14 +306,14 @@ minchin-2005	post	underlag
 mitchell-1993	fulltext	gissad		
 mitchell-1996	post	gissad		
 mock-2008	post	underlag		
-monniaux-2008	post	gissad		
+monniaux-2008	post	gissad		maskingranskad 6 dec: stämmer
 monteith-1965	post	underlag		
 monteith-1972	sammanfattning	underlag		
 montgomery-2002	fulltext	underlag		
 montgomery-2007	hamtverktyg	underlag		
 mooney-1998	sammanfattning	underlag		
 moorcroft-2001	post	gissad		
-mooshammer-2014	fulltext	underlag		
+mooshammer-2014	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 mordvintsev-2020	fulltext	gissad		
 moritz-2000	post	underlag		
 morvanbertrand-2001	post	underlag		
@@ -331,20 +331,20 @@ ocallaghan-1984	post	underlag
 ofria-2004	post	gissad		
 oki-2006	sammanfattning	underlag		
 olson-1963	post	underlag		
-oneill-2014	post	gissad		
+oneill-2014	post	gissad		maskingranskad 6 dec: stämmer
 oreskes-1994	post	gissad		
-otero-2018	fulltext	underlag		
+otero-2018	fulltext	underlag		maskingranskad 6 dec: stämmer
 pacala-1996	post	gissad		
 packard-1988	post	gissad		
 packard-2019a	post	gissad		
-packard-2019b	fulltext	gissad		
+packard-2019b	fulltext	gissad		maskingranskad 6 dec: stämmer
 parton-1992	fulltext	underlag		
 parton-2007	sammanfattning	underlag		
 patankar-1980	post	gissad		
 pavlis-2012	sammanfattning	underlag		
 peck-2004	post	gissad		
-peel-2007	fulltext	underlag		
-pendergrass-2018	fulltext	underlag		
+peel-2007	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
+pendergrass-2018	fulltext	underlag		maskingranskad 6 dec: stämmer
 peng-2011	post	gissad		
 penman-1948	sammanfattning	underlag		
 penningdevries-1974	post	underlag		
@@ -355,8 +355,8 @@ pesavento-1995	post	gissad
 peters-1983	post	gissad		
 pineau-2024	sammanfattning	underlag		
 planchon-2002	sammanfattning	underlag		
-plantec-2023	fulltext	gissad		
-plantec-2025	sammanfattning	gissad		
+plantec-2023	fulltext	gissad		maskingranskad 6 dec: stämmer
+plantec-2025	sammanfattning	gissad		maskingranskad 6 dec: stämmer
 platt-1964	post	gissad		
 polis-1996	sammanfattning	underlag		
 pollock-1991	post	underlag		
@@ -367,9 +367,9 @@ prescott-1951	sammanfattning	underlag
 pulliam-1988	post	gissad		
 purves-2013	post	gissad		
 quasar-2018	post	gissad		
-raes-2012	fulltext	underlag		
+raes-2012	fulltext	underlag		maskingranskad 6 dec: stämmer
 rafler-2011	sammanfattning	gissad		
-randall-2007	post	gissad		
+randall-2007	post	gissad		maskingranskad 6 dec: stämmer
 rasmussen-1990	post	gissad		
 ray-1991	post	gissad		
 redfield-1958	fulltext	underlag		
@@ -377,7 +377,7 @@ rendell-2002	post	gissad
 reynolds-1987	fulltext	gissad		
 reynolds-nd	post	gissad		
 richards-1943	post	underlag		
-richards-1954	fulltext	underlag		
+richards-1954	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 richards-1985	sammanfattning	underlag		
 richardson-1981	sammanfattning	underlag		
 richardson-1984	fulltext	underlag		
@@ -395,10 +395,10 @@ ruimy-1994	sammanfattning	underlag
 ruimy-1999	sammanfattning	underlag		
 rykiel-1996	post	gissad		
 sage-2004	sammanfattning	underlag		
-sala-1988	fulltext	underlag		
+sala-1988	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 saltelli-2008	post	gissad		
 samet-2006	post	gissad		
-sandve-2013	post	gissad		
+sandve-2013	post	gissad		maskingranskad 6 dec: stämmer
 sargent-2013	post	gissad		
 saugier-2001	post	underlag		
 sausen-1988	post	gissad		
@@ -411,14 +411,14 @@ schlaepfer-2014	fulltext	underlag
 schlesinger-2014	post	underlag		
 schneider-2006	fulltext	underlag		
 schnyder-1999	sammanfattning	underlag		
-schulze-2005	fulltext	underlag		
-schumann-2007	fulltext	underlag		
+schulze-2005	fulltext	underlag		maskingranskad 6 dec: stämmer
+schumann-2007	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 schwember-2019	sammanfattning	underlag		
-scurlock-2001	fulltext	underlag		
+scurlock-2001	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 segal-2005	post	gissad		
 segel-1989	post	gissad		
 seitzinger-2006	sammanfattning	underlag		
-shaikh-2020	post	gissad		
+shaikh-2020	post	gissad		maskingranskad 6 dec: stämmer
 shugart-1977	post	gissad		
 shugart-1980	fulltext	gissad		
 shugart-1984	post	gissad		
@@ -431,7 +431,7 @@ smhi-nd	fulltext	underlag
 smil-2001	post	underlag		
 smith-1999	sammanfattning	underlag		
 smith-2001	fulltext	gissad		
-smith-2014	post	gissad		
+smith-2014	post	gissad		maskingranskad 6 dec: stämmer
 soros-2014	post	gissad		
 stanley-2002	fulltext	gissad		
 stanley-2005	sammanfattning	gissad		
@@ -452,7 +452,7 @@ strong-2025	post	gissad
 subalusky-2017	sammanfattning	underlag		
 tanner-1983	sammanfattning	underlag		
 taylor-2015	fulltext	gissad		
-taylor-2016	sammanfattning	gissad		
+taylor-2016	sammanfattning	gissad		maskingranskad 6 dec: stämmer
 tcherkez-2006	post	underlag		
 tempesti-1995	fulltext	gissad		
 thinmatrix-2018	post	gissad		
@@ -469,7 +469,7 @@ uchmanski-1996	post	gissad
 vanderploeg-1999	sammanfattning	underlag		
 vangroenendael-1996	sammanfattning	underlag		
 veihmeyer-1931	post	underlag		
-vicsek-1995	post	gissad		
+vicsek-1995	post	gissad		maskingranskad 6 dec: stämmer
 vilcek-2016	fulltext	underlag		
 violle-2007	post	gissad		
 vitousek-1975	sammanfattning	underlag		
