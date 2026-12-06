@@ -145,7 +145,19 @@ KI1 = KI0 + len(INDATA)        # en förbi den sista
  K_FA_X, K_FA_Y, K_FA_FINNS,
  K_HORT_X, K_HORT_Y, K_HORT_ID, K_HORT_FINNS,
  K_SBEHOV) = range(KI1, KI1 + 22)
-NK = KI1 + 22
+# Sensorernas riktningsfält (0455): födan, kadavren och sektorernas vinklar
+# ur djurets senaste synrunda (`Sensors._acc_dir_B`, `_acc_dir_C`,
+# `_acc_dir_ang`), högst `SEK_MAX` sektorer. **Härledda**: sensorerna äger
+# fälten, och `Agent._skriv_sektorer` skriver av dem hit när synrundan är
+# gjord, som `K_SOC_SER`. Längden är 0 för ett fält som saknas och −1 för
+# ett som har fler sektorer än platserna; då samlar valet fälten ur djuren
+# som förut. Platserna efter längden är noll.
+SEK_MAX = 8
+K_SEK_NB, K_SEK_NC, K_SEK_NANG = range(KI1 + 22, KI1 + 25)
+K_SEK_B = KI1 + 25
+K_SEK_C = K_SEK_B + SEK_MAX
+K_SEK_ANG = K_SEK_C + SEK_MAX
+NK = K_SEK_ANG + SEK_MAX
 
 
 def ogiltiga_parametrar(a) -> None:

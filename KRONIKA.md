@@ -2881,6 +2881,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0452~~ | temperaturen där djuren står och hungern i svep till `_plan_fore_valet`; förberedelse för anspråkens kärna, bitlik | prestanda, P12 E4 | **klart**, se nedan — vinsten inom bruset (−1,2 %, två par av fyra) |
 | ~~0453~~ | följandet: mängden av celler en kandidat når torrskodd byggs först när kandidaten ska följa, inte för alla varje tick; bitlik | prestanda | **klart**, se nedan — 3 000 djur 230,6 → 221,8 ms/tick (−3,8 %) |
 | ~~0454~~ | det sociala läget som kolumner: grannträffen, grannminnet, sällskapet, flockens medelkurs, det hörda ropet och sällskapsbehovet; bitlik | lagring, P12 E4 | **klart**, se nedan — 3 000 djur 211,3 → 220,9 ms/tick (+4,5 %, lagringens kostnad före kärnan) |
+| ~~0455~~ | sensorernas sektorfält (föda, kadaver, vinklar) skrivs av till djurets rad vid synrundan; valet läser dem som matriser i stället för att samla per djur; bitlik | prestanda, P12 E4 | **klart**, se nedan — 3 000 djur 222,1 → 218,4 ms/tick (−1,7 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3116,6 +3117,36 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Sektorfälten i djurets rad (0455)
+
+P12, anspråken. Bitlik.
+
+**Mätt före** (0433): `valj_alla` hämtade tre fält ur varje djurs
+sensorer och staplade dem till matriser varje tick, 0,8 µs per djur för
+staplingen och därtill läsningarna. Bara omkring 6 % av djuren gör en
+synrunda per tick; för de andra är fälten oförändrade.
+
+**Ändringen.** `Agent._skriv_sektorer` skriver av `_acc_dir_B`,
+`_acc_dir_C` och `_acc_dir_ang` till djurets rad när synrundan är gjord
+(`fauna_tabell.K_SEK_*`, högst åtta sektorer per fält, med längden i en
+egen kolumn). Kolumnerna är härledda, som `K_SOC_SER`: sensorerna äger
+fälten. `valj_alla` tar matriserna ur raderna (`_ur_raden`). Har något
+djur fler än åtta sektorer (längden −1) samlas fälten ur djuren som
+förut. `beslutkoll.py` skriver av fälten efter sin störning.
+
+**Mätt:**
+- `beslutkoll.py`: `oppen6` störd (med grenarna utan sektorer och utan
+  födofält) och ostörd, och `oppen6-256`: 0 fel.
+- Bitprovet mot b9c9967: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+  Övriga verktyg 0 fel. Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur: före 219,5, 217,6, 224,7, 226,6
+  ms per tick; efter 215,4, 223,6, 216,3, 218,2. Medel 222,1 → 218,4
+  (−1,7 %), tre par av fyra. `oppen6`: 5,65 före och efter.
+
+**Förbehåll:** grenen med fler än åtta sektorer inträffar inte i
+scenarierna (sex sektorer) och är inte prövad.
 
 ### Det sociala läget som kolumner (0454)
 

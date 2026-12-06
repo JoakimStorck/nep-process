@@ -4124,6 +4124,7 @@ class Agent:
                                    neighbour=neighbour)
     
         self._cached_agent_hit = (N_ag, Nu_ag, Nd_ag, hit_slot, hit_id)
+        self._skriv_sektorer()
     
         x_in = self._build_obs(
             B0, C0, rays_B, rays_C,
@@ -5634,6 +5635,33 @@ class Agent:
         return 0.03 + 0.45 * speed_n + 0.10 * ate
 
     
+    def _skriv_sektorer(self) -> None:
+        """
+        Skriv av sensorernas riktningsfält till djurets rad (0455,
+        `fauna_tabell.K_SEK_*`), så att valet läser dem som matriser.
+        Anropas när synrundan är gjord. Sensorerna äger fälten; raden är
+        härledd, och den som ändrar fälten på annat håll anropar den här.
+        """
+        T = self._T
+        r = self._rad
+        sn = self.sensors
+        M = _ft.SEK_MAX
+        for namn, k_n, k0 in (("_acc_dir_B", _ft.K_SEK_NB, _ft.K_SEK_B),
+                              ("_acc_dir_C", _ft.K_SEK_NC, _ft.K_SEK_C),
+                              ("_acc_dir_ang", _ft.K_SEK_NANG, _ft.K_SEK_ANG)):
+            v = getattr(sn, namn, None)
+            if v is None:
+                T[r, k_n] = 0.0
+                T[r, k0:k0 + M] = 0.0
+                continue
+            n = len(v)
+            if n > M:
+                T[r, k_n] = -1.0
+                continue
+            T[r, k0:k0 + n] = v
+            T[r, k0 + n:k0 + M] = 0.0
+            T[r, k_n] = n
+
     def _plan_fore_valet(self, world: World, ctx: StepCtx, turn: float,
                          explore_drive: float, Tloc=None, hunger=None):
         """

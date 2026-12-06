@@ -91,8 +91,10 @@ if STOR:
         sn = self.sensors
         if int(self.id) % 13 == 0 and u[4] < 0.5:
             sn._acc_dir_ang = None
+            self._skriv_sektorer()
         if int(self.id) % 11 == 0 and u[4] > 0.5:
             sn._acc_dir_B = None
+            self._skriv_sektorer()
         return anskrav, Tloc
 
     Agent._plan_fore_valet = stord

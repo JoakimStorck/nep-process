@@ -237,6 +237,17 @@ def vag_kernel(A, X, T4, VIN, KAND, NK, BB, CA, SA, AB, AC, nfood,
         U[i, U_EXPLORE] = explore
 
 
+def _ur_raden(rad, k_n, k0):
+    """
+    Ett sektorfält ur djurens rader: matrisen `(n, längsta)` i float32 och
+    längderna, som `_stapla` ger dem.
+    """
+    langd = rad[:, k_n].astype(np.int64)
+    bredd = max(1, int(langd.max()) if langd.size else 1)
+    return (np.ascontiguousarray(rad[:, k0:k0 + bredd], dtype=np.float32),
+            langd)
+
+
 def _stapla(lst, n):
     """
     En lista med en float32-array eller `None` per djur blir en matris
@@ -278,17 +289,10 @@ def valj_alla(world, alive, fore, BC, T4, rad, XP, vackare, lam, n_niv, hyst):
     n = len(alive)
     flat = []
     ant = []
-    angs = []
-    aBs = []
-    aCs = []
-    for a, (anskrav, _Tloc) in zip(alive, fore):
+    for anskrav, _Tloc in fore:
         for k in anskrav:
             flat.append((KOD[k[0]], k[1], k[2], k[3], k[4], k[5]))
         ant.append(len(anskrav))
-        sn = getattr(a, "sensors", None)
-        angs.append(getattr(sn, "_acc_dir_ang", None))
-        aBs.append(getattr(sn, "_acc_dir_B", None))
-        aCs.append(getattr(sn, "_acc_dir_C", None))
     nA = np.array(ant, dtype=np.int64)
     X = np.zeros((n, NX), dtype=np.float64)
     X[:, X_REF:X_DIET + 1] = XP
@@ -310,15 +314,32 @@ def valj_alla(world, alive, fore, BC, T4, rad, XP, vackare, lam, n_niv, hyst):
     X[:, X_B_KOD] = rad[:, ft.K_BUNDEN_NAMN]
     X[:, X_B_HEAD] = rad[:, ft.K_BUNDEN_HEADING]
     X[:, X_MATE] = rad[:, ft.K_MATE_SEARCH]
+    rad0 = rad
     A = np.zeros((n, max(1, int(nA.max()) if n else 1), NA), dtype=np.float64)
     if flat:
         start = np.cumsum(nA) - nA
         rad = np.repeat(np.arange(n), nA)
         A[rad, np.arange(rad.shape[0]) - start[rad]] = np.array(flat, dtype=np.float64)
 
-    ANG, nang = _stapla(angs, n)
-    AB, nB = _stapla(aBs, n)
-    AC, nC = _stapla(aCs, n)
+    # Sektorfälten ur djurens rader (0455). Har något djur fler sektorer
+    # än raden rymmer (längden −1) samlas fälten ur djuren som förut.
+    _len = rad0[:, ft.K_SEK_NB:ft.K_SEK_NANG + 1]
+    if n and _len.min() < 0.0:
+        angs = []
+        aBs = []
+        aCs = []
+        for a in alive:
+            sn = getattr(a, "sensors", None)
+            angs.append(getattr(sn, "_acc_dir_ang", None))
+            aBs.append(getattr(sn, "_acc_dir_B", None))
+            aCs.append(getattr(sn, "_acc_dir_C", None))
+        ANG, nang = _stapla(angs, n)
+        AB, nB = _stapla(aBs, n)
+        AC, nC = _stapla(aCs, n)
+    else:
+        AB, nB = _ur_raden(rad0, ft.K_SEK_NB, ft.K_SEK_B)
+        AC, nC = _ur_raden(rad0, ft.K_SEK_NC, ft.K_SEK_C)
+        ANG, nang = _ur_raden(rad0, ft.K_SEK_NANG, ft.K_SEK_ANG)
     nfood = np.where((nB == nC) & (nB > 1), nB, 0)
 
     vk = np.zeros(len(NAMN), dtype=np.bool_)
