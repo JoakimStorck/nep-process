@@ -1,13 +1,1557 @@
-# Provlista; den fulla listan skrivs separat.
-nitrogen
-nitrogen fixation -> nitrogen!fixation
-Liebig
-law of the minimum -> minimum, law of the
-seed bank
-seed mass -> seed!mass
-dispersal kernel -> dispersal!kernel
+# Ordlista till bokens index. Läses av tools/gor_index.py (formatet står där).
+#   ord                          uppslagsord = ordet
+#   ord -> huvudord              träffar under huvudord
+#   ord -> huvudord!underord     grupperat under huvudord
+#   ord; variant -> ...          flera sökformer
+#   huvudord => annat uppslag    "see"-hänvisning
+# Gemener söks skiftlägesokänsligt, versal kräver exakt skiftläge.
+# Kontroll: python3 tools/gor_index.py --kontroll
+
+# ====================================================================
+# PERSONER (nämnda i löptexten; sökta på efternamn, eller längre form
+# där efternamnet är ett vanligt ord eller delas av flera)
+# ====================================================================
+Adami -> Adami, Chris
+Zach Adams; Tarn and Zach -> Adams, Tarn and Zach
+Agüera y Arcas -> Agüera y Arcas, Blaise
+Airy -> Airy, George
+Allison -> Allison, Truett
+Amdahl -> Amdahl, Gene
+D'Ancona -> D'Ancona, Umberto
+Ångström -> Ångström, Anders
+Anscombe -> Anscombe, Francis
+Stevan Arnold; Lande and Arnold -> Arnold, Stevan
+Axtell -> Axtell, Robert
+Ballerini -> Ballerini, Michele
+Richard Barnes -> Barnes, Richard
+Barricelli -> Barricelli, Nils Aall
+Beck -> Beck, Hylke
+Bedau -> Bedau, Mark
+Beersma -> Beersma, Domien
+Belyaev
+Bertalanffy -> Bertalanffy, Ludwig von
+Beven -> Beven, Keith
+Björkman -> Björkman, Olle
+Richard Black; Dunne and Black -> Black, Richard
+Blackman -> Blackman, V. H.
+Bloom -> Bloom, Arnold
+Blottner -> Blottner, Frederick
+Boehm -> Boehm, Barry
+Borbély -> Borbély, Alexander
+Borges -> Borges, Jorge Luis
+Borlaug -> Borlaug, Norman
+Botkin -> Botkin, Daniel
+George Box -> Box, George
+Braitenberg -> Braitenberg, Valentino
+Briggs -> Briggs, Lyman
+Brody -> Brody, Samuel
+Rodney Brooks -> Brooks, Rodney
+Brouwer -> Brouwer, Rienk
+James Brown -> Brown, James
+Titus Brown -> Brown, Titus
+Budyko -> Budyko, Mikhail
+Bullock -> Bullock, James
+Burks -> Burks, Arthur
+Calvin -> Calvin, Melvin
+Loren Carpenter -> Carpenter, Loren
+Bert Chan; Chan -> Chan, Bert
+Chapin -> Chapin, Stuart
+Charnov -> Charnov, Eric
+Chesson -> Chesson, Peter
+Christiansen -> Christiansen, Per
+Cicchetti -> Cicchetti, Domenic
+Clauss -> Clauss, Marcus
+Cleveland -> Cleveland, Cory
+Dave Cliff -> Cliff, Dave
+Dan Cohen; Cohen -> Cohen, Dan
+Cole's -> Cole
+Connell
+Horton Conway; Conway -> Conway, John Horton
+Courant -> Courant, Richard
+Crutchfield -> Crutchfield, James
+Culling -> Culling, William
+Daan -> Daan, Serge
+Aiguo Dai -> Dai, Aiguo
 Darwin
-heartwood
+Dawkins -> Dawkins, Richard
+DeAngelis -> DeAngelis, Donald
+Dewdney -> Dewdney, A. K.
+Dietrich -> Dietrich, William
+Henry Dixon -> Dixon, Henry
+Domingue -> Domingue, J. O.
+Donohue
+Doughty -> Doughty, Christopher
+Thomas Dunne; Dunne and Black -> Dunne, Thomas
+Dura -> Dura, Valentin
+Díaz -> Díaz, Sandra
+Eakins -> Eakins, Barry
+Ehleringer -> Ehleringer, James
+Elser -> Elser, James
+Brian Enquist; Niklas and Enquist -> Enquist, Brian
+Magnus Enquist -> Enquist, Magnus
+Epstein -> Epstein, Joshua
+Euler -> Euler, Leonhard
+Falster -> Falster, Daniel
+Fisher -> Fisher, Ronald
+Fournier -> Fournier, Alain
+Franken -> Franken, Paul
+Fretwell -> Fretwell, Stephen
+Friedrichs -> Friedrichs, Kurt
+Fussell -> Fussell, Don
+Gagnon -> Gagnon, Jean-Sébastien
+Galloway
+Martin Gardner; Gardner -> Gardner, Martin
+Garland -> Garland, Theodore
+Gilbert -> Gilbert, Grove Karl
+Givnish -> Givnish, Thomas
+Gompertz -> Gompertz, Benjamin
+Iain Gordon; Illius and Gordon -> Gordon, Iain
+Gosper -> Gosper, Bill
+Stephen Grand; Cliff and Grand -> Grand, Stephen
+Greenhill -> Greenhill, George
+Ryan Gregory -> Gregory, T. Ryan
+Grime -> Grime, Philip
+Grimm -> Grimm, Volker
+Grubb -> Grubb, P. J.
+Fritz Haber -> Haber, Fritz
+George Hadley -> Hadley, George
+Hardin -> Hardin, Garrett
+John Harper -> Harper, John
+Harpole -> Harpole, Stanley
+Haslam -> Haslam, Fred
+Hatch and Slack -> Hatch
+Ralph Heath -> Heath, Ralph
+Heglund -> Heglund, Norman
+Heimsath -> Heimsath, Arjun
+Hellriegel -> Hellriegel, Hermann
+Hennessy -> Hennessy, Deirdre
+Hewlett -> Hewlett, John
+Hibbert -> Hibbert, Alden
+Hilbert
+William Hill -> Hill, William
+Hjulström -> Hjulström, Filip
+Thompson Hobbs -> Hobbs, Thompson
+van 't Hoff
+Kilbourne and Hoffman -> Hoffman
+John Holland; Holland's -> Holland, John
+Holling -> Holling, Crawford
+Robert Horton; Horton's; Horton can; Horton 1933 -> Horton, Robert
+Houlton -> Houlton, Benjamin
+Hraber -> Hraber, Peter
+R. Hunt -> Hunt, R.
+Huston -> Huston, Michael
+Illius -> Illius, Andrew
+Iwasa -> Iwasa, Yoh
+Robert Jackson -> Jackson, Robert
+Janak -> Janak, James
+Janzen
+Jenson -> Jenson, S. K.
+John Joly -> Joly, John
+Owen Jones -> Jones, Owen
+Tiemo Kahl -> Kahl, Tiemo
+Karakotsios -> Karakotsios, Ken
+Kareiva -> Kareiva, Peter
+Thomas Karl -> Karl, Thomas
+Kilbourne
+Kirchner -> Kirchner, James
+Kirkwood -> Kirkwood, Thomas
+Kleber -> Kleber, Markus
+Kleiber -> Kleiber, Max
+Knuth -> Knuth, Donald
+George Koch -> Koch, George
+Kodric-Brown -> Kodric-Brown, Astrid
+Koschmieder -> Koschmieder, Harald
+Kronauer -> Kronauer, Richard
+Akarsh Kumar -> Kumar, Akarsh
+Köppen -> Köppen, Wladimir
+Lande -> Lande, Russell
+Langton -> Langton, Christopher
+Joel Lehman -> Lehman, Joel
+Lehmann -> Lehmann, Johannes
+Leimar -> Leimar, Olof
+Lenski -> Lenski, Richard
+Leonardo -> Leonardo da Vinci
+Leopold -> Leopold, Luna
+Simon Levin -> Levin, Simon
+Levins -> Levins, Richard
+Lewy -> Lewy, Hans
+Juan León -> León, Juan
+Xiaowen Li; Li and Strahler -> Li, Xiaowen
+Liebig -> Liebig, Justus von
+Emily Lines; Lines's; Lines and colleagues -> Lines, Emily
+Jon Lloyd; Lloyd and Taylor -> Lloyd, Jon
+Loehle -> Loehle, Craig
+Edward Lorenz -> Lorenz, Edward
+Konrad Lorenz -> Lorenz, Konrad
+Lotka -> Lotka, Alfred
+Lovejoy -> Lovejoy, Shaun
+Lovelock -> Lovelock, James
+Michael Lynch -> Lynch, Michael
+Maddock -> Maddock, Thomas
+Mandelbrot -> Mandelbrot, Benoit
+Peter Marler; Marten and Marler -> Marler, Peter
+Marten and -> Marten
+Martínez-Vilalta -> Martínez-Vilalta, Jordi
+Gillian Matthews; Matthews and -> Matthews, Gillian
+Maynard Smith -> Maynard Smith, John
+McCree -> McCree, K. J.
+McDowell -> McDowell, Nate
+McFarland -> McFarland, David
+McMahon -> McMahon, Thomas
+Meentemeyer -> Meentemeyer, Vernon
+Messager -> Messager, Mathis
+Miikkulainen -> Miikkulainen, Risto
+Melanie Mitchell -> Mitchell, Melanie
+Moles -> Moles, Angela
+Monsi -> Monsi, Masami
+Monteith -> Monteith, John
+Montgomery -> Montgomery, David
+Mooney -> Mooney, Harold
+Mordvintsev -> Mordvintsev, Alexander
+Muller-Landau -> Muller-Landau, Helene
+Musgrave -> Musgrave, F. Kenton
+Müller -> Müller, Dennis
+Neumann -> Neumann, John von
+Mark New; New et al -> New, Mark
+Alexander Nicholson -> Nicholson, Alexander
+Niklas -> Niklas, Karl
+Nilson -> Nilson, Tiit
+Ofria -> Ofria, Charles
+Oke -> Oke, Tim
+Jerry Olson; Olson -> Olson, Jerry
+Oreskes -> Oreskes, Naomi
+Packard -> Packard, Norman
+Parton -> Parton, William
+John Peacock; Peacock's -> Peacock, John
+Penman -> Penman, Howard
+Pennock -> Pennock, Robert
+Perlin -> Perlin, Ken
+Perron -> Perron, Taylor
+Pillot -> Pillot, Marie-Hélène
+Plantec -> Plantec, Erwan
+Pontzer
+Poorter -> Poorter, Hendrik
+Wilfred Post -> Post, Wilfred
+Wesley Powell; Powell -> Powell, John Wesley
+John Pratt; Pratt -> Pratt, John
+Prentice -> Prentice, Colin
+George Price -> Price, George
+Prum -> Prum, Richard
+Pulliam -> Pulliam, Ronald
+Purves -> Purves, Drew
+Rafler -> Rafler, Stephan
+Thomas Ray; Ray put; Ray's -> Ray, Thomas
+Redfield -> Redfield, Alfred
+Peter Reich -> Reich, Peter
+Clement Reid; Reid's -> Reid, Clement
+Reynolds -> Reynolds, Craig
+Fry Richardson -> Richardson, Lewis Fry
+Ridley -> Ridley, Henry
+Roache -> Roache, Patrick
+Ruimy -> Ruimy, Anne
+Saeki -> Saeki, Toshiro
+Sala
+Salisbury -> Salisbury, E. J.
+Van Savage; Savage and -> Savage, Van
+Schaffer
+Schelling -> Schelling, Thomas
+Schertzer -> Schertzer, Daniel
+Schjelderup-Ebbe -> Schjelderup-Ebbe, Thorleif
+Michael Schmidt -> Schmidt, Michael
+Scurlock
+Seymour -> Seymour, Roger
+Shantz -> Shantz, Homer
+Sharman -> Sharman, George
+Shigesada -> Shigesada, Nanako
+Shipley -> Shipley, Lisa
+Shubin -> Shubin, Neil
+Shugart -> Shugart, Herman
+Jerome Siegel -> Siegel, Jerome
+Sierra
+Karl Sims; Sims -> Sims, Karl
+Skellam
+Hatch and Slack -> Slack
+Ben Smith -> Smith, Ben
+Christopher Smith -> Smith, Christopher
+Snelling -> Snelling, Edward
+Spalinger -> Spalinger, Donald
+Sprengel -> Sprengel, Carl
+Kenneth Stanley; Lehman and Stanley; Stanley and Miikkulainen -> Stanley, Kenneth
+Strahler -> Strahler, Alan
+Martin Sykes -> Sykes, Martin
+Walker and Syers -> Syers
+John Taylor; Lloyd and Taylor -> Taylor, John
+Richard Taylor; Heglund and Taylor; Heglund and Richard Taylor -> Taylor, Richard
+Tim Taylor -> Taylor, Tim
+K. Thompson; Thompson and Grime -> Thompson, K.
+Thornley -> Thornley, John
+Tinbergen -> Tinbergen, Niko
+Tolkien -> Tolkien, J. R. R.
+Trenberth -> Trenberth, Kevin
+Tye -> Tye, Kay
+Ulam -> Ulam, Stanisław
+Venable -> Venable, Lawrence
+Vergutz
+Verpoorter -> Verpoorter, Charles
+Vitousek -> Vitousek, Peter
+Volterra -> Volterra, Vito
+Walker and Syers -> Walker
+Wallis -> Wallis, James
+Grey Walter -> Walter, Grey
+Andrew Watson; Watson and Lovelock -> Watson, Andrew
+John Weaver -> Weaver, John
+Darrell West -> West, Darrell
+Geoffrey West -> West, Geoffrey
+Westoby -> Westoby, Mark
+Wilfarth -> Wilfarth, Hermann
+Wingler -> Wingler, Astrid
+de Wit -> de Wit, C. T.
+Wolfram -> Wolfram, Stephen
+Ian Wright; Wright et al; Wright's -> Wright, Ian
+Will Wright -> Wright, Will
+Yaeger -> Yaeger, Larry
+Truman Young -> Young, Truman
+Carl Zimmer -> Zimmer, Carl
+
+# ====================================================================
+# PLATSER
+# ====================================================================
+Adriatic
+Alaska
+French Alps; the Alps -> Alps
+Southern Alps -> Southern Alps (New Zealand)
+American West
+Appalachians
+Arabian -> Arabian desert
+Arizona
+heart of Asia; Asia -> Asia
+Atlantic
+Western Australia; Australian deserts; New South Wales -> Australia
+Lake Baikal
+Bergslagen
+Bering Sea
+California; Californian -> California
+Cambridge
+Caspian
+descent of the Colorado -> Colorado River
+plains of Colorado -> Colorado (state)
+Costa Rica
+Coweeta
+Europe; European -> Europe
+Fyris
+Germany
+Great Plains
+Greenland
+Himalaya
+Hong Kong
+Hubbard Brook
+India
+Ireland
+Japan
+Judean -> Judean desert
+Kalahari
+Kenai Peninsula
+Krakatau
+Los Alamos
+Mara River
+Mediterranean
+Mount Kenya
+Netherlands
+New Hampshire
+New Zealand
+North America; North American -> North America
+Pangaea
+Pasadena
+Princeton
+Sahara
+Serengeti
+Shark Bay
+Sheffield
+Siberia
+Sonoran Desert
+St Matthew Island
+Sweden
+Uppsala
+Utah
+Venus
+Vermont
+Wageningen
+York
+Akron
+Bergen
+Cairo
+Calcutta
+Cherrapunji
+Chile
+Dublin
+Finland
+Greece
+Houston
+Irkutsk
+Kansas
+Lindenberg
+Mexico
+Mumbai
+Nebraska
+New Delhi
+Singapore
+Sudan
+Tel Aviv
+Valentia
+Virginia
+Wadi Halfa
+Yakutsk
+equator
+
+# ====================================================================
+# INSTITUTIONER, TIDSKRIFTER, DATAMÄNGDER
+# ====================================================================
+FAO -> FAO (Food and Agriculture Organization)
+FAO manual; FAO's manual; Organization's manual -> FAO (Food and Agriculture Organization)!evapotranspiration manual
+Food and Agriculture Organization => FAO (Food and Agriculture Organization)
+Climatic Research Unit
+climate normals -> climate!normals
+NASA
+MODIS
+MOD17
+NOAA; National Oceanic -> National Oceanic and Atmospheric Administration (NOAA)
+NOAA => National Oceanic and Atmospheric Administration (NOAA)
+National Geophysical Data Center -> US National Geophysical Data Center
+ETOPO
+Copernicus -> Copernicus elevation model
+Advanced Study -> Institute for Advanced Study
+Maxis
+SIGGRAPH
+Scientific American
+Nobel Prize
+WMO -> World Meteorological Organization (WMO)
+Hilbert's -> Hilbert's problems
+Apple
+Bandai
+British Museum
+California Institute of Technology
+IBM
+Massachusetts Institute of Technology
+Millennium Interactive
+Oak Ridge National Laboratory
+Statistics Finland
+Strong National Museum of Play
+Symbolics
+Thinking Machines Corporation
+United States Geological Survey
+United States Salinity Laboratory
+University of Illinois
+University of Michigan
+Yale
+Astronomer Royal
+first workshop; Langton's workshop; workshop on artificial life -> artificial life!first workshop (1987)
+
+# ====================================================================
+# PROGRAM, MODELLER, SPEL, BÖCKER
+# ====================================================================
+Avida
+Tierra
+PolyWorld
+Daisyworld
+Gaia -> Gaia theory
+Sugarscape
+Growing Artificial Societies
+JABOWA
+LPJ
+CENTURY -> CENTURY (soil model)
+Madingley -> Madingley model
+AquaCrop
+NEAT
+Lenia
+Orbium
+Game of Life; Conway's Life; Life's -> Game of Life
+Conway's Life => Game of Life
+Life, Game of => Game of Life
+glider
+glider gun
+Core War
+Imp -> Imp (Core War program)
+boid; Boids -> boids
+biomorph; Biomorphs -> biomorphs
+Blind Watchmaker -> Blind Watchmaker, The
+SimCity
+SimEarth
+SimLife
+Spore -> Spore (game)
+Creatures -> Creatures (game)
+norn
+Tamagotchi
+Dwarf Fortress
+Bibites -> Bibites, The
+Equilinox
+Age of Empires
+Left 4 Dead
+Batman Returns
+Python
+ODD -> ODD protocol
+Synthetic Psychology -> Vehicles: Experiments in Synthetic Psychology
+Adaptation in Natural and Artificial Systems
+Unfinished Tales
+EQU -> EQU (logic function in Avida)
+software toy
+virtual pet*; creatures to care for -> virtual pets
+
+# ====================================================================
+# ORGANISMER
+# ====================================================================
+alga; algae -> algae
+angiosperm* -> angiosperms
+gymnosperm* -> gymnosperms
+aspen
+Pando
+bacteria
+beech
+birch; birches -> birch
+bristlecone
+broadleaved; broadleaves -> broadleaved trees
+conifer; conifers; coniferous -> conifers
+cat -> cat
+cattle
+dairy cows; cows -> cattle!dairy cows
+Cycnoches
+orchid
+daisy; daisies -> daisies (Daisyworld)
+date stones -> date palm
+Douglas fir
+elephant
+ewes; sheep -> sheep
+fescue
+foxglove
+fungi; fungal; fungus -> fungi
+white-rot; white rot -> fungi!white rot
+brown-rot; brownrot; brown rot -> fungi!brown rot
+giraffe
+hares
+legume
+Lobelia; lobelias -> lobelias
+lynxes; lynx -> lynx
+Lygodesmia
+maize
+mammoth
+mice; mouse -> mouse
+mullein
+oak; oaks -> oak
+penguins
+pine -> pine
+plankton
+rabbit
+A rat; Pontzer's rat; from rat; kilogram rat -> rat
+redwood
+reindeer
+ruminant
+ryegrass
+seagrass
+Silene
+spruce
+starling
+sugarcane
+vole
+wheat
+Norin -> wheat!Norin 10
+wildebeest
+mammal; mammals; mammalian -> mammals
+small mammal -> mammals!small
+herbivore; herbivorous; plant-eating -> herbivores
+herb; herbs; herbaceous -> herbs
+grasses -> grasses
+C3 -> C3 plants
+C4 -> C4 plants
+vascular plants
+seed plants
+woody plants; woody -> woody plants
+acacia
+alfalfa
+ants
+oak ash -> ash (tree)
+barley
+bats
+beet
+beetles
+buffalo
+bunchgrass* -> bunchgrasses
+camels
+carnivore
+cherry
+clover
+coconut
+eland
+falcon
+frog
+goats
+grasshopper
+hemp
+hens
+hornbeam
+horses
+insectivores
+insects
+juniper
+larch
+lichen
+lizard
+maple
+meerkats
+millet
+moss
+oats
+omnivore
+opossums
+piñon
+poplar
+poppy
+potatoes
+reedbuck
+reptiles
+rice
+rodent
+salmon
+scorpion
+seabirds
+sedge
+shrubs
+sorghum
+soya
+squirrel
+sunflower
+swallowtail
+thistle
+tobacco
+vertebrates
+tussock
+protected base -> grasses!protected base
+blade; sheath -> grasses!blade and sheath
+regrowth; regrows; regrew; regrown -> regrowth
+
+# ====================================================================
+# SIMULERING, MODELLBYGGE, DATORER (kap. 1-6, 27)
+# ====================================================================
+individual-based; individual based -> individual-based models
+agent-based -> agent-based models
+pattern-oriented; patternoriented -> pattern-oriented modelling
+equifinality
+validation
+verification
+sensitivity analysis; sensitivity -> sensitivity analysis
+calibrat* -> calibration
+calibrated constant -> calibration!calibrated constants
+derived, calibrated; chosen numbers; chosen number -> constants, derived, calibrated and chosen
+heuristic
+mechanism before heuristic -> mechanism!before heuristic
+missing mechanism -> mechanism!the missing
+wrong mechanism -> mechanism!the wrong
+counterforce
+prosthesis
+emergen*; emerge; emerges; emerged -> emergence
+status word -> status words (Built, Measured, Decided, Proposed, Falsified)
+falsified
+conservation laws; conservation law -> conservation!laws
+conservation of; conservative scheme*; non-conservation -> conservation
+bookkeeping
+double-entry -> bookkeeping!double-entry
+invariant; invariants -> invariants
+test suite
+determinism; deterministic -> determinism
+random numbers; random number -> random numbers
+random seed*; two seeds; different seeds; between seeds; same seeds -> seed (of random numbers)
+bit-identical; bit for bit; identical bits; identical bit -> bit-identical trajectory
+floating-point; floating point -> floating-point arithmetic
+round-off; sixteenth decimal; last digit -> round-off error
+chaos; chaotic -> chaos
+edge of chaos -> chaos!edge of
+run-in
+variance
+statistics
+Anscombe's -> Anscombe's quartet
+reference path
+compiled kernel; the kernel; a kernel; One kernel; saved kernel; reference and kernel -> kernel (compiled code)
+compiler; compiled code; compiling -> compilation
+columns instead of objects; column-oriented; in columns; into columns -> columns (data layout)
+identity number; living identities; identity and place; identity -> identity (of an organism)
+local perception
+local rule -> local rules
+Amdahl's -> Amdahl's law
+premature optimi* -> optimisation, premature
+processor cores; twelve cores; parallel version -> parallel computing
+time step; time-step; timestep -> time step
+time-step invariance -> time step!invariance
+hourly step; hourly tick -> time step!hourly
+daily tick; daily pass -> time step!daily
+weekly rhythm; weekly accounts -> time step!weekly
+tick; ticks -> tick
+Courant et al; CFL; Courant, Kurt -> Courant–Friedrichs–Lewy condition
+time scale; timescale -> time scales
+time constant -> time constants
+fixed time; frame time -> time!fixed and frame
+real time -> time!real
+hexagon; hexagonal -> hexagonal grid
+square grid
+grid cell*; cell of land; hexagonal cell; cell to cell; neighbouring cell -> cell (of the grid)
+cell division; single-celled; cell's currency -> cell (biological)
+torus; wrapped world -> torus
+boundary condition -> boundary!condition
+across the boundary; beyond the boundary -> boundary!flows across
+ghost cells; ghost cell -> boundary!ghost cells
+hard wall -> boundary!hard wall
+open region; open world -> boundary!open region
+realistic scale -> scale!realistic
+wrong scale -> scale!wrong
+reference world
+test world
+scenario
+five-hundred-year; fivehundred-year -> five-hundred-year run
+foundation document; founding document -> documents!foundation
+model's documents; older documents; documents as memory -> documents!as memory
+chronicle
+measuring before building; measure before -> measuring before building
+literature; refs -> literature, numbers from
+language model; AI -> artificial intelligence
+web client; browser -> web client
+double-check*; differential testing -> testing!differential
+model's liberties; liberty; largest liberty -> liberties (the model's)
+all models are wrong; George Box -> models!all wrong, some useful
+generality, realism; Richard Levins -> models!generality, realism and precision
+climate model* -> models!climate
+crop model -> models!crop
+gap model* -> models!forest gap
+global vegetation; vegetation model* -> models!global vegetation
+general ecosystem model* -> models!general ecosystem
+soil model -> models!soil
+optical model -> models!optical
+elevation model -> models!elevation
+two-process model -> sleep!two-process model
+plant functional type*; functional types -> plant functional types
+trait-based -> trait-based ecology
+map and territory; Borges -> map and the territory, the
+
+# spel (kap. 2, 11)
+game engine* -> games!engines
+game econom*; faucets; budgets -> games!economies
+rubber banding -> games!rubber banding
+AI director; “AI director” -> games!AI director
+game mechanic -> games!evolution as a mechanic
+strategy game*; Strategy game* -> games!strategy
+player -> games!the player
+procedural* -> procedural generation
+tragedy of the commons; tragedy read -> tragedy of the commons
+
+# ====================================================================
+# ARTIFICIELLT LIV (kap. 7-12)
+# ====================================================================
+artificial life; artificial-life -> artificial life
+automaton; automata -> cellular automata
+cellular automat* -> cellular automata
+Von Neumann's automaton; von Neumann's automaton -> cellular automata!von Neumann's
+continuous worlds; continuous cellular -> cellular automata!continuous
+self-replicat*; self-copying; copies itself; copy itself; copy themselves -> self-replication
+constructor -> universal constructor
+Langton's loop; copying loop -> Langton's loop
+genetic algorithm* -> genetic algorithms
+building blocks -> genetic algorithms!building blocks
+fitness function -> fitness!function
+fitness -> fitness
+hyperparasites; parasite -> parasites
+soup -> soup (of programs)
+open-ended evolution; open-ended; open-endedness -> open-ended evolution
+neuroevolution
+neural network; network's weights -> neural networks
+small neural network -> neural networks!in the model's animals
+neurons; neuron; synapse -> neurons
+Braitenberg's vehicles; vehicles -> Braitenberg vehicles
+evolved creatures; Evolved creatures -> evolved creatures (Sims)
+separation, alignment; alignment; cohesion -> boids!separation, alignment and cohesion
+flocking; flock together -> flocking
+symbioorganisms; symbiogenesis -> symbioorganisms
+Cambrian explosion; Cambrian -> Cambrian explosion
+artificial societies -> agent-based models!artificial societies
+sugar; sugars -> sugar
+Lotka–Volterra; Lotka and Volterra; Lotka-Volterra -> Lotka–Volterra equations
+carrying capacity
+functional response
+Beddington; interference -> Beddington–DeAngelis interference
+predator -> predators
+prey
+predation
+predators and prey; predator and prey -> predators!and prey
+
+# ====================================================================
+# PLANETEN OCH LANDSKAPET (kap. 13)
+# ====================================================================
+crust
+oceanic crust -> crust!oceanic
+continental crust; continents -> crust!continental
+isostasy
+geoid
+ellipsoid
+hypsographic
+sea level
+continental shelf; continental shelves; shelves -> continental shelf
+plate tectonic*; tectonic -> tectonics
+uplift
+erosion; erode; erodes; eroded -> erosion
+weathering; weathers; weathered -> weathering
+soil production -> soil!production from rock
+bedrock
+granite; granitic -> granite
+basalt
+sediment
+Hjulström's diagram; His diagram -> Hjulström diagram
+stream power -> stream power law
+hillslope; hillside -> hillslopes
+creep; diffusivity; hillslope diffusion -> hillslope diffusion
+slope; slopes -> slope
+steepness; steepest -> slope!steepness
+north-facing; slopes facing; facing the sun -> slope!aspect
+ridge
+valley
+drainage network -> drainage!network
+area draining; drainage area -> drainage!area
+a channel; channels; channel threshold; channel's -> channels
+gullies; gully -> gullies
+relief
+roughness
+fractal*; fractals -> fractals
+fractal field; fractal terrain; random surface -> fractals!terrain
+coastline -> coastline, length of
+Hurst exponent -> Hurst exponent
+self-affine
+multifractal
+power spectrum; spectral -> power spectrum
+power law -> power laws
+noise function; Perlin's noise -> noise!function (Perlin)
+noise; noisy -> noise
+real terrain; real landscape*; real land -> terrain!real, compared
+model's terrain; model's landscape -> terrain!the model's
+elevation data; global elevation -> elevation data
+glaciated; never-glaciated; ice sheets; ice sheet -> glaciation
+permafrost; frozen ground -> frozen ground
+sixty tiles; land tiles -> tiles (terrain samples)
+Earth's radius; radius -> Earth!radius
+Earth's surface; surface of the Earth -> Earth!surface
+whole Earth -> Earth!as a whole
+closed hollow*; closed basin; closed basins -> closed basins
+priority flood; priority-flood -> priority flood (algorithm)
+stage that does not move -> terrain!fixed in the model
+
+# ====================================================================
+# KLIMAT (kap. 14)
+# ====================================================================
+solar constant
+declination
+equinox
+solstice
+day length; length of the day; longest day -> day length
+sunrise; sunset -> sunrise and sunset
+latitude
+continentality; continental climate* -> continentality
+sunshine; sunny hours -> sunshine
+Ångström's relation -> Ångström's relation
+cloud; clouds; cloudy -> clouds
+radiation
+top of the atmosphere; top of atmosphere -> radiation!at the top of the atmosphere
+net radiation -> radiation!net
+photosynthetically active; PAR -> photosynthetically active radiation
+PAR => photosynthetically active radiation
+albedo
+temperature lag; lags behind; runs 29 days behind -> temperature!lag behind the sun
+mean temperature; yearly mean temperature -> temperature!yearly mean
+coldest month; warmest month -> temperature!coldest and warmest month
+lapse rate; degrees per kilometre -> temperature!lapse rate
+cold-air; cold air -> temperature!cold-air pooling
+temperature factor -> temperature!and decay
+frost
+snow
+seasons -> seasons
+growing season
+monsoon
+rain shadow -> rain!shadow
+rainy day*; wet day*; day's rain -> rain!daily
+yearly rain; millimetres a year -> rain!yearly
+cloudburst; storm; storms -> storms
+drizzle
+rain gauge -> rain!gauge
+rainfall
+humidity
+vapour pressure; pressure deficit -> vapour pressure deficit
+Clausius -> Clausius–Clapeyron relation
+water vapour -> water!vapour
+wind
+trade winds; trade wind; Hadley -> trade winds
+weather
+weather station* -> weather!stations
+air's demand; evaporative demand; thirst of the air -> evaporative demand
+aridity index -> aridity index
+aridity; arid; semi-arid; hyper-arid; subhumid -> aridity
+dryland*; Drylands -> drylands
+desert
+steppe
+tundra
+savanna
+prairie
+rainforest; rain forest -> rainforest
+temperate grassland -> grassland!temperate
+grassland
+temperate forest -> forest!temperate
+forest
+meadow
+pasture
+biome
+Köppen's; Köppen classification; Köppen -> Köppen climate classification
+tropics; tropical -> tropics
+arctic; polar -> polar regions
+carbon dioxide -> carbon!dioxide
+oxygen
+ocean
+
+# ====================================================================
+# VATTEN (kap. 15)
+# ====================================================================
+water balance -> water!balance
+water budget -> water!budget
+soil water; soil moisture -> water!in soil
+available water; total available -> water!available to plants
+TAW => water!available to plants
+field capacity
+wilting point; wilting -> wilting point
+water table -> water!table
+price of water -> water!price in carbon
+water productivity; water use; water per kilogram -> water!productivity
+normalised water productivity -> water!productivity, normalised
+deep water -> water!deep
+open water -> water!open
+fresh water; freshwater -> water!fresh
+water as the world's one current; one current -> water!as a current of nutrients
+solved at equilibrium; water computation -> water!solved at equilibrium
+infiltrat*; reinfiltration -> infiltration
+intercept*; interception -> interception
+hydraulic conductivity; hydraulic -> hydraulic conductivity
+pore; pores -> pores
+soil has been saturated; saturated ground; saturation -> saturation (of soil)
+soil texture; texture -> soil!texture
+clay
+sand; sandy -> sand
+topsoil; surface layer -> soil!surface layer
+soil depth; depth of soil; equilibrium depth; soil thin -> soil!depth
+bare soil; bare ground -> soil!bare
+soil evaporation; soil evaporates -> evaporation!from soil
+evaporation
+potential evaporation -> evaporation!potential
+transpiration; transpire; transpires -> transpiration
+evapotranspiration
+reference evapotranspiration; ET0 -> evapotranspiration!reference
+ET0 => evapotranspiration!reference
+Penman–Monteith; Penman Monteith; Penman and Monteith -> Penman–Monteith equation
+Budyko's curve; Budyko curve -> Budyko curve
+runoff
+overland flow -> runoff!overland flow
+variable source; saturated ground -> runoff!from saturated ground
+baseflow
+recession
+linear reservoir -> reservoir, linear
+residence time
+groundwater
+stream; streams -> streams
+river; rivers -> rivers
+Manning's -> Manning's formula
+hydraulic geometry; Leopold and Maddock; Leopold and Thomas Maddock -> hydraulic geometry (of streams)
+lakes -> lakes
+catchment
+watershed
+drought
+hydrolog*; hydrologist -> hydrology
+dissolved nutrients; dissolved pool; dissolved -> nutrients!dissolved
+diffusing nutrients -> nutrients!diffusing
+moves nutrients; water carries -> nutrients!carried by water
+
+# ====================================================================
+# NÄRING (kap. 16)
+# ====================================================================
+law of the minimum -> minimum, law of the
+Liebig's law => minimum, law of the
+limiting factor*; sets the limit; limitation -> limitation (of growth)
+co-limit*; equally limited -> co-limitation
+nitrogen fixation; fixes nitrogen; fixed nitrogen; nitrogen fixed; fixation; nitrogenase; nodules -> nitrogen!fixation
+biological fixation; Biological fixation -> nitrogen!fixation, biological
+lightning -> nitrogen!fixation by lightning
+Haber; fertiliser -> nitrogen!fertiliser and the Haber process
+deposition -> nitrogen!deposition
+mineralisation; mineralise* -> nitrogen!mineralisation
+nitrate; ammonium; ammonia -> nitrogen!nitrate and ammonium
+denitrification -> nitrogen!denitrification
+leach*; leaching -> leaching
+nitrogen cycle -> nitrogen!cycle
+nitrogen budget -> nitrogen!budget
+nitrogen pool -> nitrogen!pools
+nitrogen reserve -> nitrogen!reserve of the plant
+nitrogen content; per cent nitrogen; nitrogen-rich; nitrogen-poor; rich in nitrogen -> nitrogen!content of tissue
+nitrogen gas; free nitrogen; atom of nitrogen -> nitrogen!gas
+leaves as urea; urea -> nitrogen!excreted as urea
+nitrogen is withdrawn; takes back; returns to the plant's reserve -> nitrogen!withdrawn from dying leaves
+nitrogen from the air -> nitrogen!from the air
+phosphorus
+Walker and Syers -> phosphorus!Walker and Syers hypothesis
+carbon-to-nitrogen; carbon and nitrogen; C:N -> carbon!ratio to nitrogen
+Redfield -> Redfield ratio
+stoichiometr*; chemistry of plants and animals -> stoichiometry
+nutrient; nutrients -> nutrients
+litter and decomposers; becomes litter; litter layer; leaf litter; litter and carcasses; litter pool; fresh litter -> litter (dead plant matter)
+decomposers
 decompos* -> decomposition
-N => nitrogen
-finns inte alls
+decay
+half-life
+microbes; microbial -> microbes
+humus
+organic matter
+labile; slow pool -> soil!labile and slow pools
+lignin; lignified; lignin-degrading -> lignin
+tannins; phenols -> tannins and phenols
+dung; faeces -> dung
+carcass; carcasses -> carcasses
+standing dead
+dead wood; logs -> dead wood
+rot; rots; rotting -> rot
+closed world; own leftovers; closed system -> closed world
+soil that owns; place owns; owns nothing -> soil!that owns something
+symbios*; symbionts -> symbiosis
+young soils; Young soils; old soils -> soil!age
+
+# ====================================================================
+# VÄXTER OCH LJUS (kap. 17)
+# ====================================================================
+photosynthesis; photosynthetic -> photosynthesis
+Rubisco
+photorespiration
+Calvin's; Calvin cycle; Melvin Calvin -> Calvin cycle
+chlorophyll
+stomata
+compensation point
+light-use efficiency -> light-use efficiency
+Beer–Lambert; Beer Lambert -> Beer–Lambert law
+extinction coefficient; light extinction -> extinction coefficient
+leaf area index -> leaf area index
+LAI => leaf area index
+leaf area per; area per mass; square metres per kilogram -> leaf!area per mass
+leaf economics; Wright's spectrum -> leaf!economics spectrum
+leaf thickness -> leaf!thickness
+leaf lifespan; leaf falls; leaf fall; leaves age -> leaf!lifespan and fall
+new leaves -> leaf!new
+dead leaves; withered leaves; withered -> leaf!dead and withered
+leaf angle; angle of their leaves; angle from the stem -> leaf!angle
+canopy; canopies -> canopy
+shade
+light in a stand; light fades; light reaches; incoming light; light absorbed; light level -> light!in a stand
+light, water; light water -> light!water and nitrogen as limits
+respiration; respire; respires -> respiration
+growth respiration; Growth respiration -> respiration!growth
+maintenance respiration; Maintenance respiration -> respiration!maintenance
+gross production; gross primary -> production!gross
+net primary; net production -> production!net primary
+NPP => production!net primary
+yearly production; production above ground; plants' production -> production!yearly
+productivity; productive -> productivity
+dry matter; dry weight; dry mass -> dry matter
+biomass
+standing mass; standing crop -> standing mass
+carbon store; store of sugars -> carbon!store of the plant
+carbohydrate; non-structural; starch; fructans -> carbohydrates, non-structural
+price of carbon -> carbon!price
+labelled carbon -> carbon!labelled
+carbon in water -> carbon!paid in water
+water against carbon -> water!against carbon
+crop; crops -> crops
+
+# ====================================================================
+# VÄXTENS FORM (kap. 18)
+# ====================================================================
+root and shoot; root or shoot; share of root; root share -> root and shoot, balance of
+functional equilibrium -> root and shoot, balance of!functional equilibrium
+fine roots -> roots!fine
+deep roots; rooting depth; root zone -> roots!depth
+root area -> roots!area
+root mass -> roots!mass
+roots take; uptake -> roots!uptake
+shoot; shoots -> shoots
+number of shoots; plant as its shoots; new shoots; repeated units -> shoots!as repeated units
+clonal; clone; clonally -> clonal plants
+genet
+ramet*
+arms race* -> height (of plants)!as an arms race
+inherited height; stable height; mean height; plant height; how tall; given height -> height (of plants)
+taller; tallest -> height (of plants)!limits
+ideotype; crop that does not compete -> crop ideotype
+stem; stems -> stems
+stem as a column; buckle; buckling; critical length -> stems!buckling
+safety factor -> stems!safety factor
+stem diameter; stem's diameter; trunk diameter -> stems!diameter
+stiffness; Young's modulus; stiff; stiffer -> stiffness
+wood
+wood density; dense wood -> wood!density
+heartwood
+sapwood
+trunk
+vessels; conduits; water-conducting -> vessels (water-conducting)
+embolism
+cohesion–tension; tension of eleven; Dixon and John Joly -> cohesion–tension theory
+Leonardo's rule; Leonardo's -> Leonardo's rule
+pipe model; unit pipes -> pipe model
+supporting tissue; structural tissue -> tissue!structural
+living tissue -> tissue!living
+structural fraction -> structural fraction
+tree; trees -> trees
+single trees -> trees!in the model
+
+# ====================================================================
+# VÄXTERNAS LIV OCH DÖD (kap. 19)
+# ====================================================================
+growth rate; relative growth -> growth!rate
+slow growth; slow-growing; fast-growing -> growth!fast and slow
+S-shaped; s-shaped -> growth!S-shaped curve
+seed mass; seed size; seed's mass; large-seeded; small-seeded -> seed!mass
+number of seeds; seed number; size against number -> seed!number
+seed bank; seeds that wait; Seeds that wait -> seed!bank
+seed landed; seed lands; seeds fall; seed establishes -> seed!landing place
+dispersal; disperse; dispersed -> seed!dispersal
+dispersal kernel; kernels have; tail of the kernel; fat-tailed -> seed!dispersal kernel
+Reid's paradox -> Reid's paradox
+germinat* -> germination
+establishment; fail to establish; seed establishes; established plants -> establishment
+seedling
+recruit; recruits; recruitment -> recruitment
+Janzen and Connell; Janzen–Connell -> Janzen–Connell hypothesis
+a place to stand; plant's place; place to stand -> place (of a plant)
+disturbance; disturbed -> disturbance
+flower; flowering; flowers -> flowering
+pappus; plume; plumed -> pappus and plume
+annual; annuals -> annual plants
+perennial -> perennial plants
+programmed death; single flowering; dies after flowering -> programmed death (of plants)
+bet-hedging; bet hedging; germination fraction* -> bet-hedging
+storage effect; Chesson -> coexistence
+coexist*; coexistence -> coexistence
+competition; compete; competes -> competition
+stress-tolerator; stress tolerator
+Grime's triangle; place in the triangle -> Grime's triangle
+strategies; strategy -> strategies
+trade-off; tradeoff -> trade-offs
+starvation -> starvation
+carbon starvation; respiration exceeds; exceeds photosynthesis -> starvation!of plants
+hydraulic failure; drought kills -> drought!death by
+mortality; death rate -> mortality
+monthly mortality -> mortality!monthly
+U-shaped; U-curve -> mortality!U-shaped
+wood that rots; risk of rot; durable heartwood; durability; durable -> rot!of wood
+defence; defensive -> defence
+community; communities -> plant communities
+functional trait*; inherited trait; inherited traits; trait; traits -> traits
+inherited axis; inherited axes -> traits!as inherited axes
+fast–slow; fast-slow; fast slow -> traits!fast–slow axis
+splitting; disruptive selection; disruptive -> selection!disruptive
+strategies that emerge -> strategies!emerging
+
+# ====================================================================
+# DJURETS KROPP (kap. 20)
+# ====================================================================
+metabolism; metabolic -> metabolism
+basal metabolism; basal rate; basal metabolic; resting metabolism -> metabolism!basal
+Kleiber's law; three-quarters power; power 0.75 -> Kleiber's law
+allometr* -> allometry
+body mass -> body!mass
+adult mass; adult size -> body!adult mass
+body size -> body!size
+body length; body-length -> body!length
+body depth -> body!depth
+animal's body; animals' bodies; what a body is made of -> body!composition
+lean mass; lean tissue; lean -> body!lean mass
+fat and glycogen; body fat; fat reserve*; fat -> fat (body)
+glycogen
+protein
+amino acid*; amino -> amino acids
+fatty acid*; fatty -> fatty acids
+energy budget; needs energy; costs energy; energy need -> energy!budget of the animal
+energy and nitrogen -> energy!and nitrogen
+waste heat; heat -> heat
+keeping warm; thermoregulation; thermoneutral; warm-blooded; cold-blooded -> thermoregulation
+gut; gut contents -> gut
+rumen; foregut; hindgut -> gut!foregut and hindgut
+ferment*; fermentation -> fermentation
+retention time; food stays -> gut!retention time
+digest*; digestibility; digestion -> digestion
+fibre
+Jarman–Bell; Jarman -> Jarman–Bell principle
+intake; intake rate -> intake
+hunger; hungry -> hunger
+bite; bite size -> bite
+poor food -> food!poor
+cost of living -> cost of living
+cost per metre; cost of moving; cost of transport; Movement costs -> movement!cost
+reserve; reserves -> reserves
+maturity; mature -> maturity
+pregnan*; gestation -> pregnancy
+foetus; foetuses; unborn -> foetus
+lactation; suckl*; milk -> suckling and milk
+wean*; weaning -> weaning
+litter size; twins -> litter size
+offspring; young animal*; newborn -> offspring
+capital breeder*; reproduction as capital -> breeding!capital
+income breeder* -> breeding!income
+ageing; ageing without a clock; old age; senescen* -> ageing
+Gompertz -> Gompertz law
+disposable soma
+lifespan; expected lifespan -> lifespan
+lifespan clock; programmed death from age; no clock -> lifespan!clock
+drink; drinks; drinking -> drinking
+sweat; panting -> sweating and panting
+
+# ====================================================================
+# DJURETS FORM (kap. 21)
+# ====================================================================
+measures from mass -> body!measures from mass
+template animal; template; templates -> template (of the animal)
+leg length; long legs; legs; leg segments; hind legs; hindlimb -> legs
+hip height -> hip height
+effective leg length -> legs!effective length
+mechanical advantage -> legs!mechanical advantage
+posture; crouch; crouches -> posture
+stride
+gait
+trot; trotting; trot speed -> trot
+gallop
+top speed; sprint -> speed!top
+marching speed; mean speed -> speed!of travel
+neck
+eye height -> eye height
+mouth; mouth width -> mouth
+incisor; teeth; jaws -> teeth
+heart; left ventricle; ventricle -> heart
+skeleton; bone -> skeleton
+trunk length
+cat anatomy; anatomical; anatomy -> anatomy
+
+# ====================================================================
+# SINNEN OCH BESLUT (kap. 22)
+# ====================================================================
+sight
+sight range; visual range -> sight!range
+line of sight; sight obstructed; hide behind; hides things -> sight!obstructed
+acuity -> sight!acuity
+eye; eyes; binocular; retina -> eyes
+scan; scanning -> scanning
+contact call; the call; call carries; A call -> contact call
+decibel*; attenuat*; attenuation -> sound!attenuation
+active space -> sound!active space
+kilohertz -> sound!frequency
+hear; heard; hearing; listener -> hearing
+computer memory; block of memory; machine's memory; contiguous in memory; ask for memory; recycle memory; such a memory -> memory (computer)
+kinds of memory; remembers; last seen; last look; memories; Memory Animals -> memory (of animals)
+percept; perception; perceive -> perception
+ladder of needs -> ladder of needs
+hierarchy of instincts; instincts -> instincts, hierarchy of
+motivation; motive -> motivation
+claim wins; leaves a claim; flock claim; claim of company; own claim; one claim; near-equal claims; animal's claims; no claim wins; claim with -> claims (in the ladder of needs)
+decision; decisions -> decisions
+foraging path; foraging; forages -> foraging
+marginal value -> marginal value theorem
+grazing -> grazing
+grazing time; time budget -> grazing!time
+patch stand; patches -> patches (of food)
+random direction; random walk -> random walk
+home range; ranges widely; range widely -> home range
+daily distance; kilometres a day -> movement!daily distance
+
+# ====================================================================
+# DYGNET OCH FLOCKEN (kap. 23)
+# ====================================================================
+sleep; sleeps; asleep; slept; sleeping -> sleep
+sleep pressure; Process S -> sleep!pressure (Process S)
+circadian; Process C; free-running -> sleep!circadian rhythm (Process C)
+chronotype -> sleep!chronotype
+sleep deprivation; deprivation -> sleep!deprivation
+dawn
+awake; wake; wakes; woke; waking -> waking
+herd; herds -> herd
+flock; flocks -> flock
+nearest neighbour*; nearest companion; nearest conspecific; topological -> flock!nearest neighbours
+company; wish for company; loneliness; sociab* -> company (as a need)
+vigilance; many-eyes; many eyes -> vigilance
+leader; follower; breaks away; break away -> herd!leaders and followers
+
+# ====================================================================
+# POPULATIONEN (kap. 24)
+# ====================================================================
+inheritance; inherit; inherits; heritable; inheritable -> inheritance
+genome
+gene; genes -> genes
+locus; loci -> locus
+DNA
+mutation; mutations; mutate; mutates; mutant -> mutation
+recombin*; crossover; crossing two parents; crossing over; crossing between -> recombination
+diploid*; haploid -> diploidy and haploidy
+sexual reproduction; asexual -> sexual reproduction
+two sexes; sexes; female; male -> sexes
+cost of sex
+mate; mating; partner -> mating
+ready partner; nearest ready -> mating!finding a partner
+breeding season
+reproduction; reproduce; reproduces -> reproduction
+birth; births; born -> births
+selection
+natural selection -> selection!natural
+weak selection -> selection!weak
+stabilising; stabilizing -> selection!stabilising
+directional -> selection!directional
+selection gradient -> selection!gradient
+genetic drift; mutation–drift; mutation and drift; selection and drift; against drift; drift is stronger -> genetic drift
+effective population -> population!effective size
+population size; mean population; thin population; small population -> population!size
+population died; world died -> population!collapse
+density dependence; density-dependent -> density dependence
+Allee -> Allee effect
+adaptation; adaptations -> adaptation
+evolution; evolve; evolves; evolved; evolutionary -> evolution
+lineage; ancestor; ancestors -> lineages
+fight; fights; fighting; fought -> fighting
+ritual fights; ritual -> fighting!ritual
+weapon
+war of attrition -> war of attrition
+rank
+pecking order; dominance; hierarchy; hierarchies -> rank!pecking order
+giving way; gives way; submits; submission -> rank!giving way
+boom and bust; boom and crash; boom; bust -> boom and bust
+crash; crashes; overshoot -> boom and bust!crash
+extinction of; ended in extinction; time to extinction; from extinction; went extinct -> extinction (of a population)
+immigra*; immigration -> immigration
+emigra*; emigration -> emigration
+source and sink; a sink can; sources and sinks -> source and sink populations
+can rescue -> rescue effect
+metapopulation*
+founder; founders; founding animals -> founders
+regulat*; regulation -> regulation (of populations)
+regulating the fauna -> regulation (of populations)!open question
+cannibals; carrion -> carrion
+
+# ====================================================================
+# BILDEN (kap. 25)
+# ====================================================================
+image as an instrument; measuring instrument; instrument -> image!as an instrument
+seeing a model -> image!seeing a model
+stated convention; convention of the picture; convention of drawing; drawn by convention; the conventions -> image!conventions
+near, middle and far; middle band -> image!near, middle and far
+camera
+screen; on-screen -> screen
+billboards; silhouettes -> billboards
+haze
+visibility; meteorological -> visibility
+reflectance; reflected; reflection; spectra -> reflectance
+colour; colours -> colour
+shadow; shadows -> shadows
+computer graphics; graphics -> computer graphics
+optics; optical -> optics
+
+# ====================================================================
+# DET SOM SAKNAS, MAIAR (kap. 26)
+# ====================================================================
+Maia; Maiar -> Maiar
+Istar; Istari -> Istari
+Gandalf
+Saruman
+Melian
+Middle-earth
+left out on purpose; leaves out on purpose -> model, the!left out on purpose
+
+# ====================================================================
+# MODELLEN: EGNA TERMER (model, the!...)
+# ====================================================================
+this world in brief; model's world -> model, the!world in brief
+model's climate; model's clock; model's rain; model's light -> model, the!climate
+model's region; region lies; working region; whole region -> model, the!region
+model's plants; model plant; model's flora; model's meadow -> model, the!plants
+model's animals; model's flock -> model, the!animals
+model's nitrogen -> model, the!nitrogen
+model's code; lines long -> model, the!code
+model's quantities -> model, the!quantities
+model's own behaviour -> model, the!behaviour compared
+model's height -> model, the!terrain height
+chosen latitude; world's latitude; world at -> model, the!latitude
+
+# ====================================================================
+# ENHETER, MATEMATIK, ALLMÄNT
+# ====================================================================
+logarithm*; log–log; log log -> logarithmic scales
+equilibrium
+optimum; optimal; optimisation; optimise -> optimisation
+half-saturation; halfsaturation; saturating; affinity -> half-saturation
+ecology; ecological; ecologist -> ecology
+ecosystem
+geology; geological -> geology
+
+# ====================================================================
+# TILLÄGG: blandade begrepp
+# ====================================================================
+# simulering och datorer
+ontology
+scale-free
+cohort*
+replicates
+standard deviation
+significance test* -> significance tests
+transient; transients -> transients
+stochastic
+grain of a study; finer grain -> grain (of a study)
+extent, the whole area -> extent (of a study)
+window onto; window on; arbitrary window; outside the window -> boundary!window onto a larger world
+mirror -> boundary!mirror
+seam -> torus!seam
+spawn rules -> games!spawn rules
+remote sensing
+animal-hours; animalhours -> animal-hours
+natural history
+kinetic theory
+exponent; exponents -> exponents (of power laws)
+meta-analysis
+feedback
+oscillation
+hysteresis
+# artificiellt liv
+robots
+machine code
+instruction; instructions -> instructions (machine)
+host -> parasites!and hosts
+novelty; search for novelty -> novelty
+evolvability
+hallmarks -> open-ended evolution!hallmarks
+complexity
+segregation
+brain; brains -> brain
+# planeten, klimatet, vattnet
+mantle
+abyssal
+volcanic
+mudstone
+sedimentary -> sedimentary rock
+erodibility
+badland
+incision
+curvature
+plumb -> plumb line
+maritime
+subtropical
+alpine
+woodland
+semi-desert
+precipitation
+capillary
+suction
+silt
+loam; loamy -> loam
+waterlogged
+percolat* -> percolation
+flood; floods -> floods
+wetland* -> wetlands
+isotope
+well-drillers -> wells
+megajoule
+# näring
+phosphate
+potassium
+calcium
+magnesium
+urine
+cellulose
+turnover
+enzyme
+# växter
+yield
+satellite
+lawn
+sward
+bark
+buds; bud -> buds
+tuber*
+tuft*
+tiller*
+pollen
+competitor -> Grime's triangle!competitor
+stress-tolerator -> Grime's triangle!stress-tolerator
+ruderal -> Grime's triangle!ruderal
+water stress; feel stress; without stress; Stress begins -> water!stress
+diversity; richness -> diversity
+niche
+fire
+disease
+infrared
+photon
+defoliation
+# djur
+ATP
+appetite
+emaciation
+injury; injuries -> injury
+chew*; chewing -> chewing
+treadmill
+flight -> flight (from danger)
+warmth -> warmth (as a need)
+exploration
+territories; territory -> territories
+mating gate; hard gate; breeding gate; The gate; gate closes; A gate -> mating!gate
+sleep debt; large debt; keeps its debt -> sleep!debt
+nocturnal
+chromosome
+phenotype
+aggression
+scramble -> competition!scramble
+contest -> competition!contest
+hawk–dove; hawk dove -> hawk–dove game
+dopamine
+brainstem
+hibernat*; hibernation; hibernate -> hibernation
+matriarch
+# enheter
+joule; joules; kilojoule* -> joule
+watt; watts -> watt
+kilocalorie
+gigapascal*
+hectare
+milligram*; microgram* -> milligram and microgram
+micrometre*; nanometre* -> micrometre and nanometre
+
+upkeep
+Prairie dogs -> prairie dogs
+
+# ====================================================================
+# MODELLEN: dubbelföring av modellens egna termer under "model, the"
+# (samma sökformer som huvuduppslagen ovan)
+# ====================================================================
+tick; ticks -> model, the!tick
+hourly step; hourly tick -> model, the!hourly time step
+grid cell*; cell of land; hexagonal cell; cell to cell; neighbouring cell -> model, the!cells
+hexagon; hexagonal -> model, the!hexagonal grid
+model's liberties; liberty; largest liberty -> model, the!liberties
+status word -> model, the!status words
+reference world -> model, the!reference world
+test world -> model, the!test world
+five-hundred-year; fivehundred-year -> model, the!five-hundred-year run
+foundation document; founding document; model's documents -> model, the!documents
+chronicle -> model, the!chronicle
+reference path; compiled kernel; reference and kernel -> model, the!reference path and kernel
+test suite; invariants -> model, the!invariants and test suite
+bit-identical; bit for bit -> model, the!bit-identical trajectory
+random seed*; two seeds; different seeds; between seeds -> model, the!random seeds
+identity number -> model, the!identity numbers
+open region; ghost cells; ghost cell -> model, the!open boundary
+structural fraction -> model, the!structural fraction
+carbon store -> model, the!carbon store
+nitrogen reserve -> model, the!nitrogen reserve
+standing dead -> model, the!standing dead
+root area -> model, the!root area
+seed landed; seed lands; plant's place -> model, the!place of a plant
+ladder of needs -> model, the!ladder of needs
+small neural network -> model, the!neural network of the animal
+contact call -> model, the!contact call
+template animal; template; templates -> model, the!template animal
+animal-hours; animalhours -> model, the!animal-hours
+mating gate; hard gate; breeding gate -> model, the!mating gate
+missing mechanism -> model, the!missing mechanisms
