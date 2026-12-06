@@ -2879,6 +2879,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0450~~ | grannskapens spegling över randen i numbakärna (`cells_within_many` med `spegel`), för synen, budgetens och värmens mål och följandet; bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 264,7 → 236,2 ms/tick (−10,8 %), `oppen6` −20 % |
 | ~~0451~~ | valets indata i svep: kroppens djup och hungern i kärnor, vägkostnadens tal i parametermatrisen; `valj_alla` samlar dem inte längre per djur, bitlik | prestanda, P12 E4 | **klart**, se nedan — 3 000 djur −2,5 % till −5,2 % (brusig maskin) |
 | ~~0452~~ | temperaturen där djuren står och hungern i svep till `_plan_fore_valet`; förberedelse för anspråkens kärna, bitlik | prestanda, P12 E4 | **klart**, se nedan — vinsten inom bruset (−1,2 %, två par av fyra) |
+| ~~0453~~ | följandet: mängden av celler en kandidat når torrskodd byggs först när kandidaten ska följa, inte för alla varje tick; bitlik | prestanda | **klart**, se nedan — 3 000 djur 230,6 → 221,8 ms/tick (−3,8 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3114,6 +3115,31 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Följandets mängd byggs vid behov (0453)
+
+Prestanda. Bitlik. Hör till spårningen av de 46 ms utanför passen (0450).
+
+**Mätt före** (6 december, efter 0450): `_folj_uppbrotten` 27 ms per tick
+med 3 000 djur, varav grannskapen 1,5 ms. Omkring 750 kandidater per
+tick och 2 500 par (kandidat, kamrat).
+
+**Ändringen.** För varje kandidat byggdes en `frozenset` av cellerna den
+når torrskodd (0428), några hundra celler per kandidat, fast mängden bara
+läses för en kandidat vars dragna tal säger följ. Nu sparas källan
+(grannskapet, torrvägens mask och raden), och mängden byggs när den först
+behövs. Samma mängd, samma prov.
+
+**Mätt:**
+- Bitprovet mot d02cd0a: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+  Passet har inget eget jämförelseverktyg; det är bitprovet som bär.
+  Övriga verktyg 0 fel. Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur, lasten 7–12: före 227,8, 232,4,
+  231,6, 255,1 ms per tick; efter 223,8, 221,1, 220,6, 217,6. Alla fyra åt
+  samma håll. De tre första paren: 230,6 → 221,8 (−3,8 %); det fjärde
+  parets referens sticker ut. `oppen6`: 6,1 och 5,6 före, 5,5 och 6,5
+  efter (brus; passet väger inget med 56 djur).
 
 ### Temperaturen och hungern i svep till anspråken (0452)
 

@@ -8506,14 +8506,17 @@ class Population:
             if c0[k] >= 0:
                 per_r.setdefault(max(1, int(round(float(a.AP.ray_len_front)))), []).append(k)
         # Cellerna kandidaten når torrskodd (0428, `_torr_vag`).
+        # Mängden byggs först när en kandidat ska följa (0453): före det
+        # byggdes den för alla kandidater varje tick.
         nas: list = [frozenset() for _ in kand]
+        nas_kalla: list = [None] * len(kand)
         for r, kk in per_r.items():
             kk = np.asarray(kk, dtype=np.int64)
             cells = G.cells_within_many(c0[kk], r, spegel=True).astype(np.int64)
             tau = self._genomslapp(cells, self._ogon([kand[k] for k in kk]), r)
             nar = self._torr_vag(cells, np.array([kand[k]._body_depth() for k in kk]), r)
-            for q, k in enumerate(kk):
-                nas[int(k)] = frozenset(cells[q][nar[q]].tolist())
+            for q, k in enumerate(kk.tolist()):
+                nas_kalla[k] = (cells, nar, q)
             # Paren (kandidat, kamrat) för hela gruppen på en gång (0430,
             # prestanda, bitlik med provet par för par: varje steg räknas
             # element för element, och paren läggs till i samma ordning).
@@ -8565,6 +8568,10 @@ class Population:
                 if u[k] < 1.0 - math.exp(-mu * dt_s):
                     # Bara en kamrat vars mål djuret når torrskodd kan
                     # följas (0428).
+                    _nk = nas_kalla[k]
+                    if _nk is not None:
+                        nas[k] = frozenset(_nk[0][_nk[2]][_nk[1][_nk[2]]].tolist())
+                        nas_kalla[k] = None
                     led_ok = [t for t in ser[k] if t[0] in mal_cell and mal_c[t[0]] in nas[k]]
                     if not led_ok:
                         continue
