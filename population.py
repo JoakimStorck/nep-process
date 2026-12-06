@@ -5156,6 +5156,34 @@ class Population:
 
     _SIKT_KANTER = np.exp(np.linspace(np.log(0.04), np.log(2.5), 25))
 
+    def _torr_vag(self, cells: np.ndarray, djup: np.ndarray, r_max: int) -> np.ndarray:
+        """
+        Om djuret når varje cell i grannskapet utan att vada djupare än sig
+        självt (0427, `docs/synens-axlar.md` 10b, "Målet väljs av budgeten").
+        `cells` är `(n, m)` i offsettabellens ordning, `djup` kroppens djup
+        per djur (`Agent._body_depth`), i samma enhet som `world.water`.
+
+        Vägen är siktlinjens kedja (`_sikt_kedja`): en cell nås när den själv
+        och föräldern på ringen innanför nås. Djuret ser vattnet mellan sig
+        och målet, och rörelsen stannar där vattnet blir djupare än kroppen
+        (`Agent._integrate_motion`, 0219). Den egna cellen nås alltid.
+        """
+        par, ring, _ = self._sikt_kedja(r_max)
+        w = np.asarray(self.world.water, dtype=np.float64)
+        cc = np.clip(cells, 0, w.size - 1)
+        torr = (w[cc] <= np.asarray(djup, dtype=np.float64)[:, None]) & (cells >= 0)
+        nar = np.ones(cells.shape, dtype=bool)
+        key = ("sikt_ordning", int(r_max))
+        ordning = self._sector_cache.get(key)
+        if ordning is None:
+            ordning = np.argsort(ring, kind="stable").astype(np.int64)
+            self._sector_cache[key] = ordning
+        for i in ordning:
+            if ring[i] == 0:
+                continue
+            nar[:, i] = torr[:, i] & nar[:, par[i]]
+        return nar
+
     def _sikt_kedja(self, r_max: int):
         """
         Siktlinjernas kedja i grannskapets offsettabell (`_sector_tables`
@@ -7634,6 +7662,11 @@ class Population:
         speglad cell läggs plantans läge relativt cellens mitt på den
         speglade cellens plats, som djuret ser den.
 
+        **Vägen ska vara torr** (0427). En cell bortom vatten djupare än
+        djuret självt kan inte bli mål (`_torr_vag`). Förut valdes den, och
+        rörelsen stannade vid stranden: av hungriga djur med ett mål hade
+        72 % vatten på linjen, och av dem stod 99,6 % still, tick efter tick.
+
         Skriver `Agent._mal`: None (budgeten styr inte), `()` (står kvar) eller
         `(x, y)`. Ägare: det här passet; läsare: rörelsen i `Agent`.
         Intaget räknas med samma intagstakt där djuret står (0424).
@@ -7703,10 +7736,12 @@ class Population:
             _syns = _siktlinjens_tal(self.seed, _ogats_kod(xs[ii], ys[ii])[:, None],
                                      np.maximum(cells, 0)) < _tau
             _syns[:, dist == 0] = True
+            # Bara det djuret når torrskodd kan bli mål (0427).
+            _nar = self._torr_vag(cells, np.array([ag[i]._body_depth() for i in ii]), r)
             M = np.array([max(1e-6, ag[i].body.M_lean_wet()) for i in ii])[:, None]
             behov = np.array([ag[i].onskat_intag_kg(dt) for i in ii])[:, None]
             Ic = _ph.intagstakt_kg_min(M, rho_cell[np.clip(cells, 0, nc - 1)])
-            Ic = np.where((cells >= 0) & _syns, Ic, 0.0)
+            Ic = np.where((cells >= 0) & _syns & _nar, Ic, 0.0)
             tf = d_m[None, :] / _ph.fardfart_m_min(M)
             tb = np.where(Ic > 0.0, behov / np.maximum(Ic, 1e-30), np.inf)
             tb = np.where(behov <= 0.0, 0.0, tb)
@@ -7760,7 +7795,8 @@ class Population:
         till hundradelar av en grad inom synvidden, är det så nästan alltid:
         en grad på 50 m behövs innan färden lönar sig för ett djur på 1 kg.
 
-        Bara det djuret ser kan bli mål (0375). Skriver `Agent._mal`.
+        Bara det djuret ser (0375) och når torrskodd (0427, `_torr_vag`) kan
+        bli mål. Skriver `Agent._mal`.
         """
         ag = [a for a in self.agents if a.body.alive
               and getattr(a, "_mal", None) is None
@@ -7792,6 +7828,7 @@ class Population:
             _syns = _siktlinjens_tal(self.seed, _ogats_kod(xs[ii], ys[ii])[:, None],
                                      np.maximum(cells, 0)) < _tau
             _syns[:, dist == 0] = True
+            _syns &= self._torr_vag(cells, np.array([ag[int(i)]._body_depth() for i in ii]), r)
             T = np.asarray(self.world.temperature_of_cells(
                 np.clip(cells, 0, nc - 1).ravel()), dtype=np.float64).reshape(cells.shape)
             T0 = np.asarray(self.world.temperature_of_cells(c0[ii]), dtype=np.float64)

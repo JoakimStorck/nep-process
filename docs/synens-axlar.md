@@ -909,6 +909,35 @@ summerat 220 (166), födslar 187 (179), utvandrare 225–510 (519–711). Av
 paren inom 50 m står 0,56 kvar efter tio tick i frö 2–4 (0,59): varje djur
 väljer sin egen bästa cell inom synvidden, upp till 120 m bort.
 
+**Vägen ska vara torr** (*Byggt* 0427, `Population._torr_vag`). En cell
+kan bli mål, för födan och för värmen, bara om djuret når den utan att
+vada djupare än sig självt. Vägen är siktlinjens kedja av celler
+(`_sikt_kedja`): en cell nås när den själv och föräldern på ringen
+innanför nås. Rörelsen har sedan 0219 stannat där vattnet blir djupare än
+kroppen, men budgeten räknade färden längs en rak linje utan att se sjön.
+
+*Mätt före* (`runs/takter/malvag.py`, frö 6, ett år, koden vid 0425):
+- Av 5 607 tick där ett hungrigt djur (hungern över 0,8) hade ett mål att
+  gå till låg vatten djupare än kroppen på linjen i 72 %.
+- I de fallen stod djuret still i 99,6 %, mot 2,6 % när linjen var fri.
+- Djuret nådde målcellen i 28 % av fallen, och fick i median 2 % av
+  aptiten.
+- Budgeten valde samma mål nästa tick. Djuret stod vid stranden och
+  svalt.
+
+*Efter*, samma frö: 622 sådana tick. Djuret når målcellen i alla, och
+får i median hela aptiten.
+
+*Mätt* (`oppen6`, ett år, frö 1–12, mot 0426):
+
+| | 0426 | 0427 |
+|---|---|---|
+| medelbestånd (± medelfel) | 60,9 ± 3,6 | 78,7 ± 3,8 |
+| slutbestånd | 59,1 ± 5,6 | 78,4 ± 6,1 |
+| svältdöd, summa | 493 | 512 |
+| svältdöd per djurår | 0,68 ± 0,07 | 0,55 ± 0,04 |
+| skada i strid | 319 | 341 |
+
 **Värmens mål** (*Byggt* 0426, `Population._budget_mal_varme`). När
 termoregleringen eller nedkylningen vinner väljs målet fritt inom
 synvidden. Målet är den cell där värmens vinst under resten av ticken
@@ -928,7 +957,7 @@ E_färd(c) = cot(M) · M · d(c)
 - Är ingen cell bättre än den egna står djuret kvar och betar där.
 - Ett djur på 1 kg behöver omkring en grad på 50 m innan färden lönar sig.
   I `oppen6` skiljer temperaturen 0,2 °C över hela världen, och i
-  frö 1 (ett månad) stod djuret kvar i alla 4 156 fall.
+  frö 1 under en månad stod djuret kvar i alla 4 156 fall.
 
 Före 0426 följde djuret den lokala gradienten, som här är brus
 ("Målavståndet för föda och värme").

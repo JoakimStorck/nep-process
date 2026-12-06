@@ -2858,6 +2858,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0424~~ | betet ur tuggan: intaget under ticken är Shipleys intagstakt i djurets cell gånger betestiden, i stället för Hollings typ II med svept yta | betet, P5 punkt 3 | **klart**, se nedan — svälten 273 → 343, slutbeståndet 80 → 66 på ett år; flock, sällskap och värme får 21–27 % av aptiten |
 | ~~0425~~ | flocken följer uppbrotten: den som ser en kamrat bryta upp följer med Pillots takt (2011), i kedja genom gruppen, till kamratens målcell; ersätter den öppna punkten från 0424 | flockningen, steg c | **klart**, se nedan — grupperna tätare, svälten oförändrad 343 → 336 |
 | ~~0426~~ | värmens mål ur budgeten: cellen där termoregleringens vinst under resten av ticken överstiger färdens kostnad mest, annars står djuret kvar; förut följde det gradienten, som är brus | tidsbudgeten, P5 punkt 3 | **klart**, se nedan — svälten 680 → 493 på tolv frön |
+| ~~0427~~ | budgetens mål låg bortom vatten: 72 % av de hungriga djurens mål hade vatten djupare än kroppen på linjen, och där stod djuret still vid stranden tick efter tick; nu kan bara celler som nås torrskodd längs siktlinjens kedja bli mål | tidsbudgeten, rörelsen | **klart**, se nedan — medelbeståndet 61 → 79, svälten per djurår 0,68 → 0,55 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -2993,7 +2994,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | frön gror i havsceller och plantorna står kvar och svälter; havet torkar aldrig ut | floran, P6 | **öppen** — sett i bilden (0320): 0,76 % av plantorna i havet efter 300 dygn i `f6-256-utan-fauna-jamvikt`, median 39 g, andelen växer; floran 10.10 |
 | — | alla plantor växer sig stora: höjden ritas ur massan utan hänsyn till strukturen, så böjliga plantor blir strån på 6 m och marken mellan dem är tom; i modellen hänger strukturen inte ihop med storleken | floran, bilden, P6 | **förslag** 3 december i `docs/vaxternas-livscykel.md` 10.11 — höjden ur stjälkens mekanik, `L ∝ (E(s) · s · m_skott)^(1/4)`; mätt efter tio år: korrelationen log massa–struktur 0,03, största plantan per cell 23 kg, biomassan 0,43 kg/m² |
 | — | rotarean har faktorn (1 − s), och `s` följer sedan 0344 av skottets höjd, så rötternas upptagande yta per kilo beror på skottens höjd | floran, P6 | **öppen** — iakttaget i 0345: (1 − s) 0,62 i median under 0,3 m och 0,20 över 1 m |
-| — | hungern läser reserven och inte intagets underskott: flockande djur som får under halva aptiten har födosöket med styrkan 0,24 mot flockens 0,51 och bryter inte upp förrän reserven tömts (0425) | faunan, P5 | **öppen**, mätt i 0425 |
+| — | hungern läser reserven och inte intagets underskott: flockande djur som får under halva aptiten har födosöket med styrkan 0,24 mot flockens 0,51 och bryter inte upp förrän reserven tömts (0425) | faunan, P5 | **öppen**, mätt i 0425; de som svälter ihjäl är dock inte flockande (natten 6 december, se 0427) |
 | — | pygame-klienten skickar inte om sitt anspråksutsnitt (`view`) efter en ny anslutning, så anspråksraderna uteblir tills man panorerar eller zoomar | bilden | **öppen** — funnen i 0303; rutförfrågan skickas om sedan 0303 |
 | — | torusen och skålen bort: världen som ett utsnitt, en öppen region med spökring, terrängen som fält över planet, absolut havsnivå, mynning för det som rinner och spegel för det som sprids (P10) | världen, geologin | **beslutad** 3 december efter mätningen att sömmen är en vattendelare (`docs/varldens-skala.md` 5.2–5.3, geologin 2.1); steg 1 klart (0323, `Grid` med spökring), steg 2 klart (0324, terrängen som fält över planet), steg 3 klart (0326, avrinningen och vattnet), 3b klart (0327, omlandet); världen är en planet, beslutad 3 december (varldens-skala 5.4, geologin 2.2); analysen av landskapets skala klar (0328), fältet på klotet klart (0329), skorpan klar (0330), erosionsförsöket mätt (0331); 3c pausad som P11; torusen tas bort nu (beslut 3 december) |
 | — | flocken håller inte ihop i den öppna regionen: den vinner 14–33 % av besluten i `oppen6-256` (53–59 % i `f6-256`), födosök och värme vinner även med en kamrat i sikte, ett möte inom 30 m varar en tick i median, och den som tappat kontakten har inget minne att söka efter | rörelsen, P5 | **öppen**, mätt 4 december — minnet byggt (0373), socialt födosök falsifierat; vidare i tidsbudgeten (punkt 3) |
@@ -3085,6 +3086,73 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Budgetens mål kräver torr väg (0427)
+
+Funnet under natten 6 december, när svälten mättes. Planen var att
+bygga hungern ur tarmen, men det visade sig vara fel spår.
+
+**Vem som svälter** (`runs/takter/svaltmatt.py`, `oppen6`, ett år, frö
+1–6, koden vid 0425, `runs/natt-svalt/svalt-0425-*`). Det är veckan före
+döden för de 336 svältdöda, mot ett slumpvis levande djur vid samma tick:
+
+| | svältdöda | levande |
+|---|---|---|
+| hunger, veckans första och sista dygn | 0,90 → 0,99 | 0,53 → 0,53 |
+| reservens fyllnad | 0,10 → 0,015 | 0,47 → 0,48 |
+| intag, g per dygn | 21 | 33 |
+| flocken vinner | 3 % | 7 % |
+| födosök och svält vinner | 63 % | 35 % |
+| intag genom aptit när budgeten låter dem gå till ett mål, median | 0,0 | 0,59–0,69 |
+
+Hungern hade alltså redan vunnit. Djuren som svälter är inte flockande
+djur som bryter upp för sent (öppna punkten från 0425). De är hungriga
+djur som går mot ett mål och inte får något.
+
+**Varför** (`runs/takter/malvag.py`, frö 6, ett år, 5 607 tick där ett
+djur med hunger över 0,8 hade ett mål att gå till):
+- Djuret nådde målcellen i 28 % av fallen och gick i median ingenting.
+- Vatten djupare än kroppen låg på linjen till målet i 72 % av fallen.
+  Där stod djuret still i 99,6 %, mot 2,6 % när linjen var fri.
+- Rörelsen stannar där vattnet blir djupare än kroppen (0219). Budgeten
+  räknade färden längs en rak linje och såg inte sjön, och sjöarna är 15 %
+  av `oppen6`. Djuret valde samma mål bortom sjön tick efter tick, stod
+  vid stranden på avbetad mark och svalt.
+
+**Ändringen** (`Population._torr_vag`):
+- En cell kan bli mål, för födan och för värmen, bara om djuret når den
+  utan att vada djupare än sig självt.
+- Vägen är siktlinjens kedja (`_sikt_kedja`): en cell nås när den själv
+  och föräldern på ringen innanför nås. Djuret ser vattnet mellan sig och
+  målet.
+- Efter ändringen fanns 622 sådana tick i frö 6. Djuret nådde målcellen
+  i alla och fick i median hela aptiten.
+
+**Mätt** (`oppen6`, ett år, frö 1–12, `betesmatt.py`, mot 0426).
+Rökprovet och invariantsviten är godkända.
+
+| | 0426 | 0427 |
+|---|---|---|
+| medelbestånd (± medelfel) | 60,9 ± 3,6 | 78,7 ± 3,8 |
+| slutbestånd | 59,1 ± 5,6 | 78,4 ± 6,1 |
+| svältdöd, summa | 493 | 512 |
+| svältdöd per djurår | 0,68 ± 0,07 | 0,55 ± 0,04 |
+| skada i strid | 319 | 341 |
+| intag per djur och tick, g | 1,50 | 1,40 |
+| kamrat inom 10 m | 19,8 % | 23,1 % |
+
+- Slutbeståndet per frö: 92, 112, 64, 74, 82, 100, 103, 69, 41, 81, 70,
+  53, mot 50, 96, 50, 48, 55, 79, 77, 54, 55, 36, 78, 31.
+- Fler djur lever, och svälten i antal är densamma.
+
+**Förbehåll:**
+- Kedjan följer cellerna närmast den raka linjen. Rörelsen går den
+  verkliga linjen och kan i sällsynta fall snudda vid en vattencell som
+  kedjan inte ser. Efter ändringen hade 0,3 % av de hungriga djurens
+  linjer vatten.
+- Djuret går inte runt sjön. Celler bortom vatten är inga mål, också när
+  vägen runt är kort. Det är vägvalet, som inte finns.
+- Följarna (0425) går till ledarens målcell utan egen prövning av vägen.
 
 ### Värmens mål ur budgeten (0426)
 

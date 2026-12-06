@@ -294,7 +294,10 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    sin aptit, mot 82–96 % med den svepta ytan. Att flocken följer uppbrotten
    byggdes i 0425 (punkt 5 nedan), utan verkan på svälten. *Värmens mål
    klart (0426):* värmesökande står kvar när färden inte lönar sig, vilket
-   i `oppen6` är alltid. Svälten 680 → 493 på tolv frön. Kvar: vilan.
+   i `oppen6` är alltid. Svälten 680 → 493 på tolv frön. *Torr väg till
+   målet (0427):* budgeten valde mål bortom sjöar, där rörelsen stannar
+   vid stranden; 72 % av de hungriga djurens mål. Medelbeståndet 61 → 79,
+   svälten per djurår 0,68 → 0,55. Kvar: vilan.
 4. **Sikten skyms av terrängen och växterna** (användaren 4 december,
    `docs/synens-axlar.md` 4): flockande djur ska hålla sig så nära varandra
    som landskapet kräver för att se varandra. *Mätt med prob:* plantorna
