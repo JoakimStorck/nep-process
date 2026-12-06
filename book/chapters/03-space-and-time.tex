@@ -15,18 +15,29 @@ at the edge of the world.
 
 \section{The cell and the scale}
 
-Ecologists distinguish the \emph{grain} of a study, the smallest unit it
-resolves, from its \emph{extent}, the whole area it covers. The patterns
-one finds depend on both, and Simon Levin argued in an influential essay
-that no single scale is the right one for an ecosystem: a leaf, a stand
-and a watershed each tell a different story \parencite{levin-1992, wiens-1989}.
+Ecologists distinguish the \emph{grain} of a study, the size of its
+elementary units, from its \emph{extent}, the whole length, area or
+volume it covers \parencite[p.~629]{dungan-2002}. The patterns
+one finds depend on both: when the size, shape or spacing of the units
+or the extent is altered, the statistics are expected to change
+\parencite[p.~626]{dungan-2002}. Simon Levin argued in a much-cited
+lecture that there is no single natural scale at which ecological
+phenomena should be
+studied \parencite{levin-1992, wiens-1989}.\note{Levin read in abstract;
+Wiens in its first paragraph only}
 
 The shape of the cell matters too. On a square grid a cell has four
-neighbours across its edges and four more across its corners, farther
-away, and anything that spreads from cell to cell spreads faster along the
-axes than along the diagonals. A hexagonal grid has six neighbours, all at
-the same distance, and spreading processes come out rounder for
-it \parencite{birch-2007}.
+neighbours across its edges and, if one counts them, four more across
+its corners, 1.41 times as far away. Either choice leaves its mark on
+anything that spreads from cell to cell. One comparison built landscapes
+from cells of equal area and counted steps. What could be reached in a
+given number of steps was a diamond with four neighbours, a square with
+eight and a hexagon with six, and crossing a hundred kilometres took on
+average 125.9, 90.7 and 102.6 steps \parencite[p.~1981]{holland-2007}.
+The hexagon was the least lopsided: the spread between directions in the
+number of steps needed was 0.05 of the distance, against 0.14 and 0.09
+for the two square grids \parencites[fig.~4]{holland-2007}{birch-2007}.\note{Birch
+2007 not read} It is rounder, not round.
 
 \figplaceholder{03-1}{The hexagonal cell: 100 square metres, the distance
 between centres, the six neighbours, and the neighbourhoods of one and two
@@ -39,7 +50,7 @@ what ecology counts in: biomass, nutrients and light per cell. Height,
 depth of water and horizontal distance share one unit of length. That
 sounds self-evident, but the project lived for a time with two, one for
 height and one for distance, and discovered when they were united that the
-animals had been moving two hundred times too fast.
+animals had been moving two hundred times too slowly.
 
 The fields of the world, such as soil water and litter, are kept per cell.
 Animals are not: they have continuous positions and can move a fraction of
@@ -64,11 +75,27 @@ real terrain does.
 The processes of an ecosystem run on time scales from seconds, for water
 in a channel or the stride of an animal, to centuries, for the making of
 soil. A single time step must either follow the fastest process and waste
-effort on the slow ones, or skip what is fast. Numerical analysts have two
-ways out. One is to give each subsystem a step of its own and let them
-exchange results at agreed moments \parencite{gear-1984, strang-1968}. The other, for a process much
+effort on the slow ones, or skip what is fast. There are two
+ways out. One is to give each part a step of its own: the slow parts take
+one large step while the fast ones take many small steps within
+it \parencite{gunther-2016, gear-1984}.\note{Gear and Wells not read.
+Strang 1968 stood here; it concerns operator splitting, a different
+device, and has not been read either} The other, for a process much
 faster than anything that depends on it, is not to follow it in time at
-all but to solve directly for the state it would settle into \parencite{segel-1989, hairer-1996, courant-1928}.
+all but to solve directly for the state it would settle into. Chemists
+do this with enzymes: after a brief transient the fast quantity is taken
+to be in steady state with respect to the slow ones, which holds when
+the transient is much shorter than the time the slow ones need to
+change \parencite[pp.~446, 450]{segel-1989}.
+
+Space and time cannot be chopped independently of each other. Courant,
+Friedrichs and Lewy showed in 1928 that a difference scheme for
+wave-like equations converges only if the step in time is small enough
+in proportion to the mesh in space
+\parencite[pp.~33, 61]{courant-1928}. Climate modellers pay the bill:
+doubling the horizontal resolution of a model costs about eight times
+the computing, four times as many grid points and half the time
+step \parencite[p.~471]{giorgi-2015}.
 
 \figplaceholderwide{03-3}{The rhythms: a time line over a day and a week,
 with the hourly steps of the animals, the daily reckoning of the world and
@@ -84,8 +111,8 @@ accounts, first income, then growth, death and seed. A fourth rhythm, the
 month, is reserved for geology.
 
 Water is the fast process that is solved rather than followed. Water in a
-channel crosses the whole world within an hour, and passing it from cell
-to cell at each step would have a river take ten simulated months to reach
+channel crosses the whole world within a day, and passing it from cell
+to cell at each daily reckoning would have a river take ten simulated months to reach
 the sea, a delay that would be pure numerics with nothing in nature to
 match it. Instead each day's runoff is routed down a drainage network that
 is computed once from the terrain (Chapter~\ref{ch:water}).
@@ -108,9 +135,23 @@ much computing, most of which later optimisation won back.
 \section{Time-step invariance}
 
 A model in discrete time is an approximation to one in continuous time,
-and as the step shrinks the answers should converge. A result that changes
+and as the step shrinks the answers should
+converge \parencite{leveque-2007}.\note{LeVeque 2007 read in its table
+of contents only} A result that changes
 in kind when the step is changed measures the numerics, not the
-model \parencite{leveque-2007}. The commonest way to break this
+model. A well-known case comes from the theory of cooperation. Players
+of the prisoner's dilemma on a square grid, all updated at the same
+instant, had been shown to form lasting patterns of cooperators and
+defectors \parencite{nowak-1992}. Bernardo Huberman and Natalie Glance
+ran the same game on a grid of 99 by 99 with a single defector in the
+middle. Updated all at once it gave the pattern; updated one player at a
+time it ended, within a hundred generations or so, with every player
+defecting \parencite{huberman-1993}.\note{Huberman and Glance read as
+preprint; Nowak and May at second hand through them, and the later
+debate not at all} A clock that makes everything update at the same
+moment, they remarked, seldom exists in nature.
+
+The commonest way to break invariance
 is to write a probability per step. If an animal has a certain risk of
 dying per month, the chance that it dies in a step of length $\Delta t$
 is not the rate times the step but
@@ -118,8 +159,15 @@ is not the rate times the step but
   p = 1 - e^{-r\,\Delta t},
 \]
 which stays below one however long the step and adds up to the same risk
-however short \parencite{gillespie-1977}. Random jitter has its own rule: it grows with the square
-root of the step, not with the step itself \parencite{kloeden-1992}.
+however short; it is the chance that an exponentially distributed
+waiting time ends within the
+step \parencite[pp.~354, 366]{higham-2008}. Daniel Gillespie's algorithm
+of 1977 for chemical reactions does without the step altogether
+\parencite{gillespie-1977}, and a fixed step is an approximation that
+buys speed for some loss of accuracy \parencite{gillespie-2001}. Random
+jitter has its own rule: it grows with the square
+root of the step, not with the step
+itself \parencites[eq.~12]{gillespie-2001}[pp.~355--356]{higham-2008}.
 
 \begin{inmodel}[Measured]
 Every new process is tested against the length of the step, and changing
@@ -131,14 +179,16 @@ that intake grew with the square of the step. Halving the step took away
 rhythm would have starved the population without any mechanism having
 been touched.
 
-When the step was shortened from a day to an hour, the comparison was
-measured in four worlds over a year. The body passed: what an animal
-assimilated per day and the births per animal were the same. Movement did
-not. With a decision every hour instead of every day, fewer animals walked
-out of the region, pairs stayed together longer, and the population
+When the step was shortened from a day to an hour, the two were compared
+in four small worlds over 150 days. The body passed: an animal
+assimilated 27--41 grams a day with the daily step and 29--34 with the
+hourly, and the births per animal were 0.72 and 0.75. Movement did
+not. With a decision every hour instead of every day, half as many
+animals walked out of the region, pairs stayed together longer, and the
+population was 60 per cent larger; over a year in a larger world it
 doubled (Chapter~\ref{ch:day-and-herd}). Neither step is in error. The
-difference is resolution: an animal that decides once a day walks a
-hundred metres blind.
+difference is resolution: with a daily step, one day's walk in ten
+covered more than a hundred metres on a course chosen once.
 
 The plants' weekly rhythm was measured the same way, over 150 years in
 three worlds for each rhythm. Production fell by 5 per cent and nitrogen
@@ -155,12 +205,18 @@ A finite world has an edge, and what happens there is physics that the
 modeller must choose. The edge can be \emph{periodic}, so that what leaves
 on one side enters on the other; \emph{reflecting}; or \emph{absorbing}.
 For a field such as temperature one can fix the value at the edge or fix
-the flow across it \parencite{allen-1987, leveque-2007}. A common
+the flow across it \parencite{allen-1987, leveque-2007}.\note{neither
+read} A common
 device is a ring of \emph{ghost cells} outside the domain that carry the
 boundary condition, so that the rules inside need no special
-cases \parencite{leveque-2002}. Regional climate models go a step
-further and nest the region in a coarser global model that supplies its
-edges \parencite{giorgi-2019}.
+cases \parencite[ch.~7]{leveque-2002}.\note{LeVeque 2002 read in its
+table of contents only} Regional climate models, which date from the
+late 1980s, go a step
+further and nest the region in a coarser global model. The boundary
+values are applied only in a buffer zone along the edges, where the
+solution is drawn smoothly towards the driving fields, and the interior
+is left to run free; if the driving model has systematic errors, the
+nested one inherits them \parencites[pp.~468, 470]{giorgi-2015}{giorgi-2019}.
 
 \begin{inmodel}[Built]
 The model's first worlds were periodic: a torus, in which an animal

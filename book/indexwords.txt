@@ -1396,7 +1396,7 @@ significance test* -> significance tests
 transient; transients -> transients
 stochastic
 grain of a study; finer grain -> grain (of a study)
-extent, the whole area -> extent (of a study)
+extent, the whole length -> extent (of a study)
 window onto; window on; arbitrary window; outside the window -> boundary!window onto a larger world
 mirror -> boundary!mirror
 seam -> torus!seam
