@@ -34,9 +34,9 @@ fable is retold from memory, not checked against the text; it was first
 printed in 1946 under a pseudonym} A model that leaves nothing out explains nothing.
 
 What to leave out is the craft. Richard Levins
-argued in 1966 that a model cannot be as general, as realistic and as
-precise as possible all at once, and that one of the three has to be
-sacrificed for the other two
+argued in 1966 that a model made as general, as realistic and as
+precise as possible all at once would be unmanageable, and that one of
+the three has to be sacrificed for the other two
 \parencites{levins-1966}[p.~4]{hasnesbeninson-2024}.\note{Levins read at
 second hand, through Hasnes-Beninson} A model that gives up generality
 applies only to particular situations; Levins's own choice was to give up
@@ -50,16 +50,15 @@ argued in 1993 that the three aims do not necessarily conflict
 Ecology has two traditions of modelling. The older one writes equations
 for whole populations:
 so many hares, so many lynxes, and rates at which each changes the other.
-The pair is a real one. The books of the Hudson's Bay Company follow the
-furs of the Canadian lynx through 206 years, in a violent and regular
+The pair is a real one. The records of the Hudson's Bay Company and a few other sources follow
+the furs of the Canadian lynx through 206 years, in a violent and regular
 cycle that averages about 9.6 years, and the lynx starve when the
 snowshoe rabbits they live on disappear \parencite{elton-1942}.
 The younger tradition, which grew up with the computer in the 1970s and
 1980s,
 follows individuals. In 1972 Daniel Botkin, James Janak and James Wallis
-described a forest of north-eastern North America in which each tree on
-a small plot, typically a thousand square metres in the models that
-followed, was carried as a single number, the diameter of its stem, and
+described a forest of north-eastern North America in which each tree in a gap
+of forest, typically a thousand square metres, was carried as a single number, the diameter of its stem, and
 shaded according to its species and its height among its
 neighbours \parencites{botkin-1972}{huston-1988}[p.~1]{deangelis-2014}.
 In such a model the behaviour of the population is
@@ -68,11 +67,12 @@ that produces it has often been described as something between a theory
 and an experiment \parencite{winsberg-2003, winsberg-2010,
 peck-2004}.\note{Winsberg 2003 read in abstract, where the phrase is
 given as what many say; Winsberg 2010 and Peck 2004 not read}
-It is the kind of model Levins set aside. When he wrote his paper he was
-at the University of Puerto Rico and had no access to a computer, and he
-held that numerical solutions come easily but do not usually give an
-understanding of why the system behaves as it does
-\parencite[p.~27]{hasnesbeninson-2024}. Chapter~\ref{ch:ecology-in-silico} tells that history.
+Levins distrusted models that have to be solved by computer. When he
+wrote his paper he was
+at the University of Puerto Rico and had no access to one, and in an
+undated draft he wrote that numerical solutions come relatively easily
+but do not usually give an understanding of why the system behaves as it
+does \parencite[p.~27]{hasnesbeninson-2024}. Chapter~\ref{ch:ecology-in-silico} tells that history.
 
 \begin{inmodel}[Built]
 The model in this book is individual-based throughout. Every plant and
@@ -112,7 +112,7 @@ kind, mechanistic, is more likely to hold where no one has measured,
 because what it carries there is the cause and not the curve. One case
 shows what that can mean. An individual-based model of oystercatchers feeding on mussels in
 the estuary of the Exe in England was built to give the deaths observed over five winters.
-It then predicted that the death rate would rise with the density of
+It then predicted that the death rate would depend on the density of
 birds, before anyone had shown that it did; measurements over six later
 years bore it out \parencite[pp.~145--146]{stillman-2015}.
 
@@ -120,7 +120,7 @@ When a pattern at the level of the whole appears from local rules that
 never mention it, it is called \emph{emergent}. A flock of simulated birds
 arises from three rules about a bird's nearby
 flockmates \parencite{reynolds-1987}; a traffic jam
-arises from drivers who each only keep from hitting the car in front. In
+arises from drivers who each keep from hitting the car in front. In
 one experiment 22 cars were set to circle a track 230 metres round at an
 even pace. The even flow did not last: a small fluctuation grew into a
 jam, which then travelled backwards round the track at roughly 20
@@ -162,7 +162,9 @@ that reaches the soil, its nitrogen content, the water it spends per
 kilogram grown, and its seasons \parencite{scurlock-2002, monsi-1953,
 booth-2005, steduto-2012, wingler-2016}. The table shows how patterns can
 part company. The price of carbon in water is right, 200--204 kilograms of
-water per kilogram of dry matter against 180--300 in the field. The leaf
+water per kilogram of dry matter, against roughly 180--300 worked out
+from the water productivity measured for C3 crops at an evaporative
+demand of 3--5 millimetres a day. The leaf
 area above a square metre of ground is a tenth of a real meadow's
 (Chapter~\ref{ch:plants-and-light}).
 \end{inmodel}
@@ -204,9 +206,9 @@ has not been read, and may argue against Oreskes rather than with her}
 And where the system is chaotic, as weather is, single runs carry little.
 Edward
 Lorenz showed in 1963 that two solutions of a small model of convection,
-starting a hair apart, end up wholly different \parencite{lorenz-1963}.
-Weather services have drawn the conclusion. The European centre for
-medium-range forecasts was by 2008 running not one forecast but fifty
+starting a hair apart, end up considerably different \parencite{lorenz-1963}.
+Weather services have drawn the conclusion. The European Centre for
+Medium-Range Weather Forecasts was by 2008 running not one forecast but fifty
 perturbed ones and one unperturbed, twice a day
 \parencite{leutbecher-2008}. Two runs of this
 model that differ in one random number part company too, and only
