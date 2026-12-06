@@ -312,6 +312,32 @@ def rorelse_kernel(X, Rm, Z, C, rc_cell, water, gx, gy, U):
 
 # --- Python-sidan -------------------------------------------------------------
 
+@njit(cache=True)
+def vatten_kernel(T, P, rr, k_x, k_y, k_M, p_rho, p_floor, p_buoy, C,
+                  rc_cell, water, ut):
+    """
+    `Agent._water_factor` för alla djur på faunans tabell (0447): hur
+    mycket vattnet hindrar kroppen där den står, i [0, 1]. Samma räkning
+    som i `rorelse_kernel`, på läget efter rörelsen. `C` är rörelsens
+    konstanter; anroparen har redan prövat att världen har vatten.
+    """
+    nw = water.shape[0]
+    for i in range(rr.shape[0]):
+        r = rr[i]
+        c0 = _cell_of(T[r, k_x], T[r, k_y], C, rc_cell)
+        d = np.float64(water[_index(c0, nw)])
+        if d <= C[C_SUBM]:
+            ut[i] = 0.0
+            continue
+        m_bd = _pmax(1e-9, T[r, k_M] / C[C_LEAN])
+        bd = (m_bd / P[r, p_rho]) ** (1.0 / 3.0) / C[C_LENGTH_UNIT]
+        body_depth = _pmax(P[r, p_floor], bd)
+        depth = d / body_depth
+        if depth > 1.0:
+            depth = 1.0
+        ut[i] = depth * (1.0 - P[r, p_buoy])
+
+
 def parametrar(a) -> np.ndarray:
     """
     Kärnans parametrar för ett djur, i `R_NAMN`:s ordning, med samma förval

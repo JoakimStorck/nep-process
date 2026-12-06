@@ -2874,6 +2874,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0445~~ | kroppens indata i tabellen: tretton kolumner, `BodyStepInput` en vy över djurets rad; kroppspasset hämtar blocket i svep, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 302,2 → 297,5 ms/tick (−1,5 %) |
 | ~~0446~~ | efterarbetet efter rörelsen i kärna: smältningen, tarmens bokföring, aktiviteten och kroppens indata för alla djur; världsanropen kvar i djurens ordning, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 302,8 → 295,5 ms/tick (−2,4 %) |
 | ~~0447~~ | `beslutkoll.py` släpper kopian efter varje prov: minnet växte utan gräns i `oppen6-256` | instrument, P12 | **klart**, se nedan — toppen 3,5 GB över 24 prov |
+| ~~0448~~ | kroppspassets indata i svep: nedsänkningen i kärna (`vatten_kernel`), åldern och den burna massan; ingen slinga per djur före kroppskärnan, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 280,7 → 274,3 ms/tick (−2,3 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3109,6 +3110,44 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Nedsänkningen, åldern och den burna massan i svep (0448)
+
+P12. Bitlik.
+
+**Mätt före** (profil 6 december): `_water_factor` 2,0 % av ticken under
+profileraren, ett anrop per djur och tick med en skalär `cell_of` i
+varje.
+
+**Ändringen.** I `_step_body_system` fylls de tre sista indata utan
+slinga per djur:
+- nedsänkningen i `rorelse_karna.vatten_kernel`, samma räkning som
+  rörelsekärnan redan gör för `Agent._water_factor` (cellen ur läget,
+  vattendjupet mot kroppens djup, flytkraften), på läget efter rörelsen
+  och med parametrarna ur matrisen. En värld utan avrinning ger noll; en
+  torus går kvar per djur, eftersom kärnans cellfunktion gäller den öppna
+  regionen;
+- åldern ur store för alla slotar på en gång;
+- den burna massan ur `_diande_per_mor`, bara när någon diar.
+
+Kroppspasset har därmed ingen slinga per djur före kärnan.
+
+**Mätt:**
+- `kroppkoll.py`, som räknar nedsänkningen själv med `_water_factor` och
+  kör `Body.step` på kopior: `oppen6` 22 408 djurtick och `oppen6-256`
+  7 901 djurtick (644 djurtick i vatten i samma körning enligt
+  `rorelsekoll.py`): 0 fel.
+- Bitprovet mot ab43c31: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `efterkoll.py` 60 prov, `tarmkoll.py`, `rorelsekoll.py`, `beslutkoll.py`
+  störd, `parkoll.py` och radernas bokföring: 0 fel. Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur: före 288,0, 277,6, 279,3, 277,9
+  ms per tick; efter 274,8, 276,2, 273,7, 272,4. Medel 280,7 → 274,3
+  (−2,3 %). `oppen6`: 7,3 före och efter.
+
+**Förbehåll:** första parets referens sticker ut; utan det är vinsten
+−1,5 %. Passet läser populationens värld, inte djurets egen
+(`Agent.world`); de är samma objekt för alla djur i populationen.
 
 ### Beslutkoll släpper kopian (0447)
 

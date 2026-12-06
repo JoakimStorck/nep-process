@@ -7225,18 +7225,36 @@ class Population:
         I = np.empty((n, kk.NI), dtype=np.float64)
         I[:, :_NI_TAB] = FT[rr, _ft_mod.KI0:_ft_mod.KI1]
         I[:, kk.I_TENV] = FT[rr, _ft_mod.K_P_TLOC]
-        slots = []
-        for k, (i, a, body_in) in enumerate(rader):
-            b = a.body
-            slot = int(body_slots[i])
-            slots.append(slot)
-            age_s = float(store_age[slot]) if slot >= 0 else 0.0
-            buren = 0.0
-            if dpm:
-                buren = float(dpm.get(int(a.id), 0.0))
-            I[k, kk.I_SUBM] = a._water_factor()
-            I[k, kk.I_AGE] = age_s
-            I[k, kk.I_CARRIED] = buren
+        # Nedsänkningen, åldern och den burna massan i svep (0447).
+        _sl = np.asarray(body_slots, dtype=np.int64)[[r[0] for r in rader]]
+        slots = _sl.tolist()
+        I[:, kk.I_AGE] = np.where(_sl >= 0, store_age[np.where(_sl >= 0, _sl, 0)], 0.0)
+        if dpm:
+            I[:, kk.I_CARRIED] = [float(dpm.get(int(r[1].id), 0.0)) for r in rader]
+        else:
+            I[:, kk.I_CARRIED] = 0.0
+        _w = self.world
+        _g = self.grid
+        if getattr(_w, "drainage", None) is None:
+            I[:, kk.I_SUBM] = 0.0
+        elif _g.torus:
+            I[:, kk.I_SUBM] = [r[1]._water_factor() for r in rader]
+        else:
+            _C = np.zeros(rk.NC, dtype=np.float64)
+            _C[rk.C_LEAN] = _ph.LEAN_DM_FRAC
+            _C[rk.C_LENGTH_UNIT] = _ph.LENGTH_UNIT_M
+            _C[rk.C_SUBM] = float(_w.WP.submerged_threshold)
+            _C[rk.C_CW] = _g.COL_SPACING
+            _C[rk.C_RH] = _g.ROW_SPACING
+            _C[rk.C_SQRT3] = _grid_mod._SQRT3
+            _C[rk.C_W] = float(_g.width)
+            _C[rk.C_H] = float(_g.height)
+            _vf = np.empty(n, dtype=np.float64)
+            rk.vatten_kernel(
+                FT, self.ft.P, rr, _ft_mod.K_X, _ft_mod.K_Y,
+                _ft_mod.KB0 + kk.S_M, _PR0 + rk.R_RHO, _PR0 + rk.R_DEPTH_FLOOR,
+                _PR0 + rk.R_BUOY, _C, _g.rc_cell, np.asarray(_w.water), _vf)
+            I[:, kk.I_SUBM] = _vf
 
         T = np.empty_like(S)
         status = np.empty(n, dtype=np.int64)

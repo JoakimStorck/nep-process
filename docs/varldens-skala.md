@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0446
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0448
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1383,6 +1383,11 @@ Nästa steg i ordning:
    `runs/takter/efterkoll.py` jämför hela steget mellan vägarna, och
    `smaltkoll.py` smältningens räkning mot `Agent._digest`. Utfall med
    3 000 djur: 302,8 → 295,5 ms per tick (−2,4 %, fyra par åt samma håll).
+   **Kroppspassets sista slinga** (*Byggt* 0448): nedsänkningen
+   (`rorelse_karna.vatten_kernel`, som `Agent._water_factor`), åldern och
+   den burna massan fylls i svep. Kroppspasset har därmed ingen slinga
+   per djur före kärnan. Utfall med 3 000 djur: 280,7 → 274,3 ms per tick
+   (−2,3 %, fyra par åt samma håll).
 3. Sedan passen som ännu är Python per djur: anspråken (E4b–E4c), synen
    och betets begäran och smältning.
 
