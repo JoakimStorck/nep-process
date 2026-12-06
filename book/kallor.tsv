@@ -14,7 +14,7 @@ aguera-2024	fulltext	gissad		läsnivå höjd 6 dec (sammanfattning → fulltext)
 aguilar-2014	post	gissad		
 aharonson-2001	fulltext	underlag		
 airy-1855	sammanfattning	underlag		
-allen-1987	post	gissad		maskingranskad 6 dec (omg. 13): anm: läst s. 23-31 (OCR av refs/inkommande/Allen_Tildesley.pdf); bär periodisk rand s. 24, inte fältens randvillkor; flytta hänvisningen
+allen-1987	post	gissad		maskingranskad 6 dec (omg. 13): anm: läst s. 23-31 (OCR av refs/inkommande/Allen_Tildesley.pdf); bär periodisk rand s. 24, inte fältens randvillkor; flytta hänvisningen; filen är 1991 års tryckning av den rättade pocketutgåvan, skannad
 amdahl-1967	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4; maskingranskad 6 dec (omg. 14): anm: bara första stycket (OpenAlex), som inte har argumentet; namn och år stämmer; saken belagd via hill-2008 s. 34 och gustafson-1988
 amthor-2000	sammanfattning	underlag		
 anderson-1999	sammanfattning	underlag		
@@ -52,7 +52,7 @@ birch-2007	post	gissad
 blottner-1990	post	gissad		
 bobbink-2010	fulltext	underlag		
 boehm-1981	post	gissad		
-bohannon-2008	fulltext	gissad		maskingranskad 6 dec (omg. 21): ja: fulltext i refs/inkommande; rubrik, 24 okt 2008, s. 531; Gregorys tre citat ordagranna – noten överspelad; läsnivå höjd 6 dec (post → fulltext), granskning omg. 21
+bohannon-2008	fulltext	gissad		maskingranskad 6 dec (omg. 21): ja: fulltext i refs/inkommande; rubrik, 24 okt 2008, s. 531; Gregorys tre citat ordagranna – noten överspelad; läsnivå höjd 6 dec (post → fulltext), granskning omg. 21; filen är en webbutskrift, 4 av 12 sidor
 booth-2009	fulltext	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad; läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): anm: bild 57, 59, 79, 92 och båda citaten stämmer; 'its designer' obelagt (bara 'Michael Booth, Valve'); 'each Survivor', inte 'each player'; bild 69 stärker rad 111-112
 borges-1946	post	gissad		
 borlaug-1970	fulltext	underlag		
@@ -86,14 +86,14 @@ chapin-2011	post	underlag
 chow-1959	post	underlag		
 christensen-1995	sammanfattning	underlag		
 cime-testing	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: ERS, ERP, PEM, baselines
-cliff-1999	sammanfattning	gissad		maskingranskad 6 dec (omg. 21): anm: endast Crossref-sammanfattningen; norn, >500 000, 5–10 per kopia; 'up to 5 million', inte 'approaching'
+cliff-1999	sammanfattning	gissad		maskingranskad 6 dec (omg. 21): anm: endast Crossref-sammanfattningen; norn, >500 000, 5–10 per kopia; 'up to 5 million', inte 'approaching'; filen hette grand.pdf
 codd-1968	post	gissad		
 collalti-2019	sammanfattning	underlag		
 colwell-2008	sammanfattning	underlag		
 conrad-1941	post	underlag		
 conrad-1946	sammanfattning	underlag		
 cook-2004	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 7; maskingranskad 6 dec (omg. 17): ja: s. 1: Wolframs förmodan 1985, regel 110
-cordonnier-2016	sammanfattning	underlag		
+cordonnier-2016	sammanfattning	underlag		filen är HAL-manuset
 cornwell-2008	sammanfattning	underlag		
 coughenour-1985	sammanfattning	underlag		
 courant-1928	fulltext	underlag		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: s. 32-33 och 61 stämmer; konvergens bara när maskförhållandet uppfyller olikhet (κ<1 konvergerar inte); maskingranskad 6 dec (omg. 13): ja: s. 33 och 61 stämmer (tyska, OCR)
@@ -177,7 +177,7 @@ grand-1996	post	gissad
 grand-1997	fulltext	gissad		maskingranskad 6 dec (omg. 21): anm: rapportversionen CSRP 434; allt stämmer, 'A few genes' bör vara 'Some genes'
 grand-1998	post	gissad		
 grand-2000	post	gissad		
-gregory-2018	post	gissad		
+gregory-2018	post	gissad		filen är förlagets förhandsutdrag (91 s.), inte hela boken
 grimm-1999	post	gissad		
 grimm-2005	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: s. 987–989; 5 mönster, 557 uppsättningar, 10 klarade alla; de tre exemplen och "independent" är kapitlets; maskingranskad 6 dec (omg. 22): ja: sammanfattningen; maskingranskad 6 dec (omg. 20): ja: flera mönster på olika skalor och nivåer; struktur, alternativa teorier, parametrar
 grimm-2005book	post	gissad		
@@ -287,7 +287,7 @@ lenski-2003	fulltext	gissad		maskingranskad 6 dec (omg. 18): anm: bara sammanfat
 lenton-2001	post	gissad		
 leopold-1953	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
 lepetit-2023	fulltext	underlag		maskingranskad 6 dec: stämmer
-leveque-2002	post	gissad		maskingranskad 6 dec (omg. 13): anm: bara innehållsförteckning; kap. 7 'Boundary Conditions and Ghost Cells' s. 129
+leveque-2002	post	gissad		maskingranskad 6 dec (omg. 13): anm: bara innehållsförteckning; kap. 7 'Boundary Conditions and Ghost Cells' s. 129; filen är förlagets 20 provsidor, inte hela boken
 leveque-2007	post	gissad		maskingranskad 6 dec (omg. 13): anm: bara innehållsförteckning; rubriker finns, ordalydelsen ej prövad
 levin-1992	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): ja: stämmer mot sammanfattningen (ordagrant); fulltext saknas
 levins-1966	post	gissad		
