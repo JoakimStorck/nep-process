@@ -133,6 +133,98 @@ def celler_spegel_kernel(xs, ys, CS, RS, W, H, rc_cell, Rhex, xm, zm):
     return out
 
 
+@njit(cache=True)
+def grannskap_spegel_kernel(row, col, dq, dr, W, H, rc_cell, Rhex, xm, zm):
+    """
+    `Grid.cells_within_many(..., spegel=True)` på den öppna regionen (0450):
+    för varje mittcell (rad, kolumn) och varje offset i grannskapet cellen
+    på platsen, speglad över randen om den ligger utanför. Samma
+    heltalsräkning som numpyvägen (`_spegla_rc` följt av `_i_rutan`), cell
+    för cell: en spegling per varv, den koordinat som ligger längst ut
+    först (den första vid lika). Returnerar int32 med form (n, K) och antalet
+    platser där speglingen inte konvergerade (numpyvägen kastar då).
+    """
+    n = row.shape[0]
+    K = dq.shape[0]
+    out = np.empty((n, K), dtype=np.int32)
+    fel = 0
+    for i in range(n):
+        r0 = row[i]
+        q0 = col[i] - ((r0 - (r0 & 1)) // 2)
+        for j in range(K):
+            r = r0 + dr[j]
+            c = q0 + dq[j] + ((r - (r & 1)) // 2)
+            if Rhex <= 0:
+                m = r % (2 * H)
+                r2 = m if m < H else 2 * H - 1 - m
+                m = c % (2 * W)
+                c2 = m if m < W else 2 * W - 1 - m
+            else:
+                x0 = c - ((r - (r & 1)) // 2) - xm
+                z0 = r - zm
+                v0 = x0
+                v1 = -x0 - z0
+                v2 = z0
+                klar = False
+                for _ in range(256):
+                    a0 = abs(v0)
+                    a1 = abs(v1)
+                    a2 = abs(v2)
+                    if a0 >= a1 and a0 >= a2:
+                        k = 0
+                        mm = a0
+                    elif a1 >= a2:
+                        k = 1
+                        mm = a1
+                    else:
+                        k = 2
+                        mm = a2
+                    if mm <= Rhex:
+                        klar = True
+                        break
+                    if k == 0:
+                        A = v0
+                        B = v1
+                        C = v2
+                    elif k == 1:
+                        A = v1
+                        B = v2
+                        C = v0
+                    else:
+                        A = v2
+                        B = v0
+                        C = v1
+                    if A > 0:
+                        A2 = 2 * Rhex + 1 - A
+                        B2 = -C - Rhex - 1
+                        C2 = -B - Rhex
+                    else:
+                        A2 = -2 * Rhex - 1 - A
+                        B2 = -C + Rhex + 1
+                        C2 = -B + Rhex
+                    if k == 0:
+                        v0 = A2
+                        v1 = B2
+                        v2 = C2
+                    elif k == 1:
+                        v1 = A2
+                        v2 = B2
+                        v0 = C2
+                    else:
+                        v2 = A2
+                        v0 = B2
+                        v1 = C2
+                if not klar:
+                    fel += 1
+                r2 = v2 + zm
+                c2 = v0 + xm + ((r2 - (r2 & 1)) // 2)
+            if 0 <= r2 < H and 0 <= c2 < W:
+                out[i, j] = rc_cell[r2 * W + c2]
+            else:
+                out[i, j] = -1
+    return out, fel
+
+
 @njit(cache=True, inline="always")
 def _hash01(i, salt):
     """

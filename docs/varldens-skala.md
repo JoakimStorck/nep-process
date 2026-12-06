@@ -1399,6 +1399,16 @@ Nästa steg i ordning:
    per tick med 3 000 djur, alltså −16 %; profilen före antydde 8–12 %.
    Kvar per djur i rörelsepasset: världsanropen för de betande, de
    uppskjutna floraanropen, betesvandringen och den diande ungens plats.
+   **Grannskapens spegling i kärna** (*Byggt* 0450):
+   `Grid.cells_within_many(..., spegel=True)` räknade speglingen över
+   randen med ett tjugotal numpyanrop per varv över hela matrisen (djur ×
+   celler inom synvidden). `grid_karnor.grannskap_spegel_kernel` gör samma
+   heltalsräkning cell för cell. Numpyvägen äger semantiken och går när
+   `grid.GRANNSKAP_I_KARNA` är av; `runs/takter/grannkoll.py` jämför dem.
+   Synen, budgetens mål, värmens mål och följandet läser alla den vägen.
+   Utfall med 3 000 djur: 264,7 → 236,2 ms per tick (−10,8 %); `oppen6`
+   7,15 → 5,7 (−20 %). Fyndet kom ur de 46 ms per tick som låg utanför de
+   klockade passen: `_folj_uppbrotten` 37 ms och `_budget_mal_varme` 9 ms.
 3. Sedan passen som ännu är Python per djur: anspråken (E4b–E4c), synen
    och betets begäran och smältning.
 

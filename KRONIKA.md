@@ -2876,6 +2876,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0447~~ | `beslutkoll.py` släpper kopian efter varje prov: minnet växte utan gräns i `oppen6-256` | instrument, P12 | **klart**, se nedan — toppen 3,5 GB över 24 prov |
 | ~~0448~~ | kroppspassets indata i svep: nedsänkningen i kärna (`vatten_kernel`), åldern och den burna massan; ingen slinga per djur före kroppskärnan, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 280,7 → 274,3 ms/tick (−2,3 %) |
 | ~~0449~~ | betets begäran i kärna: önskat intag, verkningsgrader, tuggans mått och betestid för alla djur; kost och räckvidd i parametermatrisen, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 274,3 → 265,3 ms/tick (−3,3 %) |
+| ~~0450~~ | grannskapens spegling över randen i numbakärna (`cells_within_many` med `spegel`), för synen, budgetens och värmens mål och följandet; bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 264,7 → 236,2 ms/tick (−10,8 %), `oppen6` −20 % |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3111,6 +3112,48 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Grannskapens spegling i kärna (0450)
+
+Prestanda. Bitlik.
+
+**Mätt före** (6 december, 3 063 djur, 254,5 ms per tick, utan
+profilerare): besluten 80,7 ms, sinnena 41,2, rörelsen 25,9, budgetens
+mål 20,1, kroppen 19,2, och 46 ms utanför de klockade passen. De 46 var
+`_folj_uppbrotten` (37 ms) och `_budget_mal_varme` (9 ms), som stod i
+`step` utan att vara med i mätverktygens lista. I följandet tog
+`cells_within_many` 16 ms för omkring 750 kandidater, och `_spegla_rc`
+var den näst största posten i hela profilen efter `getattr`.
+
+**Ändringen.** `Grid.cells_within_many(..., spegel=True)` på den öppna
+regionen går i `grid_karnor.grannskap_spegel_kernel`: för varje mittcell
+och offset cellen på platsen, speglad över randen om den ligger utanför.
+Samma heltalsräkning som `_spegla_rc` följt av `_i_rutan` (och
+`_spegla_index` för rektangeln), en spegling per varv, den koordinat som
+ligger längst ut först. Numpyvägen står kvar, äger semantiken och går när
+`grid.GRANNSKAP_I_KARNA` är av. Utan `spegel` och på torusen är vägen
+oförändrad.
+
+**Mätt:**
+- `runs/takter/grannkoll.py` (nytt), kärnan mot numpyvägen för radierna
+  0–14: `oppen6` alla 3 997 celler, 13,5 miljoner platser varav 1,8
+  miljoner utanför regionen; `oppen6-256` 20 000 celler, 67,5 miljoner
+  platser varav 2,3 miljoner utanför: 0 fel. Två rektangulära öppna
+  regioner (40 × 30 och 17 × 23), radierna 0–39, 102 miljoner platser:
+  0 fel (prövat vid sidan av, inget scenario använder rektangeln).
+- Bitprovet mot d0459fb: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `tarmkoll.py`, `kroppkoll.py`, `rorelsekoll.py`, `beslutkoll.py` störd,
+  `parkoll.py`, `efterkoll.py` och radernas bokföring: 0 fel.
+- Farten, växelvis, fyra par, 3 000 djur: före 263,3, 266,2, 264,1, 265,2
+  ms per tick; efter 235,1, 235,9, 235,2, 238,5. Medel 264,7 → 236,2
+  (−10,8 %). `oppen6`: 7,1 och 7,2 före, 5,7 och 5,7 efter (−20 %).
+  Rökprovet 34,5 s mot omkring 38.
+
+**Lärdom.** Mätverktygens lista över pass (`prof2.py` och profilen 6
+december) saknade två anrop i `step`. En femtedel av ticken var därmed
+osynlig i tabellerna som styrde ordningen i steg 2. Summan av passen ska
+jämföras med hela ticken innan en profil får styra.
 
 ### Betets begäran i kärna (0449)
 

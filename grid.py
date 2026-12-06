@@ -17,7 +17,11 @@ _SPEGLA_SMA = 64
 
 import numpy as np
 
-from grid_karnor import celler_spegel_kernel
+from grid_karnor import celler_spegel_kernel, grannskap_spegel_kernel
+
+# Grannskapens spegling i en numbakärna (0450, prestanda, bitlik).
+# Numpyvägen i `cells_within_many` äger semantiken och går när flaggan är av.
+GRANNSKAP_I_KARNA = True
 
 
 @dataclass(frozen=True)
@@ -943,6 +947,16 @@ class Grid:
         row2 = row[:, None] + dr[None, :]
         q2 = q[:, None] + dq[None, :]
         if not self.torus:
+            if spegel and GRANNSKAP_I_KARNA:
+                xm, zm = self._mitt_xz
+                out, fel = grannskap_spegel_kernel(
+                    row, col, np.ascontiguousarray(dq, dtype=np.int64),
+                    np.ascontiguousarray(dr, dtype=np.int64),
+                    int(self.width), int(self.height), self.rc_cell,
+                    int(self.radie), int(xm), int(zm))
+                if fel:
+                    raise RuntimeError("_spegla_rc: speglingen konvergerade inte")
+                return out[0] if scalar else out
             col2 = q2 + ((row2 - (row2 & 1)) // 2)
             if spegel:
                 r3, c3 = self._spegla_rc(row2, col2)
