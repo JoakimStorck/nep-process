@@ -22,31 +22,57 @@ build a world at all, when the real one is outside the window?
 
 A model is a deliberate simplification made to answer a question, and its
 worth is measured against the question, not against how much of reality it
-contains. The statistician George Box put it in a phrase that has been
+contains. George Box put it in a phrase that has been
 quoted ever since: all models are wrong, but some are
-useful \parencite{box-1976, box-1979}. Jorge Luis Borges made the same point as a fable. In his empire
+useful \parencite{box-1979}.\note{Box 1979 not read; the phrase is said
+to be a heading on p.~202. Box 1976 has the thought but, as far as the
+abstract shows, not the phrase} Jorge Luis Borges made the same point as a fable. In his empire
 the cartographers grew so exact that they drew a map as large as the empire
 itself, which coincided with it point for point; later generations found it
-useless and left it to the weather \parencite{borges-1946}. A model that leaves nothing out explains nothing.
+useless and left it to the weather \parencite{borges-1946}.\note{the
+fable is retold from memory, not checked against the text; it was first
+printed in 1946 under a pseudonym} A model that leaves nothing out explains nothing.
 
-What to leave out is the craft. The population biologist Richard Levins
-argued in 1966 that a model can seldom be general, realistic and precise
-all at once, and that the modeller must choose which of the three to give
-up \parencite{levins-1966}. A weather forecast gives up generality for precision.
-A textbook equation for predators and prey gives up realism for generality.
+What to leave out is the craft. Richard Levins
+argued in 1966 that a model cannot be as general, as realistic and as
+precise as possible all at once, and that one of the three has to be
+sacrificed for the other two
+\parencites{levins-1966}[p.~4]{hasnesbeninson-2024}.\note{Levins read at
+second hand, through Hasnes-Beninson} A model that gives up generality
+applies only to particular situations; Levins's own choice was to give up
+precision. He began from the same place as Borges, by rejecting the model
+that matches a system part for part: it would need more parameters than
+anyone can measure, and its solution, if it had one, might mean nothing.
+Not everyone grants him the trade-off. Steven Orzack and Elliott Sober
+argued in 1993 that the three aims do not necessarily conflict
+\parencite{orzack-1993}.
 
-Ecology has two traditions of modelling, and they sit at different corners
-of Levins's triangle. The older one writes equations for whole populations:
+Ecology has two traditions of modelling. The older one writes equations
+for whole populations:
 so many hares, so many lynxes, and rates at which each changes the other.
-The younger one, which grew up with the computer in the 1970s and 1980s,
+The pair is a real one. The books of the Hudson's Bay Company follow the
+furs of the Canadian lynx through 206 years, in a violent and regular
+cycle that averages about 9.6 years, and the lynx starve when the
+snowshoe rabbits they live on disappear \parencite{elton-1942}.
+The younger tradition, which grew up with the computer in the 1970s and
+1980s,
 follows individuals. In 1972 Daniel Botkin, James Janak and James Wallis
-described a forest in which every tree on a small plot was tracked
-separately, shaded by its taller neighbours and growing according to its
-own light, and the composition of the forest was whatever came of
-that \parencite{botkin-1972, huston-1988}. In such a model the behaviour of the population is
+described a forest of north-eastern North America in which each tree on
+a small plot, typically a thousand square metres in the models that
+followed, was carried as a single number, the diameter of its stem, and
+shaded according to its species and its height among its
+neighbours \parencites{botkin-1972}{huston-1988}[p.~1]{deangelis-2014}.
+In such a model the behaviour of the population is
 not written down. It arises from the individuals, and the computer run
-that produces it is something between a theory and an experiment: an
-experiment on a world one has built oneself \parencite{winsberg-2010, peck-2004}. Chapter~\ref{ch:ecology-in-silico} tells that history.
+that produces it has often been described as something between a theory
+and an experiment \parencite{winsberg-2003, winsberg-2010,
+peck-2004}.\note{Winsberg 2003 read in abstract, where the phrase is
+given as what many say; Winsberg 2010 and Peck 2004 not read}
+It is the kind of model Levins set aside. When he wrote his paper he was
+at the University of Puerto Rico and had no access to a computer, and he
+held that numerical solutions come easily but do not usually give an
+understanding of why the system behaves as it does
+\parencite[p.~27]{hasnesbeninson-2024}. Chapter~\ref{ch:ecology-in-silico} tells that history.
 
 \begin{inmodel}[Built]
 The model in this book is individual-based throughout. Every plant and
@@ -79,29 +105,45 @@ scale bar.}
 There are two ways to make a model show a pattern. One is to describe the
 pattern: fit a curve through the data and write the curve into the model.
 The other is to build the processes that produce it and see whether the
-pattern appears. The first kind of model, called phenomenological, is
-honest inside the range of its data and unreliable outside it. The second
-kind, mechanistic, can be taken to places where no one has measured,
-because what it carries there is the cause and not the
-curve \parencite{kirchner-2006}.
+pattern appears. Models of the first kind are excellent at describing how
+a system has behaved and poor at predicting its future state, especially
+in conditions that are new \parencite{evans-2012}. A model of the second
+kind, mechanistic, is more likely to hold where no one has measured,
+because what it carries there is the cause and not the curve. One case
+shows what that can mean. An individual-based model of oystercatchers feeding on mussels in
+the estuary of the Exe in England was built to give the deaths observed over five winters.
+It then predicted that the death rate would rise with the density of
+birds, before anyone had shown that it did; measurements over six later
+years bore it out \parencite[pp.~145--146]{stillman-2015}.
 
 When a pattern at the level of the whole appears from local rules that
 never mention it, it is called \emph{emergent}. A flock of simulated birds
-arises from three rules about a bird's nearest neighbours; a traffic jam
-arises from drivers who each only watch the car in front. Some emergent
-patterns can be derived in no other way than by running the simulation and
-looking \parencite{bedau-1997, reynolds-1987}.
+arises from three rules about a bird's nearby
+flockmates \parencite{reynolds-1987}; a traffic jam
+arises from drivers who each only keep from hitting the car in front. In
+one experiment 22 cars were set to circle a track 230 metres round at an
+even pace. The even flow did not last: a small fluctuation grew into a
+jam, which then travelled backwards round the track at roughly 20
+kilometres an hour \parencite[pp.~4--5]{sugiyama-2008}. Some emergent
+patterns can, as far as anyone knows, be derived in no other way than by
+running the simulation and looking \parencite{bedau-1997}. Stephen
+Wolfram had put it more sharply for systems capable of computation: ``No
+shortcut is possible'' \parencite[p.~735]{wolfram-1985}.
 
 Emergence is seductive, and there is a trap in it. A model that reproduces
 one pattern may do so for the wrong reasons: many different structures,
 and many settings of the same structure, can give the same result. The
 hydrologist Keith Beven calls this
-\emph{equifinality} \parencite{beven-2006}. The remedy proposed
+\emph{equifinality} \parencite{beven-2006}, and James Kirchner asks of a
+model not only that it get the right answers but that it get them for the
+right reasons \parencite{kirchner-2006}. The remedy proposed
 by Volker Grimm and his colleagues is to test an individual-based model
 against several independent patterns at once, at different levels: the
 sizes of individuals, their arrangement in space, the course of the
-population over time. A wrong mechanism may pass one such test by luck; it
-seldom passes five \parencite{grimm-2005}.
+population over time. One of their cases shows how hard such a test
+bites. In a model of brown bears spreading from Slovenia into the Alps,
+five observed patterns were used as filters on 557 random sets of
+parameters, and 10 sets passed all five \parencite{grimm-2005}.
 
 \begin{inmodel}[Measured]
 The first principle of the project is that code shall model a process, not
@@ -137,11 +179,17 @@ benchmarks as pairs of bars, model and reality, on a logarithmic axis.}
 
 A simulation can show that a mechanism is \emph{enough}. If a few local
 rules, set running, produce the pattern, then nothing more is needed to
-explain it. Joshua Epstein and Robert Axtell, who grew whole artificial
-societies in this way, made that the test of an explanation: can you grow
-it \parencite{epstein-1996, epstein-1999}? What such a
+produce it. Joshua Epstein, who with Robert Axtell grew whole artificial
+societies in this way, made a motto of it: ``If you didn't grow it, you
+didn't explain it''
+\parencite{epstein-1996, epstein-1999, epstein-2006}. He is as clear
+about the converse: to generate a pattern is not necessarily to explain
+it, since different rules may generate the same one, and what has been
+grown is a candidate explanation. What such a
 demonstration cannot show is that the mechanism is the one at work in
-nature. Sufficiency is not proof.
+nature. Sufficiency is not proof. Nor is explaining the same as
+forecasting: plate tectonics explains earthquakes without saying when
+and where the next will come \parencite{epstein-2008}.
 
 A simulation can also show that a mechanism is \emph{not} enough, and this
 is often the more valuable result, because it sends the modeller looking
@@ -151,11 +199,17 @@ What a simulation of an open natural system cannot be is verified, in the
 strict sense in which a proof is verified. Naomi Oreskes and her
 colleagues argued that the most such a model can earn is confirmation: it
 agrees with what has been observed so far, and
-may yet fail \parencite{oreskes-1994, rykiel-1996}. And where the system is chaotic, as weather is and as a
-population of wandering animals is, single runs carry little. Edward
+may yet fail \parencite{oreskes-1994}.\note{Rykiel 1996 stood here but
+has not been read, and may argue against Oreskes rather than with her}
+And where the system is chaotic, as weather is, single runs carry little.
+Edward
 Lorenz showed in 1963 that two solutions of a small model of convection,
-starting a hair apart, end up wholly different \parencite{lorenz-1963}. Two runs of this
-model that differ in one random number diverge in the same way, and only
+starting a hair apart, end up wholly different \parencite{lorenz-1963}.
+Weather services have drawn the conclusion. The European centre for
+medium-range forecasts was by 2008 running not one forecast but fifty
+perturbed ones and one unperturbed, twice a day
+\parencite{leutbecher-2008}. Two runs of this
+model that differ in one random number part company too, and only
 the statistics over many runs mean anything.
 
 \begin{inmodel}[Measured]
