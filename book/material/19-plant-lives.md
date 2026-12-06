@@ -588,3 +588,307 @@ storlek lönsamt (0061–0066), och att mognadströskeln skulle bromsa strukture
   "plantorna dör av ålder" och "näringen binder 63 %".
 - Docstringen i `_dispersal_system_flora` säger att halvmättnaden växer med
   "målcellens anspråkade area", men trängseln är `Σ min(1, m / B_K)` (§12).
+
+
+---
+
+# Kapitel 19 (plantans liv och död): källunderlag för fördjupningen
+
+Sammanställt 6 december 2026. BibLaTeX-posterna står i `kap19.bib` i samma katalog (40 nya poster, alltså vid taket), läsnivåerna i `kap19.tsv`.
+
+**Märkning.** [läst i fulltext] = jag har läst texten och talet står där jag anger. [läst sammanfattningen] = bara sammanfattningen (abstract) är läst, i OpenAlex. [bara bibliografiskt belagd] = posten är kontrollerad mot Crossref, men ingen text är läst. [ej verifierat mot källan] = gängse uppgift som jag inte har kunnat läsa i källan. [egen räkning] = härlett här ur lästa tal. [andra hand] = läst i en annan källa som återger den. Ingen källa är läst genom ett sammanfattande hämtverktyg; nivån `hamtverktyg` förekommer inte. Sökträffarnas egna sammandrag har bara använts för att hitta filer, aldrig som belägg.
+
+**Återanvända nycklar** (finns redan, ingen ny post): `vanderploeg-1999`, `bloom-1985`, `smith-1974`, `westoby-1998`, `harper-1977`, `grime-1975` (Grime och Hunt), `poorter-1990` (Poorter och Remkes), `diaz-2016`, `loehle-1988`, `jones-2014`, `lines-2010`, `thomas-2013`, `elser-2007`, `cornwell-2008`, `wright-2004`. Nyckeln `adams-2017` är upptagen av en annan artikel (Adams, Zenil m.fl. i Scientific Reports); metaanalysen av trädens torkdöd heter därför `adams-2017b`.
+
+**Om åtkomsten.** Fritt hämtbara var universitetsarkiv (Maryland, Alberta, Leiden, UC:s eScholarship), NERC:s NORA, OSTI, WSL:s DORA, Internet Archive, Darwin Online, Wood and Fiber Science, Nature Communications och några författarsidor. Spärrade för maskinell hämtning (Cloudflare eller 403) var Wiley, PNAS, PMC:s och Europe PMC:s pdf-visning, Smithsonians arkiv, UNM:s arkiv, Zürichs ZORA och Cedar Creek. Jag har inte försökt gå runt spärrarna. Europe PMC:s REST-gränssnitt gav fulltext som XML bara för artiklar i den öppna delmängden (`comita-2014`, `sallon-2020`, `brienen-2025`); PNAS-artiklarna (`moles-2005b`, `yashina-2012`, `nelsen-2016`, `mullerlandau-2010`, Levins och Culver 1971) ligger utanför den och är därför lästa bara i sammanfattning. Fem av de sparade filerna är författarmanus eller postprint, inte förlagets sättning (`bullock-2017`, `adams-2017b`, `floudas-2012`, `kahl-2017`; `lande-1983` är en inskannad kopia från en privat webbplats): hänvisningar till dem gäller avsnitt, tabell eller manusets rad, inte tryckt sida. Arbetsfilerna (text ur pdf:erna, Crossref- och OpenAlex-svaren) ligger under `k19/` i jobbkatalogen.
+
+**Två varningar om OpenAlex.** Sammanfattningarna som OpenAlex ger för Harper, Lovell och Moore 1970 och för Scheffer och Cowling 1966 hör till helt andra artiklar (om habitatfragmentering respektive rotmikrober). De två är därför inte lästa alls och har ingen post.
+
+---
+
+## 1. Tillväxten: minimilagen, samlimitering och ränta på ränta
+
+**Liebig mot fältförsöken.** Harpole m.fl. gick igenom 641 försök där kväve och fosfor tillsatts var för sig och tillsammans, i sötvatten, hav och på land (`harpole-2011`, sammanfattningen s. 852) [läst i fulltext]. De beskriver Liebigs lag med tunnans bräder och påpekar att den formulerades för enskilda grödor, inte för samhällen av många arter (s. 852). Utfallet: mer än hälften av försöken, 54 %, svarade synergistiskt, alltså mer på båda näringsämnena tillsammans än summan av svaren på vart och ett (s. 855–856). Strikt samlimitering fanns i 28 % av försöken: 114 svarade bara när båda tillsattes (*simultaneous*) och 65 svarade på vart och ett för sig (*independent*); 141 visade *serial limitation*, där det ena ämnet måste komma först och det andra sedan ger ytterligare svar (fig. 2 och s. 855–856). Det sista är Liebigs fall. Enheten är försök (ett samhälles biomassa), inte arter eller plantor, och gränsen för "svar" var en ökning på 38,5 % (s. 855). Andelen 28 % är 179 av 641 [egen räkning]; seriell begränsning är 22 % [egen räkning]. Begreppen bygger på Saito m.fl. 2008, som skiljer tre slag av samlimitering (oberoende, biokemiskt utbytbara, biokemiskt beroende) [läst sammanfattningen; ingen post]. `elser-2007` (finns) är datamängden bakom.
+
+**Ränta på ränta.** Blackman visade 1919 att en växt vars bladyta växer med kroppen ökar sin torrvikt som ett kapital med ränta på ränta: "the plant in its increase of dry weight will follow the compound interest law" (`blackman-1919`, s. 353) [läst i fulltext]. Slutvikten beror på tre saker: fröets vikt, räntan och tiden (s. 354). Räntan kallade han *efficiency index* (s. 357); i dag heter den relativ tillväxthastighet. Hans exempel, räknade ur andras försök: en solros (*Helianthus macrophyllus giganteus*) med frö på 0,0241 g nådde 6,77 g på 32 dygn, vilket kräver 17,63 % per dygn; hampa 13,1 %, tobak 20,5 %, majs i vattenkultur 7,45 % per dygn (s. 356–357). En procentenhets skillnad i ränta fördubblar slutvikten på 69 dygn (s. 356). 17,63 % per dygn är en fördubbling på 3,9 dygn [egen räkning]. Talen är medelräntor över hela försöket, inte högsta takt.
+
+**Vad gör en art snabbväxande?** Grime och Hunt mätte den högsta relativa tillväxthastigheten hos 132 arter från Sheffieldtrakten, två till fem veckor efter groningen i en näringsrik standardmiljö. Vedväxter och finbladiga gräs låg lågt, ettåriga högt; snabbväxande arter dominerade störda eller produktiva växtplatser och saknades nästan helt på stabila, magra. Artikeln slutar i tre strategier (konkurrent, ruderal, stresstålig), alltså triangelns första form (`grime-1975`) [läst sammanfattningen]. Spannet i tal (per vecka) står inte i sammanfattningen [ej verifierat mot källan]. `poorter-1990` saknar sammanfattning i OpenAlex; att bladarea per plantmassa förklarar skillnaden mer än fotosyntes per bladyta är [ej verifierat mot källan]. Lambers och Poorter 1992 är [bara bibliografiskt belagd; ingen post].
+
+Källor: `harpole-2011`, `blackman-1919`, `grime-1975`, `poorter-1990`, `vanderploeg-1999`, `bloom-1985`, `elser-2007`.
+
+---
+
+## 2. Fröet: storlek mot antal
+
+**Spannet.** Den lästa källan med belagda ändpunkter är `diaz-2016` (finns, fil i `refs/inkommande/`), tabell 1: spridningsenhetens massa hos fröväxter går från 3,0 × 10⁻⁴ mg (orkidén *Laelia undulata* och rotparasiten *Alectra vogelii*) till 2,05 × 10⁷ mg (dubbelkokosnöten *Lodoicea maldivica*), över 24 449 arter [läst i fulltext]. Det är 0,3 mikrogram till 20,5 kg, alltså 10,8 tiopotenser [egen räkning]. Orkidéernas ände bekräftas oberoende: kända frövikter 0,31–24 µg (`arditti-2000`, sammanfattningen s. 367) [läst i fulltext]. Moles m.fl. lade frömassan för 12 987 arter på fröväxternas släktträd; den största enskilda delningen var den mellan gömfröiga och nakenfröiga, och stora skiften i frömassa följde oftare skiften i växtform än i spridningssätt eller latitud (`moles-2005`) [läst sammanfattningen]. "Elva tiopotenser" står inte i sammanfattningen [ej verifierat mot källan]. Inom ett samhälle varierar frömassan över fem till sex tiopotenser (`mullerlandau-2010`) [läst sammanfattningen].
+
+**Ängens milligram.** Salisbury vägde frön av den brittiska floran: medel för 70 arter från öppna växtplatser 0,00119 g, för 32 örter i bryn och buskmark 0,0044 g och för 27 skuggarter i skog 0,0137 g (`salisbury-1942`, kapitel I, tabell I–IV) [läst i fulltext; inskannad bok läst i teckentolkad text, sidnummer inte säkert avlästa]. Skuggarternas frön är alltså drygt tio gånger tyngre än de öppna markernas [egen räkning: 13,7/1,19].
+
+**Hur många frön?** Salisburys räkningar, medel per planta: fingerborgsblomma 85 551 ± 7 104 (omkring 83 kapslar à 1 029 frön), kornvallmo 1 360 frön per kapsel och omkring 17 000 per planta (texten har på ett ställe 170 000, på ett annat 17 000; det senare stämmer med kapseltalet), rågvallmo 13 700 (`salisbury-1942`, artavsnitten) [läst i fulltext]. En enda kapsel av orkidén *Cycnoches chlorochilon* rymmer 4 000 000 frön à 3,6 µg, tillsammans 14,4 g (`arditti-2000`, s. 368, med hänvisning till tabell 2–3) [läst i fulltext].
+
+**Avvägningen är nästan exakt.** Hos 47 vedartade arter i New South Wales, med nära 3 000 gångers spann i frömassa, förklarade frömassan ensam 72 % av variationen i fröantal per m² kronyta och år, med en log-log-lutning som inte skiljer sig från −1; reproduktionens totala massa per yta varierar alltså mycket mindre än frömassan. Kväve eller fosfor per frö förutsade antalet något bättre än torrvikten (83 och 78 %) (`henery-2001`) [läst sammanfattningen]. I svensk gräsmark: avvägningen stöds över 72 arter, 45 av 50 sådda arter var fröbegränsade, och rekryteringen i orörd grässvål ökade med frömassan (`jakobsson-2000`) [läst sammanfattningen].
+
+**Vad det stora fröet köper.** Moles och Westobys syntes: inget samband mellan frömassa och överlevnad från frö till uppkommen groddplanta (P = 0,47, 33 arter); därefter överlever storfröiga arter bättre genom den tidiga etableringen (P = 0,006, 112 arter), men fördelen räcker inte för att väga upp småfröiga arters större antal per m² kronyta och år. En art med tio gånger tyngre frön skulle behöva mellan 8,8 veckor och "an implausible 4.2 years" av fortsatt högre överlevnad för att hinna ikapp. Slutsatsen: fördelen måste också komma i andra skeden, till exempel större krona och längre reproduktiv livstid (`moles-2004`) [läst sammanfattningen]. `westoby-1998` (s. 219 i filen i `refs/`) säger att fördelen gäller medan fröets förråd används [läst i fulltext]. Leishman m.fl. 2000 och Westoby m.fl. 1996 är lästa i sammanfattning men har ingen post.
+
+Källor: `diaz-2016`, `arditti-2000`, `moles-2005`, `moles-2004`, `salisbury-1942`, `henery-2001`, `jakobsson-2000`, `mullerlandau-2010`, `smith-1974`, `westoby-1998`.
+
+---
+
+## 3. Spridningen
+
+**Kärnorna är uppmätta.** Bullock m.fl. samlade 168 uppmätta spridningskärnor för 144 kärlväxtarter ur 107 arbeten och passade 11 funktioner till var och en (`bullock-2017`, sammanfattningen) [läst i fulltext, postprint]. Bäst passade den exponentiella potensfunktionen (ExP) och log-sech. Av 144 kärnor med god ExP-passning hade 117 formparametern b < 1, alltså tjock svans; normalfördelningen passade sämst (avsnittet "Fitting dispersal functions to 168 datasets"). Medianavstånd för de passade kärnorna (medel av medianerna, ExP; avsnittet "Generalised dispersal kernels" och tabell 3):
+
+| grupp | medianavstånd |
+|---|---|
+| träd | 20,9 m |
+| buskar | 3,05 m |
+| örter och gräs | 0,38 m |
+| ryggradsdjur (utom gnagare) | 22,5 m |
+| vind, med vinge eller pappus | 8,75 m |
+| gnagare | 5,45 m |
+| myror | 0,87 m |
+| ballistiskt | 0,45 m |
+| vind, utan anordning | 0,20 m |
+
+Talen är medianer per kärna (halva fröna faller närmare), inte längsta avstånd. Högre plantor sprider längre inom samma grupp; frömassan gav inget entydigt mönster. Hos örter gav vinge eller pappus inte längre spridning än ingen anordning. 43 % av datamängderna gäller spridning med ryggradsdjur och 100 av 168 skog, så urvalet är snett.
+
+**Höjden, inte frömassan.** I 210 arter följde medelavståndet frömassan *positivt*: hundra gånger tyngre frö gav 4,5 gånger längre spridning (R² = 0,16). Höjden förklarade mycket mer: fem gånger högre planta gav 4,6 gånger längre spridning (R² = 0,54, 211 arter). Först när höjden hållits konstant spred småfröiga arter längre (lutning −0,130, 181 arter), och frömassan lade bara 2 % till förklaringsgraden (`thomson-2011`) [läst sammanfattningen].
+
+**Reids paradox.** Clement Reid 1899, citerad hos Clark m.fl.: eken måste ha vandrat "fully six hundred miles, and this without external aid would take something like a million years" (`clark-1998`, s. 13) [läst i fulltext; Reid i andra hand]. Pollendiagrammen visar i stället 150–500 m per år i Europa och Nordamerika efter istiden (s. 13). Skellam ställde 1951 upp räkningen: om en ek ger R₀ = 10⁷ ollon under sitt liv, vilket spridningsavstånd krävs för 1 000 km på 300 generationer? Diffusion kräver ett medelavstånd som närmar sig 1 km, vilket är orimligt (s. 15). Lösningen är kärnans svans: sällsynta långa hopp styr frontens fart, och en tjocksvansad kärna ger en front som lämnar utposter framför sig (s. 15–18 och fig. 2–3). Skellam 1951 själv är [bara bibliografiskt belagd; ingen post]. Clark m.fl. 1999 (2Dt-kärnan: mindre frö än normalfördelningen utanför 5 m, mer bortom 30 m) är [läst sammanfattningen; ingen post].
+
+**Janzen–Connell.** Hypotesen: fiender som är specialiserade på en art dödar frön och groddplantor nära modern och där arten står tätt, vilket lämnar plats åt andra arter (Janzen 1970, läst i sammanfattning, ingen post; Connell 1971 i andra hand). Metaanalysen: 63 artiklar med 154 försök (120 om avstånd, 34 om täthet; 95 tropiska, 59 tempererade) gav signifikant stöd för båda; verkan var starkare på groddplantor än på frön, tenderade att vara starkare på blötare platser och skilde sig *inte* mellan tropiker och tempererad zon (`comita-2014`, sammanfattningen och resultaten) [läst i fulltext]. Enheten är försök, och alla gäller överlevnad hos frö och groddplantor, inte vuxna träds täthet.
+
+**Ridley** samlade 1930 allt känt om spridning i ett band. På Krakatau fanns tre år efter utbrottet 19 vindburna sporväxter, 5 fröväxter med plym eller lätta frön och 6 havsburna arter (`ridley-1930`, kapitel I) [läst i fulltext; teckentolkad text, sidan inte avläst].
+
+Källor: `bullock-2017`, `thomson-2011`, `clark-1998`, `comita-2014`, `ridley-1930`.
+
+---
+
+## 4. Fröbanken
+
+**Darwin** tog i februari tre matskedar slam under vattnet i kanten av en liten damm; torrt vägde det 6¾ uns. På sex månader drog han upp 537 plantor ur det: "and yet the viscid mud was all contained in a breakfast cup!" (`darwin-1859`, s. 386–387) [läst i fulltext, faksimilen]. Det är omkring 190 g torr jord och nära tre groddplantor per gram [egen räkning]. Hans ärende var fåglars spridning av sötvattensväxter, men försöket är det första tal på en fröbank som brukar citeras.
+
+**Fyra slags fröbank.** Thompson och Grime tog jordprov (0–3 cm) var sjätte vecka på tio olika växtplatser kring Sheffield och urskilde fyra typer: två övergående (I och II, som utnyttjar luckor som uppstår förutsägbart med årstiden) och två bestående (III och IV, där en del frön är minst ett år gamla; IV ger förnyelse där störningen är oförutsägbar i tid och rum). Fröbankens artsammansättning stämde ofta inte med vegetationen ovanför: på vissa platser fanns stora bestående fröbanker av arter som var sällsynta eller saknades i beståndet (`thompson-1979`) [läst sammanfattningen].
+
+**Hur länge?** Beals försök (nedgrävda flaskor, Michigan, start 1879): efter 120 år grodde 23 frön av *Verbascum blattaria* och två av en annan *Verbascum* (50 % groning för släktet), samt ett enda frö av *Malva rotundifolia* (2 %); plantorna var normala och satte frö (`telewski-2002`) [läst sammanfattningen]. Dadelpalmen: av 32 välbevarade forntida kärnor från Masada, Qumran och två wadier i Judeens öken grodde sex; tillsammans med den första ("Methuselah", rapporterad 2008) är de äldsta daterade till första–fjärde århundradet f.Kr., alltså omkring 2 000–2 400 år (`sallon-2020`, inledningen och avsnitten "Seed germination" och "Radiocarbon dating") [läst i fulltext]. Sallon m.fl. 2008 kallar i sammanfattningen kärnan för "this oldest, directly dated, viable seed" [läst sammanfattningen; ingen post]. *Silene stenophylla* ur permafrosten: 31 800 ± 300 år gammal, men det som växte var inte ett frö som grodde utan vävnad ur omogna frukter, uppdragen i vävnadsodling (`yashina-2012`) [läst sammanfattningen]. Det skiljer rekorden åt: det äldsta frö som grott är dadelkärnan.
+
+**Groning som riskspridning.** Cohen 1966 visade i teorin att en ettårig växt i en osäker miljö bör låta bara en del av fröna gro varje år [andra hand, genom `venable-2007`; bara bibliografiskt belagd, ingen post]. Venable prövade det på 22 års demografi för 10 ökenannueller i Sonoraöknen: arter med större variation i reproduktiv framgång mellan år hade lägre genomsnittlig groningsandel, och de var också känsligast för regnet under växtsäsongen (`venable-2007`) [läst sammanfattningen]. Groningsandelarna i tal står inte i sammanfattningen [ej verifierat mot källan].
+
+Källor: `darwin-1859`, `thompson-1979`, `telewski-2002`, `sallon-2020`, `yashina-2012`, `venable-2007`.
+
+---
+
+## 5. Etableringen
+
+**Säkra platser.** Harper, Williams och Sagar sådde frö av groblad, losta, svinmålla och kål på jordytor där de lagt föremål, gjort gropar eller format mikrotopografi, och fann att ytans småmiljöer väljer mellan arterna och bestämmer antalet "'safe' germination sites"; tillgången på lämpliga mikroplatser kan därför reglera hur många plantor som etablerar sig och arternas inbördes mängd (`harper-1965`) [läst sammanfattningen]. Begreppet utvecklas i `harper-1977` (finns; inte läst här).
+
+**Frö eller plats?** Turnbull, Crawley och Rees gick igenom såddförsök: omkring hälften av de försök där frö lades till en befintlig population visade fröbegränsning, oftare i tidiga successionsstadier. Där arten såddes in på platser där den saknades dök den upp på minst en plats i 53 % av studierna, men i de studier som följde både groddplantor och vuxna hade 64 % av platserna groddplantor och bara 23 % vuxna plantor: villkoren för etablering är strängare än för groning (`turnbull-2000`) [läst sammanfattningen]. Clarks metaanalys skärper det: de flesta arter är fröbegränsade, men verkan av tillsatt frö är liten och "most added seeds fail to recruit to the seedling stage", så etableringsbegränsningen är starkare än fröbegränsningen. Fröbegränsningen var större för storfröiga arter, i störda mikromiljöer och för arter med kortlivad fröbank (`clark-2007`) [läst sammanfattningen]. Andelen frön som blir plantor i tal står inte i sammanfattningarna [ej verifierat mot källan].
+
+**Luckan.** Grubb hävdade 1977 att artrikedomen inte kan förstås ur de vuxna plantornas nischer: när en planta dör avgörs i luckan vem som ersätter den, och arterna skiljer sig nästan obegränsat i vad de kräver för att förnya sig (fröproduktion, spridning i rum och tid, groning, etablering, ungplantans utveckling). En växts nisch har fyra delar: växtplatsens, livsformens, fenologins och förnyelsens (*regeneration niche*) (`grubb-1977`) [läst sammanfattningen].
+
+Källor: `harper-1965`, `harper-1977`, `turnbull-2000`, `clark-2007`, `grubb-1977`, `jakobsson-2000`.
+
+---
+
+## 6. Döden: svält, hydrauliskt haveri och livslängd
+
+**Två vägar att dö av torka.** McDowell m.fl. ställde upp hypoteserna: en *isohydrisk* växt stänger klyvöppningarna tidigt, undgår hydrauliskt haveri men svälter på kol om torkan varar; en *anisohydrisk* håller öppet, tål torkan längre men arbetar med små marginaler och riskerar att ledningsbanorna fylls med luft (`mcdowell-2008`, sammanfattningen s. 719 och s. 726–727) [läst i fulltext]. Fallet: vid Los Alamos dog omkring 97 % av piñontallarna (16 av 484 överlevde) mellan 2000 och 2007, mot under 1 % av enarna (559 av 561 överlevde) (s. 721, fig. 2).
+
+**Vad mätningarna sedan visade.** Adams m.fl. sammanställde 19 studier av 26 arter (34 fall): där ledningsförlusten var mätt vid döden var den minst 60 % i *alla* fall, i medel 84,3 %, och högre än hos kontrollträden i varje fall. Minskade kolhydratförråd var vanliga men inte allmänna: signifikant lägre i 48 % av fallen och 38 % av arterna, oftare hos barrträd (83 % av fallen) än hos lövträd, och ingen gemensam tröskel fanns (`adams-2017b`, manusets rad 101–105 och 163–194) [läst i fulltext, accepterat manus]. Hydrauliskt haveri är alltså det genomgående, kolsvälten ett inslag hos somliga. Enheten är fall (art gånger studie); ledningsförlust var mätt i 14 fall av 9 arter, så "alla" vilar på få arter. Underlaget gäller träd i torka, inte örter och inte skugga.
+
+**Semelparitet.** Cole räknade 1954 ut att en ettårig art bara behöver ett frö mer per planta för att växa lika fort som en odödlig flerårig, vilket gjorde fleråriga växter till en gåta; Charnov och Schaffer löste den 1973 genom att skilja på ungas och vuxnas överlevnad: det krävs P/C fler avkommor, där P är den vuxnas och C den ungas årliga överlevnad (`young-1990`, fig. 2 s. 160) [andra hand; läst i fulltext hos Young; Cole och Charnov–Schaffer bara bibliografiskt belagda, ingen post]. Young prövade modellen på två lobelior på Mount Kenya. *Lobelia telekii* (torra lägen) blommar en gång och dör; *L. keniensis* (fuktiga lägen) blommar upprepat. Vid artgränsen ger den engångsblommande 3–4 gånger så många frön och 4–5 gånger så tung blomställning (s. 168). Överlevnaden mellan två blomningar hos den upprepat blommande var 0,966 i fuktigt läge, 0,878 i torrare och 0,64 i det torraste (s. 165). Med Youngs förenklade villkor B_s/B_i = 1/(1 − P^Z) (s. 167) krävs då 29, 8 respektive 2,8 gångers fruktsamhet för att engångsblomning ska löna sig [egen räkning]: bara i det torraste läget räcker tre till fem gånger. Tabell 1 (s. 157) anger att kortlivade engångsblommande arter satsar 2,2–5,3 gånger mer på reproduktion än upprepat blommande släktingar. `thomas-2013` (finns): monokarpi och polykarpi är två utfall av balansen mellan toppmeristemens bestämdhet och signalerna mellan källa och sänka; mutationer, telomerer och reparationskostnader verkar inte betyda mycket för växters livslängd [läst sammanfattningen].
+
+**De äldsta.** Brienen m.fl. sammanställde högsta belagda ålder för 739 trädarter, främst ur årsringar. Två vägar leder till hög ålder: långsam tillväxt i karg miljö ("adversity begets longevity"), som barrträden följer, och produktiva, fuktiga miljöer, där lövträd blir äldst. Lövträdens medellivslängd är mindre än hälften av barrträdens. Texten nämner 5 000-åriga borsttallar och 2 000-åriga enar vid trädgränsen (`brienen-2025`, sammanfattningen, inledningen och diskussionen) [läst i fulltext]. Currey 1965 beskriver en 4 900-årig borsttall på Wheeler Peak [läst sammanfattningen; ingen post]. Den exakta rekordåldern för ett levande, daterat träd är [ej verifierat mot källan]. Silvertown, Franco och Perez-Ishiwara 2001 gick inte att nå (tidskriften kräver prenumeration) och har ingen post.
+
+**Loehle, läst om.** `loehle-1988` (fil i `refs/`), s. 213–214: de långsammast växande lövträden blir nästan tre gånger så gamla som de snabbaste (190 mot 68 år, typisk livslängd; tabell 2). Men vedens rötresistens förutsade livslängden bara hos barrträd (klass 1: 274 år, klass 3: 465 år, P < 0,1); "There was no difference for angiosperms". Loehle påpekar själv att rötresistens mäter det passiva försvaret, inte det aktiva (kompartmentaliseringen) [läst i fulltext, teckentolkad text i `runs/refs-text/`]. Tabellens rader för björkarna gick inte att läsa ur teckentolkningen; vitek (*Quercus alba*) har typisk livslängd 300 och högsta 600 år.
+
+Källor: `mcdowell-2008`, `adams-2017b`, `young-1990`, `thomas-2013`, `brienen-2025`, `loehle-1988`, `jones-2014`, `lines-2010`.
+
+---
+
+## 7. Rötan
+
+**Björk och ek, uppmätt.** Kahl m.fl. lade ut stockar av 13 trädslag på 30 ytor i tre tyska regioner och mätte densitetsförlusten efter 6,5 år (`kahl-2017`, sammanfattningen, avsnitt 3.1 och bilagans tabell A3-1 och A3-2) [läst i fulltext, accepterat manus]:
+
+| trädslag | nedbrytningstakt k, per år | kärnved |
+|---|---|---|
+| avenbok | 0,077 | nej |
+| bok | 0,065 | nej |
+| asp och poppel | 0,051 | nej |
+| lönn | 0,050 | nej |
+| björk (*Betula pendula*) | 0,037 | nej |
+| gran | 0,035 | — |
+| ek (*Quercus robur*, *Q. petraea*) | 0,021 | ja |
+| ask | 0,019 | ja |
+| tall | 0,016 | — |
+| lärk | 0,004 | — |
+| douglasgran | 0,002 | — |
+
+Lövträd i medel 0,046 ± 0,021 per år (9 släkten), barrträd 0,014 ± 0,016 (4 släkten). Takten föll med kärnved, ligninhalt, extraktivhalt och fenolhalt och steg med enzymaktivitet och med svamparnas och skalbaggarnas mångfald. Björkstocken bryts alltså ned knappt dubbelt så fort som ekstocken, inte tio gånger; uppehållstiden till 95 % förlust (3/k, artikelns eget mått) blir omkring 80 år för björk och 140 för ek [egen räkning]. Bok och avenbok ruttnar fortare än björk. Mätningen gäller död ved på marken, efter bara 6,5 år (artikeln varnar för att takterna ändras), och ekens tal blandar splint och kärna. Kahl nämner att ekens fenoler och tanniner hämmar rötsvampar och att EN 350-2 klassar trädslag med tydlig kärnved som mer resistenta (inledningen).
+
+**Kärnveden.** Taylor, Gartner och Morrell: kärnveden är död ved mitt i stammen, ofta impregnerad med extraktivämnen som ger rötresistens; splintens naturliga beständighet är i regel låg hos alla arter. Hos ek avtar ellagitanninerna från splintgränsen in mot märgen. Kärnveden bär lite av stammens last, och ihåliga träd står länge. "many long-lived species have durable heartwood, but some do not (e.g., Picea sitchensis)"; sådana arter kan i stället ha aktivt försvar i splintens levande celler (`taylor-2002`, s. 589–591, 597 och 599) [läst i fulltext]. Scheffer och Cowling 1966 är klassikern som Taylor bygger på [andra hand; ingen post, se varningen ovan].
+
+**Världen.** Metaanalys av 36 studier från alla skogklädda kontinenter: barrved bryts genomgående ned långsammare än lövved på samma plats, och hos lövträd följer takten vedens kväve, fosfor och C:N (`weedon-2009`) [läst sammanfattningen]. Harmon m.fl. 1986 är [bara bibliografiskt belagd; ingen post].
+
+**Vitröta, brunröta och kolet.** Vitrötesvampar bryter ned alla cellväggens delar, också ligninet; brunrötesvampar omvandlar ligninet men bryter inte ned det nämnvärt. Floudas m.fl. jämförde 31 svampgenom: vitrötesvamparna har 5–26 gener för ligninnedbrytande klass II-peroxidaser, brunrötesvamparna inga; den gemensamma förfadern till Agaricomycetes var en vitrötesvamp, och molekylklockan lägger det första ligninnedbrytande manganperoxidaset vid omkring 295 miljoner år sedan, vilket sammanfaller med att kolbildningen avtog vid karbons slut. Författarna föreslår att nedgången "was caused, at least in part" av detta (`floudas-2012`, manusets sammanfattning och slutstycken) [läst i fulltext, accepterat manus]. Nelsen m.fl. avvisar hypotesen: ligninnedbrytande svampar kan ha funnits före karbon, lignin bryts också ned av andra svampar och bakterier, en stor del av karbons kol består av *olignifierad* bark från lummerträd, kol ansamlades lika fort genom skiftena mellan ligninfattig och ligninrik flora, och spår av röta finns i allt organiskt material som legat i luft. Kolet förklaras i stället av ständigt våta tropiker och stora sedimentationsbäcken när Pangea sattes ihop (`nelsen-2016`) [läst sammanfattningen].
+
+Källor: `kahl-2017`, `taylor-2002`, `weedon-2009`, `floudas-2012`, `nelsen-2016`, `cornwell-2008`.
+
+---
+
+## 8. Strategier som uppstår
+
+**Triangeln.** Grime 1977: tre primära strategier. Konkurrenten råder i produktiv, föga störd vegetation; den stresståliga i ständigt improduktiva miljöer; ruderalen i hårt störda men potentiellt produktiva. Triangeln sägs kunna förenas med r- och K-selektionen (`grime-1977`) [läst sammanfattningen]. Den globala kalibreringen: tre bladmått (bladarea, bladets torrsubstanshalt, specifik bladarea) för 3 068 kärlväxter ur 198 familjer, sex kontinenter och 14 biom ger varje art en plats i triangeln. Inga ruderala trädarter finns, åtminstone i Europa; vedväxter ligger mellan C och S (`pierce-2017`, sammanfattningen s. 444 och inledningen) [läst i fulltext]. Strategin räknas alltså i dag ur bladet, samma axel som modellen håller fast (kapitlets "Leaf area per mass is fixed").
+
+**r och K.** MacArthur och Wilson 1967 och Pianka 1970 är [bara bibliografiskt belagda; ingen post]. Kritiken: teorin var inte tillräckligt skarp för att kunna prövas med avgörande försök (Stearns 1977), och i början av 1980-talet hade den ersatts av demografiska modeller byggda på åldersspecifik dödlighet; täthetsberoende, resurstillgång och fluktuationer lever kvar inom dem (Reznick m.fl. 2002) [båda lästa i sammanfattning; ingen post].
+
+**Samexistens.** Chesson skiljer *utjämnande* mekanismer, som minskar skillnaden i medelfitness mellan arter, från *stabiliserande*, som gör att en art hämmar sig själv mer än den hämmar andra. "Stabilizing mechanisms are essential for species coexistence"; utjämning ensam ger bara långsam förlust (`chesson-2000`) [läst sammanfattningen]. Adler, HilleRisLambers och Levine förklarar: kännetecknet på stabilisering är att en arts tillväxt per individ sjunker när dess andel av samhället ökar, alltså negativt frekvensberoende; resursdelning, olika klimattålighet och artspecifika fiender är exempel, och neutralteorin är specialfallet utan stabilisering och med lika fitness (`adler-2007`, s. 95–96 och fig. 1) [läst i fulltext]. Janzen–Connell (avsnitt 3) är en sådan mekanism.
+
+**Två avvägningar kring fröet.** Konkurrens mot kolonisation: i en modell med grannkonkurrens och slumpvis spridning kan obegränsat många arter samexistera på en enda resurs, om den sämre konkurrenten sprider sig bättre (Tilman 1994, efter Levins och Culver 1971) [lästa i sammanfattning; ingen post]. Muller-Landau menar att belägg saknas för den mekanismen hos frön och föreslår tålighet mot fruktsamhet: storfröiga arter vinner alla stressade etableringsplatser (skugga, torka) och en del av de gynnsamma, småfröiga vinner de flesta gynnsamma genom antal. Det kräver att etableringsplatserna skiljer sig i stress (`mullerlandau-2010`) [läst sammanfattningen].
+
+**Att mäta selektion.** Lande och Arnold: "the vector of partial regression coefficients of individual relative fitness on the characters" är den riktade selektionsgradienten β (`lande-1983`, s. 1213); den krökta gradienten γ, ur en kvadratisk regression, mäter stabiliserande (negativ) eller disruptiv (positiv) selektion. Poängen är korrelerade egenskaper: regressionen skiljer direkt selektion på en egenskap från den som följer med via en annan (s. 1210). Standardiserade gradienter fås med egenskaperna i standardavvikelser och fitness relativ (s. 1219) [läst i fulltext]. Hur stark är selektionen i naturen? 63 studier av 62 arter, över 2 500 skattningar: |β| är exponentialfördelad med medianen 0,16; |γ| har medianen 0,10 och är symmetrisk kring noll, så stabiliserande selektion är inte vanligare än disruptiv. De flesta studier hade under 135 individer (`kingsolver-2001`) [läst sammanfattningen]. Uppföljningen bekräftar medianen omkring 0,16 (`kingsolver-2012`, avsnittet "Patterns of directional selection"; författarens kopia saknar tryckta sidnummer) och lägger till förbehållen: omkring 90 % av variationen i riktad selektion mellan år kan vara stickprovsfel, och det finns litet stöd för att selektionens riktning växlar i tiden i de flesta populationer [läst i fulltext].
+
+Källor: `grime-1977`, `grime-1975`, `pierce-2017`, `chesson-2000`, `adler-2007`, `mullerlandau-2010`, `lande-1983`, `kingsolver-2001`, `kingsolver-2012`, `comita-2014`.
+
+---
+
+## Nycklar, läsnivå och sparade filer
+
+| nyckel | läsnivå | pdf sparad i `refs/inkommande/` |
+|---|---|---|
+| `harpole-2011` | fulltext | ja (förlagets pdf, Marylands arkiv) |
+| `blackman-1919` | fulltext | ja (Internet Archive) |
+| `arditti-2000` | fulltext | ja (eScholarship; inskannad, 10 MB) |
+| `bullock-2017` | fulltext | ja (postprint, NORA) |
+| `clark-1998` | fulltext | ja (Albertas arkiv) |
+| `comita-2014` | fulltext | nej (läst som XML ur PMC; pdf spärrad) |
+| `mcdowell-2008` | fulltext | ja |
+| `adams-2017b` | fulltext | ja (accepterat manus, OSTI) |
+| `floudas-2012` | fulltext | ja (accepterat manus, OSTI) |
+| `kahl-2017` | fulltext | ja (accepterat manus med bilagor, DORA) |
+| `pierce-2017` | fulltext | ja (Leidens arkiv) |
+| `lande-1983` | fulltext | ja (inskannad kopia, privat webbplats) |
+| `taylor-2002` | fulltext | ja (tidskriften) |
+| `salisbury-1942` | fulltext | ja (Internet Archive, 24 MB; läst i teckentolkad text) |
+| `darwin-1859` | fulltext | ja (Darwin Online, faksimil utan textlager, 91 MB) |
+| `ridley-1930` | fulltext | nej (teckentolkad råtext läst; pdf:en hos Internet Archive är 108 MB) |
+| `kingsolver-2012` | fulltext | ja (författarens kopia) |
+| `adler-2007` | fulltext | ja (författarens kopia) |
+| `young-1990` | fulltext | ja (författarens kopia) |
+| `brienen-2025` | fulltext | ja (open access) |
+| `sallon-2020` | fulltext | nej (läst som XML ur Europe PMC; pdf spärrad) |
+| `moles-2004` | sammanfattning | nej (fri hos Wiley, spärrad) |
+| `moles-2005` | sammanfattning | nej |
+| `henery-2001` | sammanfattning | nej |
+| `jakobsson-2000` | sammanfattning | nej |
+| `thomson-2011` | sammanfattning | nej |
+| `thompson-1979` | sammanfattning | nej |
+| `telewski-2002` | sammanfattning | nej (fri hos Wiley, spärrad) |
+| `yashina-2012` | sammanfattning | nej (fri i PMC, spärrad) |
+| `venable-2007` | sammanfattning | nej (författarens sida svarade inte) |
+| `harper-1965` | sammanfattning | nej |
+| `turnbull-2000` | sammanfattning | nej |
+| `clark-2007` | sammanfattning | nej |
+| `grubb-1977` | sammanfattning | nej |
+| `nelsen-2016` | sammanfattning | nej (fri i PMC och hos Smithsonian, spärrad) |
+| `mullerlandau-2010` | sammanfattning | nej (fri i PMC och hos Smithsonian, spärrad) |
+| `chesson-2000` | sammanfattning | nej |
+| `kingsolver-2001` | sammanfattning | nej |
+| `grime-1977` | sammanfattning | nej |
+| `weedon-2009` | sammanfattning | nej |
+
+Summa: 40 nya nycklar, 21 lästa i fulltext och 19 i sammanfattning; ingen post är bara bibliografiskt belagd. 18 pdf:er sparade. Av befintliga nycklar är `diaz-2016`, `loehle-1988` och `westoby-1998` lästa om i filerna i `refs/`, och `grime-1975` och `thomas-2013` i sammanfattning.
+
+**Belagda mot Crossref men utan post (taket).** De nämns i underlaget och kan läggas till om texten citerar dem. DOI:erna är kontrollerade mot Crossref 6 december 2026; läsnivån står inom parentes.
+
+| arbete | DOI | läst |
+|---|---|---|
+| Saito, Goepfert och Ritt 2008, Limnol. Oceanogr. 53(1):276–290 | 10.4319/lo.2008.53.1.0276 | sammanfattning |
+| Lambers och Poorter 1992, Adv. Ecol. Res. 23:187–261 | 10.1016/S0065-2504(08)60148-8 | post |
+| Moles m.fl. 2005, PNAS 102(30):10540–10544 | 10.1073/pnas.0501473102 | sammanfattning |
+| Leishman, Wright, Moles och Westoby 2000, i Fenner (red.), Seeds, s. 31–57 | 10.1079/9780851994321.0031 | sammanfattning |
+| Westoby, Leishman och Lord 1996, Phil. Trans. R. Soc. B 351:1309–1318 | 10.1098/rstb.1996.0114 | sammanfattning |
+| Harper, Lovell och Moore 1970, Annu. Rev. Ecol. Syst. 1:327–356 | 10.1146/annurev.es.01.110170.001551 | post |
+| Nathan och Muller-Landau 2000, TREE 15(7):278–285 | 10.1016/S0169-5347(00)01874-7 | post |
+| Clark, Silman, Kern och Macklin 1999, Ecology 80(5):1475–1494 | 10.1890/0012-9658(1999)080[1475:SDNAFP]2.0.CO;2 | sammanfattning |
+| Nathan m.fl. 2002, Nature 418:409–413 | 10.1038/nature00844 | post |
+| Tackenberg 2003, Ecol. Monogr. 73(2):173–189 | 10.1890/0012-9615(2003)073[0173:MLDOPD]2.0.CO;2 | post |
+| Skellam 1951, Biometrika 38(1–2):196–218 | 10.1093/biomet/38.1-2.196 | post |
+| Janzen 1970, Am. Nat. 104(940):501–528 | 10.1086/282687 | sammanfattning |
+| Sallon m.fl. 2008, Science 320(5882):1464 | 10.1126/science.1153600 | sammanfattning |
+| Cohen 1966, J. Theor. Biol. 12(1):119–129 | 10.1016/0022-5193(66)90188-3 | post |
+| Cole 1954, Q. Rev. Biol. 29(2):103–137 | 10.1086/400074 | post |
+| Charnov och Schaffer 1973, Am. Nat. 107(958):791–793 | 10.1086/282877 | post |
+| Currey 1965, Ecology 46(4):564–566 | 10.2307/1934900 | sammanfattning |
+| Harmon m.fl. 1986, Adv. Ecol. Res. 15:133–302 | 10.1016/S0065-2504(08)60121-X | post |
+| Scheffer och Cowling 1966, Annu. Rev. Phytopathol. 4:147–168 | 10.1146/annurev.py.04.090166.001051 | post |
+| Grime 1974, Nature 250:26–31 | 10.1038/250026a0 | post |
+| Pianka 1970, Am. Nat. 104(940):592–597 | 10.1086/282697 | post |
+| Stearns 1977, Annu. Rev. Ecol. Syst. 8:145–171 | 10.1146/annurev.es.08.110177.001045 | sammanfattning |
+| Reznick, Bryant och Bashey 2002, Ecology 83(6):1509–1520 | 10.1890/0012-9658(2002)083[1509:RAKSRT]2.0.CO;2 | sammanfattning |
+| Tilman 1994, Ecology 75(1):2–16 | 10.2307/1939377 | sammanfattning |
+| Levins och Culver 1971, PNAS 68(6):1246–1248 | 10.1073/pnas.68.6.1246 | sammanfattning |
+
+Inte kontrollerade alls: Connell 1971 (kapitel i den Boer och Gradwell, *Dynamics of Populations*; sedd bara i referenslistan hos `comita-2014`), MacArthur och Wilson 1967, Silvertown m.fl. 2001 (Evol. Ecol. Res. 3:393–412 enligt tidskriftens sida, inte läst).
+
+---
+
+## Kapitlets `\note{...}`
+
+| rad | not | läge | nyckel |
+|---|---|---|---|
+| 28 | source needed: the law of the minimum | löst: `vanderploeg-1999` för Sprengel och Liebig (som i kapitel 16); tunnbilden och lagens räckvidd står också hos `harpole-2011` (s. 852) | `vanderploeg-1999`, `harpole-2011` |
+| 93–94 | fresh measurement needed (500-årskörningen) | ingen källfråga; väntar på körningen | — |
+| 117–118 | seed mass and seedling survival; range of seed mass | löst: överlevnaden ur `moles-2004` (med förbehållet att fördelen inte räcker); spannet ur `diaz-2016` tabell 1 (0,3 µg till 20,5 kg) och `arditti-2000`; milligrammen ur `salisbury-1942` | `moles-2004`, `diaz-2016`, `arditti-2000`, `salisbury-1942`, `moles-2005` |
+| 182–183 | dispersal kernels | löst: `bullock-2017` (168 kärnor, tjocka svansar, medianer per grupp), `thomson-2011` (höjd mot frömassa), `clark-1998` (svansens betydelse) | `bullock-2017`, `thomson-2011`, `clark-1998` |
+| 187–188 | safe sites and seedling establishment | löst på sammanfattningsnivå: `harper-1965` (begreppet), `turnbull-2000` och `clark-2007` (frö mot plats), `grubb-1977` (luckan); `harper-1977` finns | `harper-1965`, `turnbull-2000`, `clark-2007`, `grubb-1977` |
+| 244 | source needed for birch and oak specifically | löst för vedens röta: `kahl-2017` (björk 0,037, ek 0,021 per år; ek har kärnved, björk inte) och `taylor-2002`. Inte löst för livslängden: björkarnas rader i `loehle-1988` gick inte att läsa, och "dead of rot within a century" är obelagt. Se också punkt 6 i listan nedan | `kahl-2017`, `taylor-2002`, `loehle-1988` |
+| 314–315 | state the interval | ingen källfråga | — |
+| 331–333 | monocarpic senescence; thomas-2013 not yet read | löst: `young-1990` (fulltext) ger Cole och Charnov–Schaffer och ett fältprov; `thomas-2013` nu läst i sammanfattning | `young-1990`, `thomas-2013` |
+| 341–342 | Grime's CSR scheme | löst: `grime-1977` (sammanfattning), `pierce-2017` (fulltext), `grime-1975` (triangelns första form) | `grime-1977`, `pierce-2017`, `grime-1975` |
+| 346–347 | coexistence theory | löst: `chesson-2000` (sammanfattning) och `adler-2007` (fulltext); meningen bör formuleras om, se punkt 9 nedan | `chesson-2000`, `adler-2007` |
+| 349–350 | Lande and Arnold 1983 | löst: `lande-1983`, s. 1213 (definitionen) och 1219 (standardiseringen) | `lande-1983`, `kingsolver-2001`, `kingsolver-2012` |
+
+---
+
+## Ställen där kapitlets text säger något som källorna inte stöder
+
+1. **Rad 114–115: "Large seeds give seedlings that survive shade, drought and competition better; small seeds reach more places."** Första halvan stöds (`moles-2004`, `westoby-1998`), men `moles-2004` visar att fördelen är för liten för att väga upp antalet och att den saknas helt mellan frö och uppkommen groddplanta. Andra halvan stämmer i antal, inte i avstånd: storfröiga arter sprids i medel *längre* (`thomson-2011`).
+2. **Rad 183–185: "That large seeds fall near their mother is a syndrome built by selection rather than a physical necessity".** Premissen håller inte över arter: hundra gånger tyngre frö går med 4,5 gånger längre medelavstånd, eftersom stora frön sitter på höga växter (`thomson-2011`). Meningen bör utgå från höjden. Modellens svaga negativa verkan av frömassan (exponent −1/6) ligger däremot nära Thomsons lutning −0,130 med höjden konstanthållen [egen räkning; bara sammanfattningen läst].
+3. **Rad 179–183 och 218: "The shape of the kernel and its scale have no source."** Formen har nu stöd: modellens sträckta exponential med exponent 0,7 hör till samma familj som den exponentiella potensfunktionen med b < 1, den form som passade 117 av 144 kärnor (`bullock-2017`). Skalan har det inte: modellens median på 10 m passar vindspridda trädfrön med vinge (8,75 m) men är 26 gånger längre än medianen för örter och gräs (0,38 m) [egen räkning]. Att höjden vid frigöringen avgör stöds starkt (`bullock-2017`, `thomson-2011`), vilket talar för att läsa skottets höjd i stället för vuxenmassan.
+4. **Rad 23–28: "Add more of anything else and nothing happens."** Så lyder lagen, men i 641 fältförsök svarade 54 % synergistiskt på kväve och fosfor tillsammans, och bara 22 % följde det seriella mönster som Liebig beskriver (`harpole-2011`). Stycket om Bloom, Chapin och Mooney kan få detta som empiriskt stöd.
+5. **Rad 253–256: "The other road to death is starvation."** För skuggade groddplantor är kolsvält den rimliga vägen. För torka säger mätningarna något annat: ledningsförlusten var minst 60 % i alla fall, kolsvält syntes i knappt hälften (`adams-2017b`). Modellens plantor dör av torka bara genom kolet (kapitlets egen mening på rad 223–225 att de "starve of drought"), alltså genom den väg som har svagast stöd. Det hör hemma bland friheterna.
+6. **Rad 236–246 och 262–264: rötresistensen som nyckeln till lövträdens livslängd ("as Loehle argued").** `loehle-1988`, s. 213: rötresistens förutsade livslängden hos barrträd men "There was no difference for angiosperms"; det som höll för lövträd var tillväxttakten (190 mot 68 år). Björk mot ek är dessutom ingen ytterlighet i rötan: ekstocken bryts ned knappt hälften så fort som björkstocken, och bok och avenbok fortare än björk (`kahl-2017`). `taylor-2002` påpekar att långlivade arter med föga beständig kärnved finns. Modellens koppling mellan förnans nedbrytbarhet och den levande plantans risk är alltså en hypotes med stöd hos barrträd, inte ett belagt samband.
+7. **Rad 8–10: "A birch seedling … dead of rot within a century. An oak … may still stand in four hundred years."** Ekens 300–600 år stöds av `loehle-1988` (vitek). Björkens sekel och dödsorsaken är inte belagda i någon läst källa.
+8. **Rad 115–117: "Seed mass spans more than ten orders of magnitude".** Stämmer: 10,8 tiopotenser (`diaz-2016`). "Four or five orders of magnitude heavier than those of any meadow plant" (rad 155–156) stämmer mot medlet 1,19 mg [egen räkning: 5,2 tiopotenser], men "any" är för starkt; gräsmarkens ärtväxter har frön på tiotals milligram [ej verifierat mot källan].
+9. **Rad 344–347: "they must in general win in different places or at different times, on a scale larger than dispersal, or the rare must have an advantage."** Hos Chesson är fördelen som sällsynt inte ett alternativ till de två första utan det gemensamma villkoret: stabiliserande mekanismer "are essential", och att vinna på olika platser eller tider är sätt att få dem (`chesson-2000`, `adler-2007`). "Or" bör bli "so that". Villkoret om spridningens skala står inte i de lästa texterna [ej verifierat mot källan].
+10. **Rad 363–366 och figur 19-14: "disruptive selection".** I Lande och Arnolds mening är disruptiv selektion en positiv krökning γ inom en population (`lande-1983`). Det kapitlet beskriver, riktad selektion med olika tecken i olika miljöer, är rumsligt varierande riktad selektion. Och talen: −0,076 och +0,047 är små mot naturens median |β| = 0,16 (`kingsolver-2001`), om modellens gradienter är standardiserade på samma sätt, vilket bör anges. Det stärker kapitlets slutsats om svag selektion och drift.
+11. **Rad 330–331: "no plant dies of putting everything into one crop of seed, so the difference between annuals and perennials cannot arise."** Stöds, och kan skärpas: villkoret är känt. Engångsblomning lönar sig när den ger 1/(1 − P^Z) gånger fler frön, och fältvärdet för vinsten är tre till fem gånger (`young-1990`). I en modell där 83 % av plantorna överlever året (rad 211) krävs nära sex gånger [egen räkning: 1/(1 − 0,83), med blomning varje år].
+12. **Rad 201: "There is no seed bank."** En frihet som saknas i listan på rad 218–225 annat än som "no dormancy". Källorna gör den tyngre: fröbanken stämmer ofta inte med vegetationen ovanför (`thompson-1979`), och groningsandelen är själv ett selekterat drag (`venable-2007`).
+
+Det som stämmer och får stöd: Smith och Fretwells avvägning (lutningen −1 hos `henery-2001`), att stora frön hör till skuggan (`salisbury-1942`: tio gånger tyngre hos skuggarter), kärnans tjocka svans, att etableringen är trängre än groningen (`turnbull-2000`, `clark-2007`), att tillväxttakt och livslängd står mot varandra (`loehle-1988`, `brienen-2025`), och triangelns tre hörn.
+
+---
+
+## Påståenden jag inte lyckades belägga
+
+1. "Elva tiopotenser" hos Moles m.fl. 2005 (Science eller PNAS); talet 10,8 är räknat ur `diaz-2016`.
+2. Grime och Hunts spann i högsta relativa tillväxthastighet (tal per vecka) och Poorter och Remkes resultat; Lambers och Poorter 1992 oläst.
+3. Saitos tre slag av samlimitering i detalj (bara sammanfattningen); Sperfeld m.fl. 2012 är hämtad men gäller betande djurplankton och togs inte med.
+4. Smith och Fretwell utöver det som redan står i kapitlet; Harper, Lovell och Moore 1970 oläst.
+5. Sidnummer i `salisbury-1942` och `ridley-1930` (teckentolkad text). Salisburys tal för kornvallmo är motsägande i texten (170 000 och 17 000).
+6. Spridning: Nathan och Muller-Landau 2000, Nathan m.fl. 2002 (uppvindar), Tackenberg 2003 (fallhastighet) och Skellam 1951 är olästa. Inga tal för fallhastighet är belagda.
+7. Reids egen text (1899); citatet är Clarks.
+8. Janzen 1970 utöver sammanfattningen; Connell 1971 inte ens bibliografiskt kontrollerad.
+9. Beals försök efter 2002 (senare uppgrävningar) och årtalet 1879 för starten [ej verifierat mot källan]. Sallon 2008 i original.
+10. Cohen 1966 i original; Venables groningsandelar i tal.
+11. Andelen frön som blir etablerade plantor, i tal (står inte i sammanfattningarna hos `turnbull-2000` och `clark-2007`).
+12. Cole 1954 och Charnov och Schaffer 1973 i original (återgivna efter `young-1990`).
+13. Den äldsta daterade borsttallens exakta ålder; `brienen-2025` säger "5000 year old", Curreys sammanfattning 4 900.
+14. Silvertown, Franco och Perez-Ishiwara 2001.
+15. Björkens livslängd (Loehles tabell oläslig i teckentolkningen; pdf:en finns i `refs/` och kan läsas för hand).
+16. Weedons tal per art och Harmon m.fl. 1986; Scheffer och Cowling 1966 i original.
+17. Vitröta och brunröta hos björk respektive ek specifikt; ekens tanninhalt i tal.
+18. MacArthur och Wilson 1967, Pianka 1970, Grime 1974 i original.
+19. Chessons villkor i formler och villkoret om spridningens skala; Tilman 1994 och Levins och Culver 1971 utöver sammanfattningarna.
+20. Kingsolver 2001 utöver sammanfattningen (fördelningens svans, urvalet per egenskapstyp).
