@@ -7946,25 +7946,36 @@ class Population:
             nar = self._torr_vag(cells, np.array([kand[k]._body_depth() for k in kk]), r)
             for q, k in enumerate(kk):
                 nas[int(k)] = frozenset(cells[q][nar[q]].tolist())
+            # Paren (kandidat, kamrat) för hela gruppen på en gång (0430,
+            # prestanda, bitlik med provet par för par: varje steg räknas
+            # element för element, och paren läggs till i samma ordning).
+            pq: list = []
+            pid: list = []
+            pw: list = []
+            pb: list = []
             for q, k in enumerate(kk):
-                a = kand[int(k)]
-                r_eg = float(a.AP.ray_len_front)
-                par = [(cid, w, per_id[cid]) for cid, w in a._flock.items() if cid in per_id]
-                if not par:
-                    continue
-                bx = np.array([b.x for _, _, b in par]); by = np.array([b.y for _, _, b in par])
-                d = np.hypot(bx - xs[k], by - ys[k])
-                cb = G.cell_of_many(bx, by).astype(np.int64)
-                for j, (cid, w, b) in enumerate(par):
-                    if d[j] > r_eg or cb[j] < 0:
-                        continue
-                    col = np.flatnonzero(cells[q] == cb[j])
-                    if col.size == 0:
-                        continue
-                    t_ = _siktlinjens_tal(self.seed, _ogats_kod(xs[k:k + 1], ys[k:k + 1]),
-                                          _ogats_kod(bx[j:j + 1], by[j:j + 1]))[0]
-                    if t_ < tau[q, int(col[0])]:
-                        ser[int(k)].append((cid, float(w)))
+                for cid, w in kand[int(k)]._flock.items():
+                    b = per_id.get(cid)
+                    if b is not None:
+                        pq.append(q); pid.append(cid); pw.append(w); pb.append(b)
+            if not pq:
+                continue
+            pqa = np.asarray(pq, dtype=np.int64)
+            pk = kk[pqa]
+            n_p = len(pb)
+            bx = np.fromiter((b.x for b in pb), dtype=np.float64, count=n_p)
+            by = np.fromiter((b.y for b in pb), dtype=np.float64, count=n_p)
+            r_eg = np.fromiter((float(kand[int(k)].AP.ray_len_front) for k in kk),
+                               dtype=np.float64, count=kk.size)[pqa]
+            d = np.hypot(bx - xs[pk], by - ys[pk])
+            cb = G.cell_of_many(bx, by).astype(np.int64)
+            traff = cells[pqa] == cb[:, None]
+            col = traff.argmax(axis=1)
+            ok = (d <= r_eg) & (cb >= 0) & traff.any(axis=1)
+            t_ = _siktlinjens_tal(self.seed, _ogats_kod(xs[pk], ys[pk]), _ogats_kod(bx, by))
+            ok &= t_ < tau[pqa, col]
+            for i in np.flatnonzero(ok).tolist():
+                ser[int(pk[i])].append((pid[i], float(pw[i])))
         u = _folj_tal(self.seed, np.array([int(a.id) for a in kand], dtype=np.int64),
                       int(self._tick))
         dt_s = float(ctx.dt) / float(DYGN) * 86400.0

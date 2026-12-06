@@ -2861,6 +2861,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0427~~ | budgetens mål låg bortom vatten: 72 % av de hungriga djurens mål hade vatten djupare än kroppen på linjen, och där stod djuret still vid stranden tick efter tick; nu kan bara celler som nås torrskodd längs siktlinjens kedja bli mål | tidsbudgeten, rörelsen | **klart**, se nedan — medelbeståndet 61 → 79, svälten per djurår 0,68 → 0,55 |
 | ~~0428~~ | följarna (0425) prövade inte vägen: nu följs bara en kamrat vars målcell följaren når torrskodd | flockningen, rörelsen | **klart**, se nedan — svälten per djurår 0,55 → 0,47, omkring 1,4 standardfel |
 | ~~0429~~ | den torra vägens kedja (0427) i en numbakärna, prestanda, bitlik | prestanda | **klart**, se nedan — 26,7 → 25,0 ms/tick i rökprovet |
+| ~~0430~~ | följandets siktprov (0425) samlat över paren, prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 500 → 419 ms/tick, rökprovet 23,7 → 19,9 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
@@ -3091,6 +3092,32 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Följandets siktprov samlat (0430)
+
+Prestanda och bitlik. Det första steget efter beslutet 6 december att
+fortsätta P12.
+
+**Mätt före** (`runs/takter/cprofmanga.py`, `oppen6-256` med 3 000
+grundare, 48 tick). `_folj_uppbrotten` tog 20 % av tiden. Siktprovet
+gjordes par för par: för varje kandidat och kamrat anropades
+`_siktlinjens_tal`, `_ogats_kod`, `cell_of_many` och `flatnonzero` var för
+sig, 146 000 gånger på 48 tick.
+
+**Ändringen.** Paren samlas för hela gruppen av kandidater med samma
+synvidd. Därefter räknas avståndet, kamratens cell, cellens kolumn i
+grannskapet och siktlinjens tal med ett anrop var över alla par. Alla
+stegen räknas element för element (heltal, `hypot`, jämförelser), och
+paren läggs till i samma ordning som förut, så D- och S-summorna blir
+desamma.
+
+**Mätt:**
+- Bitprovet mot 7ebdf10 ger diff 0 i alla fyra körningarna, och
+  `dumpkoll.sh` visar sluttillståndet bitvis lika (15 arrayer i
+  `oppen6-256` och `oppen6`, pop- och livsloggen lika).
+- Med 3 000 djur gick det från 500 till 419 ms per tick (−16 %), två
+  omgångar var, växelvis.
+- Rökprovet gick från 23,7 till 19,9 ms per tick.
 
 ### Den torra vägen i en kärna (0429)
 
