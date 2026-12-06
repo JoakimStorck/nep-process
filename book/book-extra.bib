@@ -1973,3 +1973,847 @@
   doi = {10.1109/MCSE.2018.021651343},
   verifiedat = {https://api.crossref.org/works/10.1109/mcse.2018.021651343 (bibliographic record only; the text was not read)}
 }
+
+% ---- Part II, chapters 10 and 12 (verified against the web 6 December 2026; see verifiedat) ----
+% Del II, kapitel 10 (Ecology in the Computer) och 12 (Open Questions).
+% Verifierade mot webben 6 december 2026; se note-fältet i varje post.
+% Poster med DOI är hämtade ur Crossref (api.crossref.org) och titlarnas
+% versaler normaliserade; "ej läst" i noten betyder att bara den
+% bibliografiska uppgiften är kontrollerad.
+%
+% Nycklarna är kontrollerade mot book/references.bib, book/book-extra.bib
+% (171 poster vid kontrollen), partII-0708.bib och partII-0911.bib.
+% Källor som kapitlen använder men som redan har en post och därför INTE
+% står här:
+%   references.bib:  parton-1987, running-2015, hoglind-2016, allen-1998,
+%                    steduto-2012, monsi-1953
+%   book-extra.bib:  botkin-1972 (J. Ecol.), huston-1988, grimm-2005
+%                    (Science), grimm-2006, epstein-1996, epstein-1999,
+%                    watson-1983
+% Följder för nycklarna här:
+%   botkin-1972ibm  = IBM-artikeln 1972 (botkin-1972 är upptagen av J. Ecol.)
+%   grimm-2005book  = Grimm & Railsbacks bok (grimm-2005 är Science-artikeln)
+%   stanley-2019b   = "Why Open-Endedness Matters" (stanley-2019 är upptagen
+%                     av Stanley, Clune, Lehman & Miikkulainen 2019)
+
+% ---------------------------------------------------------------- kapitel 10
+
+@article{lotka-1920,
+  author       = {Lotka, Alfred J.},
+  title        = {Analytical Note on Certain Rhythmic Relations in Organic Systems},
+  journaltitle = {Proceedings of the National Academy of Sciences},
+  volume       = {6},
+  number       = {7},
+  pages        = {410--415},
+  year         = {1920},
+  doi          = {10.1073/pnas.6.7.410},
+  verifiedat         = {https://api.crossref.org/works/10.1073/pnas.6.7.410 ; bara bibliografiskt; artikeln ej läst}
+}
+
+@article{volterra-1926,
+  author       = {Volterra, Vito},
+  title        = {Fluctuations in the Abundance of a Species Considered Mathematically},
+  journaltitle = {Nature},
+  volume       = {118},
+  number       = {2972},
+  pages        = {558--560},
+  year         = {1926},
+  doi          = {10.1038/118558a0},
+  verifiedat         = {https://api.crossref.org/works/10.1038/118558a0 ; Crossref-titeln slutar med fotnotssiffran 1; publicerad 16 oktober 1926; artikeln ej läst}
+}
+
+@article{volterra-1928,
+  author       = {Volterra, Vito},
+  title        = {Variations and Fluctuations of the Number of Individuals in Animal Species living together},
+  journaltitle = {Journal du Conseil / Conseil Permanent International pour l'Exploration de la Mer},
+  volume       = {3},
+  number       = {1},
+  pages        = {3--51},
+  year         = {1928},
+  doi          = {10.1093/icesjms/3.1.3},
+  verifiedat         = {https://api.crossref.org/works/10.1093/icesjms/3.1.3 ; Crossref för i dag tidskriften under namnet ICES Journal of Marine Science; originaltiteln Journal du Conseil enligt Ginoux 2017, ref. 31 (översatt av Mary Evelyn Wells); artikeln ej läst}
+}
+
+@article{ginoux-2017,
+  author       = {Ginoux, Jean-Marc},
+  title        = {The Paradox of {Vito Volterra}'s Predator-Prey Model},
+  journaltitle = {Lettera Matematica},
+  volume       = {5},
+  number       = {4},
+  pages        = {305--311},
+  year         = {2017},
+  doi          = {10.1007/s40329-017-0200-6},
+  verifiedat         = {https://api.crossref.org/works/10.1007/s40329-017-0200-6 ; fulltext läst som arXiv:1808.05117}
+}
+
+@incollection{huston-1992,
+  author    = {Huston, Michael},
+  title     = {Individual-Based Forest Succession Models and the Theory of Plant Competition},
+  editor    = {DeAngelis, Donald L. and Gross, Louis J.},
+  booktitle = {Individual-Based Models and Approaches in Ecology},
+  publisher = {Chapman \& Hall},
+  location  = {New York},
+  pages     = {408--420},
+  year      = {1992},
+  doi       = {10.1007/978-1-4757-0869-1_18},
+  verifiedat      = {https://api.crossref.org/works/10.1007/978-1-4757-0869-1_18 ; kapitel i deangelis-1992 (booktitle och förlag enligt den posten); förtrycket läst: https://www.osti.gov/servlets/purl/5467288}
+}
+
+@article{judson-1994,
+  author       = {Judson, Olivia P.},
+  title        = {The rise of the individual-based model in ecology},
+  journaltitle = {Trends in Ecology \& Evolution},
+  volume       = {9},
+  number       = {1},
+  pages        = {9--14},
+  year         = {1994},
+  doi          = {10.1016/0169-5347(94)90225-9},
+  verifiedat         = {https://api.crossref.org/works/10.1016/0169-5347(94)90225-9}
+}
+
+@article{uchmanski-1996,
+  author       = {Uchmański, Janusz and Grimm, Volker},
+  title        = {Individual-based modelling in ecology: what makes the difference?},
+  journaltitle = {Trends in Ecology \& Evolution},
+  volume       = {11},
+  number       = {10},
+  pages        = {437--441},
+  year         = {1996},
+  doi          = {10.1016/0169-5347(96)20091-6},
+  verifiedat         = {https://api.crossref.org/works/10.1016/0169-5347(96)20091-6}
+}
+
+@article{grimm-1999,
+  author       = {Grimm, Volker},
+  title        = {Ten years of individual-based modelling in ecology: what have we learned and what could we learn in the future?},
+  journaltitle = {Ecological Modelling},
+  volume       = {115},
+  number       = {2-3},
+  pages        = {129--148},
+  year         = {1999},
+  doi          = {10.1016/s0304-3800(98)00188-4},
+  verifiedat         = {https://api.crossref.org/works/10.1016/s0304-3800(98)00188-4}
+}
+
+@article{grimm-2010,
+  author       = {Grimm, Volker and Berger, Uta and DeAngelis, Donald L. and Polhill, J. Gary and Giske, Jarl and Railsback, Steven F.},
+  title        = {The {ODD} Protocol: A Review and First Update},
+  journaltitle = {Ecological Modelling},
+  volume       = {221},
+  number       = {23},
+  pages        = {2760--2768},
+  year         = {2010},
+  doi          = {10.1016/j.ecolmodel.2010.08.019},
+  verifiedat         = {https://api.crossref.org/works/10.1016/j.ecolmodel.2010.08.019}
+}
+
+@article{grimm-2012,
+  author       = {Grimm, Volker and Railsback, Steven F.},
+  title        = {Pattern-Oriented Modelling: A `Multi-Scope' for Predictive Systems Ecology},
+  journaltitle = {Philosophical Transactions of the Royal Society B: Biological Sciences},
+  volume       = {367},
+  number       = {1586},
+  pages        = {298--310},
+  year         = {2012},
+  doi          = {10.1098/rstb.2011.0180},
+  verifiedat         = {https://api.crossref.org/works/10.1098/rstb.2011.0180}
+}
+
+@article{grimm-2020,
+  author       = {Grimm, Volker and Railsback, Steven F. and Vincenot, Christian E. and Berger, Uta and Gallagher, Cara and DeAngelis, Donald L. and Edmonds, Bruce and Ge, Jiaqi and Giske, Jarl and Groeneveld, Jürgen and Johnston, Alice S.A. and Milles, Alexander and Nabe-Nielsen, Jacob and Polhill, J. Gareth and Radchuk, Viktoriia and Rohwäder, Marie-Sophie and Stillman, Richard A. and Thiele, Jan C. and Ayllón, Daniel},
+  title        = {The {ODD} Protocol for Describing Agent-Based and Other Simulation Models: A Second Update to Improve Clarity, Replication, and Structural Realism},
+  journaltitle = {Journal of Artificial Societies and Social Simulation},
+  volume       = {23},
+  number       = {2},
+  eid          = {7},
+  year         = {2020},
+  doi          = {10.18564/jasss.4259},
+  verifiedat         = {https://api.crossref.org/works/10.18564/jasss.4259 ; fulltext läst: https://www.jasss.org/23/2/7.html}
+}
+
+@article{deangelis-2014,
+  author       = {DeAngelis, Donald L. and Grimm, Volker},
+  title        = {Individual-based models in ecology after four decades},
+  journaltitle = {F1000Prime Reports},
+  volume       = {6},
+  eid          = {39},
+  year         = {2014},
+  doi          = {10.12703/p6-39},
+  verifiedat         = {https://api.crossref.org/works/10.12703/p6-39 ; fulltext läst: https://pmc.ncbi.nlm.nih.gov/articles/PMC4047944/ ; artikelnummer 39 ur DOI och OpenAlex}
+}
+
+@article{scheffer-1995,
+  author       = {Scheffer, M. and Baveco, J.M. and DeAngelis, D.L. and Rose, K.A. and van Nes, E.H.},
+  title        = {Super-Individuals a Simple Solution for Modelling Large Populations on an Individual Basis},
+  journaltitle = {Ecological Modelling},
+  volume       = {80},
+  number       = {2-3},
+  pages        = {161--170},
+  year         = {1995},
+  doi          = {10.1016/0304-3800(94)00055-m},
+  verifiedat         = {https://api.crossref.org/works/10.1016/0304-3800(94)00055-m}
+}
+
+@article{wiegand-2003,
+  author       = {Wiegand, Thorsten and Jeltsch, Florian and Hanski, Ilkka and Grimm, Volker},
+  title        = {Using Pattern-Oriented Modeling for Revealing Hidden Information: A Key for Reconciling Ecological Theory and Application},
+  journaltitle = {Oikos},
+  volume       = {100},
+  number       = {2},
+  pages        = {209--222},
+  year         = {2003},
+  doi          = {10.1034/j.1600-0706.2003.12027.x},
+  verifiedat         = {https://api.crossref.org/works/10.1034/j.1600-0706.2003.12027.x}
+}
+
+@article{lovelock-1972,
+  author       = {Lovelock, J.E.},
+  title        = {{Gaia} as Seen through the Atmosphere},
+  journaltitle = {Atmospheric Environment},
+  volume       = {6},
+  number       = {8},
+  pages        = {579--580},
+  year         = {1972},
+  doi          = {10.1016/0004-6981(72)90076-5},
+  verifiedat         = {https://api.crossref.org/works/10.1016/0004-6981(72)90076-5}
+}
+
+@article{lovelock-1974,
+  author       = {Lovelock, James E. and Margulis, Lynn},
+  title        = {Atmospheric Homeostasis by and for the Biosphere: The {Gaia} Hypothesis},
+  journaltitle = {Tellus},
+  volume       = {26},
+  number       = {1-2},
+  pages        = {2},
+  year         = {1974},
+  doi          = {10.3402/tellusa.v26i1-2.9731},
+  verifiedat         = {https://api.crossref.org/works/10.3402/tellusa.v26i1-2.9731 ; bara första sidan belagd (Crossref och OpenAlex ger 2; gängse uppgift 2--10 är inte kontrollerad); Crossref för tidskriften under dagens namn Tellus A; artikeln ej läst}
+}
+
+@article{wood-2008,
+  author       = {Wood, Andrew J. and Ackland, Graeme J. and Dyke, James G. and Williams, Hywel T. P. and Lenton, Timothy M.},
+  title        = {{Daisyworld}: A Review},
+  journaltitle = {Reviews of Geophysics},
+  volume       = {46},
+  number       = {1},
+  eid          = {2006RG000217},
+  year         = {2008},
+  doi          = {10.1029/2006rg000217},
+  verifiedat         = {https://api.crossref.org/works/10.1029/2006rg000217 ; sammanfattningen läst via Crossref; artikelnummer ej belagt (Crossref anger bara 2006RG000217)}
+}
+
+@article{lenton-2001,
+  author       = {Lenton, Timothy M. and Lovelock, James E.},
+  title        = {{Daisyworld} Revisited: Quantifying Biological Effects on Planetary Self-Regulation},
+  journaltitle = {Tellus B},
+  volume       = {53},
+  number       = {3},
+  pages        = {288--305},
+  year         = {2001},
+  doi          = {10.1034/j.1600-0889.2001.01191.x},
+  verifiedat         = {https://api.crossref.org/works/10.1034/j.1600-0889.2001.01191.x}
+}
+
+@article{kirchner-1989,
+  author       = {Kirchner, James W.},
+  title        = {The {Gaia} Hypothesis: Can It Be Tested?},
+  journaltitle = {Reviews of Geophysics},
+  volume       = {27},
+  number       = {2},
+  pages        = {223--235},
+  year         = {1989},
+  doi          = {10.1029/rg027i002p00223},
+  verifiedat         = {https://api.crossref.org/works/10.1029/rg027i002p00223}
+}
+
+@article{schelling-1971,
+  author       = {Schelling, Thomas C.},
+  title        = {Dynamic Models of Segregation},
+  journaltitle = {The Journal of Mathematical Sociology},
+  volume       = {1},
+  number       = {2},
+  pages        = {143--186},
+  year         = {1971},
+  doi          = {10.1080/0022250x.1971.9989794},
+  verifiedat         = {https://api.crossref.org/works/10.1080/0022250x.1971.9989794}
+}
+
+@article{axtell-2002,
+  author       = {Axtell, Robert L. and Epstein, Joshua M. and Dean, Jeffrey S. and Gumerman, George J. and Swedlund, Alan C. and Harburger, Jason and Chakravarty, Shubha and Hammond, Ross and Parker, Jon and Parker, Miles},
+  title        = {Population Growth and Collapse in a Multiagent Model of the {Kayenta Anasazi} in {Long House Valley}},
+  journaltitle = {Proceedings of the National Academy of Sciences},
+  volume       = {99},
+  number       = {suppl. 3},
+  pages        = {7275--7279},
+  year         = {2002},
+  doi          = {10.1073/pnas.092080799},
+  verifiedat         = {https://api.crossref.org/works/10.1073/pnas.092080799}
+}
+
+@article{watt-1947,
+  author       = {Watt, Alex S.},
+  title        = {Pattern and Process in the Plant Community},
+  journaltitle = {Journal of Ecology},
+  volume       = {35},
+  number       = {1/2},
+  pages        = {1},
+  year         = {1947},
+  doi          = {10.2307/2256497},
+  verifiedat         = {https://api.crossref.org/works/10.2307/2256497 ; bara första sidan belagd (gängse uppgift 1--22 är inte kontrollerad); artikeln ej läst}
+}
+
+@article{botkin-1972ibm,
+  author       = {Botkin, D. B. and Janak, J. F. and Wallis, J. R.},
+  title        = {Rationale, Limitations, and Assumptions of a Northeastern Forest Growth Simulator},
+  journaltitle = {IBM Journal of Research and Development},
+  volume       = {16},
+  number       = {2},
+  pages        = {101--116},
+  year         = {1972},
+  doi          = {10.1147/rd.162.0101},
+  verifiedat         = {https://api.crossref.org/works/10.1147/rd.162.0101 ; sammanfattningen läst via https://api.openalex.org/works/https://doi.org/10.1147/rd.162.0101}
+}
+
+@article{shugart-1980,
+  author       = {Shugart, H. H., Jr. and West, D. C.},
+  title        = {Forest Succession Models},
+  journaltitle = {BioScience},
+  volume       = {30},
+  number       = {5},
+  pages        = {308--313},
+  year         = {1980},
+  doi          = {10.2307/1307854},
+  verifiedat         = {https://api.crossref.org/works/10.2307/1307854 ; fulltext läst (JSTOR-kopia)}
+}
+
+@article{bugmann-2001,
+  author       = {Bugmann, Harald},
+  title        = {A Review of Forest Gap Models},
+  journaltitle = {Climatic Change},
+  volume       = {51},
+  number       = {3-4},
+  pages        = {259--305},
+  year         = {2001},
+  doi          = {10.1023/a:1012525626267},
+  verifiedat         = {https://api.crossref.org/works/10.1023/a:1012525626267}
+}
+
+@article{pacala-1996,
+  author       = {Pacala, Stephen W. and Canham, Charles D. and Saponara, John and Silander, John A. and Kobe, Richard K. and Ribbens, Eric},
+  title        = {Forest Models Defined by Field Measurements: Estimation, Error Analysis and Dynamics},
+  journaltitle = {Ecological Monographs},
+  volume       = {66},
+  number       = {1},
+  pages        = {1--43},
+  year         = {1996},
+  doi          = {10.2307/2963479},
+  verifiedat         = {https://api.crossref.org/works/10.2307/2963479}
+}
+
+@article{sitch-2003,
+  author       = {Sitch, S. and Smith, B. and Prentice, I. C. and Arneth, A. and Bondeau, A. and Cramer, W. and Kaplan, J. O. and Levis, S. and Lucht, W. and Sykes, M. T. and Thonicke, K. and Venevsky, S.},
+  title        = {Evaluation of Ecosystem Dynamics, Plant Geography and Terrestrial Carbon Cycling in the {LPJ} Dynamic Global Vegetation Model},
+  journaltitle = {Global Change Biology},
+  volume       = {9},
+  number       = {2},
+  pages        = {161--185},
+  year         = {2003},
+  doi          = {10.1046/j.1365-2486.2003.00569.x},
+  verifiedat         = {https://api.crossref.org/works/10.1046/j.1365-2486.2003.00569.x ; sammanfattningen läst via Crossref}
+}
+
+@article{smith-2001,
+  author       = {Smith, Benjamin and Prentice, I. Colin and Sykes, Martin T.},
+  title        = {Representation of Vegetation Dynamics in the Modelling of Terrestrial Ecosystems: Comparing Two Contrasting Approaches within {European} Climate Space},
+  journaltitle = {Global Ecology and Biogeography},
+  volume       = {10},
+  number       = {6},
+  pages        = {621--637},
+  year         = {2001},
+  doi          = {10.1046/j.1466-822x.2001.t01-1-00256.x},
+  verifiedat         = {https://api.crossref.org/works/10.1046/j.1466-822x.2001.t01-1-00256.x ; fulltext med bilaga läst: https://web.nateko.lu.se/lpj-guess/smith2001_withappendix.pdf}
+}
+
+@article{smith-2014,
+  author       = {Smith, B. and Wårlind, D. and Arneth, A. and Hickler, T. and Leadley, P. and Siltberg, J. and Zaehle, S.},
+  title        = {Implications of Incorporating {N} Cycling and {N} Limitations on Primary Production in an Individual-Based Dynamic Vegetation Model},
+  journaltitle = {Biogeosciences},
+  volume       = {11},
+  number       = {7},
+  pages        = {2027--2054},
+  year         = {2014},
+  doi          = {10.5194/bg-11-2027-2014},
+  verifiedat         = {https://api.crossref.org/works/10.5194/bg-11-2027-2014}
+}
+
+@article{foley-1996,
+  author       = {Foley, Jonathan A. and Prentice, I. Colin and Ramankutty, Navin and Levis, Samuel and Pollard, David and Sitch, Steven and Haxeltine, Alex},
+  title        = {An integrated biosphere model of land surface processes, terrestrial carbon balance, and vegetation dynamics},
+  journaltitle = {Global Biogeochemical Cycles},
+  volume       = {10},
+  number       = {4},
+  pages        = {603--628},
+  year         = {1996},
+  doi          = {10.1029/96gb02692},
+  verifiedat         = {https://api.crossref.org/works/10.1029/96gb02692}
+}
+
+@article{cramer-2001,
+  author       = {Cramer, Wolfgang and Bondeau, Alberte and Woodward, F. Ian and Prentice, I. Colin and Betts, Richard A. and Brovkin, Victor and Cox, Peter M. and Fisher, Veronica and Foley, Jonathan A. and Friend, Andrew D. and Kucharik, Chris and Lomas, Mark R. and Ramankutty, Navin and Sitch, Stephen and Smith, Benjamin and White, Andrew and Young‐Molling, Christine},
+  title        = {Global Response of Terrestrial Ecosystem Structure and Function to {CO$_2$} and Climate Change: Results from Six Dynamic Global Vegetation Models},
+  journaltitle = {Global Change Biology},
+  volume       = {7},
+  number       = {4},
+  pages        = {357--373},
+  year         = {2001},
+  doi          = {10.1046/j.1365-2486.2001.00383.x},
+  verifiedat         = {https://api.crossref.org/works/10.1046/j.1365-2486.2001.00383.x}
+}
+
+@article{cox-2000,
+  author       = {Cox, Peter M. and Betts, Richard A. and Jones, Chris D. and Spall, Steven A. and Totterdell, Ian J.},
+  title        = {Acceleration of global warming due to carbon-cycle feedbacks in a coupled climate model},
+  journaltitle = {Nature},
+  volume       = {408},
+  number       = {6809},
+  pages        = {184--187},
+  year         = {2000},
+  doi          = {10.1038/35041539},
+  verifiedat         = {https://api.crossref.org/works/10.1038/35041539}
+}
+
+@article{moorcroft-2001,
+  author       = {Moorcroft, P. R. and Hurtt, G. C. and Pacala, S. W.},
+  title        = {A Method for Scaling Vegetation Dynamics: The {Ecosystem Demography} Model ({ED})},
+  journaltitle = {Ecological Monographs},
+  volume       = {71},
+  number       = {4},
+  pages        = {557--586},
+  year         = {2001},
+  doi          = {10.1890/0012-9615(2001)071[0557:amfsvd]2.0.co;2},
+  verifiedat         = {https://api.crossref.org/works/10.1890/0012-9615(2001)071[0557:amfsvd]2.0.co;2}
+}
+
+@article{fisher-2018,
+  author       = {Fisher, Rosie A. and Koven, Charles D. and Anderegg, William R. L. and Christoffersen, Bradley O. and Dietze, Michael C. and Farrior, Caroline E. and Holm, Jennifer A. and Hurtt, George C. and Knox, Ryan G. and Lawrence, Peter J. and Lichstein, Jeremy W. and Longo, Marcos and Matheny, Ashley M. and Medvigy, David and Muller‐Landau, Helene C. and Powell, Thomas L. and Serbin, Shawn P. and Sato, Hisashi and Shuman, Jacquelyn K. and Smith, Benjamin and Trugman, Anna T. and Viskari, Toni and Verbeeck, Hans and Weng, Ensheng and Xu, Chonggang and Xu, Xiangtao and Zhang, Tao and Moorcroft, Paul R.},
+  title        = {Vegetation Demographics in {Earth System Models}: A Review of Progress and Priorities},
+  journaltitle = {Global Change Biology},
+  volume       = {24},
+  number       = {1},
+  pages        = {35--54},
+  year         = {2018},
+  doi          = {10.1111/gcb.13910},
+  verifiedat         = {https://api.crossref.org/works/10.1111/gcb.13910 ; Crossref anger utgivningsdatum 2017-10-24 (online); häfte 24(1) är januari 2018}
+}
+
+@article{purves-2013,
+  author       = {Purves, Drew and Scharlemann, Jörn P. W. and Harfoot, Mike and Newbold, Tim and Tittensor, Derek P. and Hutton, Jon and Emmott, Stephen},
+  title        = {Time to Model All Life on {Earth}},
+  journaltitle = {Nature},
+  volume       = {493},
+  number       = {7432},
+  pages        = {295--297},
+  year         = {2013},
+  doi          = {10.1038/493295a},
+  verifiedat         = {https://api.crossref.org/works/10.1038/493295a ; i Nature under vinjetten Ecosystems; fulltexten ej läst}
+}
+
+@article{harfoot-2014,
+  author       = {Harfoot, Michael B. J. and Newbold, Tim and Tittensor, Derek P. and Emmott, Stephen and Hutton, Jon and Lyutsarev, Vassily and Smith, Matthew J. and Scharlemann, Jörn P. W. and Purves, Drew W.},
+  title        = {Emergent Global Patterns of Ecosystem Structure and Function from a Mechanistic General Ecosystem Model},
+  journaltitle = {PLoS Biology},
+  volume       = {12},
+  number       = {4},
+  eid          = {e1001841},
+  year         = {2014},
+  doi          = {10.1371/journal.pbio.1001841},
+  verifiedat         = {https://api.crossref.org/works/10.1371/journal.pbio.1001841 ; fulltext läst: https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.1001841}
+}
+
+@article{hoeks-2020,
+  author       = {Hoeks, Selwyn and Huijbregts, Mark A. J. and Busana, Michela and Harfoot, Michael B. J. and Svenning, Jens‐Christian and Santini, Luca},
+  title        = {Mechanistic insights into the role of large carnivores for ecosystem structure and functioning},
+  journaltitle = {Ecography},
+  volume       = {43},
+  number       = {12},
+  pages        = {1752--1763},
+  year         = {2020},
+  doi          = {10.1111/ecog.05191},
+  verifiedat         = {https://api.crossref.org/works/10.1111/ecog.05191}
+}
+
+@article{hoeks-2021,
+  author       = {Hoeks, Selwyn and Tucker, Marlee A. and Huijbregts, Mark A. J. and Harfoot, Mike B. J. and Bithell, Mike and Santini, Luca},
+  title        = {{MadingleyR}: An {R} Package for Mechanistic Ecosystem Modelling},
+  journaltitle = {Global Ecology and Biogeography},
+  volume       = {30},
+  number       = {9},
+  pages        = {1922--1933},
+  year         = {2021},
+  doi          = {10.1111/geb.13354},
+  verifiedat         = {https://api.crossref.org/works/10.1111/geb.13354}
+}
+
+@book{lotka-1925,
+  author    = {Lotka, Alfred J.},
+  title     = {Elements of Physical Biology},
+  publisher = {Williams \& Wilkins},
+  location  = {Baltimore},
+  year      = {1925},
+  verifiedat      = {https://api.crossref.org/works/10.1126/science.66.1708.281.b (E. B. Wilsons recension i Science 66:281--282: Baltimore, Williams and Wilkins Co., 1925, xxx + 460 s.) och https://openlibrary.org/search.json?title=elements+of+physical+biology&author=lotka ; boken ej läst}
+}
+
+@book{kingsland-1985,
+  author    = {Kingsland, Sharon E.},
+  title     = {Modeling Nature: Episodes in the History of Population Ecology},
+  publisher = {University of Chicago Press},
+  location  = {Chicago},
+  year      = {1985},
+  verifiedat      = {https://openlibrary.org/search.json?title=modeling+nature&author=kingsland och recensionen i Isis 77(2):355, https://api.crossref.org/works/10.1086/354166 ; en andra upplaga finns (1995 enligt en sekundärkälla, ej kontrollerad); boken ej läst}
+}
+
+@book{deangelis-1992,
+  editor    = {DeAngelis, Donald L. and Gross, Louis J.},
+  title     = {Individual-Based Models and Approaches in Ecology},
+  publisher = {Chapman \& Hall},
+  location  = {New York},
+  year      = {1992},
+  doi       = {10.1007/978-1-4757-0869-1},
+  verifiedat      = {https://api.crossref.org/works/10.1007/978-1-4757-0869-1 (Springer US, 1992) och https://openlibrary.org/search.json?title=individual-based+models+and+approaches+in+ecology (Chapman \& Hall, New York, 1992); eventuell undertitel ej kontrollerad; boken ej läst utom Hustons kapitel i förtryck}
+}
+
+@book{grimm-2005book,
+  author    = {Grimm, Volker and Railsback, Steven F.},
+  title     = {Individual-Based Modeling and Ecology},
+  series    = {Princeton Series in Theoretical and Computational Biology},
+  publisher = {Princeton University Press},
+  location  = {Princeton},
+  year      = {2005},
+  doi       = {10.1515/9781400850624},
+  verifiedat      = {https://api.crossref.org/works/10.1515/9781400850624 ; serien och ISBN 0-691-09666-X enligt recensionen i Natural Areas Journal 27(4):390--391, https://api.crossref.org/works/10.3375/0885-8608(2007)27[390:imae]2.0.co;2 ; boken ej läst}
+}
+
+@book{holland-1995,
+  author    = {Holland, John H.},
+  title     = {Hidden Order: How Adaptation Builds Complexity},
+  publisher = {Addison-Wesley},
+  location  = {Reading, MA},
+  year      = {1995},
+  verifiedat      = {https://openlibrary.org/search.json?title=hidden+order&author=holland (Addison-Wesley, Reading, Mass., 1995); undertiteln enligt recensionsposterna https://api.crossref.org/works/10.2307/20047667 och https://api.crossref.org/works/10.2307/1576256 ; boken ej läst}
+}
+
+@article{shugart-1977,
+  author       = {Shugart, H. H. and West, D. C.},
+  title        = {Development of an {Appalachian} Deciduous Forest Succession Model and Its Application to Assessment of the Impact of the Chestnut Blight},
+  journaltitle = {Journal of Environmental Management},
+  volume       = {5},
+  pages        = {161--179},
+  year         = {1977},
+  verifiedat         = {ingen DOI och ingen förlagspost funnen; titel, volym och sidor enligt två oberoende referenslistor: Huston 1992 (https://www.osti.gov/servlets/purl/5467288) och Shugart \& West 1980 (BioScience 30:308--313, doi:10.2307/1307854); OpenAlex har titeln med år 1977 utan volym. Artikeln ej läst}
+}
+
+@book{shugart-1984,
+  author    = {Shugart, Herman H.},
+  title     = {A Theory of Forest Dynamics: The Ecological Implications of Forest Succession Models},
+  publisher = {Springer},
+  location  = {New York},
+  year      = {1984},
+  doi       = {10.1007/978-1-4419-8748-8},
+  verifiedat      = {https://api.crossref.org/works/10.1007/978-1-4419-8748-8 (Springer New York, 1984; Crossref ger huvudtiteln, undertiteln är inte kontrollerad mot förlagets sida); boken ej läst}
+}
+
+% ---------------------------------------------------------------- kapitel 12
+
+@article{bedau-2000,
+  author       = {Bedau, Mark A. and McCaskill, John S. and Packard, Norman H. and Rasmussen, Steen and Adami, Chris and Green, David G. and Ikegami, Takashi and Kaneko, Kunihiko and Ray, Thomas S.},
+  title        = {Open Problems in Artificial Life},
+  journaltitle = {Artificial Life},
+  volume       = {6},
+  number       = {4},
+  pages        = {363--376},
+  year         = {2000},
+  doi          = {10.1162/106454600300103683},
+  verifiedat         = {https://api.crossref.org/works/10.1162/106454600300103683 ; fulltext läst: https://people.reed.edu/~mab/publications/papers/ALife-6-4.pdf}
+}
+
+@article{taylor-2016,
+  author       = {Taylor, Tim and Bedau, Mark and Channon, Alastair and Ackley, David and Banzhaf, Wolfgang and Beslon, Guillaume and Dolson, Emily and Froese, Tom and Hickinbotham, Simon and Ikegami, Takashi and McMullin, Barry and Packard, Norman and Rasmussen, Steen and Virgo, Nathaniel and Agmon, Eran and Clark, Edward and McGregor, Simon and Ofria, Charles and Ropella, Glen and Spector, Lee and Stanley, Kenneth O. and Stanton, Adam and Timperley, Christopher and Vostinar, Anya and Wiser, Michael},
+  title        = {Open-Ended Evolution: Perspectives from the {OEE} Workshop in {York}},
+  journaltitle = {Artificial Life},
+  volume       = {22},
+  number       = {3},
+  pages        = {408--423},
+  year         = {2016},
+  doi          = {10.1162/artl_a_00210},
+  verifiedat         = {https://api.crossref.org/works/10.1162/artl_a_00210 ; 25 författare; sammanfattningen läst via Crossref}
+}
+
+@article{packard-2019a,
+  author       = {Packard, Norman and Bedau, Mark A. and Channon, Alastair and Ikegami, Takashi and Rasmussen, Steen and Stanley, Kenneth and Taylor, Tim},
+  title        = {Open-Ended Evolution and Open-Endedness: Editorial Introduction to the {Open-Ended Evolution I} Special Issue},
+  journaltitle = {Artificial Life},
+  volume       = {25},
+  number       = {1},
+  pages        = {1--3},
+  year         = {2019},
+  doi          = {10.1162/artl_e_00282},
+  verifiedat         = {https://api.crossref.org/works/10.1162/artl_e_00282}
+}
+
+@article{packard-2019b,
+  author       = {Packard, Norman and Bedau, Mark A. and Channon, Alastair and Ikegami, Takashi and Rasmussen, Steen and Stanley, Kenneth O. and Taylor, Tim},
+  title        = {An Overview of Open-Ended Evolution: Editorial Introduction to the {Open-Ended Evolution II} Special Issue},
+  journaltitle = {Artificial Life},
+  volume       = {25},
+  number       = {2},
+  pages        = {93--103},
+  year         = {2019},
+  doi          = {10.1162/artl_a_00291},
+  verifiedat         = {https://api.crossref.org/works/10.1162/artl_a_00291 ; fulltext läst som arXiv:1909.04430}
+}
+
+@article{banzhaf-2016,
+  author       = {Banzhaf, Wolfgang and Baumgaertner, Bert and Beslon, Guillaume and Doursat, René and Foster, James A. and McMullin, Barry and de Melo, Vinicius Veloso and Miconi, Thomas and Spector, Lee and Stepney, Susan and White, Roger},
+  title        = {Defining and simulating open-ended novelty: requirements, guidelines, and challenges},
+  journaltitle = {Theory in Biosciences},
+  volume       = {135},
+  number       = {3},
+  pages        = {131--161},
+  year         = {2016},
+  doi          = {10.1007/s12064-016-0229-7},
+  verifiedat         = {https://api.crossref.org/works/10.1007/s12064-016-0229-7}
+}
+
+@article{adams-2017,
+  author       = {Adams, Alyssa and Zenil, Hector and Davies, Paul C. W. and Walker, Sara Imari},
+  title        = {Formal Definitions of Unbounded Evolution and Innovation Reveal Universal Mechanisms for Open-Ended Evolution in Dynamical Systems},
+  journaltitle = {Scientific Reports},
+  volume       = {7},
+  number       = {1},
+  eid          = {997},
+  year         = {2017},
+  doi          = {10.1038/s41598-017-00810-8},
+  verifiedat         = {https://api.crossref.org/works/10.1038/s41598-017-00810-8}
+}
+
+@article{dolson-2019,
+  author       = {Dolson, Emily L. and Vostinar, Anya E. and Wiser, Michael J. and Ofria, Charles},
+  title        = {The {MODES} Toolbox: Measurements of Open-Ended Dynamics in Evolving Systems},
+  journaltitle = {Artificial Life},
+  volume       = {25},
+  number       = {1},
+  pages        = {50--73},
+  year         = {2019},
+  doi          = {10.1162/artl_a_00280},
+  verifiedat         = {https://api.crossref.org/works/10.1162/artl_a_00280}
+}
+
+@article{stepney-2024,
+  author       = {Stepney, Susan and Hickinbotham, Simon},
+  title        = {On the Open-Endedness of Detecting Open-Endedness},
+  journaltitle = {Artificial Life},
+  volume       = {30},
+  number       = {3},
+  pages        = {390--416},
+  year         = {2024},
+  doi          = {10.1162/artl_a_00399},
+  verifiedat         = {https://api.crossref.org/works/10.1162/artl_a_00399}
+}
+
+@article{channon-2006,
+  author       = {Channon, Alastair},
+  title        = {Unbounded evolutionary dynamics in a system of agents that actively process and transform their environment},
+  journaltitle = {Genetic Programming and Evolvable Machines},
+  volume       = {7},
+  number       = {3},
+  pages        = {253--281},
+  year         = {2006},
+  doi          = {10.1007/s10710-006-9009-3},
+  verifiedat         = {https://api.crossref.org/works/10.1007/s10710-006-9009-3}
+}
+
+@inproceedings{soros-2014,
+  author    = {Soros, L. and Stanley, Kenneth O.},
+  title     = {Identifying Necessary Conditions for Open-Ended Evolution through the Artificial Life World of {Chromaria}},
+  booktitle = {Artificial Life 14: Proceedings of the Fourteenth International Conference on the Synthesis and Simulation of Living Systems},
+  publisher = {MIT Press},
+  pages     = {793--800},
+  year      = {2014},
+  doi       = {10.7551/978-0-262-32621-6-ch128},
+  verifiedat      = {https://api.crossref.org/works/10.7551/978-0-262-32621-6-ch128 ; Crossref anger författarna som L. Soros och Kenneth Stanley; artikeln ej läst}
+}
+
+@article{lehman-2011,
+  author       = {Lehman, Joel and Stanley, Kenneth O.},
+  title        = {Abandoning Objectives: Evolution Through the Search for Novelty Alone},
+  journaltitle = {Evolutionary Computation},
+  volume       = {19},
+  number       = {2},
+  pages        = {189--223},
+  year         = {2011},
+  doi          = {10.1162/evco_a_00025},
+  verifiedat         = {https://api.crossref.org/works/10.1162/evco_a_00025 ; fulltext läst}
+}
+
+@article{stanley-2019b,
+  author       = {Stanley, Kenneth O.},
+  title        = {Why Open-Endedness Matters},
+  journaltitle = {Artificial Life},
+  volume       = {25},
+  number       = {3},
+  pages        = {232--235},
+  year         = {2019},
+  doi          = {10.1162/artl_a_00294},
+  verifiedat         = {https://api.crossref.org/works/10.1162/artl_a_00294}
+}
+
+@article{aguilar-2014,
+  author       = {Aguilar, Wendy and Santamaría-Bonfil, Guillermo and Froese, Tom and Gershenson, Carlos},
+  title        = {The Past, Present, and Future of Artificial Life},
+  journaltitle = {Frontiers in Robotics and AI},
+  volume       = {1},
+  year         = {2014},
+  doi          = {10.3389/frobt.2014.00008},
+  verifiedat         = {https://api.crossref.org/works/10.3389/frobt.2014.00008 ; Crossref anger varken sidor eller artikelnummer; artikeln ej läst}
+}
+
+@article{chan-2019,
+  author       = {Chan, Bert Wang-Chak},
+  title        = {{Lenia}: Biology of Artificial Life},
+  journaltitle = {Complex Systems},
+  volume       = {28},
+  number       = {3},
+  pages        = {251--286},
+  year         = {2019},
+  doi          = {10.25088/complexsystems.28.3.251},
+  verifiedat         = {https://api.crossref.org/works/10.25088/complexsystems.28.3.251 ; fulltext läst som arXiv:1812.05433 (förtryck 13 december 2018)}
+}
+
+@inproceedings{chan-2020,
+  author    = {Chan, Bert Wang-Chak},
+  title     = {{Lenia} and Expanded Universe},
+  booktitle = {The 2020 Conference on Artificial Life},
+  publisher = {MIT Press},
+  pages     = {221--229},
+  year      = {2020},
+  doi       = {10.1162/isal_a_00297},
+  verifiedat      = {https://api.crossref.org/works/10.1162/isal_a_00297 ; sammanfattningen läst; förtryck arXiv:2005.03742}
+}
+
+@inproceedings{plantec-2023,
+  author    = {Plantec, Erwan and Hamon, Gautier and Etcheverry, Mayalen and Oudeyer, Pierre-Yves and Moulin-Frier, Clément and Chan, Bert Wang-Chak},
+  title     = {{Flow-Lenia}: Towards Open-Ended Evolution in Cellular Automata through Mass Conservation and Parameter Localization},
+  booktitle = {The 2023 Conference on Artificial Life},
+  publisher = {MIT Press},
+  year      = {2023},
+  doi       = {10.1162/isal_a_00651},
+  verifiedat      = {https://api.crossref.org/works/10.1162/isal_a_00651 ; fulltext läst som arXiv:2212.07906; sidnummer saknas hos Crossref}
+}
+
+@article{plantec-2025,
+  author       = {Plantec, Erwan and Hamon, Gautier and Etcheverry, Mayalen and Chan, Bert Wang-Chak and Oudeyer, Pierre-Yves and Moulin-Frier, Clément},
+  title        = {{Flow-Lenia}: Emergent Evolutionary Dynamics in Mass Conservative Continuous Cellular Automata},
+  journaltitle = {Artificial Life},
+  volume       = {31},
+  number       = {2},
+  pages        = {228--248},
+  year         = {2025},
+  doi          = {10.1162/artl_a_00471},
+  verifiedat         = {https://api.crossref.org/works/10.1162/artl_a_00471 ; sammanfattningen läst; förtryck arXiv:2506.08569}
+}
+
+@article{mordvintsev-2020,
+  author       = {Mordvintsev, Alexander and Randazzo, Ettore and Niklasson, Eyvind and Levin, Michael},
+  title        = {Growing Neural Cellular Automata},
+  journaltitle = {Distill},
+  volume       = {5},
+  number       = {2},
+  year         = {2020},
+  doi          = {10.23915/distill.00023},
+  verifiedat         = {https://api.crossref.org/works/10.23915/distill.00023 ; fulltext läst: https://distill.pub/2020/growing-ca/ (publicerad 11 februari 2020); volym och nummer enligt Crossref}
+}
+
+@article{hamon-2025,
+  author       = {Hamon, Gautier and Etcheverry, Mayalen and Chan, Bert Wang-Chak and Moulin-Frier, Clément and Oudeyer, Pierre-Yves},
+  title        = {Discovering sensorimotor agency in cellular automata using diversity search},
+  journaltitle = {Science Advances},
+  volume       = {11},
+  number       = {44},
+  eid          = {eadp0834},
+  year         = {2025},
+  doi          = {10.1126/sciadv.adp0834},
+  verifiedat         = {https://api.crossref.org/works/10.1126/sciadv.adp0834 ; sammanfattningen läst via OpenAlex}
+}
+
+@article{kumar-2025,
+  author       = {Kumar, Akarsh and Lu, Chris and Kirsch, Louis and Tang, Yujin and Stanley, Kenneth O. and Isola, Phillip and Ha, David},
+  title        = {Automating the Search for Artificial Life With Foundation Models},
+  journaltitle = {Artificial Life},
+  volume       = {31},
+  number       = {3},
+  pages        = {368--396},
+  year         = {2025},
+  doi          = {10.1162/artl.a.8},
+  verifiedat         = {https://api.crossref.org/works/10.1162/artl.a.8 ; fulltext läst som arXiv:2412.17799}
+}
+
+@inproceedings{lehman-2008,
+  author    = {Lehman, Joel and Stanley, Kenneth O.},
+  title     = {Exploiting Open-Endedness to Solve Problems Through the Search for Novelty},
+  editor    = {Bullock, Seth and Noble, Jason and Watson, Richard A. and Bedau, Mark A.},
+  booktitle = {Artificial Life XI: Proceedings of the Eleventh International Conference on the Simulation and Synthesis of Living Systems},
+  publisher = {MIT Press},
+  location  = {Cambridge, MA},
+  pages     = {329--336},
+  year      = {2008},
+  verifiedat      = {https://researchr.org/publication/LehmanS08 (redaktörer, Winchester 5--8 augusti 2008, s. 329--336) och https://stars.library.ucf.edu/scopus2000/9505 ; ingen DOI funnen; fulltext läst (författarnas pdf). Bokens exakta undertitel är inte kontrollerad mot förlagets sida}
+}
+
+@book{stanley-2015,
+  author    = {Stanley, Kenneth O. and Lehman, Joel},
+  title     = {Why Greatness Cannot Be Planned: The Myth of the Objective},
+  publisher = {Springer},
+  location  = {Cham},
+  year      = {2015},
+  doi       = {10.1007/978-3-319-15524-1},
+  verifiedat      = {https://api.crossref.org/works/10.1007/978-3-319-15524-1 (Springer International Publishing, 2015; Crossref ger huvudtiteln, undertiteln enligt stommen och gängse citering); boken ej läst}
+}
+
+@misc{rafler-2011,
+  author       = {Rafler, Stephan},
+  title        = {Generalization of {Conway}'s ``{Game of Life}'' to a Continuous Domain -- {SmoothLife}},
+  year         = {2011},
+  eprint       = {1111.1567},
+  eprinttype   = {arxiv},
+  verifiedat         = {https://arxiv.org/abs/1111.1567 (förtryck, 7 november 2011); bara sammanfattningen läst}
+}
+
+@misc{wang-2019,
+  author       = {Wang, Rui and Lehman, Joel and Clune, Jeff and Stanley, Kenneth O.},
+  title        = {Paired Open-Ended Trailblazer ({POET}): Endlessly Generating Increasingly Complex and Diverse Learning Environments and Their Solutions},
+  year         = {2019},
+  eprint       = {1901.01753},
+  eprinttype   = {arxiv},
+  verifiedat         = {https://arxiv.org/abs/1901.01753 (förtryck, 7 januari 2019); bara sammanfattningen läst}
+}
+
+@misc{aguera-2024,
+  author       = {Agüera y Arcas, Blaise and Alakuijala, Jyrki and Evans, James and Laurie, Ben and Mordvintsev, Alexander and Niklasson, Eyvind and Randazzo, Ettore and Versari, Luca},
+  title        = {Computational Life: How Well-Formed, Self-Replicating Programs Emerge from Simple Interaction},
+  year         = {2024},
+  eprint       = {2406.19108},
+  eprinttype   = {arxiv},
+  verifiedat         = {https://arxiv.org/abs/2406.19108 (förtryck, 27 juni 2024, v2 2 augusti 2024; inte granskad publikation såvitt känt); sammanfattningen läst}
+}
+
+@inproceedings{hughes-2024,
+  author    = {Hughes, Edward and Dennis, Michael D. and Parker-Holder, Jack and Behbahani, Feryal and Mavalankar, Aditi and Shi, Yuge and Schaul, Tom and Rocktäschel, Tim},
+  title     = {Position: Open-Endedness Is Essential for Artificial Superhuman Intelligence},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {235},
+  pages     = {20597--20616},
+  publisher = {PMLR},
+  year      = {2024},
+  verifiedat      = {https://proceedings.mlr.press/v235/hughes24a.html ; fulltext läst som arXiv:2406.04268 (där utan ordet Position i titeln)}
+}

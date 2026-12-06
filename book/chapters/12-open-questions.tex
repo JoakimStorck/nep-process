@@ -1,12 +1,183 @@
 % Open Questions. Material: material/12-open-questions.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Open Questions}\label{ch:open-questions}
+\asof{0425}
+
+Seventy years after von Neumann there is one thing the field of artificial
+life still cannot do: make a simulated evolution go on inventing. Every
+digital world so far has produced its parasites, its arms races, its
+clever shortcuts, and then settled. This chapter is about that open
+question, about the continuous worlds that have given the field new
+creatures to look at, about where it is searching today, and finally about
+why the model in this book asks something else.
 
 \section{Open-ended evolution}
-% (text)
+
+In 2000 the seventh international conference on artificial life ended
+with a round table, and its organisers worked the result into a paper
+modelled on Hilbert's famous list of problems in mathematics. Mark Bedau
+and eight colleagues, Thomas Ray and Chris Adami among them, set out
+fourteen open problems under three questions: how life arises from the
+non-living, what the potentials and limits of living systems are, and how
+life is related to mind, machines and culture
+\parencite{bedau-2000}. Some are plain challenges, such as simulating a
+single-celled organism over its entire life. The sixth is the hub of this
+chapter: to determine what is inevitable in the open-ended evolution of
+life. A key challenge, the authors wrote, is whether digital systems hold
+the same potential for evolutionary innovation as physical ones, and many
+believed that digital life was then far from it. They thought substantial
+progress on the first ten problems possible within a decade.
+
+Biological evolution has gone on for billions of years and still brings
+forth new things; the field calls that creative productivity
+\emph{open-ended evolution}. What it means more exactly proved hard to
+say. A workshop in York in 2015, reported by Tim Taylor and 24 others,
+concluded that there is more than one interesting kind of open-endedness,
+and that the observable \emph{hallmarks} of a system that has it must be
+kept apart from the \emph{mechanisms} believed to explain them
+\parencite{taylor-2016}. Two special issues of the journal
+\emph{Artificial Life} in 2019 reduced the hallmarks to four kinds of
+continual production: of interesting new kinds of entities and
+interactions, of evolution of evolvability itself, of major transitions,
+and of new meanings \parencite{packard-2019a, packard-2019b}. The editors
+say openly that they did not reach agreement, and that the word
+``interesting'' in the first is a problem.
+
+Measuring is no easier. How does one know that a system is open-ended? One
+toolbox measures four hallmarks, change, novelty, complexity and
+ecological potential, and was tried on Avida \parencite{dolson-2019};
+others have sought formal definitions \parencite{banzhaf-2016,
+adams-2017}; and a paper of 2024 bears the title ``On the open-endedness
+of detecting open-endedness'' \parencite{stepney-2024}.
+
+Joel Lehman and Kenneth Stanley turned the question round. An objective,
+they argued, can \emph{deceive} a search into dead ends. They let
+evolution reward behaviour that differed from anything seen before, and
+ignored the goal altogether. In a maze built to deceive, this search for
+novelty solved the task in 39 runs of 40, against 3 of 40 for the search
+that aimed at the goal \parencite{lehman-2008, lehman-2011}. Some
+problems are best solved by methods that disregard the objective; the two
+later made a book of the thought for the general reader
+\parencite{stanley-2015}.
 
 \section{Continuous worlds}
-% (text)
+
+Conway's Life has two states, eight neighbours and whole steps of time. In
+2011 Stephan Rafler showed a generalisation to a continuous domain
+\parencite{rafler-2011}, and in 2018 Bert Chan, in Hong Kong, described
+\emph{Lenia}, from the Latin for smooth \parencite{chan-2019}. In Lenia
+space, time and state are all continuous. Every point has a value between
+nought and one, its neighbourhood is a soft ring, and a growth function
+with two parameters decides whether the value rises or falls. Chan
+catalogued more than 400 ``species'' in 18 families, with Latin names; the
+best known is \emph{Orbium}, a gliding disc. Many were found by
+interactive evolution, a person mutating and choosing as with Dawkins's
+biomorphs, since no objective function can recognise an interesting
+creature. A later version with more dimensions and channels showed
+self-replication \parencite{chan-2020}.
+
+\figplaceholder{12-2}{From Life to Lenia: discrete cells and a hard rule
+against a continuous field, a soft ring and a growth function; and a few
+of Lenia's creatures.}
+
+Lenia has a limit. Each creature exists only in a small corner of the
+space of parameters, and lives in a world with a rule of its own, so that
+two species can never meet. Without meetings there is no ecology and no
+evolution from within. Erwan Plantec and colleagues removed the limit by
+adding a conservation law: the value is read as matter that is moved but
+never created or destroyed. The parameters of the rule can then be carried
+by the matter itself, and creatures with different rules can live in one
+world and mix \parencite{plantec-2023, plantec-2025}.
+
+A different continuous world came from machine learning. In 2020 Alexander
+Mordvintsev and colleagues published a cellular automaton whose rule is a
+small neural network of about eight thousand parameters
+\parencite{mordvintsev-2020}. Each cell carries sixteen numbers and sees
+only its nearest neighbours. The network is trained so that a single seed
+cell grows into a given picture, a lizard in their example; trained
+further, the picture persists; trained with damage, it heals wounds it has
+never seen. The motive is the biology of form, how a collective of cells
+knows what to build and when to stop.
+
+The two differ in kind. In Lenia one looks for what a given rule happens
+to be capable of, which is natural history; in the neural automaton the
+rule is trained towards a goal, which is engineering. Neither is
+evolution. Lenia's species are found by a person or a search, and the
+lizard is drawn in advance.
 
 \section{What the field is looking for today}
-% (text)
 
+A few directions can be picked out, and the selection is this book's own.
+One is to automate the search for lifelikeness. In 2024 Akarsh Kumar and
+colleagues let a model trained on people's pictures and captions judge
+simulations in a person's place, searching for simulations that show a
+described phenomenon, that go on producing novelty, or that differ from
+one another; it found new forms in Lenia and in boids
+\parencite{kumar-2025}. What it puts in the human's place is exactly the
+troublesome word ``interesting''.
+
+Another is individuals that arise rather than being assumed: rules under
+which bounded structures form in a cellular automaton, move, respond
+coherently to obstacles and keep their shape \parencite{hamon-2025}. A
+third goes back to the beginning. Blaise Agüera y Arcas and colleagues
+filled a ``soup'' with random programs in simple languages, with no
+objective at all, and found that self-copying programs tend to arise from
+the programs' interactions \parencite{aguera-2024}.\note{preprint, not
+peer-reviewed} It is the second problem on the list of 2000, twenty-four
+years later.
+
+And open-endedness has moved into machine learning itself, with
+algorithms that invent tasks and solve them together
+\parencite{wang-2019}, and with the argument that open-endedness is
+essential for artificial intelligence beyond the human level. That
+argument comes with a definition: a system is open-ended, seen by an
+observer, if what it produces is both novel and learnable to that
+observer \parencite{hughes-2024}. The observer has become part of the
+concept.
+
+What these have in common is a search for \emph{substrates}, a physics in
+which individuals, inheritance and ecology arise by themselves, and for
+\emph{measures} that say when something new has happened. Almost none of
+these worlds has water, soil or seasons. They ask what suffices for life
+in principle.
+
+\begin{inmodel}[Measured]
+The model in this book is not an attempt at the sixth problem. It has
+inheritance and selection, and some things have arisen in it that no one
+wrote in. But its genome is a fixed set of traits and network weights. It
+cannot invent a new organ or a new kind of interaction, and of the four
+kinds of continual production it reaches at best the first, weakly. That
+is a deliberate exchange. Where Tierra and Avida give evolution free rein
+in a world without physics, the model gives it a narrow repertoire in a
+world with water, nitrogen and light.
+
+One finding of the continuous worlds has a direct counterpart. What made
+Lenia a possible ecology was that its matter began to be accounted for,
+and the model rests on the same thing
+(Chapter~\ref{ch:knowing-it-is-right}).
+
+Its own question is different. It does not ask whether life can arise; it
+assumes organisms, with bodies, inheritance and a small brain. It asks
+whether the mechanisms of the real world, at their real scales, are enough
+for an ecosystem to sustain itself: whether plants that catch light as
+Monsi and Saeki measured, lose water as Penman and Monteith reckoned and
+take up nitrogen from a soil with weathering and decay, and animals that
+graze, digest and move by the allometries of the literature, together
+give a vegetation that persists and a population that neither dies out
+nor grows without bound. The answer so far is ``not yet'', and it is a
+measured answer. The vegetation is about ten times too sparse above
+ground, the animals boom and crash, and no place owns anything that could
+make different ways of life pay in different spots
+(Chapter~\ref{ch:what-is-missing}).
+\end{inmodel}
+
+It is a question of the same kind as the ninth on the list of 2000, the
+predictability of what follows from manipulating ecosystems, and its
+method is ecology's, patterns held against the field, rather than
+artificial life's. What the model shares with the field is a prohibition:
+nothing may be built in to push the outcome where one wants it. The
+difference is where the freedom lies. Artificial life sets the physics
+free and hopes for life. This model binds the physics, and looks to see
+whether life holds. The next part of the book goes through that physics,
+piece by piece.

@@ -1,5 +1,9 @@
 # 07–12 Konstgjort liv — stomme till underlag
 
+*Ersatt 6 december 2026 av en underlagsfil per kapitel (`07-automata.md` …
+`12-open-questions.md`), där varje rad är kontrollerad mot källorna och det
+som var fel här är rättat. Stommen står kvar som historik, inte som underlag.*
+
 *Sammanställt 5 december 2026. **Stomme, inte underlag:** listan är skriven
 ur allmän kunskap och är inte kontrollerad mot källorna. Varje rad ska
 verifieras (författare, år, titel, publikation) i ett forskningspass innan den

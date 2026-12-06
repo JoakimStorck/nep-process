@@ -1,18 +1,242 @@
 % Ecology in the Computer. Material: material/10-ecology-in-silico.md
+% DRAFT lifted from the material notes (6 December 2026). To be reworked by
+% the author into his own voice. Working notes appear as \note{...}.
 \chapter{Ecology in the Computer}\label{ch:ecology-in-silico}
+\asof{0425}
+
+The artificial-life researchers of the last three chapters came to living
+systems from computing. The ecologists came the other way, from the field
+to the machine, and for most of a century their models were equations about
+populations. This chapter follows how ecology came to count individuals
+instead, and walks through the kinds of computer model of living systems
+that resulted: the parable, the artificial society, the forest reckoned
+tree by tree, the vegetation of the Earth reckoned in squares, and the
+whole ecosystem. The model in this book has relatives among all of them.
 
 \section{From equations to individuals}
-% (text)
+
+Alfred Lotka came to predators and prey from chemistry. In 1920 he showed
+that two coupled ``species'' obeying the chemist's law of mass action give
+oscillations that do not die out \parencite{lotka-1920}, and in 1925 he
+built the idea into a book \parencite{lotka-1925}. Vito Volterra arrived at
+the same equations from a question about fish. The zoologist Umberto
+D'Ancona, who was to marry Volterra's daughter, had statistics from the
+fish markets of the upper Adriatic for 1905--1923, and they showed that the
+share of sharks and rays in the catch had risen during the war, when the
+fishing boats lay in harbour. He asked Volterra for a mathematical
+explanation \parencite{ginoux-2017}. Volterra answered in 1926, at length
+in Italian and briefly in \emph{Nature} \parencite{volterra-1926,
+volterra-1928}.
+
+The equations say that the prey grows without limit in the absence of the
+predator, that the predator dies out without the prey, and that the
+meetings between them are proportional to the product of the two numbers.
+From this follows the answer to D'Ancona: if both species are killed in
+proportion to their numbers, the average of the prey rises and that of the
+predator falls. Fishing favours the prey, and a halt to fishing favours the
+sharks \parencite{ginoux-2017}.\note{the history is told after Ginoux
+2017; the originals and Kingsland 1985 are not read}
+
+What the equations assume is their strength and their limit. A population
+is a number. All individuals are alike, and everyone meets everyone. In
+1988 Michael Huston, Donald DeAngelis and Wilfred Post, at Oak Ridge
+National Laboratory, argued under the title ``New computer models unify
+ecological theory'' that such models break the first principles of
+biology: they lump many organisms into one variable, although every
+individual differs from the others, with a behaviour and a physiology that
+follow from its own combination of inheritance and environment
+\parencite{huston-1988}. The models they pointed to instead followed
+individuals. A workshop, an anthology and a series of reviews followed
+\parencite{deangelis-1992, judson-1994, grimm-1999}, and in 2005 the first
+monograph \parencite{grimm-2005book}. Fisheries biology was early; a later
+count found more than a hundred individual-based models of fish
+\parencite{deangelis-2014}.
 
 \section{Daisyworld}
-% (text)
+
+James Lovelock had argued since 1972 that life keeps the surface of the
+Earth habitable \parencite{lovelock-1972, lovelock-1974}. The objection was
+that a planet which regulates itself seems to require a purpose. Daisyworld
+was his reply, a model made to show that regulation can be a property that
+simply arises \parencite{wood-2008}.
+
+Andrew Watson and Lovelock imagined a planet with two kinds of daisy,
+black and white \parencite{watson-1983}. Bare ground reflects half the
+sunlight, black daisies a quarter and white ones three quarters. The
+daisies grow best at 22.5\,°C and not at all below 5 or above 40. Black
+daisies are warmer than their surroundings and thrive when the planet is
+cold, but the more of them there are, the warmer the planet becomes. White
+daisies are cooler, thrive in the heat, and cool the planet. No daisy knows
+anything about the planet, and nowhere in the system is there a
+temperature to aim at. Yet as the sun is slowly made brighter the planet's
+temperature stays near the daisies' optimum over a wide range, where a
+dead planet would simply grow hotter.
+
+\figplaceholder{10-2}{Daisyworld: the planet's temperature against the
+brightness of its sun, with daisies and without.}
+
+The authors were careful about what they had made. They were not trying
+to model the Earth, they wrote, but a fictional world that displays
+clearly a property they believed important for the Earth; the title of
+the paper calls it a parable. The lesson for anyone who builds models is
+that a feedback nobody drew can arise from two local relations.
 
 \section{Sugarscape and agent-based societies}
-% (text)
+
+In 1996 Joshua Epstein and Robert Axtell published \emph{Growing
+Artificial Societies} \parencite{epstein-1996}. Its world, Sugarscape, is
+a grid on which every square grows sugar up to a capacity, arranged as two
+sugar mountains with a valley between. Its agents each have a range of
+vision, a metabolism and a store. Two rules carry most of the first part
+of the book. Sugar grows back by one unit a step. And an agent looks
+around, goes to the nearest free square with the most sugar, eats, and
+subtracts what it burns; one that reaches nought
+dies.\note{rules and numbers after secondary sources (course notes and a
+review); the book itself is not read}
+
+From this grow a skewed distribution of wealth, with a few rich agents and
+most near where they started, patterns of migration, and a carrying
+capacity that depends on the sugar, none of which stands in the rules.
+Later chapters add sexual reproduction with inheritance, culture, combat
+and trade. Epstein made the programme explicit as \emph{generative} social
+science: to explain a pattern is to show how it can grow from the rules of
+individuals \parencite{epstein-1999}. The line goes back to Thomas
+Schelling's model of segregation \parencite{schelling-1971}, and it was
+later applied to a real case, the growth and collapse of a prehistoric
+population in a valley in Arizona \parencite{axtell-2002}.
+
+Sugarscape belongs in a book on ecology because it is a pasture: a
+resource that grows back, individuals with different sight and different
+needs, death by starvation. What separates it from ecology's models is its
+claim. The sugar is a metaphor, and no number in the model has been
+measured.
 
 \section{Forest gap models and vegetation models}
-% (text)
+
+The forest was reckoned tree by tree before the phrase individual-based
+existed. In the summer of 1970 ecologists from Yale who were studying a
+forest in New Hampshire worked with IBM's research division, and Daniel
+Botkin, James Janak and James Wallis wrote a program that grew a mixed
+forest on plots of ten metres by ten \parencite{botkin-1972ibm,
+botkin-1972}. It was named JABOWA after its authors. Each tree's yearly
+growth depends on its species, its size and the light it receives when the
+trees of the plot share it; the site enters through warmth, soil moisture
+and stoniness.
+
+The clever part is what was left out. The trees have no position within
+the plot. The plot is chosen so small that everything on it is a
+neighbour, and competition is reckoned vertically: leaf area is summed by
+height, and light fades downwards through it \parencite{huston-1992}.
+Twenty years later Huston wrote that the model had been described in a
+major journal and then ignored by most ecologists, and that it would have
+been hailed as a great contribution had it been invented afresh in 1991.
+It is now counted as the first major individual-based model
+\parencite{deangelis-2014}. Herman Shugart and Darrell West carried the
+idea to the forests of the Appalachians \parencite{shugart-1977}, and
+named the class: \emph{gap models}, after the gap a fallen tree leaves in
+the canopy \parencite{shugart-1980}.
+
+\figplaceholder{10-3}{A gap model's plot: trees without positions, leaf
+area summed by height, and light fading downwards.}
+
+From the plot the models went to the planet. \emph{Dynamic global
+vegetation models} reckon the Earth in squares, and in each square a small
+number of \emph{plant functional types} instead of species. The model LPJ
+has ten such types; photosynthesis, evaporation and soil water are
+reckoned daily and the structure of the vegetation yearly, over the whole
+Earth in squares of half a degree \parencite{sitch-2003}. Such models were
+coupled to models of climate, where the carbon in vegetation and soil
+turned out to feed back on the warming
+\parencite{foley-1996, cramer-2001, cox-2000}. Then the individuals came
+back. Ben Smith, Colin Prentice and Martin Sykes set two models with the
+same physiology against each other, one reckoning populations of plant
+types and one letting single trees grow and shade one another on small
+patches, each about the size of one large tree's influence
+\parencite{smith-2001}: the gap model inside the vegetation model
+\parencite{smith-2014, moorcroft-2001, fisher-2018}.
+
+The nearest comparison for this book is younger. In 2013 Drew Purves and
+colleagues wrote in \emph{Nature} that it was time to model all life on
+Earth: ecology needed \emph{general ecosystem models}, counterparts of the
+climate scientists' circulation models \parencite{purves-2013}. The model
+followed the year after, named Madingley \parencite{harfoot-2014}. Its
+animals are reckoned as \emph{cohorts}, groups of identical organisms in
+the same square, since following each individual on a planet would be
+impossible. There are no species. A cohort is a herbivore, an omnivore or
+a carnivore, warm- or cold-blooded, with a body mass anywhere between ten
+micrograms and 150 tonnes. Plants are stocks, not individuals. The cohorts
+eat, respire, grow, reproduce, disperse and die, in steps of a month, on
+squares of a degree or two. Out of this come the pyramid of biomass on
+land, in which the herbivores weighed 0.98 per cent of the plants against
+a measured 0.93 in the square examined, and an inverted pyramid in the
+sea. The authors list what is missing themselves: no people, no fresh
+water, no decomposers, no chemistry beyond carbon. The model is in use,
+for instance to ask what happens when the large carnivores are removed
+\parencite{hoeks-2020}.
+
+\begin{inmodel}[Built]
+The model in this book stands wholly on the individual side of the
+divide. Every plant and animal is an organism of its own, and there is no
+equation for a population anywhere: no ceiling and no carrying capacity
+as a parameter. Oscillations like Lotka's and Volterra's are therefore
+something the model may show or fail to show, and at present its animals
+boom and crash (Chapter~\ref{ch:population}).
+
+From the gap models it has the device itself, plants as individuals that
+shade each other by height (Chapter~\ref{ch:plants-and-light}); its cell
+happens to be the size of JABOWA's plot, 100 square metres. Unlike the
+global vegetation models it has neither species nor functional types,
+only inherited traits in each plant; it reckons a landscape and not a
+planet; and it is not built to forecast. Against Madingley it is almost a
+mirror image. Madingley has animals as cohorts and plants as stocks, over
+the whole Earth in monthly steps. This model has both plants and animals
+as individuals with inheritance, in six square kilometres in hourly steps,
+with water and nitrogen as cycles of their own.
+
+With Daisyworld it shares the question of organisms that shape their own
+environment, and with Sugarscape the rules of the pasture, though with
+measured numbers: the question is not whether a pattern can be grown, but
+whether it grows with the numbers of the real world.
+\end{inmodel}
 
 \section{ODD: describing a model}
-% (text)
 
+An equation fits on a line. An individual-based model is a program, and
+the descriptions of such models in papers were hard to write, hard to read
+and often incomplete, so that the model could not be rebuilt by anyone
+else. In 2006 Volker Grimm and 27 co-authors proposed a standard protocol,
+ODD, for Overview, Design concepts and Details \parencite{grimm-2006}; it
+was revised in 2010 and 2020 \parencite{grimm-2010, grimm-2020}. It has
+seven parts. The overview gives the purpose and the patterns the model is
+meant to reproduce, its entities, variables and scales, and the order in
+which its processes run. The design concepts ask how the model handles
+such things as emergence, adaptation and sensing. The details are how it
+is started, what data it is fed, and its submodels. By late 2019 the
+first paper had been cited more than two thousand times.
+
+The same group described the companion method, pattern-oriented modelling
+\parencite{grimm-2005, grimm-2012}. One starts from a set of patterns
+observed at several scales and levels; a model from which they all emerge
+is likely to contain the right mechanisms. The patterns decide which
+entities and processes the model needs, choose between alternative
+submodels and narrow its parameters
+(Chapter~\ref{ch:why-simulate}).
+
+\begin{inmodel}[Built]
+The project does not use ODD. The same work is done by other documents:
+one foundation document per area with a status word on every section, a
+description of what a scenario contains, and a chronicle of every change
+(Chapter~\ref{ch:mechanism-and-source}). Measured against ODD's seven
+parts, most of the content is there but scattered, and the first part,
+purpose and patterns, is the weakest, since the model does not answer a
+single question. Pattern-oriented modelling, on the other hand, is
+practised without the name: the table that holds the vegetation's
+production, root share, leaf area, light, nitrogen, water use and seasons
+against the field at once is exactly that, and shows what the method is
+for. An ODD for this model remains to be written.
+\end{inmodel}
+
+DeAngelis and Grimm end a survey of the field by adapting a famous line
+about evolution: nothing in ecology makes sense except in the light of the
+individual \parencite{deangelis-2014}. The model in this book is built on
+taking that literally, for the plants as well as the animals.
