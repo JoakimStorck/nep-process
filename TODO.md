@@ -754,9 +754,13 @@ och med sluttillståndet bitvis.
    linjär, omkring 0,2 ms per djur och tick, och 95 % är Python per djur.
    Rörelsen med betet efter steget tar 27 %, besluten 23 %, följandet 20 %,
    synen 9 % och kroppen 9 %.
-6. **E5** ägarskapet till store. *Bedömt olönsamt* så länge besluten är
-   Python (0413: läsningen genom store tre gånger dyrare än attributet).
-   Byggs efter E4-kärnan, om den byggs.
+6. **E5** ägarskapet till store. *Beslutat 6 december (användaren):
+   arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
+   steg, efter kärnorna, eftersom läsningen genom store är tre gånger
+   dyrare än attributet (0413). Ordningen står i
+   `docs/varldens-skala.md` 2.5: E4 som blandad väg, sedan synen,
+   följandet och kroppens efterarbete, arrayform för det som inte är tal,
+   och sist ägarskapet pass för pass.
 ---
 
 ## 4. Beslut som väntar på användaren

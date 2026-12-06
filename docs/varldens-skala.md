@@ -1067,6 +1067,30 @@ ger mer än en till två procent.
 attributets 20. Så länge besluten och betet läser fälten i Python äter det
 upp vinsten av att samlandet försvinner. E5 väntar på E4-kärnan.
 
+**Arrayerna är målet** (*Beslutat*, användaren 6 december). Djurens
+tillstånd ska flytta till arrayerna helt (E5), inte stanna vid kärnor som
+samlar in och skriver tillbaka. Skälet är större världar: vid R = 591
+(105 km²) blir det 10⁴–10⁵ djur, och med dagens omkring 0,2 ms per djur
+och tick tar ett simulerat år då timmar till dygn. Vägen går i steg:
+1. **E4, besluten, blandad väg.** En kärna över alla djur för det
+   vanliga fallet: svält, födosök, värme, flock, sällskap, valet och
+   vägkostnaden. De sällsynta grenarna (hot, byte, parning med partner i
+   sikte) går genom dagens Python tills de får arrayform.
+   `Agent.plan_actions` äger semantiken, och ett jämförelseverktyg prövar
+   kärnan djur för djur.
+2. Synen, följandet och kroppens efterarbete i samma form.
+3. Det som inte är tal får arrayform: flockens affiniteter och minnen som
+   glesa kanttabeller, anspråkens namn som koder, parningens diagnostik
+   som kolumner, fenotypen som en matris.
+4. Ägarskapet flyttar pass för pass (E5). `Agent` blir en vy över store
+   för sällsynta händelser, verktyg och klienten.
+
+Varje steg är bitlikt. Flytten av ägarskapet kommer sist, eftersom Python
+som läser genom store är långsammare än attributet (mätt ovan).
+Världens och florans skalning (P8) är den andra gränsen för stora
+världar: vid R = 591 mättes 2,8–3,8 s per tick utan fauna (0296, före
+veckotakten och timticken).
+
 **Läget 5 december:** `oppen6-256` omkring 290 ms per dygn (dygn 15–25,
 91 djur), mot 390 före 0405 och 536 när timticken infördes (0398).
 
