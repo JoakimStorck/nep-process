@@ -2868,6 +2868,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0439~~ | planen i tabellen: åtta kolumner, `ActionPlan` en vy över djurets rad; beslutskärnan skriver och rörelsekärnan läser i svep, bitlik | prestanda, P12 | **klart**, se nedan — neutral (329,7 → 327,3 ms/tick med 3 000 djur) |
 | ~~0440~~ | målet och sällskapets flagga i tabellen: `_mal` som tre kolumner, flaggan härledd ur sektorfältet; rörelsen läser i svep, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 334,1 → 322,6 ms/tick (−3,4 %) |
 | ~~0441~~ | parametermatrisen: kärnornas parametrar och sällskapligheten som `FaunaTabell.P`, räknade när raden är ny; rörelsens slinga per djur borta, bitlik | prestanda, P12 | **klart**, se nedan — neutral (322,5 → 320,5 ms/tick); vakt med deskriptor falsifierad (+1,5 %) |
+| ~~0442~~ | `_bunden_baring` var 0,0 i stället för None i en ny rad sedan 0436: förval som inte är noll står nu i `fauna_tabell.FORVAL`, och `agent.py` prövar alla flyttade fält vid import | rättelse, P12 | **klart**, se nedan — latent, bitlik |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3103,6 +3104,32 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Förvalen i en ny rad (0442)
+
+P12, rättelse av 0436. Latent fel, bitlik.
+
+**Felet.** En dataklass tilldelar inte fält med `init=False` i
+`__init__`; förvalet ligger som klassattribut. När fältet flyttas till
+faunans tabell ersätts klassattributet av egenskapen, och en ny rad ger
+då radens nolla. För `_bunden_baring` (förval None) gav en ny rad 0,0
+sedan 0436.
+
+**Varför det inte syntes.** Bäringen används bara när vinnarens namn är
+lika med `_bunden_namn`, som är tomt i en ny rad, så ingen bana
+påverkades: bitprovet mot trädet före 0436 gav diff 0. `beslutkoll.py`
+kunde inte se det, eftersom båda vägarna läser samma rad. Det hittades
+när `_assim_ratio` (förval 0,25) flyttades och bitprovet föll.
+
+**Rättelsen.** `fauna_tabell.FORVAL` bär förval som inte är noll, och
+`los_rad` lägger dem i varje ny rad. `agent._prova_forvalen` går vid
+import igenom alla flyttade fält på `Agent` och `Body` och kräver att en
+ny rad ger fältets förval, med värde och typ.
+
+**Mätt:** bitprovet mot 3439a8c diff 0 i alla fyra körningarna,
+`dumpkoll.sh` 15 arrayer lika, `kroppkoll.py`, `rorelsekoll.py`,
+`beslutkoll.py` och `parkoll.py` 0 fel, rökprovet godkänt. Farten är
+inte mätt; ändringen rör bara radens skapande.
 
 ### Parametermatrisen (0441)
 

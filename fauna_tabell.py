@@ -191,9 +191,21 @@ def egenskap(k: int, slag: str) -> property:
     return property(las, skriv)
 
 
+# Förval som inte är noll (0442). En dataklass tilldelar inte fält med
+# `init=False` i `__init__`; förvalet låg som klassattribut, och det
+# ersätts av egenskapen. En ny rad ska därför bära förvalet själv.
+# `agent.py` prövar vid import att varje flyttat fält får sitt förval.
+FORVAL = {
+    K_BUNDEN_BARING: float("nan"),      # None
+}
+
+
 def los_rad() -> np.ndarray:
-    """En egen rad för ett djur utanför populationen."""
-    return np.zeros((1, NK), dtype=np.float64)
+    """En egen rad för ett djur utanför populationen, med fältens förval."""
+    rad = np.zeros((1, NK), dtype=np.float64)
+    for k, v in FORVAL.items():
+        rad[0, k] = v
+    return rad
 
 
 def knyt_kroppen(a) -> None:

@@ -6064,3 +6064,31 @@ for _k, (_namn, _slag) in enumerate(_ft.KROPPENS):
     setattr(Body, _namn, _ft.egenskap(_ft.KB0 + _k, _slag))
 Agent._mal = _ft.malets_egenskap()
 del _k, _namn, _slag
+
+
+def _prova_forvalen() -> None:
+    """
+    Varje fält som flyttats till faunans tabell ska läsas med sitt gamla
+    förval ur en ny rad (0442). Fält med `init=False` tilldelas inte i
+    `__init__`, så ett förval som inte är radens nolla måste stå i
+    `fauna_tabell.FORVAL`.
+    """
+    import dataclasses as _dc
+    for cls, namn in ((Agent, [n for n, _ in _ft.KOLUMNER] + ["_mal"]),
+                      (Body, [n for n, _ in _ft.KROPPENS])):
+        falt = {f.name: f for f in _dc.fields(cls)}
+        o = object.__new__(cls)
+        o._T = _ft.los_rad()
+        o._rad = -1
+        for n in namn:
+            f = falt.get(n)
+            if f is None or f.init or f.default is _dc.MISSING:
+                continue
+            v = getattr(o, n)
+            if v != f.default or type(v) is not type(f.default):
+                raise AssertionError(
+                    f"{cls.__name__}.{n}: förvalet {f.default!r} blev {v!r} "
+                    f"i en ny rad; lägg det i fauna_tabell.FORVAL")
+
+
+_prova_forvalen()
