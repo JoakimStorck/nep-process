@@ -8,21 +8,21 @@ står i `README.md` under Källor.*
 
 | | antal |
 |---|---|
-| citerade källor | 577 |
+| citerade källor | 600 |
 | … granskade mot fulltext i `refs/` (inget märke) | 96 |
-| … fulltext finns, inte granskad (‡) | 110 |
-| … ingen fulltext hos oss (†) | 371 |
-| poster i `book-extra.bib` som ingen text citerar | 210 |
+| … fulltext finns, inte granskad (‡) | 120 |
+| … ingen fulltext hos oss (†) | 384 |
+| poster i `book-extra.bib` som ingen text citerar | 217 |
 
 Läsnivån hos de citerade källor som saknar fil (vad ett källpass har läst
 på nätet; ingen fil är sparad och ingen människa har sett texten):
 
 | läsnivå | antal |
 |---|---|
-| fulltext | 75 |
+| fulltext | 79 |
 | hamtverktyg | 8 |
-| sammanfattning | 114 |
-| post | 174 |
+| sammanfattning | 120 |
+| post | 177 |
 | okand | 0 |
 
 ## Per kapitel
@@ -50,7 +50,7 @@ på nätet; ingen fil är sparad och ingen människa har sett texten):
 | 19 | 60 | 17 | 19 | 24 |
 | 20 | 48 | 9 | 19 | 20 |
 | 21 | 38 | 16 | 10 | 12 |
-| 22 | 11 | 10 | 0 | 1 |
+| 22 | 34 | 10 | 10 | 14 |
 | 23 | 21 | 15 | 1 | 5 |
 | 24 | 1 | 1 | 0 | 0 |
 | 25 | 12 | 8 | 0 | 4 |
@@ -85,6 +85,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `randall-2007` | 05, 06 | Randall m.fl. (2007). Climate models and their evaluation | post (gissad) | inkommande | [url](https://www.ipcc.ch/site/assets/uploads/2018/02/ar4-wg1-chapter8.pdf) | maskingranskad 6 dec: stämmer |
 | † | `vanderploeg-1999` | 16, 19 | van der Ploeg m.fl. (1999). On the Origin of the Theory of Mineral Nutrition of Plants and the … | sammanfattning | – | [doi](https://doi.org/10.2136/sssaj1999.6351055x) |  |
 | † | `watson-1983` | 10, 11 | Watson & Lovelock (1983). Biological Homeostasis of the Global Environment: The Parable of Da… | post (gissad) | – | [doi](https://doi.org/10.1111/j.1600-0889.1983.tb00031.x) |  |
+| ‡ | `aben-2018` | 22 | Aben m.fl. (2018). A call for viewshed ecology: Advancing our understanding of the eco… | fulltext | inkommande | [doi](https://doi.org/10.1111/2041-210X.12902) |  |
 | † | `acton-2014` | 04 | Acton (2014). Data-Oriented Design and C++ | post (gissad) | – | [url](https://www.youtube.com/watch?v=rX0ItVEVjHc) |  |
 | ‡ | `adami-1994` | 08 | Adami & Brown (1994). Evolutionary Learning in the 2D Artificial Life System ``Avida'' | post (gissad) | inkommande | [doi](https://doi.org/10.7551/mitpress/1428.003.0049) | maskingranskad 6 dec: stämmer |
 | † | `adams-2006` | 11 | Adams & Adams (2006). Dwarf Fortress | post (gissad) | – | [url](https://www.bay12games.com/dwarves/) |  |
@@ -108,6 +109,8 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `austin-1980` | 18 | Austin m.fl. (1980). Genetic improvements in winter wheat yields since 1900 and associat… | sammanfattning | – | [doi](https://doi.org/10.1017/S0021859600028665) |  |
 | † | `axtell-2002` | 10 | Axtell m.fl. (2002). Population Growth and Collapse in a Multiagent Model of the Kayenta… | post (gissad) | – | [doi](https://doi.org/10.1073/pnas.092080799) |  |
 | † | `aylor-1972` | 22 | Aylor (1972). Noise reduction by vegetation and ground | post | – |  |  |
+| ‡ | `bailey-1996` | 22 | Bailey m.fl. (1996). Mechanisms That Result in Large Herbivore Grazing Distribution Patt… | fulltext | inkommande | [doi](https://doi.org/10.2307/4002919) |  |
+| † | `banks-2015` | 22 | Banks m.fl. (2015). Why do animal eyes have pupils of different shapes? | fulltext | – | [doi](https://doi.org/10.1126/sciadv.1500391) |  |
 | † | `banzhaf-2016` | 12 | Banzhaf m.fl. (2016). Defining and simulating open-ended novelty: requirements, guideline… | post (gissad) | – | [doi](https://doi.org/10.1007/s12064-016-0229-7) |  |
 | ‡ | `barnes-2014` | 15 | Barnes m.fl. (2014). Priority-Flood: An Optimal Depression-Filling and Watershed-Labelin… | fulltext | inkommande | [doi](https://doi.org/10.1016/j.cageo.2013.04.024) | maskingranskad 6 dec: stämmer |
 | † | `baron-2019` | 17 | Bar-On & Milo (2019). The global mass and average rate of rubisco | fulltext | – | [doi](https://doi.org/10.1073/pnas.1816654116) |  |
@@ -133,6 +136,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `botkin-1972ibm` | 10 | Botkin m.fl. (1972). Rationale, Limitations, and Assumptions of a Northeastern Forest Gr… | sammanfattning (gissad) | – | [doi](https://doi.org/10.1147/rd.162.0101) |  |
 | † | `box-1976` | 01 | Box (1976). Science and statistics | post (gissad) | – | [doi](https://doi.org/10.1080/01621459.1976.10480949) |  |
 | † | `box-1979` | 01 | Box (1979). Robustness in the strategy of scientific model building | post (gissad) | – | [doi](https://doi.org/10.1016/B978-0-12-438150-6.50018-2) |  |
+| ‡ | `bracis-2015` | 22 | Bracis m.fl. (2015). Memory Effects on Movement Behavior in Animal Foraging | fulltext | inkommande | [doi](https://doi.org/10.1371/journal.pone.0136057) |  |
 | † | `braitenberg-1984` | 09 | Braitenberg (1984). Vehicles: Experiments in Synthetic Psychology | post (gissad) | – |  |  |
 | † | `braun-2013` | 13 | Braun & Willett (2013). A Very Efficient O(n), Implicit and Parallel Method to Solve the St… | post | – | [doi](https://doi.org/10.1016/j.geomorph.2012.10.008) |  |
 | † | `bremer-1990` | 11 | Bremer (1990). SimEarth: The Living Planet. User Manual | post (gissad) | – |  |  |
@@ -140,6 +144,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `briggs-1912` | 15 | Briggs & Shantz (1912). The Wilting Coefficient for Different Plants and Its Indirect Deter… | fulltext | – | [doi](https://doi.org/10.5962/bhl.title.64958) |  |
 | † | `briggs-1914` | 17 | Briggs & Shantz (1914). Relative Water Requirement of Plants | fulltext | – | [url](https://archive.org/details/in.ernet.dli.2015.41347) |  |
 | † | `brody-1945` | 20 | Brody (1945). Bioenergetics and Growth | fulltext | – |  | maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad |
+| ‡ | `brooks-1986` | 22 | Brooks (1986). A robust layered control system for a mobile robot | fulltext | inkommande | [doi](https://doi.org/10.1109/JRA.1986.1087032) |  |
 | ‡ | `brouwer-1962` | 18 | Brouwer (1962). Nutritive influences on the distribution of dry matter in the plant | fulltext | inkommande | [doi](https://doi.org/10.18174/njas.v10i5.17581) | maskingranskad 6 dec (omg. 2): stämmer |
 | † | `budyko-1974` | 15 | Budyko (1974). Climate and Life | post | – |  |  |
 | ‡ | `bullock-2017` | 19 | Bullock m.fl. (2017). A synthesis of empirical plant dispersal kernels | fulltext | inkommande | [doi](https://doi.org/10.1111/1365-2745.12666) | maskingranskad 6 dec (omg. 3): stämmer |
@@ -154,6 +159,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `chan-2020` | 12 | Chan (2020). Lenia and Expanded Universe | sammanfattning (gissad) | inkommande | [doi](https://doi.org/10.1162/isal_a_00297) | maskingranskad 6 dec: stämmer |
 | † | `chapin-2003` | 17 | Chapin (2003). Effects of Plant Traits on Ecosystem and Regional Processes: a Conc… | hamtverktyg | – | [doi](https://doi.org/10.1093/aob/mcg041) |  |
 | † | `chapin-2011` | 16 | Chapin m.fl. (2011). Principles of Terrestrial Ecosystem Ecology | post | – | [doi](https://doi.org/10.1007/978-1-4419-9504-9) |  |
+| † | `charnov-1976` | 22 | Charnov (1976). Optimal foraging, the marginal value theorem | post | – | [doi](https://doi.org/10.1016/0040-5809(76)90040-X) |  |
 | † | `chesson-2000` | 19 | Chesson (2000). Mechanisms of Maintenance of Species Diversity | sammanfattning | – | [doi](https://doi.org/10.1146/annurev.ecolsys.31.1.343) |  |
 | ‡ | `chirichella-2021` | 20 | Chirichella m.fl. (2021). Dentition and body condition: tooth wear as a correlate of weight l… | fulltext | inkommande | [doi](https://doi.org/10.1186/s12983-021-00433-w) | maskingranskad 6 dec (omg. 4): stämmer |
 | † | `christensen-1995` | 13 | Christensen & Mooney (1995). Seismic Velocity Structure and Composition of the Continental Crust… | sammanfattning | – | [doi](https://doi.org/10.1029/95JB00259) |  |
@@ -161,6 +167,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `clark-1998` | 19 | Clark m.fl. (1998). Reid's Paradox of Rapid Plant Migration: Dispersal theory and inter… | fulltext | inkommande | [doi](https://doi.org/10.2307/1313224) | maskingranskad 6 dec (omg. 3): stämmer |
 | † | `clark-2007` | 19 | Clark m.fl. (2007). Are Plant Populations Seed Limited? A Critique and Meta-Analysis of… | sammanfattning | – | [doi](https://doi.org/10.1086/518565) |  |
 | † | `cliff-1999` | 11 | Cliff & Grand (1999). The Creatures Global Digital Ecosystem | sammanfattning (gissad) | – | [doi](https://doi.org/10.1162/106454699568683) |  |
+| † | `codling-2008` | 22 | Codling m.fl. (2008). Random walk models in biology | sammanfattning | – | [doi](https://doi.org/10.1098/rsif.2008.0014) |  |
 | † | `collalti-2019` | 17 | Collalti & Prentice (2019). Is NPP proportional to GPP? Waring's hypothesis 20 years on | sammanfattning | – | [doi](https://doi.org/10.1093/treephys/tpz034) |  |
 | † | `comita-2014` | 19 | Comita m.fl. (2014). Testing predictions of the Janzen--Connell hypothesis: a meta-analy… | fulltext | – | [doi](https://doi.org/10.1111/1365-2745.12232) |  |
 | ‡ | `cook-2004` | 07 | Cook (2004). Universality in Elementary Cellular Automata | sammanfattning (gissad) | inkommande | [doi](https://doi.org/10.25088/ComplexSystems.15.1.1) | maskingranskad 6 dec: stämmer |
@@ -194,6 +201,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `dolman-2014` | 14 | Dolman m.fl. (2014). Fifty years since Monteith's 1965 seminal paper: the emergence of g… | sammanfattning | – | [doi](https://doi.org/10.1002/eco.1505) |  |
 | ‡ | `dolson-2019` | 12 | Dolson m.fl. (2019). The MODES Toolbox: Measurements of Open-Ended Dynamics in Evolving … | post (gissad) | inkommande | [doi](https://doi.org/10.1162/artl_a_00280) | maskingranskad 6 dec: stämmer |
 | ‡ | `donohue-2007` | 15 | Donohue m.fl. (2007). On the Importance of Including Vegetation Dynamics in Budyko's Hydr… | fulltext | inkommande | [doi](https://doi.org/10.5194/hess-11-983-2007) | maskingranskad 6 dec: stämmer |
+| † | `dorfman-2022` | 22 | Dorfman m.fl. (2022). A guide to area-restricted search: a foundational foraging behaviour | fulltext | – | [doi](https://doi.org/10.1111/brv.12883) |  |
 | † | `doughty-2016` | 16 | Doughty m.fl. (2016). Global nutrient transport in a world of giants | hamtverktyg | – | [doi](https://doi.org/10.1073/pnas.1502549112) |  |
 | ‡ | `drepper-2007` | 04 | Drepper (2007). What Every Programmer Should Know About Memory | post (gissad) | inkommande | [url](https://www.akkadia.org/drepper/cpumemory.pdf) | maskingranskad 6 dec: stämmer |
 | † | `dunne-1970` | 15 | Dunne & Black (1970). Partial Area Contributions to Storm Runoff in a Small New England W… | sammanfattning | – | [doi](https://doi.org/10.1029/WR006i005p01296) |  |
@@ -202,16 +210,20 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `earle-2019` | 13 | Earle (2019). Physical Geology | fulltext | – | [url](https://opentextbc.ca/physicalgeology2ed/) |  |
 | † | `ebert-2003` | 02 | Ebert m.fl. (2003). Texturing and Modeling: A Procedural Approach | post (gissad) | – |  |  |
 | † | `edgeloe-2022` | 17 | Edgeloe m.fl. (2022). Extensive polyploid clonality was a successful strategy for seagras… | fulltext | – | [doi](https://doi.org/10.1098/rspb.2022.0538) |  |
+| ‡ | `edwards-2007` | 22 | Edwards m.fl. (2007). Revisiting L'evy flight search patterns of wandering albatrosses, b… | fulltext | inkommande | [doi](https://doi.org/10.1038/nature06199) |  |
 | † | `ehleringer-1977` | 17 | Ehleringer & Björkman (1977). Quantum Yields for COtextsubscript2 Uptake in Ctextsubscript3 and C… | sammanfattning | – | [doi](https://doi.org/10.1104/pp.59.1.86) |  |
+| † | `elgar-1989` | 22 | Elgar (1989). Predator vigilance and group size in mammals and birds: a critical … | sammanfattning | – | [doi](https://doi.org/10.1111/j.1469-185X.1989.tb00636.x) |  |
 | ‡ | `eloy-2011` | 18 | Eloy (2011). Leonardo's Rule, Self-Similarity, and Wind-Induced Stresses in Trees | fulltext | inkommande | [doi](https://doi.org/10.1103/PhysRevLett.107.258101) | maskingranskad 6 dec (omg. 2): anmärkning, rättad eller noterad |
 | ‡ | `elser-2007` | 16 | Elser m.fl. (2007). Global analysis of nitrogen and phosphorus limitation of primary pr… | fulltext | inkommande | [doi](https://doi.org/10.1111/j.1461-0248.2007.01113.x) | maskingranskad 6 dec: anmärkning, rättad eller noterad |
 | † | `erisman-2008` | 16 | Erisman m.fl. (2008). How a century of ammonia synthesis changed the world | fulltext | – | [doi](https://doi.org/10.1038/ngeo325) |  |
+| † | `etienne-2004` | 22 | Etienne & Jeffery (2004). Path integration in mammals | sammanfattning | – | [doi](https://doi.org/10.1002/hipo.10173) |  |
 | † | `fabian-2018` | 04 | Fabian (2018). Data-Oriented Design: Software Engineering for Limited Resources an… | post (gissad) | – | [url](https://www.dataorienteddesign.com/dodbook/) |  |
 | † | `fatichi-2012` | 14 | Fatichi m.fl. (2012). Investigating Interannual Variability of Precipitation at the Globa… | sammanfattning | – | [doi](https://doi.org/10.1175/JCLI-D-11-00356.1) |  |
 | † | `feng-2013` | 14 | Feng & Fu (2013). Expansion of global drylands under a warming climate | fulltext | – | [doi](https://doi.org/10.5194/acp-13-10081-2013) |  |
 | † | `fiedler-2004` | 02 | Fiedler (2004). Fix Your Timestep! | post (gissad) | – | [url](https://gafferongames.com/post/fix_your_timestep/) |  |
 | † | `field-1998` | 17 | Field m.fl. (1998). Primary Production of the Biosphere: Integrating Terrestrial and Oc… | fulltext | – | [doi](https://doi.org/10.1126/science.281.5374.237) |  |
 | † | `fischer-2002` | 21 | Fischer m.fl. (2002). Basic limb kinematics of small therian mammals | post | – |  |  |
+| ‡ | `fischer-2011` | 22 | Fischer & Zinner (2011). Communication and Cognition in Primate Group Movement | fulltext | inkommande | [doi](https://doi.org/10.1007/s10764-011-9542-7) |  |
 | ‡ | `fisher-2018` | 10 | Fisher m.fl. (2018). Vegetation Demographics in Earth System Models: A Review of Progres… | post (gissad) | inkommande | [doi](https://doi.org/10.1111/gcb.13910) | maskingranskad 6 dec: stämmer |
 | † | `fishkind-1993` | 11 | Fishkind (1993). SimLife | post (gissad) | – | [url](https://www.atarimagazines.com/compute/issue155/93_SimLife.php) |  |
 | ‡ | `floudas-2012` | 19 | Floudas m.fl. (2012). The Paleozoic Origin of Enzymatic Lignin Decomposition Reconstructe… | fulltext | inkommande | [doi](https://doi.org/10.1126/science.1221748) | maskingranskad 6 dec (omg. 3): stämmer |
@@ -297,6 +309,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `jenson-1988` | 15 | Jenson & Domingue (1988). Extracting Topographic Structure from Digital Elevation Data for Ge… | fulltext | – |  |  |
 | † | `judson-1994` | 10 | Judson (1994). The rise of the individual-based model in ecology | post (gissad) | – | [doi](https://doi.org/10.1016/0169-5347(94)90225-9) |  |
 | ‡ | `kahl-2017` | 19 | Kahl m.fl. (2017). Wood decay rates of 13 temperate tree species in relation to wood p… | fulltext | inkommande | [doi](https://doi.org/10.1016/j.foreco.2017.02.012) | maskingranskad 6 dec (omg. 3): stämmer |
+| † | `kareiva-1983` | 22 | Kareiva & Shigesada (1983). Analyzing insect movement as a correlated random walk | post | – | [doi](https://doi.org/10.1007/BF00379695) |  |
 | † | `king-1990` | 18 | King (1990). The Adaptive Significance of Tree Height | sammanfattning | – | [doi](https://doi.org/10.1086/285075) |  |
 | † | `kingsolver-2001` | 19 | Kingsolver m.fl. (2001). The Strength of Phenotypic Selection in Natural Populations | sammanfattning | – | [doi](https://doi.org/10.1086/319193) |  |
 | ‡ | `kingsolver-2012` | 19 | Kingsolver m.fl. (2012). Synthetic analyses of phenotypic selection in natural populations: … | fulltext | inkommande | [doi](https://doi.org/10.1007/s10682-012-9563-5) | maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad |
@@ -320,6 +333,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `langton-1989` | 07 | Langton (1989). Artificial Life: Proceedings of an Interdisciplinary Workshop on th… | post (gissad) | – |  |  |
 | ‡ | `langton-1990` | 07 | Langton (1990). Computation at the Edge of Chaos: Phase Transitions and Emergent Co… | fulltext (gissad) | inkommande | [doi](https://doi.org/10.1016/0167-2789(90)90064-V) | maskingranskad 6 dec: stämmer |
 | † | `larman-2003` | 27 | Larman & Basili (2003). Iterative and incremental development: a brief history | post (gissad) | – | [doi](https://doi.org/10.1109/MC.2003.1204375) |  |
+| ‡ | `laundre-2010` | 22 | Laundre m.fl. (2010). The Landscape of Fear: Ecological Implications of Being Afraid | fulltext | inkommande | [doi](https://doi.org/10.2174/1874213001003030001) |  |
 | † | `law-2015` | 05 | Law (2015). Simulation Modeling and Analysis | post (gissad) | – |  |  |
 | † | `lebauer-2008` | 16 | LeBauer & Treseder (2008). Nitrogen Limitation of Net Primary Productivity in Terrestrial Ecos… | fulltext | – | [doi](https://doi.org/10.1890/06-2057.1) |  |
 | † | `lee-1991` | 20 | Lee m.fl. (1991). Growth, weaning and maternal investment from a comparative perspective | sammanfattning | – | [doi](https://doi.org/10.1111/j.1469-7998.1991.tb03804.x) |  |
@@ -334,6 +348,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `levins-1966` | 01 | Levins (1966). The strategy of model building in population biology | post (gissad) | – | [url](https://www.jstor.org/stable/27836590) |  |
 | † | `levy-1992` | 08 | Levy (1992). Artificial Life: The Quest for a New Creation | post (gissad) | – |  |  |
 | † | `likens-1970` | 16 | Likens m.fl. (1970). Effects of Forest Cutting and Herbicide Treatment on Nutrient Budge… | sammanfattning | – | [doi](https://doi.org/10.2307/1942440) |  |
+| ‡ | `lima-1990` | 22 | Lima & Dill (1990). Behavioral decisions made under the risk of predation: a review and… | fulltext | inkommande | [doi](https://doi.org/10.1139/z90-092) |  |
 | † | `linder-2018` | 18 | Linder m.fl. (2018). Global grass (Poaceae) success underpinned by traits facilitating c… | sammanfattning | – | [doi](https://doi.org/10.1111/brv.12388) |  |
 | † | `lindstedt-1981` | 20 | Lindstedt & Calder (1981). Body Size, Physiological Time, and Longevity of Homeothermic Animals | sammanfattning | – | [doi](https://doi.org/10.1086/412080) |  |
 | † | `lorenz-1963` | 01 | Lorenz (1963). Deterministic nonperiodic flow | post (gissad) | – | [doi](https://doi.org/10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2) |  |
@@ -354,10 +369,13 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `mccree-1970` | 17 | McCree (1970). An equation for the respiration of white clover plants grown under … | post | – |  |  |
 | † | `mcdonnell-2009` | 15 | McDonnell (2009). Classics in Physical Geography Revisited: Hewlett, J. D. and Hibber… | fulltext | – | [doi](https://doi.org/10.1177/0309133309338118) |  |
 | ‡ | `mcdowell-2008` | 19 | McDowell m.fl. (2008). Mechanisms of plant survival and mortality during drought: why do s… | fulltext | inkommande | [doi](https://doi.org/10.1111/j.1469-8137.2008.02436.x) | maskingranskad 6 dec (omg. 3): stämmer |
+| † | `mcfarland-1975` | 22 | McFarland & Sibly (1975). The behavioural final common path | sammanfattning | – | [doi](https://doi.org/10.1098/rstb.1975.0009) |  |
 | † | `mcgill-2006` | 04 | McGill m.fl. (2006). Rebuilding community ecology from functional traits | post (gissad) | – | [doi](https://doi.org/10.1016/j.tree.2006.02.002) |  |
 | † | `mckinnon-2013` | 14 | McKinnon m.fl. (2013). The Spatial Structure of the Annual Cycle in Surface Temperature: A… | sammanfattning | – | [doi](https://doi.org/10.1175/JCLI-D-13-00021.1) |  |
 | † | `meentemeyer-1978` | 16 | Meentemeyer (1978). Macroclimate and Lignin Control of Litter Decomposition Rates | sammanfattning | – | [doi](https://doi.org/10.2307/1936576) |  |
+| ‡ | `merkle-2014` | 22 | Merkle m.fl. (2014). A memory-based foraging tactic reveals an adaptive mechanism for re… | fulltext | inkommande | [doi](https://doi.org/10.1111/ele.12294) |  |
 | † | `meyer-1992` | 05 | Meyer (1992). Applying ``design by contract'' | post (gissad) | – | [doi](https://doi.org/10.1109/2.161279) |  |
+| † | `mink-1981` | 22 | Mink m.fl. (1981). Ratio of central nervous system to body metabolism in vertebrates: … | sammanfattning | – | [doi](https://doi.org/10.1152/ajpregu.1981.241.3.R203) |  |
 | † | `mitchell-1993` | 07 | Mitchell m.fl. (1993). Revisiting the Edge of Chaos: Evolving Cellular Automata to Perform… | fulltext (gissad) | – |  |  |
 | † | `mitchell-1996` | 08 | Mitchell (1996). An Introduction to Genetic Algorithms | post (gissad) | – | [doi](https://doi.org/10.7551/mitpress/3927.001.0001) |  |
 | † | `mokany-2006` | 18 | Mokany m.fl. (2006). Critical analysis of root:shoot ratios in terrestrial biomes | sammanfattning | – | [doi](https://doi.org/10.1111/j.1365-2486.2005.001043.x) |  |
@@ -369,6 +387,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `montgomery-2007` | 16 | Montgomery (2007). Soil erosion and agricultural sustainability | hamtverktyg | – | [doi](https://doi.org/10.1073/pnas.0611508104) |  |
 | † | `moorcroft-2001` | 10 | Moorcroft m.fl. (2001). A Method for Scaling Vegetation Dynamics: The Ecosystem Demography … | post (gissad) | – | [doi](https://doi.org/10.1890/0012-9615(2001)071[0557:amfsvd]2.0.co;2) |  |
 | ‡ | `mooshammer-2014` | 16 | Mooshammer m.fl. (2014). Adjustment of microbial nitrogen use efficiency to carbon:nitrogen … | fulltext | inkommande | [doi](https://doi.org/10.1038/ncomms4694) | maskingranskad 6 dec: anmärkning, rättad eller noterad |
+| † | `moran-2015` | 22 | Moran m.fl. (2015). The energetic cost of vision and the evolution of eyeless Mexican c… | fulltext | – | [doi](https://doi.org/10.1126/sciadv.1500363) |  |
 | † | `mordvintsev-2020` | 12 | Mordvintsev m.fl. (2020). Growing Neural Cellular Automata | fulltext (gissad) | – | [doi](https://doi.org/10.23915/distill.00023) |  |
 | † | `mullerlandau-2006` | 18 | Muller-Landau m.fl. (2006). Testing metabolic ecology theory for allometric scaling of tree siz… | sammanfattning | – | [doi](https://doi.org/10.1111/j.1461-0248.2006.00904.x) |  |
 | † | `mullerlandau-2010` | 19 | Muller-Landau (2010). The tolerance--fecundity trade-off and the maintenance of diversity… | sammanfattning | – | [doi](https://doi.org/10.1073/pnas.0911637107) |  |
@@ -494,12 +513,15 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `thompson-1979` | 19 | Thompson & Grime (1979). Seasonal Variation in the Seed Banks of Herbaceous Species in Ten C… | sammanfattning | – | [doi](https://doi.org/10.2307/2259220) |  |
 | † | `thomson-2011` | 19 | Thomson m.fl. (2011). Seed dispersal distance is more strongly correlated with plant heig… | sammanfattning | – | [doi](https://doi.org/10.1111/j.1365-2745.2011.01867.x) |  |
 | † | `thornley-2011` | 17 | Thornley (2011). Plant growth and respiration re-visited: maintenance respiration de… | fulltext | – | [doi](https://doi.org/10.1093/aob/mcr238) |  |
+| † | `tinbergen-1951` | 22 | Tinbergen (1951). The Study of Instinct | post | – |  |  |
+| † | `tolman-1948` | 22 | Tolman (1948). Cognitive maps in rats and men | fulltext | – | [doi](https://doi.org/10.1037/h0061626) |  |
 | † | `trenberth-2003` | 14 | Trenberth m.fl. (2003). The Changing Character of Precipitation | sammanfattning | – | [doi](https://doi.org/10.1175/BAMS-84-9-1205) |  |
 | † | `tufte-1983` | 02 | Tufte (1983). The Visual Display of Quantitative Information | post (gissad) | – |  |  |
 | † | `turnbull-2000` | 19 | Turnbull m.fl. (2000). Are plant populations seed-limited? A review of seed sowing experim… | sammanfattning | – | [doi](https://doi.org/10.1034/j.1600-0706.2000.880201.x) |  |
 | † | `twarakavi-2009` | 15 | Twarakavi m.fl. (2009). An Objective Analysis of the Dynamic Nature of Field Capacity | sammanfattning | – | [doi](https://doi.org/10.1029/2009WR007944) |  |
 | ‡ | `uden-1982` | 20 | Uden & Van Soest (1982). Comparative digestion of timothy (emphPhleum pratense) fibre by rum… | fulltext | inkommande | [doi](https://doi.org/10.1079/BJN19820035) | maskingranskad 6 dec (omg. 4): stämmer |
 | ‡ | `varelalasheras-2011` | 21 | Varela-Lasheras m.fl. (2011). Breaking evolutionary and pleiotropic constraints in mammals: On sl… | fulltext | inkommande | [doi](https://doi.org/10.1186/2041-9139-2-11) | maskingranskad 6 dec (omg. 5): stämmer |
+| † | `veilleux-2014` | 22 | Veilleux & Kirk (2014). Visual Acuity in Mammals: Effects of Eye Size and Ecology | sammanfattning | – | [doi](https://doi.org/10.1159/000357830) |  |
 | † | `venable-2007` | 19 | Venable (2007). Bet Hedging in a Guild of Desert Annuals | sammanfattning | – | [doi](https://doi.org/10.1890/06-1495) |  |
 | ‡ | `vicsek-1995` | 09 | Vicsek m.fl. (1995). Novel Type of Phase Transition in a System of Self-Driven Particles | post (gissad) | inkommande | [doi](https://doi.org/10.1103/PhysRevLett.75.1226) | maskingranskad 6 dec: stämmer |
 | † | `vilcek-2016` | 14 | Vilček m.fl. (2016). Minimal change of thermal continentality in Slovakia within the per… | fulltext | – | [doi](https://doi.org/10.5194/esd-7-735-2016) |  |
@@ -511,6 +533,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `vonneumann-1951` | 07 | von Neumann (1951). The General and Logical Theory of Automata | post (gissad) | – |  |  |
 | † | `vonneumann-1966` | 07 | von Neumann (1966). Theory of Self-Reproducing Automata | fulltext (gissad) | – |  |  |
 | † | `walker-1976` | 16 | Walker & Syers (1976). The fate of phosphorus during pedogenesis | post | – | [doi](https://doi.org/10.1016/0016-7061(76)90066-5) |  |
+| ‡ | `walls-1942` | 22 | Walls (1942). The Vertebrate Eye and Its Adaptive Radiation | fulltext | inkommande |  |  |
 | † | `walter-1950` | 09 | Walter (1950). An Imitation of Life | post (gissad) | – | [doi](https://doi.org/10.1038/scientificamerican0550-42) |  |
 | † | `wang-2019` | 12 | Wang m.fl. (2019). Paired Open-Ended Trailblazer (POET): Endlessly Generating Increasi… | sammanfattning (gissad) | – |  |  |
 | † | `wanner-1995` | 25 | Wanner m.fl. (1995). On the derivation of kernels for kernel-driven models of bidirectio… | post | – |  |  |
@@ -648,4 +671,4 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 
 ## Poster som ingen text citerar
 
-`adair-2008`, `adami-2000`, `aguilar-2014`, `aharonson-2001`, `amthor-2000`, `anderson-1999`, `andreassian-2019`, `anten-2005`, `arnaudhaond-2012`, `asner-2003`, `augustine-2001`, `batjes-1996`, `beck-2018`, `berg-1993`, `berry-1978`, `berry-2004`, `blottner-1990`, `bobbink-2010`, `boehm-1981`, `bouwman-2013`, `bradford-2016`, `briggs-1913`, `bugmann-2001`, `byl-1989`, `carlson-1984`, `castronova-2005`, `channon-2006`, `chapin-1990`, `chow-1959`, `codd-1968`, `colwell-2008`, `conrad-1941`, `conrad-1946`, `cowan-1977`, `damuth-2011`, `davidowitz-2002`, `delucia-2007`, `dentener-2006`, `donald-1968`, `downing-2006`, `dybzinski-2011`, `ehleringer-1997`, `ellis-1979`, `enquist-1998`, `evenson-2003`, `fox-1985`, `frank-1994`, `frank-1997`, `gende-2002`, `gleeson-2016`, `gorczynski-1920`, `grand-1996`, `grand-1998`, `grand-2000`, `gutschick-1981`, `hack-1957`, `hack-1960`, `harberd-1961`, `hardin-1968`, `harel-2016`, `harper-1977`, `hartig-2011`, `hedden-2003`, `hendry-1993`, `hewlett-1967`, `hoeks-2021`, `hoffman-2014`, `holland-1995`, `holloway-2002`, `horton-1945`, `howard-1994`, `huxman-2004`, `iriartediaz-2002`, `jenkinson-1977`, `jetz-2004`, `jobbagy-2000`, `johanson-2018`, `karakotsios-1992`, `kays-1974`, `kelley-1988`, `kemeny-1955`, `kingsland-1985`, `kious-1996`, `kirchner-1989`, `klimes-1997`, `knapp-2001`, `komosinski-1999`, `koppen-1884`, `koppen-1900`, `koppen-2011`, `koppes-2009`, `kozlowski-2004`, `lambers-2008`, `lawson-2014`, `lemoine-1998`, `lenski-1999`, `lenton-2001`, `li-2001`, `lindsay-2006`, `lipson-2000`, `long-2006`, `lonsdale-1990`, `mandelbrot-1968`, `mandelbrot-1982`, `manning-1891`, `manzoni-2010`, `mark-1984`, `mcmahon-1975`, `mcnaughton-1997`, `melillo-1982`, `middleton-1997`, `miller-1986`, `minamino-2014`, `minchin-2005`, `mock-2008`, `monteith-1972`, `montgomery-2002`, `mooney-1998`, `moritz-2000`, `morvanbertrand-2001`, `nagy-2005`, `naiman-2002`, `nasa-2025`, `niklas-1994`, `noaa-1976`, `ocallaghan-1984`, `oki-2006`, `pacala-1996`, `parton-2007`, `pavlis-2012`, `peng-1999`, `penningdevries-1974`, `penningdevries-1975`, `perron-2009`, `pesavento-1995`, `planchon-2002`, `polis-1996`, `pollock-1991`, `prescott-1951`, `rendell-2002`, `richards-1943`, `richardson-1981`, `ricklefs-2008`, `rigon-1996`, `roering-1999`, `rosenblatt-1994`, `ruimy-1994`, `ruimy-1999`, `ryan-1997`, `ryan-2006`, `saugier-2001`, `sausen-1988`, `saxton-2006`, `sayles-1978`, `scheffer-1995`, `schenk-2002b`, `schlesinger-2014`, `schwember-2019`, `secor-2009`, `segal-2005`, `shugart-1984`, `sinclair-1984`, `smhi-nd`, `smil-2001`, `smith-1999`, `soros-2014`, `stanley-2019b`, `steduto-2007`, `stefan-2018`, `sterner-2002`, `strahler-1957`, `tanner-1983`, `tcherkez-2006`, `thornley-1970`, `thornley-1972`, `trenberth-2007`, `turcotte-1997`, `turcotte-2002`, `uchmanski-1996`, `vanandel-1983`, `vangroenendael-1996`, `veihmeyer-1931`, `vitousek-1975`, `vitousek-1991`, `vitousek-2010`, `vonwehrden-2012`, `voss-1985`, `voss-1988`, `walker-2016`, `wang-2006`, `watt-1947`, `weaver-1926`, `west-1999`, `westoby-1984`, `whipple-1999`, `white-1993`, `whittaker-1975`, `whittaker-1975b`, `wiegand-2003`, `wilke-2001`, `wilks-1999`, `williams-2024`, `winter-1998`, `winter-2005`, `wolf-2013`, `wright-1990`, `yedid-2002`, `zhang-2004`, `zhu-2010`, `zomer-2022`
+`adair-2008`, `adami-2000`, `aguilar-2014`, `aharonson-2001`, `amthor-2000`, `anderson-1999`, `andreassian-2019`, `anten-2005`, `arnaudhaond-2012`, `asner-2003`, `augustine-2001`, `batjes-1996`, `beck-2018`, `benhamou-2007`, `berg-1993`, `berry-1978`, `berry-2004`, `blottner-1990`, `bobbink-2010`, `boehm-1981`, `bouwman-2013`, `bradford-2016`, `briggs-1913`, `bugmann-2001`, `byl-1989`, `carlson-1984`, `castronova-2005`, `channon-2006`, `chapin-1990`, `chow-1959`, `cluttonbrock-1999`, `codd-1968`, `colwell-2008`, `conrad-1941`, `conrad-1946`, `cowan-1977`, `damuth-2011`, `davidowitz-2002`, `delucia-2007`, `dentener-2006`, `donald-1968`, `downing-2006`, `dybzinski-2011`, `ehleringer-1997`, `ellis-1979`, `enquist-1998`, `evenson-2003`, `fagan-2013`, `fox-1985`, `frank-1994`, `frank-1997`, `gende-2002`, `gleeson-2016`, `gorczynski-1920`, `grand-1996`, `grand-1998`, `grand-2000`, `gutschick-1981`, `hack-1957`, `hack-1960`, `harberd-1961`, `hardin-1968`, `harel-2016`, `harper-1977`, `hartig-2011`, `hedden-2003`, `hendry-1993`, `hewlett-1967`, `hoeks-2021`, `hoffman-2014`, `holland-1995`, `holloway-2002`, `horton-1945`, `howard-1994`, `huxman-2004`, `iriartediaz-2002`, `jenkinson-1977`, `jetz-2004`, `jobbagy-2000`, `johanson-2018`, `karakotsios-1992`, `kays-1974`, `kelley-1988`, `kemeny-1955`, `kingsland-1985`, `kious-1996`, `kirchner-1989`, `klimes-1997`, `knapp-2001`, `komosinski-1999`, `koppen-1884`, `koppen-1900`, `koppen-2011`, `koppes-2009`, `kozlowski-2004`, `lambers-2008`, `lawson-2014`, `lemoine-1998`, `lenski-1999`, `lenton-2001`, `li-2001`, `lindsay-2006`, `lipson-2000`, `long-2006`, `lonsdale-1990`, `mandelbrot-1968`, `mandelbrot-1982`, `manning-1891`, `manzoni-2010`, `mark-1984`, `mcmahon-1975`, `mcnaughton-1997`, `melillo-1982`, `middleton-1997`, `miller-1986`, `minamino-2014`, `minchin-2005`, `mock-2008`, `monteith-1972`, `montgomery-2002`, `mooney-1998`, `moritz-2000`, `morvanbertrand-2001`, `nagy-2005`, `naiman-2002`, `nasa-2025`, `niklas-1994`, `niven-2008`, `noaa-1976`, `ocallaghan-1984`, `oki-2006`, `olson-2015`, `pacala-1996`, `parton-2007`, `pavlis-2012`, `peng-1999`, `penningdevries-1974`, `penningdevries-1975`, `perron-2009`, `pesavento-1995`, `planchon-2002`, `polis-1996`, `pollock-1991`, `prescott-1951`, `pulliam-1973`, `rendell-2002`, `richards-1943`, `richardson-1981`, `ricklefs-2008`, `rigon-1996`, `roering-1999`, `rosenblatt-1994`, `ruimy-1994`, `ruimy-1999`, `ryan-1997`, `ryan-2006`, `saugier-2001`, `sausen-1988`, `saxton-2006`, `sayles-1978`, `scheffer-1995`, `schenk-2002b`, `schlesinger-2014`, `schwember-2019`, `secor-2009`, `segal-2005`, `shugart-1984`, `sinclair-1984`, `smhi-nd`, `smil-2001`, `smith-1999`, `soros-2014`, `stanley-2019b`, `steduto-2007`, `stefan-2018`, `sterner-2002`, `strahler-1957`, `tanner-1983`, `tcherkez-2006`, `thornley-1970`, `thornley-1972`, `trenberth-2007`, `turchin-1998`, `turcotte-1997`, `turcotte-2002`, `uchmanski-1996`, `vanandel-1983`, `vangroenendael-1996`, `veihmeyer-1931`, `vitousek-1975`, `vitousek-1991`, `vitousek-2010`, `vonwehrden-2012`, `voss-1985`, `voss-1988`, `walker-2016`, `wang-2006`, `watt-1947`, `weaver-1926`, `west-1999`, `westoby-1984`, `whipple-1999`, `white-1993`, `whittaker-1975`, `whittaker-1975b`, `wiegand-2003`, `wilke-2001`, `wilks-1999`, `williams-2024`, `winter-1998`, `winter-2005`, `wolf-2013`, `wright-1990`, `yedid-2002`, `zhang-2004`, `zhu-2010`, `zomer-2022`

@@ -626,3 +626,594 @@ som redan vann förra ticken.
 - Kareiva & Shigesada 1983 och Turchin 1998, korrelerad slumpvandring;
 - Charnov 1976, marginalvärdessatsen;
 - O'Keefe och Moser om plats- och rutnätsceller, om rumsminnet ska nämnas.
+
+
+---
+
+# Kapitel 22 (sinnen och beslut): källunderlag
+
+*Källpass 6 december 2026. Kapitlet: `book/chapters/22-senses-and-decisions.tex`
+(381 rader, läget vid 0424). Underlag: `book/material/22-senses-and-decisions.md`,
+`docs/synens-axlar.md`. Arbetsfiler: `k22/` (cr = Crossref-poster och
+biblioteksposter, oa = OpenAlex-poster, pdf = hämtade pdf:er, txt = textlager
+ur dem (OCR för brooks-1986 och lima-1990, som är bildskanningar), reftxt =
+textlager ur pdf:er som redan låg i `refs/`, `dl/abstracts.txt` =
+sammanfattningarna ur Crossref/OpenAlex, `dl/PMC*.xml` = fulltext ur Europe
+PMC:s REST-tjänst, `hamtlogg.tsv` = varje hämtförsök med http-kod).*
+
+Läsnivåerna inom hakparentes efter varje påstående:
+[läst i fulltext], [läst sammanfattningen], [bara bibliografiskt belagd],
+[egen räkning], [andra hand], [ej verifierat mot källan].
+
+**Om hämtningen.** Allt har gått med klientnamnet `kallpass/1.0
+(bibliographic check)`, en begäran per adress. Spärrade värdar (403/429/
+botkontroll) är noterade och lämnade; listan står sist. Inga arkivkopior,
+speglar eller kurssidor har använts. Tre artiklar (banks-2015, moran-2015,
+dorfman-2022) är lästa som fulltext-XML ur Europe PMC:s REST-tjänst
+(`…/webservices/rest/PMCxxxx/fullTextXML`), eftersom pdf-värdarna spärrade;
+de har alltså ingen sparad pdf. Tolman 1948 är läst i York-universitetets
+transkription (Classics in the History of Psychology, html med originalets
+sidbrytningar), också utan pdf. Brooks är läst i MIT-memot (A.I. Memo 864,
+september 1985, från författarens egen sida), inte i tidskriftens sättning;
+posten gäller tidskriftsartikeln. Olson m.fl. är läst i arXiv-versionen
+(1408.1906v1), Aben m.fl. i författarversionen ur Antwerpens arkiv, Edwards
+m.fl. i författarmanuset ur NERC:s arkiv; sidhänvisningar till dessa tre
+ges därför inte som tidskriftssidor.
+
+---
+
+## 1. Synen
+
+**Synfältet följer levnadssättet.** Walls (1942) sammanfattar äldre
+mätningar: kaninernas optiska axlar ligger "nearly in a straight line", det
+främre kikarfältet hos olika kaniner har uppmätts till 10 till 34 (grader;
+gradtecknet har fallit bort i textlagret), och haren uppskattas ha
+enögda fält på 190° som överlappar både framåt och bakåt (s. 296, efter
+Lindsay Johnson) [läst i fulltext]. Däggdjurens hela synfält går "from 360
+in some rodents through 250 in the dog, to 180° in a man" (s. 297) [läst i
+fulltext]. Hästen: varje öga ser 215°, kikarfältet är 71°, och den kan inte
+närmas obemärkt bakifrån av något större än dess eget huvud när huvudet
+hålls uppe (s. 297) [läst i fulltext]. Kikarfältets bredd enligt Kahmann:
+20° (eller mindre) till 40° hos gnagare, 60–80° hos hovdjur, 120° eller mer
+hos katter och halvapor, högst 140° hos apor och människa; tamkatten 130°
+kikarfält och 287° totalt (s. 297–298) [läst i fulltext]. Rovdjurens axlar
+divergerar bara 4–9° hos kattdjuren (s. 296) [läst i fulltext]. Walls ställer
+"the pursuers and the pursued" mot varandra (s. 296) [läst i fulltext].
+(`walls-1942`; en äldre handbok, men talen är de som fortfarande citeras.)
+
+Banks m.fl. (2015) ger den moderna, kvantitativa versionen: av 42 växtätande
+bytesdjur på land har 36 horisontell pupill, och 26 av 27 bytesdjur har en
+lateralitetsvinkel över 87° (ögonen pekar åt var sitt håll) (avsnittet
+"Horizontally elongated pupils") [läst i fulltext]. Stora
+lateralitetsvinklar ger breda enögda fält med liten kikaröverlappning och
+minsta möjliga blinda zon; bytesdjurens strategi är att upptäcka rovdjur som
+närmar sig längs marken och fly, och de måste samtidigt se tillräckligt
+skarpt framåt för att springa i ojämn terräng (samma avsnitt) [läst i
+fulltext]. Bakhållsjägare med framåtriktade ögon använder stereoseende för
+att bedöma avståndet till bytet (avsnittet om vertikala pupiller) [läst i
+fulltext]. Ögats storlek är ungefär proportionell mot roten ur ögonhöjden
+(texten vid figur 3) [läst i fulltext]. (`banks-2015`.)
+
+**Synskärpan och ögats storlek.** Veilleux & Kirk (2014): i ett urval av 91
+däggdjursarter är ögats axiella längd och synskärpan signifikant positivt
+korrelerade; därutöver hänger högre skärpa ihop med dagaktivitet och med
+rovlevnad sedan ögonstorlek och släktskap kontrollerats [läst
+sammanfattningen]. (`veilleux-2014`.) Kiltie (2000, *Functional Ecology*
+14: 226–234): ögat växer långsammare än kroppen, skärpan snabbare än ögat,
+så att skärpan blir ungefär proportionell mot kroppslängden [läst
+sammanfattningen; ingen post]. Att "små däggdjur ser grovt" följer alltså
+ur ögonstorleken, men källorna säger också att levnadssättet spelar in.
+Något tal på en liten gnagares skärpa har jag inte läst [ej verifierat mot
+källan].
+
+**Sinnen kostar.** Mink m.fl. (1981): friska vuxna av de flesta
+ryggradsdjur använder 2–8 % av basalomsättningen till centrala
+nervsystemet, över 42 arter (3 fiskar, 3 groddjur, 2 kräldjur, 6 fåglar, 28
+däggdjur); undantagen är mycket stora djur, tamdjur och primater [läst
+sammanfattningen]. (`mink-1981`.) Moran m.fl. (2015) mätte det hos mexikansk
+tetra: synens kostnad (ögon plus synloben) är 15 % av viloomsättningen hos
+en ytlevande fisk på 1 g och sjunker till 5 % vid 8,5 g
+(sammanfattningen och resultatavsnittet) [läst i fulltext]. Hjärnans
+syreförbrukning var 1,603 mg O2 per timme och gram våtvikt, ögats 0,525
+(tabell 1) [läst i fulltext]. För en ytfisk på 4 g är hjärnan 0,85 % av
+kroppsvikten och står för 6,50 % av kroppens syrebehov (tabell 1) [läst i
+fulltext], alltså 7,6 gånger kroppens medel per gram [egen räkning:
+6,50/0,85]; ögonen 2,25 % av vikten och 5,56 % av syret, 2,5 gånger [egen
+räkning]. Författarna kallar den dyra nervvävnaden "one hypothesis" för
+grottdjurens synförlust och skriver att synsystemets andel hos ung ytfisk
+(15 %) närmar sig människohjärnans (omkring 20–25 %) (diskussionen, med
+hänvisning till Mink m.fl.) [läst i fulltext]. (`moran-2015`.) Niven &
+Laughlin (2008) är översikten över sinnessystemens energikostnad och
+avvägningen mot nyttan, med näthinnan hos kanin och fluga som mätta fall
+[läst sammanfattningen]. (`niven-2008`.)
+
+Talet "tjugo gånger kroppens medel" har jag inte hittat i något jag läst.
+Det som går att räkna ur källorna ligger lägre: 2–8 % av omsättningen för
+ett organ som hos de flesta däggdjur väger omkring en procent av kroppen
+(den andelen har jag inte läst i någon källa [ej verifierat mot källan]),
+och 7,6 gånger hos fisken ovan [egen räkning].
+
+**Vad ett djur kan se på håll.** Zollner & Lima (1997, *Oikos* 80: 51–60)
+mätte vitfotsmusens "perceptual range", avståndet på vilket den uppfattar
+skog från öppen mark [bara bibliografiskt belagd; ingen post]. Den vore
+rätt jämförelse för modellens 70–120 m och bör hämtas för hand.
+
+## 2. Skymd sikt
+
+**Synfältet som yta i landskapet.** Aben m.fl. (2018): en "viewshed" är
+alla celler i en rasteryta som har fri siktlinje till en punkt; metoden är
+flitigt använd i planering och arkeologi men sällan i ekologi, och av åtta
+ekologiska studier tog bara två hänsyn till djurets synskärpa genom att
+kapa synfältet vid ett tröskelavstånd (sammanfattningen och avsnittet "A
+call for 'viewshed ecology'") [läst i fulltext]. Djurets val av plats är en
+avvägning mellan att se och att vara dold (hänvisning till Camp m.fl. 2012)
+[läst i fulltext; Camp själv andra hand]. (`aben-2018`.) Det är samma
+storhet som modellens siktlinjer räknar; kapitlets modellstycke kan sägas
+göra en viewshed per djur och timme.
+
+**Rädslans landskap.** Laundré m.fl. (2010): rovdjursrisken ritas som
+toppar och dalar över djurets område, och den kan mätas med
+uppgivningstätheter (giving-up densities), vaksamhet och betesspår
+(sammanfattningen) [läst i fulltext]. Hjorthonor i Yellowstone ökade sin
+vaksamhet från 20 % till 47 % av tiden när vargen återinfördes (s. 5, med
+hänvisning till Laundré m.fl. 2001) [läst i fulltext; ursprungsstudien
+andra hand]. Pumor fällde svartsvanshjort längs skogskanter i 73 % av
+fallen mot 6 % i öppen mark (s. 2, efter Laundré & Hernández 2003) [läst i
+fulltext; andra hand]. Browns mått: fläckens avkastning när djuret ger upp
+är summan av ämnesomsättningens, rovdjursriskens och de missade
+tillfällenas kostnad, H = C + P + MOC (s. 2, efter Brown 1988) [läst i
+fulltext; andra hand]. (`laundre-2010`.)
+
+**Vaksamheten och de många ögonen.** Lima & Dill (1990): den vanliga
+iakttagelsen är att individer i en födosökande grupp är vaksamma mindre av
+tiden när gruppen är större, visat hos både däggdjur och fåglar (s. 625)
+[läst i fulltext]. Förklaringen: vaksamheten tar av energiintaget, och fler
+ögon som spanar låter var och en spana mindre utan att gruppens samlade
+vaksamhet lider, förutsatt att alla larmas när någon upptäckt rovdjuret
+(s. 626) [läst i fulltext]. Samma sida varnar för att detaljerna inte är
+säkra. Grannar kan också skymma: stim och flockar betalar tätheten med
+"obstructed vision" (s. 627) [läst i fulltext]. (`lima-1990`.) Elgar
+(1989): Pulliams modell (1973) förutsäger att vaksamheten sjunker med
+gruppstorleken; över femtio studier rapporterar sambandet, men de flesta
+kontrollerar inte störande faktorer (födans täthet, avstånd till skydd,
+sikten i miljön, gruppens sammansättning m.m.) och visar det därför inte
+entydigt [läst sammanfattningen]. (`elgar-1989`; `pulliam-1973` [bara
+bibliografiskt belagd].)
+
+Olson m.fl. (2015) är den artificiella motsvarigheten och passar boken:
+digitala bytesdjur som styrs av evolverade Markovnätverk, under simulerad
+predation. Gemensam vaksamhet räcker för att selektera fram flockbete så
+länge grupperingen inte har en direkt kostnad (konkurrens om föda), också
+när utspädningseffekten kontrolleras; nära besläktade grupper som
+fortplantar sig en enda gång utvecklar vaksamhet lättast
+(sammanfattningen) [läst i fulltext, arXiv-versionen]. De två
+förutsägelserna i "many eyes": individens vaksamhet sjunker med
+gruppstorleken, och gruppen vinner betestid (inledningen) [läst i
+fulltext]. (`olson-2015`.)
+
+**Vaktposter.** Clutton-Brock m.fl. (1999): surikater turas om att vakta,
+de vaktar från säkra platser, också ensamma djur vaktar, det finns inget
+fast schema, och utfodring ökar vaktandet; vaktandet tolkas som individens
+bästa val när magen är full och ingen annan vaktar [läst sammanfattningen].
+(`cluttonbrock-1999`.)
+
+## 3. Ropet
+
+**Kontaktropet drivs av risken att tappa gruppen.** Fischer & Zinner
+(2011, s. 1289) återger Cheney & Seyfarths babianstudie i Okavango: av
+drygt 1 600 rop kom mer än 80 % från individer i gruppens bakre tredjedel,
+92 % föll inom fem minuter från ett annat rop, och i uppspelningsförsök
+svarade honorna i 7 av 36 försök, och då när de själva låg efter. Slutsatsen
+är att "the immediate context and the risk of getting lost drives the
+calling behavior, and not the intention to inform" [läst i fulltext;
+ursprungsstudien andra hand]. Ropen var vanligare i skog än på öppen
+flodslätt; olivbabianer i Uganda gruntade oftare i skog än i öppen mark,
+medan en population i Nigeria inte gjorde det, så att "calling rates are
+not simply determined by visibility" (s. 1289) [läst i fulltext].
+(`fischer-2011`.) Det är nära modellens regel: den som inte ser någon ropar.
+
+**Ljudets räckvidd.** Kontrollerat mot pdf:erna i `refs/`:
+- Green m.fl. (2020): aktiv rymd bestäms av signalen, mottagarens sinnen och
+  miljön, bakgrundsbruset inräknat (inledningen, s. 2); ropet 85,73 ± 1,98
+  dB på 1 m, hanar 85,31 och honor 86,15, ingen skillnad (3.1);
+  hörseltröskeln 28,33 ± 9,07 dB SPL vid 10 kHz, ur hjärnstamssvar (3.2);
+  46,54 ± 1,53 dB av dämpningen inom de första 20 m; på 50 m 26,6 ± 1,1 dB
+  mot bakgrundsbruset 26,3 ± 0,7 dB (3.3); 50 m är "a conservative
+  estimate" (4) [läst i fulltext]. Dämpningen mättes med en syntetisk ton
+  på 85 dB och mikrofon 9 cm över marken (2.5) [läst i fulltext].
+  Diskussionen (s. 12): hjärnstamströsklar är typiskt 10–30 dB okänsligare
+  än beteendetrösklar, Heffner & Heffner 1985 anger beteendetröskeln 9 dB
+  för arten, så mössen "may be able to detect vocalizations at much further
+  distances", men bakgrundsbruset (ca 26 dB) låg över beteendetrösklarna
+  [läst i fulltext].
+- Marten & Marler (1977): medelvärdet 14,7 dB/100 m är variansanalysens
+  "grand mean" över alla platser, höjder och frekvenser (texten s. 277,
+  tabell 1 s. 278: 14,66) [läst i fulltext]. Vid marknivå är dämpningen 9
+  dB/100 m över medelvärdet (s. 279, figur 4A) [läst i fulltext]. Sfärisk
+  spridning: "a quartering of energy … or halving of pressure with each
+  doubling of distance" (s. 283) [läst i fulltext], alltså 6,0 dB [egen
+  räkning: 20·log10 2].
+- Jakobsen m.fl. (2021): de starkaste källnivåerna i luft ökar inte med
+  kroppsmassan över nära fem tiopotenser (figur 3B) och når högst 125 dB re
+  20 µPa på 1 m (figurtexten) [läst i fulltext].
+- Heffner & Heffner (2007, s. 20): ett audiogram bestäms i beteendeförsök;
+  hjärnstamssvar "often give estimates of hearing sensitivity that diverge
+  from what an animal can actually hear"; 10 dB ligger ungefär en
+  standardavvikelse över däggdjurens mediana bästa känslighet [läst i
+  fulltext]. Att beteendetrösklarna är *lägre* står inte här utan hos
+  Green (ovan).
+
+Wiley & Richards (1978), Morton (1975), Seyfarth m.fl. (1980) och Kondo &
+Watanabe (2009) är belagda mot Crossref men inte lästa [bara
+bibliografiskt belagda; inga poster]. Kapitlet behöver dem inte för det
+som står där nu.
+
+## 4. Minnet
+
+**Kartor i huvudet.** Tolman (1948): mot synen på hjärnan som en
+telefonväxel mellan stimulus och respons ställer han fältteorin, där
+intrycken arbetas om till "a tentative, cognitive-like map of the
+environment" som anger vägar och samband och avgör responsen (s. 192);
+kartorna kan vara smala remskartor eller breda och omfattande, och
+skillnaden visar sig när miljön ändras (s. 193); i försöken med latent
+inlärning hade råttorna lärt sig var maten och vattnet fanns utan
+belöning (s. 196–197) [läst i fulltext, transkriptionen]. (`tolman-1948`.)
+
+**Rumsminne och födosök hos stora växtätare.** Bailey m.fl. (1996, s. 392):
+nötkreatur kom ihåg platser med mer och mindre föda i minst 24 timmar och
+troligen mycket längre; de kunde i upp till 20 dygn minnas var 20 brickor
+med gömd föda stod i ett rutnät av 64 (efter Laca 1995); i en åttaarmad
+labyrint mindes de var de redan ätit efter upp till 8 timmar men inte efter
+12. Sammanfattningen där: stora växtätare minns föda­platsernas läge och
+relativa utbud (referensminne) i minst 20 dygn och vilka platser som nyss
+tömts (arbetsminne) i minst 8 timmar [läst i fulltext; delstudierna andra
+hand]. Referensminnet beskrivs som kartlikt (s. 392) [läst i fulltext].
+(`bailey-1996`.) Merkle m.fl. (2014, s. 924): frigående bison i ett
+landskap av ängar och skog mindes ängarnas läge och kvalitet och gick
+selektivt till de lönsammare; de valde lönsamma ängar som de besökt
+tidigare, starkare efter ett besök på en dålig äng [läst i fulltext;
+talen ur sammanfattningen och resultaten, inga effektstorlekar återgivna
+här]. (`merkle-2014`.) Fagan m.fl. (2013) är översikten över minne och
+rörelse [läst sammanfattningen]. (`fagan-2013`.)
+
+**Minnets förfall som modell.** Bracis m.fl. (2015): en rörelsemodell i
+kontinuerligt rum och tid med två minnesströmmar: en långsam som drar
+djuret mot bra områden och en snabb som stöter bort det från nyss betade,
+med olika förfallstakt (φL < φS) (modellavsnittet, tabell 1–2) [läst i
+fulltext]. Minnet förbättrar nästan alltid födosöket, mest där värdefulla
+fläckar är glesa, sammanhängande och växer till fort (sammanfattningen)
+[läst i fulltext]. (`bracis-2015`.) Det är en färdig form för det kapitlet
+säger att modellen saknar ("not where the food was").
+
+**Vägintegration.** Etienne & Jeffery (2004): många djur, människan
+inräknad, kan återvända till utgångspunkten med enbart egenrörelsens
+signaler; processen kallas vägintegration och kräver inga landmärken
+[läst sammanfattningen]. (`etienne-2004`.)
+
+**Sociala band.** Kontrollerat mot `refs/`:
+- Marina m.fl. (2024a, s. 7): likheten i platsval är hög mellan dygn i följd
+  och faller snabbt efter tio dygn, medan kontaktnäten varierar mer och når
+  en platå efter 10 dygn [läst i fulltext]. Valideringen (3.3, s. 6): för
+  de 200 kopar som hade flest kontakter halverades antalet kontakter när
+  den ena kons datum kastades om [läst i fulltext].
+- Marina m.fl. (2024b): positionsdata i två veckor från 149 kor; kor av
+  samma laktationsnummer, kor födda inom sju dygn från varandra och nära
+  släkt hade stadigare kontakter; korna var i medel omkring 4 år (2–9 år)
+  [läst i fulltext]. Att banden *består i år* har studien inte mätt; den
+  visar att födelsekamrater och släktingar har mer kontakt flera år efter
+  födseln.
+
+## 5. Beslutet
+
+**Den gemensamma slutvägen.** McFarland & Sibly (1975): beteenderepertoaren
+kan delas i klasser som inte kan förekomma samtidigt; varje "kandidat" har
+en grad av konkurrenskraft som bestäms av läget i ett flerdimensionellt
+"causal-factor space"; tävlan är en nödvändig följd av att djur inte kan
+göra mer än en sak i taget och tänks ske i "the behavioural final common
+path"; metoden prövades på hunger och törst hos duvor [läst
+sammanfattningen]. (`mcfarland-1975`.) Uttrycket står alltså i titeln 1975.
+Tinbergens hierarki (`tinbergen-1951`) och Lorenz hydrauliska modell är
+inte lästa [bara bibliografiskt belagd, respektive ej verifierat mot
+källan]; boken finns bara som utlåningsexemplar hos Internet Archive.
+
+**Subsumptionsarkitekturen.** Brooks (memot 1985, avsnitt 2.1): roboten
+byggs i "levels of competence": 0 undvik kontakt med föremål, 1 vandra
+planlöst utan att stöta emot, 2 utforska genom att se platser på håll och
+gå dit, och så vidare uppåt. Varje nivå byggs som ett lager ovanpå de
+färdiga; det högre lagret får läsa det lägres data och "inject data into
+the internal interfaces of level 0 suppressing the normal data flow", men
+"the zeroth layer continues to run"; detta kallas "a subsumption
+architecture" [läst i fulltext, OCR]. Systemet visas i artikeln styra "a
+detailed simulation of the robot" (sammanfattningen) [läst i fulltext].
+(`brooks-1986`.) Det lägsta lagret är alltså nödreflexen (undvik), och de
+högre lagren är de mer sammansatta målen.
+
+**Marginalvärdessatsen.** Bailey m.fl. (1996, s. 390) återger den så:
+djuret bör gå till en ny fläck "when the marginal intake rate decreases
+below the average intake rate", där medlet tas över habitatets fläckar
+[läst i fulltext; Charnov själv andra hand]. (`charnov-1976` [bara
+bibliografiskt belagd].)
+
+**Föda mot risk.** Se Lima & Dill och Laundré m.fl. under 2. Mangel & Clark
+(1986), McNamara & Houston (1986), Brown (1988), Sih (1980) och Pyke (1984)
+är belagda mot Crossref men inte lästa och har inga poster; kapitlet nämner
+dem inte.
+
+## 6. Rörelsen
+
+**Slumpvandringarna.** Codling m.fl. (2008): de mest använda
+rörelsemodellerna bygger på utvidgningar av den enkla slumpvandringen;
+översikten går igenom korrelerade och riktade (biased) slumpvandringar,
+medelkvadratförflyttning och mått på slingrighet [läst sammanfattningen].
+(`codling-2008`.) Kareiva & Shigesada (1983) heter "Analyzing insect
+movement as a correlated random walk" och gäller alltså insekter
+[bara bibliografiskt belagd]. (`kareiva-1983`; `turchin-1998` [bara
+bibliografiskt belagd].)
+
+**Områdesbegränsat sök.** Dorfman m.fl. (2022): ARS är växlingen mellan
+riktad utforskning och koncentrerat sök som svar på att djuret stöter på
+en resurs; i rummet betyder det att gå från rak till slingrande väg och
+tillbaka (inledningen) [läst i fulltext]. Första beskrivningen är Laing
+(1937) om en parasitstekel som saktade in och svängde oftare efter kontakt
+med värden (avsnittet om ARS:s historia) [läst i fulltext; andra hand]. Mönstret är belagt
+från protister till människor (inledningen) [läst i fulltext]. En
+förutsättning är att målet inte kan uppfattas direkt: "All examples of ARS
+involve targets with short detection ranges compared to the distance
+between resource items" (avsnittet om förutsättningar) [läst i fulltext].
+ARS kan ge steglängder som ytligt liknar Lévy-flykter (avsnittet om
+modeller) [läst i fulltext]. (`dorfman-2022`.)
+
+**Lévy-flykterna och kritiken.** Edwards m.fl. (2007): nya, högupplösta
+data över vandringsalbatrossens flygningar ger "no evidence for Lévy flight
+behaviour"; flygtiderna är gammafördelade; de mycket långa flygningarna i
+de ursprungliga data var "spurious"; omräknade med likelihood och
+Akaike-vikter visar inte heller de fyra ursprungliga datamängderna för
+hjort och humlor några Lévy-flykter (inledande stycket) [läst i fulltext,
+författarmanuset]. Bland författarna finns de som gjorde den ursprungliga
+albatrosstudien (Viswanathan, Afanasyev, Buldyrev, Murphy, Stanley)
+[läst i fulltext; jämfört med Crossref-posten för Viswanathan m.fl. 1996].
+(`edwards-2007`.) Benhamou (2007): Lévy-liknande mönster kan uppstå ur en
+blandning av vanliga slumpvandringar när djuret växlar mellan extensivt
+och intensivt sök i fläckig miljö; mönstret ska inte förväxlas med
+processen [läst sammanfattningen]. (`benhamou-2007`.) Kapitlet nämner inte
+Lévy-flykter; detta är underlag om författaren vill ha en mening om dem.
+
+**Intag och fart**, kontrollerat mot `refs/`: Shipley m.fl. (1994): tuggans
+storlek skalar som M^0,72, avbitningstiden är oberoende av massan och i
+medel 0,015 min per tugga, högsta intaget M^0,71 (sammanfattningen, ekv. 5,
+figur 6) [läst i fulltext]. Spalinger & Hobbs (1992): tre fall (spridda
+synliga, spridda dolda, koncentrerade synliga plantor); sök och hantering
+kan överlappa i tid (sammanfattningen och avsnittet "Three prevalent
+processes of foraging") [läst i fulltext].
+Heglund & Taylor (1988, tabell 2, s. 305): föredragen travfart 1,09 ·
+M^0,222; exponenterna för de fem "likvärdiga" farterna går från 0,176
+(galopp) till 0,249 (lägsta travfart) [läst i fulltext].
+
+---
+
+## Nyckel, läsnivå, sparad pdf
+
+| nyckel | läsnivå | sparad pdf (`refs/inkommande/`) |
+|---|---|---|
+| walls-1942 | fulltext (s. 296–298) | walls-1942.pdf (Internet Archives egen skanning, 41 MB) |
+| banks-2015 | fulltext | ingen (läst som XML ur Europe PMC REST; pdf-värdarna spärrade) |
+| moran-2015 | fulltext | ingen (läst som XML ur Europe PMC REST) |
+| aben-2018 | fulltext (författarversion) | aben-2018.pdf |
+| laundre-2010 | fulltext | laundre-2010.pdf |
+| lima-1990 | fulltext (s. 625–627 närläst, OCR) | lima-1990.pdf (författarens sida) |
+| olson-2015 | fulltext (arXiv v1) | olson-2015.pdf |
+| fischer-2011 | fulltext | fischer-2011.pdf |
+| tolman-1948 | fulltext (html-transkription) | ingen |
+| merkle-2014 | fulltext | merkle-2014.pdf (CONICET:s arkiv) |
+| bracis-2015 | fulltext | bracis-2015.pdf |
+| bailey-1996 | fulltext (s. 390–392 närläst) | bailey-1996.pdf (University of Arizonas arkiv) |
+| brooks-1986 | fulltext (memot 1985, OCR) | brooks-1986.pdf (A.I. Memo 864) |
+| edwards-2007 | fulltext (författarmanus) | edwards-2007.pdf |
+| dorfman-2022 | fulltext | ingen (läst som XML ur Europe PMC REST) |
+| veilleux-2014 | sammanfattning | — |
+| mink-1981 | sammanfattning | — |
+| niven-2008 | sammanfattning | — |
+| elgar-1989 | sammanfattning | — |
+| cluttonbrock-1999 | sammanfattning | — |
+| fagan-2013 | sammanfattning | — |
+| etienne-2004 | sammanfattning | — |
+| mcfarland-1975 | sammanfattning | — |
+| codling-2008 | sammanfattning | — |
+| benhamou-2007 | sammanfattning | — |
+| charnov-1976 | post | — |
+| kareiva-1983 | post | — |
+| pulliam-1973 | post | — |
+| tinbergen-1951 | post (bibliotekspost) | — |
+| turchin-1998 | post (bibliotekspost) | — |
+
+Elva pdf:er sparade. "Fulltext" för de långa verken betyder att jag läst de
+angivna sidorna och sammanfattningen, inte hela verket: walls-1942 (814
+sidor) bara s. 296–298; lima-1990 och bailey-1996 de närlästa sidorna plus
+sökningar i resten.
+
+## Kapitlets \note{...}
+
+| rad | noten | läge |
+|---|---|---|
+| 34–35 | synfält och synskärpa hos däggdjur | **Går att stänga.** Synfälten: `walls-1942` s. 296–298 och `banks-2015`. Skärpan mot ögats storlek: `veilleux-2014` (sammanfattningen). |
+| 37–38 | födosök efter gradient, inte karta | **Går inte att belägga; källorna säger emot.** Se punkt 1 nedan. |
+| 44–45 | nervvävnadens kostnad, faktorn tjugo | **Delvis.** Kostnaden: `mink-1981`, `moran-2015`, `niven-2008`. Faktorn tjugo är inte belagd; se punkt 2. |
+| 105–106 | vaksamhet, spaning, många ögon | **Går att stänga** för vaksamheten och gruppstorleken: `lima-1990` s. 625–626, `pulliam-1973`, med förbehållet i `elgar-1989`. Uppresningen på bakbenen hos de tre namngivna djuren är inte belagd; se punkt 6. |
+| 205 | Aylor 1972 finns inte i refs/ | **Öppen.** Posten `aylor-1972` finns i references.bib; jag har inte försökt hämta filen (JASA, betalvägg). |
+| 219–220 | vägintegration, rumsminne, igenkänning av individer | **Delvis.** Vägintegration: `etienne-2004`. Rumsminne: `tolman-1948`, `bailey-1996`, `merkle-2014`, `fagan-2013`. Igenkänning av individer: ingen källa läst (Kendrick m.fl. 2001 är bara belagd mot Crossref). |
+| 254–255 | Tinbergen 1951, McFarland 1977 | **Delvis.** `mcfarland-1975` bär "final common path" och rummet av orsaksfaktorer. `tinbergen-1951` bara som post; Lorenz hydrauliska modell och McFarlands hysteres olästa. |
+| 257 | Brooks 1986 | **Går att stänga, men meningen bör justeras.** `brooks-1986`; se punkt 12. |
+| 305–306 | andelarna mätta vid 0417 | Modellens egen not, inte en källfråga. Jag har inte kört något. |
+| 328–329 | Kareiva & Shigesada 1983, Turchin 1998 | **Poster finns** (`kareiva-1983`, `turchin-1998`), olästa; `codling-2008` (sammanfattningen) bär den korrelerade slumpvandringen. Se punkt 13. |
+| 332 | Charnov 1976 | **Post finns** (`charnov-1976`), oläst; formuleringen stöds i andra hand av `bailey-1996` s. 390. Se punkt 14. |
+
+## Ställen där kapitlets text säger något källorna inte stöder
+
+1. **Rad 35–38**, "Nor does a foraging animal map its world. It takes in a
+   rough impression … and follows the gradient." Källorna säger motsatsen
+   om just betande däggdjur: nötkreatur minns födoplatsers läge och utbud i
+   minst 20 dygn och nyss tömda platser i minst 8 timmar, och referensminnet
+   beskrivs som kartlikt (`bailey-1996`, s. 392); bison minns ängars läge
+   och kvalitet och väljer efter det (`merkle-2014`, s. 924); Tolmans
+   råttor bygger "cognitive maps" (`tolman-1948`, s. 192–193). Meningen
+   beskriver modellen, inte naturen, och den går emot kapitlets egen rad
+   242–243, där avsaknaden av födominne står som en frihet. Ingen källa
+   jag läst stöder gradienten som djurens sätt.
+2. **Rad 40–42**, "of the order of twenty times the body's average". Inte
+   belagt. `mink-1981` ger 2–8 % av basalomsättningen för hela centrala
+   nervsystemet; `moran-2015` tabell 1 ger 7,6 gånger kroppens medel per
+   gram för hjärnan hos en fisk på 4 g [egen räkning]. Modellens antagande
+   på rad 70–71 (en kvarts hjärna vid tjugo gånger kroppens takt) vilar på
+   samma obelagda tal.
+3. **Rad 42–44**, "the classic explanation for why eyes are lost in cave
+   animals". `moran-2015` kallar det "one hypothesis" och är den studie som
+   först mätte kostnaden hos en grottfisk. "A leading hypothesis" vore
+   täckt; "the classic explanation" är starkare än källan.
+4. **Rad 31–33**, kaninen. Stöds (`walls-1942`, s. 296–297), med två
+   tillägg ur samma sidor: haren har också ett bakre överlapp, och alla
+   betare har inte ett smalt kikarfält (hästen 71°, hovdjur 60–80°).
+   "Grazers and prey animals … see nearly all the way round" stämmer för
+   hästen (215° per öga) men "only a narrow band in front" gäller kaninen.
+5. **Rad 95–97**, "the law that Monsi and Saeki found … [eq. 1]". I
+   översättningen som ligger i `refs/monsi-1953.pdf` (Annals of Botany 95:
+   549–567, 2005) är den exponentiella lagen I = I0·e^(−KF) onumrerad; den
+   införs "following the common form of the Beer–Lambert equation" och
+   återkommer vid ekvation 3 (s. 557). Ekvation 1 (s. 556) är en annan
+   formel (integralen över bladvinklarna). De fann alltså inte lagen utan
+   tillämpade Beer–Lamberts form på bestånd; hänvisningen bör vara till
+   s. 557 eller till sammanfattningens punkt 4.
+6. **Rad 102–103**, "Prairie dogs, meerkats and ground squirrels rise on
+   their hind legs to scan." Inte belagt i det jag läst. `cluttonbrock-1999`
+   (sammanfattningen) säger att surikater vaktar från säkra platser, inte
+   något om hållningen; präriehundar och jordekorrar har ingen läst källa
+   (Hoogland 1979 citeras av Lima & Dill s. 625 för gruppstorlekseffekten).
+7. **Rad 104–105**, "animals in groups can share it, so that each
+   individual looks up less often". Stöds av `lima-1990` s. 625–626, men
+   `elgar-1989` (sammanfattningen) säger att de flesta av de över femtio
+   studierna inte visar sambandet entydigt. "Looks up less often" bör
+   hellre vara "spends less time vigilant", som källan mäter.
+8. **Rad 166**, "the best-measured case". Kapitlets eget omdöme; `green-2020`
+   gör inget sådant anspråk.
+9. **Rad 175–177**, "mammals hear somewhat better in behavioural tests than
+   in brainstem recordings, so in the field it is the noise that sets the
+   limit [heffner-2007, p. 20]". Heffner & Heffner säger på s. 20 bara att
+   hjärnstamssvaren "diverge" från vad djuret hör. Riktningen och storleken
+   (10–30 dB) och slutsatsen om bruset står i `green-2020`, diskussionen
+   s. 12. Hänvisningen bör bytas till Green, eller delas.
+10. **Rad 221–224**, "cows born at the same time or related keep their
+    bonds for years [marina-2024b]". Studien följde korna i två veckor;
+    den visar att födelsekamrater och släktingar har stadigare kontakt hos
+    kor som i medel är fyra år, inte att banden följts i år. Rad 225–227:
+    halveringen gäller de 200 kopar som hade flest kontakter (`marina-2024a`,
+    3.3, s. 6), inte alla kontakter. Platån efter tio dygn står i klartext
+    på s. 7, så "fig. 1" kan bytas mot sidan.
+11. **Rad 248–254**. "Final common path" i beteendesammanhang är McFarland
+    & Siblys titel från 1975, inte ett belagt uttryck hos seklets mitts
+    etologer. Sammanfattningen stöder tävlan mellan oförenliga kandidater
+    och rummet av orsaksfaktorer; "a hysteresis that keeps an ongoing
+    behaviour going" och "emergencies take precedence over everyday needs"
+    står inte där [ej verifierat mot källan]. Tinbergen och Lorenz är
+    olästa.
+12. **Rad 255–257**, "layered behaviours in which higher priorities
+    suppress lower ones". Hos Brooks är lagren kompetensnivåer, inte
+    prioriteter: lägst ligger att undvika kollision, högre upp vandring och
+    utforskning; högre lager undertrycker lägre lagers utdata, men det
+    lägsta fortsätter att gå. Ordningen är alltså omvänd mot behovstrappan,
+    där nödläget ligger överst. Och 1985/86 styrde systemet en simulerad
+    robot. Förslag i sak: "higher layers can suppress the output of lower
+    ones".
+13. **Rad 325–329**. "Animals searching for food rarely walk at random":
+    den korrelerade slumpvandringen är en slumpvandring (`codling-2008`);
+    det som avses är att stegen inte är oberoende. Kareiva & Shigesada 1983
+    handlar enligt titeln om insekter. Förnamnet "Nanako" står inte i
+    Crossref-posten (där "N."); jag har inte belagt det.
+14. **Rad 330–332**, Charnov. Villkoret gäller den *marginella*
+    intagstakten i fläcken mot medeltakten (`bailey-1996`, s. 390, andra
+    hand); "the intake there" bör bli "the rate of intake there".
+15. **Rad 350**, "inside biology's 0.17--0.24". Heglund & Taylors tabell 2
+    (s. 305) ger 0,176–0,249 för de fem farterna, alltså 0,18–0,25
+    avrundat. Kommer intervallet från en annan källa bör den anges.
+16. **Rad 160–163**. Stöds; två preciseringar: 14,7 dB/100 m är medlet över
+    platser, höjder och frekvenser i variansanalysen (s. 277–278), och
+    sexdecibelsregeln står hos Marten & Marler som halverat tryck per
+    fördubbling (s. 283). Endast Marler har förnamn i meningen.
+
+## Påståenden jag inte lyckades belägga
+
+- Rad 33–34: att små däggdjur "ser grovt" med ett tal på skärpan; och
+  materialets tillägg om stavrika näthinnor, rörelsekänslighet och tapetum
+  (jag sökte inte i Walls efter dem).
+- Rad 40–42: faktorn tjugo (punkt 2).
+- Rad 100–103: att små djur i högt gräs håller kontakt med hörsel och
+  lukt, håller sig till kort växtlighet eller reser sig; uppresningen hos
+  präriehundar, surikater och jordekorrar.
+- Rad 218–220: socialt igenkänningsminne.
+- Rad 251–254: Tinbergens hierarki, Lorenz hydrauliska modell, McFarlands
+  hysteres.
+- Rad 257–258: att nervsystemet är både ärvt och format av erfarenhet
+  (ingen källa sökt).
+- Rad 207–208: att däggdjur har individuella röster. Green m.fl. (s. 12)
+  skriver tvärtom att gräshoppsmössens relativa sociala enkelhet minskar
+  behovet av individuella signaturer [läst i fulltext]; det talar emot att
+  just förlagan känns igen på rösten.
+
+## Arbeten belagda mot Crossref utan post
+
+Kiltie 2000 (10.1046/j.1365-2435.2000.00404.x; sammanfattningen läst) ·
+Heesy 2004 (10.1002/ar.a.20116; sammanfattningen läst: orbitans konvergens
+och kikarfältets överlapp är linjärt korrelerade över däggdjur) · Caves
+m.fl. 2018 (10.1016/j.tree.2018.03.001) · Hughes 1971, kaninens synsystem
+(10.1007/BF00142518) · Aiello & Wheeler 1995 (10.1086/204350) · Zollner &
+Lima 1997 (10.2307/3546515) · Olsoy m.fl. 2015 (10.1093/biosci/biu189) ·
+Camp m.fl. 2012 (10.1111/eth.12000) · Underwood 1982
+(10.1163/156853982X00193) · Beauchamp 2008 (10.1093/beheco/arn096) ·
+Hoogland 1979 (10.1016/0003-3472(79)90174-X) · Laundré m.fl. 2001
+(10.1139/z01-094) · Kondo & Watanabe 2009
+(10.1111/j.1468-5884.2009.00399.x) · Wiley & Richards 1978
+(10.1007/BF00300047) · Morton 1975 (10.1086/282971) · Seyfarth m.fl. 1980
+(10.1126/science.7433999) · Heffner & Heffner 2008, High-frequency hearing
+(10.1016/B978-012370880-9.00004-9) · Bracis & Mueller 2017
+(10.1098/rspb.2017.0449) · Janson 1998 (10.1006/anbe.1997.0688) · O'Keefe
+& Dostrovsky 1971 (10.1016/0006-8993(71)90358-1) · Hafting m.fl. 2005
+(10.1038/nature03721) · Clayton & Dickinson 1998 (10.1038/26216) ·
+Mittelstaedt & Mittelstaedt 1980 (10.1007/BF00450672) · Kendrick m.fl. 2001
+(10.1038/35102669) · Mueller & Fagan 2008
+(10.1111/j.0030-1299.2008.16291.x) · McFarland 1977 (10.1038/269015a0) ·
+McNamara & Houston 1986 (10.1086/284489) · Mangel & Clark 1986
+(10.2307/1938669; titeln står i Crossref med stavfelet "Unifield") · Brown
+1988 (10.1007/BF00395696) · Sih 1980 (10.1126/science.210.4473.1041) · Pyke
+1984 (10.1146/annurev.es.15.110184.002515) · Maslow 1943
+(10.1037/h0054346) · Viswanathan m.fl. 1996 (10.1038/381413a0) och 1999
+(10.1038/44831) · Benhamou 2004 (10.1016/j.jtbi.2004.03.016) · Nathan m.fl.
+2008 (10.1073/pnas.0800375105; sammanfattningen läst).
+
+Inte belagda alls (ingen DOI, inte sökta i bibliotekspost): Land & Nilsson,
+*Animal Eyes*; Stephens & Krebs 1986, *Foraging Theory*; Houston &
+McNamara 1999; Ackley & Littman 1991; Lorenz 1950.
+
+## Fria för människa, hämtas för hand
+
+Värden spärrade den automatiska klienten (403 eller botkontroll); filen är
+enligt OpenAlex eller förlaget fritt läsbar i webbläsare.
+
+- banks-2015: https://doi.org/10.1126/sciadv.1500391 (också PMC4643806)
+- moran-2015: https://doi.org/10.1126/sciadv.1500363 (PMC4643782)
+- dorfman-2022: https://doi.org/10.1111/brv.12883 (PMC9796321)
+- niven-2008: https://journals.biologists.com/jeb/article-pdf/211/11/1792/1262412/1792.pdf
+- codling-2008: https://pmc.ncbi.nlm.nih.gov/articles/PMC2504494/
+- Nathan m.fl. 2008: https://pmc.ncbi.nlm.nih.gov/articles/PMC2614714/
+- Bracis & Mueller 2017: https://pmc.ncbi.nlm.nih.gov/articles/PMC5454266/
+- Laundré m.fl. 2001: https://cdnsciencepub.com/doi/pdf/10.1139/z01-094
+- Olsoy m.fl. 2015: https://scholarworks.boisestate.edu/cgi/viewcontent.cgi?article=1424&context=bio_facpubs
+- charnov-1976: https://digitalrepository.unm.edu/cgi/viewcontent.cgi?article=1008&context=biol_fsp
+- mink-1981: https://doi.org/10.25438/wes02.32736876 (Wesleyans arkiv)
+- Hoogland 1979: https://hdl.handle.net/2027.42/23576 (Michigans arkiv)
+- brooks-1986, memot: https://dspace.mit.edu/handle/1721.1/6432 (429 från
+  MIT:s arkiv; samma memo hämtades från författarens sida)
+- tolman-1948, transkriptionen: https://psychclassics.yorku.ca/Tolman/Maps/maps.htm
+
+Inte fria: etienne-2004 (Genèves arkiv har filen men med begränsad
+åtkomst); tinbergen-1951 (bara utlåning hos Internet Archive). Heffner &
+Heffners förtryck av "High-frequency hearing" låg tidigare på Toledos
+universitetssida men adressen leder nu till en startsida. Två adresser hos
+Boston University (Viswanathan 1996, 1999) svarade inte alls.

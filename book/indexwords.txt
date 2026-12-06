@@ -594,7 +594,6 @@ larch
 lichen
 lizard
 maple
-meerkats
 millet
 moss
 oats
@@ -1413,7 +1412,6 @@ exponent; exponents -> exponents (of power laws)
 meta-analysis
 feedback
 oscillation
-hysteresis
 # artificiellt liv
 robots
 machine code
@@ -1518,7 +1516,6 @@ milligram*; microgram* -> milligram and microgram
 micrometre*; nanometre* -> micrometre and nanometre
 
 upkeep
-Prairie dogs -> prairie dogs
 
 # ====================================================================
 # MODELLEN: dubbelföring av modellens egna termer under "model, the"
