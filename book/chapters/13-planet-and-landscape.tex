@@ -29,22 +29,38 @@ hundreds, valleys and ridges over kilometres, single slopes over hundreds of
 metres. In 2006 Jean-Sébastien Gagnon, Shaun Lovejoy and Daniel Schertzer
 analysed elevation data that together spanned the scales from the whole
 planet down to half a metre, more than two hundred million points in all.
-They found that a single scaling law held from the largest scales down to
+They found that one scaling relation held from the largest scales down to
 about 40 metres, to within 45 per cent, with no natural break in between
 \parencite{gagnon-2006}. Every map sheet is therefore an arbitrary window
 onto a structure that continues beyond its edges.
 
 The Earth is round, but for water and plants it is very nearly flat on the
 scale of a landscape. From a point where a plane touches the globe, the
-surface falls away by about 200 metres over 50 kilometres. That has no
-bearing on how water runs, because height is measured against sea level,
-which follows the curvature.\note{source needed: geoid and sea level as
-the reference for height} Nor do the large gradients of climate matter
-much at this scale. On average, the Earth's temperature falls towards the
-poles by a few thousandths of a degree per kilometre, so a region a few
-kilometres across has, for all practical purposes, a single
-climate.\note{source needed: the mean meridional temperature gradient,
-about 0.003\,°C per km}
+surface falls away by about 200 metres over 50 kilometres. The curvature
+shows only in how far one can see: to a horizon 4.7 kilometres away for
+someone standing on level ground, and about 20 from a hill thirty metres
+high \parencite{young-nd}.
+
+It has no bearing on how water runs, because height is not measured
+against a plane, nor against any geometrical figure at all. Take away the
+tides and the currents, and the sea would settle into a gently undulating
+surface, higher where gravity is stronger and lower where it is weaker.
+That surface, continued under the continents by measurements of gravity,
+is the \emph{geoid}, and it is what ``above sea level'' means
+\parencite{noaa-nd}. It is not smooth. Measured against the best-fitting
+ellipsoid it dips 106 metres at its lowest and rises 85 at its highest
+\parencite{csr-nd}. Water does not run from the high parts of the geoid to
+the low, for the geoid is by definition the surface water regards as
+level.
+
+Nor do the large gradients of climate matter much at this scale. Taken as
+a smooth curve from equator to pole, the Earth's yearly mean temperature
+at sea level falls by about 0.6 of a degree for each degree of latitude at
+30° north, or six thousandths of a degree per kilometre
+\parencite{north-1981}.\note{the figures are computed from North's
+two-term formula, not quoted from it} A region three kilometres across
+spans two hundredths of a degree. It has, for all practical purposes, a
+single climate.
 
 \begin{inmodel}[Built]
 The model's world is a planet that is \emph{described} but not simulated.
@@ -108,12 +124,36 @@ The curve is computed from ETOPO, a global elevation model that joins the
 heights of the land with the depths of the sea \parencite{amante-2009}.
 
 The explanation is isostasy. The crust floats on the denser mantle beneath
-it as ice floats on water. Continental crust is thick, some 35 to 40
-kilometres, and light, granitic rock of about 2.7 grams per cubic
-centimetre, so it rides high. Oceanic crust is thin, about 7 kilometres,
-and heavy, basalt of about 3.0 grams per cubic centimetre, so it lies
-low.\note{source needed: a textbook for isostasy and the thickness and
-density of the crust} Between the two lie the continental shelf, under at
+it as ice floats on water. Continental crust is thick, about 40 kilometres
+on average \parencite{christensen-1995}, and light, granitic rock of about
+2.7 grams per cubic centimetre, so it rides high. Oceanic crust is thin,
+about 7 kilometres \parencite{white-1992}, and heavy, basalt of about 3.0
+grams per cubic centimetre, so it lies low. The mantle beneath both is
+denser still, about 3.3 to 3.4 \parencite[section~9.4]{earle-2019}.
+
+The idea came out of a surveyor's discrepancy. In the 1850s the survey of
+India found that two ways of fixing the distance between stations south of
+the Himalaya, by triangulation and by the stars, disagreed by five seconds
+of arc. John Pratt, archdeacon of Calcutta and a mathematician, worked out
+how far the mass of the mountains ought to pull a plumb line aside, and
+found that it ought to pull it a good deal further than that
+\parencite{pratt-1855}. The Astronomer Royal, George Airy, answered within
+the year that one should expect a distant range of mountains to have
+little effect, or none \parencite{airy-1855}: the mountains are not an
+extra load placed on a rigid Earth. In the textbook account that grew from
+the exchange, they stand on roots of light rock, as an iceberg stands on
+its submerged ice.\note{Airy's roots and Pratt's varying density: the
+models themselves are not read in a source; cite Turcotte and Schubert}
+
+That the crust floats can still be watched. The ice of Greenland, more
+than 2\,500 metres thick, has pressed the rock under it below sea level,
+and where ice sheets have melted the land is still rising; full recovery
+takes more than ten thousand years \parencite[section~9.4]{earle-2019}.
+
+Two peaks in the histogram, then, mean two kinds of crust. Venus, a planet
+of almost the Earth's size, has one: more than 80 per cent of its surface
+lies within a kilometre of its mean radius \parencite{ford-1992}. Between
+the Earth's two levels lie the continental shelf, under at
 most a couple of hundred metres of water, and the continental slope. Land
 makes up 29 per cent of the surface \parencite[table~1]{eakins-2012}. The
 steep ends of the curve, the mountain tops and the ocean trenches, ``can
@@ -170,25 +210,44 @@ its two peaks, and the same curve for the model's planet.}
 
 \section{The roughness of the land}
 
-Topography is \emph{self-affine}. A piece of landscape looks statistically
-the same at different magnifications, provided you stretch the heights
-less than the distances. The relief---the spread of heights within a
-window---grows with the size $L$ of the window as
+How long is a coastline? In 1961 the meteorologist Lewis Fry Richardson
+noticed that the answer depends on the length of the measuring stick: the
+shorter the stick, the more inlets it follows, and the measured length
+grows without limit. Benoit Mandelbrot took up the question in 1967 and
+proposed that the rate at which it grows is the thing to measure. Many
+geographical curves, he wrote, have a length that is ``infinite or,
+rather, undefinable'', and what characterises them is a number, their
+fractal dimension, that says how fast the detail accumulates
+\parencites{mandelbrot-1967}[section~1.2]{gagnon-2006}.
+
+Topography as a whole is \emph{self-affine}. A piece of landscape looks
+statistically the same at different magnifications, provided you stretch
+the heights less than the distances. The relief---the spread of heights
+within a window---grows with the size $L$ of the window as
 \begin{equation}
   \sigma(L) \propto L^{H},
 \end{equation}
 where $H$ is the Hurst exponent. A value below one means that the land
 looks flatter the larger the piece you see. Gagnon and his colleagues found
-$H = 0.66$ for the continents, 0.77 for the continental margins and 0.46
-for the sea floor \parencite{gagnon-2006}. They also found that
-topography is \emph{multifractal}: the amplitude of the relief varies from
-place to place far more than a simple random surface would allow.
+an exponent of 0.66 for the continents, 0.77 for the continental margins
+and 0.46 for the sea floor \parencite[table~4]{gagnon-2006}. They also
+found that topography is \emph{multifractal}: the amplitude of the relief
+varies from place to place far more than a simple random surface would
+allow, and no single exponent describes it. Their 0.66 is the exponent for
+the mean difference in height between two points; for the spread, which
+gives more weight to the rare large differences, their figures imply about
+0.55.\note{the 0.55 is computed from Gagnon's spectral exponent 2.10, not
+quoted; see the note on the sixty tiles below}
 
 Another way to describe a surface is by its power spectrum: how the
 variance of its height is divided among wavelengths. A fractal surface has
-a spectrum that falls as a straight line on logarithmic axes, and the
-steepness of the line is tied to $H$.\note{source needed: the relation
-between spectral slope and Hurst exponent} Taylor Perron, James Kirchner
+a spectrum that falls as a straight line on logarithmic axes, and for an
+ideal fractal the steepness of the line is twice the Hurst exponent plus
+two \parencites[eq.~14]{perron-2008}[p.~556]{galin-2019}. For real terrain
+the two do not agree so neatly, and the number one gets depends on how one
+measures: the same part of Arizona has yielded a fractal dimension of 2.09
+from its spectrum in two dimensions and 1.52 from profiles across it
+\parencite{huang-1989}. Taylor Perron, James Kirchner
 and William Dietrich used such spectra in 2008 to show that real
 landscapes are not purely fractal after all. In two Californian landscapes
 the spectral power fell sharply below a wavelength roughly equal to the
@@ -205,9 +264,17 @@ resolution---Bergslagen in central Sweden, the Alps, the Appalachians and
 Kansas---and sixty land tiles chosen at random from the Copernicus global
 elevation model at 90 metres. The results are worth knowing for their own
 sake. The Hurst exponent is the most robust number: its median over the
-sixty tiles was 0.66, the same as Gagnon's continents. The spectrum
+sixty tiles was 0.66, the figure Gagnon gives for the
+continents.\note{the two may not be the same quantity: the tiles' exponent
+is fitted to the spread of heights against window size, Gagnon's 0.66 to
+the mean height difference, for which his spread-exponent would be about
+0.55; to be settled against the report on the statistics of topography
+before this sentence stands} The spectrum
 continues as a power law out to 50 to 100 kilometres without a break, and
-steepens below about a kilometre, as Perron describes. And the shape is
+steepens below about a kilometre. That is the direction Perron describes,
+though not his scale: his breaks lie at 180 and 250 metres and are far
+sharper, and he notes that an elevation model with 30-metre cells can
+barely see them. And the shape is
 fixed while the amplitude varies: the Alps and Kansas differ fifty-fold in
 relief, yet their exponents lie between 0.53 and 0.78. One caveat: the
 Copernicus model includes the crowns of forests, which create false
@@ -235,6 +302,23 @@ area in closed hollows over 1 m deep & 32\,\% & 3.8\,\% \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+Fractal terrain has been made by computer for as long as there have been
+pictures of it. The idea spread with the simulated mountains in
+Mandelbrot's books of the 1970s and 1980s. In 1982 Alain Fournier, Don
+Fussell and Loren Carpenter made the method quick:
+divide a triangle, displace the midpoints at random, and repeat with ever
+smaller displacements \parencite{fournier-1982}. Three years later Ken
+Perlin introduced the noise function, a formula that returns a height for
+any point asked for, so that a terrain need never be stored and has no
+edge \parencites{perlin-1985}[p.~557]{galin-2019}. F.~Kenton Musgrave
+and his colleagues observed in 1989 what was wrong with all of it: the
+surface has, ``by design'', the same character everywhere. They let the
+roughness vary with height and ran simulated water over the result to cut
+valleys into it \parencite{musgrave-1989}. A recent review still gives the
+verdict that plain noise makes a surface that ``does not conform to real
+landscapes'' \parencite[p.~557]{galin-2019}. The model's field belongs to
+this family, with its virtues and its fault.
 
 \begin{inmodel}[Built]
 The model's fractal field is a sum of 8\,192 plane waves on the globe, each
@@ -273,14 +357,31 @@ area in closed hollows over time.}
 \section{Water carves the land}
 
 What distinguishes a real landscape from a random surface with the same
-spectrum is that water has organised it. Rivers cut down into rock at a
-rate that grows with the flow of water and the steepness of the bed. The
-usual description is the \emph{stream power law}, in which the rate of
-incision is proportional to the slope and to the area draining to that
-point raised to a power of about one half. The slopes between the channels
-are rounded by soil creep, which behaves like diffusion: material moves
-downhill in proportion to the gradient.\note{source needed: the stream
-power law and hillslope diffusion, e.g.\ a review in geomorphology} Put
+spectrum is that water has organised it. Two reports from the survey of
+the American West in the 1870s hold most of the ideas. John Wesley Powell,
+after his descent of the Colorado, gave the limit: ``We may consider the
+level of the sea to be a grand base level, below which the dry lands
+cannot be eroded'', with local and temporary base levels wherever a band
+of hard rock or a lake holds a river up \parencite[pp.~203--204]{powell-1875}.
+Grove Karl Gilbert, two years later, gave the mechanism. Of all the things
+that decide how fast a stream erodes, he noticed, the slope is the only
+one that erosion itself changes. Where a stream cuts faster than its
+neighbours it flattens its own bed and slows; where it is held back, the
+bed below steepens and the cutting quickens. The system tends ``to the
+establishment of a dynamic equilibrium''
+\parencite[pp.~123--124]{gilbert-1877}.
+
+A century later the mechanism had an equation. Rivers cut down into rock
+at a rate that grows with the flow of water and the steepness of the bed,
+and in the \emph{stream power law} the rate of incision is proportional to
+a power of the slope and a power of the area draining to that point, which
+stands in for the flow \parencite[eq.~1]{lague-2014}. It was first fitted
+to the gullies of a stripped hillside in Virginia that had turned into a
+fast-growing badland \parencite{howard-1983}. The slopes between the
+channels are rounded by soil creep, which William Culling in 1960
+described with the mathematics of heat flowing through a solid: material
+moves downhill in proportion to the gradient
+\parencite{culling-1960}. Put
 together with the uplift of the crust, the change in height $h$ over time
 is
 \begin{equation}
@@ -288,15 +389,33 @@ is
 \end{equation}
 where $U$ is the rate of uplift, $A$ the area draining to the point, $S$
 the slope, $D$ the diffusivity of the hillslopes, and $K$, $m$ and $n$
-constants of erosion, with $m$ about 0.5 and $n$ about 1. Where tectonics
-lifts and rivers cut, a dynamic equilibrium can arise.
+constants of erosion. Where tectonics lifts and rivers cut, Gilbert's
+equilibrium can arise. The constants are less settled than the form. The
+ratio of $m$ to $n$ is about one half wherever it has been measured; $n$
+itself is usually taken as one for convenience, though the evidence more
+often asks for two; and $K$, the erodibility of the rock, spans five
+powers of ten between granite and mudstone
+\parencites[pp.~39--44]{lague-2014}{stock-1999}.
 
-This is why real landscapes have few closed hollows: the rivers have cut
-through the sills that would hold water back. The exceptions are young or
-glaciated landscapes, where the ice has scoured basins out of the bedrock.
-Sweden is about 9 per cent lake; the Copernicus water mask gives 9.6 per
-cent in Bergslagen.\note{source needed: lake share of Sweden} Across the
-whole Earth, lakes larger than 10 hectares cover only 1.8 per cent of the
+All of it is slow. Measured by the rare isotopes that cosmic rays make in
+rock near the surface, the median catchment on Earth is being lowered by
+54 millimetres in a thousand years, and bare rock outcrops by 5
+\parencite[pp.~4--5]{portenga-2011}. In a century the land loses half a
+centimetre. A landscape is, on the scale of a human life or a hundred
+generations of grass, a fixed thing.
+
+Gilbert's feedback suggests why real landscapes have few closed hollows. A
+sill that dams a valley steepens the stream below it, and the stream cuts
+back through the sill. Given time, rivers drain their own
+lakes.\note{this is the chapter's own inference from Gilbert and from the
+erosion experiment; no source read says it outright} The exceptions are
+young or glaciated landscapes, where the ice scoured basins out of the
+bedrock and the rivers have not yet had time. Nearly all the regions of the Earth that are dense with lakes lie
+inside the limit of the last ice sheets
+\parencite[pp.~3--4]{messager-2016}. Inland water covers 9.0 per cent of
+Sweden and 10.2 per cent of Finland \parencite{scb-2025,statfi-2025}; the
+Copernicus water mask gives 9.6 per cent in Bergslagen. Across the whole
+Earth, lakes larger than 10 hectares cover only 1.8 per cent of the
 land \parencite{messager-2016}, and 3.7 per cent if the smallest ponds are
 counted \parencite{verpoorter-2014}. The work of water is not visible in a
 power spectrum; it shows in the hollows.
@@ -315,7 +434,9 @@ the coast is too weak to drain the basins of the fractal field.
 Erosion \emph{during} a run is ruled out on purpose. It would make the
 network of streams change from day to day, and so undermine the main
 argument for solving the water at equilibrium
-(Chapter~\ref{ch:water}). A history of erosion before the run starts would
+(Chapter~\ref{ch:water}). Little is lost by it: at the Earth's median rate
+a run of 150 years would lower the land by less than a centimetre, in
+cells ten metres across. A history of erosion before the run starts would
 leave that argument intact.
 \end{inmodel}
 
@@ -326,9 +447,9 @@ sample places was laid out on a square grid of 2\,048 by 2\,048 points 30
 metres apart, 61 kilometres across, and eroded with the stream power law
 above, with $K = 10^{-5}$ per year, a hillslope diffusivity of 0.005
 square metres per year, and steps of 20\,000 years. The surface of a lake
-served as the base level for streams running into it.\note{source needed:
-Braun and Willett (2013) for the implicit solution of the stream power
-law, not in refs}
+served as the base level for streams running into it, as Powell's local
+base levels do, and the equation was solved by the method of
+\textcite{braun-2013}.
 
 Without uplift, the hollows drained---on the coast from 20.5 to 2.3 per
 cent of the area in a million years---but the relief was worn down to half.
@@ -349,7 +470,12 @@ in fixed tiles on the planet.
 
 The liberties of the experiment: the grid has eight neighbours instead of
 the model's six; the constants, the uplift and its duration are chosen,
-not calibrated; only one seed was run. Using the fractal field as
+not calibrated; only one seed was run. The erodibility chosen is that of
+soft volcanic rock, a hundred times that of granite
+\parencite{stock-1999}, and the land was lowered at 20 to 85 metres per
+million years, about the Earth's median. The same construction, uplift and
+the stream power law together, entered computer graphics in 2016 as a way
+of making terrain \parencite{cordonnier-2016}. Using the fractal field as
 tectonics is a shortcut, since the uplift then has the very statistics the
 result ought to have. Whether to build in a history of erosion, condition
 the terrain some other way, or let the lakes stand, is a decision that
