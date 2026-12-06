@@ -1091,6 +1091,80 @@ Världens och florans skalning (P8) är den andra gränsen för stora
 världar: vid R = 591 mättes 2,8–3,8 s per tick utan fauna (0296, före
 veckotakten och timticken).
 
+**E4, beslutskedjan** (läst 6 december, underlag för bygget). Det
+`Agent.plan_actions` gör per djur och tick, i ordning:
+
+1. Utdata från nätet, avkodade samlat i beslutspasset (0411).
+2. Temperaturen i djurets punkt (`world.temperature_at`).
+3. Fenotypens tal: `sociability`, `predation`, `diet` och
+   `hunt_eff = predation · diet^hunt_diet_exp`.
+4. Grannen ur synrundan (`_cached_agent_hit`, `_resolve_detected_agent`).
+5. *Objekt:* bästa byte, hot och partner
+   (`_evaluate_local_agent_drives`). Anfallspoängen läses på grannens
+   objekt.
+6. Minnet av senast sedda artfrände (`_nb_mem`): satt av grannen, annars
+   dödräknat längs dess kurs.
+7. Sällskapsbehovet: kontakten ur `_sallskap` och det hörda ropet
+   (`_flock` som ordbok), relaxerat med `sallskapsbehov_tau_dygn`.
+8. *Ordbok:* grannminnet för flocken. Det kommer ur ropet
+   (`_hort_anspravk`), flockens minne (`_flock_minne`, som stryker i
+   `_flock_sett`) eller `_nb_mem`.
+9. Anspråken (`_samla_anspravk`), tupler `(namn, nivå, styrka, bäring,
+   thrust_min, explore_mult)`:
+   - *objekt:* flykt och jakt;
+   - svält och födosök, med bäringen ur `foda_signal`;
+   - nedkylning och termoreglering, med gradienten cachad per synrunda
+     (`_varme_grad`);
+   - *ordbok för diagnostiken:* parning (`last_mate_terms`, `_mate_search`);
+   - flock (`_flock_anspravk`, med summorna cachade per synrunda i
+     `_soc_summa` och `styrning.blanda`);
+   - sällskap (`_sallskap_anspravk`, som kan läsa flockens minne).
+   Den vilande får bara väckarna.
+10. Valet (`_valj_anspravk`): `styrning.valj` med hysteres på `_sittande`.
+    Kandidaterna är bäringen, sektorernas vinklar och den bundna bäringen.
+    Vägkostnaden räknas i `kostnad_vag_kernel` och bundenhetens marginal
+    tillämpas. Valet sätter `_sittande`, `_bunden_*` och diagnostiken
+    `_dir_prof`.
+11. Efterarbetet: `_vackt`, den vilandes nollor, födan under djuret
+    (`_food_local`), viewerns `_dir_food` och `_dir_vinnare`, utforskningens
+    dämpning och `_mate_search`.
+
+**Fällor för bitlikheten:**
+- `np.cos` och `np.sin` över arrayer kan använda SIMD och ge andra bitar
+  än libm. Cacharna som räknas en gång per synrunda (`_varme_grad`,
+  `_soc_summa`) räknas därför kvar i Python, och talen skickas in i
+  kärnan.
+- `x % (2π)` på flyttal ska ha Pythons tecken, efter divisorn.
+- `argmax` i `foda_signal` tar det första största värdet.
+
+**Etapperna (förslag):**
+- **E4a:** valet och efterarbetet (10–11) i en kärna över alla djur.
+  Anspråken packas till en array (djur × anspråk × fält).
+- **E4b:** vardagens anspråk (svält, födosök, värme, sällskapsbehovet) i
+  kärnan. Python behåller bara objekten.
+- **E4c:** flockens anspråk i kärnan, med de cachade summorna.
+- **E4d:** minnena (`_nb_mem`, `_hort`, `_flock_sett`) som kanttabeller,
+  som förberedelse för E5.
+
+Jämförelseverktyget blir `runs/takter/beslutkoll.py`. Det kör
+`plan_actions` på kopior av djuren och jämför planen och sidoeffekterna
+fält för fält, som `kroppkoll.py` och `betekoll.py`.
+
+**Läget 6 december** (3 000 grundare i `oppen6-256`,
+`runs/takter/cprofmanga.py`, efter 0431): omkring 380 ms per tick.
+
+| del | andel av tiden |
+|---|---|
+| beslutspasset | 32 % |
+| `plan_actions` | 29 % (omkring 58 µs per djur) |
+| rörelsen och betet | 21 % |
+| synen | 11 % |
+| kroppens efterarbete | 11 % |
+| följandet | 9 % |
+| budgetens mål | 5 % |
+
+Den gamla och den nya profilen ligger i `runs/fart3000/`.
+
 **Läget 5 december:** `oppen6-256` omkring 290 ms per dygn (dygn 15–25,
 91 djur), mot 390 före 0405 och 536 när timticken infördes (0398).
 

@@ -753,7 +753,10 @@ och med sluttillståndet bitvis.
    billigt. Mätt med 3 000 djur (`runs/takter/cprofmanga.py`): kostnaden är
    linjär, omkring 0,2 ms per djur och tick, och 95 % är Python per djur.
    Rörelsen med betet efter steget tar 27 %, besluten 23 %, följandet 20 %,
-   synen 9 % och kroppen 9 %.
+   synen 9 % och kroppen 9 %. *Klart:* följandet (0430, −16 %), tuggorna
+   (0431, −12 %), alltså 500 → 380 ms per tick med 3 000 djur. *Nästa:*
+   E4a–E4d enligt `docs/varldens-skala.md` 2.5 ("E4, beslutskedjan").
+   Bygget görs i en egen chatt (användaren 6 december).
 6. **E5** ägarskapet till store. *Beslutat 6 december (användaren):
    arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger
