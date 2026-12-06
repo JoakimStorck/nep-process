@@ -17,6 +17,7 @@ import styrning
 import kropp_karna as kk
 import rorelse_karna as rk
 import beslut_karna as bk
+from fauna_tabell import FaunaTabell
 import grid as _grid_mod
 from genetics import (
     child_genome_from_parent,
@@ -844,6 +845,8 @@ class Population:
             n_traits=int(self.PP.n_traits),
         )
         self._slot_to_agent = [None] * int(self.PP.max_pop)        
+        # Faunans tillstånd i en tabell (P12 E5, 0434).
+        self.ft = FaunaTabell()
 
         self._next_sample_t = 0.0
         self._recent_sample_ids = []
@@ -1909,6 +1912,7 @@ class Population:
         self._write_spatial_to_store(store_slot, child.x, child.y)
         self.store.age[store_slot] = np.float32(0.0)
         self._slot_to_agent[int(store_slot)] = child
+        self.ft.ta(child)
 
         # **Ingen avsvalning på en nyfödd.** Mognaden avgörs av massan sedan
         # 0182 och av `A_mature` dessförinnan; en avsvalning på åtta månader
@@ -2804,6 +2808,7 @@ class Population:
             # Grundarnas kön dras som ungarnas: ett myntkast (0239).
             a._bearare = bool(float(self.rng.random()) < 0.5)
             self._slot_to_agent[int(store_slot)] = a
+            self.ft.ta(a)
 
             self.store.repro_cd[store_slot] = np.float32(init_repro_cd)
             self._write_gestation_to_store(store_slot, a)
@@ -6672,6 +6677,7 @@ class Population:
             self._slot_to_agent[slot] = None
             self.store.release_slot(slot)
         a.store_slot = -1
+        self.ft.slapp(a)
         b.alive = False
         b.death_cause = "utvandrad"
         b.M = 0.0
@@ -6950,6 +6956,7 @@ class Population:
         self.store.age[s] = np.float32(alder)
         a._bearare = bool(float(self.rng.random()) < 0.5)
         self._slot_to_agent[int(s)] = a
+        self.ft.ta(a)
         # Ingen avsvalning: ingen unge följer med invandraren (0372). Draget
         # ur slumpströmmen står kvar.
         self.rng.uniform(0.0, self._avsvalning(a))
@@ -7611,6 +7618,7 @@ class Population:
                     self._slot_to_agent[int(a.store_slot)] = None
                     self.store.release_slot(a.store_slot)
                 a.store_slot = -1
+                self.ft.slapp(a)
     
                 body = a.body
 

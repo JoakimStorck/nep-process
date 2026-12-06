@@ -2863,6 +2863,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0429~~ | den torra vägens kedja (0427) i en numbakärna, prestanda, bitlik | prestanda | **klart**, se nedan — 26,7 → 25,0 ms/tick i rökprovet |
 | ~~0430~~ | följandets siktprov (0425) samlat över paren, prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 500 → 419 ms/tick, rökprovet 23,7 → 19,9 |
 | ~~0431~~ | tuggorna för alla djur i en kärna (P12 E3 vidare), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 429 → 380 ms/tick |
+| ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +2,3 % med 3 000 djur (364 → 372,5 ms/tick) |
 | ~~0433~~ | valet och efterarbetet för alla djur i en kärna (P12 E4a), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — bitlikt, men ingen vinst med 3 000 djur (362 → 364 ms/tick); `oppen6` 8,0 → 7,65 |
 | ~~0432~~ | arbitreringens bokföring (`--stats`) lindade `Agent._valj_anspravk` och skulle tystna när valet görs i en kärna; nu en krok efter valet, `agent.EFTER_VALET` | instrument, P12 | **klart**, se nedan — bitprovet diff 0 |
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
@@ -3095,6 +3096,46 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Faunans tillstånd i en tabell (0434)
+
+P12, E5 påbörjad. Användarens beslut 6 december efter E4a: lagringen
+först (`docs/varldens-skala.md` 2.5, "Lagringen"). Bitlik. **Långsammare
+under vägen, som mätt i förväg.**
+
+**Mätt före** (commit 3781897): insamlingen ur djuren har ett golv på
+75–100 ns per fält och djur, och en läsning ur en array kostar Python
+omkring 50 ns mot attributets 9.
+
+**Ändringen.**
+- `fauna_tabell.py`: `FaunaTabell.T`, float64, en rad per djur och en
+  kolumn per fält i `KOLUMNER`. Rader delas ut med `ta` och lämnas med
+  `slapp`; tabellen växer genom fördubbling och pekar då om djuren.
+- `Agent` får sin rad i `__new__` (en egen lös rad), och fälten i
+  `KOLUMNER` är egenskaper som läser `self._T.item(self._rad, k)`.
+- `Population.ft` är populationens tabell. Djuret får sin rad där det
+  förs in i `_slot_to_agent` (födsel, grundare, invandring) och lämnar den
+  där det tas bort (död, utvandring).
+- Första kolumnerna: `x`, `y`, `heading`.
+
+**Mätt:**
+- Radernas bokföring, varje tick: alla djur i populationen har en egen
+  rad i populationens tabell och ingen rad har två ägare. `oppen6` 2 160
+  tick med 102 nya och 51 borttagna djur, och 3 000 djur i 30 tick där
+  tabellen växte från 256 till 4 096 rader: 0 fel.
+- Bitprovet mot 3781897: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd.
+- `dumpkoll.sh`: 15 arrayer bitvis lika i båda världarna, pop- och
+  livsloggen lika.
+- `beslutkoll.py` (störd, `oppen6` frö 3, 120 prov): 0 fel. Den
+  djupkopierar populationen, så kopian får sin egen tabell.
+- Farten, växelvis, två omgångar, 3 000 djur: 364,9 och 363,1 ms per tick
+  före, 372,6 och 372,4 efter (+2,3 %). `lasningar.py`: `x` och `y` läses
+  17,5 gånger var per djurtick och `heading` 8,7.
+
+**Förbehåll:** en grund kopia av ett djur (`copy.copy`) delar rad med
+originalet. Inget i trädet gör en sådan; verktygen kopierar kroppen eller
+hela populationen.
 
 ### Valet och efterarbetet i en kärna (0433)
 

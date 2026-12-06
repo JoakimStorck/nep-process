@@ -758,10 +758,16 @@ och med sluttillståndet bitvis.
    klart* (0432–0433): valet och efterarbetet i `beslut_karna.py`,
    bitlikt (`runs/takter/beslutkoll.py`), men utan vinst med 3 000 djur
    (362 → 364 ms per tick): insamlingen ur djuren kostar lika mycket som
-   valet den ersätter. *Nästa:* E4b–E4d, eller arrayformen för det
-   insamlingen bär (se beslutet i avsnitt 4).
-6. **E5** ägarskapet till store. *Beslutat 6 december (användaren):
-   arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
+   valet den ersätter. E4b–E4d väntar tills fälten de läser ligger i
+   tabellen (punkt 6).
+6. **E5** ägarskapet till arrayer. *Beslutat 6 december (användaren):
+   lagringen först*, kolumngrupp för kolumngrupp i `fauna_tabell.py`,
+   trots att Pythons läsningar blir dyrare under vägen (mätt: omkring
+   50 ns mot 9). *Klart:* tabellen och läget (`x`, `y`, `heading`), 0434,
+   +2,3 % med 3 000 djur. *Nästa:* kärnorna läser läget direkt; sedan
+   beslutens och rörelsens tillstånd, kroppens, och fenotypen som matris
+   (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
+   beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger
    dyrare än attributet (0413). Ordningen står i
    `docs/varldens-skala.md` 2.5: E4 som blandad väg, sedan synen,
@@ -773,7 +779,6 @@ och med sluttillståndet bitvis.
 
 | beslut | paket | var det står |
 |---|---|---|
-| P12:s ordning efter E4a. Insamlingen går inte att snabba upp i Python (75–100 ns per fält och djur), och arrayer som äger fälten gör Pythons läsningar 30–40 ns dyrare (10–13 % långsammare tills passen är kärnor). (a) kärnorna först som hittills, utan mätbar vinst före E5, eller (b) lagringen först, kolumngrupp för kolumngrupp, långsammare under vägen men utan transportkod? Claude föreslår (b). | P12 | `docs/varldens-skala.md` 2.5, "Lagringen" |
 | granskningens åtgärdslista: H0–H6 klara (0282–0286), 0281 avvisad; H7–H11 i P4 (skissat i geologin 7.10, bygget godkänt 1 december); H12 har källa (Reich 2008) | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
 | jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |

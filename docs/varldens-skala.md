@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1201,7 +1201,8 @@ och E5 bygger på, inte en vinst i sig. Det som tar bort transporten:
   per djur.
 
 **Lagringen: ska allt ligga i arrayer från början?** (*Mätt* 6 december,
-användarens fråga efter E4a; vägvalet *Förslag*.) Tre mätningar med
+användarens fråga efter E4a; vägvalet *Beslutat* samma dag: (b),
+lagringen först.) Tre mätningar med
 3 000 djur:
 
 1. *Insamlingen går inte att snabba upp i Python.* `operator.attrgetter`
@@ -1245,13 +1246,45 @@ Två ordningar leder till samma mål:
 | kod som kastas | insamling och tillbakaskrivning per pass | egenskaperna på `Agent` och `Body`, när sista läsaren är borta |
 | risk | vinsten syns först vid E5, och varje kärna byggs två gånger (med och utan insamling) | en stor omläggning tidigt; slotindex återanvänds, så raderna måste följa store |
 
-Förslag: (b), kolumngrupp för kolumngrupp i en float64-tabell per slot
-bredvid store (läge och kurs, kroppens tillstånd, beslutens tillstånd,
-fenotypen och parametrarna som matris), med `lasningar.py` som mätning av
-vad varje grupp kostar innan den flyttas. Skälet är att målet är beslutat,
-att E4a visade att (a) inte ger något mätbart före E5, och att (a) skriver
-transportkod som sedan ska bort. Det som inte är tal (flockens minnen,
-anspråkens namn) får arrayform i samma ordning som i (a).
+**Beslutat (användaren 6 december): (b).** Kolumngrupp för kolumngrupp
+i en float64-tabell (läge och kurs, kroppens tillstånd, beslutens
+tillstånd, fenotypen och parametrarna som matris), med `lasningar.py` som
+mätning av vad varje grupp kostar innan den flyttas. Skälet är att målet
+är beslutat, att E4a visade att (a) inte ger något mätbart före E5, och
+att (a) skriver transportkod som sedan ska bort. Det som inte är tal
+(flockens minnen, anspråkens namn) får arrayform i samma ordning som i
+(a).
+
+**Tabellen** (*Byggt* 0434, `fauna_tabell.py`). `FaunaTabell.T` är
+float64, en rad per djur och en kolumn per fält, och äger fälten i
+`KOLUMNER`. `Agent` har dem som egenskaper som läser sin rad, så kod som
+skriver `a.x` är oförändrad.
+- Tabellen följer inte store. Store-slotarna delas med floran och är
+  hundratusentals; djuren får egna, täta rader.
+- Ett djur i populationen har en rad i populationens tabell, från att det
+  förs in (födsel, grundare, invandring) tills det tas bort (död,
+  utvandring). Ett djur utanför har en egen lös rad, så fälten finns
+  alltid och det döda djuret behåller sina sista värden.
+- Rader återanvänds och är inget id. Ordningen bland dem betyder
+  ingenting; passen går i djurens ordning.
+- Tabellen växer genom fördubbling och pekar då om djuren.
+- En djupkopia av populationen får sin egen tabell, som dess djur delar.
+
+Första gruppen är läget och kursen (`x`, `y`, `heading`), 44 läsningar
+och 3 skrivningar per djurtick. Bitlikt. Pris med 3 000 djur: 364 → 372,5
+ms per tick (+2,3 %, omkring 60 ns per läsning), i `oppen6` inom bruset.
+Det är den kostnad (b) tar under vägen, och den kommer tillbaka när
+passen som läser fälten läser kolumnerna i kärnor.
+
+Nästa steg i ordning:
+1. Kärnorna som redan finns läser och skriver läget direkt i tabellen
+   (rörelsen, beslutens val), så att deras insamling av de fälten
+   försvinner.
+2. Beslutens tillstånd (`_vilar`, `_sover`, `_sittande` som kod,
+   `_bunden_*`, `_mate_search`) och rörelsens (`path_len`, `disp_*`,
+   `last_speed`).
+3. Kroppens tillstånd, så att `kropp_karna` läser sin rad utan insamling.
+4. Fenotypen och parametrarna som matris.
 
 **Läget 6 december** (3 000 grundare i `oppen6-256`,
 `runs/takter/cprofmanga.py`, efter 0431): omkring 380 ms per tick.

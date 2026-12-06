@@ -1,0 +1,80 @@
+"""
+Faunans tillstånd i en tabell: en rad per djur, en kolumn per fält
+(P12 E5, `docs/varldens-skala.md` 2.5, "Lagringen"; användarens beslut
+6 december: lagringen först).
+
+Tabellen `T` är float64, `(rader, NK)`, och **äger** fälten i `KOLUMNER`.
+`Agent` har dem som egenskaper som läser och skriver sin rad
+(`Agent._T`, `Agent._rad`), så all kod som skriver `a.x` fungerar som
+förut. Kärnor läser och skriver kolumnerna direkt, utan insamling.
+
+Raden:
+- Ett djur i populationen har en rad i populationens tabell
+  (`FaunaTabell.ta`). Raden flyttar aldrig så länge djuret lever där.
+- Ett djur utanför populationen, alltså nyskapat och ännu inte infört,
+  eller dött och borttaget, har en egen lös rad (`los_rad`). Fälten finns
+  därmed alltid, och ett dött djur behåller sina sista värden.
+- Rader återanvänds, som slotarna i store. Raden är inget id: kod som
+  följer ett djur över tid använder `Agent.id`.
+- Ordningen bland raderna betyder ingenting. Passen går i djurens ordning
+  (`Population.agents`) och slår upp raden per djur.
+
+Tabellen växer genom fördubbling. Då byts arrayen, och `ta` pekar om alla
+djur som har en rad i den.
+
+Ett fält flyttas hit genom att få ett namn i `KOLUMNER`; `agent.py` gör
+egenskapen. Vad flytten kostar Pythons läsare mäts först med
+`runs/takter/lasningar.py`: en läsning genom egenskapen tar omkring 50 ns
+mot attributets 9.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+# Kolumnerna, i ordning. Index heter K_<NAMN>.
+KOLUMNER = ("x", "y", "heading")
+NK = len(KOLUMNER)
+K_X, K_Y, K_HEAD = range(NK)
+
+
+def los_rad() -> np.ndarray:
+    """En egen rad för ett djur utanför populationen."""
+    return np.zeros((1, NK), dtype=np.float64)
+
+
+class FaunaTabell:
+    def __init__(self, rader: int = 256) -> None:
+        self.T = np.zeros((int(rader), NK), dtype=np.float64)
+        # Lägsta lediga rad först.
+        self.fria = list(range(int(rader) - 1, -1, -1))
+        self.agare: list = [None] * int(rader)
+
+    def ta(self, a) -> None:
+        """Ge djuret `a` en rad här. Dess värden följer med från den gamla."""
+        if not self.fria:
+            n = self.T.shape[0]
+            T = np.zeros((2 * n, NK), dtype=np.float64)
+            T[:n] = self.T
+            self.T = T
+            self.fria = list(range(2 * n - 1, n - 1, -1))
+            self.agare.extend([None] * n)
+            for b in self.agare:
+                if b is not None:
+                    b._T = T
+        rad = self.fria.pop()
+        self.T[rad] = a._T[a._rad]
+        self.agare[rad] = a
+        a._T = self.T
+        a._rad = rad
+
+    def slapp(self, a) -> None:
+        """Djuret `a` lämnar tabellen och tar sina värden med till en lös rad."""
+        if a._T is not self.T:
+            return
+        rad = a._rad
+        egen = los_rad()
+        egen[0] = self.T[rad]
+        a._T = egen
+        a._rad = 0
+        self.agare[rad] = None
+        self.fria.append(rad)

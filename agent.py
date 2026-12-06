@@ -119,6 +119,7 @@ def sigmoid(x: float) -> float:
     return 1.0 / (1.0 + math.exp(-x))
 
 from fauna_karnor import kostnad_vag_kernel
+import fauna_tabell as _ft
 
 # Generic helpers
 def _clamp01(x: float) -> float:
@@ -3559,6 +3560,15 @@ class BodyStepInput:
 # -------------------------
 @dataclass
 class Agent:
+    # Fälten i `fauna_tabell.KOLUMNER` ägs av en tabell och är egenskaper
+    # här (P12 E5, 0434; egenskaperna sätts efter klassen). Raden finns från
+    # första stund: ett djur utanför populationen har en egen lös rad.
+    def __new__(cls, *args, **kwargs):
+        o = object.__new__(cls)
+        o._T = _ft.los_rad()
+        o._rad = 0
+        return o
+
     """
     NEP-agent:
       - policy output -> motorik + ätande + kroppsdynamik
@@ -5996,3 +6006,18 @@ class Agent:
 
         # Nollställ rekurrent minnestillstånd — nyfödd börjar utan minne
         self._h.fill(0.0)
+
+
+def _tabellfalt(k: int) -> property:
+    """Egenskap som läser och skriver kolumn `k` i djurets rad (0434)."""
+    def las(self):
+        return self._T.item(self._rad, k)
+
+    def skriv(self, v):
+        self._T[self._rad, k] = v
+    return property(las, skriv)
+
+
+for _k, _namn in enumerate(_ft.KOLUMNER):
+    setattr(Agent, _namn, _tabellfalt(_k))
+del _k, _namn
