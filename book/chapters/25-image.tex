@@ -26,8 +26,9 @@ The eye reads proportions directly. Height against width, how close things
 stand, whether the soil shows between the stems: a glance takes in what a
 row of averages hides. Remote sensing has long treated the image as a
 measurement. Satellites record how much light a patch of land reflects in
-each direction and colour, and optical models of the canopy translate that
-into leaf area and cover; the albedo products of NASA's MODIS instruments
+each direction and colour, and a model of how a canopy reflects, fitted
+to those observations, is integrated over all directions to give the
+albedo; the albedo products of NASA's MODIS instruments
 are built in this way \parencite{lucht-2000}. The model turns the idea
 round. Its numbers are made into light, and the eye tests whether the
 result could be a real piece of land.
@@ -53,14 +54,16 @@ so the traffic depends on what is in view, not on the size of the world.
 
 \figplaceholder{25-1}{The same place before and after the leaf area was
 corrected: wide, flat crowns over the whole cell with nine times too much
-leaf per kilogram, and bare soil with thin crowns with Wright's value.}
+leaf per kilogram, and bare soil with thin crowns with a value inside Wright's range.}
 
 The list of what the picture has found is the best argument for the rule
 (Table~\ref{tab:25-found}). The flat crowns came from a specific leaf area
-of 182 square metres per kilogram, about nine times the typical value in Ian
-Wright's survey of the world's leaves \parencite{wright-2004}. The green
-of the first pictures was carried by inflated leaves, not by mass. With
-Wright's 20 square metres per kilogram, the same world turned into bare
+of 182 square metres per kilogram. In Ian Wright's survey of the world's
+leaves the mass of a leaf per unit of its area runs from 14 to 1\,500
+grams per square metre, which is 0.7 to 71 square metres per kilogram
+\parencite{wright-2004}: the model's leaves were more than twice as thin
+as the thinnest leaf on record. The green
+of the first pictures was carried by inflated leaves, not by mass. With 20 square metres per kilogram, well inside Wright's range, the same world turned into bare
 soil with a scatter of thin crowns---a semi-desert, not a grassland---and
 the flora was revealed to hold a tenth of a grassland's mass
 (Chapter~\ref{ch:plants-and-light}).
@@ -104,8 +107,11 @@ where its seed landed.
 \section{Near, middle and far}
 
 What we can see of a landscape depends on distance and resolution. The eye
-resolves about one minute of arc.\note{source needed: visual acuity of
-the eye} A screen 1\,920 pixels wide showing 90 degrees is about three times
+resolves about one minute of arc; at the point of fixation its
+resolution follows the spacing of the cones \parencite{rossi-2010}, which
+in the centre of the retina number about 199\,000 to the square
+millimetre \parencite{curcio-1990}.\note{the figure of one minute of arc
+has no source read; Curcio read in abstract only} A screen 1\,920 pixels wide showing 90 degrees is about three times
 coarser, so the screen sets the limit. From the consequences of that one
 number, a landscape's character follows.
 
@@ -117,15 +123,28 @@ profiles---woodland edges, ridges, single trees against the sky.
 
 Vegetation also closes towards the horizon. A line of sight that grazes the
 ground passes through ever more of the vegetation layer, so the chance of
-seeing bare soil between the plants falls quickly with distance. The
-probability of a gap in a plant stand as a function of the viewing angle
-was worked out by Tiit Nilson in 1971 \parencite{nilson-1971},\note{Nilson
-1971 not in refs; check} and Xiaowen
-Li and Alan Strahler built it into their model of discrete crowns
-\parencite{li-1992}. Even a sparse steppe looks closed at a distance. That
+seeing bare soil between the plants falls quickly with distance. The frequency of gaps in a plant stand is the subject of a paper by
+T.~Nilson from 1971 \parencite{nilson-1971},\note{Nilson 1971 verified as
+a record only; not read} and Xiaowen
+Li and Alan Strahler's model of discrete crowns gives the share of sunlit
+ground that can be seen from any angle
+\parencite[pp.~278--279]{li-1992}. Even a sparse steppe looks closed at a distance. That
 is why thin grassland looks green or golden towards the horizon and brown
 under your feet. From above, the mosaic opens up again: patches of wood and
 open ground, sharp edges, strips along the streams.
+
+Drawing such a landscape is an old problem of computer graphics, and its
+solutions follow the same three distances. James Clark proposed in 1976
+to keep a hierarchy of versions of each object, so that the detail drawn
+can vary with what is visible \parencite{clark-1976}. Whole plant
+communities are drawn by instancing, in which similar plants are replaced
+by copies of a few representatives: scenes of up to 100\,000 detailed
+plants were made that way in 1998 \parencite{deussen-1998}. A distant object can be reduced to a set of flat, textured planes
+\parencite{decoret-2003}, and terrain is kept in nested grids centred on
+the viewer, finer near and coarser far \parencite{losasso-2004}. The
+regular arrangement of leaves on a stem, in two rows or in a spiral, is
+\emph{phyllotaxis} \parencite[pp.~99--100]{prusinkiewicz-1990}.\note{Clark
+read in abstract only}
 
 \begin{inmodel}[Built]
 The model draws three bands from the same plants, so that a tree seen at a
@@ -168,20 +187,27 @@ drawn from the shoot's height, leaf area and stem diameter.}
 
 \section{Light and air}
 
-Air dims distance. In 1924 the German meteorologist Harald Koschmieder
+Air dims distance. In 1924 Harald Koschmieder
 showed that the contrast between a dark object and the sky behind it falls
 off exponentially with distance \parencite{koschmieder-1924}:
 \begin{equation}
   C = C_0\, e^{-\sigma d}, \qquad V = \frac{3.912}{\sigma},
 \end{equation}
-where $\sigma$ is the extinction of the air and $V$ the \emph{meteorological
-visibility}, the distance at which only 2 per cent of the contrast is left
-($3.912 = -\ln 0.02$).\note{Koschmieder not in refs; the threshold
-interpretation needs a source} With a visibility of 30 kilometres, 88 per
+where $\sigma$ is the extinction of the air and $V$ the visibility, the
+distance at which only 2 per cent of the contrast is left
+($3.912 = -\ln 0.02$). The 2 per cent is the least contrast an observer
+is assumed to detect; real observers vary between 2 and 5
+\parencite[p.~2089]{singh-2017}.\note{Koschmieder's original not read;
+the law is given here through Singh et al.} With a visibility of 30 kilometres, 88 per
 cent of the contrast remains at one kilometre, 77 per cent at two and 52 per
 cent at five. The light scattered into the line of sight is blue, from the
-molecules of the air, and white, from haze.\note{source needed: Rayleigh
-and Mie scattering} So distant woods turn blue-grey and distant fields pale,
+molecules of the air, and white, from haze. J.~W. Strutt, later Lord Rayleigh, showed in 1871 that particles much smaller than the
+wavelength scatter light in proportion to the inverse fourth power of the
+wavelength \parencite{strutt-1871}, and in 1899 that the molecules of the
+air suffice: ``even in the absence of foreign particles we should still
+have a blue sky'' \parencite{rayleigh-1899}. Scattering by the larger
+particles of haze and dust is called Mie scattering
+\parencite[pp.~176--177]{nishita-1993}. So distant woods turn blue-grey and distant fields pale,
 and the layers of a view are separated by the air between them. Computer
 graphics now computes the light of the sky from precalculated tables
 \parencite{bruneton-2008,hillaire-2020}.
@@ -194,12 +220,13 @@ the sun behind you, the shadows hide behind what casts them, and the
 vegetation brightens in a \emph{hotspot} around the direction of your own
 shadow; facing the sun, the same land becomes dark silhouettes with bright
 rims. The dependence of reflectance on direction is described in MODIS by a
-pair of standard kernels \parencite{wanner-1995,lucht-2000}.\note{Wanner
-1995 not in refs} Forest is dark
-because a canopy traps light in its own shadows and gaps: Tim Oke's table
-gives an albedo of 0.16 for long grass and 0.26 for short, 0.15--0.20 for
-deciduous and 0.05--0.15 for coniferous forest, and 0.95 for fresh snow
-\parencite[table~1.1]{oke-1987}. The optics of a single leaf can be computed
+pair of standard kernels \parencite{wanner-1995,lucht-2000}.\note{Wanner 1995 read in abstract only} Forest is dark, probably
+because a canopy traps light in its own shadows and gaps: a single layer
+of orange leaves reflects 32 per cent of the light and the whole canopy
+15 \parencite[p.~146]{oke-1987}. T.~R. Oke's table
+gives an albedo of 0.16 for long grass and 0.26 for short, 0.15 for
+deciduous forest bare and 0.20 in leaf, 0.05--0.15 for coniferous forest,
+and 0.95 for fresh snow \parencite[table~1.1]{oke-1987}. The optics of a single leaf can be computed
 from its inner structure, chlorophyll and water \parencite{jacquemoud-1990}.
 
 \figplaceholder{25-9}{Contrast against distance: Koschmieder's law at a
@@ -219,8 +246,8 @@ both living leaves and standing dead.
 
 The test was Koschmieder's. Black boards placed at one, two and five
 kilometres showed contrasts of 0.881, 0.771 and 0.524 against the sky
-behind them, against Koschmieder's 0.878, 0.770 and 0.521---at most 0.7 per
-cent off, where the requirement was 5. The test had to hide everything but
+behind them, against Koschmieder's 0.878, 0.770 and 0.521---less than
+one per cent off, where the requirement was 5. The test had to hide everything but
 the sky: once the middle band was built, its plants stood between the camera
 and the boards, and the contrast fell to zero. Li and Strahler's hotspot
 shows: the reflectance rises from 0.044 on the shadow side to 0.116 where
@@ -231,9 +258,12 @@ in one direction, and a source for visible albedo is missing.
 
 The liberties are named on the screen. The sky is always clear, since the
 picture does not model clouds, and the exposure is automatic. The 30
-kilometres of visibility is a convention. The constants of the air were
-written from memory of published code and not checked against the
-paper.\note{Hillaire 2020 not in refs} The colours of leaves and soil are
+kilometres of visibility is a convention. The constants of the air are those of Hillaire's table
+\parencite[table~1]{hillaire-2020}.\note{compared by the source pass on 6
+December with the code as read, not run: scattering, ozone, scale heights,
+radii and asymmetry agree. One doubt: the code takes the table's 4.40 for
+the aerosol as extinction (albedo 0.91), while the table heads that column
+absorption (albedo 0.48); Bruneton's published code has 0.9} The colours of leaves and soil are
 conventions, not leaf optics: soil darkens with moisture and browns with
 litter, but a table of reflectances with a source is still to come.
 \end{inmodel}
