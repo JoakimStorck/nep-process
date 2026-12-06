@@ -117,7 +117,18 @@ MAL_INGET, MAL_STA, MAL_GA = 0.0, 1.0, 2.0
 # och `AP` byts ingen annanstans; den som börjar byta dem på ett levande
 # djur ska nolla flaggan (`ogiltiga_parametrar`).
 K_PAR_OK = KP1 + 4
-NK = KP1 + 5
+
+# Kroppens indata (0445): det rörelsen, betet och smältningen lämnar till
+# kroppens steg i samma tick, i `kropp_karna.I_NAMN`:s ordning (de tretton
+# första; temperaturen är planens `Tloc`). `agent.BodyStepInput` är en vy
+# över dem i djurets rad.
+INDATA = ("speed", "activity", "food_bio_kg", "food_carcass_kg",
+          "food_bio_J", "food_carcass_J", "assim_bio_kg", "assim_carcass_kg",
+          "assim_bio_J", "assim_carcass_J", "assim_bio_N", "assim_carcass_N",
+          "E_move")
+KI0 = K_PAR_OK + 1             # indatas första kolumn
+KI1 = KI0 + len(INDATA)        # en förbi den sista
+NK = KI1
 
 
 def ogiltiga_parametrar(a) -> None:

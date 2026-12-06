@@ -3573,25 +3573,27 @@ for _k, _namn in enumerate(_ft.PLANENS):
 del _k, _namn
 
 
-@dataclass
 class BodyStepInput:
-    speed: float
-    activity: float
-    food_bio_kg: float
-    food_carcass_kg: float
-    food_bio_J: float
-    food_carcass_J: float
-    assim_bio_kg: float
-    assim_carcass_kg: float
-    assim_bio_J: float
-    assim_carcass_J: float
-    assim_bio_N: float
-    assim_carcass_N: float
-    E_move: float
-    Tloc: float
-    B0: float
-    C0: float
-    
+    """
+    Kroppens indata: det rörelsen, betet och smältningen lämnar till
+    kroppens steg i samma tick. Talen ägs av faunans tabell
+    (`fauna_tabell.INDATA`, 0445; `Tloc`, `B0` och `C0` är planens), och
+    indata är en vy över dem i djurets rad. Varje djur har en
+    (`Agent._indata`); den skrivs om av varje rörelsepass.
+    """
+    __slots__ = ("_a",)
+
+    def __init__(self, a) -> None:
+        self._a = a
+
+
+for _k, _namn in enumerate(_ft.INDATA):
+    setattr(BodyStepInput, _namn, _planens_egenskap(_ft.KI0 + _k))
+for _namn, _k in (("Tloc", _ft.K_P_TLOC), ("B0", _ft.K_P_B0), ("C0", _ft.K_P_C0)):
+    setattr(BodyStepInput, _namn, _planens_egenskap(_k))
+del _k, _namn
+
+
 # -------------------------
 # Agent
 # -------------------------
@@ -3615,6 +3617,7 @@ class Agent:
         ny._T = self._T[self._rad].reshape(1, -1).copy()
         ny._rad = -1
         ny._plan = ActionPlan(ny)
+        ny._indata = BodyStepInput(ny)
         return ny
 
     """
@@ -3800,6 +3803,7 @@ class Agent:
         self.body = Body(self.AP)
         _ft.knyt_kroppen(self)
         self._plan = ActionPlan(self)
+        self._indata = BodyStepInput(self)
         self.obs_trace = np.zeros((8,), dtype=np.float32)
 
         self.birth_t = float(getattr(self, "birth_t", 0.0))
@@ -5943,24 +5947,16 @@ class Agent:
             food_carcass_kg=food_carcass_kg,
         )
     
-        return BodyStepInput(
-            speed=float(speed),
-            activity=float(activity),
-            food_bio_kg=float(food_bio_kg),
-            food_carcass_kg=float(food_carcass_kg),
-            food_bio_J=float(food_bio_J),
-            food_carcass_J=float(food_carcass_J),
-            assim_bio_kg=float(assim_bio_kg),
-            assim_carcass_kg=float(assim_carcass_kg),
-            assim_bio_J=float(assim_bio_J),
-            assim_carcass_J=float(assim_carcass_J),
-            assim_bio_N=float(assim_bio_N),
-            assim_carcass_N=float(assim_carcass_N),
-            E_move=float(E_move),
-            Tloc=float(plan.Tloc),
-            B0=float(plan.B0),
-            C0=float(plan.C0),
+        # Indata skrivs i djurets rad (0445), i `fauna_tabell.INDATA`:s
+        # ordning. `Tloc`, `B0` och `C0` står redan där, i planen.
+        self._T[self._rad, _ft.KI0:_ft.KI1] = (
+            float(speed), float(activity), float(food_bio_kg),
+            float(food_carcass_kg), float(food_bio_J), float(food_carcass_J),
+            float(assim_bio_kg), float(assim_carcass_kg), float(assim_bio_J),
+            float(assim_carcass_J), float(assim_bio_N), float(assim_carcass_N),
+            float(E_move),
         )
+        return self._indata
         
     # --- reproduction hooks (Population uses these) ---
     

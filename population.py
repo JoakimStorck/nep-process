@@ -534,6 +534,10 @@ TARM_I_KARNA = True
 # uttagen och passet lämnar dem i stegets ordning.
 KROPP_RESERV_MATT = None
 _KROPP_S_HAMTA = operator.attrgetter(*kk.S_NAMN)
+# Kroppens indata i tabellen ligger i kroppskärnans ordning (0445).
+_NI_TAB = len(_ft_mod.INDATA)
+assert tuple(kk.I_NAMN[:_NI_TAB - 1]) == _ft_mod.INDATA[:-1]
+assert (kk.I_EXTRA, kk.I_TENV, kk.I_SUBM, kk.I_AGE, kk.I_CARRIED) == (12, 13, 14, 15, 16)
 # Parametermatrisens kolumner (`FaunaTabell.P`, 0441): kroppskärnans
 # parametrar, rörelsekärnans, och sällskapligheten.
 _PK0, _PK1 = 0, kk.NP
@@ -7132,7 +7136,12 @@ class Population:
         E_pre = S[:, kk.S_M_FAST] * K_[kk.K_E_GLY] + S[:, kk.S_M_SLOW] * K_[kk.K_E_LIP]
         Pm = np.ascontiguousarray(
             self._parametrar([r[1] for r in rader], rr)[rr, _PK0:_PK1])
+        # Indata ur tabellen (0445): de tretton första ur rörelsepasset och
+        # temperaturen ur planen. Nedsänkningen, åldern och den burna
+        # massan fylls per djur nedan.
         I = np.empty((n, kk.NI), dtype=np.float64)
+        I[:, :_NI_TAB] = FT[rr, _ft_mod.KI0:_ft_mod.KI1]
+        I[:, kk.I_TENV] = FT[rr, _ft_mod.K_P_TLOC]
         slots = []
         for k, (i, a, body_in) in enumerate(rader):
             b = a.body
@@ -7142,15 +7151,9 @@ class Population:
             buren = 0.0
             if dpm:
                 buren = float(dpm.get(int(a.id), 0.0))
-            I[k] = (
-                body_in.speed, body_in.activity, body_in.food_bio_kg,
-                body_in.food_carcass_kg, body_in.food_bio_J,
-                body_in.food_carcass_J, body_in.assim_bio_kg,
-                body_in.assim_carcass_kg, body_in.assim_bio_J,
-                body_in.assim_carcass_J, body_in.assim_bio_N,
-                body_in.assim_carcass_N, body_in.E_move, body_in.Tloc,
-                a._water_factor(), age_s, buren,
-            )
+            I[k, kk.I_SUBM] = a._water_factor()
+            I[k, kk.I_AGE] = age_s
+            I[k, kk.I_CARRIED] = buren
 
         T = np.empty_like(S)
         status = np.empty(n, dtype=np.int64)

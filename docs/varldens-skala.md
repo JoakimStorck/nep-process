@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0444
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0445
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1365,8 +1365,13 @@ Nästa steg i ordning:
    (`Grid.cell_of_many`), i stället för ett djur i taget. Bara när betet
    är taget i förväg; annars skrivs läget i slingan som förut. Utfall med
    3 000 djur: 317,8 → 308,4 ms per tick (−3,0 %, fyra par åt samma håll).
-2. Kroppens indata (`BodyStepInput`) som kolumner; de skrivs av
-   `_efter_rorelsen` och hör ihop med betets och smältningens kärna.
+   **Kroppens indata** (*Byggt* 0445): fart, aktivitet, de tio talen
+   från betet och smältningen och rörelsens arbete är kolumner
+   (`fauna_tabell.INDATA`, i kroppskärnans ordning). `BodyStepInput` är
+   en vy över dem i djurets rad, som planen, och varje djur har en hela
+   livet (`Agent._indata`). Kroppspasset hämtar blocket i ett svep.
+   Utfall med 3 000 djur: 302,2 → 297,5 ms per tick (−1,5 %, tre par av
+   fyra).
 3. Sedan passen som ännu är Python per djur: anspråken (E4b–E4c), synen
    och betets begäran och smältning.
 

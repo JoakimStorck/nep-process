@@ -2871,6 +2871,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0442~~ | `_bunden_baring` var 0,0 i stället för None i en ny rad sedan 0436: förval som inte är noll står nu i `fauna_tabell.FORVAL`, och `agent.py` prövar alla flyttade fält vid import | rättelse, P12 | **klart**, se nedan — latent, bitlik |
 | ~~0443~~ | tarmens tillstånd i tabellen (`_tarm_F`, `_assim_ratio`) och tömningen som kärna (`tarm_karna.py`), bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 317,4 → 312,2 ms/tick (−1,6 %) |
 | ~~0444~~ | faunans läge och cell skrivs till store i ett svep efter rörelsepasset, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 317,8 → 308,4 ms/tick (−3,0 %) |
+| ~~0445~~ | kroppens indata i tabellen: tretton kolumner, `BodyStepInput` en vy över djurets rad; kroppspasset hämtar blocket i svep, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 302,2 → 297,5 ms/tick (−1,5 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3106,6 +3107,35 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kroppens indata i tabellen (0445)
+
+P12, E5. Bitlik.
+
+**Ändringen.**
+- `fauna_tabell.INDATA`: `speed`, `activity`, de tio talen från betet och
+  smältningen och `E_move`, som kolumnerna `KI0`–`KI1`, i
+  `kropp_karna.I_NAMN`:s ordning. Temperaturen, `B0` och `C0` är redan
+  planens kolumner.
+- `BodyStepInput` är inte längre en dataklass utan en vy över djurets rad,
+  som `ActionPlan` sedan 0439. Varje djur har en (`Agent._indata`).
+  `_efter_rorelsen` skriver de tretton talen i raden och lämnar vyn.
+- `_step_body_system` hämtar blocket och temperaturen för alla djur i två
+  tilldelningar. Nedsänkningen, åldern och den burna massan fylls ännu
+  per djur.
+
+**Mätt:**
+- Bitprovet mot ceb3463: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- `kroppkoll.py` (läser indata genom vyn och kör `Body.step` på kopior):
+  22 408 djurtick, 0 fel. `tarmkoll.py`, `rorelsekoll.py`, `beslutkoll.py`
+  störd, `parkoll.py` och radernas bokföring: 0 fel. Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur: före 301,4, 301,4, 302,7, 303,2
+  ms per tick; efter 297,1, 294,9, 308,7, 289,4. Medel 302,2 → 297,5
+  (−1,5 %), tre par av fyra. `oppen6`: 7,5 före och efter.
+
+**Förbehåll:** indata lever kvar mellan tick, som planen; ett djur som
+inte rör sig en tick bär förra tickens tal, och inget läser dem då.
 
 ### Läget till store i svep (0444)
 
