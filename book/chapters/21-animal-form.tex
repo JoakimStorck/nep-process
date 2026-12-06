@@ -19,24 +19,71 @@ from something the model keeps account of.
 
 \section{Measures from mass}
 
-Biologists describe how a measure changes with size by an \emph{allometry},
-a power law $y = a\,M^{b}$. If an animal grew larger without changing
-shape, every length would grow as mass to the power one-third and every
-area as mass to the two-thirds. Real animals do not quite do this. Thomas
-McMahon argued in 1973 that bones should keep a constant margin against
-buckling, so that lengths grow more slowly and diameters faster
-\parencite{mcmahon-1973}. Body length in mammals scales as mass to the
-power 0.36 \parencite{silva-1998}; the long bones of the legs close to
-one-third \parencite{alexander-1979}.\note{Silva and Alexander not
-accessible; exponents from the abstract and from the anatomy document}
-Across 44 species, leg length grows as mass to the power 0.40
-\parencite{kilbourne-2013}.
+That size changes shape is one of the oldest results in physical science.
+In his \emph{Two New Sciences} of 1638 Galileo has Salviati conclude that
+one cannot build the bones of men, horses or other animals so that they
+hold if the animals are enormously enlarged, except by using a harder
+material or by thickening the bones, ``thus changing their shape until
+the form and appearance of the animals suggest a monstrosity''. He draws
+a bone lengthened three times and thickened until it does the same
+service, and remarks that a small dog could probably carry two or three
+dogs of its own size on its back, while a horse could not carry even one
+\parencite[pp.~130--131]{galilei-1638}. J.~B.~S. Haldane put the argument
+into an essay, ``On Being the Right Size'': ``For every type of animal
+there is a most convenient size, and a large change in size inevitably
+carries with it a change of form.'' A giant ten times as tall, as wide
+and as thick as a man weighs a thousand times as much, but the
+cross-section of his bones is only a hundred times as great, so every
+square inch of bone carries ten times the load. Surface works the other
+way. Five thousand mice weigh as much as a man, and their surface and
+their need of food are about seventeen times his
+\parencite[pp.~18--19, 23]{haldane-1927}. D'Arcy Thompson called it the
+principle of similitude, and credited Galileo with it
+\parencite[pp.~17--19]{thompson-1917}.
 
-Small mammals also stand differently. A rat or a vole crouches, its
-skeleton folded so that it stands much lower than its bones are long;
-larger animals stand on straighter legs \parencite[pp.~1753,
-1760]{pontzer-2007}, whose mechanical advantage rises with size
-\parencite[fig.~3A]{hutchinson-2021}.
+Biologists describe how a measure changes with size by an \emph{allometry},
+a power law $y = a\,M^{b}$; Julian Huxley, who gave it that form in 1932,
+called it the ``simple heterogony formula''
+\parencite[p.~13]{huxley-1932}. If an animal grew larger without changing
+shape, every length would grow as mass to the power one-third and every
+area as mass to the two-thirds, and the stress in its bones as mass to the
+one-third. Thomas McMahon proposed in 1973 that the criterion is elastic
+instead: a column should keep a constant margin against buckling, which
+makes length grow as diameter to the two-thirds, and so more slowly than
+mass to the one-third. He tested the rule on trees, and carried it over
+to animals: ``Just as trees must assume thicker proportions with
+increasing size, so must animals adjust their shape with scale''
+\parencite[pp.~1201--1202]{mcmahon-1973}.
+
+The measurements have mostly gone against him. In 37 species of mammals
+the leg bones lengthen as mass to the power 0.35 and thicken as 0.36,
+close to unchanged shape, except in the bovids, whose bones lengthen
+nearly as McMahon predicted \parencite{alexander-1979}. Body length in
+mammals scales as mass to the power 0.36
+\parencite{silva-1998}.\note{Silva and Alexander read in abstract only}
+Across 44 species the foreleg grows as mass to the power 0.40 and the
+hindleg as 0.37, but among the rodents as 0.30 and 0.27
+\parencite{kilbourne-2013}. And in 200 species of mammals weighed alive,
+the girth of the upper arm and thigh bones follows mass by the same
+relation as in reptiles, in spite of their different stance
+\parencite[table~1]{campione-2012}.
+
+If bones keep their shape, the stress in them should rise with size. It
+does not. Animals from 40 grams to 300 kilograms keep much the same
+margin of safety, with peak stresses two to ten times below the breaking
+point \parencite[p.~2]{dick-2017}. What changes is the posture. Small
+mammals run crouched, their skeleton folded so that they stand much lower
+than their bones are long, and larger ones stand on straighter legs,
+which lowers the force their muscles must give \parencite{biewener-1989}; the effect is
+larger the smaller the species \parencite[p.~1753]{pontzer-2007}. The
+mechanical advantage of the limb rises as about mass to the
+power one-quarter, up to some 300 kilograms, beyond which it rises no
+further \parencites[pp.~3--4]{dick-2017}[fig.~3A]{hutchinson-2021}. The
+rule holds between groups, not within every one. The cats are the
+exception: ``felids maintain a crouched posture, even at large body
+sizes'', from four kilograms to nearly two hundred
+\parencites[p.~4]{dick-2017}{day-2007}.\note{Biewener and Day and Jayne
+read in abstract only}
 
 \begin{inmodel}[Built]
 The model reads only a handful of measures. The \emph{body depth}, the
@@ -85,19 +132,26 @@ each source's data marked.}
 
 \section{Mouth and reach}
 
-In 1987 Andrew Illius and Iain Gordon measured the incisor arcade of 32
+In 1987 A.~W. Illius and I.~J. Gordon measured the incisor arcade of 32
 species of grazing ruminants in the collections of the British Museum,
 from the mountain reedbuck at 30 kilograms to the water buffalo at 1\,200.
 Its width was $8.6\,M^{0.36}$ millimetres, and mass explained 85 per cent
 of the variance \parencite[p.~991]{illius-1987}. Because the bite and the
-energy need scale differently, small animals can live on shorter grass than
-large ones; on very short swards the width of the mouth is the only
+energy need scale differently, small animals can, in their model, live on
+shorter grass than large ones; on very short swards the width of the mouth is the only
 dimension not limited, and intake scales with it
-\parencite[p.~993]{illius-1987}.
+\parencite[p.~993]{illius-1987}. The shape of the mouth follows the diet
+as well, though not sharply. Species that mostly eat
+grass have a broader, flatter arcade than leaf-eaters of the same size
+\parencite{gordon-1988}; but in 125 living ruminants the outlines of the
+muzzle form a continuum with large overlap, and grazers cannot be told
+cleanly from browsers by it \parencite[p.~1]{tennant-2014}.\note{Gordon
+and Illius 1988 read in abstract only}
 
 A bite takes time. Lisa Shipley and colleagues found that the largest bite
 a herbivore can take scales as mass to the power 0.72, while the time to
-crop it, about 0.015 minutes, is the same for all sizes
+crop it, about 0.015 minutes, is the same for all sizes. Their animals
+weighed from 0.05 to 547 kilograms, lemmings and rabbits among them
 \parencite{shipley-1994}. Intake is then the bite divided by the time to
 crop and chew it,
 \begin{equation}
@@ -107,10 +161,19 @@ where $s$ is the bite and $R$ the rate of chewing. Ewes of 62 kilograms on
 tall fescue took at most 91.5 milligrams a bite and 5.6 grams a minute
 \parencite{szymczak-2020}.
 
-Height divides food among browsers: in acacia crowns a bite holds more
-leaf higher up \parencite[table~2]{woolnough-2001}, and giraffes feeding
-above the others escape their competition \parencite{cameron-2007}. The skull reflects diet too: across 70 living
-mammals, insectivores have long jaws, carnivores medium to short, and
+Height divides food, though less neatly than the giraffe suggests. In
+acacia crowns giraffes get more leaf in a bite higher up, and since trees
+fenced off from smaller browsers showed no such difference, the giraffes
+feeding high are escaping competition
+\parencites[table~2]{woolnough-2001}[p.~130]{cameron-2007}. But among
+giraffe, kudu, impala and steenbok the feeding heights of the three
+smaller overlap so much that the layering ``probably only separates
+giraffe from the other species'' \parencite{dutoit-1990}, and in the dry
+season giraffes have been found feeding mostly from low bushes, which led
+to the proposal that the neck is a weapon of the bulls
+\parencite{simmons-1996}.\note{du Toit and Simmons and Scheepers read in
+abstract only} The skull reflects diet too: across 70 living
+and 45 extinct mammals, insectivores have long jaws, carnivores medium to short, and
 herbivores short, with high mechanical advantage for both chewing muscles
 \parencite{moralesgarcia-2021}.
 
@@ -145,8 +208,9 @@ showed that herbivores have the short jaws, and the drawing was
 corrected.
 
 The liberties: Illius and Gordon's regression covers 30--1\,200 kilograms
-of ruminants and is stretched to small mammals of 0.2--4, more than a
-factor of ten outside the data. The chewing rate comes from a small
+of ruminants and is stretched to small mammals of 0.2--4, from seven to
+a hundred and fifty times below the smallest animal in the data. Only the
+width of the mouth is stretched so; Shipley's bites go down to 50 grams. The chewing rate comes from a small
 difference between two numbers and is sensitive. How high an animal can
 reach has no source yet and is not built.
 \end{inmodel}
@@ -158,7 +222,7 @@ trunk and head, leg segments and angles, tail, ears, colour).}
 
 \section{Legs and speed}
 
-In 1988 Norman Heglund and Richard Taylor put 16 species, from 30-gram
+In 1988 Norman Heglund and C.~Richard Taylor put 16 species, from 30-gram
 mice to 200-kilogram horses, on treadmills. The slowest, preferred and
 fastest sustainable speeds in trot and gallop all scaled as about mass to
 the power 0.2; the preferred trot was $1.09\,M^{0.222}$ metres a second.
@@ -167,17 +231,45 @@ speed doubled, so speed grew through longer strides
 \parencite[eq.~1, table~3]{heglund-1988}.
 
 Leg length governs the cost of moving more than its speed. Pontzer found
-that cost per metre falls with effective leg length, across 28 species
-\parencite[eq.~1]{pontzer-2007}. Hindlimb length explains only 16 per cent
-of top speed among 32 running species \parencite{garland-1993}, and among
-76 species above 3.4 kilograms Per Christiansen found no allometry of top
-speed at all: animals optimise for the cost of moving, not for a speed
-they seldom use \parencite[p.~695]{christiansen-2002}. Long legs have a
+that cost per metre falls with effective leg length, across 28 species,
+five of them reptiles and four arthropods
+\parencite{pontzer-2007}.\note{the regression $y = 90.284\,x^{-0.77}$
+stands in a figure; give its number}
+
+Top speed is a different matter. Over 106 species of mammals from 16
+grams to six tonnes it rises as mass to the power 0.165, but the relation
+is curved, with the fastest animals at about 119 kilograms; a later
+analysis puts the peak at 121. Within the orders it does not depend on
+mass at all: among 23 rodents from 16 grams to nine kilograms the
+exponent is 0.004. What differs is the build. Hares and rabbits are on
+average more than four times as fast as rodents of their size
+\parencites[pp.~159--167, table~II]{garland-1983b}[pp.~6--7]{dick-2017}.
+Hindlimb length, corrected for size, explains only 16 per cent of top
+speed among 32 running species \parencite{garland-1993}, and Per
+Christiansen, who found only a slight relation between mass and top speed
+in 76 species, concluded that animals are not optimised for running very
+fast \parencite[pp.~685, 695]{christiansen-2002}. Long legs have a
 price. Long segments give low mechanical advantage, so a giraffe must
 exert more muscle force per kilogram \parencite{basu-2021}, and longer legs
 are harder to swing \parencite{kilbourne-2013}. Garland found that mammals
-walk $1.04\,M^{0.25}$ kilometres a day, carnivores four times as far
-\parencite[eqs.~1--3]{garland-1983}.
+move $1.04\,M^{0.25}$ kilometres a day, carnivores 4.4 times as far as
+the rest \parencite[eqs.~1--3]{garland-1983}; a later compilation agrees
+on the quarter power and adds that the eaters of animals go furthest
+\parencite{carbone-2005}.
+
+Whether animals of different size move alike was given a measure by
+Alexander and Jayes: mammals move in dynamically similar ways when they
+travel at the same Froude number, after Froude's law of corresponding
+speeds for ships, which Thompson had already applied to the fish: speed
+as the square root of length
+\parencites{alexander-1983}[p.~22]{thompson-1917}. The rule holds well
+for the running mammals, most of those over five kilograms, and less well
+for the others, and the small ones do not swing a stiff leg from the hip.
+In eight small species the leg is three segments folded in a zigzag, the
+shoulder blade and the thigh give more than half the stride, and in a
+gallop the bending of the back gives half of it
+\parencite{fischer-2002}.\note{Alexander and Jayes, Carbone and Fischer
+read in abstract only}
 
 \figplaceholder{21-4}{Pontzer's hip heights: seven mammals from rat to
 reindeer and the regression, with the model's mass range marked.}
@@ -200,7 +292,9 @@ hip height is a regression over the seven mammals of 0.2--74 kilograms
 with measured hip height in Pontzer's table: $0.104\,M^{0.472}$ metres
 \parencite[table~1]{pontzer-2007}. It gives the 0.2-kilogram rat its 4.9
 centimetres and the four-kilogram cat 20 against 22. The exponent lies
-above Kilbourne and Hoffman's 0.40, as it should if small animals crouch.
+above Kilbourne and Hoffman's 0.40, as it should if small animals crouch;
+but the line is drawn through seven points from five species of different
+stance, and the rat is the only one under four kilograms.
 An earlier hip, at half a stride, made the animal leggy like a dwarf
 antelope; Pontzer's lower hip lowered the eye and changed what it could
 see through the leaves. Earlier still, speed came from a balance of forces
@@ -208,8 +302,10 @@ with constants independent of mass, and a young animal of 100 grams moved a
 fortieth as fast as an adult.
 
 The liberties: the leg is half the stride, by conventions of swing angle
-and stance; there are no gaits and no top speed, and flight goes at the
-same pace; there is no mechanical advantage or inertia, so long legs have
+and stance, though in small mammals the back and the shoulder blade make
+much of the stride; the similarity of gaits is measured on animals over
+five kilograms and used below it; there are no gaits and no top speed,
+and flight goes at the same pace; there is no mechanical advantage or inertia, so long legs have
 no price.
 \end{inmodel}
 
@@ -220,15 +316,24 @@ moved with hourly steps.}
 \section{The template}
 
 A small mammal has a trunk, a head, a neck, four legs of three joints and a
-tail. Among large herbivores, Belyaev and colleagues found that head
-and neck together are about 65 per cent of the trunk's length and the legs
-85--95 per cent; the elephant breaks the pattern with its trunk, and a
+tail. The plan is held fast. The neck has seven vertebrae in nearly all
+mammals, ``remarkably constant in number, regardless of their neck
+length'': a swan has 22 to 25, a giraffe seven very long ones, and only
+the sloths and the manatees depart from the rule
+\parencite[p.~1]{varelalasheras-2011}. The lengthening of the giraffe's neck
+began before the family did, and within it the front part of each
+vertebra lengthened first and the back part later
+\parencite{danowitz-2015}. Among the largest herbivores, the rhinoceroses
+and hippopotamuses, Belyaev and colleagues found that head and neck
+together are about 65 per cent of the trunk's length and the legs
+85--95 per cent; horses and camels have legs of 110--120 per cent; the
+elephant breaks the pattern with its trunk, and a
 shorter neck eases the load at the withers \parencite{belyaev-2025}. Long
 necks are mostly explained by feeding, though in camels and wading birds
 the legs lengthened and the neck followed \parencite{wilkinson-2012}.\note{Wilkinson and Ruxton read only in the abstract}
 Holding the head high has a cost. A giraffe's left ventricle uses 16 per
-cent of its resting metabolism, against 8.9 per cent in an ordinary mammal
-of its weight; had it gained its height by the neck alone, Roger Seymour
+cent of its resting metabolism, against 8.9 per cent in an eland scaled
+to its weight; had it gained its height by the neck alone, Roger Seymour
 and Edward Snelling calculate, the figure would be 21 per cent. Long legs
 lift the heart and save energy \parencite[figs.~1--2]{seymour-2025}.
 
@@ -240,7 +345,7 @@ and the cost of the left ventricle.}
 The flora had a template, the classic diagram of a grass plant. For a
 small mammal none could be found, and the articles on body and limb
 proportions were out of reach. So the project drew its own: the parts
-after a cat in a public anatomical diagram,\note{Wikimedia Commons, ``Scheme cat anatomy'', CC BY-SA 2.5; credit it if the figure shows it} the measures from the sources
+after a cat in a public anatomical diagram,\note{Wikimedia Commons, ``Scheme cat anatomy''; the Commons record gives CC BY-SA 3.0, to be checked on the file page before the credit is set} the measures from the sources
 and the model, the look ``so that it fits''. A script computes every
 measure and draws the animal, with the model's quantities in blue and the
 conventions in grey (Figure~\ref{fig:21-1}). The viewer draws its animals by the same
@@ -256,7 +361,10 @@ neck, a fixed 30 per cent of the trunk, forced the animal to crouch to
 almost two-thirds of its height to graze.
 
 Size barely changes the proportions; the variation in form comes from
-condition. A cat as the model for a herbivore is an artistic liberty, and so are the
+condition. A cat as the model for a herbivore is an artistic liberty, and
+not an innocent one: cats crouch at every size, so the template's stance
+is that of a family that does not straighten its legs as it grows.
+So are the
 density of water, the shares of volume among the parts, the fat placed in
 the trunk, the proportions of trunk and head, the leg segments, the tail,
 ears and colour.
