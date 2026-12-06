@@ -17,7 +17,8 @@ import styrning
 import kropp_karna as kk
 import rorelse_karna as rk
 import beslut_karna as bk
-from fauna_tabell import FaunaTabell, K_X, K_Y, K_HEAD
+from fauna_tabell import (FaunaTabell, K_X, K_Y, K_HEAD, K_SITTANDE, K_VACKT,
+                          K_BUNDEN_NAMN, K_BUNDEN_BARING, K_BUNDEN_HEADING)
 import grid as _grid_mod
 from genetics import (
     child_genome_from_parent,
@@ -6082,17 +6083,27 @@ class Population:
         T4[:, 1] = 1.0 - _Sa[:, 1]
         T4[:, 2] = 1.0 - _Sa[:, 2]
         T4[:, 3] = _Sa[:, 3]
-        # Läget och kursen ur tabellen (0435).
-        lage = self.ft.T[self.ft.rader(alive), :3]
-        VIN, U, KAND, PROF, NK, BIAS, DF, nfood, nang = bk.valj_alla(
-            w, alive, fore, BC_list, T4, lage, NATTENS_VACKARE, styrning.LAMBDA,
+        # Djurens rader ur tabellen (0435–0436): läget, kursen och beslutens
+        # tillstånd. Läses efter att anspråken är samlade, som skriver
+        # `_mate_search`.
+        FT = self.ft.T
+        rr = self.ft.rader(alive)
+        VIN, VKOD, U, KAND, PROF, NK, BIAS, DF, nfood, nang = bk.valj_alla(
+            w, alive, fore, BC_list, T4, FT[rr], NATTENS_VACKARE, styrning.LAMBDA,
             styrning.N_NIVAER, styrning.HYSTERES)
-        kurs_l = lage[:, 2].tolist()
+        # Valet skrivs i kolumnerna för alla djur. `_vackt` skrivs efter
+        # slingan, så att instrumentens krok ser förra tickens värde, som i
+        # `plan_actions`.
+        FT[rr, K_SITTANDE] = VKOD
+        _b = NK > 0
+        _rb = rr[_b]
+        FT[_rb, K_BUNDEN_BARING] = BIAS[_b]
+        FT[_rb, K_BUNDEN_NAMN] = VKOD[_b]
+        FT[_rb, K_BUNDEN_HEADING] = FT[_rb, K_HEAD]
 
         vin = VIN.tolist()
         Ul = U.tolist()
         nk_l = NK.tolist()
-        bias_l = BIAS.tolist()
         kand_l = KAND.tolist()
         prof_l = PROF.tolist()
         nf_l = nfood.tolist()
@@ -6109,18 +6120,13 @@ class Population:
                 namn = anskrav[v][0]
                 nk = nk_l[i]
                 if nk:
-                    a._bunden_baring = bias_l[i]
-                    a._bunden_namn = namn
-                    a._bunden_heading = kurs_l[i]
                     a._dir_prof = (tuple(kand_l[i][:nk]), tuple(prof_l[i][:nk]),
                                    float(anskrav[v][2]), int(na_l[i]))
                 else:
                     a._dir_prof = None
-            a._sittande = namn
             if krok is not None:
                 krok(a, namn)
             u = Ul[i]
-            a._vackt = u[5] != 0.0
             nf = nf_l[i]
             a._dir_food = DF[i, :nf] if nf else None
             a._dir_vinnare = namn
@@ -6129,6 +6135,7 @@ class Population:
                 turn=u[0], thrust=u[1], allow_move=u[2], allow_eat=u[3],
                 explore_drive=u[4], B0=float(B0), C0=float(C0),
                 Tloc=float(Tloc))))
+        FT[rr, K_VACKT] = U[:, bk.U_VACKT]
         return DecisionBatch(
             plans=plans,
             plan_slots=np.asarray([int(s) for s in alive_slots], dtype=np.int32),

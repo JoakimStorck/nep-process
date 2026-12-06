@@ -765,7 +765,7 @@ och med sluttillståndet bitvis.
    trots att Pythons läsningar blir dyrare under vägen (mätt: omkring
    50 ns mot 9). *Klart:* tabellen och läget (`x`, `y`, `heading`), 0434,
    +1,5 % med 3 000 djur; samlade läsningar ur kolumnerna, 0435, utan
-   mätbar skillnad. *Nästa:* beslutens och rörelsens tillstånd, kroppens, och fenotypen som matris
+   mätbar skillnad; beslutens tillstånd, 0436, neutral. *Nästa:* rörelsens tillstånd, kroppens, och fenotypen som matris
    (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger

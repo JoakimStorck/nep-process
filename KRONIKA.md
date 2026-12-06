@@ -2863,6 +2863,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0429~~ | den torra vägens kedja (0427) i en numbakärna, prestanda, bitlik | prestanda | **klart**, se nedan — 26,7 → 25,0 ms/tick i rökprovet |
 | ~~0430~~ | följandets siktprov (0425) samlat över paren, prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 500 → 419 ms/tick, rökprovet 23,7 → 19,9 |
 | ~~0431~~ | tuggorna för alla djur i en kärna (P12 E3 vidare), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 429 → 380 ms/tick |
+| ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
 | ~~0433~~ | valet och efterarbetet för alla djur i en kärna (P12 E4a), prestanda, bitlik | prestanda, P12 | **klart**, se nedan — bitlikt, men ingen vinst med 3 000 djur (362 → 364 ms/tick); `oppen6` 8,0 → 7,65 |
@@ -3097,6 +3098,32 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Beslutens tillstånd i tabellen (0436)
+
+P12, E5. Bitlik. Farten oförändrad.
+
+**Ändringen.**
+- `fauna_tabell.py` får kolumnslag: `TAL`, `BOOL`, `ANSPRAK` (anspråkets
+  namn lagrat som kod) och `VALFRITT` (tal eller `None`, lagrat som NaN).
+  `egenskap(k, slag)` gör egenskapen, så att den som läser fältet får
+  samma typ som när det var ett attribut. Anspråkens koder
+  (`ANSPRAK_NAMN`) flyttar hit från `beslut_karna.py`.
+- Åtta kolumner: `_vilar`, `_sover`, `_vackt`, `_mate_search`,
+  `_sittande`, `_bunden_namn`, `_bunden_baring`, `_bunden_heading`.
+- `beslut_karna.valj_alla` får djurens rader och fyller kärnans indata ur
+  dem. `Population._beslut_i_karna` skriver vinnaren och den bundna
+  bäringen i kolumnerna för alla djur före slingan och `_vackt` efter den,
+  så att instrumentens krok ser samma läge som i `plan_actions`.
+
+**Mätt:**
+- `beslutkoll.py`, `oppen6`, 150 prov vart femte tick: frö 1 ostörd 7 158
+  djurtick, frö 2 störd 7 371, 0 fel i båda. Verktyget jämför typen också,
+  så egenskaperna ger samma typer som referensvägen skriver.
+- Bitprovet mot ff3f4a4: diff 0 i alla fyra körningarna, invariantsviten
+  godkänd. `dumpkoll.sh`: 15 arrayer bitvis lika, pop- och livsloggen lika.
+- Farten, växelvis, tre omgångar, 3 000 djur: 367,9, 368,6, 370,0 ms per
+  tick före; 368,0, 365,6, 369,4 efter.
 
 ### Läget läses samlat ur kolumnerna (0435)
 

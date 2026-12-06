@@ -6008,16 +6008,6 @@ class Agent:
         self._h.fill(0.0)
 
 
-def _tabellfalt(k: int) -> property:
-    """Egenskap som läser och skriver kolumn `k` i djurets rad (0434)."""
-    def las(self):
-        return self._T.item(self._rad, k)
-
-    def skriv(self, v):
-        self._T[self._rad, k] = v
-    return property(las, skriv)
-
-
-for _k, _namn in enumerate(_ft.KOLUMNER):
-    setattr(Agent, _namn, _tabellfalt(_k))
-del _k, _namn
+for _k, (_namn, _slag) in enumerate(_ft.KOLUMNER):
+    setattr(Agent, _namn, _ft.egenskap(_k, _slag))
+del _k, _namn, _slag

@@ -37,10 +37,64 @@ import numpy as np
 
 _RAD = attrgetter("_rad")
 
-# Kolumnerna, i ordning. Index heter K_<NAMN>.
-KOLUMNER = ("x", "y", "heading")
+# Anspråkens namn som koder (0433, hit i 0436). Plats 0 är "inget anspråk".
+# Ett nytt anspråk läggs till här; ett okänt namn ger KeyError.
+ANSPRAK_NAMN = ("", "flykt", "svält", "nedkylning", "jakt", "parning",
+                "födosök", "termoreglering", "flock", "sällskap")
+ANSPRAK_KOD = {n: i for i, n in enumerate(ANSPRAK_NAMN)}
+
+# Kolumnernas slag. Tabellen är float64; slaget säger vad egenskapen på
+# djuret ger tillbaka, så att koden som läser fältet får samma typ som när
+# det var ett attribut.
+TAL = "tal"            # flyttal
+BOOL = "bool"          # 0.0 eller 1.0, läst som bool
+ANSPRAK = "anspråk"    # kod i ANSPRAK_NAMN, läst som namnet
+VALFRITT = "valfritt"  # flyttal eller None; None lagras som NaN
+
+# Kolumnerna, i ordning: (fältets namn på Agent, slag). Index heter K_<NAMN>.
+KOLUMNER = (
+    # läget och kursen (0434)
+    ("x", TAL), ("y", TAL), ("heading", TAL),
+    # beslutens tillstånd (0436)
+    ("_vilar", BOOL), ("_sover", BOOL), ("_vackt", BOOL),
+    ("_mate_search", BOOL), ("_sittande", ANSPRAK), ("_bunden_namn", ANSPRAK),
+    ("_bunden_baring", VALFRITT), ("_bunden_heading", TAL),
+)
 NK = len(KOLUMNER)
-K_X, K_Y, K_HEAD = range(NK)
+(K_X, K_Y, K_HEAD, K_VILAR, K_SOVER, K_VACKT, K_MATE_SEARCH, K_SITTANDE,
+ K_BUNDEN_NAMN, K_BUNDEN_BARING, K_BUNDEN_HEADING) = range(NK)
+
+
+def egenskap(k: int, slag: str) -> property:
+    """Egenskapen som läser och skriver kolumn `k` i objektets rad."""
+    if slag == TAL:
+        def las(self):
+            return self._T.item(self._rad, k)
+
+        def skriv(self, v):
+            self._T[self._rad, k] = v
+    elif slag == BOOL:
+        def las(self):
+            return self._T.item(self._rad, k) != 0.0
+
+        def skriv(self, v):
+            self._T[self._rad, k] = 1.0 if v else 0.0
+    elif slag == ANSPRAK:
+        def las(self):
+            return ANSPRAK_NAMN[int(self._T.item(self._rad, k))]
+
+        def skriv(self, v):
+            self._T[self._rad, k] = ANSPRAK_KOD[v]
+    elif slag == VALFRITT:
+        def las(self):
+            v = self._T.item(self._rad, k)
+            return None if v != v else v
+
+        def skriv(self, v):
+            self._T[self._rad, k] = np.nan if v is None else v
+    else:
+        raise ValueError(slag)
+    return property(las, skriv)
 
 
 def los_rad() -> np.ndarray:

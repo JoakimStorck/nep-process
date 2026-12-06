@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0435
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0436
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1291,6 +1291,15 @@ Nästa steg i ordning:
 1. ~~Kärnorna som redan finns läser läget direkt i tabellen~~ (0435).
    Skrivningarna i rörelsepasset görs fortfarande djur för djur, eftersom
    betet läser andra djurs lägen mellan flytten och nästa djurs tur.
+   **Beslutens kolumner** (*Byggt* 0436): `_vilar`, `_sover`, `_vackt`,
+   `_mate_search`, `_sittande`, `_bunden_namn`, `_bunden_baring`,
+   `_bunden_heading`. Kolumnerna har slag (`fauna_tabell.egenskap`), så
+   att egenskapen ger samma typ som attributet gav: tal, sanningsvärde,
+   anspråkets namn (lagrat som kod) eller tal-eller-`None` (lagrat som
+   NaN). Valets kärnor läser raderna utan insamling och skriver valet i
+   kolumnerna för alla djur på en gång. Farten oförändrad (368,8 → 367,7
+   ms per tick): femton dyrare läsningar per djurtick mot åtta fält
+   mindre att samla in och skriva tillbaka.
 2. Beslutens tillstånd (`_vilar`, `_sover`, `_sittande` som kod,
    `_bunden_*`, `_mate_search`) och rörelsens (`path_len`, `disp_*`,
    `last_speed`).

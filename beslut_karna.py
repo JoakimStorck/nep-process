@@ -44,11 +44,10 @@ from numba import njit
 
 from fauna_karnor import kostnad_vag_kernel
 
-# Anspråkens namn som koder. Plats 0 är "inget anspråk". Ett nytt anspråk
-# läggs till här; ett okänt namn ger KeyError i `valj_alla`.
-NAMN = ("", "flykt", "svält", "nedkylning", "jakt", "parning", "födosök",
-        "termoreglering", "flock", "sällskap")
-KOD = {n: i for i, n in enumerate(NAMN)}
+# Anspråkens namn som koder ägs av faunans tabell, där `_sittande` och
+# `_bunden_namn` lagras som koder (0436).
+import fauna_tabell as ft
+from fauna_tabell import ANSPRAK_NAMN as NAMN, ANSPRAK_KOD as KOD
 
 # --- Anspråkets fält (A) ------------------------------------------------------
 A_KOD, A_NIVA, A_STYRKA, A_BARING, A_THRUST_MIN, A_EXPL_MULT = range(6)
@@ -257,19 +256,21 @@ def _stapla(lst, n):
     return M, langd
 
 
-def valj_alla(world, alive, fore, BC_list, T4, lage, vackare, lam, n_niv, hyst):
+def valj_alla(world, alive, fore, BC_list, T4, rad, vackare, lam, n_niv, hyst):
     """
     Valet och efterarbetet för alla djur i `alive`.
 
     `fore[i]` är `(anspråk, Tloc)` ur `Agent._plan_fore_valet`, `T4` nätets
     avkodade `(thrust, allow_move, allow_eat, explore_drive)` per djur,
-    `lage` djurens `(x, y, kurs)` ur faunans tabell (0435),
+    `rad` djurens rader ur faunans tabell (`fauna_tabell`, 0435–0436):
+    läget, kursen och beslutens tillstånd,
     `vackare` namnen som väcker den vilande, och `lam`, `n_niv`, `hyst`
     trappans tal ur `styrning`. Världen ska vara den öppna regionen med
     vatten (`world.drainage`); anroparen vaktar det.
 
-    Returnerar `(VIN, U, KAND, PROF, NK, BIAS, DF, nfood, nang)`. Inget
-    skrivs i djuren här; det gör anroparen i djurens ordning.
+    Returnerar `(VIN, VKOD, U, KAND, PROF, NK, BIAS, DF, nfood, nang)`, där
+    `VKOD` är vinnarens kod (0 utan vinnare). Inget skrivs i djuren här;
+    det gör anroparen.
     """
     n = len(alive)
     flat = []
@@ -288,23 +289,31 @@ def valj_alla(world, alive, fore, BC_list, T4, lage, vackare, lam, n_niv, hyst):
         aCs.append(getattr(sn, "_acc_dir_C", None))
         AP = a.AP
         ph = a.pheno
-        bunden = a._bunden_baring
         rader.append((
-            a._vilar, a._sover, KOD[a._sittande], 0.0, 0.0, 0.0,
-            bunden is not None, 0.0 if bunden is None else bunden,
-            KOD[a._bunden_namn], a._bunden_heading,
+            0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
             # Kroppens djup behövs bara för den som har ett anspråk.
             a._body_depth() if anskrav else 0.0,
             1.0 - float(getattr(ph, "buoyancy", 0.0)),
             AP.kostnad_vikt, AP.baring_marginal, AP.kostnad_rackvidd,
             max(1, int(AP.kostnad_prov)),
             a.body.hunger(), float(getattr(ph, "diet", 0.5)), B0, C0,
-            a._mate_search,
+            0.0,
         ))
     X = np.array(rader, dtype=np.float64).reshape(n, NX)
-    X[:, X_X] = lage[:, 0]
-    X[:, X_Y] = lage[:, 1]
-    X[:, X_HEAD] = lage[:, 2]
+    # Det tabellen äger läses ur raderna, utan insamling per djur.
+    X[:, X_X] = rad[:, ft.K_X]
+    X[:, X_Y] = rad[:, ft.K_Y]
+    X[:, X_HEAD] = rad[:, ft.K_HEAD]
+    X[:, X_VILAR] = rad[:, ft.K_VILAR]
+    X[:, X_SOVER] = rad[:, ft.K_SOVER]
+    X[:, X_SITT] = rad[:, ft.K_SITTANDE]
+    _bb = rad[:, ft.K_BUNDEN_BARING]
+    _finns = ~np.isnan(_bb)
+    X[:, X_B_FINNS] = _finns
+    X[:, X_B_BARING] = np.where(_finns, _bb, 0.0)
+    X[:, X_B_KOD] = rad[:, ft.K_BUNDEN_NAMN]
+    X[:, X_B_HEAD] = rad[:, ft.K_BUNDEN_HEADING]
+    X[:, X_MATE] = rad[:, ft.K_MATE_SEARCH]
     nA = np.array(ant, dtype=np.int64)
     A = np.zeros((n, max(1, int(nA.max()) if n else 1), NA), dtype=np.float64)
     if flat:
@@ -344,4 +353,5 @@ def valj_alla(world, alive, fore, BC_list, T4, lage, vackare, lam, n_niv, hyst):
                int(G.height), G.rc_cell, int(G.radie), int(xm), int(zm),
                world.water, float(world.WP.submerged_threshold),
                U, PROF, BIAS, DF)
-    return VIN, U, KAND, PROF, NK, BIAS, DF, nfood, nang
+    VKOD = np.where(VIN >= 0, A[np.arange(n), np.maximum(VIN, 0), A_KOD], 0.0)
+    return VIN, VKOD, U, KAND, PROF, NK, BIAS, DF, nfood, nang
