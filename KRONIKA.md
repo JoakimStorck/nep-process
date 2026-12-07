@@ -2899,6 +2899,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0470~~ | sammanfattningen har en väg för en körning utan fauna: ingen massakvot, "ingen fauna i körningen" | mätningen | **klart**, se nedan |
 | ~~0471~~ | världsloggen får de vatten- och ljusbundna andelarna som medel över intervallet, vägt med de växande plantorna (rapportens A12); bitlik | mätningen | **klart**, se nedan |
 | ~~0472~~ | fem döda fält bort: `flee_radius`, `attack_energy_gain`, `store.sense_radius`, `store.sense_rate`, `store.flood_tolerance`; bitlik | städning | **klart**, se nedan |
+| ~~0473~~ | profilen vid 1024² efter planeten (P8 steg 1): ticken 7,3 s, 90 % fröspridningen över alla frön; uppstarten ~450 s, terrängen på klotet räknad två gånger | mätning, P8 | **klart**, se nedan — följd: P8 steg 4 först |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3131,6 +3132,38 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Profilen vid 1024² efter planeten (0473)
+
+Mätning, P8 steg 1. Ingen kodändring i simuleringen; verktyget
+`runs/takter/florprofil.py` är nytt.
+
+`oppen6-1024-utan-fauna` frö 1, 1 049 617 celler och 3,64 miljoner plantor
+ur jämviktsstarten. Uppstarten under cProfile, en vecka uppvärmning, 28
+tick utan profilerare och 28 med. Sex enkeltrådade florakörningar gick
+samtidigt på maskinen.
+
+**Ticken:** 7,3 s i medel utan profilerare, median 183 ms, längst 52,6 s:
+veckans florapass kostar nästan allt. Under profilen (214 s):
+fröspridningen 192 s (90 %), varav landningsplatsen för alla frön 79 s
+(cellens rad och kolumn), passets egna rader 45 s, förnafallet från
+fröna 17 s, `dispersal_scale` och `establish_p` 26 s, och de omkring
+30 000 etablerade plantorna per vecka, en och en, 11 s. Tillväxtpasset
+11 s, inkomstpasset 4 s, världens pass 5 s.
+
+**Uppstarten:** omkring 450 s under profilen, mot 28 s efter 0301.
+`terrain.hojd_klot` (planeten, 0329–0330) tar 170 s per anrop och anropas
+två gånger; omlandets avrinning 244 s inklusive sitt anrop;
+jämviktsstarten 73 s. Minnet 2,9 GB efter uppstarten och 8,2 GB under
+ticken.
+
+**Följd för P8:** kostnaden vid 1024² är antalet frön. Steg 4 (sålla
+fröna före landningen) ska före kadensen och rutorna. Det är en
+dynamikändring (slumptalens ordning ändras). Terrängens dubbla räkning är
+en egen, bitlik fråga.
+
+Grunddokumentet: `docs/varldens-skala.md` 9.2. Samma commit för in i 9:s
+mätpunkter att kadavren prövas av glesfältsinvarianten sedan 0468.
 
 ### Fem döda fält bort (0472)
 

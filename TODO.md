@@ -479,9 +479,12 @@ och omkring 25 miljoner plantor.
    store. *Terrängen återanvänds i jämviktsskattningen sedan 0301:* 28 s.
    Kvar: 730 hydropass för markvattnet utan växter (omkring 11 s)
    (`docs/varldens-skala.md` 9.1).
-1. **Profil vid 1024²** utan fauna: var tiden går (världens pass, florans
-   kärna, spatialindex, anspråk, spridning) och minnet. Inget optimeras
-   före profilen.
+1. ~~**Profil vid 1024²** utan fauna~~: *mätt i 0473*
+   (`docs/varldens-skala.md` 9.2). Ticken 7,3 s i medel, och 90 % är
+   fröspridningen: landningsplats, cell och etableringschans för alla frön.
+   Tillväxten 5 %, världens pass 2 %. Uppstarten omkring 450 s, där
+   planetens terräng räknas två gånger (170 s per gång) och omlandets
+   avrinning tar 244 s. Minnet 8,2 GB. Följd: steg 4 före steg 2–3.
 2. *Profil vid 256² klar och variant (a) byggd som parameter i 0287
    (`docs/varldens-skala.md` 2.4). Mätt 1 december: veckotakt 2,2 gånger
    snabbare; vattnet och egenskaperna står kvar, men produktionen faller 5 %

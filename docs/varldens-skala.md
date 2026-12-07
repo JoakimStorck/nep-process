@@ -2156,7 +2156,7 @@ havet planetens.
 | mätpunkt | målvärde | status |
 |---|---|---|
 | världens `step()` vid en miljon celler | storleksordningen 10 ms | 0,047 ms (Steg 3, före tät näring och hydro) |
-| glesa fält: inaktiva celler exakt noll | hård invariant, alla glesa fält | håller för `detritus`; **`carcass` saknar invariant** |
+| glesa fält: inaktiva celler exakt noll | hård invariant, alla glesa fält | håller för `detritus` och `carcass` (0468) |
 | klimatets residual mot stationerna | redovisad | 1,96 °C medel, 2,13 °C amplitud (7014) |
 | faunans fart mot kroppen | biomekanisk, `v ∝ M^0,2` | håller (0219) |
 | beslut per sträcka | ett beslut per synvidd | **nej**: ett per tick, p90-steget 10,6 cellbredder |
@@ -2164,7 +2164,7 @@ havet planetens.
 | rumslig temperatursignal | märkbar för floran | **nej**, 0,2 °C (968a195) |
 | fält utan läsare i `Grid` | inga | `cell_lat`, `band_lat` läses bara av viewern och `calibrate.py` |
 | körning med `dt ≠ 0,02` | utvärderad | gjord i 0250: utfallet är **inte** tidsstegsinvariant |
-| hela modellen över 256x256 | körd | 1024² startad och körd 21 tick utan fauna (0296, 9.1); 2048²: avrinningsnätet byggs sedan 0325 (11 s); hela världen inte startad |
+| hela modellen över 256x256 | körd | 1024² startad och körd 21 tick utan fauna (0296, 9.1), profilerad 63 tick efter planeten (0473); 2048²: avrinningsnätet byggs sedan 0325 (11 s); hela världen inte startad |
 | uppstart vid 1024² | — | 124 s före 0300, varav 93 % sådden plantvis; 37 s efter 0300 och **28 s** efter 0301, på ledig maskin (9.1) |
 
 ### 9.1 Större världar — *Mätt* (2 december)
@@ -2206,3 +2206,39 @@ med en annan körning på maskinen; samma kod tar 37 s på ledig maskin.)
 simuleringens värld: 28 s vid 1024² och 1,7 s vid 256², bit för bit samma
 start. Kvar är de 730 hydropassen för markvattnet utan växter (omkring 11 s)
 och huvudvärldens terräng och avrinning.
+
+### 9.2 Profilen vid 1024² efter planeten — *Mätt* (7 december, 0473)
+
+P8 steg 1. `oppen6-1024-utan-fauna` frö 1 (1 049 617 celler, 3,64 miljoner
+plantor ur jämviktsstarten), `runs/takter/florprofil.py`: uppstarten under
+cProfile, sedan en vecka uppvärmning, 28 tick utan profilerare och 28 med.
+Maskinen körde samtidigt sex enkeltrådade florakörningar.
+
+**Ticken** utan profilerare: 7,3 s i medel, median 183 ms, längst 52,6 s.
+Floran går i veckotakt, så sex tick av sju kostar världens pass och ett
+kostar allt annat. Under profilen (214 s för 28 tick):
+
+| pass | tid | andel |
+|---|---|---|
+| fröspridningen (`_dispersal_system_flora`), varav | 192 s | 90 % |
+| — landningsplatsen för alla frön (`_landningsplats`: cellens rad och kolumn, `_pos_to_rowcol`) | 79 s | |
+| — passets egna rader (spridningsavstånd, urval, mutation) | 45 s | |
+| — förnafallet från fröna (`excrete_cells`) | 17 s | |
+| — `dispersal_scale` och `establish_p` över alla frön | 26 s | |
+| — de etablerade plantorna, en och en (`_add_or_create_flora_in_cell`, omkring 30 000 per vecka) | 11 s | |
+| tillväxtpasset (`_tillvaxt_flora_numba`) | 11 s | 5 % |
+| inkomstpasset | 4 s | 2 % |
+| världens pass (hydro, nedbrytning, sediment, transport) | 5 s | 2 % |
+
+Kostnaden vid 1024² är alltså **antalet frön**, inte plantornas tillväxt:
+varje frö får en landningspunkt, en cell och en etableringschans innan
+urvalet. Det är P8 steg 4 (sålla fröna före landningen), och det ska före
+kadensen och rutorna. Etableringens Pythonväg per planta är den andra,
+mindre delen.
+
+**Uppstarten** under profilen: omkring 450 s, mot 28 s efter 0301. Planeten
+(0329–0330) gjorde terrängen dyr: `terrain.hojd_klot` tar 170 s per anrop
+och anropas två gånger (regionen och omlandet), och omlandets avrinning
+(`drainage.omland`) 244 s inklusive sitt anrop. Jämviktsstarten tar 73 s,
+varav markvattnet utan växter 21 s. Minnet når 2,9 GB efter uppstarten och
+8,2 GB under ticken.
