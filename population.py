@@ -4119,7 +4119,10 @@ class Population:
         if w_per_kg > 0.0:
             tr_full, ks_taw = self._transpiration_skalarer(dt)
             sw = np.maximum(soil[:n_cells], 0.0)
-            ks = np.minimum(1.0, sw / ks_taw) if ks_taw > 0.0 else np.ones_like(sw)
+            ks_taw = ks_taw[:n_cells]
+            ks = np.where(ks_taw > 0.0,
+                          np.minimum(1.0, sw / np.where(ks_taw > 0.0, ks_taw, 1.0)),
+                          1.0)
             tp = tr_full * fang * ks
             tr_c = np.where(eff_cell > 0.0, np.minimum(tp, sw), 0.0)
             w_avail = np.where(
@@ -4267,14 +4270,15 @@ class Population:
 
     def _transpiration_skalarer(self, dt: float) -> tuple:
         """
-        Transpirationens två skalärer för ticken (0285): den potentiella
-        transpirationen vid full täckning, `Kcb · ET₀ · dygn` mm, och
-        `(1 − p) · TAW` mm, under vilket rotzonens stressfaktor Ks < 1.
+        Transpirationens två tal för ticken (0285): den potentiella
+        transpirationen vid full täckning, `Kcb · ET₀ · dygn` mm (skalär), och
+        `(1 − p) · TAW` mm per cell, under vilket rotzonens stressfaktor
+        Ks < 1. TAW är cellens jordart sedan P13 J1 (`world.taw_mm`).
         """
         WP = self.WP
         tr_full = (float(WP.kcb_full) * float(self.world.et0_mm_dygn)
                    * float(dt) / float(DYGN))
-        ks_taw = (1.0 - float(WP.uttomning_p)) * float(WP.soil_capacity)
+        ks_taw = (1.0 - float(WP.uttomning_p)) * self.world.taw_mm
         return tr_full, ks_taw
 
     def _water_per_kg_effective(self) -> float:

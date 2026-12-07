@@ -64,9 +64,9 @@ except Exception:  # pragma: no cover - beror på miljön
 
 
 @_njit(cache=True, fastmath=True)
-def soil_pass(soil, rain_dt, oro, e_pot_dt, capacity, gw_frac, sea,
-              lake_id, water, submerged_thr, runoff, acc, deficit, cover,
-              tew, rew, gw):
+def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
+              krinv_j, gw_frac, sea, lake_id, water, submerged_thr, runoff,
+              acc, deficit, cover, gw):
     """
     Markvattnet, punktvis. Returnerar via `runoff` och två summor i `acc`.
 
@@ -92,6 +92,16 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, capacity, gw_frac, sea,
 
     acc[0] = tillförd nederbörd, acc[1] = avdunstat. Båda över land; havet har
     inget markvatten och räknas i sitt eget lager.
+
+    **Jordarten per cell (P13 J1).** Hinkens tal slås upp per cell ur
+    `jord_id` i tabellerna per jordart: `taw_j` (fältkapaciteten i hinken),
+    `tew_j`, `rew_j` och `krinv_j = 1/(tew − rew)` (jordar.py,
+    docs/geologin-och-vattnet.md 7.11). Inversen är förräknad i tabellen och
+    inte räknad i kärnan: med skalära tew och rew lyfte fastmath ut den ur
+    loopen och multiplicerade, och det är de bitarna banan har. Räknad i
+    kärnan per cell viker LLVM ihop `x · (1/y)` till `x / y`, också med
+    `reassoc` utan `arcp`, och den sista biten flyttar sig (uppmätt i
+    oppen6, tick 72). En byte per cell i stället för tre tal.
 
     **Avdunstningen ur ytskiktet (0276).** Markavdunstningen tog ur hela
     rotzonen med `g · et_max · s / kapacitet` och tog 81 % av regnet
@@ -136,15 +146,18 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, capacity, gw_frac, sea,
 
         # Ytskiktet (0276): regnet väter ytan, och avdunstningen avtar när ytan
         # torkat förbi det lättavdunstade.
+        j = jord_id[i]
+        tew_i = tew_j[j]
+        rew_i = rew_j[j]
         D = deficit[i] - p
         if D < 0.0:
             D = 0.0
-        if D <= rew:
+        if D <= rew_i:
             kr = 1.0
-        elif D >= tew:
+        elif D >= tew_i:
             kr = 0.0
         else:
-            kr = (tew - D) / (tew - rew)
+            kr = (tew_i - D) * krinv_j[j]
         bar = 1.0 - cover[i]
         if bar < 0.0:
             bar = 0.0
@@ -154,8 +167,8 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, capacity, gw_frac, sea,
         s -= e
         e_tot += e
         D += e
-        if D > tew:
-            D = tew
+        if D > tew_i:
+            D = tew_i
         deficit[i] = D
 
         # Vatten över fältkapaciteten perkolerar ur rotzonen till grundvattnet
@@ -164,9 +177,10 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, capacity, gw_frac, sea,
         # fårorna rinnande mellan regnen; `gw_frac = 1 − exp(−κ · dygn)` är
         # tickens andel, exakt för magasinet och oberoende av dt (0286).
         perk = 0.0
-        if s > capacity:
-            perk = s - capacity
-            s = capacity
+        cap_i = taw_j[j]
+        if s > cap_i:
+            perk = s - cap_i
+            s = cap_i
         g = gw[i] + perk
         q = g * gw_frac
         gw[i] = g - q
@@ -227,7 +241,7 @@ def route_reservoirs(supply, flow_to, flow_order, outlet_lake, lake_id,
                 spill = 0.0
             discharge[c] = spill
         elif lake_id[c] < 0 and not sea[c] and discharge[c] > 0.0:
-            room = soil_cap - soil[c]
+            room = soil_cap[c] - soil[c]
             if room > 0.0:
                 take = reinf_max
                 if take > room:

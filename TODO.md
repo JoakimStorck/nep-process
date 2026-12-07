@@ -846,9 +846,9 @@ cellsummor i markpassets takt, plantornas fas och fröbankens paket i
 veckotakt (10.13, "Arraydesignen"). Användaren 7 december: skriv in det och
 bygg.
 
-1. **J1 jordtabellen:** `jord_id` per cell och `JORDAR` med en enda jordart,
-   dagens 150/19/9 mm. Markpasset och de fyra läsarna tar talen per cell.
-   Bitlik.
+1. ~~**J1 jordtabellen**~~: *klar i 0494* (bitlik). `jordar.py`, `jord_id`
+   per cell, och markpasset slår upp i tabeller per jordart. `taw_mm` per
+   cell läses av ruttningen och de fyra läsarna.
 2. **J2 mätning:** ytans Ψ (Gilat-kurvan) och de våta timmarna per vecka
    per cell vid 30° och 45°. Instrument.
 3. **F1 paket per moder** (ersätter P8 steg 4). Väntar på beslut 2.

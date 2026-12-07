@@ -2014,7 +2014,7 @@ def _run_loop(a: argparse.Namespace, seed: int, pop: Population,
             # fältkapacitet överallt och säger ingenting.
             w = pop.world
             _land = (~_dr.sea) & (_dr.lake_id < 0)
-            _m = np.asarray(w.soil_water)[_land] / max(1e-12, float(w.WP.soil_capacity))
+            _m = np.asarray(w.soil_water)[_land] / np.maximum(w.taw_mm[_land], 1e-12)
             _stock = float(w.water_stock())
             _resid = ((_stock - float(w._water_stock_init))
                       - (float(w._water_added_total) - float(w._water_lost_total)))

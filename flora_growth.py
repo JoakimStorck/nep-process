@@ -515,7 +515,7 @@ def _inkomst_kernel_impl(
     cells, temp,
     # --- värld -----------------------------------------------------------
     nutrient, neighbor_idx, soil_water,
-    # --- skalärer --------------------------------------------------------
+    # --- skalärer (utom `ks_taw`, per cell sedan P13 J1) ------------------
     dt, BK, u_area, sra, sla, k_ext, L_cell,
     w_per_kg, tr_full, ks_taw, rm_blad_dt, rm_rot_dt, rm_rot_q10, npp_frac,
     kol_tak,
@@ -781,7 +781,7 @@ def _inkomst_kernel_impl(
                 sw = soil_water[c]
                 if sw < 0.0:
                     sw = 0.0
-                ks = sw / ks_taw if ks_taw > 0.0 else 1.0
+                ks = sw / ks_taw[c] if ks_taw[c] > 0.0 else 1.0
                 if ks > 1.0:
                     ks = 1.0
                 tp = tr_full * (1.0 - np.exp(-k_ext * lam[c])) * ks

@@ -1370,7 +1370,7 @@ kväve med massan per fraktion och påverkar inte förrådets form.
 lägger in genom `excrete_cells`, `excrete_at` och `add_carcass`, som får ett
 kväveargument.
 
-### 7.11 Jordarten per cell: tabellen och kartan — *Förslag* (7 december)
+### 7.11 Jordarten per cell: tabellen och kartan — strukturen *Byggd i 0494*, kurvan *Förslag* (7 december)
 
 Användaren 7 december: världen ska kunna täckas av olika slags jord, även om
 modellen i dag bara har en. Jordarten behövs nu för att räkna groningens
@@ -1396,9 +1396,15 @@ vattenpotential (floran 10.13 del 3). Avsnittet är strukturen för det som
   - en uppslagstabell från ytans uttorkning D till Ψ, med omkring 32
     punkter och linjär interpolation. Den ger samma bitar i Python och
     numba och kostar mindre än potensen i kurvan.
-- **Markpasset** får `taw`, `tew` och `rew` per cell genom uppslag på
-  `jord_id` i stället för tre skalärer. Det är `soil_capacity`,
-  `ytans_tew_mm` och `ytans_rew_mm` i dag.
+- **Markpasset** slår upp i tabeller per jordart med `jord_id`: `taw`,
+  `tew`, `rew` och `1/(tew − rew)`. De ersätter skalärerna
+  `soil_capacity`, `ytans_tew_mm` och `ytans_rew_mm`.
+  - Inversen är förräknad i tabellen. Med skalärer lyfte fastmath ut den
+    ur loopen och multiplicerade med den. Räknad i kärnan viker LLVM ihop
+    `x · (1/y)` till `x / y`, också utan flaggan `arcp`, och då flyttade
+    sig sista biten i oppen6 från tick 72 (0494).
+  - Kartan kostar en byte per cell i markpasset.
+- **`taw_mm` per cell** läses av ruttningens återinfiltration.
 - **Fyra läsare byter** till cellens TAW:
   - nedbrytarnas fuktfunktion (`world.py`, markvattnets andel);
   - växternas vattenstress (`population.py`, `uttomning_p · TAW`);
@@ -1422,9 +1428,12 @@ Båda talparen ligger inom FAO:s intervall för sandy loam och loam (tabell
 FAO:s intervall för silt (TEW 22–26 mm), så Gilat är det konsekventa
 valet.
 
-**Första steget är bitlikt.** Tabellen får en enda jordart, med dagens 150,
-19 och 9 mm angivna uttryckligen och märkta som kalibrerade mot dagens
-hink. Gilats kurva används bara för Ψ. Att härleda talen ur kurvan i
+**Första steget är byggt och bitlikt (0494).** `jordar.py` har en enda
+jordart, `dagens`. Dess tal är 150, 19 och 9 mm och kommer ur
+`WorldParams`, som förut: de är kalibrerade mot dagens hink, inte
+härledda. Kartan är enhetlig, och scenariofilen har ännu ingen nyckel för
+jorden, eftersom det bara finns ett värde att välja. Gilats kurva ska
+användas för Ψ (J2). Att härleda talen ur kurvan i
 stället (TEW 18,9, och TAW 150 vid Zr = 0,92 m) är en egen
 dynamikändring.
 

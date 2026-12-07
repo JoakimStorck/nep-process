@@ -39,6 +39,7 @@ from hydro import (
     route_reservoirs as hydro_route,
     soil_pass as hydro_soil_pass,
 )
+import jordar as _jordar
 from phenotype import (
     DECAY_SCALE_LABILE,
     DECAY_SCALE_STRUCT,
@@ -889,6 +890,14 @@ class World:
         self._vader_rng = np.random.default_rng(0 if _fro is None else int(_fro))
         # Ytskiktets uttorkning, mm (0276); ytan börjar våt. Ägs av markpasset.
         self.ytans_underskott = np.zeros(nc, dtype=np.float64)
+        # Jordarten per cell och hinkens tal ur den (P13 J1, jordar.py,
+        # docs/geologin-och-vattnet.md 7.11). `jord_id` skrivs bara här; talen
+        # härleds ur kartan och tabellen och skrivs aldrig under körningen.
+        self.jordar = _jordar.jordarter(self.WP)
+        self.jord_id = _jordar.enhetlig_karta(nc)
+        self.taw_mm = _jordar.cellernas_taw(self.jord_id, self.jordar)
+        # Markpassets tabeller per jordart: taw, tew, rew och 1/(tew − rew).
+        self._jord_tabeller = _jordar.markpassets_tabeller(self.jordar)
         # Bladens ljusfångst per cell, 1 − exp(−k Λ) (0276). Skrivs av floran
         # efter tillväxten (`Population._skriv_bladtackning`), läses av
         # markpasset nästa tick; den bara marken avdunstar.
@@ -921,7 +930,7 @@ class World:
             self._oro = (
                 1.0 + float(self.WP.nederbord_hojdgradient) * z_m / 100.0
             ).astype(np.float64, copy=False)
-            self.soil_water[:] = float(self.WP.soil_capacity)
+            self.soil_water[:] = self.taw_mm
             self.soil_water[dr.sea] = 0.0
             self._update_lake_levels()
             self._n_land = int((~dr.sea).sum())
@@ -1398,13 +1407,12 @@ class World:
             self._regn_idag() * dt,
             self._oro,
             float(WP.kc_max_mark) * et0_dt,
-            float(WP.soil_capacity),
+            self.jord_id, *self._jord_tabeller,
             1.0 - math.exp(-float(WP.grundvatten_kappa) * dygn),
             dr.sea, dr.lake_id, self.water,
             float(WP.submerged_threshold),
             self._runoff, self._hydro_acc,
             self.ytans_underskott, self.bladtackning,
-            float(WP.ytans_tew_mm), float(WP.ytans_rew_mm),
             self.grundvatten,
         )
         added = float(self._hydro_acc[0])
@@ -1422,7 +1430,7 @@ class World:
         hydro_route(
             self._runoff, dr.flow_to, dr.flow_order, dr.outlet_lake, dr.lake_id,
             self.lake_storage, self._lake_cap_mm, dr.sea,
-            self.soil_water, float(WP.soil_capacity),
+            self.soil_water, self.taw_mm,
             float(WP.reinfiltration_max) * dt,
             self.discharge, self._hydro_acc, dr.mynning,
         )
@@ -1817,7 +1825,8 @@ class World:
         T_K = np.maximum(T, -40.0) + 273.15
         f_T = np.exp(308.56 * (1.0 / 56.02 - 1.0 / (T_K - 227.13)))
         if self.drainage is not None:
-            W = np.asarray(self.soil_water, dtype=np.float64)[celler] / max(1e-9, float(self.WP.soil_capacity))
+            W = (np.asarray(self.soil_water, dtype=np.float64)[celler]
+                 / np.maximum(self.taw_mm[celler], 1e-9))
             W = np.clip(W, 0.0, 1.0)
             dransk = np.asarray(self.drainage.sea)[celler] | (
                 np.asarray(self.water)[celler] > float(self.WP.submerged_threshold))

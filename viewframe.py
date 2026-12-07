@@ -708,7 +708,7 @@ def _terrain_fields(world, n_cells: int):
     wet[(np.asarray(dr.lake_id) >= 0) & (water > thr)] = WET_LAKE
     wet[np.asarray(dr.sea)] = WET_SEA
 
-    cap = max(1e-12, float(getattr(world.WP, "soil_capacity", 1.0)))
+    cap = np.maximum(np.asarray(world.taw_mm, dtype=np.float64), 1e-12)
     soil01 = np.clip(np.asarray(world.soil_water, dtype=np.float64) / cap,
                      0.0, 1.0).astype(np.float32, copy=False)
 

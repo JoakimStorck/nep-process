@@ -2919,6 +2919,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0491~~ | fenologin som förslag: blomning, frömognad, groning och fröbank ur tretton källor i fulltext; sållningen mot `p_max` förutsätter att frön som inte etablerar sig dör, vilket en fröbank upphäver | floran, P8, förslag | **klart**, se nedan — besluten i planen |
 | ~~0492~~ | groningens vattenpotential ur hinken och ytskiktet: van Genuchten (Assouline & Or 2014), vissningsgränsen 15 atm (Richards 1954); trösklarna ligger i hinkens nedersta 14 %, ytskiktet avgör, groningen i pulser efter regn | floran, förslag, räkning | **klart**, se nedan |
 | ~~0493~~ | fenologin och jordarten som arrayer: `jord_id` och `JORDAR` (geologin 7.11), groningen i sluten form ur löpande cellsummor, fröbanken i kull- och pakettabell, plantans fas; paket P13 | floran, geologin, P13, förslag | **klart**, se nedan — sex beslut före F1 |
+| ~~0494~~ | jordarten per cell: `jordar.py`, `jord_id` och tabeller per jordart i markpasset, `taw_mm` per cell till läsarna; inversen `1/(tew − rew)` förräknad, annars viker fastmath om den sista biten | P13, världen, bitlik | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3144,6 +3145,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Jordarten per cell: tabellen och kartan (0494)
+
+P13 J1 (geologin 7.11): hinkens tal per cell i stället för tre skalärer, så
+att världen kan få flera jordarter.
+
+**Det som byggdes:**
+- `jordar.py` har tabellen (`Jordart`: taw, tew, rew i mm) och en enda
+  jordart, `dagens`, som tar 150, 19 och 9 mm ur `WorldParams` som förut.
+- `World.jord_id` är en uint8 per cell, enhetlig och skriven bara vid
+  uppstart. `World.taw_mm` per cell och `_jord_tabeller` härleds därur.
+- `hydro.soil_pass` tar `jord_id` och tabellerna per jordart.
+  `route_reservoirs` tar `taw_mm` per cell. Florans vattenstress tar
+  `(1 − p)·TAW` per cell i båda vägarna: numpy i `population.py` och
+  numba i `flora_growth._inkomst_kernel_impl`. Nedbrytarnas fuktfunktion,
+  rapporten och bilden delar med cellens TAW.
+
+**En fälla i bitarna.** Den första versionen skickade tew och rew per cell
+till kärnan. Den skilde i sista biten i oppen6 från tick 72, i ytans
+underskott, medan oppen6-256, dygnsticken och scenariot utan fauna var
+bitlika. Den gamla kärnans LLVM-kod visar orsaken:
+- med skalära tew och rew lyfte fastmath ut `1/(tew − rew)` ur loopen och
+  multiplicerade;
+- med arrayer blev det en division;
+- att skriva inversen uttryckligen hjälpte inte, eftersom LLVM viker ihop
+  `x · (1/y)` till `x / y`. Det gjorde den också med `arcp` borttagen,
+  med bara `reassoc`.
+
+Lösningen är att räkna inversen per jordart utanför kärnan. Kärnan läser
+den ur tabellen, och det finns inget för kompilatorn att vika ihop.
+
+**Bitprovet** (`runs/takter/bitprov.sh` och `dumpkoll.sh` mot ett
+referensträd ur 0493):
+- oppen6, dygnsticken, oppen6-256 och scenariot utan fauna: noll
+  skillnad i utskrifterna;
+- sluttillståndet i oppen6 och oppen6-256: 15 arrayer lika bitvis;
+- pop- och livsloggen i oppen6-256: lika.
+
+**Tid:** inom bruset, 18,4 mot 18,7 ms per tick i rökprovet.
 
 ### Fenologin och jordarten som arrayer: designen (0493)
 
