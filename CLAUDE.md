@@ -168,7 +168,12 @@ vid sidan av.
   `Population._sinnenas_cachevag` ska ge samma resultat bitvis;
   `runs/takter/sinnekoll.py` jämför dem. Nätets indata ligger i
   `FaunaTabell.X`, och `obs_trace` och `_h` är vyer i djurets rad där:
-  den som tilldelar dem skriver i raden.
+  den som tilldelar dem skriver i raden. Parningsläget likaså sedan 0460:
+  `Population._mating_mode_slot` äger semantiken,
+  `_parningslaget_i_svep` ska ge samma resultat, och
+  `runs/takter/parningkoll.py` jämför dem. En säsongs- eller
+  vinkelgrind som ska vara bitlik räknas med `math` i numba, inte med
+  numpys `np.cos`/`np.exp` över en array.
 - **CPythons `math.hypot` är inte C-bibliotekets**, och numba använder
   C-bibliotekets: sista biten skiljer i 0,15 % av fallen. En kärna som
   ska vara bitlik med Python använder `anspravk_karna._hypot`.
