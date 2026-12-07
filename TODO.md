@@ -180,6 +180,11 @@ inga vikter per cell.
      (W, median 1,38) utanför träningens 0,41–0,55 i alla landceller, och
      skattningen klämmer det. Floran växer från 33 till 43–48 t på fyra
      år.
+     *Mätt i 0488 (150 år, sju världar):* W ligger inom 1 mm i alla celler
+     i en värld (135–147 mm). Sedan P3 är rotzonen utan växter nästan full
+     överallt, och ingen statisk drivare förklarar cellens massa (|r| ≤
+     0,17). Omträningen kan inte göras som den står och väntar på beslut
+     om drivaren (avsnitt 4).
 
    Görs efter P2–P3, eftersom de flyttar jämvikten.
 
@@ -441,8 +446,12 @@ I ordning:
       bara bilden så länge höjden är 0341:s pelare). *Skottets höjd klar i
       0344:* höjden lossnar från massan (korrelation 0,98 → 0,18), medianen
       0,58 m och 15 % av plantorna under 0,3 m. Strukturandelen stiger
-      fortfarande efter 50 år. Nästa: en längre mätning (omkring 150 år) av
-      om de låga strategierna står kvar, och vindlasten som marginal.
+      fortfarande efter 50 år. *150 år mätt i 0488*
+      (`rapporter/2026-12-07-floran-150-ar.md`): de låga (0,1–0,3 m)
+      krymper från 24–33 % vid 50 år till 6–10 % vid 150 utan att försvinna.
+      Fördelningen har en topp och slutar vid grundarnas 1,6 m. Nästa: mät
+      om höjdlocuset når över 1,6 m på kod efter 0482. Vindlasten som
+      marginal står kvar.
    4. Kronans bas ur kompensationspunkten (10.3). *Beslut 3 december:* eget
       fält (a). *Väntar på tätheten:* i dag når bara 0,05 % av cellerna
       kompensationspunkten (10.11b).
@@ -832,6 +841,8 @@ och med sluttillståndet bitvis.
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
+| jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
+| milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---
 

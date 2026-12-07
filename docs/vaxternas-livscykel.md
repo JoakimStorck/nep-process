@@ -2273,6 +2273,20 @@ blir då `0,874 − 0,0093·h` mot uppmätta `0,832 − 0,0082·h`. Säkerhetsfa
 läses tillbaka ur `s`, så inget nytt fält behövs i store:n. En planta som
 väger mindre än ett skott står på `M⁻¹(skott)`. Utfallet står i KRONIKA 0344.
 
+**Mätt över 150 år (0488,** `rapporter/2026-12-07-floran-150-ar.md`).
+`oppen6-256-utan-fauna`, frö 1 och 2 vid 30° och ett frö vid 45°, kod före
+0476. De låga strategierna (0,1–0,3 m) står kvar men krymper:
+- frö 1: 24 % av plantorna vid 50 år, 9 % vid 100 och 6 % vid 150;
+- frö 2: 33, 14 och 10 %;
+- 45°: 15, 9 och 7 %.
+
+Klassen 1–3 m växer i samma takt, och ingen planta når över 3 m. Höjdens
+fördelning har en topp kring 0,4–0,6 m (medianen 0,42 → 0,60 m i frö 1) och
+smalnar utan att dela sig. Den slutar vid grundarnas övre gräns, 1,6 m.
+Falsifieringsvillkoret nedan är därför varken uppfyllt eller avvisat. Det
+som avgör det är om mutationen alls hinner pröva skott över 1,6 m, inte en
+längre körning (rapporten 5.2).
+
 **Ordning:**
 
 1. Räkna `s_krav(h)` ur Niklas och jämför med Givnishs ekv. 5. Ingen kod

@@ -2913,6 +2913,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0485~~ | parningens möten efter timticken: ett par passerar varandra inom en tick i 0,09 % av avståndsproven | reproduktionen, mätning | **klart**, se nedan — dygnstickens rad besvarad |
 | ~~0486~~ | fröspridningens landningspunkt, etableringschans och förna i två numbakärnor; potensen, cos och sin kvar i numpy; bitlik | prestanda, P8 | **klart**, se nedan — spridningen −22 %, ticken 89,2 → 71,1 ms i `oppen6-256-utan-fauna` |
 | ~~0487~~ | etableringarna satsvis: mutation och slot en och en, initieringen med såddens `_init_flora_slots`, näringen per barn efteråt; bitlik | prestanda, P8 | **klart**, se nedan — ticken −23 % i `oppen6-256-utan-fauna` (52,8 → 40,7 ms) |
+| ~~0488~~ | floran över 150 år: de låga strategierna krymper till 6–10 % utan att försvinna, bördigheten verkar 1–3 %, 15° blir öken, jämviktsmodellens drivare W är platt | floran, mätning | **klart**, se nedan — två beslut lagda i planen |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3138,6 +3139,39 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Floran över 150 år (0488)
+
+Mätning, P6 punkt 5 steg 3 och P1 punkt 5. Ingen kodändring.
+Rapporten är `rapporter/2026-12-07-floran-150-ar.md`.
+
+Sju körningar i `oppen6-256-utan-fauna` gick 150 år på kod före 0476:
+frö 1 och 2 vid 30°, bördigheten 2 och 8, två landskap vid 15° och ett vid
+45°. Invariantsviten var godkänd i alla.
+
+Utfall:
+- **Förloppet vid 30°:** massan tredubblas mellan år 40 och 60. Därefter
+  sätter sig plantorna till år 80: antalet faller med 40 % och
+  strukturandelen stiger från 0,54 till 0,60. Efter år 100 driver massan
+  med 1–2 % per decennium.
+- **De låga strategierna** (0,1–0,3 m) krymper från 24–33 % av plantorna
+  vid 50 år till 6–10 % vid 150 år, utan att försvinna. Höjdens fördelning
+  har en topp och slutar vid grundarnas övre gräns, 1,6 m. Ingen planta är
+  över 3 m.
+- **Bördigheten** 2, 4 och 8 ändrar massan med 1–3 %, eftersom kvävet ur
+  luften är 85–96 % av tillförseln.
+- **Vid 15°** dör floran ut av torka inom 25 år. De 551 mm nederbörd är en
+  världsparameter och följer inte latituden.
+- **Vid 45°** når massan sin platå efter 25 år, med 54 kg per landcell mot
+  82 vid 30°. Rotandelen är 0,50 mot 0,38.
+- **Jämviktsmodellens drivare** W (markvattnet utan växter) ligger inom 1
+  mm i alla celler i en värld. Ingen statisk drivare förklarar cellens
+  massa (|r| ≤ 0,17), så omträningen i P1 punkt 5 går inte att göra som
+  den står. Det är lagt som beslut.
+
+Förbehåll: ett frö per inställning utom vid 30°. Generationstiden saknas
+(körningarna startades före 0483). 0482 ändrade mutationens klämma efter
+att körningarna startats, och klämman kan röra just den övre gränsen.
 
 ### Etableringarna satsvis (0487)
 
