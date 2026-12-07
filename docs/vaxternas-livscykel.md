@@ -2618,9 +2618,9 @@ filerna ligger i `refs/inkommande/`):
 - Thompson, Band & Hodgson 1993 (`thompson-1993.pdf`)
 - Saatkamp m.fl. 2009 (`saatkamp-2009.pdf`)
 
-Wilczek m.fl. 2009 (blomningen ur fototermiska enheter) och King &
-Roughgarden 1982 (graderat byte vid osäker säsong) gick inte att nå. De
-används inte nedan.
+Wilczek m.fl. 2009 (`wilczek-2009.pdf`) lästes 7 december, efter de
+övriga. King & Roughgarden 1982 (graderat byte vid osäker säsong) gick
+inte att nå och används inte nedan.
 
 #### Del 1. När plantan blommar
 
@@ -2652,6 +2652,27 @@ används inte nedan.
   - Begränsar vattnet säsongen sker bytet när markvattnet räcker 1/RL
     dygn (s. 305–306).
   - Cohen behandlar inte perenner.
+- **En utvecklingsklocka med flera signaler** (Wilczek m.fl. 2009,
+  *Arabidopsis thaliana*, fem fältplatser från Finland till Spanien):
+  - Dagslängden (via GI och CO), värmen och gibberellinet främjar
+    blomningen och löper samman i integratorgener som FT. FLC håller emot
+    och trycks ned av vernaliseringen (s. 930–931).
+  - Plantan blommar när en summa av *modifierade fototermiska enheter*
+    når en tröskel: gradtimmar gånger en faktor för dagslängden och en för
+    vernaliseringen. Tröskeln, 2604 enheter, är gemensam för alla miljöer
+    och genotyper; genotyperna skiljer sig i hur känsliga takten är för
+    signalerna (s. 932, fig. 2).
+  - Dagslängdens faktor är styckvis linjär: en grundtakt under en kritisk
+    kort dag (omkring 10 timmar hos Ler), stigande till ett tak vid
+    mättande lång dag. Kort dag gav 63–69 % av den långa dagens takt;
+    före vernaliseringen var utvecklingen 60–74 % långsammare (s. 932–933).
+  - Klockan startar vid sådden (groningen), inte vid en fast dag i året.
+  - Modellen förklarade 92 % av variansen i blomningsdag över nio
+    sådder, och R² = 0,94 för upprepade sådder i Köln (s. 933, fig. 3–4).
+  - Den förutsade ett tvärt byte: plantor som gror sent på sommaren går
+    från höstblomning till vårblomning inom ett smalt fönster (fig. 4).
+  - Förbehåll: en ettårig art; parametrarna står i tabell S3 i tillägget,
+    som inte är hämtat.
 
 **I modellen i dag** finns mognadsandeln, som motsvarar resurströskeln,
 och dagslängd, temperatur och markvatten per cell. Det saknas en signal
@@ -2673,6 +2694,11 @@ som öppnar blomningen.
   Cohens tidpunkt `t_s − 1/RL` där säsongen slutar av kyla eller torka?
 - **(A3) Graderad omfördelning:** andelen av inkomsten till poolen växer
   med signalen. Det är närmare King & Roughgarden, som vi inte nått.
+- **(A4) En fototermisk klocka som Wilczeks.** En summa per planta med
+  takten `(T − Tb)⁺ · g(dagslängd)`, där känsligheten för dagslängden är
+  ärftlig (noll ger en ren värmesumma), mot en tröskel. Värme och
+  dagslängd är då inte alternativ utan faktorer i samma takt. Klockan
+  startar vid groningen och, för en flerårig planta, om efter fröfallet.
 
 #### Del 2. Frömognaden och fröfallet
 
@@ -2899,8 +2925,8 @@ blomningsfönster några veckor om året handlar det om hundratusentals per
   (del 3). Jorden är densamma överallt (bokens kapitel 15); en jordart
   per plats skulle ge kurvan per plats.
 - Mognadstiden i graddygn (del 2).
-- Blomningens signal som ackumulator: Wilczek m.fl. 2009 gick inte att
-  nå.
+- Wilczeks parametrar (kritisk dagslängd, bastemperatur, vernaliseringens
+  form) står i tilläggets tabell S3, som inte är hämtad.
 
 #### Arraydesignen: tre takter utan loopar över frön — *Förslag* (7 december)
 
@@ -2990,8 +3016,9 @@ blomningen (B1) samlar fröfallet prövas K_max = 4 igen.
    källa är läst.
 5. **Jordarten:** dagens tal eller talen ur kurvan, och vilka jordarter
    tabellen ska ha.
-6. **Blomningens signal:** värmesumma, dagslängd eller en ärftlig
-   viktning av dem.
+6. **Blomningens signal:** värmesumma, dagslängd, en ärftlig viktning av
+   dem, eller Wilczeks fototermiska klocka där dagslängden är en ärftlig
+   faktor i värmens takt (A4).
 7. ~~**Kullarna före B1**~~: *beslutat 7 december:* månadsklasser första
    året och årsklasser därefter, 12 + 3 kullar. När blomningen samlar
    fröfallet kan klasserna glesas.

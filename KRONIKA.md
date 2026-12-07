@@ -2928,6 +2928,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0500~~ | källorna för dvalan under bladverk registrerade (Evers 2006, Mollard 2014, Válio 2001, Hoyle 2023, Carrié 2023, Batlla 2014); k ≈ 0,3–1,1 MPa per enhet bladtäckning genom en kedja, G1 byggs med k = 0 | P13, källor | **klart**, se nedan |
 | ~~0501~~ | fröbanken och groningen (F2+G1): täta arrayer [cell, kull, S=5], groning ur hydrotermisk tid i ett rutnät av trösklar, sammanslagning efter massa (regel D) efter att medelmassan gav falskt urval för små frön; 40 år inom spännvidden mot F1 år 25–40 | P13, dynamik | **klart**, se nedan |
 | ~~0502~~ | inget frö gror i hav eller under sjöns yta; fröna ligger kvar och dör i banken, och kan gro om vattnet sjunker | P13, dynamik | **klart**, se nedan |
+| ~~0503~~ | Wilczek 2009 läst: blomningen som fototermisk klocka, gradtimmar gånger dagslängdens faktor mot en gemensam tröskel; beslut 6 får alternativet A4 | P13, källor | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3153,6 +3154,37 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Wilczek 2009: blomningen som en fototermisk klocka (0503)
+
+Användaren lade Wilczek m.fl. 2009 i inkommande. Den hade stått som
+**ingen åtkomst** sedan 7 december. Filen bytte namn från
+`wilzekscience2009.pdf` till `wilczek-2009.pdf`; den har 6 sidor
+(`pdfinfo`), varav den sista är rättelsen från 2012.
+
+Vad den säger, infört i floran 10.13 del 1:
+- I *Arabidopsis* löper dagslängden, värmen och gibberellinet samman i
+  integratorgener som FT, och FLC håller emot (s. 930–931).
+- Blomningen kommer när en summa av modifierade fototermiska enheter når
+  en tröskel. Enheterna är gradtimmar gånger en faktor för dagslängden och
+  en för vernaliseringen. Tröskeln, 2604 enheter, är gemensam för alla
+  miljöer och genotyper; genotyperna skiljer sig i känsligheten (s. 932,
+  fig. 2).
+- Dagslängdens faktor är styckvis linjär, med en kritisk kort dag på
+  omkring 10 timmar hos Ler. Kort dag ger 63–69 % av den långa dagens takt
+  (s. 932–933).
+- Klockan startar vid sådden. Modellen förklarade 92 % av variansen i
+  blomningsdag över nio fältsådder (s. 933).
+
+Det svarar på användarens fråga om värmesumma, dagslängd och fukt är
+storheter i samma mekanism. Värmen och dagslängden är faktorer i en och
+samma takt, inte alternativa signaler. Fukten finns inte i Wilczeks modell.
+
+Beslut 6 fick ett fjärde alternativ, A4: en fototermisk klocka per planta
+med ärftlig känslighet för dagslängden, som startar om efter fröfallet.
+
+Parametrarna står i tilläggets tabell S3, som inte är hämtad. Arten är
+ettårig, medan modellens plantor är fleråriga.
 
 ### Inget frö gror i vatten (0502)
 
