@@ -529,6 +529,12 @@ och omkring 25 miljoner plantor.
 4. **Spridningens kostnad** (0295): fler mogna plantor sätter fler frön, och
    varje frö får landningscell och etableringschans. Sålla fröna före
    landningen (dynamikändring, slumptalens ordning ändras).
+   *Mätt i 0490* (100 år, två frön): `p_max` = chansen i en tom cell är
+   ett exakt tak, och 0,3–0,5 % av fröna passerar det före omslaget vid
+   år 40, och 1,4–1,8 % efter (37 000–42 000 av 2,1–2,9 miljoner per
+   vecka). Förnan utsmetad med kärnans vikter kostar 19–29 cellskrivningar
+   per frö, mer än i dag. **Väntar på beslut** om var de bortsållade frönas
+   förna hamnar (avsnitt 4).
 5. **Färre slots:** kloner för gräs och örter och kohorter för groddplantor
    (P6, `docs/vaxternas-livscykel.md` 10.4).
 
@@ -842,6 +848,7 @@ och med sluttillståndet bitvis.
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
+| frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? | P8 | KRONIKA 0490 |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---

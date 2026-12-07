@@ -2248,6 +2248,19 @@ bitlik; mutationen och sloten en och en, näringen per barn efteråt): ticken
 52,8 → 40,7 ms. Kvar i passet: cosinus och sinus med platskärnan och
 målcellen.
 
+*Sållningen mätt (0490), inte byggd.* Trängseln kan bara höja
+halvmättnaden, så chansen i en tom cell, `p_max` (halvmättnaden
+`ESTABLISH_HALF`), är ett exakt tak. Frön som dras mot `p_max` och sedan
+godtas med `p/p_max` ger samma etablering i fördelning. I
+`oppen6-256-utan-fauna`, 100 år med frö 1 och 2, passerar 0,3–0,5 % av
+fröna före omslaget vid år 40 och 1,4–1,8 % efter (37 000–42 000 av
+2,1–2,9 miljoner per vecka, från 103 000–136 000 mödrar). Av de passerade
+godtas 16–46 % före omslaget och 0,5–3 % efter. Landningen skulle alltså
+krympa 55–300 gånger. Kvar per moder blir ett binomialdrag och
+förnan från de bortsållade fröna. Var den förnan läggs är ett beslut
+(`TODO.md` 4): förnan utsmetad med kärnans vikter inom 5 L kostar 19–29
+cellskrivningar per frö och är dyrare än i dag.
+
 **Uppstarten** under profilen: omkring 450 s, mot 28 s efter 0301. Planeten
 (0329–0330) gjorde terrängen dyr: `terrain.hojd_klot` tar 170 s per anrop
 och anropas två gånger (regionen och omlandet), och omlandets avrinning

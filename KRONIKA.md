@@ -2915,6 +2915,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0487~~ | etableringarna satsvis: mutation och slot en och en, initieringen med såddens `_init_flora_slots`, näringen per barn efteråt; bitlik | prestanda, P8 | **klart**, se nedan — ticken −23 % i `oppen6-256-utan-fauna` (52,8 → 40,7 ms) |
 | ~~0488~~ | floran över 150 år: de låga strategierna krymper till 6–10 % utan att försvinna, bördigheten verkar 1–3 %, 15° blir öken, jämviktsmodellens drivare W är platt | floran, mätning | **klart**, se nedan — två beslut lagda i planen |
 | ~~0489~~ | rättelse: etableringarna i `oppen6-256-utan-fauna` är omkring 1 900 per vecka och kostade 57 µs per planta, inte 15 000 och 7 µs (0486, 0487) | prestanda, text | **klart**, se nedan — profilens åtta veckopass lästes som en vecka |
+| ~~0490~~ | frösållningen mätt: 0,3–0,5 % av fröna passerar `p_max` före omslaget vid år 40, 1,4–1,8 % efter; förnan med kärnans vikter kostar 19–29 cellskrivningar per frö | prestanda, P8, mätning | **klart**, se nedan — beslut om förnans plats lagt i planen |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3140,6 +3141,52 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Frösållningen mätt: 0,3–1,8 % av fröna passerar taket (0490)
+
+Mätning, P8 steg 4. Ingen kodändring. Sonden `runs/p8-salla/sond.py`
+lindar spridningens kärnor från 0486 och ändrar inte banan.
+
+**Frågan.** Varje frö får i dag landningspunkt, cell och chans, och mer än
+99 % blir förna. Trängseln kan bara höja etableringens halvmättnad
+(`ESTABLISH_CROWD` = 2 > 0), så chansen i en tom cell,
+`p_max = r²/(r² + ESTABLISH_HALF²)`, är ett exakt tak. Frön som dras mot
+`p_max` och godtas med `p/p_max` efter landningen ger samma etablering i
+fördelning. Hur många passerar taket?
+
+**Uppställningen.** `oppen6-256-utan-fauna`, frö 1 och 2, 100 år ur
+jämviktsstarten, alla 5 217 veckopass.
+
+**Utfall** (medel per decennium, frö 1 / frö 2):
+
+| år | frön per vecka | mödrar | passerar | andel | etablerade | godtas av de passerade |
+|---|---|---|---|---|---|---|
+| 0–10 | 1,86 / 1,32 M | 48 / 36 k | 5 800 / 4 700 | 0,31 / 0,36 % | 914 / 929 | 16 / 20 % |
+| 20–30 | 1,86 / 1,21 M | 42 / 29 k | 6 400 / 3 600 | 0,35 / 0,30 % | 2 092 / 1 050 | 33 / 29 % |
+| 40–50 | 2,93 / 2,30 M | 116 / 81 k | 39 600 / 25 600 | 1,35 / 1,11 % | 387 / 669 | 1,0 / 2,6 % |
+| 50–60 | 2,69 / 2,63 M | 136 / 126 k | 42 000 / 40 900 | 1,56 / 1,55 % | 214 / 278 | 0,5 / 0,7 % |
+| 90–100 | 2,10 / 1,96 M | 113 / 103 k | 37 400 / 34 800 | 1,78 / 1,77 % | 312 / 740 | 0,8 / 2,1 % |
+
+Före omslaget vid år 40 (0488) skulle landningen krympa omkring 300
+gånger, och efter det 55–70 gånger. Det som blir kvar per moder är ett
+drag av antalet passerade (binomialt) och förnan från de bortsållade
+fröna.
+
+**Förnans kostnad i alternativ (c).** Förnan utsmetad med kärnans vikter
+inom 5 L (95 % av kärnans massa, L:s median 3,9 cellbredder) kostar 19–29
+cellskrivningar per frö. Det är dyrare än landningen i dag och faller som
+alternativ, om den inte byggs som en faltning per cell.
+
+**Två iakttagelser på vägen:**
+- Efter omslaget fördubblas mödrarna, men etableringarna faller till
+  200–900 per vecka från 900–2 100. Av de passerade godtas bara 0,5–3 %:
+  beståndet är så tätt att trängseln stänger nästan all etablering.
+- Fröfallet är året runt, med ±25 % över året och högst på vintern
+  (räknat från vårdagjämningen). Fenologin tas som en egen diskussion
+  (användaren 7 december).
+
+**Förbehåll:** ett scenario, två frön, kod efter 0487. Antalet godtagna
+är sondens väntevärde ur `p`, inte en simulerad sållning.
 
 ### Etableringarna per vecka var 1 900, inte 15 000 (0489)
 
