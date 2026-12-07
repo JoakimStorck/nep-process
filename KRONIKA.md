@@ -2924,6 +2924,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0496~~ | fröbanken i täta arrayer `[cell, kull, S]`, S = 5, viktad sampling; K_max ur mätning, plantan slumpvis i paketets cell, dödligheten ur form och massa (Saatkamp: median 0,85 per år); F2 och G1 tillsammans | P13, förslag, beslut | **klart**, se nedan |
 | ~~0497~~ | fröets väg genom banken (F2 och G1): tröskelsummor, paketen in i banken, dödligheten, groningen, etableringen, årsskiftet; öppna punkter 7 (kullarna före B1) och 8 (groningens tal) | P13, förslag | **klart**, se nedan |
 | ~~0498~~ | fröpaket per moder (P13 F1): K = min(frön, 4) paket, binomial etablering, plantan slumpvis i cellen; K_max 1–64 inom bruset mellan frön över 40 år | P13, dynamik | **klart**, se nedan |
+| ~~0499~~ | groningens tal ur källorna (Tb 6 °C, θHT 40 MPa·°C·d, σ 0,3, Ψb50 ärftligt −2,0 till −0,4, efterkantsmognaden ur Meyer & Allen 2009) och besluten om Tb, k = 0 och månadsklasser | P13, förslag, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3149,6 +3150,39 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Groningens tal och besluten om Tb, dvalan och kullarna (0499)
+
+**Besluten 7 december** (användaren: "kör på dina förslag för alla fyra"):
+- (1) Tb är gemensamt för världen.
+- (4) G1 byggs med k = 0. Dvalan under bladverk blir ett eget steg när en
+  källa är läst, och en litteratursökning pågår.
+- (7) Månadsklasser första året, sedan årsklasser: 12 + 3 kullar.
+- (8) Ψb50 är ärftligt. Talen läses ur källorna och läggs fram före
+  bygget.
+
+**Talen** (floran 10.13, tabellen under F2 och G1):
+
+| tal | värde | källa |
+|---|---|---|
+| Tb | 6 °C | Dürrs öppna data, median för träd, foder och vilda arter (n = 181) |
+| θHT | 40 MPa·°C·d | *B. tectorum*, Meyer & Allen 2009 tabell 1 |
+| σ | 0,3 MPa | *B. tectorum*, Meyer & Allen 2009 tabell 1 |
+| Ψb50 | ärftligt, −2,0 till −0,4 MPa, grundarna kring −1,2 | Dürr och *B. tectorum* |
+| δ0 | 1,0 MPa | Meyer & Allen 2009 tabell 1 |
+| DLR | 0,006 MPa per °C·vecka | Meyer & Allen 2009 tabell 2 |
+| T_L | 10 °C | Meyer & Allen 2009 tabell 2 |
+| trösklarna | tolv, var 0,25 MPa | täcker Ψb50 ± 2σ |
+
+Mognaden räknas på bara temperaturen, eftersom modellens ytskikt inte når
+de torra värden (−400 till −150 MPa) som Bair m.fl. 2006 mätte på.
+
+Nya källor:
+- `bair-2006.pdf` och `meyer-2009.pdf` (USDA RMRS, öppna);
+- Dürrs data på PANGAEA, ur vilka fördelningarna räknats.
+
+Förbehåll: talen för groningen kommer från en vinterannuell art, och
+modellens plantor är fleråriga.
 
 ### Fröpaket per moder, F1 (0498)
 

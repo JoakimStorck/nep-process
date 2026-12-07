@@ -2888,22 +2888,24 @@ regeln vore en protes.
   går över cellerna.
 
 **Beslut före bygget av F1–B1:**
-1. **Tb:** gemensamt för världen först, eller ärftligt?
+1. ~~**Tb**~~: *beslutat 7 december:* gemensamt för världen. Ärftligt Tb
+   kan läggas till senare med ett rutnät över Tb.
 2. ~~**K och plantornas plats**~~: *byggt i 0498.* K_max = 4; plantan står
    slumpvis i paketets cell.
 3. ~~**Fröbankens dödlighet**~~: *beslutat 7 december.* Formen ur
    vingandelen och massan, nivån ur Saatkamp; S = 5.
-4. **k för dvalan under bladverk:** kräver en kvantitativ källa till.
+4. ~~**k för dvalan under bladverk**~~: *beslutat 7 december:* G1 byggs
+   med k = 0. Dvalan under bladverk blir ett eget steg när en kvantitativ
+   källa är läst.
 5. **Jordarten:** dagens tal eller talen ur kurvan, och vilka jordarter
    tabellen ska ha.
 6. **Blomningens signal:** värmesumma, dagslängd eller en ärftlig
    viktning av dem.
-7. **Kullarna före B1:** fröna faller varje vecka året runt tills
-   blomningen samlar dem, och en årsklass blandar då frön med olika
-   progress. Alternativen är månadsklasser första året eller ett medel av
-   progressen viktat med frön.
-8. **Groningens tal:** θHT, σ, Ψb50 (ärftligt eller inte), rutnätets
-   trösklar och efterkantsmognadens takt.
+7. ~~**Kullarna före B1**~~: *beslutat 7 december:* månadsklasser första
+   året och årsklasser därefter, 12 + 3 kullar. När blomningen samlar
+   fröfallet kan klasserna glesas.
+8. **Groningens tal:** Ψb50 ärftligt (beslutat 7 december). Talen står i
+   tabellen under F2 och G1 och väntar på användarens granskning.
 
 #### F2 och G1: fröets väg genom banken — *Förslag* (7 december)
 
@@ -2921,7 +2923,7 @@ i listan sist.
   Raderna städas när ingen plats i banken pekar på dem.
 
 **1. Världen: tröskelsummorna (timme).** Ett rutnät av K_ψ trösklar ψ_k
-(J2: åtta). För varje cell och tröskel summeras Bradfords progress för ett
+(tolv, se groningens tal nedan). För varje cell och tröskel summeras Bradfords progress för ett
 frö med just den tröskeln:
 
 ```
@@ -2960,10 +2962,13 @@ Med F2 försvinner etableringen vid landningen. Den flyttar till steg 5.
   `world.detritus_tillfor`.
 
 **4. Groningen (vecka).**
-- **Dvalan δ** per cell och kull är summan av två delar. Efterkantsmognaden
-  sjunker med termisk tid sedan fröfallet (Bradford s. 254–255; fältet
-  `mognad`). Dvalan under bladverk är `k · bladtackning[c]` (Rathcke &
-  Lacey s. 183).
+- **Dvalan δ** per cell och kull är summan av två delar.
+  - Efterkantsmognaden: `δ_m = max(0, δ0 − DLR · TT_m)`, där `TT_m` är
+    termisk tid över T_L sedan fröfallet (fältet `mognad`). Ψb50 sjunker
+    linjärt med den tiden tills fröet är moget (Bradford s. 254–255; Bair
+    m.fl. 2006, ekv. 5–6).
+  - Dvalan under bladverk: `k · bladtackning[c]` (Rathcke & Lacey s. 183).
+    k = 0 tills en källa är läst (beslut 4).
 - **Progressen.** Med dvalan blir ett fröets verkliga tröskel Ψb + δ.
   Veckans tillskott för tröskel ψ_k är världens tillskott vid ψ_k + δ,
   linjärt interpolerat i rutnätet. Det läggs till `theta[c, kull, k]`.
@@ -2972,6 +2977,30 @@ Med F2 försvinner etableringen vid landningen. Den flyttar till steg 5.
   har då andelen `F = Φ((ψ* − Ψb50)/σ)` av fröna grott.
 - **Nya groningar** dras som `binomial(n, (F − F_förra)/(1 − F_förra))`.
   F_förra kräver en array till, `f_forra[c, kull, S]`.
+
+**Groningens tal** (beslut 8; Ψb50 ärftligt, resten gemensamt):
+
+| tal | förslag | källa |
+|---|---|---|
+| Tb | 6 °C | Dürr m.fl. 2015, öppna data (PANGAEA 829536): median 6,4 °C, p10 1,0, p90 13,0 för träd, foder och vilda arter (n = 181) |
+| θHT | 40 MPa·°C·d | Meyer & Allen 2009 tabell 1, *Bromus tectorum*: 22–52, median 39 (sex samlingar). Dürr: \|Ψb\| · TT50 median 66 (n = 13) |
+| σ | 0,3 MPa | Meyer & Allen 2009 tabell 1: 0,31–0,60, median 0,32. Bradford fig. 3: 0,2 som exempel. Finch-Savage s. 517: σ ändras lite, dvalan flyttar Ψb50 |
+| Ψb50, mogna frön | ärftligt, −2,0 till −0,4 MPa; grundarna kring −1,2 | intervallet: Dürr p10–p90 (−2,0 och −0,5, n = 37). Grundarna: *B. tectorum* −0,81 till −1,27 (Meyer & Allen tabell 1); Dürr median −1,5 |
+| δ0, dvalan vid fröfallet | 1,0 MPa | Meyer & Allen tabell 1, 10/20 °C: Ψb50 från −0,15–+0,12 vid skörden till −1,1–−1,2 som moget; Strawberry 0,46 |
+| DLR, mognadens takt | 0,006 MPa per °C·vecka | Meyer & Allen tabell 2: 0,0052–0,0064 |
+| T_L, mognadens bastemperatur | 10 °C | Meyer & Allen tabell 2: 7 och 13 |
+| trösklarna ψ_k | tolv, −0,1 till −2,85 MPa var 0,25 MPa | täcker Ψb50 ± 2σ; avståndet är mindre än σ |
+
+- **Ett nytt locus** för Ψb50 i `phenotype.py`, avbildat på −2,0 till
+  −0,4 MPa. Det ändrar genomets längd.
+- **Mognaden utan vatten.** Bair m.fl. visar att efterkantsmognaden beror
+  på hur torrt fröet ligger (−400 till −150 MPa, tabell 2). Ytskiktet i
+  modellen når inte så torra värden, så mognaden räknas på bara
+  temperaturen. Det är den termiska modellen, som räckte för fältet 1995
+  (Meyer & Allen s. 228).
+- **Förbehåll.** Groningens tal kommer från en art, *B. tectorum*, en
+  vinterannuell. Fördelningarna över arter kommer från Dürr. Modellens
+  plantor är fleråriga.
 
 **5. Etableringen (vecka, få).** Ett grott frö etablerar sig med dagens
 chans, `p = r²/(r² + h²)` mot cellens halvmättnad (0475), så antalet är
