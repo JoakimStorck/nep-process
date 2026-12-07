@@ -3435,17 +3435,21 @@ class Population:
             self._betesplats = (float(st_.pos_x[_j]), float(st_.pos_y[_j]))
 
         new_m = m - take
-        self.store.mass[sl] = new_m.astype(np.float32, copy=False)
+        # Bara plantornas slotar skrivs (0481): följden bär också djurens,
+        # vars fält kroppens spegling äger.
+        _vx = st_.kind[sl] == 1
+        _slv = sl[_vx]
+        self.store.mass[_slv] = new_m[_vx].astype(np.float32, copy=False)
         # Bladen var labil vävnad, så plantans strukturandel stiger: D växer med
         # `uttag · s`. Födans sammansättning räknas ur det lagrade D, så att
         # näringen som lämnar plantan är exakt den som djuret får:
         # labilt i födan = uttag · (1 − s) + ΔD.
         _D1 = (_D0 + take * _st).astype(np.float32)
-        self.store.flora_leaf_deficit[sl] = _D1
+        self.store.flora_leaf_deficit[_slv] = _D1[_vx]
         _labilt = take * (1.0 - _st) + (_D1.astype(np.float64) - _D0)
         e_kg = E_lab * (1.0 - _st)
-        self.store.energy[sl] = np.maximum(0.0, new_m * e_kg
-                                           ).astype(np.float32, copy=False)
+        self.store.energy[_slv] = np.maximum(0.0, new_m[_vx] * e_kg[_vx]
+                                             ).astype(np.float32, copy=False)
         got = tot_take
         energy = float((np.maximum(0.0, _labilt) * E_lab).sum())
 

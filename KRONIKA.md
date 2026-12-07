@@ -2906,6 +2906,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0478~~ | `E_loss_catabolism` räknas med proteinets täthet; var alltid noll; bitlik bana | budgeten, instrument | **klart**, se nedan — posten är nu (1 − η)/η av utbytet |
 | ~~0479~~ | strålmodellens rester bort: `sense`, `see_agent_first_hit`, strålbuffrarna, `n_rays`, `ray_eccentricity`; bitlik | städning | **klart**, se nedan — `agent.py` −320 rader |
 | ~~0480~~ | fenotypens `risk_aversion` bort (ingen läsare; locus 9 står kvar); bitlik bana, livsloggen utan nyckeln | städning | **klart**, se nedan |
+| ~~0481~~ | betet skriver bara plantornas slotar; djurens `store.energy` hade två skrivare; bitlik bana | betet, P5 | **klart**, se nedan — felet var latent: 0 av 2,0 miljoner grindanrop läste fel energi |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3047,7 +3048,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | invandrarna kommer in ensamma, fast en flock korsar en linje tillsammans | världen, P10 | **öppen**, beslutat 4 december — punkt 5 i paketet |
 | — | djuren håller inte kontakten genom ängen: med siktlinjen (0375) syns en artfrände i 6–25 % av besluten, och kontaktropet (0376) når 47 m medan djuren står hundratals meter isär; födslarna halverade mot 0374 | perceptionen, P5 | **öppen**, mätt 4 december |
 | — | beslutsintervallet binder: djuren går 6–22 m per dygnstick och ser under 10 m i ängen, så kamrater tappar varandra inom en tick | världen, P5 | **öppen**, beslutat 4 december — djuren i tätare takt än växterna, varje pass i sin takt (`docs/varldens-skala.md` 2.3) |
-| — | betet skriver `store.energy` för djuren i den betade cellen med plantans formel, och parningens grind läser fältet | betet, P5 | **öppen**, funnen i 0399 |
 | — | rotarean (floran 3.3) är en heuristik från florans första bygge (användaren 5 december) och antar rötter kant i kant utan överlapp; med plantans plats (0417) kan rötterna bli skivor kring stjälken: etableringen där fröet landar, sedan andelen ur överlappet | floran, P6 | **öppen**, förslag i `docs/vaxternas-livscykel.md` 10.12 |
 | — | det hungriga djuret som står kvar ser ingen annan cell än sin egen i 64 % av fallen (ängen skymmer, 0375): det betar 28 g/m² medan bästa cellen inom synvidden har 118 (frö 6, ett år, efter 0427) | perceptionen, tidsbudgeten, P5 | **öppen**, mätt natten 6 december (`runs/takter/sikt_vid_svalt.py`); se `rapporter/2026-12-06-faunan-natten.md` |
 | — | diande ungar vars mor dött svälter ihjäl: 42 av 45 födda svältdöda (frö 1–6, ett år, efter 0429), vid 0,42 av mognadsåldern | reproduktionen, P5 | **öppen**, mätt natten 6 december (`runs/takter/vemsvalter.py`) |
@@ -3136,6 +3136,29 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Betet skriver bara plantornas slotar (0481)
+
+Rättelse av ägarskap, bitlik bana (TODO 6.2). Funnen i 0399.
+
+Betets följd av slotar i de betade cellerna bär också djurens slotar
+(med uttaget noll), och alla tre vägarna skrev plantans fält för hela
+följden: `store.mass` och `flora_leaf_deficit` med oförändrade värden, och
+`store.energy` med plantans formel `max(0, M · E_lab · (1 − s))`. Det sista
+gav djuren fel energi tills kroppens spegling skrev den igen.
+Skrivningarna gäller nu bara plantornas slotar (`kind == 1`), i
+`bete_tugga_kernel` (som `bete_alla_kernel` också går genom) och i
+numpyvägen i `_consume_flora_from_store`.
+
+**Mätt före rättelsen** (`runs/p12-python/energisond.py`, `oppen6` frö 1–3,
+ett år). Parningsgrinden, `store.energy`s enda läsare för djur, läste fel
+energi i 0 av 2,0 miljoner anrop. Speglingen hinner alltid skriva om
+fältet innan grinden läser det. Felet var alltså latent: ett fält med två
+skrivare, utan verkan med dagens fasordning.
+
+**Prövat.** Bitprovet noll skillnad i fyra scenarier mot 0480;
+sluttillståndet och pop- och livsloggen lika. `tuggkoll.py` (kärnan mot
+numpyvägen) på `oppen6` frö 1, 720 tick: 16 167 tuggor, 0 fel.
 
 ### Fenotypens risk_aversion bort (0480)
 

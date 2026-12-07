@@ -925,11 +925,6 @@ finns i krönikan.
   Den är inte akut: rotandelen är 0,76 vid år 500 och når taket 0,91 först om
   omkring tusen år (A3).
 - Riskbedömningen läser motpartens arvsmassa.
-- Betet skriver `store.energy` för djuren i den betade cellen med plantans
-  formel, `max(0, M · E_lab · (1 − s))`. Parningens grind läser fältet
-  (`_ready_to_reproduce_slot`), så ett djur som står där en senare betare
-  åt har fel energiandel tills nästa tick. Funnet i 0399; rättelsen är en
-  dynamikändring.
 - Kostens avvägning ligger på fel komponent (`_digest`).
 - Kadavrets energi räknas med förnans konstant.
 - Ett `cell_idx`-brott i p194, en slot av 1,2 miljoner.

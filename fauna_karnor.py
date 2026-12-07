@@ -327,8 +327,9 @@ def bete_tugga_kernel(cells, idx_cells, idx_starts, cell_slots,
 
     Samma operationer som numpyvägen, element för element:
     - plantans nya massa och bladunderskott som float32;
-    - `energy` som `max(0, ny massa · E_lab · (1 − s))`, också för djurens
-      slotar i följden, som numpyvägen;
+    - `energy` som `max(0, ny massa · E_lab · (1 − s))`, bara för plantornas
+      slotar (0481; före 0481 också för djurens i följden, vars fält
+      kroppens spegling äger);
     - cellfältet minskas i float32 i följdens ordning (`np.add.at`) och
       kläms sedan mot noll i de tuggade cellerna.
 
@@ -363,12 +364,15 @@ def bete_tugga_kernel(cells, idx_cells, idx_starts, cell_slots,
         j = sl[k]
         nm = m[k] - take[k]
         nyM[k] = nm
-        mass[j] = np.float32(nm)
         d1 = np.float32(D0[k] + take[k] * st[k])
-        deficit[j] = d1
+        # Bara plantornas slotar skrivs (0481): djurens fält äger kroppens
+        # spegling, och för dem var uttaget noll.
+        if kind[j] == 1:
+            mass[j] = np.float32(nm)
+            deficit[j] = d1
+            e_kg = E_lab * (1.0 - st[k])
+            energy[j] = np.float32(_npmax0(nm * e_kg))
         labk = take[k] * (1.0 - st[k]) + (np.float64(d1) - D0[k])
-        e_kg = E_lab * (1.0 - st[k])
-        energy[j] = np.float32(_npmax0(nm * e_kg))
         lab[k] = _npmax0(labk) * E_lab
     E_sum = _parvis_summa(lab)
     for k in range(tot):
