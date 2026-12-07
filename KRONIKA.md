@@ -2914,6 +2914,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0486~~ | fröspridningens landningspunkt, etableringschans och förna i två numbakärnor; potensen, cos och sin kvar i numpy; bitlik | prestanda, P8 | **klart**, se nedan — spridningen −22 %, ticken 89,2 → 71,1 ms i `oppen6-256-utan-fauna` |
 | ~~0487~~ | etableringarna satsvis: mutation och slot en och en, initieringen med såddens `_init_flora_slots`, näringen per barn efteråt; bitlik | prestanda, P8 | **klart**, se nedan — ticken −23 % i `oppen6-256-utan-fauna` (52,8 → 40,7 ms) |
 | ~~0488~~ | floran över 150 år: de låga strategierna krymper till 6–10 % utan att försvinna, bördigheten verkar 1–3 %, 15° blir öken, jämviktsmodellens drivare W är platt | floran, mätning | **klart**, se nedan — två beslut lagda i planen |
+| ~~0489~~ | rättelse: etableringarna i `oppen6-256-utan-fauna` är omkring 1 900 per vecka och kostade 57 µs per planta, inte 15 000 och 7 µs (0486, 0487) | prestanda, text | **klart**, se nedan — profilens åtta veckopass lästes som en vecka |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3140,6 +3141,21 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
 
+### Etableringarna per vecka var 1 900, inte 15 000 (0489)
+
+Rättelse av text i 0486 och 0487. Koden och mätningarnas tider är
+oförändrade.
+
+I båda sektionerna stod att omkring 15 000 plantor etablerar sig per vecka
+i `oppen6-256-utan-fauna`, och att etableringen kostade 7 µs per planta.
+Talet 15 051 var antalet anrop i profilen, som täckte 56 tick, alltså åtta
+veckopass. Per vecka är det omkring 1 900. Sonden för P8 steg 4 räknade
+1 156 i första veckan ur jämviktsstarten. Kostnaden per planta före 0487
+var därmed omkring 57 µs (15,3 ms per tick × 7 / 1 900), inte 7.
+
+Commitmeddelandena för 0486 och 0487 bär samma fel och kan inte ändras.
+Sektionerna är rättade på plats med en hänvisning hit.
+
 ### Floran över 150 år (0488)
 
 Mätning, P6 punkt 5 steg 3 och P1 punkt 5. Ingen kodändring.
@@ -3177,8 +3193,8 @@ att körningarna startats, och klämman kan röra just den övre gränsen.
 
 Prestanda, P8 steg 1, bitlik. Fortsättningen på 0486, där etableringarna
 en och en var den näst största delen av spridningspasset: 15,3 ms per tick
-i `oppen6-256-utan-fauna`, omkring 15 000 plantor per vecka, 7 µs per
-planta i Python. Under cProfile låg nästan allt i `_init_flora_slot`: elva
+i `oppen6-256-utan-fauna`, omkring 1 900 plantor per vecka, 57 µs per
+planta i Python (rättat i 0489; här stod 15 000 och 7 µs). Under cProfile låg nästan allt i `_init_flora_slot`: elva
 anrop till fenotypens skalära funktioner per planta, platsens
 avrundningsprov (`_flora_plats32` och `cell_of_many` för en punkt) och
 omkring trettio skalära skrivningar i store.
@@ -3226,7 +3242,8 @@ fortare om ticken kortas.
 272 000 plantor, 56 tick med `runs/takter/florprofil.py` och
 `runs/takter/passplit.py`. Spridningen var 77 % av ticken. Ett veckopass
 har omkring två miljoner frön (1,96–2,09 miljoner per vecka) från 260 000
-plantor, och omkring 15 000 etablerar sig. Passets tid låg jämnt fördelad
+plantor, och omkring 1 900 etablerar sig (rättat i 0489; här stod 15 000,
+som var profilens åtta veckopass tillsammans). Passets tid låg jämnt fördelad
 på ett tiotal numpy-uttryck över alla frön: kärnans dragning 29 ms per
 tick i medel, förnan 22, etableringens sannolikhet 17, etableringarna en
 och en 15 och fröarrayerna 14 (`np.repeat` och sex indexeringar på 16 MB
@@ -3271,8 +3288,8 @@ med fem långkörningar igång (lasten 5 av 24 kärnor):
 **Kvar i passet,** uppdelat efter ändringen (44,7 ms per tick):
 - platskärnan med numpys cosinus och sinus, 16,6 ms. Cosinus och sinus
   kostar 21–22 ms per pass var, kärnan 20 ms;
-- etableringarna en och en, 15,3 ms. Det är omkring 7 µs per planta i
-  Python (`mutate_trait_vector`, `_add_or_create_flora_in_cell`), och den
+- etableringarna en och en, 15,3 ms. Det är omkring 57 µs per planta i
+  Python (rättat i 0489; här stod 7 µs) (`mutate_trait_vector`, `_add_or_create_flora_in_cell`), och den
   delen är nästa;
 - målcellen (`cell_of_many_speglad`), 5,6 ms.
 
