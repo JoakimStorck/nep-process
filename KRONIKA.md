@@ -2925,6 +2925,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0497~~ | fröets väg genom banken (F2 och G1): tröskelsummor, paketen in i banken, dödligheten, groningen, etableringen, årsskiftet; öppna punkter 7 (kullarna före B1) och 8 (groningens tal) | P13, förslag | **klart**, se nedan |
 | ~~0498~~ | fröpaket per moder (P13 F1): K = min(frön, 4) paket, binomial etablering, plantan slumpvis i cellen; K_max 1–64 inom bruset mellan frön över 40 år | P13, dynamik | **klart**, se nedan |
 | ~~0499~~ | groningens tal ur källorna (Tb 6 °C, θHT 40 MPa·°C·d, σ 0,3, Ψb50 ärftligt −2,0 till −0,4, efterkantsmognaden ur Meyer & Allen 2009) och besluten om Tb, k = 0 och månadsklasser | P13, förslag, beslut | **klart**, se nedan |
+| ~~0500~~ | källorna för dvalan under bladverk registrerade (Evers 2006, Mollard 2014, Válio 2001, Hoyle 2023, Carrié 2023, Batlla 2014); k ≈ 0,3–1,1 MPa per enhet bladtäckning genom en kedja, G1 byggs med k = 0 | P13, källor | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3150,6 +3151,31 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Källorna för dvalan under bladverk (0500)
+
+Underlag för beslut 4, k i `δ = k · bladtackning`. G1 byggs med k = 0, och
+dvalan under bladverk blir ett eget steg. Litteratursökningen 7 december gav
+ingen källa som anpassar Ψb50 direkt mot R:FR eller bladtäckning. k kan
+räknas ut genom en kedja av tre led:
+1. bladtäckningen ger R:FR (Evers 2006 för ett grässtånd, Carrié 2023 för
+   en trädkrona);
+2. R:FR ger groningsandelen (Válio 2001, Hoyle 2023);
+3. andelen ger δ = σ · Δprobit.
+
+Det ger k ≈ 0,3–1,1 MPa per enhet bladtäckning, med stora skillnader mellan
+arter. Mollard 2014 visar att en ljussignal flyttar Ψb50 med 0,17–0,21 MPa
+medan σ står nästan still, vilket stöder att dvala kan skrivas som δ.
+
+Sex filer registrerade i refs/README §17. Evers 2006 låg i inkommande som
+`mcl020.pdf` och bytte namn. Kontrollerat i källorna:
+- Evers ekv. 3 (`R = c·exp(−d·Pint)`) i den renderade sidan, med tabell 1;
+- Carriés koefficienter;
+- Hoyles R:FR-nivåer;
+- Válios tabell 3;
+- Mollards Ψb50-värden.
+Mollards doi är rättad efter pdf:en; sökningen hade angett fel nummer. Válios
+doi står inte i pdf:en och är inte kontrollerad.
 
 ### Groningens tal och besluten om Tb, dvalan och kullarna (0499)
 
