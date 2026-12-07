@@ -2922,6 +2922,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0494~~ | jordarten per cell: `jordar.py`, `jord_id` och tabeller per jordart i markpasset, `taw_mm` per cell till läsarna; inversen `1/(tew − rew)` förräknad, annars viker fastmath om den sista biten | P13, världen, bitlik | **klart**, se nedan |
 | ~~0495~~ | ytans vattenpotential över året: groningens årstid ur mekanismen (30° höst–vinter, 45° vår och höst); ytan dröjer 45–60 h per sommarvecka i bandet −1,5…−0,5 MPa, den slutna formen faller, G1 får ett rutnät av trösklar | P13, mätning, instrument | **klart**, se nedan |
 | ~~0496~~ | fröbanken i täta arrayer `[cell, kull, S]`, S = 5, viktad sampling; K_max ur mätning, plantan slumpvis i paketets cell, dödligheten ur form och massa (Saatkamp: median 0,85 per år); F2 och G1 tillsammans | P13, förslag, beslut | **klart**, se nedan |
+| ~~0497~~ | fröets väg genom banken (F2 och G1): tröskelsummor, paketen in i banken, dödligheten, groningen, etableringen, årsskiftet; öppna punkter 7 (kullarna före B1) och 8 (groningens tal) | P13, förslag | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3147,6 +3148,27 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fröets väg genom banken, F2 och G1 (0497)
+
+Användaren 7 december: designen i 0496 sade vad banken innehåller men inte
+hur F2 byggs. Floran 10.13 har nu ett avsnitt "F2 och G1" med stegen:
+1. världens tröskelsummor Θ_k per cell och timme;
+2. paketen in i yngsta kullen med viktad sampling (ingen etablering vid
+   landningen längre);
+3. dödligheten binomial per plats, med logit(s_år) linjär i vingandel och
+   log massa, kalibrerad mot Saatkamp;
+4. groningen ur progressen vid ψ_k + δ och andelen Φ((ψ* − Ψb50)/σ);
+5. etableringen av de grodda med dagens chans;
+6. årsskiftet;
+7. städningen av moderns rader.
+
+Dessutom står där vem som skriver vad, budgetens tre led och en referensväg
+per frö.
+
+De inaktuella styckena om pakettabellens cellsummor och veckosteg är
+ersatta. Två nya öppna punkter: (7) kullarna före B1 (månadsklasser eller
+viktat medel av progressen) och (8) groningens tal.
 
 ### Fröbanken i täta arrayer, och besluten om paketen och dödligheten (0496)
 

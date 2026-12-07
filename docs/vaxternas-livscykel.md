@@ -2741,7 +2741,6 @@ blomningsfönster några veckor om året handlar det om hundratusentals per
 - Jordens kurva är vald för att stämma med hinkens och ytskiktets tal
   (del 3). Jorden är densamma överallt (bokens kapitel 15); en jordart
   per plats skulle ge kurvan per plats.
-- Frönas årliga dödlighet i tal: Saatkamps bilaga ska läsas ut.
 - Mognadstiden i graddygn (del 2).
 - Blomningens signal som ackumulator: Wilczek m.fl. 2009 gick inte att
   nå.
@@ -2791,33 +2790,9 @@ Ett paket bär alltså tre tal i stället för ett tröskelvärde per frö.
   - Det mäts mot en referensväg som följer enskilda frön. Den vägen äger
     semantiken, enligt projektets mönster med två vägar.
 
-**Cellsummorna.**
-- **Världen håller två löpande summor per cell,** `S1 = Σ Ψ_yta·(T − Tb)·Δt`
-  och `S0 = Σ (T − Tb)·Δt`. De räknas för de timmar ytan är våtare än en
-  gräns `Ψ_våt` och varmare än Tb.
-- **Markpassets kärna lägger till dem varje timme** och är enda skrivaren.
-  De nollställs aldrig, och float64 räcker över tusen år.
-- **Paketet sparar summornas värden när det föds.** Då är
-  `A = S1[c] − S1₀` och `B = S0[c] − S0₀`. Floran läser utan att skriva.
-- **Dvalan går genom C:**
-  - efterkantsmognaden ger ett δ som sjunker med termisk tid sedan
-    fröfallet (Bradford s. 254–255);
-  - dvalan under bladverk ger `k · bladtackning[c]` (Rathcke & Lacey
-    s. 183).
-
-  δ hålls konstant över veckan, så `C += δ · ΔB`.
-- **Ärftligt Tb** kräver summor för ett rutnät av Tb-värden, till exempel
-  sju, och linjär interpolation. Med ett gemensamt Tb räcker ett par.
-
-**Veckosteget per paket** är en numbakärna:
-1. Räkna `F`.
-2. Låt `binomial(n, (F − F_förra)/(1 − F_förra))` frön gro.
-3. Låt `binomial(n, 1 − s_vecka)` frön dö.
-4. Lägg de döda frönas massa per cell (bincount) som förna via
-   `world.detritus_tillfor` (0486).
-
-Φ kräver `math.erf`. Att Python och numba ger samma bitar ska prövas, som
-med `hypot`.
+**Cellsummorna och veckosteget** står under F2 och G1 nedan. De byggs på
+rutnätet av trösklar och fröbankens täta arrayer, inte på den slutna formen
+och inte per paket.
 
 **Fröbanken i täta arrayer** (reviderad 7 december; ersätter kull- och
 pakettabellerna, som växte med mödrar × K × livslängd till omkring 14
@@ -2929,6 +2904,109 @@ regeln vore en protes.
    tabellen ska ha.
 6. **Blomningens signal:** värmesumma, dagslängd eller en ärftlig
    viktning av dem.
+7. **Kullarna före B1:** fröna faller varje vecka året runt tills
+   blomningen samlar dem, och en årsklass blandar då frön med olika
+   progress. Alternativen är månadsklasser första året eller ett medel av
+   progressen viktat med frön.
+8. **Groningens tal:** θHT, σ, Ψb50 (ärftligt eller inte), rutnätets
+   trösklar och efterkantsmognadens takt.
+
+#### F2 och G1: fröets väg genom banken — *Förslag* (7 december)
+
+F2 är fröbanken och G1 groningen. Här står vad som händer med ett frö från
+att det landar tills det gror, dör eller blir planta, vilka svep som går i
+vilken ordning och vem som skriver vad. Talen som ännu inte är beslutade står
+i listan sist.
+
+**Ägarskap (princip 5).**
+- **Världen** äger tröskelsummorna per cell och är enda skrivaren. Markpassets
+  kärna lägger till dem varje timme.
+- **Fröbanken** äger sina arrayer, i en ny modul `frobank.py` i stil med
+  `fauna_tabell.py`. Den skrivs bara av florapasset i veckotakt.
+- **Moderns rad** skrivs när modern sår och läses när ett frö etablerar sig.
+  Raderna städas när ingen plats i banken pekar på dem.
+
+**1. Världen: tröskelsummorna (timme).** Ett rutnät av K_ψ trösklar ψ_k
+(J2: åtta). För varje cell och tröskel summeras Bradfords progress för ett
+frö med just den tröskeln:
+
+```
+Θ_k[c] += (Ψ_yta[c] − ψ_k) · (T[c] − Tb) · Δt     när Ψ_yta > ψ_k och T > Tb
+```
+
+- Ψ_yta är ytskiktets vattenpotential ur underskottet D och jordartens
+  kurva (geologin 7.11). T är luftens temperatur tills marken har en egen.
+- Summorna nollställs aldrig. Floran läser skillnaden mot förra veckans
+  värde och sparar det värdet som sitt eget fält.
+- Det är samma progress som J2 räknade som `S1_k − ψ_k · S0_k`. En summa per
+  tröskel räcker när Tb är gemensamt. Ärftligt Tb kräver ett rutnät även
+  över Tb (beslut 1).
+
+**2. Fröfallet: paketen in i banken (vecka, efter spridningen).** Varje
+paket från F1 landar i en cell. I stället för att etablera sig direkt läggs
+det i cellens yngsta kull:
+- Har kullen en ledig plats tar paketet den: `n` = paketets frön, `mor` =
+  moderns rad.
+- Är platserna fulla väljs en plats slumpvis, och paketet tar den med
+  sannolikheten n_nytt/(N_gammalt + n_nytt). Antalet läggs till platsen.
+  Det är den viktade samplingen ovan.
+- Frö som landar i vatten (sjö eller hav) blir förna där, som i dag.
+- Fröets massa går från moderns pool till bankens pool. Ingen massa går till
+  förnan vid landningen.
+
+Med F2 försvinner etableringen vid landningen. Den flyttar till steg 5.
+
+**3. Dödligheten (vecka).** Varje plats förlorar
+`binomial(n, 1 − s_vecka)` frön, där `s_vecka = s_år^(Δt/år)`. Årets
+överlevnad följer fröets vingandel och massa ur moderns rad (beslut 3b).
+- Funktionen är en kalibrerad konstant: logit(s_år) linjär i vingandelen
+  och i log massa. Den kalibreras så att den nuvarande florans spridning i
+  de två dragen ger Saatkamps median 0,85 och spännvidd 0,58–0,96.
+- De dödas massa går som förna till cellen, med fröets strukturandel, via
+  `world.detritus_tillfor`.
+
+**4. Groningen (vecka).**
+- **Dvalan δ** per cell och kull är summan av två delar. Efterkantsmognaden
+  sjunker med termisk tid sedan fröfallet (Bradford s. 254–255; fältet
+  `mognad`). Dvalan under bladverk är `k · bladtackning[c]` (Rathcke &
+  Lacey s. 183).
+- **Progressen.** Med dvalan blir ett fröets verkliga tröskel Ψb + δ.
+  Veckans tillskott för tröskel ψ_k är världens tillskott vid ψ_k + δ,
+  linjärt interpolerat i rutnätet. Det läggs till `theta[c, kull, k]`.
+- **Andelen som grott.** ψ* är den högsta tröskeln där `theta ≥ θHT`,
+  interpolerad mellan rutnätets punkter. För en plats med genotypens Ψb50
+  har då andelen `F = Φ((ψ* − Ψb50)/σ)` av fröna grott.
+- **Nya groningar** dras som `binomial(n, (F − F_förra)/(1 − F_förra))`.
+  F_förra kräver en array till, `f_forra[c, kull, S]`.
+
+**5. Etableringen (vecka, få).** Ett grott frö etablerar sig med dagens
+chans, `p = r²/(r² + h²)` mot cellens halvmättnad (0475), så antalet är
+`binomial(grodda, p)`.
+- Vinnarna blir plantor som i dag: moderns gener ur raden, mutationen och
+  en plats slumpvis i cellen (beslut 2b).
+- De grodda som inte etablerar sig blir förna i cellen.
+
+**6. Årsskiftet.** Kullarna åldras ett steg. Den yngsta töms, och den näst
+äldsta slås ihop med den äldsta (3+) genom samma viktade sampling.
+
+**7. Städningen.** Moderns rader som ingen plats pekar på frigörs. Det görs
+med `bincount` över `mor`.
+
+**Budgeten.** Banken håller kol och näring som pool, och invariantsviten
+räknar den. Massan flyttas i tre led:
+- moderns pool → banken (steg 2);
+- banken → förnan (steg 3 och 5);
+- banken → plantan (steg 5).
+
+**Referensvägen.** En Python-väg som följer enskilda frön, med var sitt
+dragna Ψb, äger semantiken för groningen. Täta arrayerna jämförs mot den i
+en liten värld, i fördelning och inte bitvis: dragningen per plats skiljer
+sig från dragningen per frö. Φ räknas med `math.erf`, och det ska prövas att
+Python och numba ger samma bitar, som med `hypot`.
+
+**Kostnad per vecka** vid 256²: dödligheten och groningen är svep över
+50 000 celler × kullar × S platser, omkring en miljon element. Paketen in i
+banken är lika många som F1:s paket. Etableringarna är lika få som i dag.
 
 #### Mätning J2: ytans vattenpotential över året — *Mätt i 0495* (7 december)
 
@@ -3022,7 +3100,7 @@ vidare.
    mätningen.
 4. **F2 och G1 tillsammans:** fröbanken i täta arrayer och groningen ur
    cellsummor för ett rutnät av trösklar (C1, reviderat efter J2).
-6. **B1 blomningen och mognaden** (A1, B1), med Cohens tidpunkt som prov.
+5. **B1 blomningen och mognaden** (A1, B1), med Cohens tidpunkt som prov.
 
 J1 och J2 kräver inga beslut. F1–B1 kräver besluten ovan och är
 dynamikändringar, var och en med en egen körning och ett uppmätt utfall.

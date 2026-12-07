@@ -858,8 +858,9 @@ bygg.
    K_max mäts mot dagens modell, plantan står slumpvis i paketets cell.
 4. **F2 och G1 tillsammans:** fröbanken i täta arrayer `[cell, kull, S]`,
    S = 5, dödligheten ur form och massa (beslut 3 taget), och groningen ur
-   ett rutnät av trösklar. Väntar på beslut 1 (Tb) och 4 (dvalan under
-   bladverk).
+   ett rutnät av trösklar. Fröets väg genom banken står i floran 10.13,
+   "F2 och G1". Väntar på beslut 1 (Tb), 4 (dvalan under bladverk), 7
+   (kullarna före B1) och 8 (groningens tal).
 6. **B1 blomningen och mognaden.** Väntar på beslut 6.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.
@@ -878,7 +879,7 @@ Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin (P13), kvar efter 7 december: (1) Tb gemensam eller ärftlig, (4) k för dvalan under bladverk (kräver källa), (5) jordarten: dagens tal eller ur kurvan, vilka jordarter, (6) blomningens signal. (2) och (3) är tagna | P13 | floran 10.13 "Arraydesignen" |
+| fenologin (P13), kvar efter 7 december: (1) Tb gemensam eller ärftlig, (4) k för dvalan under bladverk (kräver källa), (5) jordarten: dagens tal eller ur kurvan, vilka jordarter, (6) blomningens signal, (7) kullarna före B1: månadsklasser eller viktat medel, (8) groningens tal (θHT, σ, Ψb50, trösklarna, efterkantsmognaden). (2) och (3) är tagna | P13 | floran 10.13 "Arraydesignen" |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---
