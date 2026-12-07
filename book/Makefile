@@ -1,6 +1,6 @@
-.PHONY: book bib kallor skeleton clean
+.PHONY: book bib kallor figurer figurer-alla skeleton clean
 
-book: references.bib kallor
+book: references.bib kallor figurer
 	latexmk -lualatex -interaction=nonstopmode -halt-on-error book.tex
 	@# Indexet läses ur den satta boken; ändras det sätts boken en gång till.
 	@python3 tools/gor_index.py; s=$$?; \
@@ -15,6 +15,14 @@ references.bib: ../refs/README.md tools/refs_to_bib.py
 # bib-filerna, kapitlen och filerna i ../refs/.
 kallor: references.bib
 	python3 tools/kallstatus.py
+
+# Figurerna ur figure-scripts/ (byggprodukter, ignoreras av git): bara de
+# inaktuella ritas om. `make figurer-alla` ritar allt.
+figurer:
+	python3 tools/rita_figurer.py
+
+figurer-alla:
+	python3 tools/rita_figurer.py --alla
 
 bib:
 	python3 tools/refs_to_bib.py

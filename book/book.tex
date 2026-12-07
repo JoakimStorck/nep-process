@@ -114,6 +114,23 @@
   \caption{#2}\label{fig:#1}
   \end{figure*}}
 
+% Figures drawn by a script in figure-scripts/ (`make figurer`). #1 is the
+% figure's id, and the file figures/<id>.pdf; #2 is the caption. Until the
+% file exists the frame of \figplaceholder stands in its place, so a missing
+% figure never breaks the build.
+\newcommand{\figscript}[2]{%
+  \IfFileExists{figures/#1.pdf}{%
+    \begin{figure}[tbp]\centering
+    \includegraphics[width=\linewidth]{#1.pdf}%
+    \caption{#2}\label{fig:#1}
+    \end{figure}}{\figplaceholder{#1}{#2}}}
+\newcommand{\figscriptwide}[2]{%
+  \IfFileExists{figures/#1.pdf}{%
+    \begin{figure*}[tbp]\centering
+    \includegraphics[width=\textwidth]{#1.pdf}%
+    \caption{#2}\label{fig:#1}
+    \end{figure*}}{\figplaceholderwide{#1}{#2}}}
+
 % The left-hand page facing a chapter opening. Chapters open on a right-hand
 % page; when the previous chapter ends on a right-hand page too, the page
 % between them would be blank. \openingimage fills exactly that page and does

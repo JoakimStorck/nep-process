@@ -60,7 +60,7 @@ with AI (Part IV). The outline is in `OUTLINE.md`.
 | `references.bib` | **generated** from `refs/README.md` by `tools/refs_to_bib.py`; never edited by hand |
 | `book-extra.bib` | sources only the book needs (mainly Part II) |
 | `figures/` | finished figures included by the book |
-| `figure-scripts/` | scripts that make the figures from `runs/` and the model's code, one per figure, named by figure id (`17-1-light-in-a-stand.py`) |
+| `figure-scripts/` | scripts that make the figures from `runs/` and the model's code, one per figure, named by figure id (`14-10-et0-och-regn.py` → `figures/14-10.pdf`); `stil.py` holds the shared style |
 | `tools/` | `make_skeleton.py` (outline → chapter files), `refs_to_bib.py`, `kallstatus.py` (the state of the sources) |
 
 ## Building
@@ -125,6 +125,26 @@ A number or a quotation must not go to print with a mark on it.
 Figures from the model are made by scripts, so that they can be remade when
 the model changes. A script reads runs in `runs/` (not under version
 control) or calls the model's own functions, and writes to `figures/`.
+A script calls the model's functions rather than copying its formulas, so
+the figure follows the code: where a formula lives inside a method, the
+script calls the method on a bare object with the fields it reads.
+
+The PDF files are build products (`*.pdf` is ignored by git); the scripts
+are the source. `make` runs `tools/rita_figurer.py`, which redraws a figure
+when its PDF is missing or older than its script, `stil.py` or any of the
+model's modules (`make figurer-alla` redraws all). The scripts run at the
+lowest priority, so a timed run is not disturbed. In a chapter a scripted
+figure is `\figscript{id}{caption}` (`\figscriptwide` for both columns): it
+includes `figures/<id>.pdf` and falls back to the placeholder frame while
+the file is missing.
+
+`stil.py` sets the format: 85 mm for one column, 178 mm for both, Latin
+Modern Sans at 7 pt. The colours have roles: the model in the book's model
+green, sources and measurements in near-black (as points where they are
+data), a second and third series in blue and ochre, and grey for guides.
+The pairs were checked for colour blindness (Machado 2009, distance in
+OKLab). Identity never rests on colour alone: curves are labelled where
+they are drawn.
 Sketches and schematics drawn by hand go straight into `figures/` with their
 source (svg) beside them. Until a figure exists, the text uses
 `\figplaceholder{id}{description}`. Images from the web client need a photo
