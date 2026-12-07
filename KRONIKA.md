@@ -2883,6 +2883,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0454~~ | det sociala läget som kolumner: grannträffen, grannminnet, sällskapet, flockens medelkurs, det hörda ropet och sällskapsbehovet; bitlik | lagring, P12 E4 | **klart**, se nedan — 3 000 djur 211,3 → 220,9 ms/tick (+4,5 %, lagringens kostnad före kärnan) |
 | ~~0455~~ | sensorernas sektorfält (föda, kadaver, vinklar) skrivs av till djurets rad vid synrundan; valet läser dem som matriser i stället för att samla per djur; bitlik | prestanda, P12 E4 | **klart**, se nedan — 3 000 djur 222,1 → 218,4 ms/tick (−1,7 %) |
 | ~~0456~~ | instrumentens krok efter anspråken (`agent.ANSPRAKENS_KROKAR`): kontakterna, vattnet och arbitreringen lindar inte längre `_samla_anspravk`; bitlik | instrument, P12 E4 | **klart**, se nedan — statistiken oförändrad |
+| ~~0457~~ | anspråken i kärna över tabellen för de djur vars väg går att räkna ur kolumner (83 % av djurticken); de andra genom `_plan_fore_valet`; sektorernas summor i svep; anspråken som array till valet; bitlik | prestanda, P12 E4b–E4c | **klart**, se nedan — 3 000 djur 218,5 → 180,0 ms/tick (−17,6 %) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3118,6 +3119,94 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Anspråken i kärna (0457)
+
+P12 E4b–E4c som blandad väg (användarens vägval 6 december kväll).
+Bitlik.
+
+**Mätt före.**
+- Beslutspasset 80,7 ms av 254,5 per tick med 3 000 djur (6 december),
+  varav `_plan_fore_valet` det mesta, omkring 26 µs per djur.
+- Vilka djur som behöver objekten (72 tick, 3 000 djur): 12,1 % av
+  djurticken. Parningsläge 9,4 %, hört rop 2,6 %, flockminnet faktiskt
+  uppslaget 0,3 %, byte, hot eller partner 0,4 %. 64 % har ett
+  flockminne, men det slås nästan aldrig upp, eftersom de flesta som har
+  ett också ser en artfrände.
+
+**Ändringen.**
+- `anspravk_karna.py` (ny), `anspravk_kernel`: för varje djur grannen ur
+  synrundan, grannminnet, sällskapsbehovet och anspråken svält,
+  nedkylning, födosök, termoreglering, flock och sällskap, som
+  `_plan_fore_valet`, `_samla_anspravk`, `_flock_anspravk` och
+  `_sallskap_anspravk` räknar dem. Kärnan skriver grannminnet,
+  sällskapsbehovet och `_mate_search` i djurets rad, och lämnar orörda
+  de kolumner Python lämnar orörda.
+- Urvalet (`SPEC`) görs innan något skrivs. Genom Python går ett djur i
+  parningsläge, med ett hört rop, med en sedd artfrände som kan vara hot
+  eller byte eller inte är med i passet, med ett flockminne när det inte
+  ser någon eller saknar sällskap, eller med sektorfält som inte ryms.
+  Villkoren är vidare än de behöver vara.
+- `Population._anspravk_i_svep` kör kärnan, låter de utpekade djuren gå
+  genom `_plan_fore_valet` och packar deras tupler i samma array.
+  `valj_alla` tar arrayen, och utskrivningen av valet läser vinnarens
+  namn och styrka ur den.
+- Sinnespasset skriver sektorernas summor (värmens gradient, sällskapets
+  tyngdpunkt och kurs) i svep vid synrundan, samma tal som djuret cachar
+  i `_varme_grad` och `_soc_summa`.
+- Parametermatrisen får tio kolumner (`anspravkens_parametrar`).
+- Bålens längd räknas i svep med `phenotype.balens_langd_m` över den
+  våta massan.
+- Instrumentens krokar (0456) anropas för kärnans djur med samma lista
+  av anspråk, bara när ett instrument är inkopplat.
+- `Agent._plan_fore_valet` äger semantiken; `ANSPRAK_I_KARNA = False`
+  låter alla djur gå den vägen.
+
+**Fällan `hypot`.** Första provet gav 3 avvikelser i sista biten på 408
+flockanspråk. CPythons `math.hypot` är en egen algoritm (skalning,
+kvadraterna i dubbel längd, korrektion av roten), inte C-bibliotekets,
+som numba använder. Kärnan har CPythons algoritm utskriven (`_hypot`).
+Fällan stod redan antecknad i `rorelse_karna.py`, där avståndet räknas
+av anroparen av samma skäl.
+
+**Nya verktyg.**
+- `runs/takter/anspravkkoll.py`: kopian går steget med alla djur genom
+  `_plan_fore_valet`, originalet med kärnan; anspråkens array och
+  djurens hela rader jämförs bitvis vid valet, och efter steget flockens
+  ordböcker, det hörda ropet, `last_mate_terms` och slumpgeneratorn.
+- `runs/takter/hypotkoll.py`: `_hypot` mot `math.hypot`.
+
+**Mätt:**
+- `anspravkkoll.py`: `oppen6` frö 1 (120 prov) och frö 3 (80 prov från
+  tick 900, parningstid), `oppen6-256` frö 2 (30 prov) och 3 000 djur (12
+  prov, 36 651 djurtick, därav kärnan 30 546; kärnans anspråk: födosök
+  14 640, termoreglering 15 022, flock 10 260, sällskap 9 807, nedkylning
+  22, svält 11): 0 fel. I `oppen6` frö 3 vid parningstid tog kärnan 56 %.
+- `hypotkoll.py`: 4 000 014 par i tio skalor, också subnormala tal och
+  ytterfallen: 0 fel; numpys `hypot` skilde i 3 801.
+- Sektorsummorna i svep mot djur för djur: 78 408 tal, 1–33 sektorer, 0
+  fel (prövat vid sidan av).
+- Bitprovet mot 1db5b3e, med statistiken: diff 0 i alla fyra
+  körningarna, invariantsviten godkänd. `dumpkoll.sh`: 15 arrayer bitvis
+  lika, pop- och livsloggen lika.
+- `beslutkoll.py` störd och ostörd, `tarmkoll.py`, `kroppkoll.py`,
+  `rorelsekoll.py`, `parkoll.py` (med de nya kolumnerna) och radernas
+  bokföring: 0 fel. Rökprovet godkänt.
+- Farten, växelvis, fyra par, 3 000 djur, lugn maskin: före 218,5, 219,2,
+  218,1, 218,0 ms per tick; efter 178,9, 177,3, 178,2, 185,4. Medel 218,5
+  → 180,0 (−17,6 %). `oppen6`: 5,8 → 5,35.
+
+**Förbehåll:**
+- Farten är mätt utan instrument. Med `--stats` anropas krokarna per djur
+  också för kärnans djur, och en del av vinsten går tillbaka.
+- `beslutkoll.py` med `STOR=1` stör i `_plan_fore_valet` och går därför
+  med `ANSPRAK_I_KARNA = False`; kärnan prövas ostörd.
+- Flykt, jakt och parning räknas aldrig i kärnan. Grenen där en sedd
+  artfrände inte är med i passet inträffade inte i proven.
+- Potenserna i födans signal och bålens längd i svep (numpys logaritm
+  över en array i stället för ett tal) gav samma bitar i alla prov; det
+  är en likhet uppmätt på den här maskinen.
+- Tre äldre engångsverktyg lindar `_samla_anspravk` (se 0456).
 
 ### Instrumentens krok efter anspråken (0456)
 

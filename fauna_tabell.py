@@ -157,7 +157,15 @@ K_SEK_NB, K_SEK_NC, K_SEK_NANG = range(KI1 + 22, KI1 + 25)
 K_SEK_B = KI1 + 25
 K_SEK_C = K_SEK_B + SEK_MAX
 K_SEK_ANG = K_SEK_C + SEK_MAX
-NK = K_SEK_ANG + SEK_MAX
+# Sektorernas summor (0457), räknade en gång per synrunda av sinnespasset,
+# som anspråkens kärna läser. **Härledda** ur `Agent._temp_sectors` och
+# `Agent._soc_sectors`, samma tal som djuret cachar i `_varme_grad` och
+# `_soc_summa`. `K_VG_N` är antalet temperatursektorer (0 utan fält);
+# `K_SS_N` antalet sällskapssektorer, −1 när djuret inte har något fält.
+(K_VG_N, K_VG_X, K_VG_Y,
+ K_SS_N, K_SS_CX, K_SS_CY, K_SS_HX, K_SS_HY) = range(
+    K_SEK_ANG + SEK_MAX, K_SEK_ANG + SEK_MAX + 8)
+NK = K_SEK_ANG + SEK_MAX + 8
 
 
 def ogiltiga_parametrar(a) -> None:
@@ -242,6 +250,7 @@ FORVAL = {
     K_ASSIM: 0.25,                      # `Agent._assim_ratio`
     K_HIT_SLOT: -1.0,                   # `_cached_agent_hit`: ingen träff
     K_SBEHOV: float("nan"),             # None
+    K_SS_N: -1.0,                       # inget sällskapsfält
 }
 
 

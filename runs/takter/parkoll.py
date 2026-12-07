@@ -1,6 +1,6 @@
 """Parametermatrisen mot nyräknade parametrar, per djur och tick."""
 import sys, os
-R = "/home/joc/code/nep-process"; sys.path.insert(0, R); os.chdir(R)
+R = os.environ.get("REPO", "/home/joc/code/nep-process"); sys.path.insert(0, R); os.chdir(R)
 scen, nt = sys.argv[1], int(sys.argv[2])
 sys.argv = ["x", "--scenario", scen, "--ticks", "1", "--seed", "1", "--quiet"]
 import numpy as np, run_headless as rh, fauna_tabell as ft, population as P
@@ -28,4 +28,5 @@ for t in range(nt):
         fel += rad[P._P_KVIKT] != float(a.AP.kostnad_vikt)
         fel += rad[P._P_MARG] != float(a.AP.baring_marginal)
         fel += rad[P._P_NPROV] != float(max(1, int(a.AP.kostnad_prov)))
+        fel += tuple(rad[P._P_ANSP:P._P_ANSP + 10].tolist()) != P.anspravkens_parametrar(a)
 print(f"{scen}: {nt} tick, {n} djurtick med giltig rad, fel {fel}; nya djur {nya}, ännu oräknade vid tickens slut {ogiltiga}")

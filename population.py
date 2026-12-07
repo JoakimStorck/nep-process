@@ -17,6 +17,7 @@ import styrning
 import kropp_karna as kk
 import rorelse_karna as rk
 import beslut_karna as bk
+import anspravk_karna as ak
 import tarm_karna as tk
 import fauna_tabell as _ft_mod
 from fauna_tabell import (FaunaTabell, K_X, K_Y, K_HEAD, K_SITTANDE, K_VACKT,
@@ -526,6 +527,10 @@ AVKODA_SAMLAT = True
 # verktyg som lindar dem ska sätta `False`. Instrument som bara bokför valet
 # använder kroken `agent.EFTER_VALET`, som båda vägarna anropar.
 BESLUT_I_KARNA = True
+# Anspråken i kärna över tabellen (0457) för de djur vars väg går att
+# räkna ur kolumner; False låter alla gå genom `Agent._plan_fore_valet`,
+# som äger semantiken. Gäller bara när `BESLUT_I_KARNA` är på.
+ANSPRAK_I_KARNA = True
 # Tarmens tömning i kärna över tabellen (0442); False går djur för djur
 # genom `Agent.tarm_tom`, som äger semantiken.
 TARM_I_KARNA = True
@@ -558,7 +563,45 @@ _P_REACH = _P_SOC + 2
 _P_KVIKT = _P_SOC + 3
 _P_MARG = _P_SOC + 4
 _P_NPROV = _P_SOC + 5
-_NPAR = _P_SOC + 6
+# Anspråkens parametrar (0457), i `anspravk_karna.R_*`:s ordning efter
+# sällskapligheten och kosten: jaktförmågan och dess exponent, trösklarna
+# för hot och byte, grannminnets längd i tick, synvidden,
+# sällskapsbehovets tidskonstant, kroppstemperaturens gränser och
+# köldaversionen.
+_P_ANSP = _P_SOC + 6
+_NPAR = _P_ANSP + 10
+_ANSP_R = np.zeros(ak.NR, dtype=np.int64)
+_ANSP_R[ak.R_SOC] = _P_SOC
+_ANSP_R[ak.R_DIET] = _P_DIET
+_ANSP_R[ak.R_HUNT_EFF:ak.R_COLD + 1] = np.arange(_P_ANSP, _P_ANSP + 10)
+assert ak.R_COLD - ak.R_HUNT_EFF == 9
+_ANSP_Q = np.zeros(ak.NQ, dtype=np.int64)
+for _q, _k in (
+        (ak.Q_X, _ft_mod.K_X), (ak.Q_Y, _ft_mod.K_Y), (ak.Q_HEAD, _ft_mod.K_HEAD),
+        (ak.Q_VILAR, _ft_mod.K_VILAR), (ak.Q_LAST_SPEED, _ft_mod.K_LAST_SPEED),
+        (ak.Q_MATE_SEARCH, _ft_mod.K_MATE_SEARCH),
+        (ak.Q_HIT_N, _ft_mod.K_HIT_N), (ak.Q_HIT_NU, _ft_mod.K_HIT_NU),
+        (ak.Q_HIT_ND, _ft_mod.K_HIT_ND), (ak.Q_HIT_SLOT, _ft_mod.K_HIT_SLOT),
+        (ak.Q_HIT_ID, _ft_mod.K_HIT_ID),
+        (ak.Q_NB_X, _ft_mod.K_NB_X), (ak.Q_NB_Y, _ft_mod.K_NB_Y),
+        (ak.Q_NB_H, _ft_mod.K_NB_H), (ak.Q_NB_ALDER, _ft_mod.K_NB_ALDER),
+        (ak.Q_NB_FINNS, _ft_mod.K_NB_FINNS),
+        (ak.Q_SALL_K, _ft_mod.K_SALL_K), (ak.Q_SALL_X, _ft_mod.K_SALL_X),
+        (ak.Q_SALL_Y, _ft_mod.K_SALL_Y), (ak.Q_SALL_FINNS, _ft_mod.K_SALL_FINNS),
+        (ak.Q_FA_X, _ft_mod.K_FA_X), (ak.Q_FA_Y, _ft_mod.K_FA_Y),
+        (ak.Q_FA_FINNS, _ft_mod.K_FA_FINNS),
+        (ak.Q_HORT_FINNS, _ft_mod.K_HORT_FINNS), (ak.Q_SBEHOV, _ft_mod.K_SBEHOV),
+        (ak.Q_SEK_NB, _ft_mod.K_SEK_NB), (ak.Q_SEK_NC, _ft_mod.K_SEK_NC),
+        (ak.Q_SEK_NANG, _ft_mod.K_SEK_NANG), (ak.Q_SEK_B, _ft_mod.K_SEK_B),
+        (ak.Q_SEK_C, _ft_mod.K_SEK_C), (ak.Q_SEK_ANG, _ft_mod.K_SEK_ANG),
+        (ak.Q_SVALT, _ft_mod.KB0 + kk.S_SVALT), (ak.Q_TB, _ft_mod.KB0 + kk.S_TB),
+        (ak.Q_VG_N, _ft_mod.K_VG_N), (ak.Q_VG_X, _ft_mod.K_VG_X),
+        (ak.Q_VG_Y, _ft_mod.K_VG_Y),
+        (ak.Q_SS_N, _ft_mod.K_SS_N), (ak.Q_SS_CX, _ft_mod.K_SS_CX),
+        (ak.Q_SS_CY, _ft_mod.K_SS_CY), (ak.Q_SS_HX, _ft_mod.K_SS_HX),
+        (ak.Q_SS_HY, _ft_mod.K_SS_HY)):
+    _ANSP_Q[_q] = _k
+del _q, _k
 assert (bk.X_REF, bk.X_HIND, bk.X_VIKT, bk.X_MARG, bk.X_RACK, bk.X_NPROV,
         bk.X_HUNGER, bk.X_DIET) == tuple(range(bk.X_REF, bk.X_REF + 8))
 # Efterarbetets kärna (0446): kolumnerna och konstanterna den läser.
@@ -839,6 +882,27 @@ def _siktlinjens_tal(seed: int, ca: np.ndarray, cb: np.ndarray) -> np.ndarray:
         x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
         x = x ^ (x >> np.uint64(31))
     return (x >> np.uint64(11)).astype(np.float64) * (1.0 / 9007199254740992.0)
+
+
+def anspravkens_parametrar(a) -> tuple:
+    """
+    Anspråkens parametrar för ett djur (0457), i `anspravk_karna.R_HUNT_EFF`
+    … `R_COLD`:s ordning, med samma förval och uttryck som
+    `Agent._plan_fore_valet` och `Agent._samla_anspravk` läser dem med.
+    """
+    AP = a.AP
+    ph = a.pheno
+    hunt_exp = float(getattr(AP, "hunt_diet_exp", 1.5))
+    pred = float(getattr(ph, "predation", 0.0))
+    diet = float(getattr(ph, "diet", 0.5))
+    return (
+        pred * (diet ** hunt_exp), hunt_exp,
+        float(AP.threat_predation_min), float(AP.predator_trait_min),
+        float(AP.tick_av(getattr(AP, "social_memory_dygn", 0.0))),
+        float(AP.ray_len_front), float(AP.sallskapsbehov_tau_dygn),
+        float(AP.Tb_min), float(AP.Tb_set),
+        float(getattr(ph, "cold_aversion", 0.0)),
+    )
 
 
 @dataclass
@@ -6050,6 +6114,30 @@ class Population:
             alive[i]._temp_sectors = secT[k]
             alive[i]._soc_sectors = (secF[k], secHX[k], secHY[k])
         if sensing:
+            # Sektorernas summor (0457), en gång per synrunda: värmens
+            # gradient och sällskapets tyngdpunkt och kurs, samma tal som
+            # djuret cachar i `_varme_grad` och `_soc_summa`, i svep.
+            # Summorna radvis ger samma bitar som djur för djur (prövat för
+            # 1–33 sektorer); `anspravkkoll.py` vaktar det.
+            _rs = self.ft.rader([alive[i] for i in sensing])
+            _FTs = self.ft.T
+            _St = int(secT.shape[1])
+            _FTs[_rs, _ft_mod.K_VG_N] = _St
+            if _St:
+                _angT = (np.arange(_St) + 0.5) * (2.0 * math.pi / _St)
+                _dev = (np.asarray(secT, dtype=np.float64)
+                        - np.mean(secT, axis=1).astype(np.float64)[:, None])
+                _FTs[_rs, _ft_mod.K_VG_X] = np.sum(_dev * np.cos(_angT), axis=1)
+                _FTs[_rs, _ft_mod.K_VG_Y] = np.sum(_dev * np.sin(_angT), axis=1)
+            _Ss = int(secF.shape[1])
+            _FTs[_rs, _ft_mod.K_SS_N] = _Ss
+            if _Ss:
+                _angS = (np.arange(_Ss) + 0.5) * (2.0 * math.pi / _Ss)
+                _wS = np.asarray(secF, dtype=np.float64)
+                _FTs[_rs, _ft_mod.K_SS_CX] = np.sum(_wS * np.cos(_angS), axis=1)
+                _FTs[_rs, _ft_mod.K_SS_CY] = np.sum(_wS * np.sin(_angS), axis=1)
+                _FTs[_rs, _ft_mod.K_SS_HX] = np.sum(secHX, axis=1)
+                _FTs[_rs, _ft_mod.K_SS_HY] = np.sum(secHY, axis=1)
             # Sällskapet syns (0440): summan av sektorfältet är positiv, som
             # rörelsen prövar det. Fältet är icke-negativt, så summans
             # ordning spelar ingen roll.
@@ -6204,21 +6292,19 @@ class Population:
         _cl = self.grid.cell_of_many_spegel(FT[rr, K_X], FT[rr, K_Y])
         _off = w._T_offset
         if isinstance(_off, np.ndarray):
-            _tl = (float(w.T_air) + _off[_cl].astype(np.float64)).tolist()
+            _tloc = float(w.T_air) + _off[_cl].astype(np.float64)
         else:
-            _tl = [float(w.T_air) + float(_off)] * _n
+            _tloc = np.full(_n, float(w.T_air) + float(_off), dtype=np.float64)
         _hu = np.empty(_n, dtype=np.float64)
         kk.hunger_kernel(np.ascontiguousarray(FT[rr, _ft_mod.KB0:_ft_mod.KB1]),
                          np.ascontiguousarray(P[rr, _PK0:_PK1]), _KROPP_K, _hu)
-        _hl = _hu.tolist()
-        fore = []
         for i, a in enumerate(alive):
             _h_dim = int(a._h.shape[0])
             if _h_dim > 0:
                 _o = int(a.OUT_DIM)
                 a._h = _T[i, _o:_o + _h_dim].copy()
-            fore.append(a._plan_fore_valet(w, ctx, _turn[i], _S[i][3],
-                                           _tl[i], _hl[i]))
+        A, nA = self._anspravk_i_svep(ctx, alive, alive_slots, rr, P, _tloc,
+                                      _hu, _turn, _S)
 
         # Nätets avkodade utdata som `plan_actions` får dem:
         # (thrust, allow_move, allow_eat, explore_drive).
@@ -6249,7 +6335,7 @@ class Population:
         BC = np.array([(float(B0), float(C0)) for B0, C0 in BC_list],
                       dtype=np.float64).reshape(_n, 2)
         VIN, VKOD, U, KAND, PROF, NK, BIAS, DF, nfood, nang = bk.valj_alla(
-            w, alive, fore, BC, T4, FT[rr], XP, NATTENS_VACKARE, styrning.LAMBDA,
+            w, alive, A, nA, BC, T4, FT[rr], XP, NATTENS_VACKARE, styrning.LAMBDA,
             styrning.N_NIVAER, styrning.HYSTERES)
         # Valet skrivs i kolumnerna för alla djur. `_vackt` skrivs efter
         # slingan, så att instrumentens krok ser förra tickens värde, som i
@@ -6265,7 +6351,7 @@ class Population:
         # födan och kadavren i cellen, och temperaturen där djuret står.
         FT[rr, _ft_mod.KP0:_ft_mod.KP0 + 5] = U[:, :5]
         FT[rr, _ft_mod.K_P_B0:_ft_mod.K_P_C0 + 1] = BC
-        FT[rr, _ft_mod.K_P_TLOC] = [float(f[1]) for f in fore]
+        FT[rr, _ft_mod.K_P_TLOC] = _tloc
 
         vin = VIN.tolist()
         nk_l = NK.tolist()
@@ -6273,20 +6359,24 @@ class Population:
         prof_l = PROF.tolist()
         nf_l = nfood.tolist()
         na_l = nang.tolist()
+        _rad_i = np.arange(_n)
+        _vv = np.maximum(VIN, 0)
+        _namn = bk.NAMN
+        vkod_l = A[_rad_i, _vv, bk.A_KOD].astype(np.int64).tolist()
+        vst_l = A[_rad_i, _vv, bk.A_STYRKA].tolist()
         krok = _agentmod.EFTER_VALET
         plans = []
         for i, a in enumerate(alive):
-            anskrav, Tloc = fore[i]
             v = vin[i]
             if v < 0:
                 namn = ""
                 a._dir_prof = None
             else:
-                namn = anskrav[v][0]
+                namn = _namn[vkod_l[i]]
                 nk = nk_l[i]
                 if nk:
                     a._dir_prof = (tuple(kand_l[i][:nk]), tuple(prof_l[i][:nk]),
-                                   float(anskrav[v][2]), int(na_l[i]))
+                                   vst_l[i], int(na_l[i]))
                 else:
                     a._dir_prof = None
             if krok is not None:
@@ -6458,6 +6548,95 @@ class Population:
         # Betets fält följer med till efterarbetets kärna (0446).
         return tuggor, upp, (np.asarray(djur_k, dtype=np.int64), ut, h_eff, s_eff)
 
+    def _anspravk_i_svep(self, ctx: "StepCtx", alive, alive_slots, rr, P,
+                         tloc, hunger, turn, S, bredd: int = 10):
+        """
+        Anspråken för alla djur som en array (0457, P12 E4b–E4c): `A` med
+        form (djur, anspråk, fält) och antalet per djur.
+
+        Kärnan (`anspravk_karna`) räknar de djur vars väg går att räkna ur
+        kolumner och pekar ut de andra, som går genom
+        `Agent._plan_fore_valet` i djurens ordning. Inget i den vägen
+        läser något ett annat djurs anspråk skriver, så ordningen mellan
+        kärnans djur och de andra spelar ingen roll. Med
+        `ANSPRAK_I_KARNA = False` går alla genom Python.
+        """
+        n = len(alive)
+        FT = self.ft.T
+        w = self.world
+        A = np.zeros((n, bredd, bk.NA), dtype=np.float64)
+        nA = np.zeros(n, dtype=np.int64)
+        SPEC = np.ones(n, dtype=np.bool_)
+        if ANSPRAK_I_KARNA:
+            st = self.store
+            ns = int(st.n)
+            sl = np.asarray(alive_slots, dtype=np.int64)
+            rad_av_slot = np.full(ns, -1, dtype=np.int64)
+            _ok = (sl >= 0) & (sl < ns)
+            rad_av_slot[sl[_ok]] = rr[_ok]
+            _kb = _ft_mod.KB0
+            # Den våta massan som `Body.M_wet`: mager, reserv, kväveförråd.
+            Mw = (FT[rr, _kb + kk.S_M] / _ph.LEAN_DM_FRAC
+                  + (FT[rr, _kb + kk.S_M_FAST] * (1.0 + _ph.GLYCOGEN_WATER_PER_KG)
+                     + FT[rr, _kb + kk.S_M_SLOW] / _ph.ADIPOSE_LIPID_FRAC)
+                  + FT[rr, _kb + kk.S_N_POOL] / _ph.LEAN_DM_FRAC)
+            BAL = np.ascontiguousarray(
+                _ph.balens_langd_m(np.maximum(1e-6, Mw)), dtype=np.float64)
+            IDS = np.fromiter((a.id for a in alive), dtype=np.int64, count=n)
+            MM = np.fromiter((a._mating_mode for a in alive), dtype=np.bool_,
+                             count=n)
+            FM = np.fromiter((bool(a._flock_sett) and bool(a._flock)
+                              for a in alive), dtype=np.bool_, count=n)
+            C = np.zeros(ak.NC, dtype=np.float64)
+            C[ak.C_DT] = float(ctx.dt)
+            C[ak.C_DYGN] = float(DYGN)
+            C[ak.C_LU] = _ph.LENGTH_UNIT_M
+            C[ak.C_NIVA_SVALT] = styrning.NIVA_SVALT
+            C[ak.C_NIVA_NEDKYLNING] = styrning.NIVA_NEDKYLNING
+            C[ak.C_NIVA_VARDAG] = styrning.NIVA_VARDAG
+            C[ak.C_KOD_SVALT] = bk.KOD["svält"]
+            C[ak.C_KOD_NEDKYLNING] = bk.KOD["nedkylning"]
+            C[ak.C_KOD_FODOSOK] = bk.KOD["födosök"]
+            C[ak.C_KOD_TERMO] = bk.KOD["termoreglering"]
+            C[ak.C_KOD_FLOCK] = bk.KOD["flock"]
+            C[ak.C_KOD_SALLSKAP] = bk.KOD["sällskap"]
+            ak.anspravk_kernel(
+                FT, P, rr, _ANSP_Q, _ANSP_R, C, tloc, hunger, BAL, IDS, MM, FM,
+                np.ascontiguousarray(st.alive[:ns], dtype=np.bool_),
+                np.ascontiguousarray(st.kind[:ns]),
+                np.ascontiguousarray(st.id[:ns]), rad_av_slot, A, nA, SPEC)
+        KOD = bk.KOD
+        tl = tloc.tolist()
+        hl = hunger.tolist()
+        for i in np.flatnonzero(SPEC).tolist():
+            anskrav, _ = alive[i]._plan_fore_valet(w, ctx, turn[i], S[i][3],
+                                                   tl[i], hl[i])
+            m = len(anskrav)
+            if m > A.shape[1]:
+                A2 = np.zeros((n, m, bk.NA), dtype=np.float64)
+                A2[:, :A.shape[1]] = A
+                A = A2
+            for j, k in enumerate(anskrav):
+                A[i, j] = (KOD[k[0]], k[1], k[2], k[3], k[4], k[5])
+            nA[i] = m
+        # Instrumentens krokar (0456) för kärnans djur: samma lista av
+        # anspråk som `_samla_anspravk` hade lämnat. De andra djuren har
+        # anropat krokarna själva i `_plan_fore_valet`. Bara när ett
+        # instrument är inkopplat.
+        _krokar = _agentmod.ANSPRAKENS_KROKAR
+        if _krokar:
+            _namn = bk.NAMN
+            _Al = A.tolist()
+            _nl = nA.tolist()
+            for i in np.flatnonzero(~SPEC).tolist():
+                lst = [(_namn[int(k[0])], int(k[1]), k[2], k[3], k[4], k[5])
+                       for k in _Al[i][:_nl[i]]]
+                for _krok in _krokar:
+                    _krok(alive[i], w, lst)
+        # Diagnostik för jämförelseverktygen: vilka som gick genom Python.
+        self._anspravk_spec = SPEC
+        return A, nA
+
     def _parametrar(self, djur, rr) -> np.ndarray:
         """
         Parametermatrisen (`FaunaTabell.P`), med raderna för `djur` giltiga.
@@ -6485,6 +6664,7 @@ class Population:
             P[r, _P_KVIKT] = float(a.AP.kostnad_vikt)
             P[r, _P_MARG] = float(a.AP.baring_marginal)
             P[r, _P_NPROV] = float(max(1, int(a.AP.kostnad_prov)))
+            P[r, _P_ANSP:_P_ANSP + 10] = anspravkens_parametrar(a)
             FT[r, _ft_mod.K_PAR_OK] = 1.0
         return P
 

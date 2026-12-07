@@ -152,6 +152,17 @@ vid sidan av.
   begäran likaså sedan 0449: `Agent._bete_begaran` äger semantiken,
   `tarm_karna.begaran_kernel` ska ge samma resultat, och `efterkoll.py`
   med `FLAGGA=BEGARAN_I_KARNA` jämför dem.
+- Anspråken har två vägar sedan 0457: `Agent._plan_fore_valet` (med
+  `_samla_anspravk`, `_flock_anspravk`, `_sallskap_anspravk`) **äger
+  semantiken**, och `anspravk_karna.py` ska ge samma resultat bitvis för
+  de djur den tar; `runs/takter/anspravkkoll.py` jämför dem. Ett nytt
+  anspråk, eller en ny läsning i de metoderna, byggs i båda, eller så
+  läggs villkoret till i kärnans urval (`SPEC`) så att djuret går genom
+  Python. Instrument lindar inte de metoderna utan hakar i
+  `agent.ANSPRAKENS_KROKAR` (0456).
+- **CPythons `math.hypot` är inte C-bibliotekets**, och numba använder
+  C-bibliotekets: sista biten skiljer i 0,15 % av fallen. En kärna som
+  ska vara bitlik med Python använder `anspravk_karna._hypot`.
 - Kärnornas parametrar ligger i `FaunaTabell.P` sedan 0441 och räknas
   bara när `K_PAR_OK` är 0 (nytt djur i tabellen, eller `apply_traits`).
   Den som byter `pheno` eller `AP` på ett levande djur anropar

@@ -775,7 +775,11 @@ och med sluttillståndet bitvis.
    Steg 2 är därmed klart: omkring 317 → 265 ms per tick (−16 %).
    Grannskapens spegling i kärna, 0450: 264,7 → 236,2 (−10,8 %).
    Anspråken påbörjade 6 december kväll (användarens vägval): valets
-   indata i svep, 0451, −2,5 % till −5,2 %. *Nästa:* anspråken (E4b–E4c, väntar på användarens vägval),
+   indata i svep, 0451, −2,5 % till −5,2 %; följandets mängd vid behov,
+   0453, −3,8 %; anspråken i kärna, 0454–0457 (E4b–E4c som blandad väg:
+   kärnan tar 83 % av djurticken, resten går genom Python), 218,5 →
+   180,0 ms per tick (−17,6 %). Kvar i besluten: flockens ordböcker som
+   kanttabeller (E4d), nätets minne och utskrivningen av valet per djur. *Nästa:* anspråken (E4b–E4c, väntar på användarens vägval),
    sinnena (`Agent.build_inputs` per djur) och budgetens mål
    (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I

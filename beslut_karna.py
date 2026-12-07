@@ -267,11 +267,12 @@ def _stapla(lst, n):
     return M, langd
 
 
-def valj_alla(world, alive, fore, BC, T4, rad, XP, vackare, lam, n_niv, hyst):
+def valj_alla(world, alive, A, nA, BC, T4, rad, XP, vackare, lam, n_niv, hyst):
     """
     Valet och efterarbetet för alla djur i `alive`.
 
-    `fore[i]` är `(anspråk, Tloc)` ur `Agent._plan_fore_valet`, `BC` födan
+    `A` är anspråken (djur × anspråk × fält, `A_*`) med antalet per djur i
+    `nA` (0457; före det tupler ur `Agent._plan_fore_valet`), `BC` födan
     och kadavren i cellen per djur, `XP` kolumnerna `X_REF`–`X_DIET` räknade
     i svep ur tabellen (0451: kroppens djup, flytkraftens hinder,
     vägkostnadens tal, hungern och kosten), `T4` nätets
@@ -287,13 +288,6 @@ def valj_alla(world, alive, fore, BC, T4, rad, XP, vackare, lam, n_niv, hyst):
     det gör anroparen.
     """
     n = len(alive)
-    flat = []
-    ant = []
-    for anskrav, _Tloc in fore:
-        for k in anskrav:
-            flat.append((KOD[k[0]], k[1], k[2], k[3], k[4], k[5]))
-        ant.append(len(anskrav))
-    nA = np.array(ant, dtype=np.int64)
     X = np.zeros((n, NX), dtype=np.float64)
     X[:, X_REF:X_DIET + 1] = XP
     # Kroppens djup behövs bara för den som har ett anspråk.
@@ -315,12 +309,6 @@ def valj_alla(world, alive, fore, BC, T4, rad, XP, vackare, lam, n_niv, hyst):
     X[:, X_B_HEAD] = rad[:, ft.K_BUNDEN_HEADING]
     X[:, X_MATE] = rad[:, ft.K_MATE_SEARCH]
     rad0 = rad
-    A = np.zeros((n, max(1, int(nA.max()) if n else 1), NA), dtype=np.float64)
-    if flat:
-        start = np.cumsum(nA) - nA
-        rad = np.repeat(np.arange(n), nA)
-        A[rad, np.arange(rad.shape[0]) - start[rad]] = np.array(flat, dtype=np.float64)
-
     # Sektorfälten ur djurens rader (0455). Har något djur fler sektorer
     # än raden rymmer (längden −1) samlas fälten ur djuren som förut.
     _len = rad0[:, ft.K_SEK_NB:ft.K_SEK_NANG + 1]

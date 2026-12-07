@@ -98,6 +98,9 @@ if STOR:
         return anskrav, Tloc
 
     Agent._plan_fore_valet = stord
+    # Störningen görs i `_plan_fore_valet`, så alla djur ska gå den vägen
+    # (0457); anspråkens kärna prövas av `anspravkkoll.py`.
+    P.ANSPRAK_I_KARNA = False
 
 import agent as AG
 kroklogg = []

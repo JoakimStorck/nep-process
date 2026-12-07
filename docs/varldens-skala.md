@@ -1416,6 +1416,35 @@ Nästa steg i ordning:
    vägkostnadens vikt, bäringens marginal och antalet prov ligger i
    parametermatrisen. Utfall med 3 000 djur, brusig maskin: −2,5 % över
    fyra par och −5,2 % över tre.
+   **Anspråken i kärna** (*Byggt* 0454–0457, E4b–E4c som blandad väg).
+   Mätt först: 88 % av djurticken går en väg genom `_plan_fore_valet`
+   som bara läser tal; 12 % behöver objekten (parningsläge, hört rop,
+   flockminnet uppslaget, byte eller hot). Därför:
+   - det sociala läget (grannträffen, grannminnet, sällskapet, flockens
+     medelkurs, det hörda ropet, sällskapsbehovet) är kolumner i djurets
+     rad (0454), sensorernas sektorfält skrivs av dit vid synrundan
+     (0455), och sektorernas summor räknas i svep vid synrundan (0457);
+   - `anspravk_karna.anspravk_kernel` räknar anspråken för de djur vars
+     väg går att räkna ur kolumner, uppdaterar grannminnet och
+     sällskapsbehovet, och pekar ut de andra, som går genom
+     `Agent._plan_fore_valet` som förut. Urvalet görs innan något skrivs
+     och får vara för stort, aldrig för litet. `_plan_fore_valet` äger
+     semantiken (`population.ANSPRAK_I_KARNA`);
+   - anspråken är en array (djur × anspråk × fält) hela vägen till valet;
+   - instrumenten hakar i `agent.ANSPRAKENS_KROKAR` (0456) i stället för
+     att linda `_samla_anspravk`.
+   **Fälla:** CPythons `math.hypot` är inte C-bibliotekets; numbas skiljer
+   i sista biten i 0,15 % av fallen. Kärnan har CPythons algoritm
+   utskriven (`_hypot`, prövad i `runs/takter/hypotkoll.py`).
+   `runs/takter/anspravkkoll.py` jämför anspråken och djurens rader
+   mellan vägarna. Utfall med 3 000 djur: lagringen +4,5 % (0454), sedan
+   218,5 → 180,0 ms per tick med kärnan (−17,6 %, 0457). Kärnan tog 83 %
+   av djurticken i provet.
+   **Kvar per djur i beslutspasset:** nätets minne (`_h`), de 12–17 % som
+   går genom Python, flockminnets flagga och parningsläget (två
+   läsningar per djur), och utskrivningen av valet (`_dir_prof`,
+   `_dir_food`, `_dir_vinnare`). Flockens ordböcker som kanttabeller
+   (E4d) tar bort det mesta av resten.
 3. Sedan passen som ännu är Python per djur: anspråken (E4b–E4c), synen
    och betets begäran och smältning.
 
