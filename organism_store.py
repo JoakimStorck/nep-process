@@ -353,8 +353,6 @@ class OrganismStore:
     uptake_capacity: np.ndarray = field(init=False)
     growth_capacity: np.ndarray = field(init=False)
     dispersal_capacity: np.ndarray = field(init=False)
-    sense_radius: np.ndarray = field(init=False)
-    sense_rate: np.ndarray = field(init=False)
     mobility: np.ndarray = field(init=False)
     attack_capacity: np.ndarray = field(init=False)
     repair_capacity: np.ndarray = field(init=False)
@@ -366,7 +364,6 @@ class OrganismStore:
     structure: np.ndarray = field(init=False)
 
     # Mediumkapaciteter
-    flood_tolerance: np.ndarray = field(init=False)
     buoyancy: np.ndarray = field(init=False)
 
     flora_adult_mass: np.ndarray = field(init=False)
@@ -447,15 +444,12 @@ class OrganismStore:
         self.uptake_capacity = np.zeros(cap, dtype=np.float32)
         self.growth_capacity = np.zeros(cap, dtype=np.float32)
         self.dispersal_capacity = np.zeros(cap, dtype=np.float32)
-        self.sense_radius = np.zeros(cap, dtype=np.float32)
-        self.sense_rate = np.zeros(cap, dtype=np.float32)
         self.mobility = np.zeros(cap, dtype=np.float32)
         self.attack_capacity = np.zeros(cap, dtype=np.float32)
         self.repair_capacity = np.zeros(cap, dtype=np.float32)
         self.repro_capacity = np.zeros(cap, dtype=np.float32)
         self.structure = np.zeros(cap, dtype=np.float32)
 
-        self.flood_tolerance = np.zeros(cap, dtype=np.float32)
         self.buoyancy = np.zeros(cap, dtype=np.float32)
 
         self.flora_adult_mass = np.zeros(cap, dtype=np.float32)
@@ -697,8 +691,6 @@ class OrganismStore:
         self.growth_capacity[slot] = 0.0
         self.dispersal_capacity[slot] = 0.0
     
-        self.sense_radius[slot] = float(getattr(a.AP, "ray_len_front", 0.0))
-        self.sense_rate[slot] = 1.0 / max(float(a.AP.tick_av(a.AP.sense_idle_dygn)), 1.0)
         # Rörelsekapaciteten är kroppens marschfart (0220). Fältet speglade
         # tidigare `AP.v_max`, ett arkitektoniskt tak som togs bort med
         # kraftbalansen; det har fortfarande ingen läsare och hör till Steg 6b,
@@ -716,7 +708,6 @@ class OrganismStore:
             n = min(int(self.traits.shape[1]), int(np.size(traits)))
             self.traits[slot, :n] = np.asarray(traits, dtype=np.float32).ravel()[:n]
     
-        self.flood_tolerance[slot] = 0.0
         # Flytförmågan är härledd ur strukturandelen och är därmed den första
         # mediumkapaciteten med både skrivare och läsare. Se
         # phenotype.buoyancy_from_structure och Agent._water_factor.
@@ -760,13 +751,10 @@ class OrganismStore:
         self.uptake_capacity[slot] = 0.0
         self.growth_capacity[slot] = 0.0
         self.dispersal_capacity[slot] = 0.0
-        self.sense_radius[slot] = 0.0
-        self.sense_rate[slot] = 0.0
         self.mobility[slot] = 0.0
         self.attack_capacity[slot] = 0.0
         self.repair_capacity[slot] = 0.0
         self.repro_capacity[slot] = 0.0
-        self.flood_tolerance[slot] = 0.0
         self.buoyancy[slot] = 0.0
     
         self.flora_adult_mass[slot] = 0.0

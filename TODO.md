@@ -919,9 +919,9 @@ finns i krönikan.
   Den är inte akut: rotandelen är 0,76 vid år 500 och når taket 0,91 först om
   omkring tusen år (A3).
 - Riskbedömningen läser motpartens arvsmassa.
-- Döda fält: `risk_aversion`, `flee_radius`, `attack_energy_gain`,
-  `ray_eccentricity`, `n_rays`, `store.sense_radius`, `store.sense_rate` och
-  `flood_tolerance`.
+- Fält utan verkan: `risk_aversion` (bara i loggordboken), `ray_eccentricity`
+  och `n_rays` (läses av sensorernas `_rebuild_cache`). Fem andra togs bort i
+  0472.
 - Betet skriver `store.energy` för djuren i den betade cellen med plantans
   formel, `max(0, M · E_lab · (1 − s))`. Parningens grind läser fältet
   (`_ready_to_reproduce_slot`), så ett djur som står där en senare betare

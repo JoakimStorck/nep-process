@@ -2898,6 +2898,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0469~~ | världsloggens `nutrient_in_flora` räknar reserven, reproduktionspoolen och de stående döda, som ledgern; bitlik | mätningen | **klart**, se nedan |
 | ~~0470~~ | sammanfattningen har en väg för en körning utan fauna: ingen massakvot, "ingen fauna i körningen" | mätningen | **klart**, se nedan |
 | ~~0471~~ | världsloggen får de vatten- och ljusbundna andelarna som medel över intervallet, vägt med de växande plantorna (rapportens A12); bitlik | mätningen | **klart**, se nedan |
+| ~~0472~~ | fem döda fält bort: `flee_radius`, `attack_energy_gain`, `store.sense_radius`, `store.sense_rate`, `store.flood_tolerance`; bitlik | städning | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3019,7 +3020,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | florans mutationsklämma är hårdkodad till ±2,5 (`population.py:3435`) medan `traits_clip` är 4,0 sedan 0185; florans axlar pinnar vid 0,076–0,924 av intervallet | floran | **öppen** |
 | — | MLP:ns kursutgång (`y[0]`) har ingen läsare; augustibeslutet om viktade drifter är i praktiken ersatt av behovstrappans hårda val utan att ha återkallats | rörelsen | **öppen** — användarens beslut, se `docs/synens-axlar.md` |
 | — | riskbedömningen läser motpartens arvsmassa (`pheno.predation`, `diet` i `_evaluate_local_agent_drives` och `attack_risk`); sedan 0242–0244 dödar predationen, så felet verkar | perceptionen | **öppen** |
-| — | döda fält: `risk_aversion`, `flee_radius`, `attack_energy_gain`, `ray_eccentricity`, `n_rays` utan läsare; `store.sense_radius`, `store.sense_rate` och `flood_tolerance` skrivs men läses aldrig | städning | **öppen** — se `docs/synens-axlar.md` och `docs/geologin-och-vattnet.md` |
+| — | döda fält: `risk_aversion` (bara i fenotypens loggordbok), `ray_eccentricity` och `n_rays` (läses av sensorernas `_rebuild_cache`) har ingen verkan på beteendet; de andra fem togs bort i 0472 | städning | **öppen** |
 | ~~—~~ | mätning: vad ett djur gör under en tick, `f6-256` frö 1–3, 150 månader (`runs/rorelse-per-tick`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10 |
 | — | ticken är ett beslut, en rak linje och två ändpunkter: 33–49 % av mötena inom parningsavstånd och 39–64 % inom attackavstånd sker mitt i ticken och missas; under boomen passerar 28–31 % av banorna dubbelt så bra bete som slutpunkten; betet räknar med en bana på 868 m (kapsel) medan mötena räknar med en punkt | rörelsen | **beslutad inriktning** 25 sep: händelser längs banan, se `docs/synens-axlar.md` §10b; ordning parning, predation, bete, strid |
 | — | logiken förs över från behovstrappan (`styrning.py`) till MLP:n, som fanns först; MLP:ns kursutgång har i dag ingen läsare | rörelsen | **beslutad inriktning**, kommande steg, inte nästa — `docs/synens-axlar.md` §14.7 |
@@ -3130,6 +3131,28 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fem döda fält bort (0472)
+
+Städning av fält utan läsare, bitlik. Öppen punkt (6.2 i planen).
+
+Borttagna, eftersom ingenting läser dem:
+- `AgentParams.flee_radius` och `AgentParams.attack_energy_gain`, som
+  ingenting skrev eller läste;
+- `store.sense_radius`, `store.sense_rate` och `store.flood_tolerance`,
+  som bara skrevs, för flora och fauna vid insättning och tömning av en
+  slot. Store växer och prövar sina arrayer genom att gå över fälten, så
+  inget annat behövde ändras.
+
+Kvar på listan, eftersom de har läsare: `n_rays` och `ray_eccentricity`
+läses av sensorernas `_rebuild_cache` (och excentriciteten av
+avståndsdiagnostiken i invariantsviten), och `risk_aversion` går ut i
+fenotypens ordbok för loggarna. De har ingen verkan på beteendet, men att
+ta bort dem ändrar en loggad storhet eller sensorernas geometri och hör
+till en egen prövning.
+
+**Prövat.** Bitprovet noll skillnad i fyra scenarier mot 0471;
+sluttillståndet och pop- och livsloggen lika.
 
 ### De bundna andelarna som medel över loggens intervall (0471)
 

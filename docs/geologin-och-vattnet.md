@@ -1406,4 +1406,4 @@ kväveargument.
 | biomassa mot en platsbunden egenskap | tydligt samband, ρ > 0,3 | **nej**, ρ ≈ −0,1 till −0,16 |
 | autokorrelation hos florans begränsande villkor | längre än fröspridningen | **nej**, 1–2 celler |
 | växtegenskaper skiljer sig mellan platser | skild fördelning mellan ytterkvintiler | **nej**, rotandel 0,632–0,639 |
-| fält utan läsare | inga | `flood_tolerance` |
+| fält utan läsare | inga | håller (`flood_tolerance` borttaget i 0472) |

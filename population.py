@@ -2538,15 +2538,12 @@ class Population:
         st.uptake_capacity[slots] = ph["uptake_capacity"].astype(np.float32)
         st.growth_capacity[slots] = np.float32(0.0)
         st.dispersal_capacity[slots] = appar
-        st.sense_radius[slots] = np.float32(0.0)
-        st.sense_rate[slots] = np.float32(0.0)
         st.mobility[slots] = np.float32(0.0)
         st.attack_capacity[slots] = np.float32(0.0)
         st.repair_capacity[slots] = np.float32(0.0)
         st.repro_capacity[slots] = ph["repro_capacity"].astype(np.float32)
         st.structure[slots] = ph["structure"].astype(np.float32)
         st.flora_lifespan[slots] = flora_growth.lifespan_of_stored_array(st.structure[slots])
-        st.flood_tolerance[slots] = np.float32(0.0)
         st.buoyancy[slots] = ph["buoyancy"].astype(np.float32)
         return slots
 
@@ -2680,8 +2677,6 @@ class Population:
         self.store.growth_capacity[slot] = np.float32(0.0)
         self.store.dispersal_capacity[slot] = appar
 
-        self.store.sense_radius[slot] = np.float32(0.0)
-        self.store.sense_rate[slot] = np.float32(0.0)
         self.store.mobility[slot] = np.float32(0.0)
         self.store.attack_capacity[slot] = np.float32(0.0)
         self.store.repair_capacity[slot] = np.float32(0.0)
@@ -2691,7 +2686,6 @@ class Population:
             self.store.structure[slot]
         )
     
-        self.store.flood_tolerance[slot] = np.float32(0.0)
         # Härledd ur strukturandelen, som för faunan. Floran rör sig inte, så
         # fältet har ingen läsare för den — men det ska inte ljuga: en vedartad
         # stam flyter inte bättre än ett djurskelett gör.

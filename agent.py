@@ -842,7 +842,6 @@ class AgentParams:
     # Predation
     # ------------------------
     attack_range: float = 1.5        # rutnätsenheter — max avstånd för attack
-    attack_energy_gain: float = 0.5  # fraktion av bytets förlorade energi som predatorn får
 
     # **Anfallet är en rusning (0243).** Kostnaden är rusningens effekt gånger
     # dess längd, räknad på angriparens egen basal:
@@ -1033,7 +1032,6 @@ class AgentParams:
 
     prey_search_radius: float = 6.0
     mate_search_radius: float = 5.0
-    flee_radius: float = 6.0
 
     birth_E0: float = 0.0
     birth_k_E_per_M: float = 7.0e4
