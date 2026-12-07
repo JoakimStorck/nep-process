@@ -2671,8 +2671,28 @@ inte att nå och används inte nedan.
     sådder, och R² = 0,94 för upprepade sådder i Köln (s. 933, fig. 3–4).
   - Den förutsade ett tvärt byte: plantor som gror sent på sommaren går
     från höstblomning till vårblomning inom ett smalt fönster (fig. 4).
-  - Förbehåll: en ettårig art; parametrarna står i tabell S3 i tillägget,
-    som inte är hämtat.
+  - **Tillägget** (`wilczek-2009-som.pdf`, originalversionen; rättelsen
+    2012 ändrade talen i S2–S3 något):
+    - Takten är en produkt, `mptu = Vern · Phot · Thrm` (ekv. 3, s. 9),
+      med motiveringen att blomningen styrs av ett biokemiskt system där
+      massverkan ger en produkt (s. 7). Additiva och multiplikativa former
+      har inte visat sig bättre än varandra.
+    - `Thrm = T − Tb` över Tb = 3 °C (ekv. 4; Granier m.fl. 2002). Bara
+      dagens timmar räknas: det var signifikant bättre än nattens eller
+      dygnets (p ≪ 0,001 och p = 0,012; s. 12).
+    - `Phot` är en bruten linje (ekv. 5): `D_SD` under CSDL = 10 h, 1
+      över CLDL = 14 h, linjär mellan. `D_SD` = 0,626 (Col) och 0,687 (Ler),
+      skattat ur fältdata (tabell S3, s. 33–34). Mätt i kammare:
+      Ler blommade efter 70 dagar vid 6 h och 20 dagar vid 16 h; co-2,
+      som saknar dagslängdens väg, efter 49 och 39 dagar (tabell S6, s. 37).
+    - `Vern` stiger linjärt från `F_b` (0,26–0,40) till 1 med effektiva
+      köldtimmar, en betafunktion mellan −3,5 och 6 °C, mättad vid 960
+      timmar, 40 dygn vid 4 °C (ekv. 6–7, tabell S3).
+    - Tröskeln Th = 2604 gradtimmar (Col) och 2392 (Ler), med CV 10,8 och
+      8,5 % (tabell S3). Det är omkring 100–110 graddygn dagtid.
+    - Känsligast är `F_b` (relativ känslighet −1,1) och `D_SD` (−0,5 till
+      −0,9); Tb och CSDL ger 0,2–0,3 (tabell S3).
+  - Förbehåll: en ettårig art.
 
 **I modellen i dag** finns mognadsandeln, som motsvarar resurströskeln,
 och dagslängd, temperatur och markvatten per cell. Det saknas en signal
@@ -2925,8 +2945,6 @@ blomningsfönster några veckor om året handlar det om hundratusentals per
   (del 3). Jorden är densamma överallt (bokens kapitel 15); en jordart
   per plats skulle ge kurvan per plats.
 - Mognadstiden i graddygn (del 2).
-- Wilczeks parametrar (kritisk dagslängd, bastemperatur, vernaliseringens
-  form) står i tilläggets tabell S3, som inte är hämtad.
 
 #### Arraydesignen: tre takter utan loopar över frön — *Förslag* (7 december)
 

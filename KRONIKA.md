@@ -2929,6 +2929,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0501~~ | fröbanken och groningen (F2+G1): täta arrayer [cell, kull, S=5], groning ur hydrotermisk tid i ett rutnät av trösklar, sammanslagning efter massa (regel D) efter att medelmassan gav falskt urval för små frön; 40 år inom spännvidden mot F1 år 25–40 | P13, dynamik | **klart**, se nedan |
 | ~~0502~~ | inget frö gror i hav eller under sjöns yta; fröna ligger kvar och dör i banken, och kan gro om vattnet sjunker | P13, dynamik | **klart**, se nedan |
 | ~~0503~~ | Wilczek 2009 läst: blomningen som fototermisk klocka, gradtimmar gånger dagslängdens faktor mot en gemensam tröskel; beslut 6 får alternativet A4 | P13, källor | **klart**, se nedan |
+| ~~0504~~ | Wilczeks tillägg läst: Tb 3 °C dagtid, dagslängdens brutna linje 10–14 h med D_SD 0,63–0,69, tröskeln 2392–2604 gradtimmar; underlag för A4 | P13, källor | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3154,6 +3155,27 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Wilczeks tillägg: talen för den fototermiska klockan (0504)
+
+Användaren lade tilläggsmaterialet till Wilczek m.fl. 2009 i inkommande.
+Filen bytte namn från `wilczek.som.pdf` till `wilczek-2009-som.pdf`. Den
+har 40 sidor och är originalversionen från januari 2009, inte den rättade
+från 2012; rättelsen ändrade talen i tabell S2 och S3 något.
+
+Infört i floran 10.13 del 1:
+- Takten är en produkt, `Vern · Phot · Thrm` (ekv. 3, s. 9), motiverad med
+  massverkan i blomningens gennätverk (s. 7).
+- Gradtimmar över Tb = 3 °C, och bara dagens timmar räknas (s. 12).
+- Dagslängden är en bruten linje: D_SD 0,63–0,69 under 10 h, 1 över 14 h
+  (tabell S3, s. 33–34).
+- Vernaliseringen mättas vid 960 effektiva köldtimmar mellan −3,5 och
+  6 °C.
+- Tröskeln är 2392–2604 gradtimmar, med CV 8,5–10,8 %.
+- I kammare blommade Ler efter 70 dagar vid 6 h dag och 20 dagar vid 16 h
+  (tabell S6, s. 37).
+
+Underlag för beslut 6, alternativ A4.
 
 ### Wilczek 2009: blomningen som en fototermisk klocka (0503)
 
