@@ -2894,6 +2894,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0465~~ | det hörda ropet i anspråkskärnan: avsändarens affinitet ur flockens kanttabell, ropet som grannminne och sällskapsmål; djuren med ett hört rop går inte längre genom Python (29,2 → 14,9 % av djurticken); bitlik | prestanda, P12 E5 | **klart**, se nedan — 3 000 djur 207,5 → 198,9 ms/tick (−4,1 %), beslutet 51,3 → 38,9 |
 | ~~0466~~ | parningsläget i anspråkskärnan: partnern ur synrundan, driften gånger närheten, `_mate_search`, och parningstermerna i en array som passet gör till `last_mate_terms`; genom Python 14,9 → 4,4 % av djurticken; bitlik | prestanda, P12 E5 | **klart**, se nedan — 3 000 djur 201,0 → 188,8 ms/tick (−6,0 %), beslutet 39,5 → 28,7 |
 | ~~0467~~ | `flora.plantmassa` i scenariot får en läsare: talet förs till `PopParams.flora_init_plant_mass`, och `--flora-plant-mass` vinner; bitlik (alla scenarier anger förvalet) | scenarierna, P1 | **klart**, se nedan — mätt samtidigt: med jämviktsstarten dör 4,5 % av de sådda plantorna första ticken, inte 23 % |
+| ~~0468~~ | kadavren prövas i glesfältsinvarianten (`check_sparse_fields`), som förnan; bitlik | invarianterna | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3018,7 +3019,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | MLP:ns kursutgång (`y[0]`) har ingen läsare; augustibeslutet om viktade drifter är i praktiken ersatt av behovstrappans hårda val utan att ha återkallats | rörelsen | **öppen** — användarens beslut, se `docs/synens-axlar.md` |
 | — | riskbedömningen läser motpartens arvsmassa (`pheno.predation`, `diet` i `_evaluate_local_agent_drives` och `attack_risk`); sedan 0242–0244 dödar predationen, så felet verkar | perceptionen | **öppen** |
 | — | döda fält: `risk_aversion`, `flee_radius`, `attack_energy_gain`, `ray_eccentricity`, `n_rays` utan läsare; `store.sense_radius`, `store.sense_rate` och `flood_tolerance` skrivs men läses aldrig | städning | **öppen** — se `docs/synens-axlar.md` och `docs/geologin-och-vattnet.md` |
-| — | `check_sparse_fields` prövar bara `detritus`; `carcass` har samma glesa maskineri utan invariant | invarianterna | **öppen** |
 | ~~—~~ | mätning: vad ett djur gör under en tick, `f6-256` frö 1–3, 150 månader (`runs/rorelse-per-tick`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10 |
 | — | ticken är ett beslut, en rak linje och två ändpunkter: 33–49 % av mötena inom parningsavstånd och 39–64 % inom attackavstånd sker mitt i ticken och missas; under boomen passerar 28–31 % av banorna dubbelt så bra bete som slutpunkten; betet räknar med en bana på 868 m (kapsel) medan mötena räknar med en punkt | rörelsen | **beslutad inriktning** 25 sep: händelser längs banan, se `docs/synens-axlar.md` §10b; ordning parning, predation, bete, strid |
 | — | logiken förs över från behovstrappan (`styrning.py`) till MLP:n, som fanns först; MLP:ns kursutgång har i dag ingen läsare | rörelsen | **beslutad inriktning**, kommande steg, inte nästa — `docs/synens-axlar.md` §14.7 |
@@ -3129,6 +3129,24 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Kadavren i glesfältsinvarianten (0468)
+
+Instrument, bitlik. Öppen punkt (6.2 i planen).
+
+`invariants.check_sparse_fields` prövade bara förnan, fast kadavren har
+samma glesa maskineri: aktiv mängd, medlemsflagga och kontraktet att en
+inaktiv cell är exakt noll. Prövningen är nu en funktion per pool
+(`_check_sparse_pool`) som körs för `detritus` och `carcass`: värdet och
+strukturandelen i inaktiva celler, strukturandelen inom [0, 1], och att
+den aktiva mängden stämmer med flaggan utan dubbletter. Meddelandena om
+den aktiva mängden bär poolens namn.
+
+**Prövat.** Tyst på `oppen6` efter 30 tick; ett planterat kadaver i en
+inaktiv cell ger en överträdelse. Flushningen sorterar den aktiva mängden
+oavsett när den görs, så att prövningen flushar påverkar inte banan:
+bitprovet noll skillnad i fyra scenarier mot 0467 (kört tillsammans med
+0469–0470, som bara ändrar utskrifter).
 
 ### Plantmassan i scenariot får en läsare (0467)
 

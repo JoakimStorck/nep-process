@@ -442,50 +442,59 @@ def check_sparse_fields(pop) -> list[Violation]:
     Utan den här kontrollen är glesheten en optimering som kan vara fel — ett
     pass som råkat skriva utanför den aktiva mängden ger ett värde som aldrig
     bryts ner och aldrig syns. Med kontrollen är den en prövbar egenskap.
+
+    Prövar förnan och kadavren, de två glesa poolerna (kadavren sedan 0468).
     """
-    world = pop.world
+    out: list[Violation] = []
+    for pool in ("detritus", "carcass"):
+        out.extend(_check_sparse_pool(pop.world, pool))
+    return out
+
+
+def _check_sparse_pool(world, pool: str) -> list[Violation]:
+    """`check_sparse_fields` för en pool: `detritus` eller `carcass`."""
     out: list[Violation] = []
 
-    if hasattr(world, "_detritus_flush"):
-        world._detritus_flush()
-    member = getattr(world, "_detritus_member", None)
-    active = getattr(world, "_detritus_active", None)
+    if hasattr(world, f"_{pool}_flush"):
+        getattr(world, f"_{pool}_flush")()
+    member = getattr(world, f"_{pool}_member", None)
+    active = getattr(world, f"_{pool}_active", None)
     if member is None or active is None:
         return out
 
-    detritus = np.asarray(world.detritus)
+    varde = np.asarray(getattr(world, pool))
     member = np.asarray(member)
 
-    struct = np.asarray(getattr(world, "detritus_structure", np.zeros(0)))
-    if struct.size == detritus.size:
+    struct = np.asarray(getattr(world, f"{pool}_structure", np.zeros(0)))
+    if struct.size == varde.size:
         stray_s = np.flatnonzero((~member) & (struct != 0.0))
         if stray_s.size:
             out.append(Violation(
                 "sparse_fields",
-                f"{stray_s.size} inaktiva celler har nollskild detritus_structure",
+                f"{stray_s.size} inaktiva celler har nollskild {pool}_structure",
             ))
         bad_range = np.flatnonzero((struct < 0.0) | (struct > 1.0))
         if bad_range.size:
             out.append(Violation(
                 "sparse_fields",
-                f"detritus_structure utanför [0,1] i {bad_range.size} celler",
+                f"{pool}_structure utanför [0,1] i {bad_range.size} celler",
             ))
 
-    stray = np.flatnonzero((~member) & (detritus != 0.0))
+    stray = np.flatnonzero((~member) & (varde != 0.0))
     if stray.size:
         out.append(Violation(
             "sparse_fields",
-            f"{stray.size} inaktiva celler har nollskilt detritus, t.ex. "
-            f"{[(int(c), float(detritus[c])) for c in stray[:MAX_EXAMPLES]]}",
+            f"{stray.size} inaktiva celler har nollskilt {pool}, t.ex. "
+            f"{[(int(c), float(varde[c])) for c in stray[:MAX_EXAMPLES]]}",
         ))
 
     act = np.asarray(active, dtype=np.int64)
     if act.size != int(member.sum()):
-        out.append(Violation("sparse_fields", f"aktiv mängd har {act.size} poster, medlemsflaggan {int(member.sum())}"))
+        out.append(Violation("sparse_fields", f"{pool}: aktiv mängd har {act.size} poster, medlemsflaggan {int(member.sum())}"))
     elif act.size and not np.all(member[act]):
-        out.append(Violation("sparse_fields", "aktiv mängd innehåller celler utan medlemsflagga"))
+        out.append(Violation("sparse_fields", f"{pool}: aktiv mängd innehåller celler utan medlemsflagga"))
     elif act.size != np.unique(act).size:
-        out.append(Violation("sparse_fields", "aktiv mängd innehåller dubbletter"))
+        out.append(Violation("sparse_fields", f"{pool}: aktiv mängd innehåller dubbletter"))
 
     return out
 
