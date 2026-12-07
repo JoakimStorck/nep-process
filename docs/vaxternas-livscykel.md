@@ -413,7 +413,8 @@ källorna står i 10.13; utredningen av sammanslagningen i
 `rapporter/2026-12-07-frobankens-sammanslagning.md`.
 
 **Ägarskap.** Världen äger tröskelsummorna och mognadssumman och skriver
-dem varje timme. Banken äger sina arrayer och skrivs bara av florapasset,
+dem i världspasset, en gång per dygn med förvalet `takt_varld_dygn` = 1
+(rättat 8 december; här stod "varje timme"). Banken äger sina arrayer och skrivs bara av florapasset,
 i veckotakt. Den läser världens summor som skillnad mot sina egna förra
 värden.
 

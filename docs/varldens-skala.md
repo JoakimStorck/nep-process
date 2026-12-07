@@ -1598,8 +1598,11 @@ T_mean + T_amp · sin(2π(t − eftersläpning)/year_len)`, och cellens temperat
 temperaturen och nederbörden verkar per cell — lapse rate, orografi,
 tillväxtgrind — ägs av `docs/geologin-och-vattnet.md` §3.
 
-Fotoperiod och dygnsamplitud hör hit fysiskt men saknar läsare; 7022
-(fotoperioden med florans ljusbudget som första läsare) är öppen.
+Fotoperioden har två läsare: sömnen, som vaknar och somnar med solens upp-
+och nedgång (`klimat.solens_upp_och_nedgang`, 0391), och blomningsklockan,
+som väger värmen med dagslängden (`World.dagslangd_h`, 0505, floran 4.2).
+Florans ljusbudget läser den inte; 7022 (fotoperioden med ljusbudgeten som
+läsare) är öppen. Dygnsamplituden saknar läsare.
 
 ### 3.1 Latituden som cellfält — *Falsifierat*
 

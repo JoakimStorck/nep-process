@@ -2931,6 +2931,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0503~~ | Wilczek 2009 läst: blomningen som fototermisk klocka, gradtimmar gånger dagslängdens faktor mot en gemensam tröskel; beslut 6 får alternativet A4 | P13, källor | **klart**, se nedan |
 | ~~0504~~ | Wilczeks tillägg läst: Tb 3 °C dagtid, dagslängdens brutna linje 10–14 h med D_SD 0,63–0,69, tröskeln 2392–2604 gradtimmar; underlag för A4 | P13, källor | **klart**, se nedan |
 | ~~0505~~ | Blomningen och frömognaden (B1) med Wilczeks fototermiska klocka (A4): tre loci, två världssummor, frön binds i fönstret och faller samlat | P13, dynamik | **klart**, se nedan |
+| ~~0506~~ | dokumentens rättelser: groningens och blomningens summor skrivs en gång per dygn (inte varje timme), och fotoperioden har två läsare (sömnen, blomningsklockan) | floran, geologin, världen; dokumentation | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3156,6 +3157,25 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Två fel i grunddokumenten (0506)
+
+Dokumentation, ingen kod ändrad. Fynd ur bokens granskning mot 0505
+(8 december).
+
+- **Summorna per dygn, inte per timme.** Floran 4.1 (ägarskapet) och
+  geologin 7.11 sade att världen lägger till groningens och mognadens
+  summor varje timme. `World._groningens_summor` anropas i världspasset,
+  som går var `takt_varld_dygn`:e dygn (förval 1, alltså var 24:e tick
+  med timtick) med passets tid som Δt. Dygnets summa blir densamma,
+  eftersom luftens temperatur saknar dygnsrytm. Båda ställena rättade;
+  0501:s och 0505:s sektioner står kvar som de skrevs.
+- **Fotoperioden har läsare.** Världens skala 3 och `klimat.py`:s
+  modulkommentar sade att fotoperioden saknar läsare. Sömnen läser solens
+  upp- och nedgång sedan 0391 och blomningsklockan dagslängden sedan 0505.
+  Florans ljusbudget läser den fortfarande inte, och 7022 står öppen.
+
+Bitprov behövs inte: bara en modulkommentar i `klimat.py` är ändrad.
 
 ### Blomningen och frömognaden med Wilczeks klocka (0505)
 

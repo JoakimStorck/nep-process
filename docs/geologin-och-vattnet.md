@@ -1443,8 +1443,9 @@ Assoulines tabell 2 inom 0,8 %, skillnaden kommer ur avrundningen av α.
 **Groningens summor, världens fält (0501).** Groningen är kurvans första
 läsare i simuleringen. Ytans Ψ slås upp i en förräknad tabell per jordart
 över D/TEW (`jordar.ytans_psi_tabell`, 257 punkter; −0,04 MPa vid
-fältkapacitet, −0,15 vid halva TEW, −46 vid full TEW). Varje timme lägger
-markpassets kärna `hydro.groningens_summor` till två fält som världen äger
+fältkapacitet, −0,15 vid halva TEW, −46 vid full TEW). I varje världspass,
+en gång per dygn med förvalet `takt_varld_dygn` = 1 och Δt ett dygn
+(rättat 8 december; här stod "varje timme"), lägger markpassets kärna `hydro.groningens_summor` till två fält som världen äger
 och ensam skriver:
 - `World.groning_summa[k, c]` += (Ψ_yta − ψ_k)(T − Tb) · Δt för tolv
   trösklar ψ_k (−0,1 till −2,85 MPa) när Ψ_yta > ψ_k och T > Tb = 6 °C;

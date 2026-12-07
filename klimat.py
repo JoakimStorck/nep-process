@@ -23,8 +23,9 @@ celler. Se `docs/varldens-skala.md`.
 **Vad som är exakt och vad som är anpassat.**
 
 Dagslängd och insolation följer ur latitud och solens deklination som ren
-astronomi, utan en enda kalibrerad konstant. De hör hemma här men införs
-först när de har en läsare — fotoperioden kommer med florans ljusbudget.
+astronomi, utan en enda kalibrerad konstant. Dagslängden läses av sömnen
+(solens upp- och nedgång, 0391) och av blomningsklockan (`World.dagslangd_h`,
+0505); florans ljusbudget läser den ännu inte (7022).
 
 Temperaturen går inte att härleda ur latitud allena. Köpenhamn och Moskva
 ligger båda på 55–56 grader nord och skiljer 9 mot 5,8 grader i årsmedel och
