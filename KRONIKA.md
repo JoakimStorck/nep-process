@@ -2897,6 +2897,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0468~~ | kadavren prövas i glesfältsinvarianten (`check_sparse_fields`), som förnan; bitlik | invarianterna | **klart**, se nedan |
 | ~~0469~~ | världsloggens `nutrient_in_flora` räknar reserven, reproduktionspoolen och de stående döda, som ledgern; bitlik | mätningen | **klart**, se nedan |
 | ~~0470~~ | sammanfattningen har en väg för en körning utan fauna: ingen massakvot, "ingen fauna i körningen" | mätningen | **klart**, se nedan |
+| ~~0471~~ | världsloggen får de vatten- och ljusbundna andelarna som medel över intervallet, vägt med de växande plantorna (rapportens A12); bitlik | mätningen | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3129,6 +3130,25 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### De bundna andelarna som medel över loggens intervall (0471)
+
+Instrument, bitlik. Rapportens A12 (`rapporter/2026-11-30-floran-500-ar.md`),
+6.2 i planen.
+
+Världsloggens `flora_light_limited` och `flora_water_limited` är andelarna
+från det senaste tillväxtpasset (0385, `_satt_begransning`). Floran går i
+veckotakt, så med en post om året var det en vecka av 52, och i M0 gav
+ögonblicksbilderna en skenbar svängning. Nu summeras andelarna över alla
+tillväxtpass sedan förra posten, vägda med de växande plantorna, och
+loggas som `flora_light_limited_medel` och `flora_water_limited_medel`,
+med vikten `flora_tillvaxtpass_plantor`. Ögonblicksbilden står kvar för
+läsarna som finns.
+
+**Prövat.** `oppen6-utan-fauna`, 1 500 dygn, en post per halvår: medlet
+och ögonblicksbilden skiljer sig upp till en faktor två (ljus 0,246 mot
+0,119 i andra posten, vatten 0,307 mot 0,440 i tredje). Bitprovet noll
+skillnad i fyra scenarier mot 0470.
 
 ### Sammanfattningen för en körning utan fauna (0470)
 

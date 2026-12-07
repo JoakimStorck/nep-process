@@ -1017,6 +1017,12 @@ class Population:
     # tillväxtpasset (0385, `_satt_begransning`).
     _flora_n_pos: int = 0
     _flora_n_vatten: int = 0
+    # Samma andelar summerade över tillväxtpassen sedan världsloggens förra
+    # post, vägda med de växande plantorna (0471): loggens medel över
+    # intervallet i stället för det senaste passet (rapportens A12).
+    _begr_acc_ljus: float = 0.0
+    _begr_acc_vatten: float = 0.0
+    _begr_acc_n: float = 0.0
     # Hur många plantor som passerar varje reproduktionsgrind var för sig.
     # Summan av poolen kan inte skilja en tom median från en annan flaskhals.
     _last_gate_alive: int = 0
@@ -1603,6 +1609,14 @@ class Population:
                 "gate_all": int(getattr(self, "_last_gate_all", 0)),
                 "flora_light_limited": float(getattr(self, "_last_flora_light_limited", 0.0)),
                 "flora_water_limited": float(getattr(self, "_last_flora_water_limited", 0.0)),
+                # Medlet över tillväxtpassen sedan förra posten (0471), vägt
+                # med de växande plantorna; ögonblicksbilden ovan är bara
+                # det senaste passet.
+                "flora_light_limited_medel": (self._begr_acc_ljus / self._begr_acc_n
+                                              if self._begr_acc_n > 0.0 else 0.0),
+                "flora_water_limited_medel": (self._begr_acc_vatten / self._begr_acc_n
+                                              if self._begr_acc_n > 0.0 else 0.0),
+                "flora_tillvaxtpass_plantor": float(self._begr_acc_n),
                 "flora_mean_structure": float(flora_info["flora_mean_structure"]),
                 "flora_cells_occupied": float(flora_info["flora_cells_occupied"]),
                 "flora_per_cell": float(flora_info["flora_per_cell"]),
@@ -1628,6 +1642,10 @@ class Population:
                 "flora_mean_root_frac": float(flora_info["flora_mean_root_frac"]),
                 "flora_mean_seed_mass": float(flora_info["flora_mean_seed_mass"]),
             })
+            # Intervallets medel är skrivet; nästa post börjar om (0471).
+            self._begr_acc_ljus = 0.0
+            self._begr_acc_vatten = 0.0
+            self._begr_acc_n = 0.0
 
             # Näringskretsloppet. Näringen är modellens bevarade valuta och det
             # som begränsar floran, men den fanns inte i loggen alls — det gick
@@ -3871,6 +3889,9 @@ class Population:
             k = float(n_kol) / float(n_grow)
             self._last_flora_light_limited = k * (1.0 - fw)
             self._last_flora_water_limited = k * fw
+            self._begr_acc_ljus += float(n_kol) * (1.0 - fw)
+            self._begr_acc_vatten += float(n_kol) * fw
+            self._begr_acc_n += float(n_grow)
         else:
             self._last_flora_light_limited = 0.0
             self._last_flora_water_limited = 0.0

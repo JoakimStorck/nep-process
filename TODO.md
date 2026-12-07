@@ -913,8 +913,6 @@ finns i krönikan.
 ### 6.2 Små rättelser, oberoende av paketen
 
 - Floran har ingen ålder i `store.age` (rapportens A10).
-- Logga andelen vatten- och ljusbundna som medel över intervallet i stället
-  för som ögonblicksbild (A12). Taktstyrningen rättades i 0274.
 - Etableringens trängsel räknar en annan storhet än upptaget
   (`vaxternas-livscykel.md` 12).
 - Florans mutationsklämma är hårdkodad till ±2,5 mot `traits_clip` 4,0.
