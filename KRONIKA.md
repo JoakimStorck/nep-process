@@ -2918,6 +2918,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0490~~ | frösållningen mätt: 0,3–0,5 % av fröna passerar `p_max` före omslaget vid år 40, 1,4–1,8 % efter; förnan med kärnans vikter kostar 19–29 cellskrivningar per frö | prestanda, P8, mätning | **klart**, se nedan — beslut om förnans plats lagt i planen |
 | ~~0491~~ | fenologin som förslag: blomning, frömognad, groning och fröbank ur tretton källor i fulltext; sållningen mot `p_max` förutsätter att frön som inte etablerar sig dör, vilket en fröbank upphäver | floran, P8, förslag | **klart**, se nedan — besluten i planen |
 | ~~0492~~ | groningens vattenpotential ur hinken och ytskiktet: van Genuchten (Assouline & Or 2014), vissningsgränsen 15 atm (Richards 1954); trösklarna ligger i hinkens nedersta 14 %, ytskiktet avgör, groningen i pulser efter regn | floran, förslag, räkning | **klart**, se nedan |
+| ~~0493~~ | fenologin och jordarten som arrayer: `jord_id` och `JORDAR` (geologin 7.11), groningen i sluten form ur löpande cellsummor, fröbanken i kull- och pakettabell, plantans fas; paket P13 | floran, geologin, P13, förslag | **klart**, se nedan — sex beslut före F1 |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3143,6 +3144,47 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fenologin och jordarten som arrayer: designen (0493)
+
+Användaren 7 december ville att fenologin byggs som snabba arrayer utan
+Python-loopar, och att världen ska kunna täckas av olika jordarter. Designen
+står i floran 10.13 ("Arraydesignen") och i geologin 7.11, och bygget är
+paket P13 i TODO.md.
+
+**Jordarten.** `jord_id` per cell och en tabell `JORDAR` med van Genuchtens
+parametrar, rotdjup, ytskikt och REW. TAW, TEW och uppslagstabellen från D
+till Ψ härleds vid uppstart. Första steget har en enda jordart med dagens
+tal och är bitlikt. Gilat sandy loam är det konsekventa valet för Ψ.
+Columbia silt stämmer också med TAW och TEW, men ligger utanför FAO:s
+intervall för silt.
+
+**Groningen i sluten form.** Bradfords hydrotermiska progress är linjär i
+fröets tröskel Ψb. Andelen som grott i ett paket blir därför
+`Φ(((A − C − θHT)/B − Ψb50)/σ)`, med tre tal per paket:
+- A och B är skillnader i två löpande cellsummor som markpasset håller
+  varje timme;
+- C bär dvalan.
+
+Formen är exakt när ytan är våt eller torr för alla frön. Felet ligger i
+det ungefär ett dygn långa bandet mellan −0,5 och −1,5 MPa och ska mätas
+mot en referensväg som följer enskilda frön.
+
+**Fröbanken** ligger i två tabeller, kull (moderns egenskaper) och paket.
+**Blomningen och mognaden** är plantans fas, mot löpande cellsummor.
+
+**Kostnaden är uppskattad, inte mätt:** omkring 40 000 paket per vecka mot
+dagens 2 miljoner frön, och en fröbank på omkring 100 MB.
+
+**Ordningen:**
+1. J1 jordtabellen (bitlik).
+2. J2 mätning.
+3. F1 paket per moder (ersätter P8 steg 4).
+4. F2 fröbanken.
+5. G1 groningen.
+6. B1 blomningen och mognaden.
+
+Sex beslut väntar före F1, och de står i TODO.md 4.
 
 ### Groningens vattenpotential ur hinken och ytskiktet (0492)
 

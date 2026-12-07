@@ -2746,19 +2746,148 @@ blomningsfönster några veckor om året handlar det om hundratusentals per
 - Blomningens signal som ackumulator: Wilczek m.fl. 2009 gick inte att
   nå.
 
-#### Förslag till ordning (för diskussion)
+#### Arraydesignen: tre takter utan loopar över frön — *Förslag* (7 december)
 
-0. **Mätning utan kod:** årets gång i markvatten, temperatur och
-   dagslängd per cell vid 30° och 45°. Vilka signaler finns i modellens
-   klimat, och när är groningen möjlig?
-1. **Fröbanken som kohorter (D1),** med dagens etablering. Den bär också
-   P8:s sållning, alternativ (b).
-2. **Groningen (C2, sedan C1),** med den inducerade dvalan under bladverk.
-3. **Blomningsfönstret (A1) och mognaden (B1),** med Cohens tidpunkt som
-   prov.
+Användaren 7 december: fenologin ska byggas som snabba arrayer utan
+Python-loopar. Arbetet delas efter takt:
 
-Varje steg är en dynamikändring med en egen körning och ett uppmätt
-utfall.
+| takt | vad som räknas | storlek |
+|---|---|---|
+| timme (världen) | löpande cellsummor i markpassets numbakärna: hur våt och varm ytan varit | 2–3 arrayer per cell |
+| vecka (floran) | plantornas fas och fröbankens paket, som numpy-svep eller numbakärna | per planta, per paket |
+| händelse | etableringen av grodda frön, som i dag | omkring 1–2 tusen per vecka |
+
+**Jorden** står i geologin 7.11: `jord_id` per cell, tabellen `JORDAR` och
+uppslagstabellen från D till Ψ.
+
+**Groningen utan enskilda frön.** Bradfords progress för frö g är
+`θ_g = Σ (Ψ_t − Ψb_g − δ_t)(T_t − Tb) Δt` över de timmar ytan är våt och
+varm (ekv. 9). Den är linjär i fröets tröskel:
+
+```
+θ_g = A − C − Ψb_g · B
+A = Σ Ψ_t (T_t − Tb) Δt      B = Σ (T_t − Tb) Δt      C = Σ δ_t (T_t − Tb) Δt
+```
+
+Fröet har grott när `Ψb_g ≤ (A − C − θHT)/B`. Med `Ψb ~ N(Ψb50, σ)` är
+andelen som grott
+
+```
+F = Φ( ((A − C − θHT)/B − Ψb50) / σ )
+```
+
+Ett paket bär alltså tre tal i stället för ett tröskelvärde per frö.
+- **När B växer** går `F` mot `Φ((Ψ̄ − δ̄ − Ψb50)/σ)`, där Ψ̄ är medlet
+  över de våta timmarna. Det är Bradfords slutandel: frön med `Ψb > Ψ` gror
+  aldrig.
+- **Fröna framskrider som summan av de våta perioderna**, vilket Bradford
+  också anger för frön som torkar och väts om (s. 256).
+- **Felet.** Formen är exakt när ytan är våt för alla frön eller torr för
+  alla. Annars räknas negativ progress för frön vars tröskel ligger över
+  Ψ, där den verkliga progressen är noll.
+  - Ytan passerar bandet −0,5 till −1,5 MPa på omkring ett dygn (del 3),
+    så felet är begränsat till det dygnet.
+  - Det mäts mot en referensväg som följer enskilda frön. Den vägen äger
+    semantiken, enligt projektets mönster med två vägar.
+
+**Cellsummorna.**
+- **Världen håller två löpande summor per cell,** `S1 = Σ Ψ_yta·(T − Tb)·Δt`
+  och `S0 = Σ (T − Tb)·Δt`. De räknas för de timmar ytan är våtare än en
+  gräns `Ψ_våt` och varmare än Tb.
+- **Markpassets kärna lägger till dem varje timme** och är enda skrivaren.
+  De nollställs aldrig, och float64 räcker över tusen år.
+- **Paketet sparar summornas värden när det föds.** Då är
+  `A = S1[c] − S1₀` och `B = S0[c] − S0₀`. Floran läser utan att skriva.
+- **Dvalan går genom C:**
+  - efterkantsmognaden ger ett δ som sjunker med termisk tid sedan
+    fröfallet (Bradford s. 254–255);
+  - dvalan under bladverk ger `k · bladtackning[c]` (Rathcke & Lacey
+    s. 183).
+
+  δ hålls konstant över veckan, så `C += δ · ΔB`.
+- **Ärftligt Tb** kräver summor för ett rutnät av Tb-värden, till exempel
+  sju, och linjär interpolation. Med ett gemensamt Tb räcker ett par.
+
+**Veckosteget per paket** är en numbakärna:
+1. Räkna `F`.
+2. Låt `binomial(n, (F − F_förra)/(1 − F_förra))` frön gro.
+3. Låt `binomial(n, 1 − s_vecka)` frön dö.
+4. Lägg de döda frönas massa per cell (bincount) som förna via
+   `world.detritus_tillfor` (0486).
+
+Φ kräver `math.erf`. Att Python och numba ger samma bitar ska prövas, som
+med `hypot`.
+
+**Fröbanken i två tabeller** (en ny modul i stil med `fauna_tabell.py`):
+
+| tabell | fält | omkring |
+|---|---|---|
+| **kull**, ett fröfall per moder | moderns egenskapsvektor (kopia), frömassa, moderns id, födelsevecka | 150 byte per rad |
+| **paket** | cell, x och y, kullindex, n, S1₀ och S0₀, C, efterkantsmognad, F_förra | 50 byte per rad |
+
+- **Moderns egenskaper kopieras** eftersom hennes plats kan återanvändas
+  (princip 5: id återanvänds aldrig, slotindex gör det).
+- **Mutationen** sker som i dag, vid etableringen och bara för vinnarna.
+- **Tabellerna packas varje vecka** med booleska masker. Kullarnas index
+  räknas om med bincount och cumsum.
+- **Fröbankens massa** (kol och näring) är en pool i budgeten och ska in i
+  invariantsviten.
+- **Fröfallet:** K paket per moder ur spridningskärnan, med dagens
+  `fro_platser` och `n_seed = K`. Det är P8:s sållning, alternativ (b).
+
+**Blomningen och mognaden som plantans fas:**
+- **Nya fält per planta:** `fas` (vegetativ, blommar, mognar), `ref_G` och
+  `ref_M` (cellsummornas värden när fasen började) och `bunden_massa`.
+- **Signalerna är löpande cellsummor,** som för groningen: en värmesumma
+  över blomningens bastemperatur. Dagslängden räknas ur latituden och
+  datumet.
+- **Blomningen öppnar** när `G[c] − ref_G ≥ tröskel` och mognadsandelen är
+  nådd. Fönstret står öppet ett ärftligt antal veckor och binder
+  fröpoolen.
+- **Fröfallet sker** när `M[c] − ref_M ≥ mognadssumma`. Då sprids den
+  bundna massan som K paket.
+- **Allt räknas som veckovisa masker** över florans platser.
+
+**Kostnad, uppskattad före mätning:**
+- **Spridningen:**
+  - i dag omkring 2 miljoner frön per vecka året runt, 55 % av florans
+    tick (0488);
+  - med ett fröfall om året högst omkring 260 000 mödrar;
+  - med K = 8 omkring 40 000 paket per vecka i medel, men högre i
+    fröfallets veckor.
+- **Fröbanken:** med ett till två års uppehåll omkring en miljon paket
+  (50 MB) och 300 000 kullar (45 MB).
+- **Världen:** några additioner per cell och timme i en kärna som redan
+  går över cellerna.
+
+**Beslut före bygget av F1–B1:**
+1. **Tb:** gemensamt för världen först, eller ärftligt?
+2. **K och plantornas plats:** antalet paket per moder, och om grodda
+   frön står i paketets punkt eller utspridda i cellen (jfr 10.12).
+3. **Fröbankens dödlighet:** formen ur vingandelen (Thompson) och nivån
+   ur Saatkamps bilaga.
+4. **k för dvalan under bladverk:** kräver en kvantitativ källa till.
+5. **Jordarten:** dagens tal eller talen ur kurvan, och vilka jordarter
+   tabellen ska ha.
+6. **Blomningens signal:** värmesumma, dagslängd eller en ärftlig
+   viktning av dem.
+
+#### Ordning (TODO.md P13)
+
+1. **J1 jordtabellen** (geologin 7.11): en enda jordart med dagens tal.
+   Bitlik.
+2. **J2 mätning:** ytans Ψ och timmarna per vecka över −0,5 MPa per cell
+   vid 30° och 45°, och årets gång i temperatur och dagslängd. Ett
+   instrument utan dynamik.
+3. **F1 paket per moder:** P8:s sållning, alternativ (b).
+4. **F2 fröbanken:** frön som misslyckas ligger kvar och dör i en viss
+   takt (D1).
+5. **G1 groningen:** cellsummorna och paketkärnan (C1, med den slutna
+   formen ovan).
+6. **B1 blomningen och mognaden** (A1, B1), med Cohens tidpunkt som prov.
+
+J1 och J2 kräver inga beslut. F1–B1 kräver besluten ovan och är
+dynamikändringar, var och en med en egen körning och ett uppmätt utfall.
 
 ## 11. Vad som inte görs
 

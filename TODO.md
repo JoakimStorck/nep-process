@@ -535,6 +535,9 @@ och omkring 25 miljoner plantor.
    vecka). Förnan utsmetad med kärnans vikter kostar 19–29 cellskrivningar
    per frö, mer än i dag. **Väntar på beslut** om var de bortsållade frönas
    förna hamnar (avsnitt 4).
+   *Går upp i P13 F1* (7 december): sållningen förutsätter att frön som
+   inte etablerar sig dör, och med en fröbank gäller det inte. Paket per
+   moder (b) gör sållningen.
 5. **Färre slots:** kloner för gräs och örter och kohorter för groddplantor
    (P6, `docs/vaxternas-livscykel.md` 10.4).
 
@@ -834,6 +837,26 @@ och med sluttillståndet bitvis.
    `docs/varldens-skala.md` 2.5: E4 som blandad väg, sedan synen,
    följandet och kroppens efterarbete, arrayform för det som inte är tal,
    och sist ägarskapet pass för pass.
+
+### P13. Fenologin och jordarten (`docs/vaxternas-livscykel.md` 10.13, geologin 7.11)
+
+*Mål:* frön som faller, ligger och gror efter årstid och väder, ur
+mekanismer med källor, och en jordart per cell. Allt som arrayer: löpande
+cellsummor i markpassets takt, plantornas fas och fröbankens paket i
+veckotakt (10.13, "Arraydesignen"). Användaren 7 december: skriv in det och
+bygg.
+
+1. **J1 jordtabellen:** `jord_id` per cell och `JORDAR` med en enda jordart,
+   dagens 150/19/9 mm. Markpasset och de fyra läsarna tar talen per cell.
+   Bitlik.
+2. **J2 mätning:** ytans Ψ (Gilat-kurvan) och de våta timmarna per vecka
+   per cell vid 30° och 45°. Instrument.
+3. **F1 paket per moder** (ersätter P8 steg 4). Väntar på beslut 2.
+4. **F2 fröbanken.** Väntar på beslut 3.
+5. **G1 groningen.** Väntar på beslut 1 och 4.
+6. **B1 blomningen och mognaden.** Väntar på beslut 6.
+
+Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 ---
 
 ## 4. Beslut som väntar på användaren
@@ -849,7 +872,7 @@ och med sluttillståndet bitvis.
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin: blomningsfönster ur en ärftlig signal och tröskel (A1), mognaden som termisk tid (B1), groningen ur hydrotermisk tid eller ett förenklat fönster (C1/C2), fröbanken som kohorter per cell (D1); ordningen och vad som byggs. Diskussion först, ur källorna | floran | floran 10.13 |
+| fenologin före F1–B1 (P13): (1) Tb gemensam eller ärftlig, (2) K paket per moder och var grodda frön står, (3) fröbankens dödlighet (vingandelen, Saatkamps nivå), (4) k för dvalan under bladverk (kräver källa), (5) jordarten: dagens tal eller ur kurvan, vilka jordarter, (6) blomningens signal | P13 | floran 10.13 "Arraydesignen" |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---

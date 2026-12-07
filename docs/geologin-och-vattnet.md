@@ -1370,6 +1370,69 @@ kväve med massan per fraktion och påverkar inte förrådets form.
 lägger in genom `excrete_cells`, `excrete_at` och `add_carcass`, som får ett
 kväveargument.
 
+### 7.11 Jordarten per cell: tabellen och kartan — *Förslag* (7 december)
+
+Användaren 7 december: världen ska kunna täckas av olika slags jord, även om
+modellen i dag bara har en. Jordarten behövs nu för att räkna groningens
+vattenpotential (floran 10.13 del 3). Avsnittet är strukturen för det som
+7.3 tecknar.
+
+**Fältet och tabellen.**
+- **`jord_id`** är en uint8 per cell. Den enda som skriver den är världens
+  uppstart. Senare kan jorddjupet (7.2) eller terrängen ta över som den
+  enda skrivaren. Fältet ändras inte under körningen.
+- **`JORDAR`** är en liten tabell med en rad per jordart:
+  - van Genuchtens α, n, θs och θr, retentionskurvan
+    `Se = [1 + (α|ψ|)^n]^(−m)` med m = 1 − 1/n (Assouline & Or 2014,
+    `refs/inkommande/assouline-2014.pdf`, tabell 1, s. 4789: 23 jordar);
+  - rotdjupet Zr och ytskiktets djup Ze;
+  - det lättavdunstade REW per textur (`allen-1998.pdf` tabell 19).
+- **Härlett per jordart vid uppstart**, inget av det är tillstånd:
+  - fältkapaciteten `|ψFC| = (1/α) · ((n−1)/n)^((1−2n)/n)` och θFC
+    (Assouline & Or ekv. 2–3);
+  - vissningsgränsen θWP vid 15 atmosfärer (Richards 1954, s. 22–23);
+  - `TAW = 1000 · (θFC − θWP) · Zr` (FAO ekv. 82);
+  - `TEW = 1000 · (θFC − 0,5 · θWP) · Ze` (FAO ekv. 73);
+  - en uppslagstabell från ytans uttorkning D till Ψ, med omkring 32
+    punkter och linjär interpolation. Den ger samma bitar i Python och
+    numba och kostar mindre än potensen i kurvan.
+- **Markpasset** får `taw`, `tew` och `rew` per cell genom uppslag på
+  `jord_id` i stället för tre skalärer. Det är `soil_capacity`,
+  `ytans_tew_mm` och `ytans_rew_mm` i dag.
+- **Fyra läsare byter** till cellens TAW:
+  - nedbrytarnas fuktfunktion (`world.py`, markvattnets andel);
+  - växternas vattenstress (`population.py`, `uttomning_p · TAW`);
+  - rapporten (`run_headless.py`);
+  - bilden (`viewframe.py`).
+- **Scenariofilen:** `varld.mark.jordar` (tabellen eller ett namn ur den)
+  och `varld.mark.jordkarta`. Första versionen har bara `enhetlig`.
+  Kartor ur jorddjupet, terrängen eller geologin (7.2, P7) är en senare
+  fråga, som hänger på beslutet om jordmodellens form efter Heimsath.
+
+**Dagens jord.** Två av Assoulines 23 jordar stämmer med modellens hinke
+(150 mm) och ytskikt (19 mm):
+
+| jord | ψFC | TAW, 1 m rötter | TEW, Ze = 0,10 m |
+|---|---|---|---|
+| Gilat sandy loam (α = 0,0115 cm⁻¹, n = 1,50, θs = 0,44, θr = 0,02) | −37 kPa | 163 mm | 18,9 mm |
+| Columbia silt (α = 0,0176, n = 1,34, θs = 0,40, θr = 0) | −31 kPa | 158 mm | 18,8 mm |
+
+Båda talparen ligger inom FAO:s intervall för sandy loam och loam (tabell
+19: TAW 110–180 mm/m, TEW 15–22 mm). Columbia silt ligger däremot utanför
+FAO:s intervall för silt (TEW 22–26 mm), så Gilat är det konsekventa
+valet.
+
+**Första steget är bitlikt.** Tabellen får en enda jordart, med dagens 150,
+19 och 9 mm angivna uttryckligen och märkta som kalibrerade mot dagens
+hink. Gilats kurva används bara för Ψ. Att härleda talen ur kurvan i
+stället (TEW 18,9, och TAW 150 vid Zr = 0,92 m) är en egen
+dynamikändring.
+
+**Vad som inte görs nu:**
+- genomsläppligheten Ks per jordart för perkolationen och avrinningen;
+- Ψ i rotzonen för växternas stress. Den följer FAO:s linjära gräns, och
+  den rörs inte här.
+
 ## 8. Låsta beslut — *Beslutat*
 
 1. **Jämviktslösning, inte transient.** Det explicita schemat är orakel, inte
