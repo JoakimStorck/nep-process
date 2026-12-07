@@ -171,7 +171,14 @@ K_SEK_ANG = K_SEK_C + SEK_MAX
 SINNENAS = (("_sense_cd", HELTAL), ("_cached_B0", TAL), ("_cached_C0", TAL))
 KS0 = K_SS_HY + 1
 (K_SENSE_CD, K_CACHED_B0, K_CACHED_C0) = range(KS0, KS0 + len(SINNENAS))
-NK = KS0 + len(SINNENAS)
+# Parningsläget (0460): den mjuka grinden och avsvalningen som sinnespasset
+# läser ur store, och den realiserade häckningsfasen, som flockens
+# dragning skriver och säsongsgrinden läser.
+PARNINGENS = (("_mating_mode", BOOL), ("_repro_cd_s", TAL),
+              ("_breed_phase_real", TAL))
+KM0 = KS0 + len(SINNENAS)
+(K_MATING_MODE, K_REPRO_CD_S, K_BREED_PHASE) = range(KM0, KM0 + len(PARNINGENS))
+NK = KM0 + len(PARNINGENS)
 
 # Nätets indata (0459) ligger i en egen matris `FaunaTabell.X`, float32 som
 # vektorn nätet får, en rad per djur med samma radnummer som i `T`:
@@ -266,6 +273,7 @@ FORVAL = {
     K_HIT_SLOT: -1.0,                   # `_cached_agent_hit`: ingen träff
     K_SBEHOV: float("nan"),             # None
     K_SS_N: -1.0,                       # inget sällskapsfält
+    K_BREED_PHASE: -1.0,                # `Agent._breed_phase_real`
 }
 
 

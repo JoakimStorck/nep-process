@@ -15,6 +15,7 @@ from agent import (Agent, AgentParams, DIAG_FLUX_INDEX, DIAG_LEDGER_INDEX, BETE_
 import agent as _agentmod
 import styrning
 import kropp_karna as kk
+import sinne_karna as sk
 import rorelse_karna as rk
 import beslut_karna as bk
 import anspravk_karna as ak
@@ -546,6 +547,10 @@ BEGARAN_I_KARNA = True
 # nätets indata skrivna för alla på en gång. False går djur för djur genom
 # `Agent.build_inputs`, som äger semantiken.
 SINNEN_I_SVEP = True
+# Parningsläget i svep (0460): den mjuka grinden, avsvalningen och
+# sinnenas upplåsning för alla djur på en gång. False går djur för djur
+# genom `_mating_mode_slot`, som äger semantiken.
+PARNING_I_SVEP = True
 # Instrumentet för reservuttagen (`run_headless.instrument_reserv`) sätter en
 # funktion `(etikett, begärt, givet, reserven före)` här; kärnan bokför då
 # uttagen och passet lämnar dem i stegets ordning.
@@ -574,7 +579,11 @@ _P_NPROV = _P_SOC + 5
 # sällskapsbehovets tidskonstant, kroppstemperaturens gränser och
 # köldaversionen.
 _P_ANSP = _P_SOC + 6
-_NPAR = _P_ANSP + 10
+# Parningslägets grind (0460): massan som krävs, i store:s torra massa,
+# och säsongsgrindens skärpa.
+_P_MREPRO = _P_ANSP + 10
+_P_BSYNC = _P_ANSP + 11
+_NPAR = _P_ANSP + 12
 _ANSP_R = np.zeros(ak.NR, dtype=np.int64)
 _ANSP_R[ak.R_SOC] = _P_SOC
 _ANSP_R[ak.R_DIET] = _P_DIET
@@ -6082,8 +6091,10 @@ class Population:
         """
         alive: list[Agent] = [a for a in self.agents if a.body.alive]
         alive_slots = np.asarray([int(a.store_slot) for a in alive], dtype=np.int32)
-        
-        for a in alive:
+
+        if PARNING_I_SVEP and alive:
+            self._parningslaget_i_svep(alive, alive_slots)
+        for a in (() if PARNING_I_SVEP else alive):
             a._mating_mode = self._mating_mode_slot(a.store_slot)
             a._repro_cd_s = float(self.store.repro_cd[int(a.store_slot)])
             # Parningsläget låser på när djuret är vaket (0401): ett djur som
@@ -6183,6 +6194,45 @@ class Population:
             BC_list=BC_list,
         )
         
+    def _parningslaget_i_svep(self, alive, alive_slots) -> None:
+        """
+        Början av sinnespasset för alla djur på en gång (0460, prestanda,
+        bitlik med `_mating_mode_slot` djur för djur): parningsläget,
+        avsvalningen som djuret ser den, och upplåsningen av sinnena för
+        det vakna djuret i parningsläge.
+
+        Villkoren är `_mating_mode_slot`:s, läst ur store över djurens
+        slotar: levande fauna, inte dräktig, avsvalningen ute och massan
+        över mognadens gräns (parametermatrisen). Säsongsgrinden räknas i
+        `sinne_karna.sasong_kernel`. Uppslaget av djuret ur sloten
+        (`_agent_for_slot`) görs inte: djuren i passet är levande och
+        sitter på sin slot, vilket `runs/takter/parningkoll.py` prövar.
+        """
+        st = self.store
+        FT = self.ft.T
+        rr = self.ft.rader(alive)
+        P = self._parametrar(alive, rr)
+        sl = alive_slots.astype(np.intp)
+        ok = (sl >= 0) & (sl < int(st.n))
+        sl = np.where(ok, sl, 0)
+        rcd = st.repro_cd[sl]
+        ok &= st.alive[sl].astype(np.bool_)
+        ok &= st.kind[sl] == 0
+        ok &= ~st.gestating[sl].astype(np.bool_)
+        ok &= ~(rcd > 0.0)
+        ok &= ~(st.mass[sl] < P[rr, _P_MREPRO])
+        yl = max(1e-9, float(getattr(self.WP, "year_len", 12.0)))
+        ph0 = float(getattr(self.WP, "season_phase0", 0.0))
+        frac = ((float(self.t) / yl) - ph0) % 1.0
+        mm = np.empty(len(alive), dtype=np.bool_)
+        sk.sasong_kernel(ok, np.ascontiguousarray(P[rr, _P_BSYNC]),
+                         np.ascontiguousarray(FT[rr, _ft_mod.K_BREED_PHASE]),
+                         frac, mm)
+        FT[rr, _ft_mod.K_MATING_MODE] = mm
+        FT[rr, _ft_mod.K_REPRO_CD_S] = st.repro_cd[alive_slots]
+        las = rr[mm & (FT[rr, _ft_mod.K_VILAR] == 0.0)]
+        FT[las, _ft_mod.K_SENSE_CD] = 0.0
+
     def _sinnen_i_svep(self, alive, alive_slots, sensing, sec_row,
                        nb_row) -> SenseBatch:
         """
@@ -6739,6 +6789,9 @@ class Population:
             P[r, _P_MARG] = float(a.AP.baring_marginal)
             P[r, _P_NPROV] = float(max(1, int(a.AP.kostnad_prov)))
             P[r, _P_ANSP:_P_ANSP + 10] = anspravkens_parametrar(a)
+            P[r, _P_MREPRO] = max(float(a.AP.M_min),
+                                  float(a.pheno.M_repro_min)) * LEAN_DM_FRAC
+            P[r, _P_BSYNC] = float(getattr(a.pheno, "breed_sync", 0.0))
             FT[r, _ft_mod.K_PAR_OK] = 1.0
         return P
 

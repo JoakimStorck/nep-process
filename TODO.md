@@ -786,9 +786,10 @@ och med sluttillståndet bitvis.
    mål 14. En 150-årskörning i `oppen6-256` står vid taket på 8 192 djur
    nästan hela tiden och tar framskrivet omkring 6,5 dygn.
    Sinnenas cacheväg i svep, 0459: 168,8 → 153,5 ms per tick (−9,1 %),
-   sinnespasset 36,5 → 22,7.
-   *Nästa (förslag):* parningsläget i svep (resten av sinnespasset:
-   grannarna, synrundan för de 6 % och sektorpercepten), sedan E4d och
+   sinnespasset 36,5 → 22,7. Parningsläget i svep, 0460: 152,3 → 147,1
+   (−3,4 %), sinnespasset 17,8.
+   *Nästa (förslag):* resten av sinnespasset (grannarna, synrundan för
+   de 6 % och sektorpercepten), sedan E4d och
    budgetens mål (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger
@@ -928,6 +929,10 @@ finns i krönikan.
 - Världsloggens `nutrient_in_flora` saknar reserven och reproduktionspoolen.
 - Sammanfattningen saknar väg för en körning utan fauna.
 - Ett `cell_idx`-brott i p194, en slot av 1,2 miljoner.
+- Häckningsfasens anlag (`pheno.breed_phase`) verkar aldrig:
+  `_breed_phase_real` har förvalet −1,0 och sätts inte vid födseln, så
+  säsongsgrinden och flockens dragning utgår från fasen −1 (≡ 0). Funnet
+  i 0460; rättelsen är en dynamikändring och mäts för sig.
 
 ### 6.3 Faunans kropp och livshistoria (parkerat)
 

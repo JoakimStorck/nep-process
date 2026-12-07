@@ -6116,6 +6116,8 @@ for _namn, _eg in _ft.sociala_egenskaper().items():
     setattr(Agent, _namn, _eg)
 for _k, (_namn, _slag) in enumerate(_ft.SINNENAS):
     setattr(Agent, _namn, _ft.egenskap(_ft.KS0 + _k, _slag))
+for _k, (_namn, _slag) in enumerate(_ft.PARNINGENS):
+    setattr(Agent, _namn, _ft.egenskap(_ft.KM0 + _k, _slag))
 for _namn, _eg in _ft.sinnenas_egenskaper(Agent.OBS_DIM).items():
     setattr(Agent, _namn, _eg)
 del _k, _namn, _slag, _eg
@@ -6131,7 +6133,8 @@ def _prova_forvalen() -> None:
     import dataclasses as _dc
     for cls, namn in ((Agent, [n for n, _ in _ft.KOLUMNER] + ["_mal"]
                        + list(_ft.sociala_egenskaper())
-                       + [n for n, _ in _ft.SINNENAS]),
+                       + [n for n, _ in _ft.SINNENAS]
+                       + [n for n, _ in _ft.PARNINGENS]),
                       (Body, [n for n, _ in _ft.KROPPENS])):
         falt = {f.name: f for f in _dc.fields(cls)}
         o = object.__new__(cls)

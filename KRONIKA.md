@@ -2886,6 +2886,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0457~~ | anspråken i kärna över tabellen för de djur vars väg går att räkna ur kolumner (83 % av djurticken); de andra genom `_plan_fore_valet`; sektorernas summor i svep; anspråken som array till valet; bitlik | prestanda, P12 E4b–E4c | **klart**, se nedan — 3 000 djur 218,5 → 180,0 ms/tick (−17,6 %) |
 | ~~0458~~ | läget efter anspråken mätt per pass (`runs/takter/passtid.py`): 166,9 ms per tick med 3 063 djur, resten utanför passen 0,6 ms; en 150-årskörning i `oppen6-256` framskriven till omkring 6,5 dygn vid populationstaket | instrument, P12 | **klart**, se nedan — mätning och dokument, ingen kod i banan |
 | ~~0459~~ | sinnenas cacheväg i svep: nätets indata i en float32-matris i tabellen (`FaunaTabell.X`), med `obs_trace` och `_h` som vyer, nedräkningen och B0/C0 som kolumner; de 94 % av djurticken utan synrunda räknas för alla på en gång; bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 168,8 → 153,5 ms/tick (−9,1 %), sinnena 36,5 → 22,7 |
+| ~~0460~~ | parningsläget i svep: den mjuka grinden, avsvalningen och sinnenas upplåsning för alla djur på en gång ur store och parametermatrisen, säsongsgrinden i `sinne_karna.sasong_kernel`; `_mating_mode`, `_repro_cd_s` och `_breed_phase_real` som kolumner; bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 152,3 → 147,1 ms/tick (−3,4 %), sinnena 22,6 → 17,8 |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3038,6 +3039,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | det hungriga djuret som står kvar ser ingen annan cell än sin egen i 64 % av fallen (ängen skymmer, 0375): det betar 28 g/m² medan bästa cellen inom synvidden har 118 (frö 6, ett år, efter 0427) | perceptionen, tidsbudgeten, P5 | **öppen**, mätt natten 6 december (`runs/takter/sikt_vid_svalt.py`); se `rapporter/2026-12-06-faunan-natten.md` |
 | — | diande ungar vars mor dött svälter ihjäl: 42 av 45 födda svältdöda (frö 1–6, ett år, efter 0429), vid 0,42 av mognadsåldern | reproduktionen, P5 | **öppen**, mätt natten 6 december (`runs/takter/vemsvalter.py`) |
 | — | invandrarna svälter oftare än de födda: 55 % av svältdöden mot 43 % av de levande, efter median 2,8 månader i världen, fast de kommer in med full reserv och utan hunger | världen, P5 | **öppen**, mätt natten 6 december (`runs/takter/vemsvalter.py`) |
+| — | häckningsfasens anlag (`pheno.breed_phase`) verkar aldrig: `_breed_phase_real` har förvalet −1,0 sedan 264bf39 och sätts aldrig vid födseln, trots kommentaren, så säsongsgrinden räknar med fasen −1 (≡ 0) tills flockens dragning flyttar den, och dragningen utgår också från −1 | reproduktionen, P5 | **öppen**, funnen i 0460: `oppen6` frö 1 efter 30 dygn har 14 av 51 djur fasen −1; rättelsen är en dynamikändring |
 
 
 ### Vad mätningarna ändrade i planen
@@ -3121,6 +3123,55 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Parningsläget i svep (0460)
+
+P12, synen. Prestanda, bitlik.
+
+**Mätt före** (cProfile efter 0459, 3 000 djur): av sinnespassets
+22,7 ms tog `_mating_mode_slot` per djur omkring en femtedel, med
+slotuppslaget, store-läsningarna och säsongsgrinden.
+
+**Ändringen.**
+- `Population._parningslaget_i_svep` räknar början av sinnespasset för
+  alla djur på en gång: villkoren i `_mating_mode_slot` ur store över
+  djurens slotar (levande fauna, inte dräktig, avsvalningen ute, massan
+  över mognadens gräns), säsongsgrinden i `sinne_karna.sasong_kernel`,
+  avsvalningen som djuret ser den, och upplåsningen av sinnena för det
+  vakna djuret i parningsläge.
+- Säsongsgrinden räknas i numba med `math.cos` och `math.exp`, som där
+  är C-bibliotekets liksom i CPython. Numpys `np.cos` och `np.exp` över en
+  array kan gå genom SIMD-vägar som skiljer i sista biten, och grinden är
+  en tröskel.
+- Parametermatrisen får två kolumner: mognadens massa i store:s torra
+  massa, räknad med samma uttryck som grinden, och säsongens skärpa.
+- `_mating_mode`, `_repro_cd_s` och `_breed_phase_real` är kolumner sist i
+  `T` (förvalet −1,0 i `FORVAL`).
+- Slotuppslaget (`_agent_for_slot`) görs inte i svepet: djuren i passet
+  lever och sitter på sin slot. `runs/takter/parningkoll.py` prövar det
+  tillsammans med grinden, avsvalningen och upplåsningen per djur och
+  tick. `_mating_mode_slot` äger semantiken
+  (`population.PARNING_I_SVEP`).
+
+**Prövat.** Bitprovet noll skillnad i fyra scenarier mot 0459;
+sluttillståndet och pop- och livsloggen lika; referensvägarna (båda
+flaggorna av) bitlika med HEAD i rökprovet. `parningkoll.py`: `oppen6`
+60 dygn 72 078 djurtick, varav 12 747 i parningsläge, och 3 000 djur 2
+dygn 144 875 djurtick, varav 13 796 i parningsläge, inga fel.
+`sinnekoll.py` fortfarande utan fel.
+
+**Utfall** (3 063 djur, `passtid.py`, växelvis i tre omgångar, median):
+152,3 → 147,1 ms per tick (−3,4 %), sinnespasset 22,6 → 17,8 ms. Första
+omgången började med lasten från bitprovet kvar; alla tre par åt samma
+håll.
+
+**Funnet i förbifarten, inte rättat:** `_breed_phase_real` har förvalet
+−1,0 och sätts aldrig vid födseln, trots kommentaren "sätts vid födsel
+till pheno.breed_phase". Säsongsgrinden räknar därför med fasen −1 (≡ 0)
+tills flockens dragning flyttar den, och dragningen utgår också från −1.
+Anlaget `breed_phase` verkar alltså inte. `oppen6` frö 1 efter 30 dygn:
+14 av 51 djur har fasen −1. Svepet behåller beteendet bitvis; rättelsen
+är en dynamikändring och står som öppen punkt.
 
 ### Sinnenas cacheväg i svep (0459)
 

@@ -1460,6 +1460,15 @@ Nästa steg i ordning:
    168,8 → 153,5 ms per tick (−9,1 %), sinnespasset 36,5 → 22,7. Kvar i
    passet: grannarna, synrundan för de 6 %, parningsläget per djur och
    sektorpercepten.
+   **Parningsläget i svep** (*Byggt* 0460): den mjuka grinden ur store
+   och parametermatrisen, säsongsgrinden i `sinne_karna.sasong_kernel`
+   (C-bibliotekets `cos` och `exp`, som CPython), och `_mating_mode`,
+   `_repro_cd_s` och `_breed_phase_real` som kolumner.
+   `_mating_mode_slot` äger semantiken (`population.PARNING_I_SVEP`);
+   `runs/takter/parningkoll.py` jämför. Utfall med 3 000 djur: 152,3 →
+   147,1 ms per tick (−3,4 %), sinnespasset 22,6 → 17,8. Kvar i passet:
+   grannarna (`_acquire_neighbours`), synrundan för de 6 % och
+   sektorpercepten.
 
 **Läget 7 december** — *Mätt* (3 000 grundare i `oppen6-256`, 3 063
 djur, `runs/takter/passtid.py`, efter 0457, 30 tick efter 20 tick
