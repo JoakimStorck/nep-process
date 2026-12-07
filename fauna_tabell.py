@@ -174,10 +174,13 @@ KS0 = K_SS_HY + 1
 # Parningsläget (0460): den mjuka grinden och avsvalningen som sinnespasset
 # läser ur store, och den realiserade häckningsfasen, som flockens
 # dragning skriver och säsongsgrinden läser.
+# Rollen (`_bearare`, 0462): bäraren av ungen, satt vid födseln; grannarnas
+# parningskanal läser den per kandidat.
 PARNINGENS = (("_mating_mode", BOOL), ("_repro_cd_s", TAL),
-              ("_breed_phase_real", TAL))
+              ("_breed_phase_real", TAL), ("_bearare", BOOL))
 KM0 = KS0 + len(SINNENAS)
-(K_MATING_MODE, K_REPRO_CD_S, K_BREED_PHASE) = range(KM0, KM0 + len(PARNINGENS))
+(K_MATING_MODE, K_REPRO_CD_S, K_BREED_PHASE, K_BEARARE) = range(
+    KM0, KM0 + len(PARNINGENS))
 NK = KM0 + len(PARNINGENS)
 
 # Nätets indata (0459) ligger i en egen matris `FaunaTabell.X`, float32 som

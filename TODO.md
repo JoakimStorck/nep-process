@@ -787,7 +787,9 @@ och med sluttillståndet bitvis.
    nästan hela tiden och tar framskrivet omkring 6,5 dygn.
    Sinnenas cacheväg i svep, 0459: 168,8 → 153,5 ms per tick (−9,1 %),
    sinnespasset 36,5 → 22,7. Parningsläget i svep, 0460: 152,3 → 147,1
-   (−3,4 %), sinnespasset 17,8.
+   (−3,4 %), sinnespasset 17,8. Grannarna utan ordböcker över alla,
+   0462 (−1 till −2,6 %). Mätt efter: flockens ordböcker kostar omkring
+   3 ms per tick av 205, så E4d är förberedelse för E5, inte fart.
    *Nästa (förslag):* resten av sinnespasset (grannarna, synrundan för
    de 6 % och sektorpercepten), sedan E4d och
    budgetens mål (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre

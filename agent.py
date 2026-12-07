@@ -3763,7 +3763,9 @@ class Agent:
     #
     # `None` betyder att den ännu inte dragits — vilket bara gäller innan
     # `Population` hunnit ge organismen sin `rng`.
-    _bearare: object = field(init=False, default=None, repr=False, compare=False)
+    # Rollen är en kolumn i faunans tabell sedan 0462; förvalet var None,
+    # som alla läsare tog som False.
+    _bearare: bool = field(init=False, default=False, repr=False, compare=False)
 
     # Senast uppmätta assimilationsandel, alltså assimilerat genom ingesterat.
     # Används för att räkna om ett behov i labil massa till ett intag i

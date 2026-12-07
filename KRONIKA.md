@@ -2888,6 +2888,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0459~~ | sinnenas cacheväg i svep: nätets indata i en float32-matris i tabellen (`FaunaTabell.X`), med `obs_trace` och `_h` som vyer, nedräkningen och B0/C0 som kolumner; de 94 % av djurticken utan synrunda räknas för alla på en gång; bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 168,8 → 153,5 ms/tick (−9,1 %), sinnena 36,5 → 22,7 |
 | ~~0460~~ | parningsläget i svep: den mjuka grinden, avsvalningen och sinnenas upplåsning för alla djur på en gång ur store och parametermatrisen, säsongsgrinden i `sinne_karna.sasong_kernel`; `_mating_mode`, `_repro_cd_s` och `_breed_phase_real` som kolumner; bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 152,3 → 147,1 ms/tick (−3,4 %), sinnena 22,6 → 17,8 |
 | ~~0461~~ | häckningsfasen börjar i anlaget: `_breed_phase_real` sätts till `pheno.breed_phase` när djuret skapas; förvalet −1,0 hade gett alla fasen 0 sedan 264bf39 | dynamik, reproduktionen | **klart**, se nedan — tolv frön, två år: födslar 202 → 140 (−61 ± 30), bestånd år 2 171 → 131 |
+| ~~0462~~ | grannarnas parningskanal, kurser och häckningsfas läses ur tabellen per kandidat (radernas slotkarta), i stället för ur ordböcker byggda över alla levande djur varje synrunda; `_bearare` som kolumn; bitlik | prestanda, P12 E4d | **klart**, se nedan — 3 000 djur 152,8 → 151,3 ms/tick vid tick 20–50, 208,7 → 203,2 (−2,6 %) vid tick 200–240 |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3124,6 +3125,44 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Grannarna utan ordböcker över alla djur (0462)
+
+P12, början på E4d. Prestanda, bitlik.
+
+**Mätt före** (`runs/takter/passplit.py`, nytt: klockpunkter i ett pass
+källa; 3 000 grundare, tick 200–240, maskinen lastad av 0461:s körningar,
+så andelarna gäller): i `_acquire_neighbours` tog parningskanalen 53 %,
+uppslaget 19 %, flockslingan 16 % och ordböckerna `head_of`/`agent_of` 8 %.
+Parningskanalen byggde ordboken `by_slot` över alla levande djur varje gång
+något sensande djur var i parningsläge, och `head_of`/`agent_of` byggdes över
+alla levande djur vid varje synrunda, fast bara omkring 6 % sensar.
+
+**Ändringen.**
+- En slotkarta `rad_slot` (slot → djurets rad, −1 utan djur i passet) byggs
+  i numpy ur sinnespassets slotar.
+- Parningskanalen läser parningsläget och rollen ur tabellen per kandidat;
+  `_bearare` är en kolumn (förvalet var None, som alla läsare tog som
+  False; nu False).
+- Kandidatens kurs läses ur tabellen. Häckningsfasens dragning läser
+  kamratens fas levande ur tabellen (`T.item`), eftersom dragningen tidigare
+  i samma synrunda kan ha flyttat den; en ögonblicksbild hade inte varit
+  bitlik.
+
+**Prövat.** Bitprovet noll skillnad i fyra scenarier mot 0461;
+sluttillståndet och pop- och livsloggen lika; invariantsviten godkänd.
+
+**Utfall** (3 000 djur, `passtid.py`, mot 0461 växelvis): tick 20–50,
+tre omgångar, 152,8 → 151,3 ms per tick (−1,0 %), sinnespasset 22,9 →
+19,8; tick 200–240, två omgångar, 208,7 → 203,2 (−2,6 %). Fönstret tidigt
+fångar grundarnas synkrona start, då få sensar.
+
+**Kvar, mätt i lugn efter ändringen** (tick 200–240): grannarna 5,6 ms per
+tick, varav uppslaget 3,5 och flockslingan 1,7. Följandet 22,1 ms, varav
+genomslappet 6,7, torra vägen 2,8, lägena och cellerna 2,7, avståndet och
+cellträffen 2,2, kandidatfiltret 1,6, paren ur `_flock` 1,25. Flockens
+ordböcker i sig (flockslingan och paren) kostar alltså omkring 3 ms per
+tick av omkring 205; E4d:s värde är förberedelsen för E5, inte farten.
 
 ### Häckningsfasen ur anlaget (0461)
 

@@ -1469,6 +1469,14 @@ Nästa steg i ordning:
    147,1 ms per tick (−3,4 %), sinnespasset 22,6 → 17,8. Kvar i passet:
    grannarna (`_acquire_neighbours`), synrundan för de 6 % och
    sektorpercepten.
+   **Grannarna utan ordböcker över alla** (*Byggt* 0462): parningskanalen,
+   kurserna och häckningsfasen läses ur tabellen per kandidat genom en
+   slotkarta, och `_bearare` är en kolumn. −1 % vid tick 20–50, −2,6 % vid
+   tick 200–240. *Mätt efter* (`runs/takter/passplit.py`, tick 200–240):
+   flockens ordböcker kostar omkring 3 ms per tick av 205 (flockslingan i
+   grannarna 1,7, paren i följandet 1,25). Det mesta av följandets 22 ms
+   är numpy över grannskapen (genomslappet 6,7). E4d motiveras därför av
+   E5, inte av farten.
 
 **Läget 7 december** — *Mätt* (3 000 grundare i `oppen6-256`, 3 063
 djur, `runs/takter/passtid.py`, efter 0457, 30 tick efter 20 tick

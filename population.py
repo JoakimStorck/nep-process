@@ -5686,7 +5686,8 @@ class Population:
                 continue
             alive[k]._hort = (float(rx[b[k]]), float(ry[b[k]]), int(rid[b[k]]))
 
-    def _acquire_neighbours(self, alive: list, idx: list) -> dict:
+    def _acquire_neighbours(self, alive: list, idx: list,
+                            alive_slots: np.ndarray | None = None) -> dict:
         """
         Närmaste synliga artfrände för varje sensande djur, i ett svep.
 
@@ -5738,6 +5739,20 @@ class Population:
         n = len(sub)
         xs = self.ft.T[self.ft.rader(sub), K_X]
         ys = self.ft.T[self.ft.rader(sub), K_Y]
+        # Djurens rader per slot (0462): parningskanalen, kurserna och
+        # häckningsfasen läses ur tabellen per kandidat, i stället för ur
+        # ordböcker byggda över alla levande djur varje tick. −1 för en slot
+        # utan levande djur i passet.
+        FT = self.ft.T
+        rr_alla = self.ft.rader(alive)
+        if alive_slots is None:
+            alive_slots = np.fromiter((int(getattr(a, "store_slot", -1)) for a in alive),
+                                      dtype=np.int64, count=len(alive))
+        _sl_alla = np.asarray(alive_slots, dtype=np.int64)
+        rad_slot = np.full(int(st.alive.shape[0]), -1, dtype=np.int64)
+        _har = _sl_alla >= 0
+        rad_slot[_sl_alla[_har]] = rr_alla[_har]
+        rr_sub = rr_alla[np.asarray(idx, dtype=np.intp)]
         cell0 = self.grid.cell_of_many(xs, ys).astype(np.int64, copy=False)
         # Klippt och inte speglat: artfränden är en individ som går att möta,
         # och en spegelbild bortom randen är ingen (P10 steg 6). Sektorfälten
@@ -5855,24 +5870,15 @@ class Population:
         # samma roll, som det inte kan para sig med. Samma princip som 0177:
         # ett djur ska inte styra mot det omöjliga. Se
         # `docs/arkiv/sensingen-mot-rorelsen.md`.
-        want_mate = np.zeros(n, dtype=bool)
-        seeker_role = np.zeros(n, dtype=bool)
-        for k, i in enumerate(idx):
-            want_mate[k] = bool(getattr(alive[i], "_mating_mode", False))
-            seeker_role[k] = bool(getattr(alive[i], "_bearare", False))
+        want_mate = FT[rr_sub, _ft_mod.K_MATING_MODE] != 0.0
+        seeker_role = FT[rr_sub, _ft_mod.K_BEARARE] != 0.0
         cand_ready = np.zeros(cand_slot.size, dtype=bool)
         if want_mate.any():
-            by_slot = {}
-            for a in alive:
-                sl = int(getattr(a, "store_slot", -1))
-                if sl >= 0:
-                    by_slot[sl] = (bool(getattr(a, "_mating_mode", False)),
-                                   bool(getattr(a, "_bearare", False)))
-            cand = [by_slot.get(int(sv), (False, False)) for sv in cand_slot]
-            cand_ready = np.fromiter((c[0] for c in cand), dtype=bool,
-                                     count=cand_slot.size)
-            cand_role = np.fromiter((c[1] for c in cand), dtype=bool,
-                                    count=cand_slot.size)
+            _cr = rad_slot[cand_slot]
+            _ch = _cr >= 0
+            cand_role = np.zeros(cand_slot.size, dtype=bool)
+            cand_ready[_ch] = FT[_cr[_ch], _ft_mod.K_MATING_MODE] != 0.0
+            cand_role[_ch] = FT[_cr[_ch], _ft_mod.K_BEARARE] != 0.0
             cand_ready &= cand_role != seeker_role[cand_row]
 
         ok = (
@@ -5953,13 +5959,11 @@ class Population:
         # Aggregatet i `_build_sector_percept` kan inte viktas per observatör,
         # eftersom alla läser samma fält. Därför räknas alignment här, över
         # varje djurs egna kandidater — listan finns redan.
-        head_of = {}
-        agent_of = {}
-        for a in alive:
-            sl = int(getattr(a, "store_slot", -1))
-            if sl >= 0 and a.body.alive:
-                head_of[sl] = float(a.heading)
-                agent_of[sl] = a
+        # Kandidatens rad och kurs (0462); raden −1 för en kandidat utan
+        # levande djur i passet, som förut saknades i `head_of`.
+        _c_rad = rad_slot[cand_slot]
+        c_rad = _c_rad.tolist()
+        c_head = FT[np.maximum(_c_rad, 0), K_HEAD].tolist()
 
         tau_upp = float(self.PP.flock_tau_upp_dygn) * float(DYGN)
         tau_ned = float(self.PP.flock_tau_ned_dygn) * float(DYGN)
@@ -6007,7 +6011,7 @@ class Population:
                 cid = int(st.id[sl])
                 w = 1.0 - (1.0 - fl.get(cid, 0.0)) * f_upp
                 fl[cid] = w
-                h = head_of.get(sl)
+                h = c_head[t] if c_rad[t] >= 0 else None
                 sett[cid] = (float(st.pos_x[sl]), float(st.pos_y[sl]),
                              float(h) if h is not None else float("nan"))
                 if h is not None:
@@ -6038,14 +6042,15 @@ class Population:
                 px = py = 0.0
                 for t in order_r[bounds[r]:bounds[r + 1]]:
                     sl = int(cand_slot[t])
-                    o = agent_of.get(sl)
-                    if o is None:
+                    # Fasen läses levande ur tabellen: dragningen ovan har
+                    # kanske redan flyttat kamratens fas i den här synrundan.
+                    ro = c_rad[t]
+                    if ro < 0:
                         continue
                     w = fl.get(int(st.id[sl]), 0.0)
                     if w <= 0.0:
                         continue
-                    ang = 2.0 * math.pi * float(getattr(o, "_breed_phase_real",
-                                                        o.pheno.breed_phase))
+                    ang = 2.0 * math.pi * FT.item(ro, _ft_mod.K_BREED_PHASE)
                     px += w * math.cos(ang)
                     py += w * math.sin(ang)
                 if abs(px) + abs(py) > 1e-12:
@@ -6165,7 +6170,7 @@ class Population:
         # tillbaka på strålmarschen — och det är precis de dyraste fallen.
         nb_row = {i: None for i in sensing}
         if sensing:
-            nb_row.update(self._acquire_neighbours(alive, sensing))
+            nb_row.update(self._acquire_neighbours(alive, sensing, alive_slots))
             self._kontaktrop(alive, sensing, nb_row)
 
         if SINNEN_I_SVEP:
