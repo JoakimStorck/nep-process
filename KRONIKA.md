@@ -2921,6 +2921,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0493~~ | fenologin och jordarten som arrayer: `jord_id` och `JORDAR` (geologin 7.11), groningen i sluten form ur löpande cellsummor, fröbanken i kull- och pakettabell, plantans fas; paket P13 | floran, geologin, P13, förslag | **klart**, se nedan — sex beslut före F1 |
 | ~~0494~~ | jordarten per cell: `jordar.py`, `jord_id` och tabeller per jordart i markpasset, `taw_mm` per cell till läsarna; inversen `1/(tew − rew)` förräknad, annars viker fastmath om den sista biten | P13, världen, bitlik | **klart**, se nedan |
 | ~~0495~~ | ytans vattenpotential över året: groningens årstid ur mekanismen (30° höst–vinter, 45° vår och höst); ytan dröjer 45–60 h per sommarvecka i bandet −1,5…−0,5 MPa, den slutna formen faller, G1 får ett rutnät av trösklar | P13, mätning, instrument | **klart**, se nedan |
+| ~~0496~~ | fröbanken i täta arrayer `[cell, kull, S]`, S = 5, viktad sampling; K_max ur mätning, plantan slumpvis i paketets cell, dödligheten ur form och massa (Saatkamp: median 0,85 per år); F2 och G1 tillsammans | P13, förslag, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3146,6 +3147,34 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fröbanken i täta arrayer, och besluten om paketen och dödligheten (0496)
+
+Revidering av designen i 0493 (floran 10.13, "Arraydesignen").
+
+**Fröbanken.** Kull- och pakettabellerna växte med mödrar × K × livslängd.
+Med Saatkamps årliga överlevnad på 0,85 lever ett frö i snitt 6–7 år i
+marken, och tabellerna hade nått omkring 14 miljoner rader. Den nya formen:
+- täta arrayer `[cell, kull, S]` med antal och moderns index, och
+  `[cell, kull, K_ψ]` med groningens progress;
+- årsklasserna 0, 1, 2 och 3+ år;
+- S = 5 genotypplatser per cell och kull (användaren 7 december), som en
+  parameter;
+- viktad sampling när platserna är fulla.
+
+Inget frö räknas för sig. Generna behövs först vid etableringen.
+
+**Beslut 7 december:**
+- (2) K_max bestäms genom mätning mot dagens modell. Talet 8 i 0493 saknade
+  grund.
+- (2b) Plantan står slumpvis i paketets cell.
+- (3b) Dödligheten följer form och massa (vingandelen, Thompson), med nivån
+  ur Saatkamps bilaga: årlig överlevnad med median 0,85, tionde percentilen
+  0,58 och nittionde 0,96 över 35 arter. Sambandet med massan är svagt,
+  r = −0,27.
+
+**F2 och G1 byggs tillsammans,** eftersom groningen är det som håller
+banken liten. Kvar före dem: beslut 1 (Tb) och 4 (dvalan under bladverk).
 
 ### Ytans vattenpotential över året (0495)
 

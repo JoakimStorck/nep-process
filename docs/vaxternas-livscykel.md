@@ -2819,22 +2819,82 @@ Ett paket bär alltså tre tal i stället för ett tröskelvärde per frö.
 Φ kräver `math.erf`. Att Python och numba ger samma bitar ska prövas, som
 med `hypot`.
 
-**Fröbanken i två tabeller** (en ny modul i stil med `fauna_tabell.py`):
+**Fröbanken i täta arrayer** (reviderad 7 december; ersätter kull- och
+pakettabellerna, som växte med mödrar × K × livslängd till omkring 14
+miljoner rader med Saatkamps överlevnad på 0,85 per år).
 
-| tabell | fält | omkring |
+Inget frö räknas för sig. Av omkring 2 miljoner frön per vecka etablerar sig
+1 000–2 000, och de övriga dör utan genetiskt spår. Generna behövs alltså
+först när ett frö gror och etablerar sig. Fram till dess behöver banken bara
+antal, massa och progress.
+
+| array | form | innehåll |
 |---|---|---|
-| **kull**, ett fröfall per moder | moderns egenskapsvektor (kopia), frömassa, moderns id, födelsevecka | 150 byte per rad |
-| **paket** | cell, x och y, kullindex, n, S1₀ och S0₀, C, efterkantsmognad, F_förra | 50 byte per rad |
+| `n` | cell × kull × S | antal frön per genotypplats |
+| `mor` | cell × kull × S | index till en rad med moderns egenskaper |
+| `theta` | cell × kull × K_ψ | groningens progress för varje tröskel ψ_k |
+| `mognad` | cell × kull | efterkantsmognaden |
 
-- **Moderns egenskaper kopieras** eftersom hennes plats kan återanvändas
-  (princip 5: id återanvänds aldrig, slotindex gör det).
-- **Mutationen** sker som i dag, vid etableringen och bara för vinnarna.
-- **Tabellerna packas varje vecka** med booleska masker. Kullarnas index
-  räknas om med bincount och cumsum.
+- **Kull** är årsklasser (0, 1, 2, 3+ år). Efter tre år finns 61 % kvar
+  med en överlevnad på 0,85 per år, så den äldsta klassen samlar resten.
+- **S = 5 platser** per cell och kull (användaren 7 december). S är en
+  parameter i scenariofilen och kan ändras om biologin behöver mer
+  mångfald lokalt.
+- **Viktad sampling.** Ett paket som landar i en cell vars platser är
+  fulla tar en plats med sannolikheten n_nytt/(N_gammalt + n_nytt), och
+  antalet läggs till. En slumpvis vald plats är då en slumpvis vald fröets
+  genotyp, i väntevärde exakt.
+  - Mångfalden i populationen begränsas inte: banken rymmer celler ×
+    kullar × S genotyper.
+  - Den lokala mångfalden begränsas: två ovanliga genotyper ur samma cell
+    och kull kan sällan båda etablera sig.
+  - Urvalet på groningens egenskaper får en drift som minskar som 1/√S.
+- **Progressen är cellens och kullens.** Med gemensamt Tb beror θ_k bara
+  på vädret i cellen sedan fröfallet och på dvalan. Genotypen kommer in när
+  andelen som grott räknas, genom sitt Ψb50.
+- **Moderns egenskaper** kopieras till en rad per moder och fröfall,
+  eftersom hennes plats kan återanvändas (princip 5). Mutationen sker som i
+  dag, vid etableringen och bara för vinnarna.
+- **Veckosvepen** går över de täta arrayerna med numpy eller numba:
+  dödligheten (binomial per plats), groningen och etableringsförsöken. Ingen
+  kompaktering, ingen Python-loop.
 - **Fröbankens massa** (kol och näring) är en pool i budgeten och ska in i
   invariantsviten.
-- **Fröfallet:** K paket per moder ur spridningskärnan, med dagens
-  `fro_platser` och `n_seed = K`. Det är P8:s sållning, alternativ (b).
+- **Minne vid 256²**, omkring 50 000 landceller, fyra kullar, S = 5 och
+  K_ψ = 8: räknare och index 8 MB, progress 6 MB. Moderns egenskaper tar
+  144 byte per moder och fröfall och bestäms av hur många mödrar som har
+  frön i banken. Talen är uppskattade och ska mätas.
+
+**Fröfallet och spridningen (F1).** Spridningen drar K = min(antal frön,
+K_max) paket per moder ur spridningskärnan med `fro_platser`.
+- **Medelvärdet påverkas inte av K:** varje paket landar enligt samma
+  kärna som ett frö, så det väntade antalet etableringar per moder är
+  detsamma.
+- **K ändrar hur syskonens öden hänger ihop:** spridningen av risken
+  (Venable & Brown), syskonkonkurrensen och vilka celler en moders frön
+  väntar i.
+- **K_max bestäms genom mätning** mot dagens modell, där varje frö landar
+  för sig (K = ∞). Vi väljer det minsta K_max där utfallet ligger inom
+  bruset mellan frön. Talet 8 i den första uppskattningen saknade grund.
+- **Plantan står slumpvis i paketets cell** (beslut 2b, 7 december): ett
+  paket är de frön ur kullen som landade i cellen.
+- **F1 ensam sparar lite.** Fröna faller varje vecka året runt tills
+  blomningen (B1) samlar dem. Med 50 000–130 000 mödrar per vecka och
+  K = 8 blir det 0,4–1 miljon paket per vecka, mot 2 miljoner frön.
+
+**Dödligheten i banken (beslut 3b, 7 december)** följer fröets form och
+massa, utan något nytt ärftligt drag. Vingandelen (`apparatus`) ger kortare
+liv: platta och avlånga frön blir inte bestående (Thompson m.fl. 1993).
+Nivån spänner över Saatkamps intervall: årlig överlevnad med median 0,85,
+tionde percentilen 0,58 och nittionde 0,96, över 35 arter (bilagan,
+överlevnaden mellan ett halvt och två och ett halvt år; 3 av 38 arter dog
+helt). Sambandet med massan är svagt i Saatkamps data, r = −0,27 mot log
+massa.
+
+**F2 och G1 byggs tillsammans.** Det som håller banken liten är groningen:
+de flesta frön gror första gynnsamma säsong, och bara de vilande ligger
+kvar. Utan G1 behöver banken en regel för hur frön lämnar den, och den
+regeln vore en protes.
 
 **Blomningen och mognaden som plantans fas:**
 - **Nya fält per planta:** `fas` (vegetativ, blommar, mognar), `ref_G` och
@@ -2850,23 +2910,20 @@ med `hypot`.
 - **Allt räknas som veckovisa masker** över florans platser.
 
 **Kostnad, uppskattad före mätning:**
-- **Spridningen:**
-  - i dag omkring 2 miljoner frön per vecka året runt, 55 % av florans
-    tick (0488);
-  - med ett fröfall om året högst omkring 260 000 mödrar;
-  - med K = 8 omkring 40 000 paket per vecka i medel, men högre i
-    fröfallets veckor.
-- **Fröbanken:** med ett till två års uppehåll omkring en miljon paket
-  (50 MB) och 300 000 kullar (45 MB).
+- **Spridningen:** i dag omkring 2 miljoner frön per vecka året runt, 55 %
+  av florans tick (0488). Med ett fröfall om året (B1) högst omkring
+  260 000 mödrar per år; K_max avgör antalet paket.
+- **Fröbanken:** täta arrayer som växer med cellerna, inte med fröna (se
+  ovan).
 - **Världen:** några additioner per cell och timme i en kärna som redan
   går över cellerna.
 
 **Beslut före bygget av F1–B1:**
 1. **Tb:** gemensamt för världen först, eller ärftligt?
-2. **K och plantornas plats:** antalet paket per moder, och om grodda
-   frön står i paketets punkt eller utspridda i cellen (jfr 10.12).
-3. **Fröbankens dödlighet:** formen ur vingandelen (Thompson) och nivån
-   ur Saatkamps bilaga.
+2. ~~**K och plantornas plats**~~: *beslutat 7 december.* K_max mäts mot
+   dagens modell; plantan står slumpvis i paketets cell.
+3. ~~**Fröbankens dödlighet**~~: *beslutat 7 december.* Formen ur
+   vingandelen och massan, nivån ur Saatkamp; S = 5.
 4. **k för dvalan under bladverk:** kräver en kvantitativ källa till.
 5. **Jordarten:** dagens tal eller talen ur kurvan, och vilka jordarter
    tabellen ska ha.
@@ -2961,11 +3018,10 @@ vidare.
    Bitlik.
 2. ~~**J2 mätning**~~: *mätt i 0495* (ovan). Ytan dröjer i bandet, och
    G1 får rutnätet av trösklar.
-3. **F1 paket per moder:** P8:s sållning, alternativ (b).
-4. **F2 fröbanken:** frön som misslyckas ligger kvar och dör i en viss
-   takt (D1).
-5. **G1 groningen:** cellsummor för ett rutnät av trösklar och
-   paketkärnan (C1, reviderat efter J2).
+3. **F1 paket per moder:** P8:s sållning, alternativ (b), med K_max ur
+   mätningen.
+4. **F2 och G1 tillsammans:** fröbanken i täta arrayer och groningen ur
+   cellsummor för ett rutnät av trösklar (C1, reviderat efter J2).
 6. **B1 blomningen och mognaden** (A1, B1), med Cohens tidpunkt som prov.
 
 J1 och J2 kräver inga beslut. F1–B1 kräver besluten ovan och är
