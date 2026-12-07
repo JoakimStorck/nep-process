@@ -174,6 +174,11 @@ vid sidan av.
   `runs/takter/parningkoll.py` jämför dem. En säsongs- eller
   vinkelgrind som ska vara bitlik räknas med `math` i numba, inte med
   numpys `np.cos`/`np.exp` över en array.
+- Flockens relation är en kanttabell sedan 0463 (`FaunaTabell.FB`,
+  `fauna_tabell.Flockblock`): `_flock` och `_flock_sett` är vyer med
+  ordbokens metoder, och insättningsordningen är ett löpande tal per kant
+  (`OF`, `OS`). Kod som läser kanterna i svep går i den ordningen, inte i
+  platsernas; ordningen bär bitarna i följandet och i flockminnet.
 - **CPythons `math.hypot` är inte C-bibliotekets**, och numba använder
   C-bibliotekets: sista biten skiljer i 0,15 % av fallen. En kärna som
   ska vara bitlik med Python använder `anspravk_karna._hypot`.
