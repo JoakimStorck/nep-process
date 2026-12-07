@@ -2923,6 +2923,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0495~~ | ytans vattenpotential över året: groningens årstid ur mekanismen (30° höst–vinter, 45° vår och höst); ytan dröjer 45–60 h per sommarvecka i bandet −1,5…−0,5 MPa, den slutna formen faller, G1 får ett rutnät av trösklar | P13, mätning, instrument | **klart**, se nedan |
 | ~~0496~~ | fröbanken i täta arrayer `[cell, kull, S]`, S = 5, viktad sampling; K_max ur mätning, plantan slumpvis i paketets cell, dödligheten ur form och massa (Saatkamp: median 0,85 per år); F2 och G1 tillsammans | P13, förslag, beslut | **klart**, se nedan |
 | ~~0497~~ | fröets väg genom banken (F2 och G1): tröskelsummor, paketen in i banken, dödligheten, groningen, etableringen, årsskiftet; öppna punkter 7 (kullarna före B1) och 8 (groningens tal) | P13, förslag | **klart**, se nedan |
+| ~~0498~~ | fröpaket per moder (P13 F1): K = min(frön, 4) paket, binomial etablering, plantan slumpvis i cellen; K_max 1–64 inom bruset mellan frön över 40 år | P13, dynamik | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3148,6 +3149,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fröpaket per moder, F1 (0498)
+
+**Mekanism.** En moders frön per florapass delas jämnt i
+`K = min(antal frön, K_max)` paket. Varje paket landar enligt
+spridningskärnan som ett frö gjorde förut. Etableringen ur paketet är
+`binomial(frön, p)` med samma `p = r²/(r² + h²)`. De förlorade blir förna i
+paketets cell, och vinnarna står likformigt i cellen ur sitt id (beslut 2b).
+Borta är `flora_growth.fro_utfall` och `Population._landningsplats`.
+`fro_platser` drar nu en punkt per paket. Trängselns kvantiler viktas med
+paketens frön. Numpy-vägen och kärnvägen delar allt utom landningspunkten.
+
+**K_max mätt** i `oppen6-256-utan-fauna`, 40 år, frön 1–3, mot HEAD där
+varje frö landar för sig (`runs/p13-f1/kprov.py`, `analys.py`). Medel över
+frön, med halva spännvidden mellan frön inom parentes:
+
+| år 25–40 | plantor | etableringar/pass | fröets massa p50 | vuxenmassa p50 |
+|---|---|---|---|---|
+| frö för frö | 659 962 (113 181) | 1 707 (402) | 0,0548 | 28,00 |
+| K_max 1 | 665 467 (111 098) | 1 723 (406) | 0,0552 | 28,02 |
+| K_max 4 | 662 342 (113 793) | 1 720 (413) | 0,0550 | 28,13 |
+| K_max 16 | 657 339 (113 895) | 1 701 (406) | 0,0548 | 28,02 |
+| K_max 64 | 657 640 (114 114) | 1 708 (413) | 0,0548 | 28,04 |
+
+År 0–10 och 10–25 ser likadana ut. Alla K_max ligger inom bruset mellan
+frön, med skillnader omkring hundra gånger mindre än mellan frön. Användaren
+valde K_max = 4 som marginal inför blomningen (B1). När fröfallet samlas till
+några veckor skulle K_max = 1 lägga nästan hela årets frön i ett par celler.
+Talet prövas igen med B1.
+
+**Tid.** Körningarna gick åtta åt gången och är inte en ren prestandamätning
+(användaren valde bort en sådan). År 0–10 tog 20,5 s/år frö för frö,
+16,9 s/år med K_max 4 och 22,4 s/år med K_max 64.
+
+**Rökprovet** (`oppen6`, 2160 tick) gav en godkänd invariantsvit på 14,6
+ms/tick. Banan skiljer sig från HEAD, som den ska vid en dynamikändring.
+
+**Förbehåll.** Måtten är aggregat. Hur syskonens öden hänger ihop i rummet är
+inte mätt, och det är där K verkar.
 
 ### Fröets väg genom banken, F2 och G1 (0497)
 

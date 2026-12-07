@@ -535,7 +535,7 @@ och omkring 25 miljoner plantor.
    vecka). Förnan utsmetad med kärnans vikter kostar 19–29 cellskrivningar
    per frö, mer än i dag. **Väntar på beslut** om var de bortsållade frönas
    förna hamnar (avsnitt 4).
-   *Går upp i P13 F1* (7 december): sållningen förutsätter att frön som
+   *Gick upp i P13 F1, klart i 0498*: sållningen förutsätter att frön som
    inte etablerar sig dör, och med en fröbank gäller det inte. Paket per
    moder (b) gör sållningen.
 5. **Färre slots:** kloner för gräs och örter och kohorter för groddplantor
@@ -854,8 +854,8 @@ bygg.
    45° våren och hösten. Ytan dröjer 45–60 timmar per sommarvecka i bandet
    −1,5 till −0,5 MPa, så den slutna formen faller. G1 får cellsummor för
    ett rutnät av trösklar. Regnet är detsamma vid båda latituderna.
-3. **F1 paket per moder** (ersätter P8 steg 4). Beslut 2 taget 7 december:
-   K_max mäts mot dagens modell, plantan står slumpvis i paketets cell.
+3. ~~**F1 paket per moder**~~ (ersätter P8 steg 4): *klart i 0498*,
+   K_max = 4, plantan slumpvis i paketets cell. Prövas igen med B1.
 4. **F2 och G1 tillsammans:** fröbanken i täta arrayer `[cell, kull, S]`,
    S = 5, dödligheten ur form och massa (beslut 3 taget), och groningen ur
    ett rutnät av trösklar. Fröets väg genom banken står i floran 10.13,

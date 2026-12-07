@@ -365,6 +365,13 @@ class PopParams:
     # propagulmassa ner till 1e-4 kg kan en full pool annars ge tusentals frön
     # i ett svep, och etableringsutfallet dras ändå innan slots allokeras.
     flora_max_seeds_per_tick: int = 64
+    # Fröpaket per moder och florapass (P13 F1): en moders frön landar i
+    # K = min(antal frön, K_max) paket. Ett beräkningsval, inte biologi:
+    # medelvärdet av etableringarna beror inte på K. Mätt mot spridningen frö
+    # för frö över 40 år med tre frön (0498): K_max 1, 4, 16 och 64 låg alla
+    # inom bruset mellan frön. 4 är valt som marginal inför blomningen (B1),
+    # som samlar fröfallet till några veckor; då prövas talet igen.
+    flora_fro_paket_max: int = 4
     # Florans takt (P8 steg 2, variant a): tillväxt- och spridningspasset
     # körs var `flora_takt_dygn`:e dygn, för alla plantor samtidigt, med
     # passets tid som tidssteg. Sedan 0377 räknas takten i dygn och översätts
@@ -2576,29 +2583,6 @@ class Population:
         st.buoyancy[slots] = ph["buoyancy"].astype(np.float32)
         return slots
 
-    def _landningsplats(self, px, py, targets):
-        """
-        Fröets plats i målcellen ur landningspunkten (px, py) (0417). På
-        torusen är punkten redan vikt. På den öppna regionen läggs punktens
-        läge relativt mitten av cellen i det obegränsade rutnätet på
-        målcellens mitt; för punkter inne i regionen är det samma punkt.
-        """
-        g = self.grid
-        if g.torus:
-            return np.asarray(px, dtype=np.float64), np.asarray(py, dtype=np.float64)
-        r, c = g._pos_to_rowcol(px, py)
-        CS = float(g.COL_SPACING)
-        RS = float(g.ROW_SPACING)
-        ox = (c + 0.5 * (r & 1)) * CS + 0.5 * CS
-        oy = r * RS + 0.5 * RS
-        cx, cy, _ = self._cellmitter()
-        t = np.asarray(targets, dtype=np.int64)
-        px = np.asarray(px, dtype=np.float64)
-        py = np.asarray(py, dtype=np.float64)
-        inne = g._i_rutan(r, c) == t
-        return (np.where(inne, px, cx[t] + (px - ox)),
-                np.where(inne, py, cy[t] + (py - oy)))
-
     def _cellmitter(self):
         """Cellernas mittpunkter i float64 och kolumnavståndet, för
         `grid_karnor.plantans_plats`. Cachade; rutnätet ändras inte."""
@@ -4751,96 +4735,72 @@ class Population:
         if n_seed.size == 0:
             return 0, 0.0
 
-        # `mc` indexerar de behörigas arrayer, ett element per frö.
-        # Med numba (0486) räknas landningspunkten, etableringen och förnan
-        # frö för frö i två kärnor i stället för i ett tiotal numpy-temporärer
-        # över alla frön (omkring två miljoner per vecka i `oppen6-256`).
-        # Slumptalen dras i samma ordning som i numpy-vägen, som äger
-        # semantiken: avståndet, vinkeln och sedan utfallet.
-        karna = flora_growth.HAVE_NUMBA
-        if karna:
-            kidx = np.flatnonzero(keep)
-            n_fro = int(n_seed.sum())
-            L_m = dispersal_scale(cap_c, appar_c, seed_c)
-            Ep = self.rng.standard_exponential(n_fro) ** (1.0 / 0.7)
-            th = self.rng.uniform(0.0, 2.0 * np.pi, n_fro)
-            U = self.rng.random(n_fro)
-            mc, px, py = flora_growth.fro_platser(
-                kidx, n_seed, L_m, fc, store.pos_x, store.pos_y, Ep, np.cos(th), np.sin(th))
-            del Ep, th
-            seed_m = seed_c[mc]
-        else:
-            mc = np.repeat(np.flatnonzero(keep), n_seed)
-            slots = fc[mc]
-            seed_m = seed_c[mc]
-            appar = appar_c[mc]
-            prov = seed_m * (1.0 - appar)
+        # Paketen (P13 F1, docs/vaxternas-livscykel.md 10.13). Varje moders
+        # frön delas i K = min(antal frön, K_max) paket som landar var för sig
+        # enligt spridningskärnan; ett paket är de frön ur kullen som landade
+        # i samma cell. Varje paket landar enligt samma kärna som ett frö, så
+        # det väntade antalet etableringar per moder beror inte på K; K ändrar
+        # bara hur syskonens öden hänger ihop. Före F1 landade varje frö för
+        # sig (omkring två miljoner per vecka i `oppen6-256`).
+        #
+        # Delningen är jämn och utan slump: de första `n mod K` paketen får
+        # ett frö extra. `mc` indexerar de behörigas arrayer, ett element per
+        # paket, och `npk` är paketets antal frön.
+        kidx = np.flatnonzero(keep)
+        K = np.minimum(n_seed, max(1, int(self.PP.flora_fro_paket_max)))
+        n_pkt = int(K.sum())
+        forsta = np.repeat(np.cumsum(K) - K, K)
+        ordn = np.arange(n_pkt, dtype=np.int64) - forsta
+        npk = np.repeat(n_seed // K, K) + (ordn < np.repeat(n_seed % K, K))
 
-            # Skalan beror bara på modern: en gång per moder (0475).
-            L = dispersal_scale(cap_c, appar_c, seed_c)[mc]
-            # Stretchad exponentialkärna: tyngre svans än exponentialen, vilket är
-            # den kvalitativa egenskap verkliga spridningskärnor har.
-            d = L * self.rng.standard_exponential(mc.size) ** (1.0 / 0.7)
-            th = self.rng.uniform(0.0, 2.0 * np.pi, mc.size)
-            px = store.pos_x[slots].astype(np.float64) + d * np.cos(th)
-            py = store.pos_y[slots].astype(np.float64) + d * np.sin(th)
+        # Landningspunkten per paket: avståndet ur den stretchade
+        # exponentialkärnan och vinkeln. Med numba räknas punkten i
+        # `fro_platser` (0486), i samma ordning och med samma tal som
+        # numpy-vägen, som äger semantiken.
+        L_m = dispersal_scale(cap_c, appar_c, seed_c)
+        Ep = self.rng.standard_exponential(n_pkt) ** (1.0 / 0.7)
+        th = self.rng.uniform(0.0, 2.0 * np.pi, n_pkt)
+        if flora_growth.HAVE_NUMBA:
+            mc, px, py = flora_growth.fro_platser(
+                kidx, K, L_m, fc, store.pos_x, store.pos_y, Ep, np.cos(th), np.sin(th))
+        else:
+            mc = np.repeat(kidx, K)
+            s_m = fc[mc]
+            d = L_m[mc] * Ep
+            px = store.pos_x[s_m].astype(np.float64) + d * np.cos(th)
+            py = store.pos_y[s_m].astype(np.float64) + d * np.sin(th)
+        del Ep, th
         targets = grid.cell_of_many_speglad(px, py).astype(np.int64, copy=False)
 
-        # Trängseln fröregnet faktiskt möter, som kvantiler och inte som
-        # världsmedel: spridningsskalan är ett par cellbredder, så fröna faller
-        # i beståndens egna celler och möter en annan täthet än medelcellen.
-        # Vid stora fröregn glesas dragningen med jämn stride — kvantiler på
-        # tjugotusen av hundratusen är samma tal på tre siffror, och
-        # percentilens partitionering ska inte få kosta i varje tick.
+        # Trängseln fröregnet möter, som kvantiler viktade med paketens frön.
         tc = crowd[targets]
-        if tc.size > 20000:
-            tc = tc[:: tc.size // 20000 + 1]
         if tc.size:
-            q10, q50, q90 = np.percentile(tc, (10.0, 50.0, 90.0))
-            self._last_flora_seed_crowd_p10 = float(q10)
-            self._last_flora_seed_crowd_med = float(q50)
-            self._last_flora_seed_crowd_p90 = float(q90)
+            o = np.argsort(tc, kind="stable")
+            cw = np.cumsum(npk[o])
+            for f, namn in ((0.1, "p10"), (0.5, "med"), (0.9, "p90")):
+                i = min(int(np.searchsorted(cw, f * float(cw[-1]))), o.size - 1)
+                setattr(self, f"_last_flora_seed_crowd_{namn}", float(tc[o[i]]))
 
-        # Halvmättnaden beror bara på målcellen: en gång per cell (0475).
-        if karna:
-            wins, f_add, f_addw, f_addn = flora_growth.fro_utfall(
-                mc, targets, seed_c, appar_c, establish_halv(crowd), U,
-                float(SEED_STRUCTURE), float(_world_mod.NUTRIENT_PER_KG_LABILE),
-                float(_world_mod.NUTRIENT_PER_KG_STRUCT), n_cells)
-            del U
-        else:
-            pr = establish_p_ur_halv(prov, establish_halv(crowd)[targets])
-            wins = self.rng.random(mc.size) < pr
+        # Etableringen per paket: varje frö har samma chans som förut,
+        # `p = r²/(r² + h²)` med fröets förråd r och målcellens halvmättnad h
+        # (0475), och antalet som etablerar sig ur paketet är binomialt.
+        prov = seed_c * (1.0 - appar_c)
+        pr = establish_p_ur_halv(prov[mc], establish_halv(crowd)[targets])
+        vinster = self.rng.binomial(npk, pr)
 
         # Poolen debiteras en gång per moder, oavsett utfall: fröna byggdes.
         store.flora_repro_pool[fc[keep]] -= n_seed * seed_cost_c[keep]
         store.flora_carbon_pool[fc[keep]] -= n_seed * seed_c[keep]
-        dispersed_mass = float(seed_m.sum())
-        self._last_flora_seeds = int(mc.size)
+        seed_pk = seed_c[mc]
+        dispersed_mass = float(np.sum(npk * seed_pk))
+        self._last_flora_seeds = int(npk.sum())
 
-        # Frön som inte etablerar sig blir förna där de landade.
-        lost = ~wins
-        if np.any(lost):
-            # Förnan får fröets egen strukturandel, inte moderns. Poolen
-            # debiterades fröets sammansättning, så någon annan struktur här
-            # skapar eller förstör näring — uppmätt 89 kg på 1 500 tick innan
-            # det rättades.
-            if karna:
-                self.world.detritus_tillfor(f_add, f_addw, f_addn)
-            else:
-                self.world.excrete_cells(
-                    targets[lost], seed_m[lost], np.full(int(lost.sum()), SEED_STRUCTURE)
-                )
-
-        # Fröets plats i målcellen (0417): landningspunkten. Ett frö som
-        # landar utanför den öppna regionen speglas på cellen (se
-        # `Grid.cell_of_many_speglad`); det behåller sin plats relativt
-        # mitten av cellen det landade i, flyttad till den speglade cellen.
-        # Inne i regionen är det landningspunkten själv. Bara för fröna som
-        # etablerar sig (0474): räkningen är element för element, och för
-        # alla frön var den 41 % av passet vid 1024².
-        w_idx = np.flatnonzero(wins)
-        lx, ly = self._landningsplats(px[w_idx], py[w_idx], targets[w_idx])
+        # Frön som inte etablerar sig blir förna i paketets cell, med fröets
+        # egen strukturandel (poolen debiterades fröets sammansättning).
+        forlorade = npk - vinster
+        if np.any(forlorade > 0):
+            self.world.excrete_cells(
+                targets, forlorade * seed_pk, np.full(n_pkt, SEED_STRUCTURE))
 
         # Etableringarna i tre steg (0487). Först, en och en: moderns
         # mutation, som drar ur slumpströmmen per barn, och sloten, i samma
@@ -4848,24 +4808,23 @@ class Population:
         # Sedan initieras alla plantor på en gång (`_init_flora_slots`, bit för
         # bit samma store som `_init_flora_slot`). Sist balanseras näringen per
         # barn i samma ordning; inget i initieringen läser cellernas näring.
+        # Plantan står likformigt i paketets cell, ur sitt id (beslut 2b,
+        # 7 december): paketet har ingen punkt inne i cellen.
         clip = float(self.MC.traits_clip)
         e_j: list[int] = []
-        e_k: list[int] = []
         e_slot: list[int] = []
         e_traits: list[np.ndarray] = []
-        for k, j in enumerate(w_idx.tolist()):
+        for j in np.repeat(np.arange(n_pkt, dtype=np.int64), vinster).tolist():
             mother = int(fc[mc[j]])
             if not bool(store.alive[mother]):
                 continue
 
             # Klämman är genetikens (`MutationConfig.traits_clip`, 4,0), som
-            # faunans (0482). Före 0482 var den hårdkodad till ±2,5, under
-            # grundarnas största värden (3,9): 11,5 % av varje barns locus
-            # klämdes i första generationen.
+            # faunans (0482).
             child_traits = mutate_trait_vector(
                 store.traits[mother, :], self.rng, sigma=0.05, p=0.10, clip=clip,
             )
-            dm = float(seed_m[j])
+            dm = float(seed_pk[j])
             if not math.isfinite(dm) or dm <= 0.0:
                 continue
             if len(store.free_slots) < 2:
@@ -4875,17 +4834,15 @@ class Population:
             except RuntimeError:
                 continue
             e_j.append(j)
-            e_k.append(k)
             e_traits.append(child_traits)
 
         if e_slot:
             ej = np.asarray(e_j, dtype=np.int64)
-            ek = np.asarray(e_k, dtype=np.int64)
             tr = np.stack(e_traits)
             ph = _ph.flora_fenotyp_batch(tr, float(self.WP.B_K), float(self.WP.E_labile_J_per_kg))
             self._init_flora_slots(
-                targets[ej], seed_m[ej], tr, ph,
-                slots=np.asarray(e_slot, dtype=np.int64), plats=(lx[ek], ly[ek]),
+                targets[ej], seed_pk[ej], tr, ph,
+                slots=np.asarray(e_slot, dtype=np.int64),
             )
             self._flora_summary_cache = None
 
@@ -4919,7 +4876,7 @@ class Population:
                         float(store.mass[child_slot]) * self._slot_energy_per_kg(child_slot),
                     ))
             established += 1
-            self._last_flora_est_seed_mass += float(seed_m[j])
+            self._last_flora_est_seed_mass += float(seed_pk[j])
             self._gen_acc_alder += float(store.age[mother])
             self._gen_acc_n += 1
 

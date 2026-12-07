@@ -91,16 +91,12 @@ Lignin och fiber läses av faunans matsmältning (0217), inte av floran själv.
 Seg vävnad är alltså billig i näring, långlivad och omsätts långsamt, men bär
 mindre blad och rot per kilo (avsnitt 3.3) och är sämre föda.
 
-**Platsen i cellen** (*Byggt* 0416–0417). Plantan har en cell och en plats
-i den, `store.pos_x`/`pos_y`. Platsen skrivs bara vid födseln:
-- **Ett frö står där det landade** (0417). Spridningen drar en punkt kring
-  moderns plats (avsnitt 4). Tidigare behölls bara cellen, och plantan
-  fick cellens mitt, så alla frön spreds från mittpunkter. Ett frö som
-  landar utanför den öppna regionen speglas på cellen; det behåller sin
-  plats relativt mitten av cellen det landade i.
-- **En planta utan förälder** står likformigt över cellens sexhörning, ur
-  id (`grid_karnor.plantans_plats`, 0416). Det gäller sådden och starten ur
-  jämvikten.
+**Platsen i cellen** (*Byggt* 0416–0417, 0498). Plantan har en cell och en
+plats i den, `store.pos_x`/`pos_y`. Platsen skrivs bara vid födseln, och
+varje planta står likformigt över cellens sexhörning, ur sitt id
+(`grid_karnor.plantans_plats`, 0416). Cellen är paketets där fröet landade
+(avsnitt 4). Spridningen utgår från moderns plats, så frön sprids inte från
+cellernas mittpunkter.
 
 Plantan flyttar sig aldrig, och platsen ligger alltid i den egna cellen
 (invarianten `check_cell_idx`; ett frö på en cellgräns som float32 för
@@ -359,10 +355,19 @@ storlek  m ≥ max(3 · fröets massa, mognadsandel · vuxenmassa)  FLORA_REPRO_
 ```
 
 Fröet har egen sammansättning, `s = 0,15`, oavsett moderns — moderns struktur
-gav den vedartade 4,5 gångers rabatt (0062). Antalet frön per tick är
-`min(64, pool/kostnad, kol/massa)`.
+gav den vedartade 4,5 gångers rabatt (0062). Antalet frön per florapass är
+`min(64 · takt i dygn, pool/kostnad, kol/massa)`.
 
-**Avståndet** dras i kontinuerligt rum och slås upp med `grid.cell_of_many`:
+**Paketen** (0498). En moders frön landar i `K = min(antal frön, 4)` paket,
+jämnt delade. Varje paket landar enligt kärnan nedan, som ett frö gjorde
+förut. K är ett beräkningsval: det väntade antalet etableringar beror inte
+på K. Över 40 år med tre frön låg K_max 1, 4, 16 och 64 inom bruset mellan
+frön, mot spridningen frö för frö. K_max = 4 är valt som marginal inför
+blomningen, som samlar fröfallet (10.13), och prövas då igen
+(`PopParams.flora_fro_paket_max`).
+
+**Avståndet** dras per paket i kontinuerligt rum och slås upp med
+`grid.cell_of_many_speglad`:
 
 ```
 L = 0,6 · vuxenmassa^(1/3) · apparat^(1/3) / fröets massa^(1/6)    DISPERSAL_SCALE
@@ -384,8 +389,9 @@ trängsel = Σ min(1, m / B_K) i målcellen
 
 Hillexponent 2 ger ett inre optimum för fröstorleken exakt vid `h` (Smith &
 Fretwell 1974). Att `h` växer med trängseln låter stora frön vinna där det är
-trångt och små där det är öppet. Frön som inte etablerar sig blir förna i
-målcellen med `s = 0,15`. Det finns ingen fröbank.
+trångt och små där det är öppet. Antalet som etablerar sig ur ett paket är
+`binomial(frön i paketet, p)`. Frön som inte etablerar sig blir förna i
+paketets cell med `s = 0,15`. Det finns ingen fröbank.
 
 **Avkomman** är asexuell: moderns traits muterade med `σ = 0,05`, `p = 0,10`
 och klämma `±4,0` i logitrymden (genetikens `traits_clip`, som faunans, sedan
@@ -2398,7 +2404,7 @@ det stämmer med Givnish. Förbehåll:
 
 ### 10.12 Rötterna kring plantans plats — *Förslag* (5 december)
 
-Sedan 0417 står plantan där fröet landade. Rotarean `A_rot` (3.3) kan då
+Plantan har en plats i cellen (avsnitt 2). Rotarean `A_rot` (3.3) kan då
 läsas som en skiva kring stjälken med arean `A_rot · cellarean`. Det ger två
 mekanismer i stället för heuristiken i 3.3, i den här ordningen:
 
@@ -2840,22 +2846,10 @@ antal, massa och progress.
   144 byte per moder och fröfall och bestäms av hur många mödrar som har
   frön i banken. Talen är uppskattade och ska mätas.
 
-**Fröfallet och spridningen (F1).** Spridningen drar K = min(antal frön,
-K_max) paket per moder ur spridningskärnan med `fro_platser`.
-- **Medelvärdet påverkas inte av K:** varje paket landar enligt samma
-  kärna som ett frö, så det väntade antalet etableringar per moder är
-  detsamma.
-- **K ändrar hur syskonens öden hänger ihop:** spridningen av risken
-  (Venable & Brown), syskonkonkurrensen och vilka celler en moders frön
-  väntar i.
-- **K_max bestäms genom mätning** mot dagens modell, där varje frö landar
-  för sig (K = ∞). Vi väljer det minsta K_max där utfallet ligger inom
-  bruset mellan frön. Talet 8 i den första uppskattningen saknade grund.
-- **Plantan står slumpvis i paketets cell** (beslut 2b, 7 december): ett
-  paket är de frön ur kullen som landade i cellen.
-- **F1 ensam sparar lite.** Fröna faller varje vecka året runt tills
-  blomningen (B1) samlar dem. Med 50 000–130 000 mödrar per vecka och
-  K = 8 blir det 0,4–1 miljon paket per vecka, mot 2 miljoner frön.
+**Fröfallet och spridningen (F1)** är byggt i 0498 och står i avsnitt 4.
+K ändrar hur syskonens öden hänger ihop: spridningen av risken (Venable &
+Brown), syskonkonkurrensen och vilka celler en moders frön väntar i. När
+blomningen (B1) samlar fröfallet prövas K_max = 4 igen.
 
 **Dödligheten i banken (beslut 3b, 7 december)** följer fröets form och
 massa, utan något nytt ärftligt drag. Vingandelen (`apparatus`) ger kortare
@@ -2895,8 +2889,8 @@ regeln vore en protes.
 
 **Beslut före bygget av F1–B1:**
 1. **Tb:** gemensamt för världen först, eller ärftligt?
-2. ~~**K och plantornas plats**~~: *beslutat 7 december.* K_max mäts mot
-   dagens modell; plantan står slumpvis i paketets cell.
+2. ~~**K och plantornas plats**~~: *byggt i 0498.* K_max = 4; plantan står
+   slumpvis i paketets cell.
 3. ~~**Fröbankens dödlighet**~~: *beslutat 7 december.* Formen ur
    vingandelen och massan, nivån ur Saatkamp; S = 5.
 4. **k för dvalan under bladverk:** kräver en kvantitativ källa till.
@@ -3096,8 +3090,7 @@ vidare.
    Bitlik.
 2. ~~**J2 mätning**~~: *mätt i 0495* (ovan). Ytan dröjer i bandet, och
    G1 får rutnätet av trösklar.
-3. **F1 paket per moder:** P8:s sållning, alternativ (b), med K_max ur
-   mätningen.
+3. ~~**F1 paket per moder**~~: *byggt i 0498* (avsnitt 4), K_max = 4.
 4. **F2 och G1 tillsammans:** fröbanken i täta arrayer och groningen ur
    cellsummor för ett rutnät av trösklar (C1, reviderat efter J2).
 5. **B1 blomningen och mognaden** (A1, B1), med Cohens tidpunkt som prov.
