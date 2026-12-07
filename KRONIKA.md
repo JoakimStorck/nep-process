@@ -2907,6 +2907,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0479~~ | strålmodellens rester bort: `sense`, `see_agent_first_hit`, strålbuffrarna, `n_rays`, `ray_eccentricity`; bitlik | städning | **klart**, se nedan — `agent.py` −320 rader |
 | ~~0480~~ | fenotypens `risk_aversion` bort (ingen läsare; locus 9 står kvar); bitlik bana, livsloggen utan nyckeln | städning | **klart**, se nedan |
 | ~~0481~~ | betet skriver bara plantornas slotar; djurens `store.energy` hade två skrivare; bitlik bana | betet, P5 | **klart**, se nedan — felet var latent: 0 av 2,0 miljoner grindanrop läste fel energi |
+| ~~0482~~ | florans mutationsklämma är genetikens `traits_clip` (4,0) i stället för hårdkodade ±2,5 | floran | **klart**, se nedan — 11 % av barnens locus klämdes i första generationen; spridningen +9 %, massan inom bruset |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3024,7 +3025,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | dokument: ett grunddokument per område i `docs/`, tolv dokument arkiverade i `docs/arkiv/`, tabellen i CLAUDE.md | dokumenten | **klart** |
 | — | scenariofilen skriver tyst över `--dt`, `--width` och `--init_pop`, och överstyrande flaggor hamnar inte i den dumpade `scenario.yaml` | scenarierna | **öppen** — en regel för vem som vinner behövs |
 | — | etableringens trängsel (`flora_crowd`) räknar `Σ min(1, m/B_K)`, anspråket före 0063, medan upptaget delas efter rotarean; docstringen säger att det är samma storhet | floran | **öppen** — se `docs/vaxternas-livscykel.md` §12 |
-| — | florans mutationsklämma är hårdkodad till ±2,5 (`population.py:3435`) medan `traits_clip` är 4,0 sedan 0185; florans axlar pinnar vid 0,076–0,924 av intervallet | floran | **öppen** |
 | — | MLP:ns kursutgång (`y[0]`) har ingen läsare; augustibeslutet om viktade drifter är i praktiken ersatt av behovstrappans hårda val utan att ha återkallats | rörelsen | **öppen** — användarens beslut, se `docs/synens-axlar.md` |
 | — | riskbedömningen läser motpartens arvsmassa (`pheno.predation`, `diet` i `_evaluate_local_agent_drives` och `attack_risk`); sedan 0242–0244 dödar predationen, så felet verkar | perceptionen | **öppen** |
 | ~~—~~ | mätning: vad ett djur gör under en tick, `f6-256` frö 1–3, 150 månader (`runs/rorelse-per-tick`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10 |
@@ -3136,6 +3136,44 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Florans mutationsklämma är genetikens (0482)
+
+Dynamikändring, liten rättelse (TODO 6.2).
+
+Florans avkomma muterades med klämman `±2,5`, hårdkodad i spridningen,
+medan genetikens `traits_clip` är 4,0 sedan 0185. Klämman verkade redan i
+första generationen, inte först om tusen år som TODO antog. Grundarna dras
+likformigt i u-rummet, med logitvärden upp till 3,9, så 11,5 % av deras
+locus ligger bortom ±2,5. Varje barn fick dem klämda till exakt ±2,5
+(mätt i `oppen6-utan-fauna` frö 1 efter ett år: 11,46 % av barnens locus
+exakt vid 2,5, grundarnas 11,46 % bortom). Klämman är nu
+`self.MC.traits_clip`, samma som faunans.
+
+**Mätt** (`oppen6-utan-fauna`, 7 305 tick, frö 1–3,
+`runs/p12-python/klam`, `klamsond.py`):
+
+```
+                           frö 1          frö 2          frö 3
+                        0481   0482    0481   0482    0481   0482
+barnens locus vid 2,5   11,2 %    0     11,1 %    0     11,2 %    0
+  bortom 2,5               0   11,3 %     0   11,2 %     0   11,4 %
+sd per locus, barnen    1,244  1,355   1,244  1,350   1,249  1,355
+plantor (år 16–20, t)   28,7   28,3    23,7   23,7    31,9   31,6
+massa (t)               70,9   71,2    37,1   37,4    62,8   63,0
+strukturandel           0,581  0,579   0,580  0,580   0,570  0,568
+rotandel                0,443  0,444   0,443  0,441   0,429  0,430
+```
+
+Spridningen per locus är 9 % större, och fenotypens nåbara spann är
+`u ∈ [0,018, 0,982]` i stället för `[0,076, 0,924]`. Florans massa, antal
+och medelstrategier efter 20 år ligger inom bruset. Invariantsviten
+godkänd i alla sex körningarna.
+
+**Förbehåll.** 20 år är kort mot rotandelens drift (A3, 0,76 vid år 500).
+Verkan på var axlarna landar mäts vid nästa milstolpe. Locus vid 4,0 finns
+redan efter 20 år (max 4,00): mutationen driver grundarnas 3,9 mot den nya
+klämman.
 
 ### Betet skriver bara plantornas slotar (0481)
 

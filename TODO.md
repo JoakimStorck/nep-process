@@ -921,9 +921,6 @@ finns i krönikan.
 - Floran har ingen ålder i `store.age` (rapportens A10).
 - Etableringens trängsel räknar en annan storhet än upptaget
   (`vaxternas-livscykel.md` 12).
-- Florans mutationsklämma är hårdkodad till ±2,5 mot `traits_clip` 4,0.
-  Den är inte akut: rotandelen är 0,76 vid år 500 och når taket 0,91 först om
-  omkring tusen år (A3).
 - Riskbedömningen läser motpartens arvsmassa.
 - Kostens avvägning ligger på fel komponent (`_digest`).
 - Kadavrets energi räknas med förnans konstant.

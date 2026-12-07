@@ -4791,8 +4791,13 @@ class Population:
             target = int(targets[j])
             paid_each = float(seed_cost_c[mc[j]])
 
+            # Klämman är genetikens (`MutationConfig.traits_clip`, 4,0), som
+            # faunans (0482). Före 0482 var den hårdkodad till ±2,5, under
+            # grundarnas största värden (3,9): 11,5 % av varje barns locus
+            # klämdes i första generationen.
             child_traits = mutate_trait_vector(
-                store.traits[mother, :], self.rng, sigma=0.05, p=0.10, clip=2.5,
+                store.traits[mother, :], self.rng, sigma=0.05, p=0.10,
+                clip=float(self.MC.traits_clip),
             )
             child_slot = self._add_or_create_flora_in_cell(
                 target, float(seed_m[j]), traits=child_traits,

@@ -388,7 +388,8 @@ trångt och små där det är öppet. Frön som inte etablerar sig blir förna i
 målcellen med `s = 0,15`. Det finns ingen fröbank.
 
 **Avkomman** är asexuell: moderns traits muterade med `σ = 0,05`, `p = 0,10`
-och klämma `±2,5` i logitrymden. Plantan startar med fröets hela massa och
+och klämma `±4,0` i logitrymden (genetikens `traits_clip`, som faunans, sedan
+0482; före den `±2,5`). Plantan startar med fröets hela massa och
 rotandel `ρ`; skillnaden i näringsinnehåll mot det betalda regleras mot
 målcellen.
 
@@ -412,8 +413,12 @@ ticken (0202).
 ## 6. Egenskaperna — *Byggt*
 
 Traits lagras i logitrymden; fenotypen är `lerp(min, max, sigmoid(x))` i
-`phenotype.py`. Med florans klämma `±2,5` är `u ∈ [0,076, 0,924]` nåbart —
-**en axel vid 0,08 eller 0,92 av sitt intervall är pinnad, inte optimerad.**
+`phenotype.py`. Med klämman `±4,0` (0482) är `u ∈ [0,018, 0,982]` nåbart —
+**en axel vid 0,02 eller 0,98 av sitt intervall är pinnad, inte optimerad.**
+Före 0482 var florans klämma `±2,5` (`u ∈ [0,076, 0,924]`), under grundarnas
+största värden (3,9): 11,5 % av varje barns locus klämdes i första
+generationen, och spridningen per locus var 8 % mindre efter 20 år
+(sd 1,24 mot 1,35, `oppen6-utan-fauna`, tre frön).
 
 ```
 locus              fenotyp                 intervall             drar upp / drar ned
@@ -2421,8 +2426,6 @@ Upptäckta vid revisionen, inte rättade:
   `Σ min(1, m / B_K)` — definitionen före 0063 — medan anspråket är
   `SRA · rot · (1 − s) / B_K`. Docstringen i `_dispersal_system_flora` säger
   att det är samma storhet.
-- **Florans mutationsklämma är ±2,5**, hårdkodad i spridningen, medan
-  `genetics.traits_clip` höjdes till 4,0 i 0185 för faunan.
 - **Apparaten blir kropp.** Förrådet är `massa · (1 − apparat)`, men
   groddplantan startar med fröets hela massa.
 - **`sexual_mode`** multiplicerar allokeringen med `1 − u` och har ingen
