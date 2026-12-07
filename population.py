@@ -4729,12 +4729,6 @@ class Population:
         px = store.pos_x[slots].astype(np.float64) + d * np.cos(th)
         py = store.pos_y[slots].astype(np.float64) + d * np.sin(th)
         targets = grid.cell_of_many_speglad(px, py).astype(np.int64, copy=False)
-        # Fröets plats i målcellen (0417): landningspunkten. Ett frö som
-        # landar utanför den öppna regionen speglas på cellen (se
-        # `Grid.cell_of_many_speglad`); det behåller sin plats relativt
-        # mitten av cellen det landade i, flyttad till den speglade cellen.
-        # Inne i regionen är det landningspunkten själv.
-        lx, ly = self._landningsplats(px, py, targets)
 
         # Trängseln fröregnet faktiskt möter, som kvantiler och inte som
         # världsmedel: spridningsskalan är ett par cellbredder, så fröna faller
@@ -4771,8 +4765,18 @@ class Population:
                 targets[lost], seed_m[lost], np.full(int(lost.sum()), SEED_STRUCTURE)
             )
 
+        # Fröets plats i målcellen (0417): landningspunkten. Ett frö som
+        # landar utanför den öppna regionen speglas på cellen (se
+        # `Grid.cell_of_many_speglad`); det behåller sin plats relativt
+        # mitten av cellen det landade i, flyttad till den speglade cellen.
+        # Inne i regionen är det landningspunkten själv. Bara för fröna som
+        # etablerar sig (0474): räkningen är element för element, och för
+        # alla frön var den 41 % av passet vid 1024².
+        w_idx = np.flatnonzero(wins)
+        lx, ly = self._landningsplats(px[w_idx], py[w_idx], targets[w_idx])
+
         established = 0
-        for j in np.flatnonzero(wins):
+        for k, j in enumerate(w_idx.tolist()):
             mother = int(slots[j])
             if not bool(store.alive[mother]):
                 continue
@@ -4784,7 +4788,7 @@ class Population:
             )
             child_slot = self._add_or_create_flora_in_cell(
                 target, float(seed_m[j]), traits=child_traits,
-                plats=(float(lx[j]), float(ly[j])),
+                plats=(float(lx[k]), float(ly[k])),
             )
             if child_slot < 0:
                 continue

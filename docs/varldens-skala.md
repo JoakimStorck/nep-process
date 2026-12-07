@@ -2236,6 +2236,9 @@ urvalet. Det är P8 steg 4 (sålla fröna före landningen), och det ska före
 kadensen och rutorna. Etableringens Pythonväg per planta är den andra,
 mindre delen.
 
+*Byggt efter profilen:* landningsplatsen räknas bara för fröna som
+etablerar sig (0474, bitlik); spridningspasset vid 256² 1 195 → 909 ms.
+
 **Uppstarten** under profilen: omkring 450 s, mot 28 s efter 0301. Planeten
 (0329–0330) gjorde terrängen dyr: `terrain.hojd_klot` tar 170 s per anrop
 och anropas två gånger (regionen och omlandet), och omlandets avrinning

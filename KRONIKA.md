@@ -2900,6 +2900,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0471~~ | världsloggen får de vatten- och ljusbundna andelarna som medel över intervallet, vägt med de växande plantorna (rapportens A12); bitlik | mätningen | **klart**, se nedan |
 | ~~0472~~ | fem döda fält bort: `flee_radius`, `attack_energy_gain`, `store.sense_radius`, `store.sense_rate`, `store.flood_tolerance`; bitlik | städning | **klart**, se nedan |
 | ~~0473~~ | profilen vid 1024² efter planeten (P8 steg 1): ticken 7,3 s, 90 % fröspridningen över alla frön; uppstarten ~450 s, terrängen på klotet räknad två gånger | mätning, P8 | **klart**, se nedan — följd: P8 steg 4 först |
+| ~~0474~~ | landningsplatsen räknas bara för fröna som etablerar sig; bitlik | prestanda, P8 | **klart**, se nedan — 256² spridningen 1 195 → 909 ms per pass, ticken −21 % |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3132,6 +3133,27 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Landningsplatsen bara för fröna som etablerar sig (0474)
+
+P8, prestanda, bitlik. Följer av profilen 0473.
+
+`_dispersal_system_flora` räknade fröets plats i målcellen
+(`_landningsplats`: cellens rad och kolumn ur punkten, och läget relativt
+cellens mitt) för alla frön, men platsen läses bara för dem som etablerar
+sig. Räkningen görs nu efter etableringsdragningen, för vinnarna. Den är
+element för element, och slumptalen dras i samma ordning som förut, så
+banan är densamma bit för bit.
+
+**Prövat.** Bitprovet noll skillnad i fyra scenarier mot 0473;
+sluttillståndet och pop- och livsloggen lika.
+
+**Utfall** (`runs/takter/spridtid.py`, nytt; `oppen6-256-utan-fauna` frö 1,
+56 tick efter en veckas uppvärmning, växelvis två omgångar mot 0473, med
+sex florakörningar på maskinen): spridningspasset 1 195 → 909 ms per
+veckopass (−24 %), ticken 192 → 152 ms (−21 %). Spridningen är 89 % av
+tiden även vid 256² (B2 i 2.3 mätte 272 ms per pass i september).
+Vid 1024² var landningsplatsen 79 s av 192 i passet (0473).
 
 ### Profilen vid 1024² efter planeten (0473)
 

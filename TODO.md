@@ -485,6 +485,8 @@ och omkring 25 miljoner plantor.
    Tillväxten 5 %, världens pass 2 %. Uppstarten omkring 450 s, där
    planetens terräng räknas två gånger (170 s per gång) och omlandets
    avrinning tar 244 s. Minnet 8,2 GB. Följd: steg 4 före steg 2–3.
+   Landningsplatsen bara för vinnarna, 0474 (bitlik; spridningen −24 %
+   vid 256²).
 2. *Profil vid 256² klar och variant (a) byggd som parameter i 0287
    (`docs/varldens-skala.md` 2.4). Mätt 1 december: veckotakt 2,2 gånger
    snabbare; vattnet och egenskaperna står kvar, men produktionen faller 5 %
