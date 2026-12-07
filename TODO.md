@@ -923,7 +923,6 @@ finns i krönikan.
 - Riskbedömningen läser motpartens arvsmassa.
 - Kostens avvägning ligger på fel komponent (`_digest`).
 - Kadavrets energi räknas med förnans konstant.
-- Ett `cell_idx`-brott i p194, en slot av 1,2 miljoner.
 
 ### 6.3 Faunans kropp och livshistoria (parkerat)
 

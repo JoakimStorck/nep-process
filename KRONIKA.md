@@ -2909,6 +2909,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0481~~ | betet skriver bara plantornas slotar; djurens `store.energy` hade två skrivare; bitlik bana | betet, P5 | **klart**, se nedan — felet var latent: 0 av 2,0 miljoner grindanrop läste fel energi |
 | ~~0482~~ | florans mutationsklämma är genetikens `traits_clip` (4,0) i stället för hårdkodade ±2,5 | floran | **klart**, se nedan — 11 % av barnens locus klämdes i första generationen; spridningen +9 %, massan inom bruset |
 | ~~0483~~ | florans ålder i `store.age` och generationstiden i världsloggen; bitlik | floran, instrument | **klart**, se nedan — grundarna står för fröregnet i minst 17 år |
+| ~~0484~~ | `cell_idx`-brottet från p194 ej återsett: 464 godkända körningar med sviten sedan 0216, 55 efter torusen | invarianterna, mätning | **klart**, se nedan — stängd som ej återsedd; orsaken okänd |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -2976,7 +2977,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | `f6-256-mager` 800 tick: 36 → 15 djur; magra världen har inte flora nog utan förnan | ekologin | **öppen**, kör `f6-256` |
 | — | skade- och reparationssystemet är nästan inert: `D` har medianen 0,0000 och `repair_capacity` binder i 2 % av tickarna | selektionen | **öppen** — del av dödlighetsmätningen nedan |
 | — | barnets startreserv betalas till 43–74 %; föräldern har inte råd med den redan minimala gåvan | livshistorien | **öppen**, hör ihop med `E_cap_per_M` |
-| — | ett `cell_idx`-brott i p194/s3 vid tick 2000, en slot av 1,2 miljoner | invarianterna | **öppen** |
 | — | `M_peak_tau = 12` mån är längre än den uppmätta livslängden; avklingningen är i praktiken av | dödligheten | **öppen**, mät efter 0194 |
 | — | `dD_starve` kan inte döda: 0,025/mån mot `D_max = 1` är fyrtio månader vid full svält | dödligheten | **öppen** — del av dödlighetsmätningen nedan |
 | — | tio procent av dödsfallen sker med fett kvar, för att taket binder vid hög dränering | svälten | **öppen**, bieffekt av 0193 |
@@ -3136,6 +3136,25 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### cell_idx-brottet från p194 ej återsett (0484)
+
+Mätning, utan kodändring (TODO 6.2).
+
+En `cell_idx`-överträdelse (`invariants.check_cell_idx`: slotens cell
+stämde inte med dess position) inträffade i p194/s3 vid tick 2 000, en
+slot av 1,2 miljoner, och en gång till i `liten6` på tolv körningar vid
+0216. Båda var torusvärldar.
+
+**Mätt.** Körloggarna under `runs/` från och med 20 september (0216)
+bär invariantsvitens slutrad i 464 körningar. Alla är godkända, och ingen
+logg nämner `cell_idx`. 55 av dem är från 3 december eller senare, efter
+att torusen togs bort (P10). Raden stängs som ej återsedd. Kontrollen
+står kvar i sviten och fångar ett nytt brott.
+
+**Förbehåll.** Loggarna under `runs/` är inte alla körningar som gjorts.
+En körning som kraschade före slutraden räknas inte. Orsaken till de två
+brotten är okänd, och brottet är inte bevisat borta.
 
 ### Florans ålder och generationstiden i världsloggen (0483)
 
