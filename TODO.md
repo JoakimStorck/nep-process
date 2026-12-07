@@ -790,8 +790,9 @@ och med sluttillståndet bitvis.
    (−3,4 %), sinnespasset 17,8. Grannarna utan ordböcker över alla,
    0462 (−1 till −2,6 %). Mätt efter: flockens ordböcker kostar omkring
    3 ms per tick av 205, så E4d är förberedelse för E5, inte fart.
-   Flockens relation som kanttabell, 0463 (lagringen, +3,7 %); nästa:
-   grannarnas flockslinga i kärna (`flock_karna.py`), sedan flockminnet.
+   Flockens relation som kanttabell, 0463 (lagringen, +3,7 %);
+   grannarnas flockslinga i kärna, 0464 (−1,8 %). Nästa: flockminnet och
+   ropets uppslag för djuren som går genom Python i beslutspasset.
    *Nästa (förslag):* resten av sinnespasset (grannarna, synrundan för
    de 6 % och sektorpercepten), sedan E4d och
    budgetens mål (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre

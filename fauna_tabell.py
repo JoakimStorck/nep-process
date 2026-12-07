@@ -181,7 +181,12 @@ PARNINGENS = (("_mating_mode", BOOL), ("_repro_cd_s", TAL),
 KM0 = KS0 + len(SINNENAS)
 (K_MATING_MODE, K_REPRO_CD_S, K_BREED_PHASE, K_BEARARE) = range(
     KM0, KM0 + len(PARNINGENS))
-NK = KM0 + len(PARNINGENS)
+# Flockens klocka (0464): tiden för djurets förra synrunda, None före den
+# första (`_flock_t`); flockslingan räknar affinitetens tid ur den.
+FLOCKENS = (("_flock_t", VALFRITT),)
+KF0 = KM0 + len(PARNINGENS)
+(K_FLOCK_T,) = range(KF0, KF0 + len(FLOCKENS))
+NK = KF0 + len(FLOCKENS)
 
 # Nätets indata (0459) ligger i en egen matris `FaunaTabell.X`, float32 som
 # vektorn nätet får, en rad per djur med samma radnummer som i `T`:
@@ -277,6 +282,7 @@ FORVAL = {
     K_SBEHOV: float("nan"),             # None
     K_SS_N: -1.0,                       # inget sällskapsfält
     K_BREED_PHASE: -1.0,                # `Agent._breed_phase_real`
+    K_FLOCK_T: float("nan"),            # `Agent._flock_t`: None
 }
 
 

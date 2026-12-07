@@ -2890,6 +2890,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0461~~ | häckningsfasen börjar i anlaget: `_breed_phase_real` sätts till `pheno.breed_phase` när djuret skapas; förvalet −1,0 hade gett alla fasen 0 sedan 264bf39 | dynamik, reproduktionen | **klart**, se nedan — tolv frön, två år: födslar 202 → 140 (−61 ± 30), bestånd år 2 171 → 131 |
 | ~~0462~~ | grannarnas parningskanal, kurser och häckningsfas läses ur tabellen per kandidat (radernas slotkarta), i stället för ur ordböcker byggda över alla levande djur varje synrunda; `_bearare` som kolumn; bitlik | prestanda, P12 E4d | **klart**, se nedan — 3 000 djur 152,8 → 151,3 ms/tick vid tick 20–50, 208,7 → 203,2 (−2,6 %) vid tick 200–240 |
 | ~~0463~~ | flockens relation som kanttabell (E4d, lagringen): `_flock` och `_flock_sett` i block per rad i faunans tabell med insättningsordningen som löpande tal, vyer med ordbokens metoder; flockminnets flagga, följandets kandidater och par läses ur blocken i svep; bitlik | lagring, P12 E4d | **klart**, se nedan — 3 000 djur 204,4 → 211,9 ms/tick (+3,7 %) vid tick 200–240, före kärnorna |
+| ~~0464~~ | grannarnas flockslinga i kärna över kanttabellen (`flock_karna.py`): affiniteten, var kamraten sågs, kontakten, flockens kurs och häckningsfasens dragning; `_flock_t` som kolumn; bitlik | prestanda, P12 E4d | **klart**, se nedan — 3 000 djur 211,5 → 207,6 ms/tick (−1,8 %), sinnena 31,2 → 25,0 |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3126,6 +3127,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Grannarnas flockslinga i kärna (0464)
+
+P12 E4d. Prestanda, bitlik.
+
+**Ändringen.**
+- Slingan i `_acquire_neighbours` som uppdaterar flockens relation vid
+  synrundan är en egen metod: `_flockslinga_python` äger semantiken, och
+  `_flockslinga_karna` gör samma steg i `flock_karna.flock_kernel` över
+  kanttabellen (`population.FLOCK_I_KARNA`; en torus går genom Python, för
+  `round`). För varje sensande djur i ordning: tiden sedan förra
+  synrundan, affinitetens avtagande för dem det inte ser (kanten tas bort
+  ur båda ordböckerna under golvet), för varje kandidat i kandidaternas
+  ordning affiniteten upp och platsen där kamraten sågs, med nya kanter i
+  ordbokens insättningsordning, summorna för kontakten och flockens kurs,
+  och häckningsfasens dragning, som läser kamraternas fas levande ur
+  tabellen.
+- `_flock_t` är en kolumn (None som NaN), och dragningens styrka
+  (`breed_pull`) ligger i parametermatrisen.
+- Kanttabellen vidgas före kärnan så att den rymmer en ny kant per
+  kandidat som inte redan är en kamrat. **Mätt:** att vidga för varje
+  kandidat gjorde blocket bredare än nödvändigt, och beslutet och
+  följandet, som sveper över kanterna, blev 2 ms långsammare vardera;
+  vinsten i sinnespasset försvann.
+- `runs/takter/flockkoll.py` kör båda vägarna på samma tillstånd vid varje
+  synrunda (tabellen och kanterna sparas och läggs tillbaka) och jämför
+  hela tabellen bitvis och varje sensande djurs ordböcker i ordning.
+
+**Prövat.** `flockkoll.py`: `oppen6` 30 dygn 363 synrundor, 1 885 djur,
+3 143 kanter; 3 000 djur dygn 8–9 4 947 djur, 18 207 kanter; inga fel.
+Bitprovet noll skillnad i fyra scenarier mot 0463; sluttillståndet och
+pop- och livsloggen lika.
+
+**Utfall** (3 000 djur, tick 200–240, mot 0463 växelvis två omgångar):
+211,5 → 207,6 ms per tick (−1,8 %), sinnespasset 31,2 → 25,0 ms; beslutet
+och följandet oförändrade. Lagringen (0463) kostade 7,5 ms; kärnan tar
+tillbaka 3,9 av dem. Det som återstår av den kostnaden är vyerna i
+flockminnet och i ropets uppslag för de djur som går genom Python i
+beslutspasset.
 
 ### Flockens relation som kanttabell (0463)
 

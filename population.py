@@ -16,6 +16,7 @@ import agent as _agentmod
 import styrning
 import kropp_karna as kk
 import sinne_karna as sk
+import flock_karna as fk
 import rorelse_karna as rk
 import beslut_karna as bk
 import anspravk_karna as ak
@@ -551,6 +552,9 @@ SINNEN_I_SVEP = True
 # sinnenas upplåsning för alla djur på en gång. False går djur för djur
 # genom `_mating_mode_slot`, som äger semantiken.
 PARNING_I_SVEP = True
+# Flockens relation vid synrundan i kärna över kanttabellen (0464); False
+# går djur för djur genom `_flockslinga_python`, som äger semantiken.
+FLOCK_I_KARNA = True
 # Instrumentet för reservuttagen (`run_headless.instrument_reserv`) sätter en
 # funktion `(etikett, begärt, givet, reserven före)` här; kärnan bokför då
 # uttagen och passet lämnar dem i stegets ordning.
@@ -583,7 +587,9 @@ _P_ANSP = _P_SOC + 6
 # och säsongsgrindens skärpa.
 _P_MREPRO = _P_ANSP + 10
 _P_BSYNC = _P_ANSP + 11
-_NPAR = _P_ANSP + 12
+# Häckningsfasens dragning mot flocken (0464).
+_P_BPULL = _P_ANSP + 12
+_NPAR = _P_ANSP + 13
 _ANSP_R = np.zeros(ak.NR, dtype=np.int64)
 _ANSP_R[ak.R_SOC] = _P_SOC
 _ANSP_R[ak.R_DIET] = _P_DIET
@@ -5965,6 +5971,105 @@ class Population:
         c_rad = _c_rad.tolist()
         c_head = FT[np.maximum(_c_rad, 0), K_HEAD].tolist()
 
+        self._flockslinga(alive, idx, rr_sub, cand_slot, cand_row, c_rad,
+                          c_head, n)
+
+        # Närmaste per djur: sortera på (rad, prioritet, avstånd).
+        srt = np.lexsort((dist, prio, cand_row))
+        cand_row = cand_row[srt]
+        cand_slot = cand_slot[srt]
+        dist = dist[srt]
+        rel = rel[srt]
+        first = np.ones(cand_row.size, dtype=bool)
+        first[1:] = cand_row[1:] != cand_row[:-1]
+        sel = np.flatnonzero(first)
+
+        for k in sel:
+            r = int(cand_row[k])
+            s_ = int(cand_slot[k])
+            d = float(dist[k])
+            j = min(int(AP0.n_rays) * 0 + int(d / max(step, 1e-9)), 10_000)
+            alive[idx[r]]._follow_id = int(st.id[s_])
+            out[idx[r]] = (
+                1.0,
+                float(rel[k] / (2.0 * math.pi)),
+                float(d / max(r_front, 1e-9)),
+                int(j),
+                s_,
+                int(st.id[s_]),
+            )
+        return out
+
+    def _flockslinga(self, alive, idx, rr_sub, cand_slot, cand_row, c_rad,
+                     c_head, n) -> None:
+        """
+        Flockens relation vid synrundan (0373, 0379, 0382, häckningsfasen):
+        affiniteten och var kamraterna sågs, kontakten och flockens kurs,
+        och dragningen mot kamraternas fas, för varje sensande djur i ordning.
+
+        Pythonslingan (`_flockslinga_python`) äger semantiken; kärnan
+        (`flock_karna.flock_kernel`, 0464) gör samma steg över flockens
+        kanttabell när `FLOCK_I_KARNA` är på och världen inte är en torus.
+        `runs/takter/flockkoll.py` jämför dem.
+        """
+        if FLOCK_I_KARNA and not self.grid.torus:
+            self._flockslinga_karna(alive, idx, rr_sub, cand_slot, cand_row,
+                                    c_rad, c_head, n)
+        else:
+            self._flockslinga_python(alive, idx, rr_sub, cand_slot, cand_row,
+                                     c_rad, c_head, n)
+
+    def _flockslinga_karna(self, alive, idx, rr_sub, cand_slot, cand_row,
+                           c_rad, c_head, n) -> None:
+        """`_flockslinga_python` i `flock_karna.flock_kernel` (0464)."""
+        st = self.store
+        order_r = np.argsort(cand_row, kind="stable")
+        bounds = np.searchsorted(cand_row[order_r], np.arange(n + 1))
+        lo = np.ascontiguousarray(bounds[:-1], dtype=np.int64)
+        hi = np.ascontiguousarray(bounds[1:], dtype=np.int64)
+        c_slot = cand_slot[order_r]
+        c_id = st.id[c_slot].astype(np.int64)
+        c_px = st.pos_x[c_slot].astype(np.float64)
+        c_py = st.pos_y[c_slot].astype(np.float64)
+        c_rad_o = np.ascontiguousarray(np.asarray(c_rad, dtype=np.int64)[order_r])
+        c_head_o = np.ascontiguousarray(np.asarray(c_head, dtype=np.float64)[order_r])
+        P = self._parametrar(alive, self.ft.rader(alive))
+        pull = np.ascontiguousarray(P[rr_sub, _P_BPULL])
+        # Bredden räcker för en ny kant per kandidat som inte redan är en
+        # kamrat. Inte vidare än så: varje svep över kanterna betalar för
+        # bredden (mätt: ett bredare block gjorde beslutet och följandet
+        # 2 ms långsammare vardera).
+        FB = self.ft.FB
+        upptagna = ((FB.OF[rr_sub] > 0) | (FB.OS[rr_sub] > 0)).sum(axis=1)
+        c_r = np.repeat(np.arange(rr_sub.size), hi - lo)
+        ny = ~(FB.ID[rr_sub[c_r]] == c_id[:, None]).any(axis=1)
+        behov = int((upptagna + np.bincount(c_r[ny], minlength=rr_sub.size)).max()) \
+            if rr_sub.size else 0
+        if behov > FB.bredd:
+            b = FB.bredd
+            while b < behov:
+                b *= 2
+            self.ft.vidga_flock(b)
+            FB = self.ft.FB
+        seq = np.array([_ft_mod._ORDNING[0]], dtype=np.int64)
+        fk.flock_kernel(
+            self.ft.T, np.ascontiguousarray(rr_sub, dtype=np.int64), lo, hi,
+            c_id, c_px, c_py, c_rad_o, c_head_o, pull,
+            FB.ID, FB.W, FB.S, FB.OF, FB.OS, seq,
+            K_X, K_Y, K_HEAD, _ft_mod.K_BREED_PHASE, _ft_mod.K_FLOCK_T,
+            _ft_mod.K_SALL_K, _ft_mod.K_SALL_X, _ft_mod.K_SALL_Y,
+            _ft_mod.K_SALL_FINNS, _ft_mod.K_FA_X, _ft_mod.K_FA_Y,
+            _ft_mod.K_FA_FINNS,
+            float(self.t), float(self.WP.dt),
+            float(self.PP.flock_tau_upp_dygn) * float(DYGN),
+            float(self.PP.flock_tau_ned_dygn) * float(DYGN), 0.05)
+        _ft_mod._ORDNING[0] = int(seq[0])
+
+    def _flockslinga_python(self, alive, idx, rr_sub, cand_slot, cand_row,
+                            c_rad, c_head, n) -> None:
+        """Flockens relation vid synrundan, djur för djur; äger semantiken."""
+        st = self.store
+        FT = self.ft.T
         tau_upp = float(self.PP.flock_tau_upp_dygn) * float(DYGN)
         tau_ned = float(self.PP.flock_tau_ned_dygn) * float(DYGN)
         t_nu = float(self.t)
@@ -6059,31 +6164,6 @@ class Population:
                     d_ = (tgt - own + 0.5) % 1.0 - 0.5      # kortaste vägen runt
                     a._breed_phase_real = (own + pull * d_) % 1.0
 
-        # Närmaste per djur: sortera på (rad, prioritet, avstånd).
-        srt = np.lexsort((dist, prio, cand_row))
-        cand_row = cand_row[srt]
-        cand_slot = cand_slot[srt]
-        dist = dist[srt]
-        rel = rel[srt]
-        first = np.ones(cand_row.size, dtype=bool)
-        first[1:] = cand_row[1:] != cand_row[:-1]
-        sel = np.flatnonzero(first)
-
-        for k in sel:
-            r = int(cand_row[k])
-            s_ = int(cand_slot[k])
-            d = float(dist[k])
-            j = min(int(AP0.n_rays) * 0 + int(d / max(step, 1e-9)), 10_000)
-            alive[idx[r]]._follow_id = int(st.id[s_])
-            out[idx[r]] = (
-                1.0,
-                float(rel[k] / (2.0 * math.pi)),
-                float(d / max(r_front, 1e-9)),
-                int(j),
-                s_,
-                int(st.id[s_]),
-            )
-        return out
 
     def _step_sense_system(
         self,
@@ -6799,6 +6879,7 @@ class Population:
             P[r, _P_MREPRO] = max(float(a.AP.M_min),
                                   float(a.pheno.M_repro_min)) * LEAN_DM_FRAC
             P[r, _P_BSYNC] = float(getattr(a.pheno, "breed_sync", 0.0))
+            P[r, _P_BPULL] = float(getattr(a.pheno, "breed_pull", 0.0))
             FT[r, _ft_mod.K_PAR_OK] = 1.0
         return P
 

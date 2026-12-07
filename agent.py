@@ -6131,6 +6131,8 @@ for _k, (_namn, _slag) in enumerate(_ft.SINNENAS):
     setattr(Agent, _namn, _ft.egenskap(_ft.KS0 + _k, _slag))
 for _k, (_namn, _slag) in enumerate(_ft.PARNINGENS):
     setattr(Agent, _namn, _ft.egenskap(_ft.KM0 + _k, _slag))
+for _k, (_namn, _slag) in enumerate(_ft.FLOCKENS):
+    setattr(Agent, _namn, _ft.egenskap(_ft.KF0 + _k, _slag))
 for _namn, _eg in _ft.sinnenas_egenskaper(Agent.OBS_DIM).items():
     setattr(Agent, _namn, _eg)
 for _namn, _eg in _ft.flockens_egenskaper().items():

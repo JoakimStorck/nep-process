@@ -1483,6 +1483,13 @@ Nästa steg i ordning:
    och ordbokens insättningsordning som löpande tal (`OF`, `OS`). Djurets
    fält är vyer med ordbokens metoder. Flockminnets flagga och följandets
    par läses ur blocken i svep. +3,7 % med 3 000 djur, före kärnorna.
+   **Grannarnas flockslinga i kärna** (*Byggt* 0464,
+   `flock_karna.flock_kernel`): affiniteten, var kamraten sågs, kontakten,
+   flockens kurs och häckningsfasens dragning över kanttabellen.
+   `Population._flockslinga_python` äger semantiken
+   (`population.FLOCK_I_KARNA`), `runs/takter/flockkoll.py` jämför. −1,8 %
+   med 3 000 djur, sinnespasset 31,2 → 25,0 ms. Blocket vidgas bara för
+   nya kamrater: ett bredare block gjorde varje svep över kanterna dyrare.
 
 **Läget 7 december** — *Mätt* (3 000 grundare i `oppen6-256`, 3 063
 djur, `runs/takter/passtid.py`, efter 0457, 30 tick efter 20 tick
