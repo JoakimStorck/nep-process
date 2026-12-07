@@ -2902,6 +2902,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0474~~ | landningsplatsen räknas bara för fröna som etablerar sig; bitlik | prestanda, P8 | **klart**, se nedan — 256² spridningen 1 195 → 909 ms per pass, ticken −21 % |
 | ~~0475~~ | spridningsskalan per moder och etableringens halvmättnad per cell i stället för per frö; bitlik | prestanda, P8 | **klart**, se nedan — profilen 932 → 810 ms per pass; väggklockan inom bruset, mäts om |
 | ~~0476~~ | sektorperceptet och grannsökningen läser varje djurs egen synvidd i stället för det första djurets | perceptionen | **klart**, se nedan — liten verkan i oppen6: sikten släcker de yttre ringarna |
+| ~~0477~~ | katabolismens behov räknas med proteinets täthet (17,2 MJ/kg) i stället för `E_labile` (9,3), i `Body.step` och kärnan | budgeten | **klart**, se nedan — svältdöden −16 %, katabolerad massa −29 % (oppen6, tre frön, ett år) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3017,7 +3018,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~1016~~ | kanalerna får var sitt läge; uppehållsfördelningen och visaren | ögat, 0169 | **klart**, protokoll 9, se nedan |
 | 1017 | vattnet som kanal i bilden | ögat | **väntar på 7010** |
 | ~~—~~ | dokument: ett grunddokument per område i `docs/`, tolv dokument arkiverade i `docs/arkiv/`, tabellen i CLAUDE.md | dokumenten | **klart** |
-| — | katabolismens behov räknas med `E_labile` (9,3 MJ/kg, `agent.py:2565`) medan `_catabolize` ger proteinets utbyte: vävnaden bryts ned ~1,85 gånger för mycket och överskottet läggs i glykogenet; svältsignalen och `E_loss_catabolism` blir fel | budgeten | **öppen** — funnen vid revisionen av `docs/metabolismen.md`; verkan på dynamiken omätt |
 | — | scenariofilen skriver tyst över `--dt`, `--width` och `--init_pop`, och överstyrande flaggor hamnar inte i den dumpade `scenario.yaml` | scenarierna | **öppen** — en regel för vem som vinner behövs |
 | — | etableringens trängsel (`flora_crowd`) räknar `Σ min(1, m/B_K)`, anspråket före 0063, medan upptaget delas efter rotarean; docstringen säger att det är samma storhet | floran | **öppen** — se `docs/vaxternas-livscykel.md` §12 |
 | — | florans mutationsklämma är hårdkodad till ±2,5 (`population.py:3435`) medan `traits_clip` är 4,0 sedan 0185; florans axlar pinnar vid 0,076–0,924 av intervallet | floran | **öppen** |
@@ -3134,6 +3134,43 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Katabolismens behov med proteinets täthet (0477)
+
+Dynamikändring, liten rättelse (TODO 6.2). Funnen vid revisionen av
+`docs/metabolismen.md` (fälla 9).
+
+`Body.step` sektion 3 räknade om underskottet till vävnad med `(1 − s) ·
+catabolism_eff · E_labile`, alltså 9,3 MJ per kilo protein. `_catabolize`
+ger däremot proteinets 17,2 MJ/kg. Därför bröts 1,85 gånger för mycket
+vävnad ned, och överskottet lades i glykogenet. Energin stängde, men
+kroppen krympte i onödan och reserven fylldes av den egna vävnaden.
+Behovet räknas nu med `E_PROTEIN_J_PER_KG`, i `Body.step` och i
+`kropp_karna.py` (`K[K_E_PROT]`).
+
+**Prövat.** `kroppkoll.py` på `oppen6` frö 1, 30 dygn: 32 190 djurtick och
+noll fel. Invariantsviten godkänd i tre frön à 2 160 tick.
+
+**Mätt** (`oppen6`, ett år, 8 766 tick, `runs/p12-python/kat1`):
+
+```
+                    frö 1        frö 2        frö 3
+                  0476  0477   0476  0477   0476  0477
+svältdöda           27    25     30    25     24    18
+alla döda           58    59     71    59     51    49
+födda               64    60     77    69     30    21
+djur vid årets slut 95    83    132   108     37    53
+katabolerat (kg)   4,36  4,18   8,89  5,03   4,11  3,05
+```
+
+Svältdöden minskar i alla tre frön, sammanlagt 81 → 68 (−16 %), och den
+katabolerade massan 17,4 → 12,3 kg (−29 %). Populationen går åt båda
+hållen och ligger inom bruset.
+
+**Kvar.** `E_loss_catabolism` räknas fortfarande med `E_labile` och blir
+med `catabolism_eff` 0,9 alltid noll. Det är en instrumentrad och får en
+egen patch. Sju andra ställen läser `E_labile` som omräkningstal
+(fälla 9).
 
 ### Varje djur ser till sin egen synvidd (0476)
 

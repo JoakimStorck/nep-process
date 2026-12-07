@@ -559,8 +559,9 @@ def kropp_kernel(S, Pm, I, K, dt, har_rng, T, status, p_haz, dra,
         E_from_M = 0.0
         dM_cat = 0.0
         if deficit > 0.0:
+            # Proteinets täthet, som `_catabolize` (0477).
             yield_J_per_kg = _pmax(1e-12, (1.0 - _structure) * _cat_eff
-                                   * _E_labile)
+                                   * K[K_E_PROT])
             want_cat = deficit / yield_J_per_kg
             free = _pmax(0.0, s[S_M] - _M_min)
             dM_cat = _pmin(want_cat, free)

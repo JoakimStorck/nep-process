@@ -629,12 +629,13 @@ några kilo, dygn skulle ge milligram. `year_len = 12`.
 9. **En konstant som referensen flyttat ifrån.** `E_labile = 9,302 MJ/kg` var
    våt kroppsvävnad och reservens täthet. Sedan 0216 är den ingetdera men
    läses fortfarande som omräkningstal: syntesarbetet (avsnitt 7),
-   katabolismens behovsomräkning (`Body.step` sektion 3), aptitens utrymme
-   och förbrukning (`onskat_intag_kg`, `_kg_ut_forra`), betets värde och
-   födovalet. I katabolismen begärs vävnad för 9,3 MJ/kg protein medan
-   `_catabolize` ger 17,2; ~1,85 gånger för mycket bryts ned och överskottet
-   läggs i glykogenet. Energin stänger, men svältsignalen och
-   `E_loss_catabolism` blir fel. **Omätt.**
+   aptitens utrymme och förbrukning (`onskat_intag_kg`, `_kg_ut_forra`),
+   betets värde och födovalet. Katabolismens behovsomräkning (`Body.step`
+   sektion 3) begärde vävnad för 9,3 MJ/kg protein medan `_catabolize` ger
+   17,2, så ~1,85 gånger för mycket bröts ned och överskottet lades i
+   glykogenet. *Rättat i 0477:* behovet räknas med proteinets täthet. I
+   `oppen6`, tre frön och ett år, minskade den katabolerade massan med 29 %
+   och svältdöden med 16 % (81 → 68).
 
 ---
 
@@ -841,6 +842,6 @@ andel av basalen. Förslaget och källorna står i `docs/djurens-anatomi.md`
 | `repair_capacity` | inre optimum, reproducerbart | ja, 1,21–1,50 i sex körningar |
 | `M_target` | reproducerbar mellan frön | **nej**, 1,38–2,82 (baslinjen) |
 | massfria konstanter som borde skala | 0 | mognadsåldern, `eat_rate`, `M_birth_min` |
-| `E_labile` som omräkningstal i kroppen | bara som bärare av strukturandelen | **nio ställen** i `agent.py`, varav ett (`_digest`) är bäraren |
+| `E_labile` som omräkningstal i kroppen | bara som bärare av strukturandelen | **åtta ställen** i `agent.py` (katabolismen rättad i 0477), varav ett (`_digest`) är bäraren |
 | djurens vatten som storhet | vätskebalans med invariant | **ej byggt** |
 | döda parametrar | 0 | **elva** (I3), oförändrade |

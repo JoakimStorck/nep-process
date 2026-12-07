@@ -2635,8 +2635,11 @@ class Body:
     
         if deficit > 0.0:
             # Utbytet följer individens egen strukturandel i stället för den
-            # globala konstanten E_body_J_per_kg. Vid s = 0,25 är de samma tal.
-            yield_J_per_kg = max(1e-12, (1.0 - _structure) * _cat_eff * _E_labile)
+            # globala konstanten E_body_J_per_kg. Per kilo protein är det
+            # proteinets täthet, samma tal som `_catabolize` ger (0477; före
+            # 0477 `E_labile`, 9,3 mot 17,2 MJ/kg, så att 1,85 gånger för
+            # mycket vävnad bröts ned och överskottet lades i glykogenet).
+            yield_J_per_kg = max(1e-12, (1.0 - _structure) * _cat_eff * E_PROTEIN_J_PER_KG)
             want_cat = deficit / yield_J_per_kg
             free     = max(0.0, float(self.M) - _M_min)
             dM_cat   = min(want_cat, free)
