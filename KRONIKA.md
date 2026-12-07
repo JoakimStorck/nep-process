@@ -2905,6 +2905,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0477~~ | katabolismens behov räknas med proteinets täthet (17,2 MJ/kg) i stället för `E_labile` (9,3), i `Body.step` och kärnan | budgeten | **klart**, se nedan — svältdöden −16 %, katabolerad massa −29 % (oppen6, tre frön, ett år) |
 | ~~0478~~ | `E_loss_catabolism` räknas med proteinets täthet; var alltid noll; bitlik bana | budgeten, instrument | **klart**, se nedan — posten är nu (1 − η)/η av utbytet |
 | ~~0479~~ | strålmodellens rester bort: `sense`, `see_agent_first_hit`, strålbuffrarna, `n_rays`, `ray_eccentricity`; bitlik | städning | **klart**, se nedan — `agent.py` −320 rader |
+| ~~0480~~ | fenotypens `risk_aversion` bort (ingen läsare; locus 9 står kvar); bitlik bana, livsloggen utan nyckeln | städning | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3025,7 +3026,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | florans mutationsklämma är hårdkodad till ±2,5 (`population.py:3435`) medan `traits_clip` är 4,0 sedan 0185; florans axlar pinnar vid 0,076–0,924 av intervallet | floran | **öppen** |
 | — | MLP:ns kursutgång (`y[0]`) har ingen läsare; augustibeslutet om viktade drifter är i praktiken ersatt av behovstrappans hårda val utan att ha återkallats | rörelsen | **öppen** — användarens beslut, se `docs/synens-axlar.md` |
 | — | riskbedömningen läser motpartens arvsmassa (`pheno.predation`, `diet` i `_evaluate_local_agent_drives` och `attack_risk`); sedan 0242–0244 dödar predationen, så felet verkar | perceptionen | **öppen** |
-| — | döda fält: `risk_aversion` (bara i fenotypens loggordbok) har ingen verkan på beteendet; fem andra togs bort i 0472 och `ray_eccentricity`, `n_rays` i 0479 | städning | **öppen** |
 | ~~—~~ | mätning: vad ett djur gör under en tick, `f6-256` frö 1–3, 150 månader (`runs/rorelse-per-tick`) | rörelsen | **klart**, se `docs/synens-axlar.md` §10 |
 | — | ticken är ett beslut, en rak linje och två ändpunkter: 33–49 % av mötena inom parningsavstånd och 39–64 % inom attackavstånd sker mitt i ticken och missas; under boomen passerar 28–31 % av banorna dubbelt så bra bete som slutpunkten; betet räknar med en bana på 868 m (kapsel) medan mötena räknar med en punkt | rörelsen | **beslutad inriktning** 25 sep: händelser längs banan, se `docs/synens-axlar.md` §10b; ordning parning, predation, bete, strid |
 | — | logiken förs över från behovstrappan (`styrning.py`) till MLP:n, som fanns först; MLP:ns kursutgång har i dag ingen läsare | rörelsen | **beslutad inriktning**, kommande steg, inte nästa — `docs/synens-axlar.md` §14.7 |
@@ -3136,6 +3136,20 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fenotypens risk_aversion bort (0480)
+
+Städning, bitlik bana.
+
+`Phenotype.risk_aversion` räknades ur locus 9 och skrevs i fenotypens
+loggordbok, men hade ingen läsare. Fältet, uträkningen och nyckeln i
+loggordboken tas bort. Locuset står kvar i arvsmassan (`_T_RISK_AV`, nu
+utan läsare), så genomets längd och mutationens slumptal är oförändrade.
+
+**Prövat.** Bitprovet noll skillnad i fyra scenarier mot 0479;
+sluttillståndet och poploggen lika. Livsloggen skiljer bara i att
+`risk_aversion` saknas i födslarnas fenotyp: 107 poster av 107 lika när
+nyckeln stryks ur referensens (`oppen6-256` frö 2, 720 tick).
 
 ### Strålmodellens rester bort (0479)
 

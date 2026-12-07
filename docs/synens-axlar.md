@@ -1883,9 +1883,9 @@ byggs in.
 4. **Genomuppslaget** i hot- och bytesbedömningen (§3).
 5. **Pingtakten är en heuristik utan kostnad**, och affinitetens avklingning
    (§6) ärver dess kadens.
-6. **Döda fält och parametrar:** `risk_aversion` (locus 9) och `ray_step`
-   (bara avståndssteget i `_acquire_neighbours` och synviddens steg i
-   schemat). Borttagna: `flee_radius`, `attack_energy_gain`,
+6. **Döda fält och parametrar:** locus 9 (`_T_RISK_AV`) har ingen läsare;
+   `ray_step` är bara avståndssteget i `_acquire_neighbours` och synviddens
+   steg i schemat. Borttagna: fenotypens `risk_aversion` i 0480, `flee_radius`, `attack_energy_gain`,
    `store.sense_radius` och `store.sense_rate` i 0472; `n_rays`,
    `ray_eccentricity`, `RaySensors.sense`, `see_agent_first_hit` och
    strålbuffrarna i 0479. Kommentaren i `_integrate_motion` beskriver fortfarande
@@ -1974,7 +1974,7 @@ Axlarnas ordning bör sättas av vad rörelsen kan uttrycka; en strategi som
 | sensingens kostnad vid `sense_radius → 0` | noll, koden orörd | **nej**, nivå 0 ser 7 celler |
 | `sense_strength` med och utan kostnad | stabiliserande mot fri drift | **ja**, 0,377 mot drift (0232) |
 | sinnesnivåns radie används av individen | alltid | **nej**, `AP0` |
-| beteendetraits utan läsare | 0 | **1**, `risk_aversion` |
+| beteendetraits utan läsare | 0 | **1**, locus 9 (fenotypens `risk_aversion` borttagen i 0480) |
 | genomuppslag i perceptionen | 0 | **2**, `_evaluate_local_agent_drives`, `attack_risk` |
 | flockens klustring mot slump | > 1 | 3,7× (0233) |
 | steg per tick mot synvidd | < 1 | **ja**, p99 6–8 mot 7–12; 0,2–3,4 % över |

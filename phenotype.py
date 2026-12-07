@@ -79,7 +79,6 @@ class Phenotype:
     hidden_2: int   # bredd på lager 2
 
     # Placeholders / later
-    risk_aversion: float
     sociability: float
     mobility: float
     cold_aversion: float
@@ -109,7 +108,7 @@ _T_STRESS_PER_D    = 6
 _T_REPAIR_CAP      = 7
 _T_FRAILTY_GAIN    = 8
 
-_T_RISK_AV         = 9
+_T_RISK_AV         = 9   # locus utan läsare; fenotypens `risk_aversion` togs bort i 0480
 _T_SOC             = 10
 _T_MOB             = 11
 
@@ -536,7 +535,6 @@ def derive_pheno(traits: np.ndarray | None, R: PhenoRanges = PhenoRanges()) -> P
     u_rep      = _sigmoid(_get_trait(traits, _T_REPAIR_CAP))
     u_frail    = _sigmoid(_get_trait(traits, _T_FRAILTY_GAIN))
 
-    u_risk     = _sigmoid(_get_trait(traits, _T_RISK_AV))
     u_soc      = _sigmoid(_get_trait(traits, _T_SOC))
     u_mob      = _sigmoid(_get_trait(traits, _T_MOB))
 
@@ -624,7 +622,6 @@ def derive_pheno(traits: np.ndarray | None, R: PhenoRanges = PhenoRanges()) -> P
         child_Fg=float(_lerp(R.child_Fg_min, R.child_Fg_max, u_cfg)),
         child_M=float(M_target * _lerp(R.child_frac_min, R.child_frac_max, u_childM)),
     
-        risk_aversion=float(u_risk),
         sociability=float(u_soc),
         mobility=float(u_mob),
         cold_aversion=float(_lerp(R.cold_aversion_min, R.cold_aversion_max, u_cold)),
@@ -669,7 +666,6 @@ def phenotype_summary(p: Phenotype) -> dict[str, float]:
         "child_Fg": float(p.child_Fg),
         "child_M": float(p.child_M),   # NEW
 
-        "risk_aversion": float(p.risk_aversion),
         "sociability": float(p.sociability),
         "mobility": float(p.mobility),
         "cold_aversion": float(p.cold_aversion),
