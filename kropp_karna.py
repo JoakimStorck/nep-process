@@ -966,7 +966,7 @@ def kropp_kernel(S, Pm, I, K, dt, har_rng, T, status, p_haz, dra,
         f[14] = out_gest_build
         f[15] = E_out_repair
         f[16] = E_from_M_total
-        f[17] = _pmax(0.0, dM_cat_total * (1.0 - _structure) * _E_labile
+        f[17] = _pmax(0.0, dM_cat_total * (1.0 - _structure) * K[K_E_PROT]
                       - E_from_M_total)
         f[18] = dM_growth
         f[19] = M_expected

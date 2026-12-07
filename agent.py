@@ -3145,9 +3145,11 @@ class Body:
             # Katabolismens förlust: den labila fraktion som mobiliserades
             # men inte blev energi. Strukturmaterialet räknas inte som förlust
             # — det lämnade kroppen som exkrement och finns kvar i detritus.
+            # Proteinets täthet, som `_catabolize` (0478; med `E_labile` var
+            # posten alltid noll).
             float(max(
                 0.0,
-                dM_cat_total * (1.0 - _structure) * _E_labile - E_from_M_total,
+                dM_cat_total * (1.0 - _structure) * E_PROTEIN_J_PER_KG - E_from_M_total,
             )),
             float(dM_growth),
             float(M_expected),

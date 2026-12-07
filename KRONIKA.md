@@ -2903,6 +2903,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0475~~ | spridningsskalan per moder och etableringens halvmättnad per cell i stället för per frö; bitlik | prestanda, P8 | **klart**, se nedan — profilen 932 → 810 ms per pass; väggklockan inom bruset, mäts om |
 | ~~0476~~ | sektorperceptet och grannsökningen läser varje djurs egen synvidd i stället för det första djurets | perceptionen | **klart**, se nedan — liten verkan i oppen6: sikten släcker de yttre ringarna |
 | ~~0477~~ | katabolismens behov räknas med proteinets täthet (17,2 MJ/kg) i stället för `E_labile` (9,3), i `Body.step` och kärnan | budgeten | **klart**, se nedan — svältdöden −16 %, katabolerad massa −29 % (oppen6, tre frön, ett år) |
+| ~~0478~~ | `E_loss_catabolism` räknas med proteinets täthet; var alltid noll; bitlik bana | budgeten, instrument | **klart**, se nedan — posten är nu (1 − η)/η av utbytet |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3134,6 +3135,22 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Katabolismens förlust med proteinets täthet (0478)
+
+Instrument, bitlik bana. Följer 0477.
+
+Diagnostikposten `E_loss_catabolism` (den labila delen som mobiliserades
+men inte blev energi) räknades som `dM · (1 − s) · E_labile − E_från_M`.
+Utbytet är `dM · (1 − s) · E_protein · catabolism_eff`, och med 17,2 mot
+9,3 MJ/kg och verkningsgraden 0,9 blev posten alltid noll. Den räknas nu
+med proteinets täthet i `Body.step` och i `kropp_karna.py`, och blir
+`(1 − η)/η` gånger utbytet.
+
+**Prövat.** Bitprovet noll skillnad i fyra scenarier mot 0477, och
+sluttillståndet och livsloggen lika. I poploggen skiljer bara
+`E_loss_catabolism`: 0 före, 16–19 kJ per post efter, i kvoten
+0,1111 mot `E_from_catabolism` (`oppen6-256`, frö 2, 720 tick).
 
 ### Katabolismens behov med proteinets täthet (0477)
 

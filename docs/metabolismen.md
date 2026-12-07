@@ -635,7 +635,8 @@ några kilo, dygn skulle ge milligram. `year_len = 12`.
    17,2, så ~1,85 gånger för mycket bröts ned och överskottet lades i
    glykogenet. *Rättat i 0477:* behovet räknas med proteinets täthet. I
    `oppen6`, tre frön och ett år, minskade den katabolerade massan med 29 %
-   och svältdöden med 16 % (81 → 68).
+   och svältdöden med 16 % (81 → 68). `E_loss_catabolism` räknas med samma
+   täthet sedan 0478 (före den var posten alltid noll).
 
 ---
 

@@ -934,8 +934,6 @@ finns i krönikan.
   åt har fel energiandel tills nästa tick. Funnet i 0399; rättelsen är en
   dynamikändring.
 - Kostens avvägning ligger på fel komponent (`_digest`).
-- `E_loss_catabolism` räknas med `E_labile` och blir därför alltid noll
-  (instrument, efter 0477).
 - Kadavrets energi räknas med förnans konstant.
 - Ett `cell_idx`-brott i p194, en slot av 1,2 miljoner.
 
