@@ -2910,6 +2910,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0482~~ | florans mutationsklämma är genetikens `traits_clip` (4,0) i stället för hårdkodade ±2,5 | floran | **klart**, se nedan — 11 % av barnens locus klämdes i första generationen; spridningen +9 %, massan inom bruset |
 | ~~0483~~ | florans ålder i `store.age` och generationstiden i världsloggen; bitlik | floran, instrument | **klart**, se nedan — grundarna står för fröregnet i minst 17 år |
 | ~~0484~~ | `cell_idx`-brottet från p194 ej återsett: 464 godkända körningar med sviten sedan 0216, 55 efter torusen | invarianterna, mätning | **klart**, se nedan — stängd som ej återsedd; orsaken okänd |
+| ~~0485~~ | parningens möten efter timticken: ett par passerar varandra inom en tick i 0,09 % av avståndsproven | reproduktionen, mätning | **klart**, se nedan — dygnstickens rad besvarad |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -2951,7 +2952,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | topografin är flack: landet 0–26 m, brantaste lutning median 2,9 %, lokal relief 5 m inom 100 m och 20 m inom 500 m (Hurst 0,64, jordmedel). Kan behöva ses över, och kan tas med i florans växtbetingelser (vatten, exponering, jorddjup) | världen | **öppen** — noterad 29 november, efter växtligheten |
 | — | arter: `genetic_compatibility` är en tärning vid parningen (≈ 0,9 för två godtyckliga djur vid σ = 2) över alla loci, även osynliga; djuren väljer aldrig bort en olämplig partner. Förslag: partnerval på det som syns (storlek, vapen) så att vapnet blir en "magisk egenskap", och samma igenkänning styr vem som anfalls | reproduktionen | **öppen** — egen designskiss (`docs/design-arter.md`) efter predationen och striden |
 | — | ärftliga loci beter sig som släktmarkörer: grundarnas värden sprider brett, mutationen är liten och flaskhalsarna fixerar en linje. `bearer_p` (0239) och `predation` (0240) visade samma mönster; en kostnad på några procent av basalen syns inte på 150 månader | selektionen | **öppen** — gäller alla ärftliga egenskaper |
-| — | parningsradien är 3,0 celler medan mediansteget är 2,06 och p90 är 10,6: ett par kan hoppa förbi varandra inom en tick | reproduktionen | **öppen**, nästa — samma fälla som 0219 löste för terrängen med delsteg |
 | — | flockningen är **inte** problemet: klustringen är 8,5× bättre än slump, bäst uppmätta någonsin, och flockanspråket vinner 48 % av tickarna | ekologin | **besvarad** i 0233 — hypotesen att farten brutit flockningen falsifierad |
 | — | kontroll saknas: vi vet inte om utdöendet vid månad 105 är nytt efter 0226–0232 eller fanns före | ekologin | **öppen** — kräver samma trefrökörning på 0224 |
 | ~~0228~~ | `k_age0`, `k_age1` och `k_ageD` borttagna — den kalenderdrivna åldrandeklockans konstanter | städning | **klart** — bitidentisk |
@@ -3136,6 +3136,32 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Parningens möten efter timticken (0485)
+
+Mätning, utan kodändring (P5 punkt 6, `docs/synens-axlar.md` 10b).
+
+Den öppna raden från dygnstickens tid sa att parningsradien är 3 celler
+medan mediansteget var 2,06 och p90 10,6, så att ett par kunde hoppa förbi
+varandra inom en tick. Med timticken (0398) är stegen 0,7–3,2 celler.
+
+Proben (`runs/p12-python/motessond.py`) räknade varje gång parningens
+avståndsgrind prövades. Den kontrollerade om paret, med linjär relativ
+rörelse från tickens start, varit närmare än radien under ticken.
+`oppen6`, frö 1–3, ett år:
+
+```
+                                  frö 1   frö 2   frö 3
+avståndsprov                       6 046   5 808   2 257
+  inom radien vid tickens slut     5 984   5 679   2 233
+  utanför                             62     129      24
+  varav inom radien under ticken       4       5       4
+```
+
+Ett par passerar varandra inom en tick i 13 av 14 111 prov (0,09 %).
+Raden stängs som besvarad. Beslutet 25 september om händelser längs banan
+gäller inriktningen och står kvar. Om punkt 6 ska byggas för parningens
+skull, eller bara för betet och striden, är en fråga till användaren.
 
 ### cell_idx-brottet från p194 ej återsett (0484)
 

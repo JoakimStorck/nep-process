@@ -658,6 +658,26 @@ parametriserad med `t ∈ [0, 1]`. Kursen väljs fortfarande en gång, vid
    varandra. Med betet längs banan kan striden i stället uppstå där två banor
    möts på samma bete. Det är en egen patch och kommer sist.
 
+### Mötena för parningen efter timticken — *Mätt* (0485)
+
+`runs/p12-python/motessond.py`, `oppen6`, frö 1–3, ett år (8 766 tick),
+efter 0484. Proben prövade varje gång parningens avståndsgrind prövades
+(`_try_mating`) om paret varit närmare än `mating_radius` (3 celler)
+under ticken, räknat med linjär relativ rörelse från tickens start.
+
+```
+                                  frö 1   frö 2   frö 3
+avståndsprov                       6 046   5 808   2 257
+  inom radien vid tickens slut     5 984   5 679   2 233
+  utanför                             62     129      24   (median 4,1–4,5 celler)
+  varav inom radien under ticken       4       5       4
+```
+
+Med timticken passerar ett par varandra inom en tick i 13 av 14 111 prov,
+alltså 0,09 %. Punkt 2 ovan fångar dem, men för parningen är vinsten
+liten. Det som återstår av 10b:s motiv är betet längs banan (punkt 4) och
+striden (punkt 5), som inte är mätta efter timticken.
+
 ### Bete och förflyttning i samma tick — *Mätt*
 
 `runs/bete-och-fart`, `f6-256` frö 1, månad 5–60, 394 827 djurtick,

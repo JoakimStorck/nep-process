@@ -392,7 +392,11 @@ syns i 27–54 %. I ordning, en patch i taget, med mätning efter varje:
    formen (*Förslag*, `docs/metabolismen.md` 3). Synkroniseringen av
    vila och bete (punkt 4 i grunddokumentet) är inte byggd. Kvar: d–e.
 6. **Möten längs banan:** parningen på närmaste avstånd längs
-   budgetens delsträckor.
+   budgetens delsträckor. *Mätt efter timticken (0485):* ett par passerar
+   varandra inom en tick i 13 av 14 111 avståndsprov (0,09 %, tre frön, ett
+   år). Om steget ska byggas för parningen, eller bara för betet och
+   striden, är en fråga till användaren (beslutet 25 september gäller
+   inriktningen).
 7. ~~**Invandring i grupp**~~ (`docs/varldens-skala.md` 5.3): *klart,
    0390*. Mallen och dess flock, där kamraten följer med med sannolikheten
    lika med affiniteten. Födslarna ligger inom bruset, och sammanhållningen
