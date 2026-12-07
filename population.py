@@ -1025,6 +1025,10 @@ class Population:
     _begr_acc_ljus: float = 0.0
     _begr_acc_vatten: float = 0.0
     _begr_acc_n: float = 0.0
+    # Moderns ålder vid varje etablerad avkomma, summerad sedan världsloggens
+    # förra post (0483): generationstiden som medel över intervallet.
+    _gen_acc_alder: float = 0.0
+    _gen_acc_n: int = 0
     # Hur många plantor som passerar varje reproduktionsgrind var för sig.
     # Summan av poolen kan inte skilja en tom median från en annan flaskhals.
     _last_gate_alive: int = 0
@@ -1619,6 +1623,14 @@ class Population:
                 "flora_water_limited_medel": (self._begr_acc_vatten / self._begr_acc_n
                                               if self._begr_acc_n > 0.0 else 0.0),
                 "flora_tillvaxtpass_plantor": float(self._begr_acc_n),
+                # Florans ålder (0483), månader. Generationstiden är moderns
+                # medelålder vid de etableringar som skett sedan förra posten.
+                # Grundarna börjar på noll, så den är för låg tills de
+                # bytts ut.
+                "flora_generationstid": (self._gen_acc_alder / self._gen_acc_n
+                                         if self._gen_acc_n > 0 else 0.0),
+                "flora_etableringar_intervall": int(self._gen_acc_n),
+                **self._florans_alder(),
                 "flora_mean_structure": float(flora_info["flora_mean_structure"]),
                 "flora_cells_occupied": float(flora_info["flora_cells_occupied"]),
                 "flora_per_cell": float(flora_info["flora_per_cell"]),
@@ -1648,6 +1660,8 @@ class Population:
             self._begr_acc_ljus = 0.0
             self._begr_acc_vatten = 0.0
             self._begr_acc_n = 0.0
+            self._gen_acc_alder = 0.0
+            self._gen_acc_n = 0
 
             # Näringskretsloppet. Näringen är modellens bevarade valuta och det
             # som begränsar floran, men den fanns inte i loggen alls — det gick
@@ -4831,6 +4845,8 @@ class Population:
                     ))
             established += 1
             self._last_flora_est_seed_mass += float(seed_m[j])
+            self._gen_acc_alder += float(store.age[mother])
+            self._gen_acc_n += 1
 
         if established > 0 or dispersed_mass > 0.0:
             self._flora_summary_cache = None
@@ -4966,6 +4982,16 @@ class Population:
             left -= take(left)
 
         return float(got_l), float(got_d), float(e_l), float(e_d), self._betesplats
+
+    def _florans_alder(self) -> dict:
+        """Florans ålder i månader (0483): median, p90 och största."""
+        fl = self._flora_slots()
+        if fl.size == 0:
+            return {"flora_alder_median": 0.0, "flora_alder_p90": 0.0, "flora_alder_max": 0.0}
+        a = self.store.age[fl].astype(np.float64)
+        q50, q90 = np.percentile(a, (50.0, 90.0))
+        return {"flora_alder_median": float(q50), "flora_alder_p90": float(q90),
+                "flora_alder_max": float(a.max())}
 
     @staticmethod
     def _flora_quantiles(store, fl) -> dict:
@@ -5285,6 +5311,13 @@ class Population:
         n_takt = self._takt_tick(self.PP.flora_takt_dygn)
         if n_takt == 1 or (self._tick - 1) % n_takt == 0:
             dM_growth_flora, dM_uptake, dM_flora_death = self._growth_system_flora()
+            # Florans ålder (0483, rapportens A10): de levande plantorna åldras
+            # med passets tidssteg, före spridningen, så att moderns ålder vid
+            # fröet räknar passet hon sådde i. Bara loggen läser den.
+            _fl = self._flora_slots()
+            _lev = _fl[self.store.alive[_fl]]
+            self.store.age[_lev] = (self.store.age[_lev].astype(np.float64, copy=False)
+                                    + self._dt_flora()).astype(np.float32)
             flora_established, flora_dispersed_mass = self._dispersal_system_flora()
             self.store.rebuild_spatial_index()
         else:

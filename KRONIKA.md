@@ -2908,6 +2908,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0480~~ | fenotypens `risk_aversion` bort (ingen läsare; locus 9 står kvar); bitlik bana, livsloggen utan nyckeln | städning | **klart**, se nedan |
 | ~~0481~~ | betet skriver bara plantornas slotar; djurens `store.energy` hade två skrivare; bitlik bana | betet, P5 | **klart**, se nedan — felet var latent: 0 av 2,0 miljoner grindanrop läste fel energi |
 | ~~0482~~ | florans mutationsklämma är genetikens `traits_clip` (4,0) i stället för hårdkodade ±2,5 | floran | **klart**, se nedan — 11 % av barnens locus klämdes i första generationen; spridningen +9 %, massan inom bruset |
+| ~~0483~~ | florans ålder i `store.age` och generationstiden i världsloggen; bitlik | floran, instrument | **klart**, se nedan — grundarna står för fröregnet i minst 17 år |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -2916,7 +2917,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | florans jämvikt beror på historien: överfull sådd väljer seg vävnad (struktur 0,69, produktion 38), lugn start behåller snabb (0,58, 50). Konvergerar tillstånden på längre sikt? | floran | **öppen** — funnen i 0272 |
 | — | faunan slår i taket `max_antal` 8 192 när floran får mer föda (0269–0270): körningarna blir dyra (1,5–3 s/tick) och utfallet mäter taket, inte regleringen | faunan | **öppen** — samma regleringsproblem (boom och krasch) som står öppet sedan 0263 |
 | ~~—~~ | vattnet begränsar bara kroppens tillväxt, inte fortplantningen: fröna betalas ur näringsinkomsten och kolpoolen, så rötternas vatten syns inte i fitness | floran | **rättat i 0270** |
-| — | `store.age` räknas bara upp för faunan; floran har ålder noll, och generationstiden går inte att läsa | mätningen | **öppen** — funnen 29 november |
 | ~~—~~ | mätning: kvävebudgeten efter steg 6, `f6-256-utan-fauna` 300 månader med dygnstick (`runs/kvave`) | världen | **klart** — tillförsel = förlust ≈ 140 kg/år, förråd 1,4 g/m², uppehållstid 53 år, upptag 0,45 g/m²·år (en gräsmark kräver 10–30); `docs/geologin-och-vattnet.md` 7.9 |
 | ~~—~~ | mätning: skuggan i jämvikt, `f6-256-utan-fauna` 300 månader med dygnstick (`runs/p265-skugga`) | ljuset | **klart** — produktion 23–26 g/m² och år, ljusfångst 30 % (modellens SLA) och 5 % (Wrights), implicit ε 0,04 och 0,24 g/MJ; produktionen saknar årstid, `docs/vaxternas-livscykel.md` 10.2b |
 | — | florans produktion har ingen årstid: 1,85–2,49 g/m² per månad året runt, lägst vid midsommar, eftersom ljustaket är konstant och ingen resurs följer solen | floran | **öppen** — steg 6.3 ger ljuset årstid; 10.2b |
@@ -3136,6 +3136,39 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Florans ålder och generationstiden i världsloggen (0483)
+
+Instrument, bitlik (TODO 6.2, rapportens A10).
+
+`store.age` räknades bara upp för faunan, så plantorna hade ålder noll,
+och generationstiden gick inte att läsa. Nu åldras de levande plantorna
+med florapassets tidssteg, efter tillväxten och före spridningen.
+Spridningen summerar moderns ålder vid varje etablerad avkomma.
+Världsloggen får fem fält: `flora_generationstid` (moderns medelålder
+vid etableringarna sedan förra posten, månader),
+`flora_etableringar_intervall`, och åldern som median, p90 och största.
+Ingen annan kod läser florans ålder.
+
+**Prövat.** Bitprovet noll skillnad i fyra scenarier mot 0482;
+sluttillståndet och pop- och livsloggen lika. I världsloggen för
+`oppen6-utan-fauna` frö 1, 7 305 tick, är alla gamla fält lika i alla 21
+poster, och de fem nya tillkommer.
+
+**Första läsningen** (samma körning):
+
+```
+år                   1      5      9     13     17
+generationstid (mån)  6,5   51,7   93,6  140,1  184,9
+ålder, median        12,2   60,0  102,1  142,8  134,8
+ålder, största       12,2   60,0  108,1  156,2  204,2
+```
+
+Grundarna börjar på noll och står ännu efter 17 år för det mesta av
+fröregnet: generationstiden följer körningens ålder. Den kan alltså inte
+läsas förrän grundarna bytts ut. Röterisken ger vedartade plantor en
+förväntad livslängd på omkring 200 år (0295), så det kräver
+150-årskörningarna.
 
 ### Florans mutationsklämma är genetikens (0482)
 

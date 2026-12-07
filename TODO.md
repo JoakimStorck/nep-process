@@ -918,7 +918,6 @@ finns i krönikan.
 
 ### 6.2 Små rättelser, oberoende av paketen
 
-- Floran har ingen ålder i `store.age` (rapportens A10).
 - Etableringens trängsel räknar en annan storhet än upptaget
   (`vaxternas-livscykel.md` 12).
 - Riskbedömningen läser motpartens arvsmassa.

@@ -1427,8 +1427,11 @@ mekanismen, inte en brist i miljön: i en verklig växt begränsar vattnet
 fotosyntesen och därmed hela kolbudgeten, även fröna.
 
 *Övrigt:* 83 % av plantorna överlever ett år, och 11 % får minst en rekryt.
-`store.age` räknas bara upp för faunan, så floran har ålder noll i store:n,
-och generationstiden går inte att läsa där.
+`store.age` räknades bara upp för faunan. Sedan 0483 åldras plantorna
+med florapasset, och världsloggen bär `flora_generationstid` (moderns
+medelålder vid etableringarna) och åldersfördelningen. Grundarna börjar
+på noll och dominerar fröregnet i minst 17 år, så generationstiden går
+att läsa först i långa körningar.
 
 **Kandidater:**
 
