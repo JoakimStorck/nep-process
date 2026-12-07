@@ -2927,6 +2927,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0499~~ | groningens tal ur källorna (Tb 6 °C, θHT 40 MPa·°C·d, σ 0,3, Ψb50 ärftligt −2,0 till −0,4, efterkantsmognaden ur Meyer & Allen 2009) och besluten om Tb, k = 0 och månadsklasser | P13, förslag, beslut | **klart**, se nedan |
 | ~~0500~~ | källorna för dvalan under bladverk registrerade (Evers 2006, Mollard 2014, Válio 2001, Hoyle 2023, Carrié 2023, Batlla 2014); k ≈ 0,3–1,1 MPa per enhet bladtäckning genom en kedja, G1 byggs med k = 0 | P13, källor | **klart**, se nedan |
 | ~~0501~~ | fröbanken och groningen (F2+G1): täta arrayer [cell, kull, S=5], groning ur hydrotermisk tid i ett rutnät av trösklar, sammanslagning efter massa (regel D) efter att medelmassan gav falskt urval för små frön; 40 år inom spännvidden mot F1 år 25–40 | P13, dynamik | **klart**, se nedan |
+| ~~0502~~ | inget frö gror i hav eller under sjöns yta; fröna ligger kvar och dör i banken, och kan gro om vattnet sjunker | P13, dynamik | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3152,6 +3153,32 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Inget frö gror i vatten (0502)
+
+I 0501 hade en cell i hav eller under sjöns yta en vattenmättad yta, Ψ = 0,
+och gav full groningsprogress. Frön som landade där grodde och prövade
+etableringen. Användaren 7 december: frön som landar i sjö eller hav kan
+inte gro, men ett frö som hamnar på land när vattnet sjunker kan antagligen
+gro.
+
+`hydro.groningens_summor` ger nu sådana celler ingen progress, bara
+mognad. Villkoret prövas varje timme på vattenståndet. Fröna ligger kvar i
+banken och dör med dess dödlighet, som förna i cellen. Sjunker vattnet under
+`submerged_threshold` kan de gro.
+
+Fröna flyttas inte av vattnet. Spridning med strömmar och floder
+(hydrokori, som kokosnöten) finns inte; den vore en egen mekanism.
+
+**Mätt:**
+- Rökprovet godkänt, drift 7e-10. Flora 15 401 plantor mot 15 467 i
+  0501:s rökprov.
+- Tio år i `oppen6-256-utan-fauna`, frö 1, mot 0501 ur ett referensträd
+  (`runs/p13-f2/vatten.py`). Inga celler stod under vatten vid årsskiftena,
+  så skillnaden kommer ur tillfälligt översvämmade celler under året. Vid år
+  10 var det 483 128 plantor mot 481 870 (+0,3 %) och 30,09 miljoner frön
+  mot 30,15.
+- Hur många celler som översvämmas under året är inte mätt.
 
 ### Fröbanken och groningen, F2 och G1 (0501)
 

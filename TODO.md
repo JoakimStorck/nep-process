@@ -859,7 +859,7 @@ bygg.
 4. ~~**F2 och G1 tillsammans**~~: *klart i 0501* (floran 4.1). Fröbanken
    `[cell, kull, S]` med S = 5, sammanslagningen efter massa (regel D,
    `rapporter/2026-12-07-frobankens-sammanslagning.md`), groningen ur ett
-   rutnät av trösklar. Öppet: frön i vatten gror som på land; årsklassernas
+   rutnät av trösklar. Öppet: årsklassernas
    sammanslagning är inte mätt; S prövas igen med B1.
 5. **Dvalan under bladverk (k).** Eget steg när en kvantitativ källa är
    läst (beslut 4; källorna i `refs/README.md` §17).

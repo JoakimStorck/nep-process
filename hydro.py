@@ -601,9 +601,12 @@ def groningens_summor(deficit, jord_id, tew_j, psi_tab, T_air, T_off, Tb, TL,
     och mognadens termiska tid `mognad_sum[i] += max(0, T − TL) · dygn`.
 
     Ψ_yta är ytskiktets vattenpotential ur underskottet D, uppslagen i
-    jordartens tabell över D/TEW (`jordar.ytans_psi_tabell`). En cell under
-    vatten har vattenmättad yta, Ψ = 0. T är cellens lufttemperatur, årstiden
-    plus höjdens modifierare.
+    jordartens tabell över D/TEW (`jordar.ytans_psi_tabell`). T är cellens
+    lufttemperatur, årstiden plus höjdens modifierare.
+
+    I hav och under sjöns yta gror inget frö (0502): cellen får ingen
+    progress, bara mognad. Fröna där ligger kvar i banken och dör med dess
+    dödlighet; sjunker vattnet under `submerged_thr` kan de gro.
 
     Summorna nollställs aldrig; fröbanken läser skillnaden mot sitt förra
     värde. Världen är enda skrivaren.
@@ -618,21 +621,20 @@ def groningens_summor(deficit, jord_id, tew_j, psi_tab, T_air, T_off, Tb, TL,
         if T <= Tb:
             continue
         if sea[i] or (lake_id[i] >= 0 and water[i] > submerged_thr):
-            psi = 0.0
+            continue
+        j = jord_id[i]
+        u = deficit[i] / tew_j[j]
+        if u < 0.0:
+            u = 0.0
+        elif u > 1.0:
+            u = 1.0
+        x = u * m
+        q = int(x)
+        if q >= m:
+            psi = psi_tab[j, m]
         else:
-            j = jord_id[i]
-            u = deficit[i] / tew_j[j]
-            if u < 0.0:
-                u = 0.0
-            elif u > 1.0:
-                u = 1.0
-            x = u * m
-            q = int(x)
-            if q >= m:
-                psi = psi_tab[j, m]
-            else:
-                f = x - q
-                psi = psi_tab[j, q] + f * (psi_tab[j, q + 1] - psi_tab[j, q])
+            f = x - q
+            psi = psi_tab[j, q] + f * (psi_tab[j, q + 1] - psi_tab[j, q])
         w = (T - Tb) * dygn
         # Trösklarna står i fallande ordning; den lägsta får progress först.
         for k in range(K - 1, -1, -1):

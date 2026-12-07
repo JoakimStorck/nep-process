@@ -1450,8 +1450,8 @@ och ensam skriver:
   trösklar ψ_k (−0,1 till −2,85 MPa) när Ψ_yta > ψ_k och T > Tb = 6 °C;
 - `World.mognad_summa[c]` += (T − T_L) · Δt över T_L = 10 °C.
 
-T är luftens temperatur med cellens förskjutning. En cell under vatten har
-Ψ = 0. Summorna nollställs aldrig; fröbanken läser skillnaden mot sina egna
+T är luftens temperatur med cellens förskjutning. En cell i hav eller
+under sjöns yta får ingen progress, bara mognad (0502). Summorna nollställs aldrig; fröbanken läser skillnaden mot sina egna
 förra värden (floran 4).
 
 **Vad som inte görs nu:**

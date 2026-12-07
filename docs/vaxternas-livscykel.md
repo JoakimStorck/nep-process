@@ -503,6 +503,13 @@ dragningar är oförändrade. Mognaden räknas på bara temperaturen; ytskiktet
 når inte de torra värden (−400 till −150 MPa) som Bair m.fl. mätte på.
 Talen kommer från en vinterannuell; modellens plantor är fleråriga.
 
+**Vatten (0502).** I hav och under sjöns yta gror inget frö: cellen får
+ingen progress i världens summor, bara mognad. Fröna ligger kvar och dör
+med bankens dödlighet, som förna i cellen. Sjunker vattnet under
+`submerged_threshold` får cellen progress igen, och fröna kan gro. Före
+0502 hade en cell under vatten Ψ = 0 och gav full progress. Fröna flyttas
+inte av vattnet; spridning med strömmar och floder (hydrokori) finns inte.
+
 **Budgeten.** Bankens massa gånger fröets näringshalt är en pool i
 invariantsvitens näringsbalans (`in_frobank`). Massan går moderns pool →
 banken → förnan eller plantan. Rökprovet: drift 3e-10.
@@ -539,9 +546,6 @@ medel över fröna, halva spännvidden inom parentes (`runs/p13-f2/analys.py`).
   samtidigt på en belastad maskin.
 
 **Öppet:**
-- Frön som landar i sjö eller hav behandlas som på land: under vatten är
-  Ψ = 0, och de gror och prövar etableringen. Så var det före 0501 också;
-  förslaget i 10.13 sade felaktigt att de blev förna.
 - Årsklasserna slår ihop tolv månaders mödrar; hur många som ryms är inte
   mätt.
 
