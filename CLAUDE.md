@@ -163,6 +163,12 @@ vid sidan av.
   läggs villkoret till i kärnans urval (`SPEC`) så att djuret går genom
   Python. Instrument lindar inte de metoderna utan hakar i
   `agent.ANSPRAKENS_KROKAR` (0456).
+- Sinnenas cacheväg har två vägar sedan 0459: `Agent.build_inputs`
+  (`_build_inputs_from_cache`) **äger semantiken**, och
+  `Population._sinnenas_cachevag` ska ge samma resultat bitvis;
+  `runs/takter/sinnekoll.py` jämför dem. Nätets indata ligger i
+  `FaunaTabell.X`, och `obs_trace` och `_h` är vyer i djurets rad där:
+  den som tilldelar dem skriver i raden.
 - **CPythons `math.hypot` är inte C-bibliotekets**, och numba använder
   C-bibliotekets: sista biten skiljer i 0,15 % av fallen. En kärna som
   ska vara bitlik med Python använder `anspravk_karna._hypot`.
