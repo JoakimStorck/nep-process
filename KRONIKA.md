@@ -2892,6 +2892,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0463~~ | flockens relation som kanttabell (E4d, lagringen): `_flock` och `_flock_sett` i block per rad i faunans tabell med insättningsordningen som löpande tal, vyer med ordbokens metoder; flockminnets flagga, följandets kandidater och par läses ur blocken i svep; bitlik | lagring, P12 E4d | **klart**, se nedan — 3 000 djur 204,4 → 211,9 ms/tick (+3,7 %) vid tick 200–240, före kärnorna |
 | ~~0464~~ | grannarnas flockslinga i kärna över kanttabellen (`flock_karna.py`): affiniteten, var kamraten sågs, kontakten, flockens kurs och häckningsfasens dragning; `_flock_t` som kolumn; bitlik | prestanda, P12 E4d | **klart**, se nedan — 3 000 djur 211,5 → 207,6 ms/tick (−1,8 %), sinnena 31,2 → 25,0 |
 | ~~0465~~ | det hörda ropet i anspråkskärnan: avsändarens affinitet ur flockens kanttabell, ropet som grannminne och sällskapsmål; djuren med ett hört rop går inte längre genom Python (29,2 → 14,9 % av djurticken); bitlik | prestanda, P12 E5 | **klart**, se nedan — 3 000 djur 207,5 → 198,9 ms/tick (−4,1 %), beslutet 51,3 → 38,9 |
+| ~~0466~~ | parningsläget i anspråkskärnan: partnern ur synrundan, driften gånger närheten, `_mate_search`, och parningstermerna i en array som passet gör till `last_mate_terms`; genom Python 14,9 → 4,4 % av djurticken; bitlik | prestanda, P12 E5 | **klart**, se nedan — 3 000 djur 201,0 → 188,8 ms/tick (−6,0 %), beslutet 39,5 → 28,7 |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3128,6 +3129,43 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Parningsläget i anspråkskärnan (0466)
+
+P12, djuren som går genom Python i beslutspasset. Prestanda, bitlik.
+
+**Ändringen.** Djuren i parningsläge (11,1 % av djurticken efter 0465)
+gick genom `_plan_fore_valet`. Kärnan gör nu det `_evaluate_local_agent_drives`
+och parningens nivå i `_samla_anspravk` gör:
+- partnern är grannen ur synrundan om den också är i parningsläge och har
+  den andra rollen (`_bearare`), båda lästa ur tabellen;
+- anspråkets styrka är `styrning.parningsdrift` (tiden sedan beredskapen,
+  massöverskottet över den våta `max(M_min, M_repro_min)`, reservandelen
+  som `Body.reserve_frac`) gånger `styrning.narhet`, bäringen mot partnern;
+- utan partner: `_mate_search` och termerna för "ensam";
+- anspråket läggs också för den vilande, som i Python; valet filtrerar
+  bort det.
+Parningstermerna (`last_mate_terms`, 0233) skrivs i en array (`MT`, i
+`anspravk_karna.MT_NAMN`:s ordning) och passet bygger ordboken för
+kärnans djur i parningsläge. Fyra nya parametrar (`_P_MREQ`, `_P_RTAU`,
+`_P_ARANGE`, `_P_MRAD`) och kroppens massor och reservtak som kolumner i
+kärnans karta; parningsläget läses ur tabellens kolumn i stället för per
+djur.
+
+**Prövat.** `anspravkkoll.py` (anspråken, raderna och `last_mate_terms`):
+`oppen6` 2 280 djurtick, kärnan 2 224; 3 000 djur 24 878 djurtick,
+kärnan 23 771, varav 20 parningsanspråk med partner och omkring 2 700
+djurtick i parningsläge utan; inga fel. `parkoll.py` 2 000 tick utan fel.
+Bitprovet noll skillnad i fyra scenarier mot 0465; sluttillståndet och
+pop- och livsloggen lika.
+
+**Utfall** (3 000 djur, tick 200–240, mot 0465 växelvis två omgångar):
+201,0 → 188,8 ms per tick (−6,0 %), beslutspasset 39,5 → 28,7 ms. Genom
+Python går nu omkring 4,4 %: självt rovdjur 2,6 %, flockminnet 1,9 %.
+
+**Förbehåll.** Parningsanspråk med partner är sällsynta (20 av 24 878
+prövade djurtick), så den grenen är prövad på få fall; bitprovet täcker
+banan i fyra scenarier.
 
 ### Det hörda ropet i anspråkskärnan (0465)
 

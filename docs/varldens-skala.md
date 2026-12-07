@@ -1495,6 +1495,10 @@ Nästa steg i ordning:
    Djuren genom Python i beslutspasset 29,2 → 14,9 % av djurticken;
    −4,1 % med 3 000 djur. Kvar: parningsläget (11,1 %), självt rovdjur
    (2,6 %), flockminnet (1,9 %).
+   **Parningsläget i anspråkskärnan** (*Byggt* 0466): partnern, driften
+   gånger närheten, `_mate_search`, och parningstermerna i en array som
+   passet gör till `last_mate_terms`. Genom Python 14,9 → 4,4 %; −6,0 %
+   med 3 000 djur, beslutspasset 39,5 → 28,7 ms.
 
 **Läget 7 december** — *Mätt* (3 000 grundare i `oppen6-256`, 3 063
 djur, `runs/takter/passtid.py`, efter 0457, 30 tick efter 20 tick

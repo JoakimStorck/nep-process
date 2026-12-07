@@ -794,8 +794,9 @@ och med sluttillståndet bitvis.
    grannarnas flockslinga i kärna, 0464 (−1,8 %). Djuren som går genom
    Python i beslutspasset, mätt per skäl efter 0464: hört rop 15,6 %,
    parningsläge 11,1 %, självt rovdjur 2,6 %, flockminne 1,9 %. Ropet i
-   kärnan, 0465 (29,2 → 14,9 %, −4,1 %). *Nästa:* parningsläget, sedan
-   resten av sinnespasset (grannarna, synrundan och sektorpercepten) och
+   kärnan, 0465 (29,2 → 14,9 %, −4,1 %). Parningsläget i kärnan, 0466
+   (14,9 → 4,4 %, −6,0 %); kvar genom Python: självt rovdjur 2,6 %,
+   flockminnet 1,9 %. *Nästa:* resten av sinnespasset (grannarna, synrundan och sektorpercepten) och
    budgetens mål (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger

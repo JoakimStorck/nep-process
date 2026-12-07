@@ -589,11 +589,20 @@ _P_MREPRO = _P_ANSP + 10
 _P_BSYNC = _P_ANSP + 11
 # Häckningsfasens dragning mot flocken (0464).
 _P_BPULL = _P_ANSP + 12
-_NPAR = _P_ANSP + 13
+# Parningens anspråk (0466): massan som krävs, våt (`max(M_min,
+# M_repro_min)`), motivationens tidskonstant, och närhetens gränser
+# (`attack_range`, `mate_search_radius`).
+_P_MREQ = _P_ANSP + 13
+_P_RTAU = _P_ANSP + 14
+_P_ARANGE = _P_ANSP + 15
+_P_MRAD = _P_ANSP + 16
+_NPAR = _P_ANSP + 17
 _ANSP_R = np.zeros(ak.NR, dtype=np.int64)
 _ANSP_R[ak.R_SOC] = _P_SOC
 _ANSP_R[ak.R_DIET] = _P_DIET
 _ANSP_R[ak.R_HUNT_EFF:ak.R_COLD + 1] = np.arange(_P_ANSP, _P_ANSP + 10)
+_ANSP_R[ak.R_MREQ:ak.R_MRAD + 1] = np.arange(_P_MREQ, _P_MRAD + 1)
+_ANSP_R[ak.R_ECAP] = _PK0 + kk.P_E_CAP_PER_M
 assert ak.R_COLD - ak.R_HUNT_EFF == 9
 _ANSP_Q = np.zeros(ak.NQ, dtype=np.int64)
 for _q, _k in (
@@ -621,7 +630,12 @@ for _q, _k in (
         (ak.Q_SS_CY, _ft_mod.K_SS_CY), (ak.Q_SS_HX, _ft_mod.K_SS_HX),
         (ak.Q_SS_HY, _ft_mod.K_SS_HY),
         (ak.Q_HORT_X, _ft_mod.K_HORT_X), (ak.Q_HORT_Y, _ft_mod.K_HORT_Y),
-        (ak.Q_HORT_ID, _ft_mod.K_HORT_ID)):
+        (ak.Q_HORT_ID, _ft_mod.K_HORT_ID),
+        (ak.Q_BM, _ft_mod.KB0 + kk.S_M), (ak.Q_BM_FAST, _ft_mod.KB0 + kk.S_M_FAST),
+        (ak.Q_BM_SLOW, _ft_mod.KB0 + kk.S_M_SLOW),
+        (ak.Q_RES_CAP, _ft_mod.KB0 + kk.S_RES_CAP),
+        (ak.Q_REPRO_CD, _ft_mod.K_REPRO_CD_S),
+        (ak.Q_MATING, _ft_mod.K_MATING_MODE), (ak.Q_BEARARE, _ft_mod.K_BEARARE)):
     _ANSP_Q[_q] = _k
 del _q, _k
 assert (bk.X_REF, bk.X_HIND, bk.X_VIKT, bk.X_MARG, bk.X_RACK, bk.X_NPROV,
@@ -6794,8 +6808,7 @@ class Population:
             BAL = np.ascontiguousarray(
                 _ph.balens_langd_m(np.maximum(1e-6, Mw)), dtype=np.float64)
             IDS = np.fromiter((a.id for a in alive), dtype=np.int64, count=n)
-            MM = np.fromiter((a._mating_mode for a in alive), dtype=np.bool_,
-                             count=n)
+            MM = FT[rr, _ft_mod.K_MATING_MODE] != 0.0
             # Flockminnet finns (båda ordböckerna icke-tomma), ur kanterna
             # (0463).
             _FB = self.ft.FB
@@ -6813,12 +6826,24 @@ class Population:
             C[ak.C_KOD_TERMO] = bk.KOD["termoreglering"]
             C[ak.C_KOD_FLOCK] = bk.KOD["flock"]
             C[ak.C_KOD_SALLSKAP] = bk.KOD["sällskap"]
+            C[ak.C_LEAN_DM] = _ph.LEAN_DM_FRAC
+            C[ak.C_E_GLY] = _ph.E_GLYCOGEN_J_PER_KG
+            C[ak.C_E_LIP] = _ph.E_LIPID_J_PER_KG
+            C[ak.C_NIVA_PARNING] = styrning.NIVA_PARNING
+            C[ak.C_KOD_PARNING] = bk.KOD["parning"]
+            MT = np.empty((n, ak.NMT), dtype=np.float64)
             ak.anspravk_kernel(
                 FT, P, rr, _ANSP_Q, _ANSP_R, C, tloc, hunger, BAL, IDS, MM, FM,
                 np.ascontiguousarray(st.alive[:ns], dtype=np.bool_),
                 np.ascontiguousarray(st.kind[:ns]),
                 np.ascontiguousarray(st.id[:ns]), rad_av_slot, A, nA, SPEC,
-                _FB.ID, _FB.W, _FB.OF)
+                _FB.ID, _FB.W, _FB.OF, MT)
+            # Parningstermerna som `_samla_anspravk` lämnar dem (0233, 0466).
+            _mt = np.flatnonzero((MT[:, ak.MT_FINNS] != 0.0) & ~SPEC)
+            if _mt.size:
+                _namn = ak.MT_NAMN
+                for i, rad_mt in zip(_mt.tolist(), MT[_mt, :ak.MT_FINNS].tolist()):
+                    alive[i].last_mate_terms = dict(zip(_namn, rad_mt))
         KOD = bk.KOD
         tl = tloc.tolist()
         hl = hunger.tolist()
@@ -6883,6 +6908,11 @@ class Population:
                                   float(a.pheno.M_repro_min)) * LEAN_DM_FRAC
             P[r, _P_BSYNC] = float(getattr(a.pheno, "breed_sync", 0.0))
             P[r, _P_BPULL] = float(getattr(a.pheno, "breed_pull", 0.0))
+            P[r, _P_MREQ] = max(float(a.AP.M_min),
+                                float(getattr(a.pheno, "M_repro_min", 0.0)))
+            P[r, _P_RTAU] = float(a.AP.repro_motivation_tau)
+            P[r, _P_ARANGE] = float(a.AP.attack_range)
+            P[r, _P_MRAD] = float(a.AP.mate_search_radius)
             FT[r, _ft_mod.K_PAR_OK] = 1.0
         return P
 

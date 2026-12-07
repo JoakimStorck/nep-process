@@ -8,7 +8,6 @@ pekar ut de andra (`SPEC`), som passet låter gå genom
 `_plan_fore_valet` som förut.
 
 Ett djur går genom Python när något av det här gäller:
-- det är i parningsläge (`last_mate_terms` är en ordbok);
 - det ser en artfrände som kan vara hot eller byte, eller som inte är
   med i passet;
 - det har ett flockminne (`_flock_sett`) och ser ingen artfrände eller
@@ -22,6 +21,12 @@ Det hörda ropet (`_hort`) räknas här sedan 0465: avsändarens affinitet
 slås upp i flockens kanttabell (`FB_ID`, `FB_W`, `FB_OF`), ropet blir
 grannminne åt flocken och mål åt sällskapet, och det glöms när djuret ser
 en artfrände eller når platsen.
+
+Parningsläget räknas här sedan 0466: partnern är grannen ur synrundan om
+den också är i parningsläge och har den andra rollen (bärare eller
+inte), och anspråket bär driften (`styrning.parningsdrift`) gånger
+närheten. Parningstermerna (`last_mate_terms`) skrivs i `MT`, och passet
+bygger ordboken ur dem.
 
 Kärnan skriver det `_plan_fore_valet` skriver: grannminnet (`_nb_mem`),
 sällskapsbehovet, det hörda ropet och `_mate_search`. Kolumner som Python lämnar orörda
@@ -51,19 +56,29 @@ from numba import njit
  Q_SVALT, Q_TB,
  Q_VG_N, Q_VG_X, Q_VG_Y,
  Q_SS_N, Q_SS_CX, Q_SS_CY, Q_SS_HX, Q_SS_HY,
- Q_HORT_X, Q_HORT_Y, Q_HORT_ID) = range(44)
-NQ = 44
+ Q_HORT_X, Q_HORT_Y, Q_HORT_ID,
+ Q_BM, Q_BM_FAST, Q_BM_SLOW, Q_RES_CAP, Q_REPRO_CD, Q_MATING, Q_BEARARE) = range(51)
+NQ = 51
 
 # --- Parametrarna (R) -------------------------------------------------------
 (R_SOC, R_DIET, R_HUNT_EFF, R_HUNT_EXP, R_THREAT_MIN, R_PRED_MIN, R_MEM_LIM,
- R_RF, R_SB_TAU, R_TB_MIN, R_TB_SET, R_COLD) = range(12)
-NR = 12
+ R_RF, R_SB_TAU, R_TB_MIN, R_TB_SET, R_COLD,
+ R_MREQ, R_RTAU, R_ARANGE, R_MRAD, R_ECAP) = range(17)
+NR = 17
 
 # --- Konstanterna (C) -------------------------------------------------------
 (C_DT, C_DYGN, C_LU, C_NIVA_SVALT, C_NIVA_NEDKYLNING, C_NIVA_VARDAG,
  C_KOD_SVALT, C_KOD_NEDKYLNING, C_KOD_FODOSOK, C_KOD_TERMO, C_KOD_FLOCK,
- C_KOD_SALLSKAP) = range(12)
-NC = 12
+ C_KOD_SALLSKAP,
+ C_LEAN_DM, C_E_GLY, C_E_LIP, C_NIVA_PARNING, C_KOD_PARNING) = range(17)
+NC = 17
+
+# Parningstermerna i `MT` (0466), i `last_mate_terms`:s ordning; `MT_FINNS`
+# är 1 när djuret var i parningsläge och termerna är skrivna.
+MT_NAMN = ("n", "t_beredd", "massoverskott", "reservandel", "drift", "narhet",
+           "dist", "styrka", "ensam", "d_inom3", "d_3_5", "d_5_8", "d_over8")
+MT_FINNS = len(MT_NAMN)
+NMT = MT_FINNS + 1
 
 # Anspråkets fält, som `beslut_karna.A_*`.
 A_KOD, A_NIVA, A_STYRKA, A_BARING, A_THRUST_MIN, A_EXPL_MULT = range(6)
@@ -181,7 +196,7 @@ def _lagg(A, nA, i, kod, niva, st, baring, tmin, emult):
 @njit(cache=True)
 def anspravk_kernel(T, P, rr, Q, R, C, TLOC, HUNGER, BAL, IDS, MM, FM,
                     s_alive, s_kind, s_id, rad_av_slot, A, nA, SPEC,
-                    FB_ID, FB_W, FB_OF):
+                    FB_ID, FB_W, FB_OF, MT):
     """
     Anspråken för djuren på raderna `rr` (se modulens text).
 
@@ -192,7 +207,8 @@ def anspravk_kernel(T, P, rr, Q, R, C, TLOC, HUNGER, BAL, IDS, MM, FM,
     `s_id` är storens arrayer och `rad_av_slot` raden för djuret i en slot
     (−1 om sloten inte hör till ett djur i passet). `FB_ID`, `FB_W` och
     `FB_OF` är flockens kanttabell (`fauna_tabell.Flockblock`): id, affinitet
-    och ordningstalet i `_flock` (0 = kanten finns inte där).
+    och ordningstalet i `_flock` (0 = kanten finns inte där). `MT` får
+    parningstermerna (`MT_NAMN`) för djuren i parningsläge.
 
     Skriver anspråken i `A` (djur × anspråk × fält) med antalet i `nA`, och
     `SPEC[i] = True` för de djur som ska gå genom `_plan_fore_valet`; för
@@ -209,6 +225,7 @@ def anspravk_kernel(T, P, rr, Q, R, C, TLOC, HUNGER, BAL, IDS, MM, FM,
         r = rr[i]
         nA[i] = 0
         SPEC[i] = False
+        MT[i, MT_FINNS] = 0.0
         x = T[r, Q[Q_X]]
         y = T[r, Q[Q_Y]]
         head = T[r, Q[Q_HEAD]]
@@ -240,7 +257,7 @@ def anspravk_kernel(T, P, rr, Q, R, C, TLOC, HUNGER, BAL, IDS, MM, FM,
         nb_ = np.int64(T[r, Q[Q_SEK_NB]])
         nc_ = np.int64(T[r, Q[Q_SEK_NC]])
         na_ = np.int64(T[r, Q[Q_SEK_NANG]])
-        sp = okand or MM[i]
+        sp = okand
         if nb_ < 0 or nc_ < 0 or na_ < 0:
             sp = True
         if nb_ > 0 and nc_ > 0 and na_ > 0 and (nc_ != nb_ or na_ < nb_):
@@ -401,6 +418,69 @@ def anspravk_kernel(T, P, rr, Q, R, C, TLOC, HUNGER, BAL, IDS, MM, FM,
         if har_varme and ned > 0.0:
             _lagg(A, nA, i, C[C_KOD_NEDKYLNING], C[C_NIVA_NEDKYLNING], ned,
                   bias_varme, 0.60, 0.30)
+
+        # --- Parningen (0466; `_evaluate_local_agent_drives` och nivå 5) ----
+        # Räknas också för den vilande, som i `_samla_anspravk`; valet
+        # filtrerar bort anspråket.
+        if MM[i]:
+            mate = (det >= 0 and T[det, Q[Q_MATING]] != 0.0
+                    and (T[r, Q[Q_BEARARE]] != 0.0)
+                    != (T[det, Q[Q_BEARARE]] != 0.0))
+            if mate:
+                dx = T[det, Q[Q_X]] - x
+                dy = T[det, Q[Q_Y]] - y
+                d2 = dx * dx + dy * dy
+                dist = math.sqrt(d2) if d2 > 0.0 else 0.0
+                err = _signed_angle(math.atan2(dy, dx) - head)
+                mreq = P[r, R[R_MREQ]]
+                # `Body.M_lean_wet`, `Body.reserve_frac`.
+                Ml = T[r, Q[Q_BM]] / C[C_LEAN_DM]
+                rc = T[r, Q[Q_RES_CAP]]
+                cap = rc if rc != 0.0 else P[r, R[R_ECAP]]
+                Ecap = cap * (Ml if Ml > 1e-9 else 1e-9)
+                if Ecap <= 1e-9:
+                    resf = 0.0
+                else:
+                    rq = (T[r, Q[Q_BM_FAST]] * C[C_E_GLY]
+                          + T[r, Q[Q_BM_SLOW]] * C[C_E_LIP]) / Ecap
+                    resf = 0.0 if rq < 0.0 else (1.0 if rq > 1.0 else rq)
+                mov = (Ml - mreq) / _pmax(mreq, 1e-9)
+                # `styrning.parningsdrift`.
+                tb = _pmax(0.0, -T[r, Q[Q_REPRO_CD]])
+                tf = tb / (tb + _pmax(P[r, R[R_RTAU]], 1e-9))
+                drift = tf * _pmin(_clamp(mov, 0.0, 1.0), _clamp(resf, 0.0, 1.0))
+                # `styrning.narhet`.
+                d_ak = P[r, R[R_ARANGE]]
+                d_no = P[r, R[R_MRAD]]
+                if dist <= d_ak:
+                    nar = 1.0
+                elif dist >= d_no:
+                    nar = 0.0
+                else:
+                    nar = (d_no - dist) / _pmax(d_no - d_ak, 1e-9)
+                st = drift * nar
+                MT[i, 0] = 1.0
+                MT[i, 1] = _pmax(0.0, -T[r, Q[Q_REPRO_CD]])
+                MT[i, 2] = mov
+                MT[i, 3] = resf
+                MT[i, 4] = drift
+                MT[i, 5] = nar
+                MT[i, 6] = dist
+                MT[i, 7] = st
+                MT[i, 8] = 0.0
+                MT[i, 9] = 1.0 if dist <= 3.0 else 0.0
+                MT[i, 10] = 1.0 if 3.0 < dist <= 5.0 else 0.0
+                MT[i, 11] = 1.0 if 5.0 < dist <= 8.0 else 0.0
+                MT[i, 12] = 1.0 if dist > 8.0 else 0.0
+                MT[i, MT_FINNS] = 1.0
+                _lagg(A, nA, i, C[C_KOD_PARNING], C[C_NIVA_PARNING], st,
+                      _clamp(err / math.pi, -1.0, 1.0), 0.95, 0.0)
+            else:
+                for j in range(MT_FINNS):
+                    MT[i, j] = 0.0
+                MT[i, 8] = 1.0
+                MT[i, MT_FINNS] = 1.0
+                T[r, Q[Q_MATE_SEARCH]] = 1.0
 
         if vilar:
             continue
