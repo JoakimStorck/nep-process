@@ -1634,7 +1634,19 @@ def establish_p(provision, crowd):
     Etableringssannolikhet ur fröets förråd. Hillfunktion med exponent 2, så
     att optimum finns och ligger på halvmättnaden. Skalär eller array.
     """
-    h = ESTABLISH_HALF * np.exp(ESTABLISH_CROWD * np.maximum(0.0, crowd))
+    return establish_p_ur_halv(provision, establish_halv(crowd))
+
+
+def establish_halv(crowd):
+    """
+    Etableringens halvmättnad i målcellen, ur cellens anspråkade area. Beror
+    bara på cellen, så spridningen räknar den en gång per cell (0475).
+    """
+    return ESTABLISH_HALF * np.exp(ESTABLISH_CROWD * np.maximum(0.0, crowd))
+
+
+def establish_p_ur_halv(provision, h):
+    """`establish_p` med halvmättnaden `h` (`establish_halv`) given."""
     pr = np.maximum(0.0, provision)
     return (pr * pr) / (pr * pr + h * h)
 

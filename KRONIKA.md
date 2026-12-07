@@ -2901,6 +2901,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0472~~ | fem döda fält bort: `flee_radius`, `attack_energy_gain`, `store.sense_radius`, `store.sense_rate`, `store.flood_tolerance`; bitlik | städning | **klart**, se nedan |
 | ~~0473~~ | profilen vid 1024² efter planeten (P8 steg 1): ticken 7,3 s, 90 % fröspridningen över alla frön; uppstarten ~450 s, terrängen på klotet räknad två gånger | mätning, P8 | **klart**, se nedan — följd: P8 steg 4 först |
 | ~~0474~~ | landningsplatsen räknas bara för fröna som etablerar sig; bitlik | prestanda, P8 | **klart**, se nedan — 256² spridningen 1 195 → 909 ms per pass, ticken −21 % |
+| ~~0475~~ | spridningsskalan per moder och etableringens halvmättnad per cell i stället för per frö; bitlik | prestanda, P8 | **klart**, se nedan — profilen 932 → 810 ms per pass; väggklockan inom bruset, mäts om |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3133,6 +3134,31 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Spridningsskalan per moder och halvmättnaden per cell (0475)
+
+P8, prestanda, bitlik.
+
+I spridningspasset räknades två uttryck för vart och ett av omkring två
+miljoner frön per veckopass (256²), fast de beror på mindre:
+- `dispersal_scale` beror bara på modern (vuxenmassan, apparaten,
+  fröets massa) och räknas nu per moder och indexeras till fröna;
+- etableringens halvmättnad, `ESTABLISH_HALF · exp(ESTABLISH_CROWD ·
+  trängsel)`, beror bara på målcellen och räknas nu per cell.
+`phenotype.establish_p` äger fortfarande formeln, delad i
+`establish_halv` (cellens halvmättnad) och `establish_p_ur_halv`.
+
+**Prövat.** Båda formerna på verkliga plantor ur fem pass, 19 miljoner
+frön, gav noll bitskillnader. Bitprovet noll skillnad i fyra scenarier mot
+0474.
+
+**Utfall.** Isolerat med två miljoner frön: skalan 173 → 2 ms, chansen 153
+→ 115 ms per pass. Profilen på samma pass (`oppen6-256-utan-fauna`, fyra
+pass): 932 → 810 ms (−13 %), där skalan försvinner och chansen går 202 →
+125 ms. **Väggklockan avgör det inte:** med sex florakörningar på maskinen
+var bruset ±10 % mellan körningar (referensen 776–946 ms per pass, den nya
+koden 723–891), också med båda körningarna samtidigt. Mäts om på ledig
+maskin.
 
 ### Landningsplatsen bara för fröna som etablerar sig (0474)
 

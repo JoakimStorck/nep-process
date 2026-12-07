@@ -73,6 +73,8 @@ from phenotype import (
     flora_adult_mass,
     dispersal_scale,
     establish_p,
+    establish_halv,
+    establish_p_ur_halv,
     FLORA_REPRO_MASS_MULT,
     SEED_STRUCTURE,
     flora_apparatus,
@@ -4721,7 +4723,8 @@ class Population:
         appar = appar_c[mc]
         prov = seed_m * (1.0 - appar)
 
-        L = dispersal_scale(cap_c[mc], appar, seed_m)
+        # Skalan beror bara på modern: en gång per moder (0475).
+        L = dispersal_scale(cap_c, appar_c, seed_c)[mc]
         # Stretchad exponentialkärna: tyngre svans än exponentialen, vilket är
         # den kvalitativa egenskap verkliga spridningskärnor har.
         d = L * self.rng.standard_exponential(mc.size) ** (1.0 / 0.7)
@@ -4745,7 +4748,8 @@ class Population:
             self._last_flora_seed_crowd_med = float(q50)
             self._last_flora_seed_crowd_p90 = float(q90)
 
-        pr = establish_p(prov, crowd[targets])
+        # Halvmättnaden beror bara på målcellen: en gång per cell (0475).
+        pr = establish_p_ur_halv(prov, establish_halv(crowd)[targets])
         wins = self.rng.random(mc.size) < pr
 
         # Poolen debiteras en gång per moder, oavsett utfall: fröna byggdes.
