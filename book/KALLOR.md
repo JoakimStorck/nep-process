@@ -10,8 +10,8 @@ står i `README.md` under Källor.*
 |---|---|
 | citerade källor | 724 |
 | … granskade mot fulltext i `refs/` (inget märke) | 95 |
-| … fulltext finns, inte granskad (‡) | 306 |
-| … ingen fulltext hos oss (†) | 323 |
+| … fulltext finns, inte granskad (‡) | 307 |
+| … ingen fulltext hos oss (†) | 322 |
 | poster i `book-extra.bib` som ingen text citerar | 304 |
 
 Läsnivån hos de citerade källor som saknar fil (vad ett källpass har läst
@@ -19,7 +19,7 @@ på nätet; ingen fil är sparad och ingen människa har sett texten):
 
 | läsnivå | antal |
 |---|---|
-| fulltext | 96 |
+| fulltext | 95 |
 | hamtverktyg | 6 |
 | sammanfattning | 130 |
 | post | 91 |
@@ -36,7 +36,7 @@ på nätet; ingen fil är sparad och ingen människa har sett texten):
 | 05 | 22 | 1 | 13 | 8 |
 | 06 | 24 | 9 | 10 | 5 |
 | 07 | 19 | 0 | 8 | 11 |
-| 08 | 20 | 0 | 12 | 8 |
+| 08 | 20 | 0 | 13 | 7 |
 | 09 | 17 | 1 | 13 | 3 |
 | 10 | 43 | 0 | 21 | 22 |
 | 11 | 21 | 0 | 6 | 15 |
@@ -241,7 +241,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | ‡ | `dumont-2000` | 23 | Dumont & Boissy (2000). Grazing behaviour of sheep in a situation of conflict between feedi… | sammanfattning | inkommande | [doi](https://doi.org/10.1016/s0376-6357(00)00082-6) |  |
 | ‡ | `dungan-2002` | 03 | Dungan m.fl. (2002). A balanced view of scale in spatial statistical analysis | fulltext | inkommande | [doi](https://doi.org/10.1034/j.1600-0587.2002.250510.x) | maskingranskad 6 dec (omg. 13): ja: s. 626 och 629 stämmer; fulltext |
 | ‡ | `dunne-1970` | 15 | Dunne & Black (1970). Partial Area Contributions to Storm Runoff in a Small New England W… | sammanfattning | inkommande | [doi](https://doi.org/10.1029/WR006i005p01296) |  |
-| † | `durant-1988` | 08 | Durant (1988). Ways of Being Dead | fulltext (gissad) | – | [url](https://www.lrb.co.uk/the-paper/v10/n02/john-durant/ways-of-being-dead) | läsnivå höjd 6 dec (post → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): anm: nio gener, namnen, gradvis/oåterkallelig/lokal fördel stämmer; 'best-known' står inte (källan: 'most engaging'); kontrollerad 7 dec efter användarens misstanke om påhitt: finns, LRB 10(2), 21 jan 1988, recension av The Blind Watchmaker; titeln 'Ways of Being Dead' står som rubrik; 'nine hypothetical genes' och 'most engaging' ordagrant; ingen pdf (sidan läst på nätet) |
+| ‡ | `durant-1988` | 08 | Durant (1988). Ways of Being Dead | fulltext (gissad) | inkommande | [url](https://www.lrb.co.uk/the-paper/v10/n02/john-durant/ways-of-being-dead) | läsnivå höjd 6 dec (post → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): anm: nio gener, namnen, gradvis/oåterkallelig/lokal fördel stämmer; 'best-known' står inte (källan: 'most engaging'); kontrollerad 7 dec efter användarens misstanke om påhitt: finns, LRB 10(2), 21 jan 1988, recension av The Blind Watchmaker; titeln 'Ways of Being Dead' står som rubrik; 'nine hypothetical genes' och 'most engaging' ordagrant; fulltext i refs/inkommande 8 dec (utskrift av LRB-sidan, 5 s.); maskingranskad 8 dec: kap. 08 r. 81–97 stämmer: 'By far the most engaging of these programs' (utskr. s. 2), nio gener, niodimensionellt rum där grannar skiljs av en mutation, namnen swallowtail/scorpion/tree frog/fox (Durant har även caddis), gradual/irreversible/local advantage; 'embryology' och 'each a number' står inte hos Durant och får bäras av dawkins-2015 i samma parentes |
 | † | `dutoit-1990` | 21 | du Toit (1990). Feeding-height stratification among African browsing ruminants | post | – |  |  |
 | † | `earle-2019` | 13 | Earle (2019). Physical Geology | fulltext | – | [url](https://opentextbc.ca/physicalgeology2ed/) |  |
 | † | `ebert-2003` | 02 | Ebert m.fl. (2003). Texturing and Modeling: A Procedural Approach | post (gissad) | – |  |  |
