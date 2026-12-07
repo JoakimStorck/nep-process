@@ -2494,6 +2494,8 @@ class Population:
         mass: np.ndarray,
         traits: np.ndarray,
         ph: dict[str, np.ndarray],
+        slots: np.ndarray | None = None,
+        plats: tuple[np.ndarray, np.ndarray] | None = None,
     ) -> np.ndarray:
         """
         `_init_flora_slot` för många plantor på en gång (0300). Returnerar slotarna.
@@ -2503,18 +2505,25 @@ class Population:
         plantornas ordning. Varje fält skrivs med samma omvandlingar som den
         skalära vägen, så att store:n blir bit för bit densamma. `ph` är
         `phenotype.flora_fenotyp_batch` för `traits`.
+
+        Spridningen (0487) allokerar sina slotar själv, en och en mellan
+        mutationerna, och ger dem som `slots`; `plats` är då fröets
+        landningspunkt (x, y) per planta i stället för platsen ur id.
         """
         st = self.store
         N = int(cells.shape[0])
-        slots = np.empty(N, dtype=np.int64)
-        k = 0
-        while k < N:
-            if not st.free_slots:
-                self._ensure_store_capacity(1)
-            take = min(N - k, len(st.free_slots))
-            for j in range(take):
-                slots[k + j] = st.alloc_slot()
-            k += take
+        if slots is None:
+            slots = np.empty(N, dtype=np.int64)
+            k = 0
+            while k < N:
+                if not st.free_slots:
+                    self._ensure_store_capacity(1)
+                take = min(N - k, len(st.free_slots))
+                for j in range(take):
+                    slots[k + j] = st.alloc_slot()
+                k += take
+        else:
+            slots = np.asarray(slots, dtype=np.int64)
         ids = np.fromiter((next_organism_id() for _ in range(N)), dtype=np.int64, count=N)
 
         st.id[slots] = ids
@@ -2524,8 +2533,12 @@ class Population:
         st.mark_flora_index_dirty()
         # Plantor utan förälder står likformigt i cellen, ur id (0417).
         _c = np.asarray(cells, dtype=np.int64)
-        _cx, _cy, _CS = self._cellmitter()
-        _x, _y = plantplatser_kernel(ids, _c, _cx, _cy, _CS)
+        if plats is None:
+            _cx, _cy, _CS = self._cellmitter()
+            _x, _y = plantplatser_kernel(ids, _c, _cx, _cy, _CS)
+        else:
+            _x = np.asarray(plats[0], dtype=np.float64)
+            _y = np.asarray(plats[1], dtype=np.float64)
         st.pos_x[slots], st.pos_y[slots] = self._flora_plats32(_c, _x, _y)
 
         m = np.asarray(mass, dtype=np.float64)
@@ -4825,28 +4838,58 @@ class Population:
         w_idx = np.flatnonzero(wins)
         lx, ly = self._landningsplats(px[w_idx], py[w_idx], targets[w_idx])
 
-        established = 0
+        # Etableringarna i tre steg (0487). Först, en och en: moderns
+        # mutation, som drar ur slumpströmmen per barn, och sloten, i samma
+        # ordning och med samma tillväxtregel som `_add_or_create_flora_in_cell`.
+        # Sedan initieras alla plantor på en gång (`_init_flora_slots`, bit för
+        # bit samma store som `_init_flora_slot`). Sist balanseras näringen per
+        # barn i samma ordning; inget i initieringen läser cellernas näring.
+        clip = float(self.MC.traits_clip)
+        e_j: list[int] = []
+        e_k: list[int] = []
+        e_slot: list[int] = []
+        e_traits: list[np.ndarray] = []
         for k, j in enumerate(w_idx.tolist()):
             mother = int(fc[mc[j]])
             if not bool(store.alive[mother]):
                 continue
-            target = int(targets[j])
-            paid_each = float(seed_cost_c[mc[j]])
 
             # Klämman är genetikens (`MutationConfig.traits_clip`, 4,0), som
             # faunans (0482). Före 0482 var den hårdkodad till ±2,5, under
             # grundarnas största värden (3,9): 11,5 % av varje barns locus
             # klämdes i första generationen.
             child_traits = mutate_trait_vector(
-                store.traits[mother, :], self.rng, sigma=0.05, p=0.10,
-                clip=float(self.MC.traits_clip),
+                store.traits[mother, :], self.rng, sigma=0.05, p=0.10, clip=clip,
             )
-            child_slot = self._add_or_create_flora_in_cell(
-                target, float(seed_m[j]), traits=child_traits,
-                plats=(float(lx[k]), float(ly[k])),
-            )
-            if child_slot < 0:
+            dm = float(seed_m[j])
+            if not math.isfinite(dm) or dm <= 0.0:
                 continue
+            if len(store.free_slots) < 2:
+                self._ensure_store_capacity(1)
+            try:
+                e_slot.append(int(store.alloc_slot()))
+            except RuntimeError:
+                continue
+            e_j.append(j)
+            e_k.append(k)
+            e_traits.append(child_traits)
+
+        if e_slot:
+            ej = np.asarray(e_j, dtype=np.int64)
+            ek = np.asarray(e_k, dtype=np.int64)
+            tr = np.stack(e_traits)
+            ph = _ph.flora_fenotyp_batch(tr, float(self.WP.B_K), float(self.WP.E_labile_J_per_kg))
+            self._init_flora_slots(
+                targets[ej], seed_m[ej], tr, ph,
+                slots=np.asarray(e_slot, dtype=np.int64), plats=(lx[ek], ly[ek]),
+            )
+            self._flora_summary_cache = None
+
+        established = 0
+        for j, child_slot in zip(e_j, e_slot):
+            mother = int(fc[mc[j]])
+            target = int(targets[j])
+            paid_each = float(seed_cost_c[mc[j]])
 
             # Näringen balanseras mot cellen: fröet ärver muterad struktur, så
             # dess innehåll per kilo är inte moderns.

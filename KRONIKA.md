@@ -2912,6 +2912,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0484~~ | `cell_idx`-brottet från p194 ej återsett: 464 godkända körningar med sviten sedan 0216, 55 efter torusen | invarianterna, mätning | **klart**, se nedan — stängd som ej återsedd; orsaken okänd |
 | ~~0485~~ | parningens möten efter timticken: ett par passerar varandra inom en tick i 0,09 % av avståndsproven | reproduktionen, mätning | **klart**, se nedan — dygnstickens rad besvarad |
 | ~~0486~~ | fröspridningens landningspunkt, etableringschans och förna i två numbakärnor; potensen, cos och sin kvar i numpy; bitlik | prestanda, P8 | **klart**, se nedan — spridningen −22 %, ticken 89,2 → 71,1 ms i `oppen6-256-utan-fauna` |
+| ~~0487~~ | etableringarna satsvis: mutation och slot en och en, initieringen med såddens `_init_flora_slots`, näringen per barn efteråt; bitlik | prestanda, P8 | **klart**, se nedan — ticken −23 % i `oppen6-256-utan-fauna` (52,8 → 40,7 ms) |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3137,6 +3138,50 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Etableringarna satsvis (0487)
+
+Prestanda, P8 steg 1, bitlik. Fortsättningen på 0486, där etableringarna
+en och en var den näst största delen av spridningspasset: 15,3 ms per tick
+i `oppen6-256-utan-fauna`, omkring 15 000 plantor per vecka, 7 µs per
+planta i Python. Under cProfile låg nästan allt i `_init_flora_slot`: elva
+anrop till fenotypens skalära funktioner per planta, platsens
+avrundningsprov (`_flora_plats32` och `cell_of_many` för en punkt) och
+omkring trettio skalära skrivningar i store.
+
+**Ändringen.** Etableringarna görs i tre steg:
+1. En och en: moderns mutation, som drar ur slumpströmmen per barn, och
+   sloten, med samma ordning och samma tillväxtregel som
+   `_add_or_create_flora_in_cell`.
+2. Alla plantor initieras på en gång med `_init_flora_slots`, sådden
+   satsvisa väg från 0300. Den ger bit för bit samma store som den skalära
+   vägen och har fått två tillägg: givna slotar och given plats
+   (landningspunkten i stället för platsen ur id).
+3. Näringen balanseras per barn i samma ordning som förut. Inget i
+   initieringen läser cellernas näring, och balanseringen läser bara
+   barnets egna fält, så ordningen mellan stegen ändrar inget.
+
+Id:na delas ut i barnens ordning som förut. Inget mellan mutationerna drar
+id eller slumptal.
+
+**Bitprov:** `bitprov.sh` med fyra körningar gav noll diff, och
+invariantsviten var godkänd. Sluttillståndet var bitvis lika i `oppen6`,
+`oppen6-256` och `oppen6-256-utan-fauna` (70 tick), och pop- och
+livsloggen var bytevis lika.
+
+**Utfall,** 56 tick efter två veckors uppvärmning, ref (0486) och arb
+växelvis i tre omgångar, lasten 2–4 av 24 kärnor:
+- `oppen6-256-utan-fauna` 52,5–53,3 → 39,8–41,3 ms per tick (−23 %);
+- `oppen6-utan-fauna` 3,0 → 2,3 ms per tick (−23 %).
+
+Tillsammans med 0486 har ticken i `oppen6-256-utan-fauna` gått från
+omkring 89 till omkring 41 ms, men referensen mättes under olika last:
+0486:s 89,2 togs med fem långkörningar igång och 0487:s 52,8 utan dem.
+
+**Förbehåll:** bitprovets `uf`-körning visade 5,2 ms per tick i ref mot
+34,8 i arb. Det var numbakompileringen och lasten, inte ändringen: de
+första hundra tick i arb kostade 113 ms per tick, och tidtagningen ovan
+med uppvärmning visar arb snabbare i alla omgångar.
 
 ### Spridningens frön i två kärnor (0486)
 
