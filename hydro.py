@@ -610,7 +610,7 @@ def groningens_summor(deficit, jord_id, tew_j, psi_tab, T_air, T_off, Tb, TL,
     dödlighet; sjunker vattnet under `submerged_thr` kan de gro.
 
     Blomningens två summor (P13 B1, 0505; Wilczek m.fl. 2009 ekv. 4–5,
-    refs/inkommande/wilczek-2009-som.pdf) räknas i samma svep, för varje
+    refs/wilczek-2009-som.pdf) räknas i samma svep, för varje
     cell:
 
         blom_a[i] += (T − Tb_blom)⁺ · (dl/24) · dygn

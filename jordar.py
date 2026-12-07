@@ -30,7 +30,7 @@ import numpy as np
 # Vattenpelarens höjd per MPa: 1 MPa / (ρ_vatten · g) = 101,97 m.
 CM_PER_MPA = 1.0e6 / (1000.0 * 9.80665) * 100.0
 # Vissningsgränsen, 15 atmosfärer ≈ 1,52 MPa (Richards 1954, s. 22–23,
-# refs/inkommande/richards-1954.pdf).
+# refs/richards-1954.pdf).
 VISSNING_MPA = 15.0 * 0.101325
 
 
@@ -39,7 +39,7 @@ class VanGenuchten:
     """
     Retentionskurvan `Se = [1 + (α|ψ|)^n]^(−m)`, m = 1 − 1/n, med
     `θ = θr + (θs − θr) · Se` (van Genuchten 1980). Parametrarna ur Assouline
-    & Or 2014 (refs/inkommande/assouline-2014.pdf), tabell 1, s. 4789.
+    & Or 2014 (refs/assouline-2014.pdf), tabell 1, s. 4789.
     """
     namn: str
     alfa_per_cm: float

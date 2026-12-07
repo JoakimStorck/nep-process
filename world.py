@@ -370,7 +370,7 @@ class WorldParams:
     # median 6,4 °C för träd, foder och vilda arter i Dürr m.fl. 2015 (öppna
     # data, PANGAEA 829536, n = 181). Mognadens bastemperatur T_L: 7 och
     # 13 °C för *Bromus tectorum* (Meyer & Allen 2009 tabell 2,
-    # refs/inkommande/meyer-2009.pdf). Trösklarnas rutnät: tolv steg om
+    # refs/meyer-2009.pdf). Trösklarnas rutnät: tolv steg om
     # 0,25 MPa från −0,1 MPa, så att Ψb50 ± 2σ täcks med ett avstånd under σ.
     groning_tb: float = 6.0
     mognad_tl: float = 10.0

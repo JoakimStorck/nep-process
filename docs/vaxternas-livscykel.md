@@ -446,11 +446,11 @@ Ett frö väger `M / n`.
 - Väntevärdet: E[n] per genotyp = nᵢ, eftersom P(i) · M / mᵢ = nᵢ. Massan
   är exakt. Blir n noll går massan till förna i cellen.
 - Det är weighted ensembles kombination (Zhang m.fl. 2010 s. 7,
-  `refs/inkommande/zhang-2010.pdf`) med massan som vikt. Villkoret är Doucs
-  (2005 ekv. 3, `refs/inkommande/douc-2005.pdf`). Härledningen med massan
+  `refs/zhang-2010.pdf`) med massan som vikt. Villkoret är Doucs
+  (2005 ekv. 3, `refs/douc-2005.pdf`). Härledningen med massan
   som vikt är vår egen.
 - Driften är en koalescent med Σwᵢ² per sammanslagning (Koskela m.fl. 2020
-  Remark 3, `refs/inkommande/koskela-2020.pdf`). S avgör den, inte
+  Remark 3, `refs/koskela-2020.pdf`). S avgör den, inte
   väntevärdet.
 - *Falsifierat 7 december:* vinnaren efter antal med platsens medelmassa.
   Små frön fick de stora frönas förråd; frömassans median föll från 55 till
@@ -552,7 +552,7 @@ medel över fröna, halva spännvidden inom parentes (`runs/p13-f2/analys.py`).
 ### 4.2 Blomningen och frömognaden — *Byggt i 0505*
 
 Plantan sår inte längre året runt. Hon har en utvecklingsklocka, Wilczeks
-fototermiska klocka (Wilczek m.fl. 2009, `refs/inkommande/wilczek-2009.pdf`
+fototermiska klocka (Wilczek m.fl. 2009, `refs/wilczek-2009.pdf`
 och `-som.pdf`), och tre faser: vegetativ, blommar och mognar. Poolerna
 fylls som förut hela året. Frön sätts bara i blomningsfönstret och faller
 samlat när de mognat. Koden: `Population._blomningens_vecka` och början av
@@ -2703,7 +2703,7 @@ för en diskussion, och varje del kräver ett beslut innan något byggs.
   frön dör på grund av trängseln.
 
 **Källorna,** lästa i fulltext 7 december (`refs/README.md` avsnitt 17;
-filerna ligger i `refs/inkommande/`):
+filerna ligger i `refs/`):
 - Cohen 1971 (`cohen-1971.pdf`)
 - Rathcke & Lacey 1985 (`rathcke-1985.pdf`)
 - Eriksson & Ehrlén 1991 (`eriksson-1991.pdf`)
@@ -2892,14 +2892,14 @@ kapitel 15 beskriver hinken).
   Det är FAO:s tillgängliga vatten, `TAW = 1000 · (θFC − θWP) · Zr`
   (`allen-1998.pdf` ekv. 82; geologin). Noll mm är alltså
   vissningsgränsen, 15 atmosfärer ≈ −1,5 MPa (Richards 1954, s. 22–23,
-  `refs/inkommande/richards-1954.pdf`), och 150 mm är fältkapaciteten.
+  `refs/richards-1954.pdf`), och 150 mm är fältkapaciteten.
 - **Ytskiktet.** Modellen har redan FAO:s ytskikt per cell:
   `ytans_underskott` D i mm (0276) med `tew` = 19 och `rew` = 9 mm. Enligt
   FAO ekv. 73 är `TEW = 1000 · (θFC − 0,5 · θWP) · Ze` med Ze = 0,10 m.
   Vid D = TEW är ytan alltså torrare än vissningsgränsen.
 - **Kurvan däremellan.** Van Genuchtens retentionskurva
   `Se = [1 + (α|ψ|)^n]^(−m)`, m = 1 − 1/n. Assouline & Or 2014
-  (`refs/inkommande/assouline-2014.pdf`) ger parametrarna för 23
+  (`refs/assouline-2014.pdf`) ger parametrarna för 23
   jordar (tabell 1, s. 4789) och fältkapaciteten ur kurvan själv:
   `|ψFC| = (1/α) · ((n−1)/n)^((1−2n)/n)` (ekv. 2, s. 4789).
 - **Två jordar stämmer med modellens tal**, av de 23 i tabellen:

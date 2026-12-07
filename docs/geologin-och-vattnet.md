@@ -1384,7 +1384,7 @@ vattenpotential (floran 10.13 del 3). Avsnittet är strukturen för det som
 - **`JORDAR`** är en liten tabell med en rad per jordart:
   - van Genuchtens α, n, θs och θr, retentionskurvan
     `Se = [1 + (α|ψ|)^n]^(−m)` med m = 1 − 1/n (Assouline & Or 2014,
-    `refs/inkommande/assouline-2014.pdf`, tabell 1, s. 4789: 23 jordar);
+    `refs/assouline-2014.pdf`, tabell 1, s. 4789: 23 jordar);
   - rotdjupet Zr och ytskiktets djup Ze;
   - det lättavdunstade REW per textur (`allen-1998.pdf` tabell 19).
 - **Härlett per jordart vid uppstart**, inget av det är tillstånd:

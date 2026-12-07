@@ -34,9 +34,9 @@ exakt. Fröets massa `M / n` avviker från genotypens med högst 1/n åt båda
 hållen. Blir `n` noll går massan till förna i cellen (`forna`).
 
 Härledningen är vår egen, ur villkoret för väntevärdesriktig viktning
-(Douc m.fl. 2005 ekv. 3, refs/inkommande/douc-2005.pdf) och samma princip
+(Douc m.fl. 2005 ekv. 3, refs/douc-2005.pdf) och samma princip
 som superdropparnas koalescens (Shima m.fl. 2009 ekv. 20,
-refs/inkommande/shima-2009.pdf). Prövad syntetiskt i
+refs/shima-2009.pdf). Prövad syntetiskt i
 `runs/p13-f2/sammanslagning.py`: etablerade per genotyp 0,99–1,01 av
 okomprimerat. Två regler är prövade och förkastade
 (rapporter/2026-12-07-frobankens-sammanslagning.md):
@@ -58,7 +58,7 @@ skillnaden mot sina egna förra värden.
 
 **Talen** (beslut 8, floran 10.13, groningens tal):
 - θHT = 40 MPa·°C·dygn och σ = 0,3 MPa: *Bromus tectorum*, Meyer & Allen 2009
-  tabell 1 (refs/inkommande/meyer-2009.pdf; θHT 22–52, σ 0,31–0,60).
+  tabell 1 (refs/meyer-2009.pdf; θHT 22–52, σ 0,31–0,60).
 - Dvalan vid fröfallet δ0 = 1,0 MPa: samma tabell, Ψb50 från omkring 0 vid
   skörden till −1,1–−1,2 som moget.
 - Mognadens takt 0,006 MPa per °C·vecka över T_L: Meyer & Allen tabell 2

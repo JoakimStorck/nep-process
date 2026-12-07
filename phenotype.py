@@ -272,7 +272,7 @@ _T_LITTER          = 42
 
 # **Index 43: frönas groningströskel (P13 G1).** Floran uttrycker locuset som
 # Ψb50, medianen av den basvattenpotential under vilken ett moget frö inte gror
-# (Bradford 2002, refs/inkommande/bradford-2002.pdf, ekv. 9). Faunan läser det
+# (Bradford 2002, refs/bradford-2002.pdf, ekv. 9). Faunan läser det
 # inte. Locuset bar `bearer_p` till 0239 och var sedan reserverat; ingen
 # läsare fanns, så genomets längd och grundarnas dragningar är oförändrade.
 # Floran initierar det med standardintervallet, likformigt över hela
@@ -314,7 +314,7 @@ _T_SKOTT_HOJD      = 45
 
 # **Blomningen (P13 B1, 0505; docs/vaxternas-livscykel.md 4.2).** Tre loci som
 # bara floran uttrycker. Plantans utvecklingsklocka är Wilczeks fototermiska
-# klocka (Wilczek m.fl. 2009, refs/inkommande/wilczek-2009.pdf och
+# klocka (Wilczek m.fl. 2009, refs/wilczek-2009.pdf och
 # -som.pdf, ekv. 3–5): gradtimmar dagtid gånger dagslängdens brutna linje.
 # - 46: `D_SD`, takten under kort dag relativt lång dag. 1 är okänslig för
 #   dagslängden, under 1 en långdagsväxt (Wilczek: 0,63–0,69), över 1 en
@@ -1639,13 +1639,13 @@ def flora_apparatus(traits: np.ndarray | None) -> float:
 # 10.13): tionde och nittionde percentilen av Ψb över 37 vilda arter, träd och
 # foderväxter i Dürr m.fl. 2015 (öppna data, PANGAEA 829536; −2,0 och −0,5),
 # med övre änden −0,4. Mogna frön av *Bromus tectorum* ligger på −0,81 till
-# −1,27 (Meyer & Allen 2009, refs/inkommande/meyer-2009.pdf, tabell 1).
+# −1,27 (Meyer & Allen 2009, refs/meyer-2009.pdf, tabell 1).
 GROBAS_MIN = -2.0
 GROBAS_MAX = -0.4
 
 
 # Blomningens klocka (P13 B1, 0505). Fasta tal ur Wilczek m.fl. 2009, tillägget
-# (refs/inkommande/wilczek-2009-som.pdf), som inte rörs av rättelsen 2012:
+# (refs/wilczek-2009-som.pdf), som inte rörs av rättelsen 2012:
 # - Tb = 3 °C för gradtimmarna (s. 6, tabell S3; Granier m.fl. 2002);
 # - dagslängdens brutna linje mellan CSDL 10 h och CLDL 14 h (s. 6, fig. S5,
 #   tabell S3), med takten 1 vid lång dag.
@@ -1658,7 +1658,7 @@ BLOM_CLDL = 14.0
 # - Tröskeln 100–8000 graddygn dagtid, log. Undre gränsen är Wilczeks
 #   2392–2604 gradtimmar (tabell S3), alltså omkring 100 graddygn; den övre är
 #   två års summa vid 30° (3 500 per år ur modellens klimat vid havsnivån).
-# - Fönstret 7–84 dygn. Eriksson & Ehrlén 1991 (refs/inkommande/
+# - Fönstret 7–84 dygn. Eriksson & Ehrlén 1991 (refs/
 #   eriksson-1991.pdf, s. 465): blomningen varade 28,6 dygn i medel, sd 10,8,
 #   hos 34 arter.
 BLOM_DSD_MIN = 0.0
@@ -1695,14 +1695,14 @@ def flora_grobas_cols(traits2d: np.ndarray) -> np.ndarray:
 
 # Fröbankens årliga överlevnad (P13 F2, beslut 3b, docs/vaxternas-livscykel.md
 # 10.13). Formen följer fröets form och massa: platta och avlånga frön blir
-# inte bestående (Thompson m.fl. 1993, refs/inkommande/thompson-1993.pdf,
+# inte bestående (Thompson m.fl. 1993, refs/thompson-1993.pdf,
 # s. 237–238), och vingandelen (`apparatus`) står för formen. Massan har ett
 # svagt samband, r = −0,27 mot log massa i Saatkamps bilaga.
 #
 # `logit(s_år) = L0 − B_APP · (a − A_REF) − B_LNM · (ln m − LNM_REF)`.
 #
 # **Kalibrerade konstanter.** Nivån och spridningen är Saatkamp m.fl. 2009
-# (refs/inkommande/saatkamp-2009.pdf, bilagan, 35 arter): median 0,85,
+# (refs/saatkamp-2009.pdf, bilagan, 35 arter): median 0,85,
 # tionde percentilen 0,58 och nittionde 0,96, alltså logit 1,735 och en
 # standardavvikelse i logit på 1,11. Den fördelas efter Saatkamps r: massan
 # bär 0,27² = 7 % av variansen och vingandelen resten. Lutningarna är
