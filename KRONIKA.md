@@ -2885,6 +2885,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0456~~ | instrumentens krok efter anspråken (`agent.ANSPRAKENS_KROKAR`): kontakterna, vattnet och arbitreringen lindar inte längre `_samla_anspravk`; bitlik | instrument, P12 E4 | **klart**, se nedan — statistiken oförändrad |
 | ~~0457~~ | anspråken i kärna över tabellen för de djur vars väg går att räkna ur kolumner (83 % av djurticken); de andra genom `_plan_fore_valet`; sektorernas summor i svep; anspråken som array till valet; bitlik | prestanda, P12 E4b–E4c | **klart**, se nedan — 3 000 djur 218,5 → 180,0 ms/tick (−17,6 %) |
 | ~~0458~~ | läget efter anspråken mätt per pass (`runs/takter/passtid.py`): 166,9 ms per tick med 3 063 djur, resten utanför passen 0,6 ms; en 150-årskörning i `oppen6-256` framskriven till omkring 6,5 dygn vid populationstaket | instrument, P12 | **klart**, se nedan — mätning och dokument, ingen kod i banan |
+| ~~0459~~ | sinnenas cacheväg i svep: nätets indata i en float32-matris i tabellen (`FaunaTabell.X`), med `obs_trace` och `_h` som vyer, nedräkningen och B0/C0 som kolumner; de 94 % av djurticken utan synrunda räknas för alla på en gång; bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 168,8 → 153,5 ms/tick (−9,1 %), sinnena 36,5 → 22,7 |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3120,6 +3121,63 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Sinnenas cacheväg i svep (0459)
+
+P12, steg 2 i ordningen (synen). Prestanda, bitlik.
+
+**Mätt före** (3 000 grundare i `oppen6-256`, `PROF=` i
+`runs/takter/passtid.py`): sinnespasset 36,2 ms per tick. Cachevägen
+(`Agent._build_inputs_from_cache`) tog 94 % av djurticken och omkring en
+tredjedel av passet, och hälften av den var `Body.hunger` per djur. Resten:
+grannarna (`_acquire_neighbours`), synrundan för de 6 % som har en,
+parningsläget per djur (`_mating_mode_slot`) och sektorpercepten.
+
+**Ändringen.**
+- Nätets indata ligger i en float32-matris i faunans tabell,
+  `FaunaTabell.X`, en rad per djur och lika bred som nätets indata
+  (`Agent.OBS_DIM` + `h_dim`). Raden är `_cached_x_in`. Två fält som var
+  egna arrayer är vyer i den: `obs_trace` (platserna 8–15, dit sinnena
+  alltid skrev spåret) och `_h` (platserna efter observationerna, dit
+  sinnena alltid kopierade minnet innan raden lämnades till nätet). Lösa
+  rader, tillväxt och `slapp` som för `T`.
+- Nedräkningen till nästa synrunda (`_sense_cd`) och födans och
+  kadavrens signal (`_cached_B0`, `_cached_C0`) är kolumner sist i `T`,
+  så att kolumnerna före behåller sina nummer.
+- `Population._sinnen_i_svep`: djuren utan synrunda tar cachevägen för
+  alla på en gång (`_sinnenas_cachevag`): nedräkningen, hungern med
+  `kropp_karna.hunger_kernel` (som beslutspasset sedan 0451), tröttheten
+  och skadan, och spåret med samma float32-uttryck som djuret räknar.
+  Djuren med synrunda går genom `build_inputs` i sin ordning, och bara de
+  drar slumptal. Nätets indata är sedan `X[rader]`, och B0/C0 läses ur
+  kolumnerna.
+- Parametermatrisen räknas för nya djur redan i sinnespasset, eftersom
+  hungerns kärna läser den. Talen beror bara på fenotypen och `AP`.
+- `Agent.build_inputs` äger semantiken; `population.SINNEN_I_SVEP = False`
+  går djur för djur. `runs/takter/sinnekoll.py` kör
+  `_build_inputs_from_cache` på grunda kopior före varje svep och jämför
+  indata, nedräkning och B0/C0 bitvis.
+
+**Prövat.** Rökprovet godkänt. Bitprovet (`bitprov.sh`, fyra scenarier)
+noll skillnad mot ren HEAD; sluttillståndet bitvis och pop- och
+livsloggen (`dumpkoll.sh`) lika. Referensvägen (`SINNEN_I_SVEP = False`)
+bitlik med HEAD i rökprovet. `sinnekoll.py`: `oppen6` 30 dygn 31 781
+djurtick, 3 000 djur 2 dygn 134 299 djurtick, inga fel.
+
+**Utfall** (3 063 djur, `passtid.py`, HEAD och arbetsträdet växelvis i
+tre omgångar, lugn maskin): 168,8 → 153,5 ms per tick (−9,1 %, alla tre
+par åt samma håll), sinnespasset 36,5 → 22,7 ms. Svepet självt tar
+omkring 0,5 ms per tick.
+
+**Kvar i sinnespasset** (andelar ur cProfile): grannarna omkring 30 %,
+synrundan för de 6 % som har en omkring 30 %, parningsläget per djur
+omkring 20 %, sektorpercepten omkring 12 %. Parningsläget läser store och
+fenotypen och går att räkna i svep; det är nästa billiga steg.
+
+**Förbehåll:** spåret i Python räknas på en vektor med 8 platser, i svepet
+på en matris; numpys float32-multiplikation och -addition är elementvisa
+och ger samma bitar, vilket provet bekräftar men inte bevisar för varje
+indata.
 
 ### Läget efter anspråken, per pass, och vad 150 år kostar (0458)
 

@@ -1449,6 +1449,17 @@ Nästa steg i ordning:
    blandad väg (0457) och betets begäran och smältning i steg 2 (0446,
    0449). Kvar: sinnena (`Agent.build_inputs` per djur), som nu är den
    största posten, och flockens ordböcker (E4d).
+   **Sinnenas cacheväg i svep** (*Byggt* 0459): nätets indata ligger i
+   `FaunaTabell.X` (float32, en rad per djur, `OBS_DIM` + `h_dim` bred),
+   med `obs_trace` och `_h` som vyer i raden och nedräkningen och B0/C0
+   som kolumner i `T`. De 94 % av djurticken som inte har en synrunda
+   räknas i svep (`Population._sinnenas_cachevag`, hungern med
+   `hunger_kernel`); de andra går genom `build_inputs` som förut.
+   `Agent.build_inputs` äger semantiken (`population.SINNEN_I_SVEP`), och
+   `runs/takter/sinnekoll.py` jämför vägarna. Utfall med 3 000 djur:
+   168,8 → 153,5 ms per tick (−9,1 %), sinnespasset 36,5 → 22,7. Kvar i
+   passet: grannarna, synrundan för de 6 %, parningsläget per djur och
+   sektorpercepten.
 
 **Läget 7 december** — *Mätt* (3 000 grundare i `oppen6-256`, 3 063
 djur, `runs/takter/passtid.py`, efter 0457, 30 tick efter 20 tick

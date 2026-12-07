@@ -3611,6 +3611,9 @@ class Agent:
     def __new__(cls, *args, **kwargs):
         o = object.__new__(cls)
         o._T = _ft.los_rad()
+        # Nätets indata (0459) får sin lösa rad i `__post_init__`, när
+        # bredden är känd ur genomet.
+        o._X = None
         o._rad = -1
         return o
 
@@ -3621,6 +3624,7 @@ class Agent:
         ny = object.__new__(type(self))
         ny.__dict__.update(self.__dict__)
         ny._T = self._T[self._rad].reshape(1, -1).copy()
+        ny._X = self._X[self._rad].reshape(1, -1).copy()
         ny._rad = -1
         ny._plan = ActionPlan(ny)
         ny._indata = BodyStepInput(ny)
@@ -3810,7 +3814,11 @@ class Agent:
         _ft.knyt_kroppen(self)
         self._plan = ActionPlan(self)
         self._indata = BodyStepInput(self)
-        self.obs_trace = np.zeros((8,), dtype=np.float32)
+        # Nätets indata (0459): observationerna och det rekurrenta minnet
+        # i en rad, nollor från början. `obs_trace`, `_h` och
+        # `_cached_x_in` är vyer i den (`fauna_tabell.sinnenas_egenskaper`).
+        self._X = _ft.los_x(
+            self.OBS_DIM + max(0, int(getattr(self.genome, "h_dim", 0))))
 
         self.birth_t = float(getattr(self, "birth_t", 0.0))
 
@@ -3822,8 +3830,7 @@ class Agent:
         # --- Rekurrent minnestillstånd ---
         # h bärs av agenten mellan stegen; nollställs vid födseln.
         # Nätverkets input = concat(obs, h), output = concat(y, h_raw).
-        _h_dim = max(0, int(getattr(self.genome, "h_dim", 0)))
-        self._h: np.ndarray = np.zeros((_h_dim,), dtype=np.float32)
+        # Det är platserna efter observationerna i `_X` (0459), nollor här.
 
         # --- compute_cost skalas med nätverksstorlek ---
         # Agenter med bredare/djupare nätverk betalar mer metabolt per sekund.
@@ -3838,7 +3845,6 @@ class Agent:
         self._sense_cd = 0
         self._cached_B0 = 0.0
         self._cached_C0 = 0.0
-        self._cached_x_in = np.zeros((self.OBS_DIM + _h_dim,), dtype=np.float32)
         self._last_detect_j = -1
         self._cached_agent_hit = (0.0, 0.0, 0.0, -1, 0)
         self._cached_predator_hit = (0.0, 0.0)
@@ -6108,6 +6114,10 @@ for _k, (_namn, _slag) in enumerate(_ft.KROPPENS):
 Agent._mal = _ft.malets_egenskap()
 for _namn, _eg in _ft.sociala_egenskaper().items():
     setattr(Agent, _namn, _eg)
+for _k, (_namn, _slag) in enumerate(_ft.SINNENAS):
+    setattr(Agent, _namn, _ft.egenskap(_ft.KS0 + _k, _slag))
+for _namn, _eg in _ft.sinnenas_egenskaper(Agent.OBS_DIM).items():
+    setattr(Agent, _namn, _eg)
 del _k, _namn, _slag, _eg
 
 
@@ -6120,7 +6130,8 @@ def _prova_forvalen() -> None:
     """
     import dataclasses as _dc
     for cls, namn in ((Agent, [n for n, _ in _ft.KOLUMNER] + ["_mal"]
-                       + list(_ft.sociala_egenskaper())),
+                       + list(_ft.sociala_egenskaper())
+                       + [n for n, _ in _ft.SINNENAS]),
                       (Body, [n for n, _ in _ft.KROPPENS])):
         falt = {f.name: f for f in _dc.fields(cls)}
         o = object.__new__(cls)

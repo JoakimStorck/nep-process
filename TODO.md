@@ -785,9 +785,11 @@ och med sluttillståndet bitvis.
    36 ms, besluten 33, rörelsen 21, kroppen 19, följandet 16, budgetens
    mål 14. En 150-årskörning i `oppen6-256` står vid taket på 8 192 djur
    nästan hela tiden och tar framskrivet omkring 6,5 dygn.
-   *Nästa (förslag, väntar på användaren):* sinnena
-   (`Agent.build_inputs` per djur), sedan E4d och budgetens mål
-   (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
+   Sinnenas cacheväg i svep, 0459: 168,8 → 153,5 ms per tick (−9,1 %),
+   sinnespasset 36,5 → 22,7.
+   *Nästa (förslag):* parningsläget i svep (resten av sinnespasset:
+   grannarna, synrundan för de 6 % och sektorpercepten), sedan E4d och
+   budgetens mål (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger
    dyrare än attributet (0413). Ordningen står i

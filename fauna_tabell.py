@@ -165,7 +165,22 @@ K_SEK_ANG = K_SEK_C + SEK_MAX
 (K_VG_N, K_VG_X, K_VG_Y,
  K_SS_N, K_SS_CX, K_SS_CY, K_SS_HX, K_SS_HY) = range(
     K_SEK_ANG + SEK_MAX, K_SEK_ANG + SEK_MAX + 8)
-NK = K_SEK_ANG + SEK_MAX + 8
+# Sinnenas cache (0459): nedräkningen till nästa synrunda och födans och
+# kadavrens signal ur den senaste. Ligger sist, så att kolumnerna före
+# behåller sina nummer.
+SINNENAS = (("_sense_cd", HELTAL), ("_cached_B0", TAL), ("_cached_C0", TAL))
+KS0 = K_SS_HY + 1
+(K_SENSE_CD, K_CACHED_B0, K_CACHED_C0) = range(KS0, KS0 + len(SINNENAS))
+NK = KS0 + len(SINNENAS)
+
+# Nätets indata (0459) ligger i en egen matris `FaunaTabell.X`, float32 som
+# vektorn nätet får, en rad per djur med samma radnummer som i `T`:
+# observationerna (`Agent.OBS_DIM`) och sedan det rekurrenta minnet
+# (`h_dim`). Raden är djurets `_cached_x_in`. Två fält som förut var egna
+# arrayer är vyer i den: `obs_trace` är platserna 8–15 (sinnena skrev
+# alltid spåret dit), och `_h` är platserna efter observationerna (sinnena
+# kopierade alltid minnet dit innan raden lämnades till nätet).
+X_SPAR0, X_SPAR1 = 8, 16
 
 
 def ogiltiga_parametrar(a) -> None:
@@ -301,6 +316,32 @@ def sociala_egenskaper() -> dict:
     }
 
 
+def sinnenas_egenskaper(obs_dim: int) -> dict:
+    """
+    Nätets indata (0459) som egenskaper: `_cached_x_in`, `obs_trace` och
+    `_h` är vyer i djurets rad i `X` (`a._X`, `a._rad`). Att tilldela
+    fältet skriver talen i raden.
+    """
+    def vy(k0, k1):
+        def las(self):
+            return self._X[self._rad, k0:k1]
+
+        def skriv(self, v):
+            self._X[self._rad, k0:k1] = v
+        return property(las, skriv)
+
+    return {
+        "_cached_x_in": vy(0, None),
+        "obs_trace": vy(X_SPAR0, X_SPAR1),
+        "_h": vy(obs_dim, None),
+    }
+
+
+def los_x(bredd: int) -> np.ndarray:
+    """Nätets indata för ett djur utanför populationen: en rad med nollor."""
+    return np.zeros((1, int(bredd)), dtype=np.float32)
+
+
 def los_rad() -> np.ndarray:
     """En egen rad för ett djur utanför populationen, med fältens förval."""
     rad = np.zeros((1, NK), dtype=np.float64)
@@ -322,8 +363,11 @@ def knyt_kroppen(a) -> None:
 
 
 class FaunaTabell:
-    def __init__(self, rader: int = 256, npar: int = 0) -> None:
+    def __init__(self, rader: int = 256, npar: int = 0, nx: int = 0) -> None:
         self.T = np.zeros((int(rader), NK), dtype=np.float64)
+        # Nätets indata (0459), `nx` = `Agent.OBS_DIM` + `h_dim`, samma för
+        # alla djur i populationen.
+        self.X = np.zeros((int(rader), int(nx)), dtype=np.float32)
         # Parametrarna (0441): det kärnorna läser men aldrig skriver, en rad
         # per djur med samma radnummer som i `T`. Populationen äger
         # kolumnernas betydelse och fyller raden när `K_PAR_OK` är 0.
@@ -342,18 +386,27 @@ class FaunaTabell:
             P = np.zeros((2 * n, self.P.shape[1]), dtype=np.float64)
             P[:n] = self.P
             self.P = P
+            X = np.zeros((2 * n, self.X.shape[1]), dtype=np.float32)
+            X[:n] = self.X
+            self.X = X
             self.fria = list(range(2 * n - 1, n - 1, -1))
             self.agare.extend([None] * n)
             for b in self.agare:
                 if b is not None:
                     b._T = T
                     b.body._T = T
+                    b._X = X
+        if a._X.shape[1] != self.X.shape[1]:
+            raise ValueError(f"nätets indata har bredden {a._X.shape[1]}, "
+                             f"tabellens {self.X.shape[1]}")
         rad = self.fria.pop()
         self.T[rad] = a._T[a._rad]
+        self.X[rad] = a._X[a._rad]
         # Raden i `P` är en annans gamla: parametrarna räknas om.
         self.T[rad, K_PAR_OK] = 0.0
         self.agare[rad] = a
         a._T = self.T
+        a._X = self.X
         a._rad = rad
         a.body._T = self.T
         a.body._rad = rad
@@ -377,6 +430,7 @@ class FaunaTabell:
         egen[0] = self.T[rad]
         egen[0, K_PAR_OK] = 0.0
         a._T = egen
+        a._X = self.X[rad].reshape(1, -1).copy()
         a._rad = -1
         a.body._T = egen
         a.body._rad = -1

@@ -541,6 +541,11 @@ EFTER_I_KARNA = True
 # Betets begäran i kärna (0448); False går djur för djur genom
 # `Agent._bete_begaran`, som äger semantiken.
 BEGARAN_I_KARNA = True
+# Sinnenas cacheväg i svep över tabellen (0459): djuren som inte har en
+# synrunda den här ticken får hungern, tröttheten, skadan och spåret i
+# nätets indata skrivna för alla på en gång. False går djur för djur genom
+# `Agent.build_inputs`, som äger semantiken.
+SINNEN_I_SVEP = True
 # Instrumentet för reservuttagen (`run_headless.instrument_reserv`) sätter en
 # funktion `(etikett, begärt, givet, reserven före)` här; kärnan bokför då
 # uttagen och passet lämnar dem i stegets ordning.
@@ -1034,7 +1039,8 @@ class Population:
         )
         self._slot_to_agent = [None] * int(self.PP.max_pop)        
         # Faunans tillstånd i en tabell (P12 E5, 0434).
-        self.ft = FaunaTabell(npar=_NPAR)
+        self.ft = FaunaTabell(
+            npar=_NPAR, nx=int(Agent.OBS_DIM) + max(0, int(self.PP.h_dim)))
 
         self._next_sample_t = 0.0
         self._recent_sample_ids = []
@@ -6151,6 +6157,10 @@ class Population:
             nb_row.update(self._acquire_neighbours(alive, sensing))
             self._kontaktrop(alive, sensing, nb_row)
 
+        if SINNEN_I_SVEP:
+            return self._sinnen_i_svep(alive, alive_slots, sensing,
+                                       sec_row, nb_row)
+
         for i, a in enumerate(alive):
             x_in, B0, C0 = a.build_inputs(self.world, rng=self.rng,
                                           sectors=sec_row.get(i),
@@ -6173,6 +6183,70 @@ class Population:
             BC_list=BC_list,
         )
         
+    def _sinnen_i_svep(self, alive, alive_slots, sensing, sec_row,
+                       nb_row) -> SenseBatch:
+        """
+        Slutet av sinnespasset med cachevägen i svep (0459, prestanda,
+        bitlik med `Agent.build_inputs` djur för djur).
+
+        De djur som har en synrunda (`sensing`) går genom `build_inputs` i
+        djurens ordning, som förut: bara de drar slumptal. De andra tar
+        cachevägen, som bara läser och skriver djurets egen rad och därför
+        kan göras före dem, för alla på en gång (`_sinnenas_cachevag`).
+        Nätets indata är sedan raderna i `FaunaTabell.X`.
+        """
+        rr = self.ft.rader(alive)
+        hit = np.zeros(len(alive), dtype=np.bool_)
+        if sensing:
+            hit[np.asarray(sensing, dtype=np.intp)] = True
+        rc = rr[~hit]
+        if rc.size:
+            # Hungerns kärna läser parametermatrisen; nya djur får sin rad
+            # räknad här i stället för i beslutspasset. Talen beror bara på
+            # fenotypen och `AP`.
+            self._parametrar(alive, rr)
+            self._sinnenas_cachevag(rc)
+        for i in sensing:
+            alive[i].build_inputs(self.world, rng=self.rng,
+                                  sectors=sec_row.get(i),
+                                  neighbour=nb_row.get(i, False))
+        FT = self.ft.T
+        B0 = FT[rr, _ft_mod.K_CACHED_B0].tolist()
+        C0 = FT[rr, _ft_mod.K_CACHED_C0].tolist()
+        if self.track_step_id is not None:
+            for i, a in enumerate(alive):
+                self._emit_step_if_tracked(self.t, a, B0[i], C0[i])
+        return SenseBatch(
+            alive=alive,
+            alive_slots=alive_slots,
+            X=self.ft.X[rr],
+            BC_list=list(zip(B0, C0)),
+        )
+
+    def _sinnenas_cachevag(self, rc: np.ndarray) -> None:
+        """
+        `Agent._build_inputs_from_cache` för raderna `rc` på en gång
+        (0459): nedräkningen, hungern (`kropp_karna.hunger_kernel`, som
+        beslutspasset sedan 0451), tröttheten och skadan på sina platser i
+        nätets indata, och spåret med samma float32-uttryck som djuret
+        räknar. Minnet (`_h`) ligger redan i raden.
+        """
+        FT = self.ft.T
+        FX = self.ft.X
+        P = self.ft.P
+        FT[rc, _ft_mod.K_SENSE_CD] -= 1.0
+        hu = np.empty(rc.size, dtype=np.float64)
+        kk.hunger_kernel(np.ascontiguousarray(FT[rc, _ft_mod.KB0:_ft_mod.KB1]),
+                         np.ascontiguousarray(P[rc, _PK0:_PK1]), _KROPP_K, hu)
+        Xc = FX[rc]
+        Xc[:, 6] = hu
+        Xc[:, 7] = FT[rc, _ft_mod.KB0 + kk.S_FG]
+        Xc[:, 20] = FT[rc, _ft_mod.KB0 + kk.S_D]
+        a = 0.06
+        Xc[:, _ft_mod.X_SPAR0:_ft_mod.X_SPAR1] = (
+            (1.0 - a) * Xc[:, _ft_mod.X_SPAR0:_ft_mod.X_SPAR1] + a * Xc[:, :8])
+        FX[rc] = Xc
+
     def _step_decision_system(
         self,
         ctx: "StepCtx",
