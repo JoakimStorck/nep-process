@@ -929,10 +929,6 @@ finns i krönikan.
 - Världsloggens `nutrient_in_flora` saknar reserven och reproduktionspoolen.
 - Sammanfattningen saknar väg för en körning utan fauna.
 - Ett `cell_idx`-brott i p194, en slot av 1,2 miljoner.
-- Häckningsfasens anlag (`pheno.breed_phase`) verkar aldrig:
-  `_breed_phase_real` har förvalet −1,0 och sätts inte vid födseln, så
-  säsongsgrinden och flockens dragning utgår från fasen −1 (≡ 0). Funnet
-  i 0460; rättelsen är en dynamikändring och mäts för sig.
 
 ### 6.3 Faunans kropp och livshistoria (parkerat)
 

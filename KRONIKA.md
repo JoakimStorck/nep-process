@@ -2887,6 +2887,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0458~~ | läget efter anspråken mätt per pass (`runs/takter/passtid.py`): 166,9 ms per tick med 3 063 djur, resten utanför passen 0,6 ms; en 150-årskörning i `oppen6-256` framskriven till omkring 6,5 dygn vid populationstaket | instrument, P12 | **klart**, se nedan — mätning och dokument, ingen kod i banan |
 | ~~0459~~ | sinnenas cacheväg i svep: nätets indata i en float32-matris i tabellen (`FaunaTabell.X`), med `obs_trace` och `_h` som vyer, nedräkningen och B0/C0 som kolumner; de 94 % av djurticken utan synrunda räknas för alla på en gång; bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 168,8 → 153,5 ms/tick (−9,1 %), sinnena 36,5 → 22,7 |
 | ~~0460~~ | parningsläget i svep: den mjuka grinden, avsvalningen och sinnenas upplåsning för alla djur på en gång ur store och parametermatrisen, säsongsgrinden i `sinne_karna.sasong_kernel`; `_mating_mode`, `_repro_cd_s` och `_breed_phase_real` som kolumner; bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 152,3 → 147,1 ms/tick (−3,4 %), sinnena 22,6 → 17,8 |
+| ~~0461~~ | häckningsfasen börjar i anlaget: `_breed_phase_real` sätts till `pheno.breed_phase` när djuret skapas; förvalet −1,0 hade gett alla fasen 0 sedan 264bf39 | dynamik, reproduktionen | **klart**, se nedan — tolv frön, två år: födslar 202 → 140 (−61 ± 30), bestånd år 2 171 → 131 |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3039,7 +3040,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | det hungriga djuret som står kvar ser ingen annan cell än sin egen i 64 % av fallen (ängen skymmer, 0375): det betar 28 g/m² medan bästa cellen inom synvidden har 118 (frö 6, ett år, efter 0427) | perceptionen, tidsbudgeten, P5 | **öppen**, mätt natten 6 december (`runs/takter/sikt_vid_svalt.py`); se `rapporter/2026-12-06-faunan-natten.md` |
 | — | diande ungar vars mor dött svälter ihjäl: 42 av 45 födda svältdöda (frö 1–6, ett år, efter 0429), vid 0,42 av mognadsåldern | reproduktionen, P5 | **öppen**, mätt natten 6 december (`runs/takter/vemsvalter.py`) |
 | — | invandrarna svälter oftare än de födda: 55 % av svältdöden mot 43 % av de levande, efter median 2,8 månader i världen, fast de kommer in med full reserv och utan hunger | världen, P5 | **öppen**, mätt natten 6 december (`runs/takter/vemsvalter.py`) |
-| — | häckningsfasens anlag (`pheno.breed_phase`) verkar aldrig: `_breed_phase_real` har förvalet −1,0 sedan 264bf39 och sätts aldrig vid födseln, trots kommentaren, så säsongsgrinden räknar med fasen −1 (≡ 0) tills flockens dragning flyttar den, och dragningen utgår också från −1 | reproduktionen, P5 | **öppen**, funnen i 0460: `oppen6` frö 1 efter 30 dygn har 14 av 51 djur fasen −1; rättelsen är en dynamikändring |
+| ~~—~~ | häckningsfasens anlag (`pheno.breed_phase`) verkar aldrig: `_breed_phase_real` har förvalet −1,0 sedan 264bf39 och sätts aldrig vid födseln, trots kommentaren, så säsongsgrinden räknar med fasen −1 (≡ 0) tills flockens dragning flyttar den, och dragningen utgår också från −1 | reproduktionen, P5 | **rättat i 0461** — funnen i 0460 |
 
 
 ### Vad mätningarna ändrade i planen
@@ -3123,6 +3124,45 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Häckningsfasen ur anlaget (0461)
+
+Dynamik. Funnen i 0460.
+
+**Felet.** `Agent._breed_phase_real` (den realiserade häckningsfasen,
+264bf39) hade förvalet −1,0 i dataklassen och sattes aldrig när djuret
+skapades, trots kommentaren "sätts vid födsel till pheno.breed_phase".
+`getattr(a, "_breed_phase_real", a.pheno.breed_phase)` fick därför alltid
+−1,0. Säsongsgrinden räknade med fasen −1 (≡ 0) för varje djur, och
+flockens dragning utgick från −1 tills den flyttat fasen. Anlaget
+`breed_phase` verkade aldrig, och alla djur började i samma fas.
+
+**Rättelsen.** `Agent.__post_init__` sätter fasen till anlaget efter
+`apply_traits`. Det gäller grundare, nyfödda och invandrare. Dragningen
+(`breed_pull`) är oförändrad.
+
+**Mätt** (`oppen6`, frö 1–12, 17 532 tick = två år, HEAD mot HEAD med
+rättelsen, en tråd per körning, `runs/p0461/`, `sammanfatta.py`). Medel
+före → efter, skillnadens medel ± sd/√12:
+
+| | före | efter | Δ |
+|---|---|---|---|
+| födslar | 201,8 | 140,4 | −61,3 ± 30,3 |
+| dödsfall | 174,1 | 150,8 | −23,3 ± 11,4 |
+| parningar | 75,3 | 52,1 | −23,2 ± 12,9 |
+| andel agenttick klara | 13,4 % | 14,6 % | +1,1 ± 2,1 |
+| djur efter ett år | 78,6 | 64,5 | −14,1 ± 5,8 |
+| djur efter två år | 170,8 | 131,1 | −39,8 ± 21,8 |
+
+Åtta av tolv frön får färre födslar. Att samma andel djur är klara men
+parar sig mindre stämmer med att de nu är klara vid olika tider: anlagets
+spridning, ±0,19 år, är större än fönstret (`phenotype.py`), och bara
+dragningen samlar dem. Den fullständiga synkronin före rättelsen var
+buggens, inte dragningens. Invariantsviten godkänd i alla 24 körningar.
+
+**Förbehåll:** två år är kort för en dragning som verkar per synrunda och
+en selektion på `breed_phase`, som nu först kan verka. Vart fasernas
+spridning går över längre tid är inte mätt.
 
 ### Parningsläget i svep (0460)
 

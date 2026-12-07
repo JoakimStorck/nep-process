@@ -3823,6 +3823,11 @@ class Agent:
         self.birth_t = float(getattr(self, "birth_t", 0.0))
 
         self.apply_traits()
+        # Den realiserade häckningsfasen börjar i anlaget och glider sedan
+        # mot flockens (0461). Förvalet −1,0 stod kvar från 264bf39, så
+        # säsongsgrinden och dragningen utgick från fasen −1 (≡ 0) och
+        # anlaget verkade aldrig.
+        self._breed_phase_real = float(self.pheno.breed_phase)
 
         self.sense_level = _sense_level(float(self.pheno.sense_strength))
         _apply_sense_to_AP(self.AP, self.sense_level)

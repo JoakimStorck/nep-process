@@ -121,7 +121,15 @@ storlek — inte inkomst och inte trängsel.
 mot årets temperaturtopp, med skärpan `breed_sync` och förskjutningen
 `breed_phase` som ärftliga loci. Styrningen (`_mating_mode_slot`) och
 grinden läser samma villkor, så ett djur söker inte partner när det inte kan
-para sig.
+para sig. Fasen som grinden läser är den realiserade, `_breed_phase_real`:
+den börjar i anlaget när djuret skapas och dras sedan mot kamraternas med
+`breed_pull` vid varje synrunda (`_acquire_neighbours`). *Byggt* 0461;
+före det stod fältet på förvalet −1,0 (≡ fasen 0) tills dragningen flyttade
+det, så alla djur började i samma fas och anlaget verkade aldrig. Mätt
+(`oppen6`, tolv frön, två år, `runs/p0461`): med anlaget föll födslarna
+från 202 till 140 (−61 ± 30) och beståndet efter två år från 171 till 131
+(−40 ± 22). Den fullständiga synkronin var alltså buggens, inte
+dragningens.
 
 **Parningsläget och partnern.** Ett djur i parningsläge pingar varje tick
 (0236, `_update_sensing_schedule`). Partnerkanalen i `agent.py` räknar en
