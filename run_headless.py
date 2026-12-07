@@ -1368,12 +1368,20 @@ def print_summary(pop: Population, d0: dict, nb0: dict, unika: int, worst_drift:
     print(f"\n--- sammanfattning ---")
     print(f"  bestånd      fauna {d0['fauna_n']:>5} -> {d['fauna_n']:<5}"
           f"   flora {d0['flora_n']:>6} -> {d['flora_n']:<6}")
+    # En körning utan fauna (0470) har ingen kvot och ingen omsättning att
+    # tala om; förut skrevs kvoten mot 1e-12 kg och "ingen omsättning alls".
+    utan_fauna = (d0["fauna_n"] == 0 and unika == 0 and pop._births_total == 0
+                  and pop._deaths_total == 0)
+    kvot = (f"  kvot {d['flora_mass_kg'] / max(1e-12, d['fauna_mass_kg']):.1f}x"
+            if d["fauna_mass_kg"] > 0.0 else "")
     print(f"  massa (kg)   fauna {d0['fauna_mass_kg']:>8.3f} -> {d['fauna_mass_kg']:<8.3f}"
-          f" flora {d0['flora_mass_kg']:>8.2f} -> {d['flora_mass_kg']:<8.2f}"
-          f"  kvot {d['flora_mass_kg'] / max(1e-12, d['fauna_mass_kg']):.1f}x")
-    print(f"  omsättning   {pop._births_total} födslar, {pop._deaths_total} dödsfall, "
-          f"{unika} unika individer (start {d0['fauna_n']})")
-    if unika <= d0["fauna_n"]:
+          f" flora {d0['flora_mass_kg']:>8.2f} -> {d['flora_mass_kg']:<8.2f}" + kvot)
+    if utan_fauna:
+        print("  omsättning   ingen fauna i körningen")
+    else:
+        print(f"  omsättning   {pop._births_total} födslar, {pop._deaths_total} dödsfall, "
+              f"{unika} unika individer (start {d0['fauna_n']})")
+    if not utan_fauna and unika <= d0["fauna_n"]:
         if pop._deaths_total == 0:
             print("               ingen omsättning alls — samma individer hela körningen, "
                   "så beståndet säger inget om jämvikt")
