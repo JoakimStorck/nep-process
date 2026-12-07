@@ -13,8 +13,8 @@ and seeps out, days later, into a stream that keeps running long after the
 rain has stopped. Some reaches a lake and waits there for a year or more. A
 little reaches the sea.
 
-This chapter follows a drop of rain along those paths, first in nature and
-then in the model. It begins with the largest question, how much of the rain
+This chapter follows a drop of rain along those paths (Figure~\ref{fig:15-1}),
+first in nature and then in the model. It begins with the largest question, how much of the rain
 goes back to the sky and how much runs away, because the answer is a test
 the model can be put to. At the end we come to a choice that shapes the
 model's whole hydrology: it does not let water trickle from cell to cell, as
@@ -98,7 +98,7 @@ air, the reference evapotranspiration, was 849 millimetres, an aridity index
 of 1.5; the curve expects about 17 per cent of the rain to run off, some 90
 millimetres. The model sent between 0 and 78 millimetres to the sea,
 depending on the stage of its construction, and 3 to 6 in the last full
-budget (Table~\ref{tab:15-staircase}). It keeps too much. One likely reason
+budget (Table~\ref{tab:15-staircase}). It keeps too much (Figure~\ref{fig:15-12}). One likely reason
 is its lakes: water that reaches a closed hollow can only leave by
 evaporating, and the model has several times too many hollows
 (Chapter~\ref{ch:planet-and-landscape}). That explanation has not been
@@ -180,7 +180,7 @@ in millimetres, where the two $\theta$ are the shares of the soil's volume
 filled with water at field capacity and at the wilting point, and $Z_r$ is
 the depth of the roots in metres.
 
-Texture decides much of it. A sand holds 5 to 11 per cent of its volume as
+Texture decides much of it (Figure~\ref{fig:15-2}). A sand holds 5 to 11 per cent of its volume as
 available water, a loam 13 to 18. A clay holds the most water, but a fifth
 of its volume is bound so tightly that no plant can get it, and its available
 water is no better than a loam's
@@ -200,7 +200,7 @@ Every cell of land holds a store of soil water, measured like rain in
 millimetres; one millimetre over a cell of 100 square metres is 100
 kilograms. The store is a bucket of 150 millimetres: the FAO's total
 available water for a loam with a metre of roots, near the middle of the
-range for pasture (Figure~\ref{fig:15-1}).
+range for pasture (Figure~\ref{fig:15-2}).
 
 Once a simulated day, each cell is worked through on its own. The rain is
 added, scaled by the cell's place in the terrain (Chapter~\ref{ch:climate});
@@ -215,7 +215,7 @@ capacity, the FAO's threshold for pasture; by the decomposers of the next
 chapter, which work slowly in dry soil; and by the image
 (Chapter~\ref{ch:image}).
 
-It helps to follow one cell through a dry spell. Take a cell whose soil is
+It helps to follow one cell through a dry spell (Figure~\ref{fig:15-3}). Take a cell whose soil is
 full, 150 millimetres, on the morning after a rain, with leaves covering a
 fifth of the ground, in a week of summer when the air's demand is 5
 millimetres a day. The bare four-fifths of the surface can lose 1.2 times
@@ -447,7 +447,7 @@ around the world and mapped it by climate. In temperate climates without a
 dry season the median is 0.08 per day; in climates with a cold winter, 0.05;
 in the tropical rainforest, 0.05. Dry climates are another matter: 0.17 in
 steppe and 0.27 in desert \parencite[table~4]{beck-2013}. At 0.08 per day,
-half of a groundwater store has drained in about nine days; at 0.27, in less
+half of a groundwater store has drained in about nine days (Figure~\ref{fig:15-6}); at 0.27, in less
 than three. Where rain is rare the streams are flashy, and soon dry.
 
 \begin{inmodel}[Built]
@@ -539,7 +539,7 @@ colleagues traced the idea back to 1989, gave it its name, the
 The model's priority flood works inward from the sea and from the edge of
 the region and gives each cell the lowest height it could have and still
 have a way out that never climbs; where that filled height lies above the
-ground, there is a lake. Each cell is
+ground, there is a lake (Figure~\ref{fig:15-8}). Each cell is
 given a direction of flow, towards the steepest of its six neighbours. The cells are put in order from source to mouth, so that one sweep gathers
 everything. And the cells of each lake are sorted by height with their
 accumulated volume, so that the lake's level follows from how much water it
@@ -558,7 +558,7 @@ of the region leaves it and is entered in the books.
 The water one sees is derived, not stored: the sea stands at zero, each lake
 at the level its store gives, and a cell is a channel when more than twenty
 cells' worth of average rain passes through it in a day. The channels lie in
-the valleys and grow after wet spells.
+the valleys and grow after wet spells (Figure~\ref{fig:15-7}).
 
 A lake's level was for a time the most visible error in the model. The
 lakes' volumes are kept in millimetres and the terrain in units of ten

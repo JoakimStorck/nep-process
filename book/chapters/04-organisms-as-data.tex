@@ -54,7 +54,7 @@ capacities are written down but read by nothing yet.
 There are two ways to store a population. One keeps a record per
 individual, with all its properties together: an array of structures. The
 other keeps an array per property, with all individuals side by side: a
-structure of arrays. A computation that needs two properties of every
+structure of arrays (Figure~\ref{fig:04-1}). A computation that needs two properties of every
 individual reads, in the second layout, just those two arrays, contiguous
 in memory, and the processor's cache and its instructions for doing
 several additions at once have something to work
@@ -93,7 +93,7 @@ than not compiling at all.
 \section{Identity and place}
 
 A table that never shrinks must reuse its rows: when an organism dies its
-row becomes free and the next one born moves in. The row is then no longer
+row becomes free and the next one born moves in (Figure~\ref{fig:04-2}). The row is then no longer
 the same thing as the individual, and a program that confuses the two will
 one day take a newborn for the animal that died there. Game engines, which
 recycle memory in the same way, hand out handles for the same
@@ -224,7 +224,7 @@ The project's rule is to measure before building, at realistic scale and
 on the machine in question. With hourly steps a simulated day in the
 reference world first cost 536 milliseconds with 87 animals, and nine
 tenths of that was the animals: about 120 milliseconds for movement, 115
-for decisions, 77 for sight and 73 for the body. The water, for all its
+for decisions, 77 for sight and 73 for the body (Figure~\ref{fig:04-7}). The water, for all its
 physics, was cheap. A series of changes, each tested for identical bits,
 brought the day down to about 290 milliseconds.\note{check against the
 current cost per day}

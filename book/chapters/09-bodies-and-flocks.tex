@@ -19,7 +19,7 @@ leader, body and brain from selection, and a neural network in the genome.
 In 1984 the cyberneticist Valentino Braitenberg published a small book of
 thought experiments, \emph{Vehicles: Experiments in Synthetic Psychology}
 \parencite{braitenberg-1984}. Its fourteen vehicles rise in complexity, but
-the simplest carry the argument. Take a cart with two sensors in front and
+the simplest carry the argument (Figure~\ref{fig:09-1}). Take a cart with two sensors in front and
 two wheels behind, and connect each sensor to a wheel so that more light
 means more speed. If each sensor drives the wheel on its own side, the cart
 turns away from a lamp and slows down once it has escaped. Cross the wires
@@ -68,7 +68,7 @@ hand is tedious, and the result is hard to change afterwards. His answer was to 
 flock be the sum. He called the birds \emph{boids}, for bird-oid objects.
 
 Each boid follows three rules, which Reynolds later named separation,
-alignment and cohesion: steer to avoid crowding your neighbours, steer
+alignment and cohesion (Figure~\ref{fig:09-2}): steer to avoid crowding your neighbours, steer
 towards their average heading, steer towards their average position
 \parencite{reynolds-nd}. What matters most is that a boid sees only its
 neighbourhood. Reynolds reports that an earlier version, in which each boid
@@ -146,7 +146,7 @@ Yaeger, at Apple, described \emph{PolyWorld}
 \parencite{yaeger-1994}: a flat world with freely growing food, in which
 each organism \emph{sees}. The world is drawn from the organism's point of
 view and the pixels are fed into its neural network as if they were light
-falling on a retina. The network controls seven acts: eating, mating,
+falling on a retina (Figure~\ref{fig:09-4}). The network controls seven acts: eating, mating,
 fighting, moving forward, turning, focusing, and brightening a patch on
 the front of its body. Everything costs energy, thinking included, and whoever dies
 becomes food. The genome carries the body's traits and the
@@ -200,7 +200,7 @@ at all. Kenneth Stanley and Risto Miikkulainen answered this in 2002 with
 a method called NEAT \parencite{stanley-2002}. It has three parts. Every
 new gene that arises by a structural mutation receives a number that
 follows it through all inheritance, so that genes with the same number can
-be lined up when two genomes are crossed. The population is divided into
+be lined up when two genomes are crossed (Figure~\ref{fig:09-5}). The population is divided into
 species by likeness, so that a structural novelty competes with its like
 and has time to be tuned before it meets the rest. And the first
 generation has no inner units at all; structure is only added, so that
