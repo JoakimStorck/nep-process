@@ -588,7 +588,8 @@ def derive_water(elev, sea, lake_id, lake_level, discharge, slope,
 @_njit(cache=True, fastmath=False)
 def groningens_summor(deficit, jord_id, tew_j, psi_tab, T_air, T_off, Tb, TL,
                       psi_k, dygn, sea, lake_id, water, submerged_thr,
-                      theta_sum, mognad_sum):
+                      theta_sum, mognad_sum, dl_h, Tb_blom, csdl, cldl,
+                      blom_a, blom_b):
     """
     Groningens och efterkantsmognadens löpande summor per cell (P13 G1,
     docs/vaxternas-livscykel.md 10.13, "F2 och G1", steg 1).
@@ -608,14 +609,36 @@ def groningens_summor(deficit, jord_id, tew_j, psi_tab, T_air, T_off, Tb, TL,
     progress, bara mognad. Fröna där ligger kvar i banken och dör med dess
     dödlighet; sjunker vattnet under `submerged_thr` kan de gro.
 
-    Summorna nollställs aldrig; fröbanken läser skillnaden mot sitt förra
-    värde. Världen är enda skrivaren.
+    Blomningens två summor (P13 B1, 0505; Wilczek m.fl. 2009 ekv. 4–5,
+    refs/inkommande/wilczek-2009-som.pdf) räknas i samma svep, för varje
+    cell:
+
+        blom_a[i] += (T − Tb_blom)⁺ · (dl/24) · dygn
+        blom_b[i] += (T − Tb_blom)⁺ · h(dl) · (dl/24) · dygn
+
+    Graddygn dagtid: Wilczeks gradtimmar räknas bara under dagens timmar,
+    och modellens temperatur har ingen dygnsrytm, så dagens andel av dygnet
+    är dl/24. h är dagslängdens brutna linje, 0 under `csdl`, 1 över `cldl`
+    och linjär mellan. En plantas framsteg är `D_SD · ΔA + (1 − D_SD) · ΔB`.
+
+    Summorna nollställs aldrig; fröbanken och blomningen läser skillnaden
+    mot sina egna förra värden. Världen är enda skrivaren.
     """
     n = deficit.shape[0]
     K = psi_k.shape[0]
     m = psi_tab.shape[1] - 1
+    dag = dl_h / 24.0
+    h = (dl_h - csdl) / (cldl - csdl)
+    if h < 0.0:
+        h = 0.0
+    elif h > 1.0:
+        h = 1.0
     for i in range(n):
         T = T_air + T_off[i]
+        if T > Tb_blom:
+            wb = (T - Tb_blom) * dag * dygn
+            blom_a[i] += wb
+            blom_b[i] += wb * h
         if T > TL:
             mognad_sum[i] += (T - TL) * dygn
         if T <= Tb:

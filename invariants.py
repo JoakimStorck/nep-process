@@ -1143,6 +1143,8 @@ def nutrient_balance(pop) -> dict[str, float]:
         in_flora += float(np.sum(store.flora_repro_pool[flora], dtype=np.float64))
         # De stående döda bär sitt eget kväve (0361).
         in_flora += float(np.sum(store.flora_dod_n[flora], dtype=np.float64))
+        # De bundna fröna (P13 B1): betalda ur poolen, inte spridda än.
+        in_flora += pop._bundna_naring(flora)
     else:
         in_flora = 0.0
 

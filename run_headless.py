@@ -2067,6 +2067,14 @@ def _run_loop(a: argparse.Namespace, seed: int, pop: Population,
                     f"grodda {_sn['grodda']}  etablerade {_sn['etablerade']}",
                     flush=True,
                 )
+            _bl = getattr(pop, "_last_blom", None)
+            if _bl:
+                print(
+                    f"[blomning] vegetativa {_bl['vegetativa']}  blommar {_bl['blommar']}  "
+                    f"mognar {_bl['mognar']}  senaste passet: öppnade {_bl['oppnade']}  "
+                    f"fällde {_bl['foll']}  satta frön {_bl['satta']}  bundna {_bl['bundna']}",
+                    flush=True,
+                )
         # Tre tal i stället för ett: uppstarten (allt före första ticken,
         # inklusive sådd och tick-0-kontrollen), loopen (som förr, pausjusterad
         # när servern kört), och deras summa. Väggtiden för processen är

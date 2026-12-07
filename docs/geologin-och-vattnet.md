@@ -1451,7 +1451,12 @@ och ensam skriver:
 - `World.mognad_summa[c]` += (T − T_L) · Δt över T_L = 10 °C.
 
 T är luftens temperatur med cellens förskjutning. En cell i hav eller
-under sjöns yta får ingen progress, bara mognad (0502). Summorna nollställs aldrig; fröbanken läser skillnaden mot sina egna
+under sjöns yta får ingen progress, bara mognad (0502).
+
+Samma kärna summerar blomningens två fält sedan 0505, `World.blom_a` och
+`World.blom_b`: graddygn dagtid över 3 °C, och samma vägt med dagslängdens
+brutna linje mellan 10 och 14 timmar (Wilczek m.fl. 2009; floran 4.2).
+Dagslängden kommer ur latituden och datumet (`World.dagslangd_h`). Summorna nollställs aldrig; fröbanken läser skillnaden mot sina egna
 förra värden (floran 4).
 
 **Vad som inte görs nu:**

@@ -414,7 +414,7 @@ class PopParams:
     store_growth_min_chunk: int = 256
     store_growth_factor: float = 2.0
     
-    n_traits: int = 46   # +1: _T_SKOTT_HOJD = 45, skottets höjd (0344)
+    n_traits: int = 49   # +3: blomningens loci 46–48 (0505); 46 sedan _T_SKOTT_HOJD (0344)
 
     spawn_jitter_r: float = 1.5
 
@@ -1208,6 +1208,7 @@ class Population:
                 target = free_n / max(1e-9, nutrient_content(0.5))
             _ = self._seed_initial_flora(target_mass=float(target))
         self.store.rebuild_spatial_index()
+        self._blomningens_grundare()
 
         self._book_initial_nutrient()
 
@@ -1707,6 +1708,7 @@ class Population:
                 )) + float(np.sum(self.store.flora_reserve[fl], dtype=np.float64))
                   + float(np.sum(self.store.flora_repro_pool[fl], dtype=np.float64))
                   + float(np.sum(self.store.flora_dod_n[fl], dtype=np.float64))
+                  + self._bundna_naring(fl)
                 ) if fl.size else 0.0,
                 # `nutrient_in_detritus` är fortfarande båda poolerna, så att
                 # summan fri + flora + fauna + detritus stänger som förut för
@@ -2507,6 +2509,42 @@ class Population:
         struct = float(self.store.structure[int(slot)])
         return float(self.WP.E_labile_J_per_kg) * (1.0 - struct)
 
+    def _blomningens_start(self, slots, cells, dsd, troskel, fonster) -> None:
+        """
+        Blomningens fält för nya plantor (P13 B1, docs/vaxternas-livscykel.md
+        4.2): de ärftliga talen, vegetativ fas, inga bundna frön, och klockan
+        startad vid groningen, alltså vid världens summor i cellen nu
+        (Wilczek m.fl. 2009: klockan räknas från sådden).
+        """
+        st = self.store
+        st.flora_blom_dsd[slots] = np.asarray(dsd, dtype=np.float32)
+        st.flora_blom_troskel[slots] = np.asarray(troskel, dtype=np.float32)
+        st.flora_blom_fonster[slots] = np.asarray(fonster, dtype=np.float32)
+        st.flora_fas[slots] = 0
+        st.flora_fas_ref[slots] = 0.0
+        st.flora_bundna[slots] = 0
+        c = np.asarray(cells, dtype=np.int64)
+        st.flora_klocka_a[slots] = self.world.blom_a[c]
+        st.flora_klocka_b[slots] = self.world.blom_b[c]
+
+    def _blomningens_grundare(self) -> None:
+        """
+        Grundarna står i olika faser av sin klocka. En grundare är en
+        etablerad planta vars groning ligger okänt långt bak; utan detta
+        blommade alla samtidigt första året. Klockan ställs så att en
+        likformig andel u av tröskeln redan är avverkad: båda referenserna
+        flyttas bakåt med u · tröskel, och framsteget
+        `D_SD · ΔA + (1 − D_SD) · ΔB` blir då u · tröskel.
+        """
+        fl = self._flora_slots(rebuild=True)
+        if fl.size == 0:
+            return
+        st = self.store
+        u = self.rng.random(fl.size)
+        off = u * st.flora_blom_troskel[fl].astype(np.float64)
+        st.flora_klocka_a[fl] -= off
+        st.flora_klocka_b[fl] -= off
+
     def _init_flora_slots(
         self,
         cells: np.ndarray,
@@ -2583,6 +2621,8 @@ class Population:
         appar = ph["apparatus"].astype(np.float32)
         st.flora_apparatus[slots] = appar
         st.flora_seed_mass[slots] = ph["seed_mass"].astype(np.float32)
+        self._blomningens_start(slots, _c, ph["blom_dsd"], ph["blom_troskel"],
+                                ph["blom_fonster"])
         st.uptake_capacity[slots] = ph["uptake_capacity"].astype(np.float32)
         st.growth_capacity[slots] = np.float32(0.0)
         st.dispersal_capacity[slots] = appar
@@ -2693,6 +2733,9 @@ class Population:
         self.store.flora_temp_width[slot] = t_width
         self.store.flora_apparatus[slot] = appar
         self.store.flora_seed_mass[slot] = s_mass
+        self._blomningens_start(np.array([slot], dtype=np.int64),
+                                np.array([int(cell)], dtype=np.int64),
+                                *_ph.flora_blom_cols(np.asarray(traits)[None, :]))
         
         # Härled enkla store-kapaciteter från traits istället för hårdkodade 1.0/0.0
         self.store.uptake_capacity[slot] = np.float32(flora_uptake_capacity(traits))
@@ -4579,6 +4622,20 @@ class Population:
         som i `_staende_dod_faller` (0431).
         """
         s = int(slot)
+        # Bundna frön (P13 B1) dör med modern och blir förna i hennes cell,
+        # med fröets strukturandel; deras näring är redan dragen ur poolen.
+        nb = int(self.store.flora_bundna[s])
+        if nb > 0:
+            cell_b = int(self.store.cell_idx[s])
+            if cell_b >= 0:
+                args = (np.array([cell_b], dtype=np.int64),
+                        np.array([nb * max(1e-9, float(self.store.flora_seed_mass[s]))]),
+                        np.array([SEED_STRUCTURE], dtype=np.float64))
+                if uppskjut is None:
+                    self.world.excrete_cells(*args)
+                else:
+                    uppskjut.append((self.world.excrete_cells, args))
+            self.store.flora_bundna[s] = 0
         if return_nutrient:
             held = (float(self.store.flora_reserve[s])
                     + float(self.store.flora_repro_pool[s]))
@@ -4692,6 +4749,29 @@ class Population:
             self._last_gate_size = int(np.count_nonzero(g_size))
             self._last_gate_all = int(np.count_nonzero(eligible))
             chosen = np.flatnonzero(eligible)
+
+        # Blomningen (P13 B1, docs/vaxternas-livscykel.md 4.2). Grindarna
+        # ovan avgör vem som *kan* sätta frö; fasen avgör vem som gör det.
+        # Plantor i blomningsfönstret binder frön ur poolerna varje vecka.
+        # Fröna faller samlat när mognaden är klar, och bara då sprids de.
+        fall = self._blomningens_vecka(fl)
+        satt = chosen[store.flora_fas[fl[chosen]] == 1]
+        if satt.size:
+            sc = fl[satt]
+            seed_s = np.maximum(1e-9, store.flora_seed_mass[sc].astype(np.float64, copy=False))
+            cost_s = seed_s * seed_nut_per_kg
+            n_set = np.minimum(
+                int(self._fro_tak()),
+                np.minimum(
+                    (store.flora_repro_pool[sc] / np.maximum(1e-30, cost_s)).astype(np.int64),
+                    (store.flora_carbon_pool[sc] / np.maximum(1e-30, seed_s)).astype(np.int64),
+                ),
+            )
+            store.flora_repro_pool[sc] -= n_set * cost_s
+            store.flora_carbon_pool[sc] -= n_set * seed_s
+            store.flora_bundna[sc] += n_set
+            self._last_blom["satta"] = int(n_set.sum())
+        chosen = fall
         if chosen.size == 0:
             return 0, 0.0
 
@@ -4705,8 +4785,8 @@ class Population:
         #
         # Allt nedan läser bara de behöriga mödrarna, i `fl`-ordning.
         fc = fl[chosen]
-        pool_c = store.flora_repro_pool[fc]
-        carbon_c = store.flora_carbon_pool[fc]
+        n_bundna = store.flora_bundna[fc].copy()
+        store.flora_bundna[fc] = 0
         seed_c = np.maximum(1e-9, store.flora_seed_mass[fc].astype(np.float64, copy=False))
         seed_cost_c = seed_c * seed_nut_per_kg
         cap_c = np.maximum(1e-12, store.flora_adult_mass[fc].astype(np.float64, copy=False))
@@ -4735,13 +4815,8 @@ class Population:
         # per moder kostade 348 ms per tick vid trettontusen plantor: femton
         # numpy-anrop på 64-elementsarrayer, tusentals gånger. Den serielle
         # delen är bara etableringarna, och de är få.
-        n_seed = np.minimum(
-            int(self._fro_tak()),
-            np.minimum(
-                (pool_c / np.maximum(1e-30, seed_cost_c)).astype(np.int64),
-                (carbon_c / np.maximum(1e-30, seed_c)).astype(np.int64),
-            ),
-        )
+        # Fröfallet: de bundna fröna, redan betalda när de sattes.
+        n_seed = n_bundna
         keep = n_seed > 0
         n_seed = n_seed[keep]
         if n_seed.size == 0:
@@ -4796,9 +4871,7 @@ class Population:
         # Paketen in i fröbanken (P13 F2, docs/vaxternas-livscykel.md 4.1).
         # Ingen etablering vid landningen: fröna gror ur banken när
         # ytan varit våt och varm nog (`_frobankens_vecka`).
-        # Poolen debiteras en gång per moder, oavsett utfall: fröna byggdes.
-        store.flora_repro_pool[fc[keep]] -= n_seed * seed_cost_c[keep]
-        store.flora_carbon_pool[fc[keep]] -= n_seed * seed_c[keep]
+        # Poolerna debiterades när fröna sattes i blomningsfönstret.
         seed_pk = seed_c[mc]
         dispersed_mass = float(np.sum(npk * seed_pk))
         self._last_flora_seeds = int(npk.sum())
@@ -4811,6 +4884,74 @@ class Population:
             self._flora_summary_cache = None
 
         return 0, float(dispersed_mass)
+
+    def _bundna_naring(self, fl: np.ndarray) -> float:
+        """Kvävet i de bundna fröna (P13 B1), kg: frön gånger fröets massa
+        gånger fröets näringshalt, samma tal som drogs ur poolen."""
+        st = self.store
+        b = st.flora_bundna[fl]
+        if not b.any():
+            return 0.0
+        m = np.maximum(1e-9, st.flora_seed_mass[fl].astype(np.float64, copy=False))
+        return float(np.sum(b * m, dtype=np.float64)) * float(nutrient_content(SEED_STRUCTURE))
+
+    def _blomningens_vecka(self, fl: np.ndarray) -> np.ndarray:
+        """
+        Blomningens faser för veckan (P13 B1, docs/vaxternas-livscykel.md 4.2).
+        Varje planta byter högst en fas, räknat på fasen vid veckans början:
+        - vegetativ → blommar, när klockans framsteg
+          `D_SD · (A − a0) + (1 − D_SD) · (B − b0)` når den ärftliga tröskeln
+          och plantan är mogen (samma storleksgrind som fröna);
+        - blommar → mognar, när fönstrets ärftliga längd har gått;
+        - mognar → fröfall, när `A − A_mognad ≥ MOGNAD_GRADDYGN`. Klockan
+          startar då om, och plantan är vegetativ igen.
+        A och B är världens summor i plantans cell (hydro.groningens_summor).
+        Returnerar indexen i `fl` för plantorna vars frön faller nu.
+        """
+        st = self.store
+        w = self.world
+        c = st.cell_idx[fl].astype(np.int64, copy=False)
+        A = w.blom_a[c]
+        B = w.blom_b[c]
+        fas = st.flora_fas[fl]
+        t = float(w.t)
+
+        dsd = st.flora_blom_dsd[fl].astype(np.float64, copy=False)
+        prog = dsd * (A - st.flora_klocka_a[fl]) + (1.0 - dsd) * (B - st.flora_klocka_b[fl])
+        seed = np.maximum(1e-9, st.flora_seed_mass[fl].astype(np.float64, copy=False))
+        mogen = st.mass[fl] >= np.maximum(
+            FLORA_REPRO_MASS_MULT * seed,
+            st.flora_maturity[fl].astype(np.float64, copy=False)
+            * st.flora_adult_mass[fl].astype(np.float64, copy=False),
+        )
+        oppna = (fas == 0) & mogen & (prog >= st.flora_blom_troskel[fl])
+        stang = (fas == 1) & (
+            t - st.flora_fas_ref[fl]
+            >= st.flora_blom_fonster[fl].astype(np.float64) * float(DYGN))
+        faller = (fas == 2) & (A - st.flora_fas_ref[fl] >= _ph.MOGNAD_GRADDYGN)
+
+        s = fl[oppna]
+        st.flora_fas[s] = 1
+        st.flora_fas_ref[s] = t
+        s = fl[stang]
+        st.flora_fas[s] = 2
+        st.flora_fas_ref[s] = A[stang]
+        s = fl[faller]
+        st.flora_fas[s] = 0
+        st.flora_klocka_a[s] = A[faller]
+        st.flora_klocka_b[s] = B[faller]
+
+        ny = st.flora_fas[fl]
+        self._last_blom = dict(
+            vegetativa=int(np.count_nonzero(ny == 0)),
+            blommar=int(np.count_nonzero(ny == 1)),
+            mognar=int(np.count_nonzero(ny == 2)),
+            oppnade=int(np.count_nonzero(oppna)),
+            foll=int(np.count_nonzero(faller)),
+            satta=0,
+            bundna=int(st.flora_bundna[fl].sum()),
+        )
+        return np.flatnonzero(faller)
 
     def _frobankens_vecka(self) -> int:
         """

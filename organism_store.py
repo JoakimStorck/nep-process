@@ -398,6 +398,25 @@ class OrganismStore:
     flora_temp_opt: np.ndarray = field(init=False)
     flora_temp_width: np.ndarray = field(init=False)
     flora_apparatus: np.ndarray = field(init=False)
+    # Blomningen (P13 B1, 0505, docs/vaxternas-livscykel.md 4.2). Ärftliga
+    # tal ur loci 46–48, skrivna vid födseln: `flora_blom_dsd`, tröskeln i
+    # graddygn dagtid och fönstret i dygn. Tillstånd, skrivet bara av
+    # florapassets blomningssteg:
+    # - `flora_fas`: 0 vegetativ, 1 blommar, 2 fröna mognar;
+    # - `flora_klocka_a`, `flora_klocka_b`: världens summor `blom_a`, `blom_b`
+    #   i plantans cell när klockan startade (groningen eller förra fröfallet);
+    # - `flora_fas_ref`: i fas 1 tiden fönstret öppnade (månader), i fas 2
+    #   `blom_a` när mognaden började;
+    # - `flora_bundna`: frön som satts i fönstret och väntar på fröfallet.
+    #   Deras näring och kol är redan dragna ur poolerna.
+    flora_blom_dsd: np.ndarray = field(init=False)
+    flora_blom_troskel: np.ndarray = field(init=False)
+    flora_blom_fonster: np.ndarray = field(init=False)
+    flora_fas: np.ndarray = field(init=False)
+    flora_klocka_a: np.ndarray = field(init=False)
+    flora_klocka_b: np.ndarray = field(init=False)
+    flora_fas_ref: np.ndarray = field(init=False)
+    flora_bundna: np.ndarray = field(init=False)
     flora_seed_mass: np.ndarray = field(init=False)
     # Livslängden i månader, härledd ur strukturandelen när plantan skapas
     # (0209). Strukturandelen är fast under en plantas liv, så `pow` i
@@ -468,6 +487,14 @@ class OrganismStore:
         self.flora_temp_opt = np.zeros(cap, dtype=np.float32)
         self.flora_temp_width = np.zeros(cap, dtype=np.float32)
         self.flora_apparatus = np.zeros(cap, dtype=np.float32)
+        self.flora_blom_dsd = np.zeros(cap, dtype=np.float32)
+        self.flora_blom_troskel = np.zeros(cap, dtype=np.float32)
+        self.flora_blom_fonster = np.zeros(cap, dtype=np.float32)
+        self.flora_fas = np.zeros(cap, dtype=np.int8)
+        self.flora_klocka_a = np.zeros(cap, dtype=np.float64)
+        self.flora_klocka_b = np.zeros(cap, dtype=np.float64)
+        self.flora_fas_ref = np.zeros(cap, dtype=np.float64)
+        self.flora_bundna = np.zeros(cap, dtype=np.int64)
         self.flora_seed_mass = np.zeros(cap, dtype=np.float32)
         self.flora_lifespan = np.zeros(cap, dtype=np.float64)
 
@@ -773,6 +800,14 @@ class OrganismStore:
         self.flora_temp_opt[slot] = 0.0
         self.flora_temp_width[slot] = 0.0
         self.flora_apparatus[slot] = 0.0
+        self.flora_blom_dsd[slot] = 0.0
+        self.flora_blom_troskel[slot] = 0.0
+        self.flora_blom_fonster[slot] = 0.0
+        self.flora_fas[slot] = 0
+        self.flora_klocka_a[slot] = 0.0
+        self.flora_klocka_b[slot] = 0.0
+        self.flora_fas_ref[slot] = 0.0
+        self.flora_bundna[slot] = 0
         self.flora_seed_mass[slot] = 0.0
         self.flora_lifespan[slot] = 0.0
     

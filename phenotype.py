@@ -312,6 +312,20 @@ _T_N_POOL          = 44
 # neutralt.
 _T_SKOTT_HOJD      = 45
 
+# **Blomningen (P13 B1, 0505; docs/vaxternas-livscykel.md 4.2).** Tre loci som
+# bara floran uttrycker. Plantans utvecklingsklocka är Wilczeks fototermiska
+# klocka (Wilczek m.fl. 2009, refs/inkommande/wilczek-2009.pdf och
+# -som.pdf, ekv. 3–5): gradtimmar dagtid gånger dagslängdens brutna linje.
+# - 46: `D_SD`, takten under kort dag relativt lång dag. 1 är okänslig för
+#   dagslängden, under 1 en långdagsväxt (Wilczek: 0,63–0,69), över 1 en
+#   kortdagsväxt.
+# - 47: tröskeln, graddygn dagtid till blomningen, log-likformigt.
+# - 48: blomningsfönstrets längd i dygn.
+# Genomet växte från 46 till 49; grundarna drar alla tre likformigt.
+_T_BLOM_DSD        = 46
+_T_BLOM_TROSKEL    = 47
+_T_BLOM_FONSTER    = 48
+
 @dataclass(frozen=True)
 class PhenoRanges:
     # maturity
@@ -1630,6 +1644,49 @@ GROBAS_MIN = -2.0
 GROBAS_MAX = -0.4
 
 
+# Blomningens klocka (P13 B1, 0505). Fasta tal ur Wilczek m.fl. 2009, tillägget
+# (refs/inkommande/wilczek-2009-som.pdf), som inte rörs av rättelsen 2012:
+# - Tb = 3 °C för gradtimmarna (s. 6, tabell S3; Granier m.fl. 2002);
+# - dagslängdens brutna linje mellan CSDL 10 h och CLDL 14 h (s. 6, fig. S5,
+#   tabell S3), med takten 1 vid lång dag.
+BLOM_TB = 3.0
+BLOM_CSDL = 10.0
+BLOM_CLDL = 14.0
+# Ärftliga intervall:
+# - D_SD 0–2. Wilczeks Col och Ler 0,63 och 0,69, mutanterna co och gi
+#   okänsliga (1). Över 1 är takten högre vid kort dag, en kortdagsväxt.
+# - Tröskeln 100–8000 graddygn dagtid, log. Undre gränsen är Wilczeks
+#   2392–2604 gradtimmar (tabell S3), alltså omkring 100 graddygn; den övre är
+#   två års summa vid 30° (3 500 per år ur modellens klimat vid havsnivån).
+# - Fönstret 7–84 dygn. Eriksson & Ehrlén 1991 (refs/inkommande/
+#   eriksson-1991.pdf, s. 465): blomningen varade 28,6 dygn i medel, sd 10,8,
+#   hos 34 arter.
+BLOM_DSD_MIN = 0.0
+BLOM_DSD_MAX = 2.0
+BLOM_TROSKEL_MIN = 100.0
+BLOM_TROSKEL_MAX = 8000.0
+BLOM_FONSTER_MIN_DYGN = 7.0
+BLOM_FONSTER_MAX_DYGN = 84.0
+# Frömognaden: graddygn dagtid från fönstrets slut till fröfallet. Kalibrerad
+# konstant: Eriksson & Ehrléns median 73 dygn från blomma till mogen frukt
+# (bilagan s. 468–469; 31 arter, 36–118 dygn) omräknad med modellens klimat
+# vid studieplatsens 59° N från 10 juni, Tb = 3 °C, bara dagens timmar: 610.
+# Värme kortar mognaden (Rathcke & Lacey 1985 s. 196). Fröets vikt förklarar
+# 17 % av variationen (Eriksson & Ehrlén); det kodas inte in.
+MOGNAD_GRADDYGN = 610.0
+
+
+def flora_blom_cols(traits2d: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(D_SD, tröskeln i graddygn dagtid, fönstret i dygn) per rad i `traits2d`."""
+    t = np.asarray(traits2d, dtype=np.float32)
+    dsd = _lerp_cols(BLOM_DSD_MIN, BLOM_DSD_MAX, _trait_unit_cols(t, _T_BLOM_DSD, 0.5))
+    lo, hi = math.log(BLOM_TROSKEL_MIN), math.log(BLOM_TROSKEL_MAX)
+    tr = np.exp(lo + (hi - lo) * _trait_unit_cols(t, _T_BLOM_TROSKEL, 0.5))
+    fo = _lerp_cols(BLOM_FONSTER_MIN_DYGN, BLOM_FONSTER_MAX_DYGN,
+                    _trait_unit_cols(t, _T_BLOM_FONSTER, 0.5))
+    return dsd, tr, fo
+
+
 def flora_grobas_cols(traits2d: np.ndarray) -> np.ndarray:
     """Ψb50 i MPa för mogna frön, en per rad i `traits2d`."""
     t = np.asarray(traits2d, dtype=np.float32)
@@ -1827,6 +1884,7 @@ def flora_fenotyp_batch(
                                       _trait_unit_cols(t, _T_UPTAKE, 0.5)),
         "repro_capacity": np.maximum(0.0, 1.0 - sexual),
         "buoyancy": np.clip(1.0 - np.abs(rho - 1.0) / DENSITY_DEV_REF, 0.0, 1.0),
+        **dict(zip(("blom_dsd", "blom_troskel", "blom_fonster"), flora_blom_cols(t))),
     }
 
 # ---------------------------------------------------------------------------

@@ -549,6 +549,105 @@ medel över fröna, halva spännvidden inom parentes (`runs/p13-f2/analys.py`).
 - Årsklasserna slår ihop tolv månaders mödrar; hur många som ryms är inte
   mätt.
 
+### 4.2 Blomningen och frömognaden — *Byggt i 0505*
+
+Plantan sår inte längre året runt. Hon har en utvecklingsklocka, Wilczeks
+fototermiska klocka (Wilczek m.fl. 2009, `refs/inkommande/wilczek-2009.pdf`
+och `-som.pdf`), och tre faser: vegetativ, blommar och mognar. Poolerna
+fylls som förut hela året. Frön sätts bara i blomningsfönstret och faller
+samlat när de mognat. Koden: `Population._blomningens_vecka` och början av
+`_dispersal_system_flora`; världens summor i `hydro.groningens_summor`
+(geologin 7.11).
+
+**Klockan.** Världen summerar varje tick i varje cell:
+
+```
+A += (T − 3)⁺ · (dl/24) · Δt_dygn                 graddygn dagtid
+B += (T − 3)⁺ · h(dl) · (dl/24) · Δt_dygn         h = 0 under 10 h, 1 över 14 h, linjär mellan
+```
+
+Plantans framsteg sedan klockan startade är `D_SD · ΔA + (1 − D_SD) · ΔB`,
+vilket är Wilczeks `Phot · Thrm` (tillägget ekv. 4–5) med den brutna linjen
+skriven som `D_SD + (1 − D_SD) · h`. Två summor per cell räcker därför för
+alla genotyper.
+- Tb = 3 °C, CSDL 10 h och CLDL 14 h är fasta, ur tillägget (s. 6,
+  tabell S3). Rättelsen 2012 rör dem inte.
+- Wilczek räknar bara dagens timmar (s. 12). Modellens temperatur har
+  ingen dygnsrytm, så dagens andel av dygnet är dl/24.
+- Vernaliseringen (`Vern`) är inte med.
+
+**De ärftliga talen** (`phenotype.flora_blom_cols`, loci 46–48; genomet
+växte från 46 till 49):
+
+| locus | tal | intervall | grund |
+|---|---|---|---|
+| 46 | D_SD, takten vid kort dag | 0–2, linjärt | Wilczek 0,63–0,69, mutanterna 1; över 1 är takten högre vid kort dag, en kortdagsväxt |
+| 47 | tröskeln | 100–8 000 graddygn dagtid, log | Wilczeks tröskel, 2392–2604 gradtimmar, är omkring 100; 8 000 är två års summa vid 30° |
+| 48 | fönstret | 7–84 dygn | Eriksson & Ehrlén 1991 s. 465: blomningen varade 28,6 dygn i medel (sd 10,8) |
+
+Årets summa A ur modellens klimat vid havsnivån: 4 381 vid 15°, 3 516 vid
+30°, 2 113 vid 45° och 949 vid 59°.
+
+**Faserna**, en övergång per planta och vecka:
+1. **Vegetativ → blommar** när framsteget når tröskeln och plantan är mogen
+   (samma storleksgrind som fröna: massan minst mognadsandelen av
+   vuxenmassan och tre fröns massa).
+2. **Blommar → mognar** när fönstrets längd har gått. Under fönstret sätts
+   frön varje vecka med samma regel som förut, `min(64 · dygn, pool/kostnad,
+   kol/massa)`, och poolerna debiteras då. Fröna är *bundna*
+   (`flora_bundna`) tills de faller.
+3. **Mognar → fröfall** när A har vuxit med `MOGNAD_GRADDYGN` = 610 sedan
+   fönstret stängde. Då sprids de bundna fröna som paket (avsnitt 4), och
+   klockan startar om.
+- **Mognadens summa** är en kalibrerad konstant: Eriksson & Ehrléns median
+  73 dygn från blomma till mogen frukt (bilagan s. 468–469, 31 arter,
+  36–118 dygn) räknad om med modellens klimat vid studieplatsens 59° från
+  10 juni. Vid 30° tar mognaden då omkring 40 dygn på sommaren och 140 på
+  vintern.
+- **Klockan startar** vid groningen (Wilczek) och om efter varje fröfall.
+  Grundarna har en slumpad del av tröskeln avverkad, likformigt mellan 0
+  och 1, så att de inte blommar samtidigt första året.
+
+**Budgeten.** De bundna fröna är betalda ur poolen men inte spridda. Deras
+kväve räknas i invariantsvitens flora (`Population._bundna_naring`). Dör
+modern blir de förna i hennes cell med fröets strukturandel.
+
+**Mätt, 40 år** i `oppen6-256-utan-fauna`, tre frön, mot 0502:
+medel över frön, halva spännvidden inom parentes (`runs/p13-b1/`,
+`kprov.py`, `analys.py`):
+
+| | 0501 år 25–40 | B1 år 25–40 | B1 år 0–10 mot 0501 |
+|---|---|---|---|
+| plantor | 622 000 (111 000) | 631 000 (109 000) | −7 % |
+| biomassa | 1 181 t (267) | 1 394 t (224) | +8 % |
+| etableringar per pass | 1 542 (307) | 1 509 (270) | −11 % |
+| frömassans median | 49 g | 50 g | 20 mot 23 g |
+| frön i banken | 34,9 M | 22,8 M | −52 % |
+| spridda frön per pass | 1,68 M | 1,29 M | −39 % |
+
+- **Beståndet** ligger inom bruset efter tio år. Färre frön ger inte färre
+  etableringar; etableringen begränsas av annat än fröfallet.
+- **Urvalet på blomningen är svagt på 40 år.** Medianerna står nära
+  grundarnas: D_SD 0,99 (start 1,00), tröskeln 806 graddygn (start 894),
+  fönstret 45 dygn (start 45,5).
+- **Fröfallet har ingen säsong vid 30°.** Andelen spridda frön per månad
+  efter vårdagjämningen, år 30–40, ligger på 6–11 %. Groningen toppar fem
+  till åtta månader efter vårdagjämningen (12, 18 och 12 %), och 63 % av
+  etableringarna faller i de tre månaderna. Cohens prov ger alltså ingen
+  koppling än. Vid 30° är årets summa A omkring 3 500, och med tröskelns
+  median runt 850 hinner en planta flera varv om året. Klockan går även
+  på vintern, eftersom temperaturen sällan faller under 3 °C.
+
+**Öppet:**
+- **Kolets tak** är en veckas frön (`c_cap` i florapasset,
+  `_tillvaxt_flora_numpy`). Det sattes när fröna föll varje vecka. Nu kan
+  plantan inte spara kol till fönstret, och fönstret begränsas av veckans
+  kol. Det kan vara en orsak till att fröfallet sjönk, med 23 % år 25–40
+  och 39 % de första tio åren; det är inte mätt.
+- **Vernaliseringen** saknas. Utan den kan en vinterannuell vid 30° inte
+  vänta in våren.
+- **K_max och S** prövas igen nu när fröfallet är samlat.
+
 ---
 
 ## 5. Sådden — *Byggt*
@@ -2714,7 +2813,7 @@ som öppnar blomningen.
   Cohens tidpunkt `t_s − 1/RL` där säsongen slutar av kyla eller torka?
 - **(A3) Graderad omfördelning:** andelen av inkomsten till poolen växer
   med signalen. Det är närmare King & Roughgarden, som vi inte nått.
-- **(A4) En fototermisk klocka som Wilczeks.** En summa per planta med
+- **(A4) En fototermisk klocka som Wilczeks.** *Byggd i 0505* (4.2). En summa per planta med
   takten `(T − Tb)⁺ · g(dagslängd)`, där känsligheten för dagslängden är
   ärftlig (noll ger en ren värmesumma), mot en tröskel. Värme och
   dagslängd är då inte alternativ utan faktorer i samma takt. Klockan
@@ -3000,18 +3099,8 @@ K ändrar hur syskonens öden hänger ihop: spridningen av risken (Venable &
 Brown), syskonkonkurrensen och vilka celler en moders frön väntar i. När
 blomningen (B1) samlar fröfallet prövas K_max = 4 igen.
 
-**Blomningen och mognaden som plantans fas:**
-- **Nya fält per planta:** `fas` (vegetativ, blommar, mognar), `ref_G` och
-  `ref_M` (cellsummornas värden när fasen började) och `bunden_massa`.
-- **Signalerna är löpande cellsummor,** som för groningen: en värmesumma
-  över blomningens bastemperatur. Dagslängden räknas ur latituden och
-  datumet.
-- **Blomningen öppnar** när `G[c] − ref_G ≥ tröskel` och mognadsandelen är
-  nådd. Fönstret står öppet ett ärftligt antal veckor och binder
-  fröpoolen.
-- **Fröfallet sker** när `M[c] − ref_M ≥ mognadssumma`. Då sprids den
-  bundna massan som K paket.
-- **Allt räknas som veckovisa masker** över florans platser.
+**Blomningen och mognaden (B1)** är byggda i 0505 och står i avsnitt 4.2,
+med Wilczeks fototermiska klocka (A4).
 
 **Kostnad, uppskattad före mätning:**
 - **Spridningen:** i dag omkring 2 miljoner frön per vecka året runt, 55 %
@@ -3034,9 +3123,9 @@ blomningen (B1) samlar fröfallet prövas K_max = 4 igen.
    källa är läst.
 5. **Jordarten:** dagens tal eller talen ur kurvan, och vilka jordarter
    tabellen ska ha.
-6. **Blomningens signal:** värmesumma, dagslängd, en ärftlig viktning av
-   dem, eller Wilczeks fototermiska klocka där dagslängden är en ärftlig
-   faktor i värmens takt (A4).
+6. ~~**Blomningens signal**~~: *byggt i 0505* (avsnitt 4.2). Användaren
+   valde A4, Wilczeks fototermiska klocka med ärftlig känslighet för
+   dagslängden.
 7. ~~**Kullarna före B1**~~: *beslutat 7 december:* månadsklasser första
    året och årsklasser därefter, 12 + 3 kullar. När blomningen samlar
    fröfallet kan klasserna glesas.
@@ -3134,7 +3223,8 @@ vidare.
 3. ~~**F1 paket per moder**~~: *byggt i 0498* (avsnitt 4), K_max = 4.
 4. ~~**F2 och G1 tillsammans**~~: *byggt i 0501* (avsnitt 4.1), med
    sammanslagningen efter massa och S = 5.
-5. **B1 blomningen och mognaden** (A1, B1), med Cohens tidpunkt som prov.
+5. ~~**B1 blomningen och mognaden**~~: *byggt i 0505* (avsnitt 4.2), med
+   A4. Cohens tidpunkt som prov står i mätningen där.
 
 J1 och J2 kräver inga beslut. F1–B1 kräver besluten ovan och är
 dynamikändringar, var och en med en egen körning och ett uppmätt utfall.

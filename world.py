@@ -18,6 +18,7 @@ except ImportError:
 
 from grid import Grid
 from klimat import (
+    solens_upp_och_nedgang,
     arsamplitud,
     arsmedeltemperatur,
     faseftersläpning,
@@ -42,6 +43,9 @@ from hydro import (
 )
 import jordar as _jordar
 from phenotype import (
+    BLOM_CLDL,
+    BLOM_CSDL,
+    BLOM_TB,
     DECAY_SCALE_LABILE,
     DECAY_SCALE_STRUCT,
     LENGTH_UNIT_M,
@@ -924,6 +928,11 @@ class World:
                             - float(self.WP.groning_psi_steg) * np.arange(_K, dtype=np.float64))
         self.groning_summa = np.zeros((_K, nc), dtype=np.float64)
         self.mognad_summa = np.zeros(nc, dtype=np.float64)
+        # Blomningens summor (P13 B1, 0505): graddygn dagtid över Tb, och
+        # samma vägt med dagslängdens brutna linje. Markpasset skriver,
+        # floran läser skillnaden (hydro.groningens_summor).
+        self.blom_a = np.zeros(nc, dtype=np.float64)
+        self.blom_b = np.zeros(nc, dtype=np.float64)
         self._ytans_psi_tab = _jordar.ytans_psi_tabell(self.jordar)
         # discharge i float64: sjöarnas magasin och havets utflöde summeras ur
         # den, och vattenbalansen ska kunna påstås på 1e-6.
@@ -1439,7 +1448,16 @@ class World:
             self._dt() / DYGN, sea, lake_id, self.water,
             float(self.WP.submerged_threshold),
             self.groning_summa, self.mognad_summa,
+            float(self.dagslangd_h()), float(BLOM_TB), float(BLOM_CSDL), float(BLOM_CLDL),
+            self.blom_a, self.blom_b,
         )
+
+    def dagslangd_h(self) -> float:
+        """Dagslängden i timmar vid regionens latitud och tiden nu (FAO-56
+        ekv. 34 via `klimat.solens_upp_och_nedgang`)."""
+        upp, ned = solens_upp_och_nedgang(float(self.WP.latitud), float(self.t),
+                                          float(self.WP.year_len) or 12.0)
+        return ned - upp
 
     def _hydro_pass_terrain(self) -> tuple[float, float]:
         WP = self.WP

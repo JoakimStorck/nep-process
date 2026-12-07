@@ -2930,6 +2930,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0502~~ | inget frö gror i hav eller under sjöns yta; fröna ligger kvar och dör i banken, och kan gro om vattnet sjunker | P13, dynamik | **klart**, se nedan |
 | ~~0503~~ | Wilczek 2009 läst: blomningen som fototermisk klocka, gradtimmar gånger dagslängdens faktor mot en gemensam tröskel; beslut 6 får alternativet A4 | P13, källor | **klart**, se nedan |
 | ~~0504~~ | Wilczeks tillägg läst: Tb 3 °C dagtid, dagslängdens brutna linje 10–14 h med D_SD 0,63–0,69, tröskeln 2392–2604 gradtimmar; underlag för A4 | P13, källor | **klart**, se nedan |
+| ~~0505~~ | Blomningen och frömognaden (B1) med Wilczeks fototermiska klocka (A4): tre loci, två världssummor, frön binds i fönstret och faller samlat | P13, dynamik | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3155,6 +3156,49 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Blomningen och frömognaden med Wilczeks klocka (0505)
+
+Användaren valde A4 för beslut 6: B1 byggt med Wilczeks fototermiska
+klocka. Plantan sår inte längre året runt. Hon har tre faser: vegetativ,
+blommar och mognar. Frön sätts i blomningsfönstret och faller samlat när de
+mognat (floran 4.2).
+
+- **Världen** summerar två fält per cell i markpassets kärna
+  (`hydro.groningens_summor`, geologin 7.11): graddygn dagtid över 3 °C
+  (`blom_a`), och samma vägt med dagslängdens brutna linje mellan 10 och
+  14 timmar (`blom_b`). Modellens temperatur saknar dygnsrytm, så dagens
+  andel är dl/24. Plantans framsteg är `D_SD · ΔA + (1 − D_SD) · ΔB`.
+- **Tre nya loci** (46–48, genomet 46 → 49): D_SD 0–2, tröskeln
+  100–8 000 graddygn dagtid (log) och fönstret 7–84 dygn. Källor: Wilczek
+  m.fl. 2009 med tillägg, Eriksson & Ehrlén 1991.
+- **Frömognaden** är 610 graddygn dagtid från fönstrets slut. Det är en
+  kalibrerad konstant: Eriksson & Ehrléns median 73 dygn, omräknad vid
+  59° från 10 juni.
+- **De bundna fröna** betalas ur poolerna när de sätts. Vid fröfallet sprids
+  de genom paketen och banken som förut. Dör modern blir de förna. Deras
+  kväve räknas i invariantsviten.
+- **Grundarna** har en slumpad del av tröskeln avverkad.
+
+**Rökprov:** godkänt, drift −4,6e-10, 15,6 ms/tick.
+
+**Mätt, 40 år** i `oppen6-256-utan-fauna`, tre frön, mot 0501
+(`runs/p13-b1/`):
+- Beståndet ligger inom bruset efter tio år: 631 000 plantor mot 622 000.
+  Biomassan är 1 394 t mot 1 181 t, och etableringarna 1 509 mot 1 542 per
+  pass.
+- Fröfallet är 23 % lägre och banken 35 % mindre. De första tio åren har
+  7 % färre plantor och 11 % färre etableringar.
+- Blomningens medianer står nära grundarnas. Tröskeln har gått från 894
+  till 806.
+- Fröfallet har ingen säsong vid 30°: 6–11 % per månad. Klockan hinner
+  flera varv om året, och den går också på vintern. Groningen och
+  etableringen toppar på hösten.
+
+**Öppet:**
+- kolets tak på en veckas frön;
+- vernaliseringen;
+- K_max och S med samlat fröfall.
 
 ### Wilczeks tillägg: talen för den fototermiska klockan (0504)
 
