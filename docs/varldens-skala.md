@@ -1477,6 +1477,12 @@ Nästa steg i ordning:
    grannarna 1,7, paren i följandet 1,25). Det mesta av följandets 22 ms
    är numpy över grannskapen (genomslappet 6,7). E4d motiveras därför av
    E5, inte av farten.
+   **Flockens relation som kanttabell** (*Byggt* 0463, E4d lagringen):
+   `_flock` och `_flock_sett` ligger i `FaunaTabell.FB`
+   (`fauna_tabell.Flockblock`), en rad per djur med platser för kanterna
+   och ordbokens insättningsordning som löpande tal (`OF`, `OS`). Djurets
+   fält är vyer med ordbokens metoder. Flockminnets flagga och följandets
+   par läses ur blocken i svep. +3,7 % med 3 000 djur, före kärnorna.
 
 **Läget 7 december** — *Mätt* (3 000 grundare i `oppen6-256`, 3 063
 djur, `runs/takter/passtid.py`, efter 0457, 30 tick efter 20 tick

@@ -379,6 +379,8 @@ class FaunaTabell:
         # Nätets indata (0459), `nx` = `Agent.OBS_DIM` + `h_dim`, samma för
         # alla djur i populationen.
         self.X = np.zeros((int(rader), int(nx)), dtype=np.float32)
+        # Flockens kanter (0463), samma radnummer.
+        self.FB = Flockblock(int(rader), FLOCK_BREDD)
         # Parametrarna (0441): det kärnorna läser men aldrig skriver, en rad
         # per djur med samma radnummer som i `T`. Populationen äger
         # kolumnernas betydelse och fyller raden när `K_PAR_OK` är 0.
@@ -400,6 +402,7 @@ class FaunaTabell:
             X = np.zeros((2 * n, self.X.shape[1]), dtype=np.float32)
             X[:n] = self.X
             self.X = X
+            self.FB = self.FB.langre(2 * n)
             self.fria = list(range(2 * n - 1, n - 1, -1))
             self.agare.extend([None] * n)
             for b in self.agare:
@@ -407,20 +410,33 @@ class FaunaTabell:
                     b._T = T
                     b.body._T = T
                     b._X = X
+                    b._FB = self.FB
         if a._X.shape[1] != self.X.shape[1]:
             raise ValueError(f"nätets indata har bredden {a._X.shape[1]}, "
                              f"tabellens {self.X.shape[1]}")
+        if a._FB.bredd > self.FB.bredd:
+            self.vidga_flock(a._FB.bredd)
         rad = self.fria.pop()
         self.T[rad] = a._T[a._rad]
         self.X[rad] = a._X[a._rad]
+        self.FB.kopiera_rad(rad, a._FB, a._rad)
         # Raden i `P` är en annans gamla: parametrarna räknas om.
         self.T[rad, K_PAR_OK] = 0.0
         self.agare[rad] = a
         a._T = self.T
         a._X = self.X
+        a._FB = self.FB
+        a._ft_agare = self
         a._rad = rad
         a.body._T = self.T
         a.body._rad = rad
+
+    def vidga_flock(self, bredd: int) -> None:
+        """Flockens block får `bredd` platser per rad; djuren pekas om."""
+        self.FB = self.FB.vidgad(int(bredd))
+        for b in self.agare:
+            if b is not None:
+                b._FB = self.FB
 
     def rader(self, djur) -> np.ndarray:
         """
@@ -442,8 +458,260 @@ class FaunaTabell:
         egen[0, K_PAR_OK] = 0.0
         a._T = egen
         a._X = self.X[rad].reshape(1, -1).copy()
+        a._FB = los_flock(self.FB.bredd)
+        a._FB.kopiera_rad(0, self.FB, rad)
+        a._ft_agare = None
         a._rad = -1
         a.body._T = egen
         a.body._rad = -1
         self.agare[rad] = None
         self.fria.append(rad)
+
+
+# ---------------------------------------------------------------------------
+# Flockens relation som kanttabell (P12 E4d, 0463)
+# ---------------------------------------------------------------------------
+#
+# `Agent._flock` (kamratens id → affinitet) och `Agent._flock_sett`
+# (kamratens id → var den sågs senast och vart den gick, `(x, y, kurs)`)
+# var ordböcker per djur. De ligger nu i block med samma radnummer som `T`:
+# per rad `FK` platser, var och en en kant till en kamrat. En kant finns i
+# `_flock` när `OF > 0` och i `_flock_sett` när `OS > 0`; talet är dess
+# plats i ordbokens insättningsordning (en löpande räknare, gemensam för
+# alla djur), så att en iteration går i samma ordning som ordboken gjorde.
+# Den ordningen bär bitarna: följandet summerar affiniteterna i den, och
+# flockens minne sorterar stabilt på affiniteten. En plats är ledig när
+# båda är 0. Blocket växer på bredden när en rad behöver fler platser.
+#
+# `Agent._flock` och `Agent._flock_sett` är vyer (`FlockVy`, `SettVy`) med
+# ordbokens metoder, så att koden som läser och skriver dem är oförändrad.
+
+_ORDNING = [0]
+
+
+def _nasta_ordning() -> int:
+    _ORDNING[0] += 1
+    return _ORDNING[0]
+
+
+class Flockblock:
+    """Kanterna för `rader` rader med `bredd` platser var."""
+
+    __slots__ = ("ID", "W", "S", "OF", "OS")
+
+    def __init__(self, rader: int, bredd: int) -> None:
+        self.ID = np.zeros((rader, bredd), dtype=np.int64)
+        self.W = np.zeros((rader, bredd), dtype=np.float64)
+        self.S = np.zeros((rader, bredd, 3), dtype=np.float64)
+        self.OF = np.zeros((rader, bredd), dtype=np.int64)
+        self.OS = np.zeros((rader, bredd), dtype=np.int64)
+
+    @property
+    def bredd(self) -> int:
+        return self.ID.shape[1]
+
+    def kopiera_rad(self, r: int, fran: "Flockblock", rf: int) -> None:
+        """Rad `r` här får raden `rf` ur `fran`; bredden här räcker."""
+        k = fran.bredd
+        for a in self.__slots__:
+            dst = getattr(self, a)
+            dst[r] = 0
+            dst[r, :k] = getattr(fran, a)[rf]
+
+    def vidgad(self, bredd: int) -> "Flockblock":
+        ny = Flockblock(self.ID.shape[0], bredd)
+        k = self.bredd
+        for a in self.__slots__:
+            getattr(ny, a)[:, :k] = getattr(self, a)
+        return ny
+
+    def langre(self, rader: int) -> "Flockblock":
+        ny = Flockblock(rader, self.bredd)
+        n = self.ID.shape[0]
+        for a in self.__slots__:
+            getattr(ny, a)[:n] = getattr(self, a)
+        return ny
+
+
+FLOCK_BREDD = 8
+
+
+def los_flock(bredd: int = FLOCK_BREDD) -> Flockblock:
+    """Flockens kanter för ett djur utanför populationen: en tom rad."""
+    return Flockblock(1, bredd)
+
+
+def _ledig_plats(a) -> int:
+    """
+    En ledig plats i djurets rad; blocket vidgas när raden är full. Ett
+    djur i populationens tabell vidgar hela tabellens block (`_ft_agare`).
+    """
+    FB = a._FB
+    r = a._rad
+    led = np.flatnonzero((FB.OF[r] == 0) & (FB.OS[r] == 0))
+    if led.size:
+        return int(led[0])
+    k = FB.bredd
+    tab = getattr(a, "_ft_agare", None)
+    if tab is not None and r >= 0 and tab.FB is FB:
+        tab.vidga_flock(2 * k)
+    else:
+        a._FB = FB.vidgad(2 * k)
+    return k
+
+
+class _Vy:
+    """Gemensamt för `FlockVy` och `SettVy`: platserna i ordning."""
+
+    __slots__ = ("_a",)
+    _ORD = ""
+
+    def __init__(self, a) -> None:
+        self._a = a
+
+    # Raden är kort (`FLOCK_BREDD` platser); en Pythonlista över den är
+    # snabbare än numpyanrop. En upptagen plats har id > 0, en ledig 0.
+
+    def _platser(self) -> list:
+        o = getattr(self._a._FB, self._ORD)[self._a._rad].tolist()
+        return [j for _, j in sorted((x, j) for j, x in enumerate(o) if x > 0)]
+
+    def _plats(self, k) -> int:
+        try:
+            return self._a._FB.ID[self._a._rad].tolist().index(k)
+        except ValueError:
+            return -1
+
+    def _i(self, k) -> int:
+        j = self._plats(k)
+        if j >= 0 and getattr(self._a._FB, self._ORD).item(self._a._rad, j) > 0:
+            return j
+        return -1
+
+    def __len__(self) -> int:
+        n = 0
+        for x in getattr(self._a._FB, self._ORD)[self._a._rad].tolist():
+            if x > 0:
+                n += 1
+        return n
+
+    def __bool__(self) -> bool:
+        return self.__len__() > 0
+
+    def __contains__(self, k) -> bool:
+        return self._i(k) >= 0
+
+    def __iter__(self):
+        ID = self._a._FB.ID[self._a._rad].tolist()
+        return iter([ID[j] for j in self._platser()])
+
+    def keys(self):
+        return list(self.__iter__())
+
+    def _ta_bort(self, j: int) -> None:
+        FB = self._a._FB
+        r = self._a._rad
+        getattr(FB, self._ORD)[r, j] = 0
+        if FB.OF[r, j] == 0 and FB.OS[r, j] == 0:
+            FB.ID[r, j] = 0
+
+    def __delitem__(self, k) -> None:
+        j = self._i(k)
+        if j < 0:
+            raise KeyError(k)
+        self._ta_bort(j)
+
+    def pop(self, k, *forval):
+        j = self._i(k)
+        if j < 0:
+            if forval:
+                return forval[0]
+            raise KeyError(k)
+        v = self._varde(j)
+        self._ta_bort(j)
+        return v
+
+    def get(self, k, forval=None):
+        j = self._i(k)
+        return self._varde(j) if j >= 0 else forval
+
+    def __getitem__(self, k):
+        j = self._i(k)
+        if j < 0:
+            raise KeyError(k)
+        return self._varde(j)
+
+    def items(self):
+        ID = self._a._FB.ID[self._a._rad].tolist()
+        return [(ID[j], self._varde(j)) for j in self._platser()]
+
+    def __setitem__(self, k, v) -> None:
+        j = self._plats(k)
+        if j < 0:
+            j = _ledig_plats(self._a)
+            self._a._FB.ID[self._a._rad, j] = k
+        FB = self._a._FB
+        r = self._a._rad
+        o = getattr(FB, self._ORD)
+        if o[r, j] == 0:
+            o[r, j] = _nasta_ordning()
+        self._skriv(j, v)
+
+    def __eq__(self, other) -> bool:
+        return dict(self.items()) == dict(other.items() if hasattr(other, "items") else other)
+
+    def __repr__(self) -> str:
+        return repr(dict(self.items()))
+
+
+class FlockVy(_Vy):
+    """`Agent._flock`: kamratens id → affinitet."""
+
+    __slots__ = ()
+    _ORD = "OF"
+
+    def _varde(self, j: int) -> float:
+        return self._a._FB.W.item(self._a._rad, j)
+
+    def _skriv(self, j: int, v) -> None:
+        self._a._FB.W[self._a._rad, j] = v
+
+
+class SettVy(_Vy):
+    """`Agent._flock_sett`: kamratens id → `(x, y, kurs)` där den sågs."""
+
+    __slots__ = ()
+    _ORD = "OS"
+
+    def _varde(self, j: int) -> tuple:
+        S = self._a._FB.S
+        r = self._a._rad
+        return (S.item(r, j, 0), S.item(r, j, 1), S.item(r, j, 2))
+
+    def _skriv(self, j: int, v) -> None:
+        self._a._FB.S[self._a._rad, j] = v
+
+
+def _flockens_egenskap(vy, ord_namn: str) -> property:
+    def las(self):
+        return vy(self)
+
+    def skriv(self, v):
+        # Att tilldela fältet ersätter innehållet: platserna i ordboken
+        # töms och de nya läggs in i sin ordning.
+        FB = self._FB
+        r = self._rad
+        o = getattr(FB, ord_namn)
+        for j in np.flatnonzero(o[r] > 0).tolist():
+            vy(self)._ta_bort(j)
+        if v:
+            w = vy(self)
+            for k, x in (v.items() if hasattr(v, "items") else v):
+                w[k] = x
+    return property(las, skriv)
+
+
+def flockens_egenskaper() -> dict:
+    """`_flock` och `_flock_sett` som vyer över djurets kanter."""
+    return {"_flock": _flockens_egenskap(FlockVy, "OF"),
+            "_flock_sett": _flockens_egenskap(SettVy, "OS")}

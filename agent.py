@@ -3614,6 +3614,9 @@ class Agent:
         # Nätets indata (0459) får sin lösa rad i `__post_init__`, när
         # bredden är känd ur genomet.
         o._X = None
+        # Flockens kanter (0463).
+        o._FB = _ft.los_flock()
+        o._ft_agare = None
         o._rad = -1
         return o
 
@@ -3625,6 +3628,9 @@ class Agent:
         ny.__dict__.update(self.__dict__)
         ny._T = self._T[self._rad].reshape(1, -1).copy()
         ny._X = self._X[self._rad].reshape(1, -1).copy()
+        ny._FB = _ft.los_flock(self._FB.bredd)
+        ny._FB.kopiera_rad(0, self._FB, self._rad)
+        ny._ft_agare = None
         ny._rad = -1
         ny._plan = ActionPlan(ny)
         ny._indata = BodyStepInput(ny)
@@ -6126,6 +6132,8 @@ for _k, (_namn, _slag) in enumerate(_ft.SINNENAS):
 for _k, (_namn, _slag) in enumerate(_ft.PARNINGENS):
     setattr(Agent, _namn, _ft.egenskap(_ft.KM0 + _k, _slag))
 for _namn, _eg in _ft.sinnenas_egenskaper(Agent.OBS_DIM).items():
+    setattr(Agent, _namn, _eg)
+for _namn, _eg in _ft.flockens_egenskaper().items():
     setattr(Agent, _namn, _eg)
 del _k, _namn, _slag, _eg
 

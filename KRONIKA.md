@@ -2889,6 +2889,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0460~~ | parningsläget i svep: den mjuka grinden, avsvalningen och sinnenas upplåsning för alla djur på en gång ur store och parametermatrisen, säsongsgrinden i `sinne_karna.sasong_kernel`; `_mating_mode`, `_repro_cd_s` och `_breed_phase_real` som kolumner; bitlik | prestanda, P12 | **klart**, se nedan — 3 000 djur 152,3 → 147,1 ms/tick (−3,4 %), sinnena 22,6 → 17,8 |
 | ~~0461~~ | häckningsfasen börjar i anlaget: `_breed_phase_real` sätts till `pheno.breed_phase` när djuret skapas; förvalet −1,0 hade gett alla fasen 0 sedan 264bf39 | dynamik, reproduktionen | **klart**, se nedan — tolv frön, två år: födslar 202 → 140 (−61 ± 30), bestånd år 2 171 → 131 |
 | ~~0462~~ | grannarnas parningskanal, kurser och häckningsfas läses ur tabellen per kandidat (radernas slotkarta), i stället för ur ordböcker byggda över alla levande djur varje synrunda; `_bearare` som kolumn; bitlik | prestanda, P12 E4d | **klart**, se nedan — 3 000 djur 152,8 → 151,3 ms/tick vid tick 20–50, 208,7 → 203,2 (−2,6 %) vid tick 200–240 |
+| ~~0463~~ | flockens relation som kanttabell (E4d, lagringen): `_flock` och `_flock_sett` i block per rad i faunans tabell med insättningsordningen som löpande tal, vyer med ordbokens metoder; flockminnets flagga, följandets kandidater och par läses ur blocken i svep; bitlik | lagring, P12 E4d | **klart**, se nedan — 3 000 djur 204,4 → 211,9 ms/tick (+3,7 %) vid tick 200–240, före kärnorna |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3125,6 +3126,42 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Flockens relation som kanttabell (0463)
+
+P12 E4d, lagringen först (som 0434 och 0454). Bitlik.
+
+**Ändringen.**
+- `fauna_tabell.Flockblock`: per rad i faunans tabell `FK` platser (först
+  8, vidgas vid behov), var och en en kant till en kamrat: id, affinitet,
+  platsen där kamraten sågs `(x, y, kurs)`, och två ordningstal, `OF` för
+  `_flock` och `OS` för `_flock_sett`. Talet är kantens plats i ordbokens
+  insättningsordning, ur en löpande räknare; 0 betyder att kanten inte
+  finns i den ordboken. Ordningen bär bitarna: följandet summerar
+  affiniteterna i den, och flockminnet sorterar stabilt på affiniteten, så
+  att lika affinitet faller tillbaka på `_flock_sett`:s ordning, som skiljer
+  sig från `_flock`:s när minnet strukit en plats.
+- `Agent._flock` och `Agent._flock_sett` är vyer (`FlockVy`, `SettVy`) med
+  ordbokens metoder; koden som läser och skriver dem är oförändrad. Ett
+  slumpprov med 20 000 blandade operationer mot riktiga ordböcker gav samma
+  innehåll och ordning.
+- Raderna följer djuret som `T` och `X` (`ta`, `slapp`, fördubblingen, lösa
+  rader, `__copy__`).
+- I svep ur blocken: flockminnets flagga i beslutspasset, och i följandet
+  vilka kandidater som har någon kamrat och paren (kandidat, kamrat) i
+  ordbokens ordning, med kamraten uppslagen i en sorterad id-array.
+
+**Prövat.** Bitprovet noll skillnad i fyra scenarier mot 0462;
+sluttillståndet och pop- och livsloggen lika; `anspravkkoll.py` (som
+jämför flockens ordböcker efter varje steg, över en djupkopia) 2 280
+djurtick utan fel.
+
+**Utfall** (3 000 djur, tick 200–240, `passtid.py`, mot 0462 växelvis två
+omgångar): med bara vyerna 203,4 → 225,5 ms per tick (+11 %); med svepen
+och vyer över Pythonlistor 204,4 → 211,9 (+3,7 %). Beslutspasset +4,5 ms,
+sinnespasset +2,5, följandet −0,8. Det som återstår är vyerna i
+grannarnas flockslinga och i flockminnet för de djur som går genom Python;
+nästa steg tar flockslingan i kärna.
 
 ### Grannarna utan ordböcker över alla djur (0462)
 

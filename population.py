@@ -6714,8 +6714,10 @@ class Population:
             IDS = np.fromiter((a.id for a in alive), dtype=np.int64, count=n)
             MM = np.fromiter((a._mating_mode for a in alive), dtype=np.bool_,
                              count=n)
-            FM = np.fromiter((bool(a._flock_sett) and bool(a._flock)
-                              for a in alive), dtype=np.bool_, count=n)
+            # Flockminnet finns (båda ordböckerna icke-tomma), ur kanterna
+            # (0463).
+            _FB = self.ft.FB
+            FM = (_FB.OS[rr] > 0).any(axis=1) & (_FB.OF[rr] > 0).any(axis=1)
             C = np.zeros(ak.NC, dtype=np.float64)
             C[ak.C_DT] = float(ctx.dt)
             C[ak.C_DYGN] = float(DYGN)
@@ -8798,13 +8800,21 @@ class Population:
                if isinstance(getattr(a, "_mal", None), tuple) and len(a._mal) == 2}
         if not gar:
             return
-        per_id = {int(a.id): a for a in ag}
-        kand = [a for a in ag
-                if int(a.id) not in gar
+        # Djurens id och rader, sorterade på id, för kamraternas uppslag;
+        # och vilka som har någon kamrat alls, ur flockens kanter (0463).
+        FB = self.ft.FB
+        rr_ag = self.ft.rader(ag)
+        id_ag = np.fromiter((int(a.id) for a in ag), dtype=np.int64, count=len(ag))
+        _o_id = np.argsort(id_ag, kind="stable")
+        id_sort = id_ag[_o_id]
+        rad_sort = rr_ag[_o_id]
+        har_fl = (FB.OF[rr_ag] > 0).any(axis=1).tolist()
+        kand = [a for a, h in zip(ag, har_fl)
+                if h
+                and int(a.id) not in gar
                 and not a._vilar
                 and float(getattr(a.pheno, "sociability", 0.0)) > 0.5
-                and getattr(a, "_sittande", "") in self._FOLJ_ANSPRAK
-                and getattr(a, "_flock", None)]
+                and getattr(a, "_sittande", "") in self._FOLJ_ANSPRAK]
         if not kand:
             return
         G = self.grid
@@ -8836,18 +8846,30 @@ class Population:
             pid: list = []
             pw: list = []
             pb: list = []
-            for q, k in enumerate(kk):
-                for cid, w in kand[int(k)]._flock.items():
-                    b = per_id.get(cid)
-                    if b is not None:
-                        pq.append(q); pid.append(cid); pw.append(w); pb.append(b)
-            if not pq:
+            # Ur flockens kanter (0463): varje kandidats kanter i ordbokens
+            # ordning, raderna i kandidaternas ordning, och bara kamrater som
+            # är med i passet, som `per_id.get` gav dem.
+            rk = self.ft.rader([kand[int(k)] for k in kk])
+            OFm = FB.OF[rk]
+            _o = np.argsort(np.where(OFm > 0, OFm, np.iinfo(np.int64).max),
+                            axis=1, kind="stable")
+            OFm = np.take_along_axis(OFm, _o, axis=1)
+            IDm = np.take_along_axis(FB.ID[rk], _o, axis=1)
+            Wm = np.take_along_axis(FB.W[rk], _o, axis=1)
+            _q, _j = np.nonzero(OFm > 0)
+            _cid = IDm[_q, _j]
+            _pos = np.minimum(np.searchsorted(id_sort, _cid), max(0, id_sort.size - 1))
+            _finns = id_sort[_pos] == _cid if id_sort.size else np.zeros(_cid.size, bool)
+            pq = _q[_finns]
+            pid = _cid[_finns].tolist()
+            pw = Wm[_q, _j][_finns]
+            pb_rad = rad_sort[_pos[_finns]]
+            if not pq.size:
                 continue
-            pqa = np.asarray(pq, dtype=np.int64)
+            pqa = pq.astype(np.int64)
             pk = kk[pqa]
-            n_p = len(pb)
-            bx = self.ft.T[self.ft.rader(pb), K_X]
-            by = self.ft.T[self.ft.rader(pb), K_Y]
+            bx = self.ft.T[pb_rad, K_X]
+            by = self.ft.T[pb_rad, K_Y]
             r_eg = np.fromiter((float(kand[int(k)].AP.ray_len_front) for k in kk),
                                dtype=np.float64, count=kk.size)[pqa]
             d = np.hypot(bx - xs[pk], by - ys[pk])
