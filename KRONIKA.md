@@ -2884,6 +2884,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0455~~ | sensorernas sektorfält (föda, kadaver, vinklar) skrivs av till djurets rad vid synrundan; valet läser dem som matriser i stället för att samla per djur; bitlik | prestanda, P12 E4 | **klart**, se nedan — 3 000 djur 222,1 → 218,4 ms/tick (−1,7 %) |
 | ~~0456~~ | instrumentens krok efter anspråken (`agent.ANSPRAKENS_KROKAR`): kontakterna, vattnet och arbitreringen lindar inte längre `_samla_anspravk`; bitlik | instrument, P12 E4 | **klart**, se nedan — statistiken oförändrad |
 | ~~0457~~ | anspråken i kärna över tabellen för de djur vars väg går att räkna ur kolumner (83 % av djurticken); de andra genom `_plan_fore_valet`; sektorernas summor i svep; anspråken som array till valet; bitlik | prestanda, P12 E4b–E4c | **klart**, se nedan — 3 000 djur 218,5 → 180,0 ms/tick (−17,6 %) |
+| ~~0458~~ | läget efter anspråken mätt per pass (`runs/takter/passtid.py`): 166,9 ms per tick med 3 063 djur, resten utanför passen 0,6 ms; en 150-årskörning i `oppen6-256` framskriven till omkring 6,5 dygn vid populationstaket | instrument, P12 | **klart**, se nedan — mätning och dokument, ingen kod i banan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3119,6 +3120,43 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Läget efter anspråken, per pass, och vad 150 år kostar (0458)
+
+Instrument och dokument; ingen kod i banan är ändrad. Slutläget efter
+0450–0457 stod bara i slutrapporten till användaren, och skriptet som
+mätte det låg i en tillfällig katalog.
+
+**Verktyget:** `runs/takter/passtid.py` klockar varje pass som
+`Population.step` anropar och redovisar resten mot hela ticken, så att
+ett pass som saknas i listan syns som "utanför passen" (felet bakom de
+46 ms i 0450). `PROF=` skriver ut vad ett pass anropar.
+
+**Mätt** (3 000 grundare i `oppen6-256`, 3 063 djur, 30 tick efter 20,
+lugn maskin, utan instrument): 166,9 ms per tick. Sinnena 36,2,
+besluten 33,3, rörelsen och betet 21,1, kroppen 18,6, följandet 15,7,
+budgetens mål 14,4, samspelet 9,9, värmens mål 6,5, världen och floran
+4,4, övriga pass 6,2, utanför passen 0,6. Mätningen den 6 december kväll
+gav 167,2 med samma fördelning. Tabellen står i
+`docs/varldens-skala.md` 2.5.
+
+**Mot målet:** från omkring 375 ms när lagringen började (0434) är det
+2,2 gånger, inte de tjugo som resonemanget före P12 gällde. Kvar är sju
+pass av jämförbar storlek, alla med Python per djur någonstans.
+
+**150 år:** `oppen6-256` med 99 djur 14,5 ms per tick (frö 2, dygn
+10–40), alltså omkring 10 ms i grund och 51 µs per djur och tick. Vid
+taket på 8 192 djur ger en linjär framskrivning omkring 430 ms per tick
+och 6,5 dygn för 1 314 900 tick. Nattens försök efter 0427
+(`runs/natt-150-0427/`) visar att taket är det som gäller: tre av fyra
+frön nådde det efter 3,5–8,5 år, och inget frö kom längre än 9,5 år på
+åtta timmar (3,7–5,6 s per tick vid taket, fyra körningar samtidigt med
+`--stats`).
+
+**Förbehåll:** ticken är inte mätt vid 8 192 djur, och kostnaden kan
+vara mer än linjär i täta flockar. Jämförelsen mot nattens tickkostnad
+är inte på lika villkor. Att populationen går i taket inom tio år är en
+fråga för regleringen och är inte utredd här.
 
 ### Anspråken i kärna (0457)
 

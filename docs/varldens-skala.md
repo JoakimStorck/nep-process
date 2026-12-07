@@ -932,7 +932,7 @@ tid per tick (16 körningar)   136–142 ms  61–67 ms   2,2 gånger
 
 ---
 
-### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0449
+### 2.5 Faunans kärna i arrayer (P12) — *Beslutat* 5 december; E1 *Byggt* 0405–0407, E2 *Byggt* 0408, E3 *Byggt* 0409–0410, E4 delvis 0411–0412; E4 vidare *Beslutat* 6 december; E4a *Byggt* och *Mätt* 0432–0433; lagringen först *Beslutat* 6 december, tabellen *Byggt* 0434–0449; grannskapens spegling *Byggt* 0450; anspråken som blandad väg *Byggt* 0451–0457; läget *Mätt* 7 december (0458)
 
 Användarens beslut 5 december: besluten, rörelsen och kroppen räknas
 över alla djur på en gång, som ett eget paket (takternas väg c, 2.3).
@@ -1445,8 +1445,65 @@ Nästa steg i ordning:
    läsningar per djur), och utskrivningen av valet (`_dir_prof`,
    `_dir_food`, `_dir_vinnare`). Flockens ordböcker som kanttabeller
    (E4d) tar bort det mesta av resten.
-3. Sedan passen som ännu är Python per djur: anspråken (E4b–E4c), synen
-   och betets begäran och smältning.
+3. Sedan passen som ännu är Python per djur. Anspråken är tagna som
+   blandad väg (0457) och betets begäran och smältning i steg 2 (0446,
+   0449). Kvar: sinnena (`Agent.build_inputs` per djur), som nu är den
+   största posten, och flockens ordböcker (E4d).
+
+**Läget 7 december** — *Mätt* (3 000 grundare i `oppen6-256`, 3 063
+djur, `runs/takter/passtid.py`, efter 0457, 30 tick efter 20 tick
+uppvärmning, lugn maskin, utan instrument): 166,9 ms per tick, mot
+omkring 380 den 6 december (efter 0431) och 265 när steg 2 var klart
+(0449).
+
+| pass | ms per tick | andel |
+|---|---|---|
+| sinnena (`_step_sense_system`) | 36,2 | 21,7 % |
+| besluten (`_step_decision_system`) | 33,3 | 20,0 % |
+| rörelsen och betet (`_step_move_system`) | 21,1 | 12,7 % |
+| kroppen (`_step_body_system`) | 18,6 | 11,2 % |
+| följandet (`_folj_uppbrotten`) | 15,7 | 9,4 % |
+| budgetens mål (`_budget_mal`) | 14,4 | 8,6 % |
+| samspelet (`_step_interaction_system`) | 9,9 | 6,0 % |
+| värmens mål (`_budget_mal_varme`) | 6,5 | 3,9 % |
+| världen och floran | 4,4 | 2,6 % |
+| nattens läge, invandring, födslar och övriga pass | 6,2 | 3,7 % |
+| utanför passen | 0,6 | 0,4 % |
+
+Verktyget klockar varje pass som `Population.step` anropar och
+redovisar resten mot hela ticken. De 46 ms som den 6 december låg
+"utanför passen" var `_folj_uppbrotten` och `_budget_mal_varme`, som
+stod i `step` men saknades i mätverktygens lista (0450); nu är resten
+0,6 ms.
+
+**Tjugo gånger nåddes inte.** Från omkring 375 ms (när lagringen
+började flyttas, 0434) till 167 är det 2,2 gånger. Det som är kvar är
+inte ett pass utan sju av jämförbar storlek, vart och ett med Python
+per djur någonstans: också om sinnena togs bort helt blev ticken bara
+22 % kortare. Vägen vidare är därför pass för pass, i tabellens ordning.
+
+**Vad en lång körning kostar** — de två första raderna *Mätta*, den
+tredje framskriven. Med 99 djur (`oppen6-256`, frö 2, dygn 10–40) tar
+ticken 14,5 ms, med 3 063 djur 166,9: omkring 10 ms i grund och 51 µs
+per djur och tick. 150 år är 1 314 900 tick.
+
+| population | ms per tick | 150 år |
+|---|---|---|
+| omkring 100 djur | 14,5 | 5,3 timmar |
+| 3 000 djur | 167 | 2,5 dygn |
+| 8 192 djur (`fauna.max_antal`) | ~430, framskrivet linjärt | ~6,5 dygn |
+
+Den tredje raden är den som gäller. I 150-årsförsöket natten till 6
+december (`runs/natt-150-0427/`, fyra frön, efter 0427) nådde tre frön
+taket på 8 192 djur efter 3,5, 6,5 och 8,5 år, och det fjärde hade
+7 409 djur efter 9,5 år; inget frö kom längre än 9,5 år på åtta timmar,
+med 3,7–5,6 s per tick vid taket (fyra körningar samtidigt, med
+`--stats`, alltså inte på lika villkor med talen ovan). En 150-årskörning
+står alltså vid taket nästan hela tiden. Förbehåll: ticken är inte mätt
+vid 8 192 djur, och tätare flockar kan göra kostnaden mer än linjär;
+med `--stats` anropas instrumentens krokar per djur och en del av
+vinsten går tillbaka. Att populationen går i taket är i sig en fråga
+för regleringen (`docs/design-regleringen.md`), inte för farten.
 
 **Läget 6 december** (3 000 grundare i `oppen6-256`,
 `runs/takter/cprofmanga.py`, efter 0431): omkring 380 ms per tick.

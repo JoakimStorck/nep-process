@@ -779,8 +779,14 @@ och med sluttillståndet bitvis.
    0453, −3,8 %; anspråken i kärna, 0454–0457 (E4b–E4c som blandad väg:
    kärnan tar 83 % av djurticken, resten går genom Python), 218,5 →
    180,0 ms per tick (−17,6 %). Kvar i besluten: flockens ordböcker som
-   kanttabeller (E4d), nätets minne och utskrivningen av valet per djur. *Nästa:* anspråken (E4b–E4c, väntar på användarens vägval),
-   sinnena (`Agent.build_inputs` per djur) och budgetens mål
+   kanttabeller (E4d), nätets minne och utskrivningen av valet per djur.
+   *Läget 7 december* (0458, `runs/takter/passtid.py`): 166,9 ms per
+   tick med 3 063 djur, mot omkring 375 när lagringen började; sinnena
+   36 ms, besluten 33, rörelsen 21, kroppen 19, följandet 16, budgetens
+   mål 14. En 150-årskörning i `oppen6-256` står vid taket på 8 192 djur
+   nästan hela tiden och tar framskrivet omkring 6,5 dygn.
+   *Nästa (förslag, väntar på användaren):* sinnena
+   (`Agent.build_inputs` per djur), sedan E4d och budgetens mål
    (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger
