@@ -3,7 +3,7 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{26}{An empty stretch of the landscape, from the simulation.}
 \chapter{What Is Still Missing}\label{ch:what-is-missing}
-\asof{0424}
+\asof{0505}
 
 Every model is mostly absence. What matters is whether it knows where its
 absences are. This one, as it happens, knows rather precisely, and says so in
@@ -25,9 +25,10 @@ water.\note{no source read for this sentence} In the topsoil it turns
 over in years to decades \parencite[fig.~1]{schmidt-2011}; in the
 subsoil, radiocarbon ages of a thousand to more than ten thousand years
 are common \parencite{schmidt-2011}. What persists is not, as was long
-thought, the tough remains of plants. Model soils that never held a plant,
-fed with simple carbon compounds, mostly sugars, and inoculated with
-microbes, built up organic matter
+thought, the tough remains of plants. Model soils that began without
+carbon or microbes, inoculated with microbes and fed every week with
+sugars, a building block of lignin or carbon dissolved from plants, built
+up organic matter
 with the chemical diversity and stability of natural soils within a year
 and a half \parencite[p.~2]{kallenbach-2016}; the stable matter appears
 to be made by microbes and held by the minerals
@@ -60,6 +61,12 @@ capacity for water from depth and texture, weathering as the same process
 that makes soil---thin soil fresh and rich but dry, deep soil moist but
 leached---humus, and rooting depth as an inherited trait with a cost.
 \status{Proposed}
+
+A first piece of the frame is built. Every cell has a soil type, read from
+a table that gives its capacity for water and, through the soil's
+retention curve, how tightly its surface holds the water a seed needs to
+germinate. But the table has a single soil so far, the same in every
+cell, so the place still owns nothing. \status{Built}
 
 A first form fell before it was built. Computed on the model's terrain
 beforehand, Heimsath's equilibrium depth varied more finely than seeds
@@ -105,10 +112,10 @@ Sinclair and Wolff read in abstract only}
 Ecologists separate
 scramble, in which everyone gets too little at once, from contest, in which
 some win enough and others lose \parencite{nicholson-1954}, and they
-describe how consumers that interfere with each other's feeding slow down
-as density rises
+describe how consumers that interfere with each other's feeding each eat
+less as their own density rises
 \parencites{beddington-1975}{deangelis-1975}.\note{scramble and contest
-still without a source read; DeAngelis in abstract only}
+still without a source read}
 
 \begin{inmodel}[Measured]
 The model's fauna booms and crashes in every run
@@ -123,7 +130,9 @@ food is not scarce where the animals fight.
 Much has been built since, and it mattered: memory in the herd, the contact
 call, sight that is blocked by leaves and terrain, sleep after the sun, and
 the hourly tick, with which the number of animals doubled and births
-trebled. None of it is a regulation. The proposals, in an order that the
+trebled; later a herd that follows when a companion moves off, a search
+for warmth that stays put when the journey does not pay, and goals that
+can be reached without crossing a lake, which made starvation rarer. None of it is a regulation. The proposals, in an order that the
 author decides, begin with measuring where and when food is scarce, then a
 breeding gate that reads income, interference while grazing, territories,
 emigration that rises with crowding, refuges in the plants, rank without
@@ -170,7 +179,9 @@ grass.
 splitting the plants' growth across processor cores (one per cent slower on
 twelve cores), sex from an inherited locus, starvation measured against an
 expected mass for age, litter as food, latitude as a field per cell, and a
-calendar for sleeping animals. \status{Falsified}
+calendar for sleeping animals, and merging the seeds in the soil's seed
+bank by number, which handed small seeds the stores of large ones.
+\status{Falsified}
 \end{inmodel}
 
 \section{An idea: the Maiar}

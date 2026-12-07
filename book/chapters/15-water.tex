@@ -3,7 +3,7 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{15}{A lake and its outlet stream from the simulation, seen from a hill.}
 \chapter{Water}\label{ch:water}
-\asof{0424}
+\asof{0505}
 
 A summer shower passes over a hillside. Within an hour some of the water is
 on its way back to the sky, from the wet soil and from the leaves of the
@@ -212,8 +212,9 @@ its shore becomes soil again.
 
 The soil water is read by the plants, which feel stress below 40 per cent of
 capacity, the FAO's threshold for pasture; by the decomposers of the next
-chapter, which work slowly in dry soil; and by the image
-(Chapter~\ref{ch:image}).
+chapter, which work slowly in dry soil; by the image
+(Chapter~\ref{ch:image}); and, through the surface layer, by the seeds
+lying in the soil (below).
 
 It helps to follow one cell through a dry spell (Figure~\ref{fig:15-3}). Take a cell whose soil is
 full, 150 millimetres, on the morning after a rain, with leaves covering a
@@ -239,9 +240,29 @@ sparse canopy most showers never get past the top ten centimetres. Only a
 run of wet days carries water down to where roots and groundwater can have
 it.
 
+A seed lying in that surface layer does not read millimetres but suction,
+the water potential in which germination is measured
+(Chapter~\ref{ch:plant-lives}). To translate the one into the other, the
+model gives its soil the water-retention curve of a sandy loam from Gilat in
+Israel, one of the twenty-three soils that Shmuel Assouline and Dani Or
+tabulated, and one of the two among them whose available water and surface
+layer match the model's 150 and 19 millimetres
+\parencite[table~1]{assouline-2014}; it was chosen for that match. How far
+the surface layer has dried then gives its water potential: $-0.04$
+megapascals at field capacity, $-0.15$ when it has lost half of what it can
+lose, $-46$ when it can lose no more. Measured over five simulated years at
+30°\,N, the surface was wetter than $-0.5$ megapascals for most of each week
+in autumn and winter, and dry for about half of each week in summer: a
+Mediterranean pattern that nobody put in. Under the densest canopies the
+surface hardly ever dries, because only bare soil evaporates from it.
+
 The liberties are large and simple. The soil is the same everywhere, with no
 texture, depth or rooting depth that differs from place to place, and this is
-the main reason moisture varies so little across the model's landscape. There
+the main reason moisture varies so little across the model's landscape. The
+world can hold a map of soils, each with its own bucket, surface layer and
+retention curve, but so far the map has a single soil, and its 150 and 19
+millimetres are still the numbers set for the bucket, not derived from the
+curve. There
 is a single layer, and no water rises into it from below. All rain soaks in
 as long as there is room: the overland flow that runs off when rain falls
 faster than the ground can take it does not exist, only runoff from soil
@@ -380,13 +401,13 @@ catchment where the water table had risen to the surface. Rain that falls on
 ground already full has nowhere to go. Those patches, along the streams and
 in the hollows, grew through a storm and through a wet season and shrank
 again \parencite{dunne-1970}. The stream is fed from a \emph{variable source
-area}, and what runs off is decided less by how hard it rains than by how
-full the ground already is.
+area}, and how much of the catchment sends its rain quickly to the stream is
+decided less by how hard it rains than by how full the ground already is.
 
 Keith Beven, looking back at Horton's own measurements, concluded that
 Horton can seldom have seen his mechanism at work on his own experimental
-ground: widespread overland flow would have occurred there once in two to
-five years \parencite[p.~854]{beven-2021}. His theory still has its places, but how far it reaches
+ground: widespread overland flow would have occurred there at most once in
+two to five years \parencite[p.~854]{beven-2021}. His theory still has its places, but how far it reaches
 has never been established \parencite[pp.~862--863]{beven-2021}. And the
 water that comes down the stream in the storm is, in many catchments, mostly
 not that storm's rain. It is older water, which the new rain has pushed out
@@ -491,10 +512,9 @@ whatever the water carries.
 
 Once in a channel, water is quick. Luna Leopold and Thomas Maddock gathered
 the measurements of about a hundred American gauging stations in 1953; at
-ordinary flow the water moved at between 0.2 and 1.6 metres a second, and at
+ordinary flow the water moved at between 0.15 and 1.5 metres a second, and at
 about half a metre a second at the middle station
-\parencite[appendix~A]{leopold-1953}.\note{read from a scanned table, 65 of
-about 100 rows; check before print} Half a metre a second is 43 kilometres a
+\parencite[appendix~A]{leopold-1953}. Half a metre a second is 43 kilometres a
 day. They also overturned something every walker knows. A mountain brook
 looks faster than a lowland river, and it is not: speed increases
 downstream, because the growing depth more than makes up for the gentler
@@ -610,7 +630,7 @@ and Hans Lewy, writing pure mathematics, showed that a calculation on a grid
 cannot follow a wave if the wave travels more than one mesh in one step of
 time: the true answer at a point then depends on places the calculation has
 not yet looked at, and no refinement of the grid will make it converge
-\parencites{courant-1928}[p.~228]{courant-1967}. Their paper was translated
+\parencites[p.~61]{courant-1928}[p.~228]{courant-1967}. Their paper was translated
 into English for the users of computers almost forty years later, and the
 condition has carried their initials since
 (Chapter~\ref{ch:space-and-time}). The model's cells are ten metres

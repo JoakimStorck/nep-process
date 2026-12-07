@@ -3,7 +3,7 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{08}{Biomorphs after Dawkins's Blind Watchmaker, bred and rendered for the book.}
 \chapter{Evolution in the Computer}\label{ch:evolution-in-silico}
-\asof{0425}
+\asof{0505}
 
 What happens when variation, inheritance and selection are put into a
 computer? This chapter follows three answers, each building on the one
@@ -78,9 +78,9 @@ are not free to invent their own fitness functions
 Richard Dawkins's \emph{The Blind Watchmaker} appeared in 1986
 \parencite{dawkins-1986}. Its errand is to show that \emph{cumulative}
 selection, many small steps each of which is kept, can achieve what a
-single stroke of chance never can. Its most engaging demonstration, as
-one reviewer called it, is a
-computer program \parencite{durant-1988}. A \emph{biomorph} is a branching tree-like figure drawn
+single stroke of chance never can. It does so with a series of computer
+programs, and by far the most engaging of them, as one reviewer put it,
+breeds \emph{biomorphs} \parencite{durant-1988}. A biomorph is a branching tree-like figure drawn
 by a simple rule, which Dawkins called its embryology, and the rule is
 governed by
 nine genes, each a number. All possible biomorphs are points in a space of
@@ -100,7 +100,7 @@ about embryology. Which forms can be reached at all depends on how genes
 are translated into a body, and Dawkins took up exactly this at Langton's
 workshop in 1987, in a talk called ``The Evolution of Evolvability''
 \parencites{dawkins-1989, dawkins-2015}[p.~2]{taylor-2015}.\note{Dawkins
-1986 and 1989 not read} Karl Sims, among others, soon carried the same device,
+1986 not read} Karl Sims, among others, soon carried the same device,
 selection with a human as the environment, into computer graphics
 \parencite[p.~319]{sims-1991}.
 
@@ -116,7 +116,7 @@ one instruction each; a program loses when it is made to execute an
 instruction that cannot be carried out \parencite{dewdney-1984}. The
 simplest warrior, the Imp, is a single line that copies itself one step
 ahead at every turn. Core War has struggle but no mutation: its programs
-are written by people.\note{Dewdney 1984 not re-read in this pass} Steen
+are written by people. Steen
 Rasmussen and his colleagues instead built such a memory in which the
 copying instruction sometimes wrote a random instruction in place of the
 intended one, and studied what

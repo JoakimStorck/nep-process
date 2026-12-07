@@ -3,7 +3,7 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{02}{Two worlds side by side: a still from the simulation and a screenshot from a game with a similar view (rights to be cleared).}
 \chapter{A Simulation Is Not a Game}\label{ch:simulation-and-games}
-\asof{0425}
+\asof{0505}
 
 Anyone who sees the model's landscape on a screen, with grass on the
 hills, water in the hollows and small animals moving about, asks the same
@@ -95,7 +95,7 @@ thousand rounds the total had moved in the sixteenth decimal place.
 
 Not every quantity is closed, and the difference is instructive.
 \emph{Nitrogen} is a closed cycle, checked as an invariant: what is free
-in the soil, bound in plants and animals, lying in litter and carcasses,
+in the soil, bound in plants, seeds and animals, lying in litter and carcasses,
 or on its way between them, must equal what has been added minus what has
 been lost. The additions are physical, weathering rock and nitrogen fixed
 from the air. \emph{Water} is closed in the same way across a boundary
@@ -104,8 +104,9 @@ tissue from the carbon of the air and animals breathe theirs out again, so
 carbon is an open flow where nitrogen is a cycle. \emph{Energy} is booked
 animal by animal, each body keeping a ledger of its own.
 
-Nothing disappears in a gap between two rules. Seeds that fail to establish
-become litter in the cell where they fell. An animal that walks out of the
+Nothing disappears in a gap between two rules. Seeds wait in a seed bank
+in the cell where they fell; those that die there, or germinate and fail
+to establish, become litter in that cell. An animal that walks out of the
 region takes its nitrogen with it and is entered in the books as an
 export.
 \end{inmodel}
@@ -179,10 +180,13 @@ wall-clock time: the simulation may run a thousand steps a second without
 anyone needing to draw a thousand pictures. A pause falls between two
 steps, never inside one.
 
-The simulation is not in real time. A day in the reference world takes
-about a third of a second, so the world runs some three hundred thousand
-times faster than the real one.\note{check against the current cost per
-day} The picture shows the vegetation as it stood at the plants' last
+The simulation is not in real time. With about a hundred animals a day in
+the reference world takes about a third of a second, so the world runs
+some quarter of a million times faster than the real one; with the
+thousands of animals it grows to, some thirty times slower than
+that.\note{14.5~ms per hourly tick with 99 animals, measured; about
+430~ms at the ceiling of 8\,192 animals, projected linearly, not measured
+(docs/varldens-skala.md 2.5)} The picture shows the vegetation as it stood at the plants' last
 weekly reckoning, and it does not interpolate between hours.
 \end{inmodel}
 
@@ -211,9 +215,10 @@ grass is not drawn, because the model has no wind that varies.
 
 Once the image found a fault in the model. A plant had a cell but no place
 within it, and the picture scattered each plant over a disc that reached
-into the neighbouring cells. Giving the plant a place, the spot where its
-seed had landed, turned out to change the dynamics: fewer seeds fell in
-the mother's own cell, and the plants became 1.8 per cent more numerous
+into the neighbouring cells. Giving the plant a place of its own, and
+letting its seeds set out from there rather than from the middle of the
+cell, turned out to change the dynamics: fewer seeds fell in the mother's
+own cell, and the plants became 1.8 per cent more numerous
 (Chapter~\ref{ch:image}).
 \end{inmodel}
 

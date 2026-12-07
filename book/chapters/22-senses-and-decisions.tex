@@ -3,7 +3,7 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{22}{The world through an animal's eyes: the first-person still from the simulation.}
 \chapter{Senses and Decisions}\label{ch:senses-and-decisions}
-\asof{0424}
+\asof{0505}
 
 Lie down in a summer meadow with your chin on the ground and look around.
 The world shrinks to a few stems and the light between them. A herbivore
@@ -101,11 +101,13 @@ no map, though grazing mammals do (see Memory below). The
 field of view is a full circle; an ellipse blind to the sides was tried and
 failed, because a flock-mate usually walks just beside an animal. The
 ranges are chosen numbers, and the schedule of looks saves computing time
-at no cost to the animal. Two faults are known: in practice the range of
-the first animal in the list applies to all, so the highest level buys
-mostly less noise; and the judgement of danger reads the other animal's
-genes directly, the sharpest break in the rule that an animal knows only
-what it could perceive.
+at no cost to the animal. The longer ranges buy little in a meadow: the
+leaves darken the outer rings anyway (see below), and for a far-sighted
+animal the best sector for food changes in well under one per cent of its
+looks, the best sector for conspecifics in one to six and a half. One
+fault is known: the judgement of danger reads the other animal's genes
+directly, the sharpest break in the rule that an animal knows only what it
+could perceive.
 \end{inmodel}
 
 \section{Sight obstructed}
@@ -375,7 +377,13 @@ less the cost of the water on the way, so that following a shore emerges
 by itself. At night a resting animal can be roused only by flight,
 starvation and chilling. When foraging or starvation wins, the animal's
 time budget takes over: among the cells it can see, it picks the one where
-walking there and grazing take the shortest time.
+walking there and grazing take the shortest time. When warmth or chilling
+wins, the budget picks the cell where the heat the animal is spared over
+the rest of the hour most exceeds the cost of walking there, and if no
+cell does, the animal stays and grazes where it is. Either way a cell can
+be a target only if the animal can reach it without wading deeper than
+its own body; before that rule, hungry animals stood on the shore facing a
+target beyond a lake, hour after hour.
 
 Now the honest part. The network's turn has no reader: the ladder's
 bearing replaces it every hour. The network still sets the speed, opens and
@@ -400,11 +408,11 @@ The ladder is a practical solution from an earlier stage, its strengths
 written by hand. Its logic is to move into the inheritable network; the
 form and the timing are open. One choice is deliberate: the ladder picks
 one claim and does not average two, because the middle way between two
-drives is often the ditch. Some claims are empty: temperature differences
-within sight are thousandths of a degree, so the bearing of warmth is in
-practice random. And one dead end is worth recording: when exploration was
-given its own claim on the ladder, it won 58 per cent of the hours, which
-nobody had intended. Exploring is a matter of speed and persistence, not
+drives is often the ditch. Some claims are nearly empty: temperature
+differences within sight are thousandths of a degree, so the warmth that
+wins sends the animal nowhere, and it stays where it is. And one dead end
+is worth recording: when exploration was given its own claim on the
+ladder, it won 58 per cent of the hours, which nobody had intended. Exploring is a matter of speed and persistence, not
 of direction.
 
 \section{Movement}

@@ -3,7 +3,7 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{24}{Darwin's first sketch of the tree of life from Notebook B, 1837 (public domain).}
 \chapter{The Population}\label{ch:population}
-\asof{0424}
+\asof{0505}
 
 Follow one animal in the model through a year. It is born in late spring
 and suckled at its mother's side until it weighs a quarter of an adult. It
@@ -20,7 +20,8 @@ not from a ceiling written into the code. Inheritance, two sexes,
 reproduction, fighting, predation and immigration have all been built on
 that principle, out of physics and the capital of the body. But the
 principle has not yet delivered. The model's populations still
-boom and crash, and the most instructive result of the whole effort is a
+boom: in the old world they crashed, and in the larger open world they
+have grown until they filled the room the program sets aside for them. The most instructive result of the whole effort is a
 negative one: a contest over food cannot regulate a population when the
 animal that loses the contest finds as much to eat as the one that wins.
 
@@ -66,7 +67,7 @@ and 0.46 for morphology \parencite[table~2]{mousseau-1987}.
 
 \begin{inmodel}[Built]
 Every organism in the model, plant or animal, carries the same genome: a row
-of 46 numbers on an unbounded scale (Figure~\ref{fig:24-1}). Each number is a \emph{locus}. To turn
+of 49 numbers on an unbounded scale (Figure~\ref{fig:24-1}). Each number is a \emph{locus}. To turn
 it into a trait, the model passes it through an S-shaped curve onto a
 declared range: adult mass between 0.2 and 4 kilograms, litter size between
 one and six, and likewise diet, weapon, sociability, the reach of sight,
@@ -108,7 +109,7 @@ choice in the scenario: they are drawn evenly across every trait, except
 that all are grazers.
 \end{inmodel}
 
-\figplaceholder{24-1}{The genome: 46 loci plus the network's weights, the
+\figplaceholder{24-1}{The genome: 49 loci plus the network's weights, the
 same row for plants and animals; uniform crossover between two parents and
 mutation in the young.}
 
@@ -145,8 +146,14 @@ carrier becomes pregnant, while the partner pays 5 per cent of its energy
 ceiling and can mate again at once. An animal ready to mate looks for the
 nearest ready animal of the other sex, and the mating happens within 30
 metres. The breeding season opens around the year's peak of temperature;
-both its sharpness and its offset are inherited, so a population
-synchronises through the world, not through shared genes.
+both its sharpness and its offset are inherited. Each animal's offset
+starts at its inherited value and is then drawn, with an inherited
+strength, towards the offsets of the companions it sees, so that a herd
+can come into step with itself. The pull carries much of the weight: the
+inherited offsets are spread wider than the season is long. For a long
+time a fault started every animal at the same offset, so that the inherited
+one never acted; once it did, births over two years fell by almost a
+third.
 
 In the old wrapped world, two sexes cost three-quarters of all matings.
 The carriers starved first in a crash, their share among the living falling
@@ -320,11 +327,13 @@ Both take the damage done until the fight ends.}
 
 The classic picture of predation is the coupled oscillation of predators
 and prey in the equations of Lotka and Volterra
-\parencites{lotka-1925}{volterra-1926}, and the
+\parencites[pp.~88--92]{lotka-1925}{volterra-1926}, and the
 \emph{functional response} of C.~S. Holling, the response of what one
 predator consumes to the density of its prey
-\parencite{holling-1959b}.\note{Lotka and Volterra not read; Holling in
-abstract only} The best-known cycle in nature, the ten-year cycle of the
+\parencite{holling-1959b}. Lotka's own example was an insect and its
+parasite, whose numbers circle each other in closed cycles; in his more
+exact treatment the oscillation dies away in a spiral.\note{Volterra not
+read; Holling in abstract only} The best-known cycle in nature, the ten-year cycle of the
 snowshoe hare, is less simple. Among radio-collared hares in the Yukon
 predation was the immediate cause of death in 95 per cent of cases, yet
 the cycle ``is not strictly a lynx--hare cycle, as many textbooks
@@ -392,9 +401,9 @@ Ecologists have found many ways in which density can hold a
 population in check: animals interfering with each other's feeding
 \parencites{beddington-1975}{deangelis-1975}, territories and emigration,
 reproduction that reads the food supply, parts of plants that grazers
-cannot reach, and predators.\note{DeAngelis read in
-abstract only; both papers concern predators and parasitoids; the rest of the
-list has no source read}
+cannot reach, and predators.\note{Beddington treats predators and
+parasitoids, DeAngelis and colleagues consumers in general; the rest of
+the list has no source read}
 
 \figplaceholder{24-2}{Boom and bust: the number of animals over 150 months
 in five runs of the old wrapped world.}
@@ -429,10 +438,15 @@ step.
 The caveats are real. The flora in those runs started about 30 per cent
 above its equilibrium and takes decades to settle, so a crash may partly be
 the world settling. The time to extinction varies by at least forty months
-between runs of the same mechanism. And in today's open world there is only
-a small test region run for a year, in which six seeds of the same code went
-from 40 animals to between 53 and 134. That is a smoke test, not an
-ecology; whether boom and bust remain there is not known.
+between runs of the same mechanism. In today's open world the short
+measurements are made in a small test region, where twelve seeds starting
+from 40 animals held about 65 after one year and 130 after two: a smoke
+test, not an ecology. In the larger open world, four runs grew about
+threefold a year, with a dip each winter, and three of them reached the
+program's limit of 8\,192 animals, a store of fixed size and not a
+regulation, between the fourth and the ninth year, without a crash. The
+runs were stopped there; whether a crash would have followed is not
+known.
 \end{inmodel}
 
 \figplaceholder{24-6}{The central lesson: grazing per kilogram of the loser

@@ -3,7 +3,7 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{05}{The water budget of a run closing to the last decimal: a page from the log, set as a picture.}
 \chapter{Knowing That It Is Right}\label{ch:knowing-it-is-right}
-\asof{0425}
+\asof{0505}
 
 A simulated world produces numbers without complaint, whether they are
 right or wrong. A bridge that is miscalculated falls down; a model that is
@@ -49,11 +49,13 @@ decomposers, and leaching and sediment going out.}
 \begin{inmodel}[Built]
 The model keeps such books for nitrogen (Figure~\ref{fig:05-1}). The pools are what lies free in
 the soil, what is bound in plants (tissue, reserve, seeds in the making,
-dead leaves still standing), what is bound in animals (lean tissue, the
-body's nitrogen pool, unborn young), and what lies in litter and
-carcasses. The accounts are what has been added, by weathering, from the
-air and with immigrants, and what has been lost, dissolved across the
-boundary, as sediment, or with emigrants. The remainder must be nought to
+dead leaves still standing), what lies in seeds waiting in the soil, what
+is bound in animals (lean tissue, the body's nitrogen pool, unborn young),
+and what lies in litter and carcasses. The accounts are what has been
+added, by weathering, from the air and with immigrants, and what has been
+lost, dissolved across the boundary, as sediment, with emigrants, or as
+the hundredth of what decay releases that leaves the system, a stand-in
+for the nitrogen that escapes as gas. The remainder must be nought to
 within the rounding of the numbers.
 
 One entry in the books has a story. Animals' bodies have no direct access
@@ -133,7 +135,7 @@ hides how much the terrain matters.
 The order of the draws is part of the model. This is why sleeping animals
 cannot simply be skipped to save time: asleep, they still draw random
 numbers, and skipping them would shift the sequence for everyone else.
-Some randomness is arranged to use no sequence at all. A sown plant's
+Some randomness is arranged to use no sequence at all. A plant's
 place within its cell is scrambled out of its identity number, so giving
 plants a place changed no other event in the world.
 
@@ -145,7 +147,7 @@ whether that version had uncommitted changes, and the scenario.
 
 Programmers test for regressions: tests rerun after every change to
 check that the program's behaviour has not altered, often by comparing
-its output with earlier results that are
+its output with the results of earlier programs that are
 trusted \parencite[p.~4]{wilson-2014}. In climate modelling identical
 bits have long been prized \parencite{baker-2015}, and the test suite
 shared by two of the large models demands them after a restart or a
@@ -189,8 +191,8 @@ side by side (Chapter~\ref{ch:organisms-as-data}).
 A simulation that starts far from its settled state needs time before its
 averages mean anything, and the data from that run-in are thrown away;
 climate models are run for a few centuries before the experiment proper
-begins \parencite[p.~607]{randall-2007}, and one vegetation model for
-two thousand years from bare
+begins \parencite[p.~607]{randall-2007}, and in one comparison of
+vegetation models each was run for two thousand years from bare
 ground \parencites[p.~627]{smith-2001}{law-2015}.\note{Law 2015 not read}
 Independent replicates, runs with
 different seeds, give the variance, and the number needed is set by the

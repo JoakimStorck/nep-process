@@ -5,129 +5,129 @@
 # granskad: datum då stället i boken kontrollerats mot filen i refs/; tomt tills dess
 acton-2014	post	gissad		
 adair-2008	sammanfattning	underlag		
-adami-1994	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): ja: Caltech (adressrad), rutnät, närmaste grannar, 'add two integer numbers'
+adami-1994	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): ja: Caltech (adressrad), rutnät, närmaste grannar, 'add two integer numbers'; granskad 8 dec mot filen: kap. 08 ok
 adami-2000	post	gissad		
 adams-2006	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): ja: spelposten; bröderna och augusti 2006 belagda i harris-2008
-adams-2017	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja: titel och sammanfattning: formella definitioner
-aerts-1997	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: skannad, OCR av alla 11 s.; s. 439 prövad: klimat globalt, kemi inom klimatregion; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
-aguera-2024	fulltext	gissad		läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja
+adams-2017	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja: titel och sammanfattning: formella definitioner; granskad 8 dec mot filen: kap. 12 ok
+aerts-1997	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: skannad, OCR av alla 11 s.; s. 439 prövad: klimat globalt, kemi inom klimatregion; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 16 ok
+aguera-2024	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja; granskad 8 dec mot filen: kap. 12 ok
 aguilar-2014	post	gissad		
 aharonson-2001	fulltext	underlag		
-airy-1855	fulltext	underlag		maskingranskad 6 dec (omg. 24): anm: hela uppsatsen läst (s. 101–104); "no effect whatever, or … a small negative effect"; rötterna står hos Airy s. 103 (timmerflotte) – noten rad 145 kan ändras; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
-allen-1987	post	gissad		maskingranskad 6 dec (omg. 13): anm: läst s. 23-31 (OCR av refs/inkommande/Allen_Tildesley.pdf); bär periodisk rand s. 24, inte fältens randvillkor; flytta hänvisningen; filen är 1991 års tryckning av den rättade pocketutgåvan, skannad; maskingranskad 6 dec (omg. 23): ja: delvis läst via OCR (s. 1–45, 135–170; tryckning 1991); s. 24 periodisk rand och s. 149–150 cellmetoden stämmer
-amdahl-1967	fulltext	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4; maskingranskad 6 dec (omg. 14): anm: bara första stycket (OpenAlex), som inte har argumentet; namn och år stämmer; saken belagd via hill-2008 s. 34 och gustafson-1988; maskingranskad 6 dec (omg. 23): ja: fulltext (s. 483–485); sekventiell andel sätter taket, 1967, Gene M. Amdahl; läsnivå höjd 7 dec (sammanfattning → fulltext), omg. 23
+airy-1855	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): anm: hela uppsatsen läst (s. 101–104); "no effect whatever, or … a small negative effect"; rötterna står hos Airy s. 103 (timmerflotte) – noten rad 145 kan ändras; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 13 ok
+allen-1987	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 13): anm: läst s. 23-31 (OCR av refs/inkommande/Allen_Tildesley.pdf); bär periodisk rand s. 24, inte fältens randvillkor; flytta hänvisningen; filen är 1991 års tryckning av den rättade pocketutgåvan, skannad; maskingranskad 6 dec (omg. 23): ja: delvis läst via OCR (s. 1–45, 135–170; tryckning 1991); s. 24 periodisk rand och s. 149–150 cellmetoden stämmer; granskad 8 dec mot filen: kap. 03 ok; kap. 04 ok
+amdahl-1967	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4; maskingranskad 6 dec (omg. 14): anm: bara första stycket (OpenAlex), som inte har argumentet; namn och år stämmer; saken belagd via hill-2008 s. 34 och gustafson-1988; maskingranskad 6 dec (omg. 23): ja: fulltext (s. 483–485); sekventiell andel sätter taket, 1967, Gene M. Amdahl; läsnivå höjd 7 dec (sammanfattning → fulltext), omg. 23; granskad 8 dec mot filen: kap. 04 ok
 amthor-2000	sammanfattning	underlag		
 anderson-1999	sammanfattning	underlag		
 andreassian-2019	fulltext	underlag		
 angstrom-1924	post	underlag		
-anscombe-1973	fulltext	gissad		maskingranskad 6 dec (omg. 23): ja: fulltext via OCR; fyra datamängder om 11 par, samma utskrift (s. 19); 'standard demonstration' är bokens omdöme; läsnivå höjd 7 dec (post → fulltext), omg. 23
+anscombe-1973	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 23): ja: fulltext via OCR; fyra datamängder om 11 par, samma utskrift (s. 19); 'standard demonstration' är bokens omdöme; läsnivå höjd 7 dec (post → fulltext), omg. 23; granskad 8 dec mot filen: kap. 02 ok
 anten-2005	sammanfattning	underlag		
-arakawa-1966	fulltext	gissad		maskingranskad 6 dec (omg. 23): anm: fulltext i nytrycket 1997 (s. 103–114); stämmer i sak; 2D inkompressibel strömning, energi och kvadratisk vorticitet, rumsdifferenser; ny mening föreslagen; läsnivå höjd 7 dec (post → fulltext), omg. 23
-arcement-1989	fulltext	underlag		maskingranskad 6 dec: stämmer
+arakawa-1966	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 23): anm: fulltext i nytrycket 1997 (s. 103–114); stämmer i sak; 2D inkompressibel strömning, energi och kvadratisk vorticitet, rumsdifferenser; ny mening föreslagen; läsnivå höjd 7 dec (post → fulltext), omg. 23; granskad 8 dec mot filen: kap. 02 ok
+arcement-1989	fulltext	underlag	2026-12-08	maskingranskad 6 dec: stämmer; granskad 8 dec mot filen: kap. 15 ok
 arnaudhaond-2012	fulltext	underlag		
 asner-2003	sammanfattning	underlag		
-assouline-2014	fulltext	underlag		maskingranskad 6 dec (omg. 24): anm: hela filen läsbar (16 s.); s. 4787 prövad: begreppet "ambiguous and subject to criticism", men artikelns tes är en inneboende definition; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
+assouline-2014	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): anm: hela filen läsbar (16 s.); s. 4787 prövad: begreppet "ambiguous and subject to criticism", men artikelns tes är en inneboende definition; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 15 ok
 augustine-2001	sammanfattning	underlag		
-austin-1980	fulltext	underlag		maskingranskad 6 dec (omg. 24): anm: hela filen läsbar (s. 675–689); s. 675–677: stämmer, men en av de tolv var en fransk linje och näten låg bara i Camp Field; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
+austin-1980	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): anm: hela filen läsbar (s. 675–689); s. 675–677: stämmer, men en av de tolv var en fransk linje och näten låg bara i Camp Field; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 18 rättad (s. 675 (sammanfattningen): Cambridge 1978, tolv genotyper från Little Joss 1908 (en fransk linje), nät mot liggsäd, Camp Field den bördiga, ~40 % mer kärna, lika torrsub…)
 axtell-2002	post	gissad		
-banzhaf-2016	fulltext	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 12; maskingranskad 6 dec (omg. 22): anm: bara sammanfattningen; 'formal' står inte där; maskingranskad 6 dec (omg. 23): ja: fulltext; söker skarpare definition (variation, innovation, emergence); läsnivå höjd 7 dec (sammanfattning → fulltext), omg. 23
-barnes-2014	fulltext	underlag		maskingranskad 6 dec: stämmer
-baron-2019	fulltext	underlag		
-barrett-2015	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (8 s.); sammanfattningen: klonal tillväxt vanligaste asexuella förökningen, genet/ramet; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
+banzhaf-2016	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 12; maskingranskad 6 dec (omg. 22): anm: bara sammanfattningen; 'formal' står inte där; maskingranskad 6 dec (omg. 23): ja: fulltext; söker skarpare definition (variation, innovation, emergence); läsnivå höjd 7 dec (sammanfattning → fulltext), omg. 23; granskad 8 dec mot filen: kap. 12 ok
+barnes-2014	fulltext	underlag	2026-12-08	maskingranskad 6 dec: stämmer; granskad 8 dec mot filen: kap. 15 ok
+baron-2019	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 17 rättad (kcat ~3/s, effektivt ~1 % på land, 3 % av bladmassan, 0,7 Gt – stämmer; "the claim has never been properly established" står inte – källan säger att påståendet vilade på…)
+barrett-2015	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (8 s.); sammanfattningen: klonal tillväxt vanligaste asexuella förökningen, genet/ramet; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 17 ok
 barricelli-1962	post	gissad		
 batjes-1996	sammanfattning	underlag		
 beck-2018	fulltext	underlag		
-bedau-1997	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: förtryck; "As far as anyone knows", "underivability except by finite simulation"
-bedau-2000	fulltext	gissad		maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 22): ja: s. 364, 365, 369, 371 stämmer; konferensens år bara ur ref. 1
-beer-1992	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): ja: citatet s. 95 ordagrant (OCR); förnamn; chemotaxis och legged locomotion
-befus-2017	fulltext	underlag		
+bedau-1997	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: förtryck; "As far as anyone knows", "underivability except by finite simulation"; granskad 8 dec mot filen: kap. 01 ok
+bedau-2000	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 22): ja: s. 364, 365, 369, 371 stämmer; konferensens år bara ur ref. 1; granskad 8 dec mot filen: kap. 12 ok
+beer-1992	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): ja: citatet s. 95 ordagrant (OCR); förnamn; chemotaxis och legged locomotion; granskad 8 dec mot filen: kap. 09 ok
+befus-2017	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 15 ok
 berg-1993	post	gissad		
 berlekamp-1982	post	gissad		
 berry-1978	post	underlag		
 berry-2004	post	underlag		
-bettner-2001	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: hjorten, out-of-sync, identiska kommandon stämmer
-beven-2006	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: förtryck; strukturer och parameteruppsättningar med godtagbar passning; "hydrologist" inte som titel; termen äldre än Beven
-beven-2021	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
-birch-2007	fulltext	gissad		maskingranskad 6 dec (omg. 23): ja: fulltext; s. 354 bär att hexagonen är mer isotrop; talen 0,05/0,14/0,09 är Hollands, inte Birchs; läsnivå höjd 7 dec (post → fulltext), omg. 23
+bettner-2001	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: hjorten, out-of-sync, identiska kommandon stämmer; granskad 8 dec mot filen: kap. 02 ok
+beven-2006	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: förtryck; strukturer och parameteruppsättningar med godtagbar passning; "hydrologist" inte som titel; termen äldre än Beven; granskad 8 dec mot filen: kap. 01 ok
+beven-2021	fulltext	underlag	2026-12-08	maskingranskad 6 dec: anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 15 rättad (s. 854: "more than 1 in 2 to 1 in 5 years" – ändrat till "at most once in two to five years"; s. 862 föregående vatten, s. 863 giltighetsgränser aldrig definierade – stä…)
+birch-2007	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 23): ja: fulltext; s. 354 bär att hexagonen är mer isotrop; talen 0,05/0,14/0,09 är Hollands, inte Birchs; läsnivå höjd 7 dec (post → fulltext), omg. 23; granskad 8 dec mot filen: kap. 03 ok
 blottner-1990	post	gissad		
 bobbink-2010	fulltext	underlag		
 boehm-1981	post	gissad		
-bohannon-2008	fulltext	gissad		maskingranskad 6 dec (omg. 21): ja: fulltext i refs/inkommande; rubrik, 24 okt 2008, s. 531; Gregorys tre citat ordagranna – noten överspelad; läsnivå höjd 6 dec (post → fulltext), granskning omg. 21; filen är en webbutskrift, 4 av 12 sidor
-booth-2009	fulltext	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad; läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): anm: bild 57, 59, 79, 92 och båda citaten stämmer; 'its designer' obelagt (bara 'Michael Booth, Valve'); 'each Survivor', inte 'each player'; bild 69 stärker rad 111-112
+bohannon-2008	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 21): ja: fulltext i refs/inkommande; rubrik, 24 okt 2008, s. 531; Gregorys tre citat ordagranna – noten överspelad; läsnivå höjd 6 dec (post → fulltext), granskning omg. 21; filen är en webbutskrift, 4 av 12 sidor; granskad 8 dec mot filen: kap. 11 ok
+booth-2009	fulltext	gissad	2026-12-08	maskingranskad 6 dec: anmärkning, rättad eller noterad; läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): anm: bild 57, 59, 79, 92 och båda citaten stämmer; 'its designer' obelagt (bara 'Michael Booth, Valve'); 'each Survivor', inte 'each player'; bild 69 stärker rad 111-112; granskad 8 dec mot filen: kap. 02 ok
 borges-1946	post	gissad		
 borlaug-1970	fulltext	underlag		
-botkin-1972	fulltext	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: bara sammanfattning och Crossref: namn, år, north-east North America; modellens detaljer bärs av deangelis-2014; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): ja: Yale och IBM Watson, 10 × 10 m, JABOWA, bladarea efter höjd
-botkin-1972ibm	fulltext	gissad		maskingranskad 6 dec (omg. 20): ja: prövad mot sammanfattningen: 1970 summer program, Yale, 10 gånger 10 meter, art/storlek/ljus, graddagar/markfukt/stenighet; maskingranskad 6 dec (omg. 23): anm: fulltext; Yale + IBM:s sommarprogram 1970, 10 × 10 m, Hubbard Brook stämmer; förnamn bara i botkin-1972; 'ecologists from Yale' i flertal saknar stöd (Janak och Wallis vid IBM); läsnivå höjd 7 dec (sammanfattning → fulltext), omg. 23
+botkin-1972	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: bara sammanfattning och Crossref: namn, år, north-east North America; modellens detaljer bärs av deangelis-2014; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): ja: Yale och IBM Watson, 10 × 10 m, JABOWA, bladarea efter höjd; granskad 8 dec mot filen: kap. 01 rättad (J. Ecol. 60: provytorna är 10 × 10 m (s. 851–852), inte "typically 1000 m²" (det är DeAngelis allmänna tal om luckmodeller); texten ändrad till "a plot of ten metres by …); kap. 10 ok
+botkin-1972ibm	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 20): ja: prövad mot sammanfattningen: 1970 summer program, Yale, 10 gånger 10 meter, art/storlek/ljus, graddagar/markfukt/stenighet; maskingranskad 6 dec (omg. 23): anm: fulltext; Yale + IBM:s sommarprogram 1970, 10 × 10 m, Hubbard Brook stämmer; förnamn bara i botkin-1972; 'ecologists from Yale' i flertal saknar stöd (Janak och Wallis vid IBM); läsnivå höjd 7 dec (sammanfattning → fulltext), omg. 23; granskad 8 dec mot filen: kap. 10 rättad (IBM J. Res. Dev. 1972 s. 101: Yale + IBM:s sommarprogram 1970, 10 × 10 m-ytorna i Hubbard Brook Ecosystem Study, art/storlek/ljus, graddagar/markfukt/stenighet; "Yale, w…)
 bouwman-2013	sammanfattning	underlag		
 box-1976	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1
 box-1979	post	gissad		
 bradford-2016	sammanfattning	underlag		
-braitenberg-1984	fulltext	gissad		maskingranskad 6 dec (omg. 19): anm: boken finns lokalt (refs/inkommande, annat filnamn); 14 vagnar, namnen s. 9 och 12, lagen s. 20 belagda; 3b beskrivs annorlunda än hos shaikh; notisen 'not read' kan strykas; läsnivå höjd 6 dec (post → fulltext), granskning omg. 19; filen i refs/inkommande/ har titelnamn
-braun-2013	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (10 s.); prövat s. 170–171, 174: implicit O(n)-metod för strömkraftsekvationen, stora tidssteg; stämmer; läsnivå höjd 7 dec (post → fulltext, bärande avsnitt), omg. 24
-bremer-1990	post	gissad		
+braitenberg-1984	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 19): anm: boken finns lokalt (refs/inkommande, annat filnamn); 14 vagnar, namnen s. 9 och 12, lagen s. 20 belagda; 3b beskrivs annorlunda än hos shaikh; notisen 'not read' kan strykas; läsnivå höjd 6 dec (post → fulltext), granskning omg. 19; filen i refs/inkommande/ har titelnamn; granskad 8 dec mot filen: kap. 09 ok
+braun-2013	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (10 s.); prövat s. 170–171, 174: implicit O(n)-metod för strömkraftsekvationen, stora tidssteg; stämmer; läsnivå höjd 7 dec (post → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 13 ok
+bremer-1990	post	gissad		granskad 8 dec mot filen: kap. 11 underkänd (filen är Super Nintendo-versionens instruktionshäfte (Imagineer/FCI, Nintendo 1992), inte Bremers Maxis-manual 1990; OCR av 40 s.: bekräftar fyra tidsskalor (s. 12), 15 …)
 briggs-1912	fulltext	underlag		
 briggs-1913	post	underlag		
 briggs-1914	fulltext	underlag		
-brouwer-1962	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
+brouwer-1962	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 2): stämmer; granskad 8 dec mot filen: kap. 18 ok
 budyko-1974	post	underlag		
 bugmann-2001	post	gissad		
-burks-1969	fulltext	gissad		maskingranskad 6 dec (omg. 23): ja: fulltext via OCR; frågan nästan ordagrant på rapportens s. 2; juni 1969, U. Michigan, 08226-11-T
+burks-1969	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 23): ja: fulltext via OCR; frågan nästan ordagrant på rapportens s. 2; juni 1969, U. Michigan, 08226-11-T; granskad 8 dec mot filen: kap. 07 ok
 byl-1989	post	gissad		
-canadell-1996	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
+canadell-1996	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 2): stämmer; granskad 8 dec mot filen: kap. 18 ok
 carlson-1984	post	underlag		
 castronova-2005	post	gissad		
 caussan-2025	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): ja: Steam och thebibites.com: neuralt nät, gener över generationer, metabolism och matsmältning
-chan-2019	fulltext	gissad		maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 22): ja: alla tal och tre citat ordagranna (arXiv v3)
-chan-2020	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja
+chan-2019	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 22): ja: alla tal och tre citat ordagranna (arXiv v3); granskad 8 dec mot filen: kap. 12 ok
+chan-2020	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja; granskad 8 dec mot filen: kap. 12 ok
 channon-2006	post	gissad		
 chapin-1990	post	underlag		
 chapin-2003	hamtverktyg	underlag		
 chapin-2011	post	underlag		
 chow-1959	post	underlag		
-christensen-1995	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (28 s.); sammanfattningen och s. 9765: viktat medel 41,1 km, oviktat 39,2; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
+christensen-1995	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (28 s.); sammanfattningen och s. 9765: viktat medel 41,1 km, oviktat 39,2; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 13 ok
 cime-testing	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: ERS, ERP, PEM, baselines
-cliff-1999	fulltext	gissad		maskingranskad 6 dec (omg. 21): anm: endast Crossref-sammanfattningen; norn, >500 000, 5–10 per kopia; 'up to 5 million', inte 'approaching'; filen hette grand.pdf; maskingranskad 6 dec (omg. 23): anm: fulltext; november 1996, norn, >500 000, 5–10 per kopia, upp till 5 miljoner stämmer; dagen 11 står inte här; försäljningen 'by the second quarter of 1998', inte 'by 1999'; läsnivå höjd 7 dec (sammanfattning → fulltext), omg. 23
+cliff-1999	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 21): anm: endast Crossref-sammanfattningen; norn, >500 000, 5–10 per kopia; 'up to 5 million', inte 'approaching'; filen hette grand.pdf; maskingranskad 6 dec (omg. 23): anm: fulltext; november 1996, norn, >500 000, 5–10 per kopia, upp till 5 miljoner stämmer; dagen 11 står inte här; försäljningen 'by the second quarter of 1998', inte 'by 1999'; läsnivå höjd 7 dec (sammanfattning → fulltext), omg. 23; granskad 8 dec mot filen: kap. 11 rättad (Artificial Life 5: 77–93 s. 77–78: november 1996 i Europa, norn, >500 000 sålda "by the second quarter of 1998" (kapitlet sa "spring of 1998", rättat), 5–10 norner per k…)
 codd-1968	post	gissad		
-collalti-2019	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (s. 1473–1483); 0,46 ± 0,12, n = 211, 0,22–0,79; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
+collalti-2019	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (s. 1473–1483); 0,46 ± 0,12, n = 211, 0,22–0,79; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 17 ok
 colwell-2008	sammanfattning	underlag		
 conrad-1941	post	underlag		
 conrad-1946	sammanfattning	underlag		
-cook-2004	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 7; maskingranskad 6 dec (omg. 17): ja: s. 1: Wolframs förmodan 1985, regel 110
-cordonnier-2016	fulltext	underlag		filen är HAL-manuset; maskingranskad 6 dec (omg. 24): ja: HAL-manuset (12 s.) läsbart; sammanfattningen och avsnitt 1–4 prövade: "first method in computer graphics that combines uplift and hydraulic erosion"; förlagets sättning ej läst; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
-cornwell-2008	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (7 s.); s. 1065–1067: 818 arter, 66 försök, art > klimat; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
-coughenour-1985	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: BHL-sidbilder, OCR av s. 852–863; s. 852 och 854 prövade; noten rad 487 kan ändras; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
-courant-1928	fulltext	underlag		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: s. 32-33 och 61 stämmer; konvergens bara när maskförhållandet uppfyller olikhet (κ<1 konvergerar inte); maskingranskad 6 dec (omg. 13): ja: s. 33 och 61 stämmer (tyska, OCR)
+cook-2004	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 7; maskingranskad 6 dec (omg. 17): ja: s. 1: Wolframs förmodan 1985, regel 110; granskad 8 dec mot filen: kap. 07 ok
+cordonnier-2016	fulltext	underlag	2026-12-08	filen är HAL-manuset; maskingranskad 6 dec (omg. 24): ja: HAL-manuset (12 s.) läsbart; sammanfattningen och avsnitt 1–4 prövade: "first method in computer graphics that combines uplift and hydraulic erosion"; förlagets sättning ej läst; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 13 ok
+cornwell-2008	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (7 s.); s. 1065–1067: 818 arter, 66 försök, art > klimat; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 16 ok
+coughenour-1985	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: BHL-sidbilder, OCR av s. 852–863; s. 852 och 854 prövade; noten rad 487 kan ändras; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 18 rättad (OCR av BHL-sidbilderna; s. 852 (sammanfattningen): egenskaper uppkomna mot annat än bete (exaptationer), halvtorra miljöer, gräsmarker och betare uppträdde och utvecklad…)
+courant-1928	fulltext	underlag	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: s. 32-33 och 61 stämmer; konvergens bara när maskförhållandet uppfyller olikhet (κ<1 konvergerar inte); maskingranskad 6 dec (omg. 13): ja: s. 33 och 61 stämmer (tyska, OCR); granskad 8 dec mot filen: kap. 02 ok; kap. 03 ok; kap. 15 rättad (Skannad, OCR (eng-modell på tyska) av alla 44 s.; s. 61 (§ 2): beroendeområdet, ingen konvergens när κ<1 – stämmer med texten; sidhänvisningen [p. 61] tillagd i citering…)
 courant-1967	fulltext	underlag		
-couzin-2002	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): ja: s. 2: Following the approach of Aoki (1982), Reynolds (1987) and Huth & Wissel (1992)
+couzin-2002	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): ja: s. 2: Following the approach of Aoki (1982), Reynolds (1987) and Huth & Wissel (1992); granskad 8 dec mot filen: kap. 09 ok; kap. 23 ok
 cowan-1977	post	underlag		
-cox-2000	fulltext	gissad		maskingranskad 6 dec (omg. 23): ja: fulltext + erratum; kopplad kol–klimatmodell, 5,5 K mot 4 K, sänka till källa omkring 2050; TRIFFID en av Cramers sex; läsnivå höjd 7 dec (post → fulltext), omg. 23
-cramer-2001	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): anm: sex modeller och ett scenario stämmer; 'agreed … would weaken as the climate warmed' är skärpt: avmattningen i alla läggs på CO2-mättnad, klimatdriven nedgång i fyra av sex
+cox-2000	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 23): ja: fulltext + erratum; kopplad kol–klimatmodell, 5,5 K mot 4 K, sänka till källa omkring 2050; TRIFFID en av Cramers sex; läsnivå höjd 7 dec (post → fulltext), omg. 23; granskad 8 dec mot filen: kap. 10 ok
+cramer-2001	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): anm: sex modeller och ett scenario stämmer; 'agreed … would weaken as the climate warmed' är skärpt: avmattningen i alla läggs på CO2-mättnad, klimatdriven nedgång i fyra av sex; granskad 8 dec mot filen: kap. 10 ok
 csr-nd	fulltext	underlag		
 culling-1960	sammanfattning	underlag		
 davidowitz-2002	sammanfattning	underlag		
-davidson-2006	fulltext	underlag		maskingranskad 6 dec: stämmer
-daviesbarnard-2020	sammanfattning	underlag		
+davidson-2006	fulltext	underlag	2026-12-08	maskingranskad 6 dec: stämmer; granskad 8 dec mot filen: kap. 16 ok
+daviesbarnard-2020	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 16 ok
 dawkins-1986	post	gissad		
-dawkins-1989	post	gissad		
+dawkins-1989	fulltext	gissad	2026-12-08	granskad 8 dec mot filen: kap. 08 ok
 deangelis-1992	post	gissad		
-deangelis-2014	fulltext	gissad		maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 12): anm: s. 1 stämmer (en tillståndsvariabel, skuggning, typiskt 1000 m2); "in the models that followed" står inte i källan; maskingranskad 6 dec (omg. 20): ja: first major use (s. 1), 1990 workshop, över 100 fiskmodeller, första monografin, slutraden i källans ordföljd
+deangelis-2014	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 12): anm: s. 1 stämmer (en tillståndsvariabel, skuggning, typiskt 1000 m2); "in the models that followed" står inte i källan; maskingranskad 6 dec (omg. 20): ja: first major use (s. 1), 1990 workshop, över 100 fiskmodeller, första monografin, slutraden i källans ordföljd; granskad 8 dec mot filen: kap. 01 ok; kap. 10 ok
 delucia-2007	sammanfattning	underlag		
 dentener-2006	sammanfattning	underlag		
-dewdney-1984	post	gissad		
-dewit-1958	fulltext	underlag		
-dewitte-2010	hamtverktyg	underlag		
-dewoody-2008	sammanfattning	underlag		
-diaz-2016	fulltext	underlag		maskingranskad 6 dec (omg. 2): anmärkning, rättad eller noterad; maskingranskad 6 dec (omg. 3): stämmer
-dixon-1895	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
+dewdney-1984	fulltext	gissad	2026-12-08	granskad 8 dec mot filen: kap. 08 ok
+dewit-1958	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 17 ok
+dewitte-2010	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 17 ok
+dewoody-2008	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 17 ok
+diaz-2016	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 2): anmärkning, rättad eller noterad; maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 18 rättad (tabell 1 (s. 168): höjd 0,001–90 m, 24 720 arter; 46 085 arter, 2 214 med alla sex, 74 % i planet (s. 167–169); höjdens oberoende av bladekonomin s. 170 — sidspannet utv…); kap. 19 ok
+dixon-1895	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 2): stämmer; granskad 8 dec mot filen: kap. 18 ok
 dolman-2014	sammanfattning	underlag		
-dolson-2019	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja: fyra kännetecken, NK och Avida
+dolson-2019	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja: fyra kännetecken, NK och Avida; granskad 8 dec mot filen: kap. 12 ok
 donald-1968	post	underlag		
-donohue-2007	fulltext	underlag		maskingranskad 6 dec: stämmer
-doughty-2016	hamtverktyg	underlag		
+donohue-2007	fulltext	underlag	2026-12-08	maskingranskad 6 dec: stämmer; granskad 8 dec mot filen: kap. 15 ok
+doughty-2016	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 16 ok
 downing-2006	sammanfattning	underlag		
-drepper-2007	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: s. 51–54: få medlemmar används, dela posten; SIMD 2, 4, 8 värden åt gången; orden structure of arrays står inte
-dunne-1970	sammanfattning	underlag		
-durant-1988	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): anm: nio gener, namnen, gradvis/oåterkallelig/lokal fördel stämmer; 'best-known' står inte (källan: 'most engaging'); kontrollerad 7 dec efter användarens misstanke om påhitt: finns, LRB 10(2), 21 jan 1988, recension av The Blind Watchmaker; titeln 'Ways of Being Dead' står som rubrik; 'nine hypothetical genes' och 'most engaging' ordagrant; fulltext i refs/inkommande 8 dec (utskrift av LRB-sidan, 5 s.); maskingranskad 8 dec: kap. 08 r. 81–97 stämmer: 'By far the most engaging of these programs' (utskr. s. 2), nio gener, niodimensionellt rum där grannar skiljs av en mutation, namnen swallowtail/scorpion/tree frog/fox (Durant har även caddis), gradual/irreversible/local advantage; 'embryology' och 'each a number' står inte hos Durant och får bäras av dawkins-2015 i samma parentes
+drepper-2007	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: s. 51–54: få medlemmar används, dela posten; SIMD 2, 4, 8 värden åt gången; orden structure of arrays står inte; granskad 8 dec mot filen: kap. 04 ok
+dunne-1970	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 15 rättad (Sammanfattningen: källområdena växer och krymper med säsong och storm, men avrinningen från dem styrs av regnintensiteten; meningen omskriven så att det är källområdets …)
+durant-1988	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): anm: nio gener, namnen, gradvis/oåterkallelig/lokal fördel stämmer; 'best-known' står inte (källan: 'most engaging'); kontrollerad 7 dec efter användarens misstanke om påhitt: finns, LRB 10(2), 21 jan 1988, recension av The Blind Watchmaker; titeln 'Ways of Being Dead' står som rubrik; 'nine hypothetical genes' och 'most engaging' ordagrant; fulltext i refs/inkommande 8 dec (utskrift av LRB-sidan, 5 s.); maskingranskad 8 dec: kap. 08 r. 81–97 stämmer: 'By far the most engaging of these programs' (utskr. s. 2), nio gener, niodimensionellt rum där grannar skiljs av en mutation, namnen swallowtail/scorpion/tree frog/fox (Durant har även caddis), gradual/irreversible/local advantage; 'embryology' och 'each a number' står inte hos Durant och får bäras av dawkins-2015 i samma parentes; granskad 8 dec mot filen: kap. 08 rättad (LRB 10(2) 21 jan. 1988; Durant kallar programmet "by far the most engaging of these programs", inte bokens mest engagerande demonstration – meningen omskriven; nio gener…)
 dybzinski-2011	sammanfattning	underlag		
 earle-2019	fulltext	underlag		
 ebert-2003	post	gissad		
@@ -135,11 +135,11 @@ edgeloe-2022	fulltext	underlag
 ehleringer-1977	sammanfattning	underlag		
 ehleringer-1997	sammanfattning	underlag		
 ellis-1979	post	underlag		
-eloy-2011	fulltext	underlag		maskingranskad 6 dec (omg. 2): anmärkning, rättad eller noterad
-elser-2007	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
+eloy-2011	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 2): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 18 ok
+elser-2007	fulltext	underlag	2026-12-08	maskingranskad 6 dec: anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 16 ok
 enquist-1998	post	underlag		
 epstein-1996	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1
-epstein-1999	fulltext	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: fulltext; s. 42 mottot med slutet "its emergence"; "candidate explanation"; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): ja: generative, mottot, skev förmögenhet, reglerna för fortplantning/handel/strid/kultur, Schelling (not 8), Anasazi i Arizona
+epstein-1999	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: fulltext; s. 42 mottot med slutet "its emergence"; "candidate explanation"; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): ja: generative, mottot, skev förmögenhet, reglerna för fortplantning/handel/strid/kultur, Schelling (not 8), Anasazi i Arizona; granskad 8 dec mot filen: kap. 01 ok; kap. 10 ok
 erisman-2008	fulltext	underlag		
 evenson-2003	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
 fabian-2018	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: node9: SoA och SIMD; förbehållet (inte cachevänligt i sig, bara när fälten inte läses som enhet) stämmer
@@ -147,11 +147,11 @@ fatichi-2012	sammanfattning	underlag
 feng-2013	fulltext	underlag		
 fiedler-2004	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: variabelt steg beror på bildtakten och kan explodera; interpolation mellan två tillstånd
 field-1998	fulltext	underlag		
-fisher-2018	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): ja: kohortläget vanligast; ED grupperar efter växttyp och höjdklass
+fisher-2018	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): ja: kohortläget vanligast; ED grupperar efter växttyp och höjdklass; granskad 8 dec mot filen: kap. 10 ok
 fishkind-1993	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): ja: COMPUTE! 155, aug. 1993, s. 93; stöder ekosystem, genetik, fysikens lagar
 foley-1996	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 10
 ford-1992	sammanfattning	underlag		
-forrest-2016	fulltext	gissad		maskingranskad 6 dec (omg. 18): anm: s. 58–60 stämmer; r. 57–62 oskarpa (exponentialen, 'nearly optimal', 'adaptive systems'); bär 'invented in the 1960s'
+forrest-2016	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 18): anm: s. 58–60 stämmer; r. 57–62 oskarpa (exponentialen, 'nearly optimal', 'adaptive systems'); bär 'invented in the 1960s'; granskad 8 dec mot filen: kap. 08 ok
 fournier-1982	sammanfattning	underlag		
 fowler-2013	hamtverktyg	underlag		
 fox-1985	sammanfattning	underlag		
@@ -165,44 +165,44 @@ gardner-1971	post	gissad
 gear-1984	post	gissad		
 gende-2002	post	underlag		
 gersani-2001	sammanfattning	underlag		
-gilbert-1877	fulltext	underlag		maskingranskad 6 dec: stämmer
+gilbert-1877	fulltext	underlag	2026-12-08	maskingranskad 6 dec: stämmer; granskad 8 dec mot filen: kap. 13 rättad (s. 123–124: "establishment of a dynamic equilibrium" ordagrant; lutningen enda villkoret som erosionen själv ändrar stämmer; mekanismen omskriven efter källan (sträckan …)
 gillespie-1977	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: stämmer mot sammanfattningen; algoritmen först 1976 enligt gillespie-2001 not 1
-ginoux-2017	fulltext	gissad		maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 20): anm: tre hamnar, 1905–1923, 1915–1920, son-in-law, mathematical proof, medeltalens lag stämmer; källan ger förtjänsten för första modellen till Volterra och nämner prioritetstvist; 'sharks and rays' är kapitlets förklaring av Selachians; det italienska originalet (ref. 29) saknas i hänvisningen på rad 36
+ginoux-2017	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 20): anm: tre hamnar, 1905–1923, 1915–1920, son-in-law, mathematical proof, medeltalens lag stämmer; källan ger förtjänsten för första modellen till Volterra och nämner prioritetstvist; 'sharks and rays' är kapitlets förklaring av Selachians; det italienska originalet (ref. 29) saknas i hänvisningen på rad 36; granskad 8 dec mot filen: kap. 10 ok
 giorgi-2019	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: bara sammanfattning; bär årtalet (trettio år 2019), inte buffertzonen
 gleeson-2016	post	underlag		
 goldberg-1991	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: Oracles omtryck: (x+y)+z = 1 mot 0; enkel summa störd upp till nε; 'last binary digits' är läsning av gränsen
 good-2015	sammanfattning	underlag		
 gorczynski-1920	post	underlag		
 grand-1996	post	gissad		
-grand-1997	fulltext	gissad		maskingranskad 6 dec (omg. 21): anm: rapportversionen CSRP 434; allt stämmer, 'A few genes' bör vara 'Some genes'
+grand-1997	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 21): anm: rapportversionen CSRP 434; allt stämmer, 'A few genes' bör vara 'Some genes'; granskad 8 dec mot filen: kap. 11 ok
 grand-1998	post	gissad		
 grand-2000	post	gissad		
-gregory-2018	post	gissad		filen är förlagets förhandsutdrag (91 s.), inte hela boken; maskingranskad 6 dec (omg. 23): anm: delvis läst: förlagets utdrag (innehåll, s. 1–68); varken LOD för figurers rörelse (kap. 02) eller handtag med räknare (kap. 04) står där; handtag nämns s. 57, avsnitt 16.5 s. 1079 ingår inte
+gregory-2018	post	gissad		filen är förlagets förhandsutdrag (91 s.), inte hela boken; maskingranskad 6 dec (omg. 23): anm: delvis läst: förlagets utdrag (innehåll, s. 1–68); varken LOD för figurers rörelse (kap. 02) eller handtag med räknare (kap. 04) står där; handtag nämns s. 57, avsnitt 16.5 s. 1079 ingår inte; granskad 8 dec mot filen: kap. 02 delvis (förlagets utdrag (91 s.): bara renderingens LOD för avlägsna objekt; påståendet om figurernas rörelse och borttagning står inte där och bärs av sunshine-hill-2013; noten…); kap. 04 underkänd (filen är förlagets utdrag (91 s.); handtag nämns bara som fråga s. 57, avsnitt 16.5 (s. 1079) ingår inte; räknaren i handtaget går inte att pröva; meningen bärs också av…)
 grimm-1999	post	gissad		
-grimm-2005	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: s. 987–989; 5 mönster, 557 uppsättningar, 10 klarade alla; de tre exemplen och "independent" är kapitlets; maskingranskad 6 dec (omg. 22): ja: sammanfattningen; maskingranskad 6 dec (omg. 20): ja: flera mönster på olika skalor och nivåer; struktur, alternativa teorier, parametrar
+grimm-2005	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: s. 987–989; 5 mönster, 557 uppsättningar, 10 klarade alla; de tre exemplen och "independent" är kapitlets; maskingranskad 6 dec (omg. 22): ja: sammanfattningen; maskingranskad 6 dec (omg. 20): ja: flera mönster på olika skalor och nivåer; struktur, alternativa teorier, parametrar; granskad 8 dec mot filen: kap. 01 ok; kap. 10 ok; kap. 12 ok
 grimm-2005book	post	gissad		
-grimm-2006	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): anm: 28 författare (27 medförfattare) stämmer; 'hard to read, incomplete' stämmer; 'hard to write' står i grimm-2020 §1.1
+grimm-2006	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): anm: 28 författare (27 medförfattare) stämmer; 'hard to read, incomplete' stämmer; 'hard to write' står i grimm-2020 §1.1; granskad 8 dec mot filen: kap. 06 ok; kap. 10 ok
 grimm-2010	post	gissad		
 grimm-2012	post	gissad		
-grimm-2014	fulltext	gissad		maskingranskad 6 dec (omg. 15): anm: finns som refs/inkommande/2014Grimmetal.pdf, läst; 'have a format' överdriver bruket (s. 129, 131); noten kan strykas; maskingranskad 6 dec (omg. 23): ja: fulltext; TRACE föreslaget format (Schmolke 2010, reviderat här); 'standard' en aning starkt för TRACE i kap. 06; läsnivå höjd 7 dec (post → fulltext), omg. 23
-grimm-2020	fulltext	gissad		maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 20): ja: sju element, namnen, 2258 citeringar i Google Scholar 6 november 2019, första uppdateringen 2010
+grimm-2014	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 15): anm: finns som refs/inkommande/2014Grimmetal.pdf, läst; 'have a format' överdriver bruket (s. 129, 131); noten kan strykas; maskingranskad 6 dec (omg. 23): ja: fulltext; TRACE föreslaget format (Schmolke 2010, reviderat här); 'standard' en aning starkt för TRACE i kap. 06; läsnivå höjd 7 dec (post → fulltext), omg. 23; granskad 8 dec mot filen: kap. 05 ok; kap. 06 ok
+grimm-2020	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 20): ja: sju element, namnen, 2258 citeringar i Google Scholar 6 november 2019, första uppdateringen 2010; granskad 8 dec mot filen: kap. 10 ok
 gutschick-1981	sammanfattning	underlag		
 hack-1957	fulltext	underlag		
 hack-1960	post	underlag		
 hadley-1735	fulltext	underlag		
 hairer-1996	post	gissad		
-hamon-2025	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja: förtrycket arXiv:2402.10236v1; tidskriftsversionen ej läst
+hamon-2025	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja: förtrycket arXiv:2402.10236v1; tidskriftsversionen ej läst; granskad 8 dec mot filen: kap. 12 ok
 hanski-1999	post	gissad		
 harberd-1961	sammanfattning	underlag		
 hardin-1968	post	underlag		
 harel-2016	post	underlag		
-harfoot-2014	fulltext	gissad		maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 20): anm: s. 12 (0,98, 0,93, fyra till sex gånger), 10 µg–150 000 kg, >1 mg på land, kohorter, förråd, månadssteg, 1° och 2°, det som saknas stämmer; orden om klimatmodellerna står på s. 20, inte s. 19; tabell 7 på s. 10
+harfoot-2014	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 20): anm: s. 12 (0,98, 0,93, fyra till sex gånger), 10 µg–150 000 kg, >1 mg på land, kohorter, förråd, månadssteg, 1° och 2°, det som saknas stämmer; orden om klimatmodellerna står på s. 20, inte s. 19; tabell 7 på s. 10; granskad 8 dec mot filen: kap. 10 ok
 harper-1977	post	underlag		
 harris-2008	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): ja: världsbygget steg för steg och 'a canvas for world history' stämmer
-harris-2020	fulltext	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad; läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): anm: s. 358 (NumPy sköter loopen) och 361 (performance of C) stämmer; 'interpreted' står på s. 359
+harris-2020	fulltext	gissad	2026-12-08	maskingranskad 6 dec: anmärkning, rättad eller noterad; läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): anm: s. 358 (NumPy sköter loopen) och 361 (performance of C) stämmer; 'interpreted' står på s. 359; granskad 8 dec mot filen: kap. 04 ok
 hartig-2011	post	gissad		
 hatch-1966	sammanfattning	underlag		
-heath-1983	fulltext	underlag		maskingranskad 6 dec: stämmer
+heath-1983	fulltext	underlag	2026-12-08	maskingranskad 6 dec: stämmer; granskad 8 dec mot filen: kap. 15 ok
 hecker-2008	post	gissad		
 hedden-2003	sammanfattning	underlag		
 hedin-1995	sammanfattning	underlag		
@@ -212,7 +212,7 @@ hellriegel-1888	post	underlag
 hendry-1993	sammanfattning	underlag		
 hetherington-2003	sammanfattning	underlag		
 hewlett-1967	post	underlag		
-higham-2002	post	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad; maskingranskad 6 dec (omg. 23): anm: inte läsbar i sak: filen är bara omslag och innehållsförteckning (kap. 4 Summation s. 79); citeras i kap. 04, inte kap. 02; EJ PRÖVAD
+higham-2002	post	gissad		maskingranskad 6 dec: anmärkning, rättad eller noterad; maskingranskad 6 dec (omg. 23): anm: inte läsbar i sak: filen är bara omslag och innehållsförteckning (kap. 4 Summation s. 79); citeras i kap. 04, inte kap. 02; EJ PRÖVAD; granskad 8 dec mot filen: kap. 04 underkänd (filen är bara omslag och innehållsförteckning (kap. 4 Summation s. 79); att summans värde beror på ordningen går inte att pröva i filen; bärs av goldberg-1991; \note stå…)
 hilderbrand-1999	sammanfattning	underlag		
 hirose-2005	hamtverktyg	underlag		
 hjulstrom-1935	fulltext	underlag		
@@ -225,15 +225,15 @@ holland-1995	post	gissad
 holloway-2002	sammanfattning	underlag		
 horton-1933	sammanfattning	underlag		
 horton-1945	post	underlag		
-houlton-2018	fulltext	underlag		maskingranskad 6 dec: stämmer
+houlton-2018	fulltext	underlag	2026-12-08	maskingranskad 6 dec: stämmer; granskad 8 dec mot filen: kap. 16 ok
 howard-1983	sammanfattning	underlag		
 howard-1994	sammanfattning	underlag		
 huang-1989	sammanfattning	underlag		
-hughes-2024	fulltext	gissad		maskingranskad 6 dec (omg. 22): ja: definitionen stämmer (arXiv-versionen)
-huston-1988	fulltext	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): ja: Oak Ridge, titeln, två grundsatser, ordalydelsen om individens beteende och fysiologi stämmer
-huston-1992	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): ja: citatet ordagrant; major journal, ignored; ytan som grannskap; vertikal konkurrens (prövat mot OSTI-förtrycket)
+hughes-2024	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 22): ja: definitionen stämmer (arXiv-versionen); granskad 8 dec mot filen: kap. 12 ok
+huston-1988	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): ja: Oak Ridge, titeln, två grundsatser, ordalydelsen om individens beteende och fysiologi stämmer; granskad 8 dec mot filen: kap. 01 ok; kap. 10 ok
+huston-1992	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): ja: citatet ordagrant; major journal, ignored; ytan som grannskap; vertikal konkurrens (prövat mot OSTI-förtrycket); granskad 8 dec mot filen: kap. 10 ok
 huxman-2004	sammanfattning	underlag		
-jackson-1996	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
+jackson-1996	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 2): stämmer; granskad 8 dec mot filen: kap. 18 ok
 jasechko-2013	sammanfattning	underlag		
 jasechko-2016	fulltext	underlag		
 jenkinson-1977	sammanfattning	underlag		
@@ -249,8 +249,8 @@ king-1990	sammanfattning	underlag
 kingsland-1985	post	gissad		
 kious-1996	fulltext	underlag		
 kirchner-1989	post	gissad		
-kirchner-2006	fulltext	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: fulltext (refs/inkommande); "right answers for the right reasons" s. 1; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 6; maskingranskad 6 dec (omg. 16): ja: rad 20–23 och 138; [2] s. 1, [10], [13], [20]
-kleiber-1932	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 6; maskingranskad 6 dec (omg. 16): ja: januari 1932; 0,74/0,73, '¾ power'; ringduva 0,15 kg till stut 679 kg
+kirchner-2006	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: fulltext (refs/inkommande); "right answers for the right reasons" s. 1; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 6; maskingranskad 6 dec (omg. 16): ja: rad 20–23 och 138; [2] s. 1, [10], [13], [20]; granskad 8 dec mot filen: kap. 01 ok; kap. 06 ok
+kleiber-1932	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 6; maskingranskad 6 dec (omg. 16): ja: januari 1932; 0,74/0,73, '¾ power'; ringduva 0,15 kg till stut 679 kg; granskad 8 dec mot filen: kap. 06 ok
 klimes-1997	post	underlag		
 kloeden-1992	post	gissad		
 knapp-2001	sammanfattning	underlag		
@@ -265,7 +265,7 @@ koppen-2011	post	underlag
 koppes-2009	post	underlag		
 kottek-2006	fulltext	underlag		
 kozlowski-2004	sammanfattning	underlag		
-kumar-2025	fulltext	gissad		maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 22): ja: läst som arXiv 2412.17799v2
+kumar-2025	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 22): ja: läst som arXiv 2412.17799v2; granskad 8 dec mot filen: kap. 12 ok
 kushner-2008	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): ja: fem stadier, DNA points, editorn, gången ur ben, symmetri och bål
 lague-2014	fulltext	underlag		
 lam-2015	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4; maskingranskad 6 dec (omg. 14): anm: bara sammanfattning: subset of the language into efficient machine code; 'softens the problem' står inte — flytta hänvisningen
@@ -273,21 +273,21 @@ lambers-2008	post	underlag
 langton-1984	fulltext	gissad		
 langton-1986	fulltext	gissad		maskingranskad 6 dec (omg. 17): anm: bara titel, tidskrift, år ur langton-1990 [19]; sammanfattningen oprövad
 langton-1989	post	gissad		maskingranskad 6 dec (omg. 17): anm: bara Routledges sammanfattning: Los Alamos 1987, copyright 1989; september ur bib-titeln
-langton-1990	fulltext	gissad		maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 17): anm: prövad mot LANL-förtrycket; citatet ordagrant; fasövergången, λ ur 1986 stämmer; följden fast–periodisk–komplex–kaotisk som formel står i mitchell-1993 s. 94; 'evolution has taught' starkare än källan
+langton-1990	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 17): anm: prövad mot LANL-förtrycket; citatet ordagrant; fasövergången, λ ur 1986 stämmer; följden fast–periodisk–komplex–kaotisk som formel står i mitchell-1993 s. 94; 'evolution has taught' starkare än källan; granskad 8 dec mot filen: kap. 07 ok
 larman-2003	post	gissad		
 law-2015	post	gissad		
 lawson-2014	sammanfattning	underlag		
 lebauer-2008	fulltext	underlag		
-lehman-2008	fulltext	gissad		maskingranskad 6 dec (omg. 22): ja: 39 av 40 mot 3 av 40, svåra labyrinten
-lehman-2011	fulltext	gissad		maskingranskad 6 dec (omg. 22): ja: samma tal; 'ignore the objective'
+lehman-2008	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 22): ja: 39 av 40 mot 3 av 40, svåra labyrinten; granskad 8 dec mot filen: kap. 12 ok
+lehman-2011	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 22): ja: samma tal; 'ignore the objective'; granskad 8 dec mot filen: kap. 12 ok
 lehmann-2015	fulltext	underlag		
 lemoine-1998	fulltext	underlag		
 lenski-1999	post	gissad		
 lenski-2003	fulltext	gissad		maskingranskad 6 dec (omg. 18): anm: bara sammanfattning + bilaga: en logisk instruktion, fem nand, 111 steg, 45/48/18 (fetstil/kursiv; notens 44/49 fel); 3 600, 23/50, 0/50, belöningarna oprövade; 'best-known' obelagt
 lenton-2001	post	gissad		
-leopold-1953	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
-lepetit-2023	fulltext	underlag		maskingranskad 6 dec: stämmer
-leveque-2002	post	gissad		maskingranskad 6 dec (omg. 13): anm: bara innehållsförteckning; kap. 7 'Boundary Conditions and Ghost Cells' s. 129; filen är förlagets 20 provsidor, inte hela boken; maskingranskad 6 dec (omg. 23): anm: delvis läst: 20 provsidor (innehåll, s. 1–10); flödet genom cellkanterna s. 4–5; exakt bevarande och kap. 7:s innehåll står inte i utdraget, bara rubriken 'Boundary Conditions and Ghost Cells' s. 129
+leopold-1953	fulltext	underlag	2026-12-08	maskingranskad 6 dec: anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 15 rättad (Bilaga A (s. 54–55) OCR-läst: 95 stationer; hastighet vid medelvattenföring 0,5–4,8 fot/s = 0,15–1,46 m/s (ytterpunkterna kontrollerade som Q/A), median ~1,6 fot/s ≈ 0,5…)
+lepetit-2023	fulltext	underlag	2026-12-08	maskingranskad 6 dec: stämmer; granskad 8 dec mot filen: kap. 16 ok
+leveque-2002	post	gissad		maskingranskad 6 dec (omg. 13): anm: bara innehållsförteckning; kap. 7 'Boundary Conditions and Ghost Cells' s. 129; filen är förlagets 20 provsidor, inte hela boken; maskingranskad 6 dec (omg. 23): anm: delvis läst: 20 provsidor (innehåll, s. 1–10); flödet genom cellkanterna s. 4–5; exakt bevarande och kap. 7:s innehåll står inte i utdraget, bara rubriken 'Boundary Conditions and Ghost Cells' s. 129; granskad 8 dec mot filen: kap. 02 delvis (förlagets 20 provsidor (innehåll, s. 1–10): flödet genom cellkanterna s. 4–5; att totalen hålls till avrundningen står inte i utdraget; noten i texten stämmer och står k…); kap. 03 underkänd (filen är 20 provsidor; bara rubriken "Boundary Conditions and Ghost Cells" (kap. 7, s. 129) finns; att spökcellerna bär randvillkoret så att reglerna inne saknar special…)
 leveque-2007	post	gissad		maskingranskad 6 dec (omg. 13): anm: bara innehållsförteckning; rubriker finns, ordalydelsen ej prövad
 levin-1992	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 3; maskingranskad 6 dec (omg. 13): ja: stämmer mot sammanfattningen (ordagrant); fulltext saknas
 levins-1966	post	gissad		
@@ -301,22 +301,22 @@ long-2006	sammanfattning	underlag
 lonsdale-1990	sammanfattning	underlag		
 lorenz-1963	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: bara sammanfattning; "considerably different states", "cellular convection"
 lotka-1920	post	gissad		
-lotka-1925	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): anm: s. 88–90 värd och parasit, slutna kurvor, not 8 till 1920 stämmer; s. 92 ger dämpad spiral i den noggrannare behandlingen, vilket kapitlet inte nämner; 'had the equations first' bärs bara av årtalen
+lotka-1925	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): anm: s. 88–90 värd och parasit, slutna kurvor, not 8 till 1920 stämmer; s. 92 ger dämpad spiral i den noggrannare behandlingen, vilket kapitlet inte nämner; 'had the equations first' bärs bara av årtalen; granskad 8 dec mot filen: kap. 10 ok; kap. 24 rättad (Elements of Physical Biology, Williams & Wilkins 1925; s. 88–92: värd och parasit (insekter), slutna kurvor (fig. 13), i den noggrannare behandlingen dämpad spiral (s. 9…)
 lovelock-1972	post	gissad		
 lovelock-1974	post	gissad		
 mandelbrot-1967	sammanfattning	underlag		
 mandelbrot-1968	post	underlag		
 mandelbrot-1982	post	underlag		
 manning-1891	post	underlag		
-manske-1999	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
+manske-1999	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 2): stämmer; granskad 8 dec mot filen: kap. 18 rättad (sidorna i utskriften: fytomerer s. 1, interkalära meristem vid bladets och slidans bas s. 2, intra-/extravaginala skott s. 3, få fröplantor s. 4, 'Vegetative growth is t…)
 manzoni-2010	sammanfattning	underlag		
 mariotti-2008	sammanfattning	underlag		
 mark-1984	post	underlag		
 martin-2007	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: del 1: entity/component systems i spelutveckling, Dungeon Siege; talar om spel, inte ordagrant engines
-matsumoto-1998	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: svagt: period och frö tekniskt; förtryck
+matsumoto-1998	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: svagt: period och frö tekniskt; förtryck; granskad 8 dec mot filen: kap. 05 ok
 matthew-1995	sammanfattning	underlag		
 mattson-1980	sammanfattning	underlag		
-maxis-1992	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): ja: brevet 20 april 1992 och bakgrundsbladet; 'first evolutionary simulator scaled to personal computers' ordagrant
+maxis-1992	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): ja: brevet 20 april 1992 och bakgrundsbladet; 'first evolutionary simulator scaled to personal computers' ordagrant; granskad 8 dec mot filen: kap. 11 ok
 maxis-2008	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): ja: Steam: fem stadier, 2008; 'the most discussed' saknar källa
 mccree-1970	post	underlag		
 mcdonnell-2009	fulltext	underlag		
@@ -325,23 +325,23 @@ mckinnon-2013	sammanfattning	underlag
 mcnaughton-1997	sammanfattning	underlag		
 meentemeyer-1978	sammanfattning	underlag		
 melillo-1982	sammanfattning	underlag		
-meyer-1992	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: förnamn, metod, historikrutan stämmer
+meyer-1992	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: förnamn, metod, historikrutan stämmer; granskad 8 dec mot filen: kap. 05 ok
 middleton-1997	post	underlag		
 miller-1986	sammanfattning	underlag		
 minamino-2014	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
 minchin-2005	post	underlag		
-mitchell-1993	fulltext	gissad		maskingranskad 6 dec (omg. 17): anm: s. 89 'quite different results' och namnen stämmer; s. 95 stämmer men 'later work' står inte där (Wootters & Langton 1990)
+mitchell-1993	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 17): anm: s. 89 'quite different results' och namnen stämmer; s. 95 stämmer men 'later work' står inte där (Wootters & Langton 1990); granskad 8 dec mot filen: kap. 07 ok
 mitchell-1996	post	gissad		
 mock-2008	post	underlag		
 mokany-2006	sammanfattning	underlag		
-monniaux-2008	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: s. 1, 12, 14 (arXiv v5)
+monniaux-2008	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: s. 1, 12, 14 (arXiv v5); granskad 8 dec mot filen: kap. 05 ok
 monteith-1965	post	underlag		
 monteith-1972	sammanfattning	underlag		
 montgomery-2002	fulltext	underlag		
 montgomery-2007	hamtverktyg	underlag		
 mooney-1998	sammanfattning	underlag		
 moorcroft-2001	post	gissad		
-mooshammer-2014	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
+mooshammer-2014	fulltext	underlag	2026-12-08	maskingranskad 6 dec: anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 16 ok
 mordvintsev-2020	fulltext	gissad		maskingranskad 6 dec (omg. 22): ja
 moritz-2000	post	underlag		
 morvanbertrand-2001	post	underlag		
@@ -358,38 +358,38 @@ noaa-nd	fulltext	underlag
 nobelprize-1961	fulltext	underlag		
 north-1981	fulltext	underlag		
 nygard-2011	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 6; maskingranskad 6 dec (omg. 16): anm: problemet är förlorade skäl bakom beslut; 'architecturally significant' beslut, inte varje
-nystrom-2014	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: Game Loop: extrapolation framåt; variabelt steg 'non-deterministic and unstable'; maskingranskad 6 dec (omg. 14): ja: kap. Component (komponenter i stället för arv) och Spatial Partition (O(n²), rutnät med lista per cell); filen i refs/inkommande är förlagets utdrag (39 s.), inte hela boken; hela texten på gameprogrammingpatterns.com
+nystrom-2014	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 2; maskingranskad 6 dec (omg. 11): ja: Game Loop: extrapolation framåt; variabelt steg 'non-deterministic and unstable'; maskingranskad 6 dec (omg. 14): ja: kap. Component (komponenter i stället för arv) och Spatial Partition (O(n²), rutnät med lista per cell); filen i refs/inkommande är förlagets utdrag (39 s.), inte hela boken; hela texten på gameprogrammingpatterns.com; granskad 8 dec mot filen: kap. 02 delvis (filen är förlagets utdrag (t.o.m. s. 31), kapitlet Game Loop ingår inte; prövat mot fulltexten på gameprogrammingpatterns.com/game-loop.html: extrapolation framåt (lag/M…); kap. 04 delvis (filen är förlagets utdrag (39 s.) utan kapitlen Component och Spatial Partition; prövat mot bokens fulltext på gameprogrammingpatterns.com: komposition i stället för arv…)
 ocallaghan-1984	post	underlag		
-ofria-2004	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): anm: s. 192–193: Rasmussen, sommaren 1993; Caltech står inte där för 1993; Adami belönade addition redan i Tierra 1992
+ofria-2004	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): anm: s. 192–193: Rasmussen, sommaren 1993; Caltech står inte där för 1993; Adami belönade addition redan i Tierra 1992; granskad 8 dec mot filen: kap. 08 ok
 oki-2006	sammanfattning	underlag		
 olson-1963	post	underlag		
-oneill-2014	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: tryckt s. 7
-oreskes-1994	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: verifiering omöjlig i öppna system; "at best confirmation"; framtida observationer; maskingranskad 6 dec (omg. 16): ja: avsnittet Calibration of Numerical Models; fil utan sidnummer
-otero-2018	fulltext	underlag		maskingranskad 6 dec: stämmer
+oneill-2014	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: tryckt s. 7; granskad 8 dec mot filen: kap. 05 ok
+oreskes-1994	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 1; maskingranskad 6 dec (omg. 12): ja: verifiering omöjlig i öppna system; "at best confirmation"; framtida observationer; maskingranskad 6 dec (omg. 16): ja: avsnittet Calibration of Numerical Models; fil utan sidnummer; granskad 8 dec mot filen: kap. 01 ok; kap. 06 ok
+otero-2018	fulltext	underlag	2026-12-08	maskingranskad 6 dec: stämmer; granskad 8 dec mot filen: kap. 16 ok
 pacala-1996	post	gissad		
 packard-1988	post	gissad		maskingranskad 6 dec (omg. 17): anm: bara titel och år ur langton-1990 [23] och mitchell-1993 [24]; innehållet som Mitchell s. 89 återger det
 packard-2019a	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja: bara Crossref-sammanfattningen; bär 'two special issues'
-packard-2019b	fulltext	gissad		maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 22): anm: s. 94–95 stämmer; 'simplified the list' saknar korrelat i kapitlet
+packard-2019b	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 22): anm: s. 94–95 stämmer; 'simplified the list' saknar korrelat i kapitlet; granskad 8 dec mot filen: kap. 12 ok
 parton-1992	fulltext	underlag		
 parton-2007	sammanfattning	underlag		
 patankar-1980	post	gissad		
 pavlis-2012	sammanfattning	underlag		
 peck-2004	post	gissad		
-peel-2007	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
-pendergrass-2018	fulltext	underlag		maskingranskad 6 dec: stämmer
+peel-2007	fulltext	underlag	2026-12-08	maskingranskad 6 dec: anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 14 rättad ("1884" stod inte i källan: ändrat till 1900–1936 (s. 1633, 1635); "best instrument" stod inte: omskrivet efter s. 1633–1634 (Grisebachs vegetationskarta, botaniken, kopp…)
+pendergrass-2018	fulltext	underlag	2026-12-08	maskingranskad 6 dec: stämmer; granskad 8 dec mot filen: kap. 14 ok
 peng-1999	sammanfattning	underlag		
 peng-2011	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 5
 penman-1948	sammanfattning	underlag		
 penningdevries-1974	post	underlag		
 penningdevries-1975	sammanfattning	underlag		
-perlin-1985	fulltext	underlag		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 2; maskingranskad 6 dec (omg. 23): anm: fulltext; Ken Perlin, 1985, 'An Image Synthesizer', Noise() stämmer; ingenting om terräng (vilar på ebert-2003); läsnivå höjd 7 dec (sammanfattning → fulltext), omg. 23; maskingranskad 6 dec (omg. 24): anm: hela filen läsbar (s. 287–296); Noise() införs s. 289 men för solida texturer, inte terräng eller höjder; terrängledet måste bäras av galin-2019
+perlin-1985	fulltext	underlag	2026-12-08	läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 2; maskingranskad 6 dec (omg. 23): anm: fulltext; Ken Perlin, 1985, 'An Image Synthesizer', Noise() stämmer; ingenting om terräng (vilar på ebert-2003); läsnivå höjd 7 dec (sammanfattning → fulltext), omg. 23; maskingranskad 6 dec (omg. 24): anm: hela filen läsbar (s. 287–296); Noise() införs s. 289 men för solida texturer, inte terräng eller höjder; terrängledet måste bäras av galin-2019; granskad 8 dec mot filen: kap. 02 ok; kap. 13 ok
 perron-2009	sammanfattning	underlag		
 pesavento-1995	post	gissad		
 peters-1983	post	gissad		
 pineau-2024	sammanfattning	underlag		
 planchon-2002	sammanfattning	underlag		
-plantec-2023	fulltext	gissad		maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 22): ja: 'paves the way' ordagrant
-plantec-2025	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): anm: redovisar inneboende evolution och evolutionär aktivitet; motsäger 'claim no more than' rad 110–112
+plantec-2023	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; maskingranskad 6 dec (omg. 22): ja: 'paves the way' ordagrant; granskad 8 dec mot filen: kap. 12 rättad (sammanfattningen: liten del av parameterrummet, kan inte mötas, masskonservering, "paves the way" ordagrant; men de stora simuleringarna hade redan slumpmutation var 500…)
+plantec-2025	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): anm: redovisar inneboende evolution och evolutionär aktivitet; motsäger 'claim no more than' rad 110–112; granskad 8 dec mot filen: kap. 12 rättad (samma mening: evolutionär aktivitet i storskaliga flerartssimuleringar med mutationsstrålar (avsn. 4); 'adds mutation' struket)
 platt-1964	post	gissad		
 polis-1996	sammanfattning	underlag		
 pollock-1991	post	underlag		
@@ -397,20 +397,20 @@ portenga-2011	fulltext	underlag
 powell-1875	fulltext	underlag		
 pratt-1855	sammanfattning	underlag		
 prescott-1951	sammanfattning	underlag		
-pulliam-1988	fulltext	gissad		maskingranskad 6 dec (omg. 8): mot sammanfattningen; maskingranskad 6 dec (omg. 23): anm: fulltext; invandring ur källor och 'from outside the ensemble' (s. 652–653); 'boundary condition' och 'edge' är inte Pulliams ord; läsnivå höjd 7 dec (post → fulltext), omg. 23; maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (s. 652–661); s. 652 stämmer; noten rad 451 kan ändras
+pulliam-1988	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 8): mot sammanfattningen; maskingranskad 6 dec (omg. 23): anm: fulltext; invandring ur källor och 'from outside the ensemble' (s. 652–653); 'boundary condition' och 'edge' är inte Pulliams ord; läsnivå höjd 7 dec (post → fulltext), omg. 23; maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (s. 652–661); s. 652 stämmer; noten rad 451 kan ändras; granskad 8 dec mot filen: kap. 02 ok; kap. 24 ok
 purves-2013	post	gissad		
 quasar-2018	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): ja: Steam: emergent simulation of natural selection, gener, livets träd ur en art
-raes-2012	fulltext	underlag		maskingranskad 6 dec: stämmer
-rafler-2011	fulltext	gissad		läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja
-randall-2007	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): anm: s. 607 'a few centuries', 'partially adjust'; 'for this reason' är kapitlets; maskingranskad 6 dec (omg. 16): ja: s. 591, 596, 607, 619; värme, vatten, rörelsemängd; 'most'
+raes-2012	fulltext	underlag	2026-12-08	maskingranskad 6 dec: stämmer; granskad 8 dec mot filen: kap. 17 ok
+rafler-2011	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja; granskad 8 dec mot filen: kap. 12 ok
+randall-2007	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): anm: s. 607 'a few centuries', 'partially adjust'; 'for this reason' är kapitlets; maskingranskad 6 dec (omg. 16): ja: s. 591, 596, 607, 619; värme, vatten, rörelsemängd; 'most'; granskad 8 dec mot filen: kap. 05 ok; kap. 06 ok
 rasmussen-1990	post	gissad		
-ray-1991	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): ja: s. 372–387: alla tal och båda citaten stämmer
+ray-1991	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): ja: s. 372–387: alla tal och båda citaten stämmer; granskad 8 dec mot filen: kap. 08 ok
 redfield-1958	fulltext	underlag		
 rendell-2002	post	gissad		
-reynolds-1987	fulltext	gissad		maskingranskad 6 dec (omg. 12): ja: tre regler om "nearby flockmates" ordagrant; maskingranskad 6 dec (omg. 14): ja: limited, localized view; sfärisk zon med radie och exponent; bär även O(N²) och bins; maskingranskad 6 dec (omg. 19): anm: Symbolics, bird-oid, båda citaten, 80/95 s/8 h stämmer; 1986 står inte här utan i reynolds-nd; 'cannot be changed' = 'hard to edit'
+reynolds-1987	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 12): ja: tre regler om "nearby flockmates" ordagrant; maskingranskad 6 dec (omg. 14): ja: limited, localized view; sfärisk zon med radie och exponent; bär även O(N²) och bins; maskingranskad 6 dec (omg. 19): anm: Symbolics, bird-oid, båda citaten, 80/95 s/8 h stämmer; 1986 står inte här utan i reynolds-nd; 'cannot be changed' = 'hard to edit'; granskad 8 dec mot filen: kap. 01 ok; kap. 04 ok; kap. 09 ok; kap. 23 ok
 reynolds-nd	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): anm: tre regler, Batman Returns 1992, modified versions, informal presentation stämmer; hänvisningen täcker inte meningen rad 86-90
 richards-1943	post	underlag		
-richards-1954	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
+richards-1954	fulltext	underlag	2026-12-08	maskingranskad 6 dec: anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 15 ok
 richards-1985	sammanfattning	underlag		
 richardson-1981	sammanfattning	underlag		
 richardson-1984	fulltext	underlag		
@@ -430,10 +430,10 @@ ryan-1997	sammanfattning	underlag
 ryan-2006	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
 rykiel-1996	post	gissad		
 sage-2004	sammanfattning	underlag		
-sala-1988	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
+sala-1988	fulltext	underlag	2026-12-08	maskingranskad 6 dec: anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 17 rättad (s. 42: ANPP = 0,6(APPT − 56), 9500 platser, 100 MLRA, r² 0,90, ET och temperatur förbättrade inte; s. 43: 370 mm; förklaringen (vattnet tränger djupare i sand) står på s…)
 saltelli-2008	post	gissad		
 samet-2006	post	gissad		
-sandve-2013	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: regel 3 och 4, s. 2
+sandve-2013	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 5; maskingranskad 6 dec (omg. 15): ja: regel 3 och 4, s. 2; granskad 8 dec mot filen: kap. 05 ok
 sargent-2013	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 5; maskingranskad 6 dec (omg. 15): anm: bara sammanfattning; bär inte definitionerna, citera sargent-2010 (s. 166)
 saugier-2001	post	underlag		
 sausen-1988	post	gissad		
@@ -442,37 +442,37 @@ sayles-1978	post	underlag
 scb-2025	fulltext	underlag		
 scheffer-1995	post	gissad		
 schelling-1971	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 1
-schenk-2002	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
+schenk-2002	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 2): stämmer; granskad 8 dec mot filen: kap. 18 ok
 schenk-2002b	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
 schlaepfer-2014	fulltext	underlag		
 schlesinger-2014	post	underlag		
 schneider-2006	fulltext	underlag		
 schnyder-1999	sammanfattning	underlag		
-schulze-2005	fulltext	underlag		maskingranskad 6 dec: stämmer
-schumann-2007	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
+schulze-2005	fulltext	underlag	2026-12-08	maskingranskad 6 dec: stämmer; granskad 8 dec mot filen: kap. 15 ok
+schumann-2007	fulltext	underlag	2026-12-08	maskingranskad 6 dec: anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 16 rättad (s. 3823: 44 blixtar/s, 3,5 kg N per blixt, 5±3 Tg/år, tropiska kontinenter; >30 000 K och bindningsenergierna 0,94 mot 0,50 MJ/mol står på s. 3842 – citeringen fick pp. …)
 schwember-2019	sammanfattning	underlag		
-scurlock-2001	fulltext	underlag		maskingranskad 6 dec: anmärkning, rättad eller noterad
+scurlock-2001	fulltext	underlag	2026-12-08	maskingranskad 6 dec: anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 17 ok
 segal-2005	post	gissad		
-segel-1989	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: s. 446, 450 stämmer; 'holds when' är hos källan nödvändigt villkor; 'Chemists' = biochemistry
+segel-1989	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 3; maskingranskad 6 dec (omg. 13): anm: s. 446, 450 stämmer; 'holds when' är hos källan nödvändigt villkor; 'Chemists' = biochemistry; granskad 8 dec mot filen: kap. 03 ok
 seitzinger-2006	sammanfattning	underlag		
-shaikh-2020	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): anm: fyra kopplingar, cyberneticist, lagen avsn. 1.1 stämmer; 'fourteen' står inte här utan i boken; 'four wires' bör vara två
-shinozaki-1964	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
+shaikh-2020	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): anm: fyra kopplingar, cyberneticist, lagen avsn. 1.1 stämmer; 'fourteen' står inte här utan i boken; 'four wires' bör vara två; granskad 8 dec mot filen: kap. 09 ok
+shinozaki-1964	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 2): stämmer; granskad 8 dec mot filen: kap. 18 ok
 shugart-1977	post	gissad		
 shugart-1980	fulltext	gissad		
 shugart-1984	post	gissad		
-sims-1991	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): ja: s. 319: Dawkins biomorfer, Latham och Todd, perceptual selection
-sims-1994a	fulltext	gissad		maskingranskad 6 dec (omg. 19): anm: Thinking Machines, 300, 1/5, 100 gen, 3 h, 32 processorer, citatet avsn. 4 stämmer; 'film' står inte i artikeln; tyngden avslagen i vatten
-sims-1994b	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): ja: parvisa tävlingar; läst i ALife IV-versionen, bibposten anger tidskriftsversionen
+sims-1991	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): ja: s. 319: Dawkins biomorfer, Latham och Todd, perceptual selection; granskad 8 dec mot filen: kap. 08 ok
+sims-1994a	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 19): anm: Thinking Machines, 300, 1/5, 100 gen, 3 h, 32 processorer, citatet avsn. 4 stämmer; 'film' står inte i artikeln; tyngden avslagen i vatten; granskad 8 dec mot filen: kap. 09 ok
+sims-1994b	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): ja: parvisa tävlingar; läst i ALife IV-versionen, bibposten anger tidskriftsversionen; granskad 8 dec mot filen: kap. 09 ok
 sinclair-1984	sammanfattning	underlag		
-sitch-2003	fulltext	gissad		maskingranskad 6 dec (omg. 20): ja: tio växttyper, dagligt/årligt, 0,5°; maskingranskad 6 dec (omg. 23): ja: fulltext via OCR (HAL:s författarversion); 10 PFT, dagligt/årligt, 0,5° stämmer; 'evapotranspiration' i källan; läsnivå höjd 7 dec (sammanfattning → fulltext), omg. 23
+sitch-2003	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 20): ja: tio växttyper, dagligt/årligt, 0,5°; maskingranskad 6 dec (omg. 23): ja: fulltext via OCR (HAL:s författarversion); 10 PFT, dagligt/årligt, 0,5° stämmer; 'evapotranspiration' i källan; läsnivå höjd 7 dec (sammanfattning → fulltext), omg. 23; granskad 8 dec mot filen: kap. 10 ok
 smhi-nd	fulltext	underlag		
 smil-2001	post	underlag		
 smith-1999	sammanfattning	underlag		
-smith-2001	fulltext	gissad		maskingranskad 6 dec (omg. 15): ja: s. 627, 2000 år från bar mark; maskingranskad 6 dec (omg. 20): ja: samma fysiologi, population mot individ, ytor av ett stort träds inflytande
-smith-2014	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): ja: cohort mode (åldersklass), age/size class
+smith-2001	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 15): ja: s. 627, 2000 år från bar mark; maskingranskad 6 dec (omg. 20): ja: samma fysiologi, population mot individ, ytor av ett stort träds inflytande; granskad 8 dec mot filen: kap. 05 rättad (s. 627: varje modell (två jämförda) kördes från "bare ground" i 2000 år; "one vegetation model" ändrat till en jämförelse av vegetationsmodeller); kap. 10 ok
+smith-2014	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 20): ja: cohort mode (åldersklass), age/size class; granskad 8 dec mot filen: kap. 10 ok
 soros-2014	post	gissad		
-stanley-2002	fulltext	gissad		maskingranskad 6 dec (omg. 8): avsnitt 2.2 nästan ordagrant; maskingranskad 6 dec (omg. 19): anm: 5 och 25 gånger, without velocity, tre delar stämmer; ablationerna gjordes på uppgiften MED hastigheter och visar 'significantly worse', inte 'needed'
-stanley-2005	fulltext	gissad		läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): ja: NERO; källan har 'a team'
+stanley-2002	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 8): avsnitt 2.2 nästan ordagrant; maskingranskad 6 dec (omg. 19): anm: 5 och 25 gånger, without velocity, tre delar stämmer; ablationerna gjordes på uppgiften MED hastigheter och visar 'significantly worse', inte 'needed'; granskad 8 dec mot filen: kap. 09 rättad (Evol. Comput. 10(2); tabell 2: 33 184 mot ESP 169 466 och CE 840 000 (5 och 25 gånger); ablationerna (avsnitt 5, tabell 3, med hastigheter) tog bort tillväxt/minimal sta…); kap. 24 ok
+stanley-2005	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): ja: NERO; källan har 'a team'; granskad 8 dec mot filen: kap. 09 ok
 stanley-2015	post	gissad		maskingranskad 6 dec (omg. 22): anm: bara förlagets sida; boken ej läst
 stanley-2019	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 9; maskingranskad 6 dec (omg. 19): anm: bara mot sammanfattning i andra hand (källpassets återgivning) och posten; fulltext bakom betalvägg
 stanley-2019b	post	gissad		
@@ -489,10 +489,10 @@ strang-1968	post	gissad
 strong-2025	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): ja: tre knappar, liten skärm, vården, kan inte pausas, 20 + 20 miljoner första året
 subalusky-2017	sammanfattning	underlag		
 tanner-1983	sammanfattning	underlag		
-taylor-2015	fulltext	gissad		maskingranskad 6 dec (omg. 18): ja: s. 1–2: tio gånger, Barricelli 1953–1956, symbioorganisms, optimeringsperioden; bär också workshopen 1987
-taylor-2016	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): ja: s. 418: stasis med bara selektivt neutrala varianter; maskingranskad 6 dec (omg. 22): ja: s. 409-citatet ordagrant; York juli 2015; 25 författare; hallmarks/mechanisms
+taylor-2015	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 18): ja: s. 1–2: tio gånger, Barricelli 1953–1956, symbioorganisms, optimeringsperioden; bär också workshopen 1987; granskad 8 dec mot filen: kap. 08 ok
+taylor-2016	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 8; maskingranskad 6 dec (omg. 18): ja: s. 418: stasis med bara selektivt neutrala varianter; maskingranskad 6 dec (omg. 22): ja: s. 409-citatet ordagrant; York juli 2015; 25 författare; hallmarks/mechanisms; granskad 8 dec mot filen: kap. 08 ok; kap. 12 ok
 tcherkez-2006	post	underlag		
-tempesti-1995	fulltext	gissad		maskingranskad 6 dec (omg. 17): anm: tens of thousands, parts simulated/virtually impossible, 8 tillstånd, 86 celler, TIME = 151 stämmer; rad 87–89 bör läggas hos Tempesti (pesavento-1995 i bib, oläst)
+tempesti-1995	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 17): anm: tens of thousands, parts simulated/virtually impossible, 8 tillstånd, 86 celler, TIME = 151 stämmer; rad 87–89 bör läggas hos Tempesti (pesavento-1995 i bib, oläst); granskad 8 dec mot filen: kap. 07 ok
 thinmatrix-2018	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): ja: Steam: relaxing, evolve to unlock
 thom-1993	sammanfattning	underlag		
 thomas-2002	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 7; maskingranskad 6 dec (omg. 17): anm: spectacularly simple, två år, Go-bräden, $50, MIT/R.W. Gosper, within two weeks stämmer; 'out of gliders' och förmodan/tidsgräns står inte här
@@ -507,10 +507,10 @@ turcotte-2002	post	underlag
 twarakavi-2009	sammanfattning	underlag		
 uchmanski-1996	post	gissad		
 vanandel-1983	post	underlag		
-vanderploeg-1999	fulltext	underlag		maskingranskad 6 dec (omg. 24): anm: hela filen läsbar (s. 1055–1062); kap. 19 stämmer; kap. 16 avviker: Liebig behandlade inte minimilagen 1840 (s. 1061: först 1855, klart 1862); läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
+vanderploeg-1999	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): anm: hela filen läsbar (s. 1055–1062); kap. 19 stämmer; kap. 16 avviker: Liebig behandlade inte minimilagen 1840 (s. 1061: först 1855, klart 1862); läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 16 ok; kap. 19 ok
 vangroenendael-1996	sammanfattning	underlag		
 veihmeyer-1931	post	underlag		
-vicsek-1995	fulltext	gissad		maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): ja: arXiv-versionen; medelriktning hos grannarna
+vicsek-1995	fulltext	gissad	2026-12-08	maskingranskad 6 dec: stämmer; läsnivå höjd 6 dec (post → fulltext), källpass kap. 9; maskingranskad 6 dec (omg. 19): ja: arXiv-versionen; medelriktning hos grannarna; granskad 8 dec mot filen: kap. 09 ok
 vilcek-2016	fulltext	underlag		
 violle-2007	sammanfattning	gissad		läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 4; maskingranskad 6 dec (omg. 14): ja: bara sammanfattning (Crossref): trait-based approaches, plant trait
 vitousek-1975	sammanfattning	underlag		
@@ -521,7 +521,7 @@ vitousek-2013	hamtverktyg	underlag
 volterra-1926	post	gissad		
 volterra-1928	post	gissad		
 vonneumann-1951	post	gissad		
-vonneumann-1966	fulltext	gissad		maskingranskad 6 dec (omg. 17): anm: s. xv, 19, 74, 81–87, 94, 102, 107, 130 bär allt; citatet s. 86–87 ordagrant; 29 = 1+20+8; Pasadena står på s. 53, inte xv/81; ingen träff på DNA i OCR-texten
+vonneumann-1966	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 17): anm: s. xv, 19, 74, 81–87, 94, 102, 107, 130 bär allt; citatet s. 86–87 ordagrant; 29 = 1+20+8; Pasadena står på s. 53, inte xv/81; ingen träff på DNA i OCR-texten; granskad 8 dec mot filen: kap. 07 ok
 vonwehrden-2012	sammanfattning	underlag		
 voss-1985	post	underlag		
 voss-1988	post	underlag		
@@ -529,11 +529,11 @@ walker-1976	post	underlag
 walker-2016	sammanfattning	underlag		
 walter-1950	post	gissad		
 wang-2006	sammanfattning	underlag		
-wang-2019	fulltext	gissad		läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja
+wang-2019	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (sammanfattning → fulltext), källpass kap. 12; maskingranskad 6 dec (omg. 22): ja; granskad 8 dec mot filen: kap. 12 ok
 waring-1998	sammanfattning	underlag		
-watson-1983	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 21): ja: titel, författare, Tellus 35B: 284–289; scenariot i SimEarth ej prövat (manualen); maskingranskad 6 dec (omg. 20): ja: albedo 0,75/0,5/0,25, 22,5 °C, noll vid 5 och 40, 'not trying to model the Earth', parable i titeln, först beskriven av Lovelock (1982)
+watson-1983	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 10; maskingranskad 6 dec (omg. 21): ja: titel, författare, Tellus 35B: 284–289; scenariot i SimEarth ej prövat (manualen); maskingranskad 6 dec (omg. 20): ja: albedo 0,75/0,5/0,25, 22,5 °C, noll vid 5 och 40, 'not trying to model the Earth', parable i titeln, först beskriven av Lovelock (1982); granskad 8 dec mot filen: kap. 10 ok; kap. 11 ok
 watt-1947	post	gissad		
-weaver-1919	fulltext	underlag		maskingranskad 6 dec (omg. 2): anmärkning, rättad eller noterad
+weaver-1919	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 2): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 18 ok
 weaver-1926	fulltext	underlag		maskingranskad 6 dec (omg. 2): stämmer
 wei-2017	fulltext	underlag		
 weiner-2010	fulltext	underlag		
@@ -557,12 +557,12 @@ winter-1998	fulltext	underlag
 winter-2005	sammanfattning	underlag		
 wmo-2023	fulltext	underlag		
 wolf-2013	fulltext	underlag		
-wolfram-1983	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 7; maskingranskad 6 dec (omg. 17): ja: 2^8 = 256, tresitsgrannskap
-wolfram-1984	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 7; maskingranskad 6 dec (omg. 17): ja: s. 5 fyra klasser; s. 2 conjectured; s. 31 'k = 2, r = 1 … too simple' (pdf 33)
+wolfram-1983	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 7; maskingranskad 6 dec (omg. 17): ja: 2^8 = 256, tresitsgrannskap; granskad 8 dec mot filen: kap. 07 ok
+wolfram-1984	fulltext	gissad	2026-12-08	läsnivå höjd 6 dec (post → fulltext), källpass kap. 7; maskingranskad 6 dec (omg. 17): ja: s. 5 fyra klasser; s. 2 conjectured; s. 31 'k = 2, r = 1 … too simple' (pdf 33); granskad 8 dec mot filen: kap. 07 ok
 wolfram-2002	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 7; maskingranskad 6 dec (omg. 17): ja: not till s. 1115 (utgivarens sida): 'by 1985 to suspect', Matthew Cook
 wood-2008	sammanfattning	gissad		maskingranskad 6 dec (omg. 20): ja: prövad mot sammanfattningen (Crossref); teleologi mot emergent egenskap stämmer
 wright-1990	post	gissad		
-yaeger-1994	fulltext	gissad		maskingranskad 6 dec (omg. 19): anm: Apple, sju handlingar, citatet avsn. 10, arterna, 300/13 s/500 gen stämmer; 'lighting' löst återgivet; 'over 300'; sista meningen utan hänvisning
+yaeger-1994	fulltext	gissad	2026-12-08	maskingranskad 6 dec (omg. 19): anm: Apple, sju handlingar, citatet avsn. 10, arterna, 300/13 s/500 gen stämmer; 'lighting' löst återgivet; 'over 300'; sista meningen utan hänvisning; granskad 8 dec mot filen: kap. 09 ok
 yedid-2002	post	gissad		
 yoda-1963	post	underlag		
 young-nd	fulltext	underlag		
@@ -572,121 +572,121 @@ zhu-2008	sammanfattning	underlag
 zhu-2010	sammanfattning	underlag		
 zimmer-2008	fulltext	gissad		läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): anm: Prums och Shubins citat ordagranna, Yale och Chicago stämmer; Shubin fick spelet visat av Wright, inte av Zimmer
 zomer-2022	fulltext	underlag		
-adams-2017b	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
-adler-2007	fulltext	underlag		maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad
-arditti-2000	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
-blackman-1919	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
-brienen-2025	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
-bullock-2017	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
-chesson-2000	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (s. 343–366); s. 343 citatet ordagrant, s. 347 "at best, slow competitive exclusion"; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
-clark-1998	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
-clark-2007	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (23 s.); sammanfattningen: citatet ordagrant; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
-comita-2014	fulltext	underlag		
-darwin-1859	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
-floudas-2012	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
+adams-2017b	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 ok
+adler-2007	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 19 ok
+arditti-2000	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 ok
+blackman-1919	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 ok
+brienen-2025	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 ok
+bullock-2017	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 ok
+chesson-2000	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (s. 343–366); s. 343 citatet ordagrant, s. 347 "at best, slow competitive exclusion"; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 19 ok
+clark-1998	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 ok
+clark-2007	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (23 s.); sammanfattningen: citatet ordagrant; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 19 ok
+comita-2014	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 19 ok
+darwin-1859	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 ok
+floudas-2012	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 ok
 grime-1977	sammanfattning	underlag		
 grubb-1977	sammanfattning	underlag		
 harper-1965	sammanfattning	underlag		
-harpole-2011	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
+harpole-2011	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 ok
 henery-2001	sammanfattning	underlag		
 jakobsson-2000	sammanfattning	underlag		
-kahl-2017	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
+kahl-2017	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 ok
 kingsolver-2001	sammanfattning	underlag		
-kingsolver-2012	fulltext	underlag		maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad
-lande-1983	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
-mcdowell-2008	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
+kingsolver-2012	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 19 ok
+lande-1983	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 rättad (citatet ordagrant men på s. 1211, inte 1213 – rättat; standardiseringen i fenotypiska standardavvikelser s. 1219)
+mcdowell-2008	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 ok
 moles-2004	sammanfattning	underlag		
 moles-2005	sammanfattning	underlag		
 mullerlandau-2010	sammanfattning	underlag		
 nelsen-2016	sammanfattning	underlag		
-pierce-2017	fulltext	underlag		maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad
+pierce-2017	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 19 rättad (s. 444: 3068 arter, 198 familjer, sex kontinenter, bladarea, LDMC och SLA; att vedväxter ligger mellan C och S utan ruderala träd står s. 446 som bakgrund, "at least in …)
 ridley-1930	fulltext	underlag		
-salisbury-1942	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
+salisbury-1942	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 ok
 sallon-2020	fulltext	underlag		
-taylor-2002	fulltext	underlag		maskingranskad 6 dec (omg. 3): stämmer
+taylor-2002	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): stämmer; granskad 8 dec mot filen: kap. 19 rättad (s. 588 kärnvedens definition, splintveden föga beständig; s. 589: kärnveden mindre viktig än splintveden för hållfastheten, ihåliga träd står länge ("carries little of t…)
 telewski-2002	sammanfattning	underlag		
 thompson-1979	sammanfattning	underlag		
 thomson-2011	sammanfattning	underlag		
 turnbull-2000	sammanfattning	underlag		
-venable-2007	sammanfattning	underlag		
+venable-2007	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 19 ok
 weedon-2009	sammanfattning	underlag		
 yashina-2012	sammanfattning	underlag		
-young-1990	fulltext	underlag		maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad
+young-1990	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 3): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 19 ok
 white-2003	fulltext	underlag		läst ur Wayback-kopia av PMC (agenten gick runt spärr); filen inte införd, hämtas för hand; maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad
-dodds-2001	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
-savage-2008	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
-glazier-2022	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
-kleiber-1947	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
-hudson-2013	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
+dodds-2001	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
+savage-2008	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
+glazier-2022	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
+kleiber-1947	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
+hudson-2013	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
 nagy-2005	sammanfattning	underlag		
 speakman-2010	sammanfattning	underlag		
 west-1997	sammanfattning	underlag		
 brody-1945	fulltext	underlag		maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad
-smuts-1935	fulltext	underlag		maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad
-reid-1955	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
+smuts-1935	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 20 ok
+reid-1955	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
 piersma-1998	sammanfattning	underlag		
-uden-1982	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
-demment-1985	sammanfattning	underlag		
-scholander-1950	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
-fristoe-2015	fulltext	underlag		maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad
+uden-1982	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
+demment-1985	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 20 ok
+scholander-1950	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
+fristoe-2015	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 20 ok
 secor-2009	sammanfattning	underlag		
-bertile-2016	fulltext	underlag		maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad
-castellini-1992	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (s. 575–582, första sidan börjar med föregående artikels referenser); s. 575 stämmer; ger också "a few days" för leverglykogenet (noten kap. 20 rad 398); läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
-alpert-2005	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (13 s.); s. 1: (290 ± 25) kJ per kg fett och dygn; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
-zhao-2013	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
+bertile-2016	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 20 ok
+castellini-1992	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (s. 575–582, första sidan börjar med föregående artikels referenser); s. 575 stämmer; ger också "a few days" för leverglykogenet (noten kap. 20 rad 398); läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 20 ok
+alpert-2005	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (13 s.); s. 1: (290 ± 25) kJ per kg fett och dygn; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 20 ok
+zhao-2013	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
 hector-2012	sammanfattning	underlag		
-bertalanffy-1957	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
+bertalanffy-1957	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
 hou-2008	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
-zhao-2016	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
-ludwiczak-2021	fulltext	underlag		maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad
+zhao-2016	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
+ludwiczak-2021	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 20 ok
 stephens-2009	sammanfattning	underlag		maskingranskad 6 dec (omg. 8): mot sammanfattningen (k20/oa)
-danis-2024	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
+danis-2024	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
 lee-1991	sammanfattning	underlag		
-gompertz-1825	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
-williams-1957	fulltext	underlag		maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad
+gompertz-1825	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
+williams-1957	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 20 ok
 kirkwood-1977	sammanfattning	underlag		
 nussey-2013	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
 speakman-2005	sammanfattning	underlag		
 demagalhaes-2007	fulltext	underlag		läst ur Wayback-kopia av PMC (agenten gick runt spärr); filen inte införd, hämtas för hand; maskingranskad 6 dec (omg. 4): stämmer
 lindstedt-1981	sammanfattning	underlag		
 rolfe-1997	sammanfattning	underlag		
-carranza-2004	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (4 s.); hanarnas tänder slits fortare (1,08 mot 0,62 mm/år), kortare reproduktivt liv; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
-chirichella-2021	fulltext	underlag		maskingranskad 6 dec (omg. 4): stämmer
-galilei-1638	fulltext	underlag		maskingranskad 6 dec (omg. 5): stämmer
-haldane-1927	fulltext	underlag		maskingranskad 6 dec (omg. 5): stämmer
-thompson-1917	fulltext	underlag		maskingranskad 6 dec (omg. 5): stämmer
-huxley-1932	fulltext	underlag		maskingranskad 6 dec (omg. 5): anmärkning, rättad eller noterad
-dick-2017	fulltext	underlag		maskingranskad 6 dec (omg. 5): stämmer
-garland-1983b	fulltext	underlag		maskingranskad 6 dec (omg. 5): anmärkning, rättad eller noterad
-tennant-2014	fulltext	underlag		maskingranskad 6 dec (omg. 5): stämmer
-campione-2012	fulltext	underlag		maskingranskad 6 dec (omg. 5): stämmer
-varelalasheras-2011	fulltext	underlag		maskingranskad 6 dec (omg. 5): stämmer
-danowitz-2015	fulltext	underlag		maskingranskad 6 dec (omg. 5): stämmer
+carranza-2004	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (4 s.); hanarnas tänder slits fortare (1,08 mot 0,62 mm/år), kortare reproduktivt liv; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 20 ok
+chirichella-2021	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 4): stämmer; granskad 8 dec mot filen: kap. 20 ok
+galilei-1638	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 5): stämmer; granskad 8 dec mot filen: kap. 21 ok
+haldane-1927	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 5): stämmer; granskad 8 dec mot filen: kap. 21 ok
+thompson-1917	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 5): stämmer; granskad 8 dec mot filen: kap. 21 ok
+huxley-1932	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 5): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 21 ok
+dick-2017	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 5): stämmer; granskad 8 dec mot filen: kap. 21 ok
+garland-1983b	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 5): anmärkning, rättad eller noterad; granskad 8 dec mot filen: kap. 21 ok
+tennant-2014	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 5): stämmer; granskad 8 dec mot filen: kap. 21 rättad (PLoS ONE 9: e112035; kontinuum med stor överlappning, betare och lövätare går inte att skilja entydigt (s. 1); 125 arter står s. 2 — p. 1 → pp. 1–2)
+campione-2012	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 5): stämmer; granskad 8 dec mot filen: kap. 21 rättad (BMC Biol. 10:60; 200 däggdjurs- och 47 reptilarter, tabell 1, cirkumferensen bevarad trots olika hållning; djuren vägda 'prior to death or skeletonization' (s. 16), inte…)
+varelalasheras-2011	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 5): stämmer; granskad 8 dec mot filen: kap. 21 ok
+danowitz-2015	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 5): stämmer; granskad 8 dec mot filen: kap. 21 ok
 mcmahon-1975	sammanfattning	underlag		
 biewener-1989	sammanfattning	underlag		
-day-2007	sammanfattning	underlag		
+day-2007	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 21 ok
 gordon-1988	sammanfattning	underlag		
 damuth-2011	sammanfattning	underlag		
 simmons-1996	sammanfattning	underlag		
 alexander-1983	sammanfattning	underlag		
 iriartediaz-2002	sammanfattning	underlag		
-carbone-2005	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (8 s.); sammanfattningen: nära 1/4-potens, faunivorer längst; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
+carbone-2005	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (8 s.); sammanfattningen: nära 1/4-potens, faunivorer längst; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 21 ok
 jetz-2004	sammanfattning	underlag		
-walls-1942	fulltext	underlag		maskingranskad 6 dec (omg. 6): r. 36–37: citatet saknar två gradtecken (360°, 250°), s. 297; villkoret 'when he holds his head up' utelämnat; sidorna 296–297
-banks-2015	fulltext	underlag		maskingranskad 6 dec (omg. 6): stämmer; 'grazing' bör vara 'herbivorous' (r. 40)
+walls-1942	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 6): r. 36–37: citatet saknar två gradtecken (360°, 250°), s. 297; villkoret 'when he holds his head up' utelämnat; sidorna 296–297; granskad 8 dec mot filen: kap. 22 ok
+banks-2015	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 6): stämmer; 'grazing' bör vara 'herbivorous' (r. 40); granskad 8 dec mot filen: kap. 22 ok
 moran-2015	fulltext	underlag		maskingranskad 6 dec (omg. 6): stämmer; 15 %/5 % står i abstract/fig. 4G, inte tabell 1
-aben-2018	fulltext	underlag		maskingranskad 6 dec (omg. 6): 'Geographers' (r. 123) finns inte i källan (GIS, samhällsplanering, arkeologi); åtta/två stämmer
-laundre-2010	fulltext	underlag		maskingranskad 6 dec (omg. 6): r. 140: källan 'female elk', inte 'deer'; 'of their time' står inte; 73 %/6 % mule deer stämmer; s. 2 och 5 rätt
-lima-1990	fulltext	underlag		maskingranskad 6 dec (omg. 6): s. 625–627 stämmer (OCR)
+aben-2018	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 6): 'Geographers' (r. 123) finns inte i källan (GIS, samhällsplanering, arkeologi); åtta/två stämmer; granskad 8 dec mot filen: kap. 22 ok
+laundre-2010	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 6): r. 140: källan 'female elk', inte 'deer'; 'of their time' står inte; 73 %/6 % mule deer stämmer; s. 2 och 5 rätt; granskad 8 dec mot filen: kap. 22 ok
+lima-1990	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 6): s. 625–627 stämmer (OCR); granskad 8 dec mot filen: kap. 22 ok
 olson-2015	fulltext	underlag		maskingranskad 6 dec (omg. 6): citeras inte i kapitlet
-fischer-2011	fulltext	underlag		maskingranskad 6 dec (omg. 6): stämmer; källan '>1600 calls', boken 'some 1 600'; andrahand (Cheney & Seyfarth 1996)
+fischer-2011	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 6): stämmer; källan '>1600 calls', boken 'some 1 600'; andrahand (Cheney & Seyfarth 1996); granskad 8 dec mot filen: kap. 22 ok
 tolman-1948	fulltext	underlag		maskingranskad 6 dec (omg. 6): citat s. 192 stämmer; mat/vatten-försöket var Spence & Lippitts, mätta råttor med mild belöning
-merkle-2014	fulltext	underlag		maskingranskad 6 dec (omg. 6): s. 924 stämmer
-bracis-2015	fulltext	underlag		maskingranskad 6 dec (omg. 6): stämmer
-bailey-1996	fulltext	underlag		maskingranskad 6 dec (omg. 6): s. 390 och 392 stämmer; källans förbehåll om 12 h utelämnat
-brooks-1986	fulltext	underlag		maskingranskad 6 dec (omg. 6): stämmer; filen är MIT-memot 1985, bibposten artikeln 1986
-edwards-2007	fulltext	underlag		maskingranskad 6 dec (omg. 6): citat stämmer; 'some of those who had proposed it' bara belagt för Viswanathan
-dorfman-2022	fulltext	underlag		maskingranskad 6 dec (omg. 6): stämmer
+merkle-2014	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 6): s. 924 stämmer; granskad 8 dec mot filen: kap. 22 ok
+bracis-2015	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 6): stämmer; granskad 8 dec mot filen: kap. 22 ok
+bailey-1996	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 6): s. 390 och 392 stämmer; källans förbehåll om 12 h utelämnat; granskad 8 dec mot filen: kap. 22 ok
+brooks-1986	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 6): stämmer; filen är MIT-memot 1985, bibposten artikeln 1986; granskad 8 dec mot filen: kap. 22 ok
+edwards-2007	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 6): citat stämmer; 'some of those who had proposed it' bara belagt för Viswanathan; granskad 8 dec mot filen: kap. 22 ok
+dorfman-2022	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 6): stämmer; granskad 8 dec mot filen: kap. 22 ok
 veilleux-2014	sammanfattning	underlag		
 mink-1981	sammanfattning	underlag		
 niven-2008	sammanfattning	underlag		
@@ -695,29 +695,29 @@ cluttonbrock-1999	sammanfattning	underlag
 fagan-2013	sammanfattning	underlag		
 etienne-2004	sammanfattning	underlag		
 mcfarland-1975	sammanfattning	underlag		
-codling-2008	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (s. 813–834); s. 813–814 och 823 prövade; noten rad 408 kan ändras; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
+codling-2008	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (s. 813–834); s. 813–814 och 823 prövade; noten rad 408 kan ändras; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 22 ok
 benhamou-2007	sammanfattning	underlag		
-charnov-1976	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: skannat särtryck, OCR av s. 129–136; satsen s. 132; noten rad 421 kan strykas; läsnivå höjd 7 dec (post → fulltext, bärande avsnitt), omg. 24
+charnov-1976	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: skannat särtryck, OCR av s. 129–136; satsen s. 132; noten rad 421 kan strykas; läsnivå höjd 7 dec (post → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 22 ok
 kareiva-1983	post	underlag		
 pulliam-1973	post	underlag		
 tinbergen-1951	post	underlag		
 turchin-1998	post	underlag		
-borbely-2016	fulltext	underlag		maskingranskad 6 dec (omg. 7): citat och avsn. 3.2, 3.4–3.6 stämmer
-capellini-2008	fulltext	underlag		maskingranskad 6 dec (omg. 7): 61 arter; ingen korrelation med massa; diet och sovplats; maskingranskad 6 dec (omg. 24): anm: filen daan-1984.pdf (13 s.), hela läsbar; 61 arter, ingen korrelation med massa, växtätare och utsatta sovplatser sover mindre; "what remained" är inte uttömmande; citeras bara kap. 23 rad 77
-rattenborg-2008	fulltext	underlag		maskingranskad 6 dec (omg. 7): tre honor, BCI Panama, 9,63 mot 15,85 h
-gravett-2017	fulltext	underlag		maskingranskad 6 dec (omg. 7): −0,14, P = 0,0611; 8,4 i kg riktigt; 35 d, 2 h, 46 h; 7 h 31 min, 95,7 min
-phillips-2010	fulltext	underlag		maskingranskad 6 dec (omg. 7): 0,29 gäller icke-primater; alla 17 arter 0,28
-helm-2010	fulltext	underlag		maskingranskad 6 dec (omg. 7): 23,83 h; h² 0,86 ± 0,24; 0,5 lux
+borbely-2016	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 7): citat och avsn. 3.2, 3.4–3.6 stämmer; granskad 8 dec mot filen: kap. 23 ok
+capellini-2008	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 7): 61 arter; ingen korrelation med massa; diet och sovplats; maskingranskad 6 dec (omg. 24): anm: filen daan-1984.pdf (13 s.), hela läsbar; 61 arter, ingen korrelation med massa, växtätare och utsatta sovplatser sover mindre; "what remained" är inte uttömmande; citeras bara kap. 23 rad 77; granskad 8 dec mot filen: kap. 23 ok
+rattenborg-2008	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 7): tre honor, BCI Panama, 9,63 mot 15,85 h; granskad 8 dec mot filen: kap. 23 ok
+gravett-2017	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 7): −0,14, P = 0,0611; 8,4 i kg riktigt; 35 d, 2 h, 46 h; 7 h 31 min, 95,7 min; granskad 8 dec mot filen: kap. 23 ok
+phillips-2010	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 7): 0,29 gäller icke-primater; alla 17 arter 0,28; granskad 8 dec mot filen: kap. 23 ok
+helm-2010	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 7): 23,83 h; h² 0,86 ± 0,24; 0,5 lux; granskad 8 dec mot filen: kap. 23 ok
 jones-2019	fulltext	underlag		maskingranskad 6 dec (omg. 7): citeras inte i kapitlet
-voirin-2014	fulltext	underlag		maskingranskad 6 dec (omg. 7): jämförelse mellan två arter/platser
+voirin-2014	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 7): jämförelse mellan två arter/platser; granskad 8 dec mot filen: kap. 23 rättad (SLEEP 37:753–761; sammanfattningen: två närbesläktade arter (B. variegatus på fastlandet, B. pygmaeus på ön), båda 9–10 h, fastlandets mest nattetid, öns utan preferens;…)
 malungo-2021	fulltext	underlag		maskingranskad 6 dec (omg. 7): 34 = NREM-episoder (REM 9,7 till); två hanar i hägn
 wright-2013	fulltext	underlag		maskingranskad 6 dec (omg. 7): citeras inte i kapitlet
 yetish-2015	fulltext	underlag		maskingranskad 6 dec (omg. 7): 3,3 h; Tsimane och Hadza en timme före; citatet ordagrant
-couzin-2005	fulltext	underlag		maskingranskad 6 dec (omg. 7): s. 513; maskingranskad 6 dec (omg. 10): r. 208–212: s. 513 ordagrant i sammanfattningen
-katz-2011	fulltext	underlag		maskingranskad 6 dec (omg. 7): citatet ordagrant; två- och trefiskstim
+couzin-2005	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 7): s. 513; maskingranskad 6 dec (omg. 10): r. 208–212: s. 513 ordagrant i sammanfattningen; granskad 8 dec mot filen: kap. 23 ok; kap. 26 ok
+katz-2011	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 7): citatet ordagrant; två- och trefiskstim; granskad 8 dec mot filen: kap. 23 ok
 aureli-2008	fulltext	underlag		maskingranskad 6 dec (omg. 7): citeras inte i kapitlet
-king-2012	fulltext	underlag		maskingranskad 6 dec (omg. 7): s. R561, n = 46
-toulet-2015	fulltext	underlag		maskingranskad 6 dec (omg. 7): 8, 16, 32; allt eller inget; stimulusens varaktighet
+king-2012	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 7): s. R561, n = 46; granskad 8 dec mot filen: kap. 23 ok
+toulet-2015	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 7): 8, 16, 32; allt eller inget; stimulusens varaktighet; granskad 8 dec mot filen: kap. 23 ok
 strandburgpeshkin-2015	fulltext	underlag		maskingranskad 6 dec (omg. 7): 25 babianer, GPS varje sekund
 tomova-2020	fulltext	underlag		maskingranskad 6 dec (omg. 7): rad 329–332 följer sammanfattningen men utelämnar: anatomisk SN/VTA ej signifikant (P = 0,50); mot baslinjen ingen höjning
 lee-2021	fulltext	underlag		maskingranskad 6 dec (omg. 7): akut mot kronisk; börvärdet som hypotes
@@ -729,31 +729,31 @@ rattenborg-2017	sammanfattning	underlag
 bennie-2014	sammanfattning	underlag		
 conradt-1998	sammanfattning	underlag		
 herbertread-2011	sammanfattning	underlag		
-dumont-2000	sammanfattning	underlag		
+dumont-2000	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 23 ok
 conradt-2005	sammanfattning	underlag		
 kikusui-2006	sammanfattning	underlag		
 silk-2010	sammanfattning	underlag		
-cameron-2009	fulltext	underlag		maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (4 s.); sammanfattningen: fler föl föds och överlever; noten rad 346 kan ändras; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
+cameron-2009	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (4 s.); sammanfattningen: fler föl föds och överlever; noten rad 346 kan ändras; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 23 ok
 dacosta-2004	sammanfattning	underlag		
 cockram-1994	sammanfattning	underlag		
 lima-2005	post	underlag		
-fisher-1930	fulltext	underlag		maskingranskad 6 dec (omg. 8): s. 141–143 stämmer (half the ancestry, parental expenditure)
-falconer-1960	fulltext	underlag		maskingranskad 6 dec (omg. 8): s. 68–69 stämmer; boken tar bara inavelstakten, källan 'sampling variance or the rate of inbreeding'
-frankham-1995	fulltext	underlag		maskingranskad 6 dec (omg. 8): rad 49–50: en tiondel gäller de fullständiga skattningarna (<1/3 av 192), medel över alla 0,34; variablerna stämmer
-mousseau-1987	fulltext	underlag		maskingranskad 6 dec (omg. 8): tabell 2: 1120; 0,262/0,302/0,461; wild, outbred
-crnokrak-1999	fulltext	underlag		maskingranskad 6 dec (omg. 8): stämmer
+fisher-1930	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): s. 141–143 stämmer (half the ancestry, parental expenditure); granskad 8 dec mot filen: kap. 24 ok
+falconer-1960	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): s. 68–69 stämmer; boken tar bara inavelstakten, källan 'sampling variance or the rate of inbreeding'; granskad 8 dec mot filen: kap. 24 ok
+frankham-1995	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): rad 49–50: en tiondel gäller de fullständiga skattningarna (<1/3 av 192), medel över alla 0,34; variablerna stämmer; granskad 8 dec mot filen: kap. 24 ok
+mousseau-1987	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): tabell 2: 1120; 0,262/0,302/0,461; wild, outbred; granskad 8 dec mot filen: kap. 24 ok
+crnokrak-1999	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): stämmer; granskad 8 dec mot filen: kap. 24 ok
 lynch-1988	fulltext	underlag		maskingranskad 6 dec (omg. 8): citeras inte i kapitlet
 lynch-2010	fulltext	underlag		
-bateman-1948	fulltext	underlag		maskingranskad 6 dec (omg. 8): s. 366–367, D. melanogaster, A. J. Bateman
-gascoigne-2009	fulltext	underlag		maskingranskad 6 dec (omg. 8): s. 355, citatet ordagrant
-douhard-2016	fulltext	underlag		maskingranskad 6 dec (omg. 8): s. 2: +45 % och +270 %, möss, andra hand [21], energiintag
-strauss-2022	fulltext	underlag		maskingranskad 6 dec (omg. 8): s. 1–3 stämmer; elefantsälar/pappersgetingar/hyenor och primater förenklat
-genovart-2010	fulltext	underlag		maskingranskad 6 dec (omg. 8): 122 och 506, medelhavstrut, tränade rovfåglar
-krebs-2001	fulltext	underlag		maskingranskad 6 dec (omg. 8): s. 29 (95 %), s. 30 (citatet ordagrant)
-klein-1987	fulltext	underlag		maskingranskad 6 dec (omg. 8): s. 336: infertil hane; lavarna 'only 10%' (slutsatsen s. 338 'less than 10%')
-miller-2005	fulltext	underlag		maskingranskad 6 dec (omg. 8): s. 185 stämmer
-sutherland-2000	fulltext	underlag		maskingranskad 6 dec (omg. 8): tabell 2: 1,45 M^0,54 km, H+O, median; 0,4 kg ger 0,88 km
-hutchinson-2007	fulltext	underlag		maskingranskad 6 dec (omg. 8): ekv. 32 (förtrycket): 2ρavt/π; båda håll följer av integralen; maskingranskad 6 dec (omg. 11): ja: ekv. 32 = 2ρavt/π åt båda håll; ρv/π åt ett håll stämmer; raka spår, likformig riktning, konstant fart
+bateman-1948	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): s. 366–367, D. melanogaster, A. J. Bateman; granskad 8 dec mot filen: kap. 24 ok
+gascoigne-2009	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): s. 355, citatet ordagrant; granskad 8 dec mot filen: kap. 24 ok
+douhard-2016	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): s. 2: +45 % och +270 %, möss, andra hand [21], energiintag; granskad 8 dec mot filen: kap. 24 ok
+strauss-2022	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): s. 1–3 stämmer; elefantsälar/pappersgetingar/hyenor och primater förenklat; granskad 8 dec mot filen: kap. 24 ok
+genovart-2010	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): 122 och 506, medelhavstrut, tränade rovfåglar; granskad 8 dec mot filen: kap. 24 ok
+krebs-2001	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): s. 29 (95 %), s. 30 (citatet ordagrant); granskad 8 dec mot filen: kap. 24 ok
+klein-1987	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): s. 336: infertil hane; lavarna 'only 10%' (slutsatsen s. 338 'less than 10%'); granskad 8 dec mot filen: kap. 24 ok
+miller-2005	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): s. 185 stämmer; granskad 8 dec mot filen: kap. 24 ok
+sutherland-2000	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): tabell 2: 1,45 M^0,54 km, H+O, median; 0,4 kg ger 0,88 km; granskad 8 dec mot filen: kap. 24 ok
+hutchinson-2007	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): ekv. 32 (förtrycket): 2ρavt/π; båda håll följer av integralen; maskingranskad 6 dec (omg. 11): ja: ekv. 32 = 2ρavt/π åt båda håll; ρv/π åt ett håll stämmer; raka spår, likformig riktning, konstant fart; granskad 8 dec mot filen: kap. 02 ok; kap. 24 ok
 lynch-1986	sammanfattning	underlag		maskingranskad 6 dec (omg. 8): mot sammanfattningen; 'lies between' fastare än 'unlikely to be much less than 2NVm or more than 4NVm'
 lehtonen-2012	sammanfattning	underlag		maskingranskad 6 dec (omg. 8): mot sammanfattningen; kostnadens källa är där en öppen fråga
 jonsson-1997	sammanfattning	underlag		maskingranskad 6 dec (omg. 8): mot sammanfattningen
@@ -766,28 +766,28 @@ nicholson-1954	sammanfattning	underlag		maskingranskad 6 dec (omg. 8): mot samma
 klein-1968	sammanfattning	underlag		maskingranskad 6 dec (omg. 8): mot sammanfattningen: rad 376–377 'eliminated from the winter diet' — källan 'completely eliminated as a significant component'; övrigt stämmer (38 %/43 %)
 brown-1977	sammanfattning	underlag		maskingranskad 6 dec (omg. 8): mot sammanfattningen; 'small' står inte där ('insular populations')
 levins-1969	sammanfattning	underlag		maskingranskad 6 dec (omg. 8): mot sammanfattningen: metapopulation/fläcknätverk går inte att finna (deklarerat i noten)
-beddington-1975	fulltext	underlag		maskingranskad 6 dec (omg. 8): mot sammanfattningen; rovdjur/parasiter (deklarerat); maskingranskad 6 dec (omg. 10): r. 105–108: prövad mot sammanfattningen; gäller parasiter och rovdjur; maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (s. 331–340); s. 331–332, stabilitetsavsnittet och sammanfattningen; noterna kap. 24 rad 392 och kap. 26 rad 110 kan ändras; gäller rovdjur och parasitoider; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
-deangelis-1975	sammanfattning	underlag		maskingranskad 6 dec (omg. 8): mot sammanfattningen; maskingranskad 6 dec (omg. 10): r. 105–108: prövad mot sammanfattningen
+beddington-1975	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): mot sammanfattningen; rovdjur/parasiter (deklarerat); maskingranskad 6 dec (omg. 10): r. 105–108: prövad mot sammanfattningen; gäller parasiter och rovdjur; maskingranskad 6 dec (omg. 24): ja: hela filen läsbar (s. 331–340); s. 331–332, stabilitetsavsnittet och sammanfattningen; noterna kap. 24 rad 392 och kap. 26 rad 110 kan ändras; gäller rovdjur och parasitoider; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 24 ok; kap. 26 rättad (S. 331–332 och sammanfattningen s. 339: sökeffektiviteten hos parasiter och rovdjur faller med deras egen täthet genom ömsesidig störning. Formuleringen förtydligad: var…)
+deangelis-1975	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 8): mot sammanfattningen; maskingranskad 6 dec (omg. 10): r. 105–108: prövad mot sammanfattningen; granskad 8 dec mot filen: kap. 24 rättad (Ecology 56:881–892; sammanfattningen: födofunktion med mättnad och interferens mellan konsumenter, interferensen stabiliserar; gäller konsumenter generellt, inte bara pr…); kap. 26 rättad (S. 881–882: födointaget per konsument (F/x2) beror av konsumenttätheten genom "mutual interference between consumers". Samma förtydligande som för Beddington; anmärkning…)
 maynardsmith-1973	post	underlag		
 maynardsmith-1974	post	underlag		
 enquist-1983	post	underlag		
-prusinkiewicz-1990	fulltext	underlag		maskingranskad 6 dec (omg. 9): AVVIKER rad 144–146: "in two rows" står inte på s. 99–100; källan: lateral organs, bara spiralmönster
+prusinkiewicz-1990	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 9): AVVIKER rad 144–146: "in two rows" står inte på s. 99–100; källan: lateral organs, bara spiralmönster; granskad 8 dec mot filen: kap. 25 ok
 reda-2008	fulltext	underlag		maskingranskad 6 dec (omg. 9): citeras inte i kapitlet
-strutt-1871	fulltext	underlag		maskingranskad 6 dec (omg. 9): stämmer
-rayleigh-1899	fulltext	underlag		maskingranskad 6 dec (omg. 9): citatet ordagrant (s. 375)
-singh-2017	fulltext	underlag		maskingranskad 6 dec (omg. 9): s. 2089: 3,912, 2 %, 2–5 % stämmer; egna tal 88/77/52 stämmer
+strutt-1871	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 9): stämmer; granskad 8 dec mot filen: kap. 25 ok
+rayleigh-1899	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 9): citatet ordagrant (s. 375); granskad 8 dec mot filen: kap. 25 rättad (Omtrycket i Scientific Papers vol. 4 (1903) av Phil. Mag. 47, s. 375–384. Citatet ordagrant på s. 375; sidhänvisningen [p.~375] tillagd.)
+singh-2017	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 9): s. 2089: 3,912, 2 %, 2–5 % stämmer; egna tal 88/77/52 stämmer; granskad 8 dec mot filen: kap. 25 ok
 rossi-2010	fulltext	underlag		maskingranskad 6 dec (omg. 9): stämmer; gäller med adaptiv optik
 crameri-2020	fulltext	underlag		maskingranskad 6 dec (omg. 9): citeras inte i kapitlet
-nishita-1993	fulltext	underlag		maskingranskad 6 dec (omg. 9): läst som bild; s. 176 och 177 stämmer
+nishita-1993	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 9): läst som bild; s. 176 och 177 stämmer; granskad 8 dec mot filen: kap. 25 ok
 hosek-2012	fulltext	underlag		maskingranskad 6 dec (omg. 9): citeras inte i kapitlet
-deussen-1998	fulltext	underlag		maskingranskad 6 dec (omg. 9): stämmer; "a few" är bokens ord (56 representanter i ett exempel)
-decoret-2003	fulltext	underlag		maskingranskad 6 dec (omg. 9): stämmer
-losasso-2004	fulltext	underlag		maskingranskad 6 dec (omg. 9): stämmer
-curcio-1990	fulltext	underlag		maskingranskad 6 dec (omg. 9): prövad mot sammanfattningen; 199 000 är medel av topptätheten (100 000–324 000); maskingranskad 6 dec (omg. 24): anm: skanning med OCR-lager (s. 497–523); s. 497 och 507: 199 000/mm² i medel, 100 000–324 000 mellan ögon; bågminuten står inte här; noten rad 113 kan ändras; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
+deussen-1998	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 9): stämmer; "a few" är bokens ord (56 representanter i ett exempel); granskad 8 dec mot filen: kap. 25 ok
+decoret-2003	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 9): stämmer; granskad 8 dec mot filen: kap. 25 ok
+losasso-2004	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 9): stämmer; granskad 8 dec mot filen: kap. 25 ok
+curcio-1990	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 9): prövad mot sammanfattningen; 199 000 är medel av topptätheten (100 000–324 000); maskingranskad 6 dec (omg. 24): anm: skanning med OCR-lager (s. 497–523); s. 497 och 507: 199 000/mm² i medel, 100 000–324 000 mellan ögon; bågminuten står inte här; noten rad 113 kan ändras; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 25 rättad (S. 497 (sammanfattningen) och tabell 3: toppens täthet i fovea är i medel 199 000/mm², mellan ögon 100 000–324 000. Texten säger nu "on average ... though single eyes ra…)
 lee-2016	sammanfattning	underlag		
 gao-2005	sammanfattning	underlag		
 preetham-1999	sammanfattning	underlag		
-clark-1976	fulltext	underlag		maskingranskad 6 dec (omg. 9): prövad mot sammanfattningen; "versions of each object" står inte i den; maskingranskad 6 dec (omg. 24): anm: hela filen läsbar (s. 547–554, första sidan börjar med föregående artikel); hierarkin stämmer, men detaljen styrs av föremålets yta på skärmen; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24
+clark-1976	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 9): prövad mot sammanfattningen; "versions of each object" står inte i den; maskingranskad 6 dec (omg. 24): anm: hela filen läsbar (s. 547–554, första sidan börjar med föregående artikel); hierarkin stämmer, men detaljen styrs av föremålets yta på skärmen; läsnivå höjd 7 dec (sammanfattning → fulltext, bärande avsnitt), omg. 24; granskad 8 dec mot filen: kap. 25 ok
 kajiya-1986	sammanfattning	underlag		
 williams-1978	sammanfattning	underlag		
 cleveland-1984	sammanfattning	underlag		
@@ -795,13 +795,13 @@ borland-2007	sammanfattning	underlag
 campbell-1965	post	underlag		
 sheppard-2001	post	underlag		
 middleton-1952	post	underlag		
-cotrufo-2013	fulltext	underlag		maskingranskad 6 dec (omg. 10): r. 31–33: hypotes/ramverk; 'appears to be' rimligt garderat
-kallenbach-2016	fulltext	underlag		maskingranskad 6 dec (omg. 10): r. 28–31: s. 2, 18 månader och citatet stämmer; 'sugars' är två av fyra substrat (även syringol och växtlöst DOC)
-vanderheijden-2015	fulltext	underlag		maskingranskad 6 dec (omg. 10): r. 37–40: s. 1406 ordagrant i sammanfattningen
-andreassen-2021	fulltext	underlag		maskingranskad 6 dec (omg. 10): r. 99–101: stämmer (s. 601, 602, 610); 3–5 år gäller norra halvklotet, särskilt Nordeuropa
-holdo-2009	fulltext	underlag		maskingranskad 6 dec (omg. 10): r. 94–96: Author Summary, 'eradicated in the 1960s'
-park-2023	fulltext	underlag		maskingranskad 6 dec (omg. 10): r. 189–196, 235–238: allt stämmer (s. 1, 2, 15, 17); citatet 'do not imply genuine agency' står i fotnot 1 på s. 2
-wang-2023	fulltext	underlag		maskingranskad 6 dec (omg. 10): r. 192–198: sakuppgifterna stämmer (s. 2, prompten s. 4); AVVIKER lindrigt — 'Their makers are careful with the word will' gäller inte Wang ('self-driven', 'intrinsic motivation')
+cotrufo-2013	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 10): r. 31–33: hypotes/ramverk; 'appears to be' rimligt garderat; granskad 8 dec mot filen: kap. 26 ok
+kallenbach-2016	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 10): r. 28–31: s. 2, 18 månader och citatet stämmer; 'sugars' är två av fyra substrat (även syringol och växtlöst DOC); granskad 8 dec mot filen: kap. 26 rättad (S. 2: modelljordar utan kol och mikrober, inokulerade och matade varje vecka med glukos, cellobios, syringol (ligninmonomer) eller växtlöst DOC; efter 18 månader 1–1,4 %…)
+vanderheijden-2015	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 10): r. 37–40: s. 1406 ordagrant i sammanfattningen; granskad 8 dec mot filen: kap. 26 ok
+andreassen-2021	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 10): r. 99–101: stämmer (s. 601, 602, 610); 3–5 år gäller norra halvklotet, särskilt Nordeuropa; granskad 8 dec mot filen: kap. 26 ok
+holdo-2009	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 10): r. 94–96: Author Summary, 'eradicated in the 1960s'; granskad 8 dec mot filen: kap. 26 ok
+park-2023	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 10): r. 189–196, 235–238: allt stämmer (s. 1, 2, 15, 17); citatet 'do not imply genuine agency' står i fotnot 1 på s. 2; granskad 8 dec mot filen: kap. 26 ok
+wang-2023	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 10): r. 192–198: sakuppgifterna stämmer (s. 2, prompten s. 4); AVVIKER lindrigt — 'Their makers are careful with the word will' gäller inte Wang ('self-driven', 'intrinsic motivation'); granskad 8 dec mot filen: kap. 26 ok
 vezhnevets-2023	fulltext	underlag		maskingranskad 6 dec (omg. 10): citeras inte i kapitlet
 sumers-2023	fulltext	underlag		maskingranskad 6 dec (omg. 10): citeras inte i kapitlet
 gao-2024	fulltext	underlag		maskingranskad 6 dec (omg. 10): citeras inte i kapitlet
@@ -819,32 +819,32 @@ foley-2008	sammanfattning	underlag		maskingranskad 6 dec (omg. 10): r. 212–216
 hassell-1975	post	underlag		
 tolkien-1977	post	underlag		
 tolkien-1980	post	underlag		
-melder-2013	fulltext	underlag		maskingranskad 6 dec (omg. 11): ja: s. 507 stämmer
-sunshine-hill-2013	fulltext	underlag		maskingranskad 6 dec (omg. 11): ja: s. 185 stämmer, tio meter, lägre takt utom synhåll, borttagning
-adams-2015	fulltext	underlag		maskingranskad 6 dec (omg. 11): anm: citat och s. 520 stämmer; rådet står under principen Don't Overcomplicate, är inte själva principen; maskingranskad 6 dec (omg. 21): ja: s. 519–520 stämmer (höjdkarta, fält, biomer, regnskugga, dränering)
+melder-2013	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 11): ja: s. 507 stämmer; granskad 8 dec mot filen: kap. 02 ok
+sunshine-hill-2013	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 11): ja: s. 185 stämmer, tio meter, lägre takt utom synhåll, borttagning; granskad 8 dec mot filen: kap. 02 ok
+adams-2015	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 11): anm: citat och s. 520 stämmer; rådet står under principen Don't Overcomplicate, är inte själva principen; maskingranskad 6 dec (omg. 21): ja: s. 519–520 stämmer (höjdkarta, fält, biomer, regnskugga, dränering); granskad 8 dec mot filen: kap. 02 ok; kap. 11 ok
 smith-2015	fulltext	underlag		
-hunicke-2004	fulltext	underlag		maskingranskad 6 dec (omg. 11): anm: citat stämmer; källan 'can imagine ways', två vägar varav kapitlet nämner en
+hunicke-2004	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 11): anm: citat stämmer; källan 'can imagine ways', två vägar varav kapitlet nämner en; granskad 8 dec mot filen: kap. 02 ok
 hunicke-2004b	fulltext	underlag		
 hunicke-2005	post	underlag		
-togelius-2011	fulltext	underlag		maskingranskad 6 dec (omg. 11): ja: förtryck s. 1: short description (parameterisation or seed), much smaller than expanded content; källan garderar med 'typically'
+togelius-2011	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 11): ja: förtryck s. 1: short description (parameterisation or seed), much smaller than expanded content; källan garderar med 'typically'; granskad 8 dec mot filen: kap. 02 ok
 perlin-2002	fulltext	underlag		
 fiedler-2014	fulltext	underlag		maskingranskad 6 dec (omg. 11): anm: citatet 'Exact down to the bit-level' stämmer; texten gäller nätverkad fysik, nämner inte strategispel
 fiedler-2010	fulltext	underlag		
 ludgate-2011	fulltext	underlag		maskingranskad 6 dec (omg. 11): anm: faucets/drains, monster och uppdrag (Stites ord), karet stämmer; 'fees and wear' och 'neither empties' finns inte i källan
 koster-2017	fulltext	underlag		maskingranskad 6 dec (omg. 11): ja: failed closed economy, more typical faucet-drain; 'designers' belagt
-lehdonvirta-2008	fulltext	underlag		maskingranskad 6 dec (omg. 11): ja: förtryck s. 5: komplex realistisk ekonomi, kriser, faucet-drain; ordet 'closed' står inte här
+lehdonvirta-2008	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 11): ja: förtryck s. 5: komplex realistisk ekonomi, kriser, faucet-drain; ordet 'closed' står inte här; granskad 8 dec mot filen: kap. 02 ok
 lehdonvirta-2014	post	underlag		
 lehdonvirta-2014b	sammanfattning	underlag		
 adams-2012	post	underlag		
 valve-2008	fulltext	underlag		maskingranskad 6 dec (omg. 11): ja: utgiven 21 november 2008
-hasnesbeninson-2024	fulltext	underlag		maskingranskad 6 dec (omg. 12): anm: s. 4, 5, 6, 27 stämmer; s. 8 säger emot "cannot be ... all at once" (rad 36–38); "set aside" (rad 71) står inte; utkastet s. 27 odaterat
-epstein-2006	fulltext	underlag		maskingranskad 6 dec (omg. 12): ja: WP s. 4 mottot i kapitlets lydelse; s. 8–9 omvändningen, flera-till-en, kandidat
+hasnesbeninson-2024	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 12): anm: s. 4, 5, 6, 27 stämmer; s. 8 säger emot "cannot be ... all at once" (rad 36–38); "set aside" (rad 71) står inte; utkastet s. 27 odaterat; granskad 8 dec mot filen: kap. 01 ok
+epstein-2006	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 12): ja: WP s. 4 mottot i kapitlets lydelse; s. 8–9 omvändningen, flera-till-en, kandidat; granskad 8 dec mot filen: kap. 01 ok
 epstein-2008	fulltext	underlag		maskingranskad 6 dec (omg. 12): ja: JASSS st. 1.10: plattektoniken och jordbävningarna
-sugiyama-2008	fulltext	underlag		maskingranskad 6 dec (omg. 12): ja: s. 4–5: 22 bilar, 230 m, samma hastighet, bakåt ca 20 km/h; s. 2 föraren och bilen framför
+sugiyama-2008	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 12): ja: s. 4–5: 22 bilar, 230 m, samma hastighet, bakåt ca 20 km/h; s. 2 föraren och bilen framför; granskad 8 dec mot filen: kap. 01 ok
 nagel-1992	fulltext	underlag		
-leutbecher-2008	fulltext	underlag		maskingranskad 6 dec (omg. 12): anm: prövad mot ECMWF Tech. Memo 514 (feb 2007, förtrycket): 50 störda + 1 ostörd, två gånger dagligen; centrets namn omskrivet i kapitlet
-stillman-2015	fulltext	underlag		maskingranskad 6 dec (omg. 12): ja: s. 145–146 stämmer (fem kalibreringsvintrar, sex senare år, förutsägelse före belägg); källan "density dependent"; "more likely" s. 143, 145
-wolfram-1985	fulltext	underlag		maskingranskad 6 dec (omg. 12): ja: s. 735 "No shortcut is possible" ordagrant; "whenever a physical system can act as a computer"
+leutbecher-2008	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 12): anm: prövad mot ECMWF Tech. Memo 514 (feb 2007, förtrycket): 50 störda + 1 ostörd, två gånger dagligen; centrets namn omskrivet i kapitlet; granskad 8 dec mot filen: kap. 01 ok
+stillman-2015	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 12): ja: s. 145–146 stämmer (fem kalibreringsvintrar, sex senare år, förutsägelse före belägg); källan "density dependent"; "more likely" s. 143, 145; granskad 8 dec mot filen: kap. 01 ok
+wolfram-1985	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 12): ja: s. 735 "No shortcut is possible" ordagrant; "whenever a physical system can act as a computer"; granskad 8 dec mot filen: kap. 01 ok
 orzack-1993	sammanfattning	underlag		maskingranskad 6 dec (omg. 12): ja: bara sammanfattning (OpenAlex): "no necessary conflict among them"; namn och år även H-B s. 8
 evans-2012	sammanfattning	underlag		maskingranskad 6 dec (omg. 12): ja: bara sammanfattning; ordalydelsen stämmer; Evans "such models" omfattar även enkla analytiska modeller
 winsberg-2003	sammanfattning	underlag		maskingranskad 6 dec (omg. 12): ja: bara sammanfattning: "has lead many to characterize simulation as lying between theory and experiment"
@@ -853,13 +853,13 @@ elton-1942	sammanfattning	underlag		maskingranskad 6 dec (omg. 12): anm: bara sa
 lorenz-1969	sammanfattning	underlag		
 may-1976	post	underlag		
 rosenblueth-1945	post	underlag		
-holland-2007	fulltext	underlag		maskingranskad 6 dec (omg. 13): ja: s. 1981, tabell 1 och fig. 4 stämmer; 'spread' är standardavvikelse
-dungan-2002	fulltext	underlag		maskingranskad 6 dec (omg. 13): ja: s. 626 och 629 stämmer; fulltext
-gillespie-2001	fulltext	underlag		maskingranskad 6 dec (omg. 13): anm: ekv. 12 stämmer; 'fixed step' och utan 'in some circumstances' går längre än källan
-higham-2008	fulltext	underlag		maskingranskad 6 dec (omg. 13): ja: s. 354, 366 och 355-356 stämmer
-huberman-1993	fulltext	underlag		maskingranskad 6 dec (omg. 13): anm: 99 x 99, hundra generationer, förnamn stämmer (förtryck); 'in nature' ska vara 'natural social systems'; 'well-known' är kapitlets ord
-gunther-2016	fulltext	underlag		maskingranskad 6 dec (omg. 13): ja: avsn. 2.1 bär flertaktsmeningen
-giorgi-2015	fulltext	underlag		maskingranskad 6 dec (omg. 13): ja: s. 468, 470, 471 stämmer
+holland-2007	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 13): ja: s. 1981, tabell 1 och fig. 4 stämmer; 'spread' är standardavvikelse; granskad 8 dec mot filen: kap. 03 ok
+dungan-2002	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 13): ja: s. 626 och 629 stämmer; fulltext; granskad 8 dec mot filen: kap. 03 ok
+gillespie-2001	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 13): anm: ekv. 12 stämmer; 'fixed step' och utan 'in some circumstances' går längre än källan; granskad 8 dec mot filen: kap. 03 ok
+higham-2008	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 13): ja: s. 354, 366 och 355-356 stämmer; granskad 8 dec mot filen: kap. 03 ok
+huberman-1993	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 13): anm: 99 x 99, hundra generationer, förnamn stämmer (förtryck); 'in nature' ska vara 'natural social systems'; 'well-known' är kapitlets ord; granskad 8 dec mot filen: kap. 03 ok
+gunther-2016	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 13): ja: avsn. 2.1 bär flertaktsmeningen; granskad 8 dec mot filen: kap. 03 ok
+giorgi-2015	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 13): ja: s. 468, 470, 471 stämmer; granskad 8 dec mot filen: kap. 03 ok
 davies-1976	sammanfattning	underlag		
 lax-1967	sammanfattning	underlag		
 schneider-2001	sammanfattning	underlag		
@@ -867,50 +867,57 @@ warner-1997	sammanfattning	underlag
 turner-1989	post	underlag		
 lax-1956	post	underlag		
 nowak-1992	post	underlag		maskingranskad 6 dec (omg. 13): anm: prövad i andra hand genom huberman-1993; stämmer där
-stonebraker-2005	fulltext	underlag		maskingranskad 6 dec (omg. 14): ja: s. 553: kolumnvis lagring, läser bara de kolumner frågan behöver
-bezanson-2017	fulltext	underlag		maskingranskad 6 dec (omg. 14): ja: arXiv s. 1 och 4: prototype … rewrite; The Two Language Problem
+stonebraker-2005	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 14): ja: s. 553: kolumnvis lagring, läser bara de kolumner frågan behöver; granskad 8 dec mot filen: kap. 04 ok
+bezanson-2017	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 14): ja: arXiv s. 1 och 4: prototype … rewrite; The Two Language Problem; granskad 8 dec mot filen: kap. 04 ok
 llopis-2010	fulltext	underlag		maskingranskad 6 dec (omg. 14): ja: index + räknare som höjs vid återbruk; handtaget har även typfält och fler skäl
-hill-2008	fulltext	underlag		maskingranskad 6 dec (omg. 14): ja: s. 34: modern version, applies broadly, gräns 1/(1−f); bär även Amdahls fall 1967 i andra hand
-yang-2011	fulltext	underlag		maskingranskad 6 dec (omg. 14): anm: In 1998, McKeeman coined the term stämmer; definitionen stämmer; 'compiler writers' är inte källans ord för användarna av termen
+hill-2008	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 14): ja: s. 34: modern version, applies broadly, gräns 1/(1−f); bär även Amdahls fall 1967 i andra hand; granskad 8 dec mot filen: kap. 04 ok
+yang-2011	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 14): anm: In 1998, McKeeman coined the term stämmer; definitionen stämmer; 'compiler writers' är inte källans ord för användarna av termen; granskad 8 dec mot filen: kap. 04 ok
 gustafson-1988	sammanfattning	underlag		
 higham-1993	sammanfattning	underlag		
-baker-2015	fulltext	utgivarens pdf (gmd.copernicus.org, CC BY); läst s. 2829–2831 (sammanfattning, avsnitt 1–2 och början av 3)		maskingranskad 6 dec (omg. 15): anm: s. 2831 'quite important'; s. 2829 'same machine and processor counts' — bär inte ändrat processorantal eller omstart; statistiska testet stämmer
+baker-2015	fulltext	utgivarens pdf (gmd.copernicus.org, CC BY); läst s. 2829–2831 (sammanfattning, avsnitt 1–2 och början av 3)	2026-12-08	maskingranskad 6 dec (omg. 15): anm: s. 2831 'quite important'; s. 2829 'same machine and processor counts' — bär inte ändrat processorantal eller omstart; statistiska testet stämmer; granskad 8 dec mot filen: kap. 05 ok
 lee-2015	fulltext	utgivarens html (jasss.org/18/4/4.html), text i k05/txt/lee-2015.txt; läst st. 2.1–2.16, 4.4–4.5 och bilaga B; ingen pdf sparad		maskingranskad 6 dec (omg. 15): anm: st. 1.3, 2.13, bilaga B stämmer; formeln har s²/δ, bär inte kvadratlagen; 'of little use' och 'its uncertainty' står inte
-oberkampf-2002	fulltext	Sandiarapporten SAND2002-0529 från OSTI (osti.gov/servlets/purl/793406); läst s. 8, 14–15, 18 och referenslistan; tidskriftsversionen (Prog. Aerosp. Sci. 38: 209–272) ej läst		maskingranskad 6 dec (omg. 15): ja: åtskillnaden s. 14, 18; Patrick s. 5; frasen 'equations right' och 'usually credited' finns inte
-sargent-2010	fulltext	konferensens eget arkiv (informs-sim.org/wsc10papers/016.pdf); läst s. 166–169 och sökt hela texten efter Roache, Boehm, Blottner, equations		maskingranskad 6 dec (omg. 15): ja: s. 166 definitionerna; ej citerad i kapitlet
-wilson-2014	fulltext	utgivarens pdf (journals.plos.org); läst s. 2–4 (ruta 1, avsnitten om versionshantering och Plan for mistakes)		maskingranskad 6 dec (omg. 15): anm: s. 4 rätt; 'keeping the output of a known good run' står inte så
+oberkampf-2002	fulltext	Sandiarapporten SAND2002-0529 från OSTI (osti.gov/servlets/purl/793406); läst s. 8, 14–15, 18 och referenslistan; tidskriftsversionen (Prog. Aerosp. Sci. 38: 209–272) ej läst	2026-12-08	maskingranskad 6 dec (omg. 15): ja: åtskillnaden s. 14, 18; Patrick s. 5; frasen 'equations right' och 'usually credited' finns inte; granskad 8 dec mot filen: kap. 05 ok
+sargent-2010	fulltext	konferensens eget arkiv (informs-sim.org/wsc10papers/016.pdf); läst s. 166–169 och sökt hela texten efter Roache, Boehm, Blottner, equations	2026-12-08	maskingranskad 6 dec (omg. 15): ja: s. 166 definitionerna; ej citerad i kapitlet; granskad 8 dec mot filen: kap. 05 ok
+wilson-2014	fulltext	utgivarens pdf (journals.plos.org); läst s. 2–4 (ruta 1, avsnitten om versionshantering och Plan for mistakes)	2026-12-08	maskingranskad 6 dec (omg. 15): anm: s. 4 rätt; 'keeping the output of a known good run' står inte så; granskad 8 dec mot filen: kap. 05 rättad (s. 4: regressionstest; "comparing output to ... the results of earlier programs that are trusted" — texten ändrad från "earlier results that are trusted")
 hatton-1997	fulltext	författarens egen version (leshatton.org, 'Version 2nd Apr 97, for CS & E'); läst sammanfattningen och avsnittet om T2; tidskriftens sidnummer ej sedda		
-salmon-2011	fulltext	författarens sida (thesalmons.org/john/random123); läst s. 1–2 och avsnittet om API och atom-id		maskingranskad 6 dec (omg. 15): anm: s. 1 seriellt beroende; slutsatsen om upprepning är kapitlets
+salmon-2011	fulltext	författarens sida (thesalmons.org/john/random123); läst s. 1–2 och avsnittet om API och atom-id	2026-12-08	maskingranskad 6 dec (omg. 15): anm: s. 1 seriellt beroende; slutsatsen om upprepning är kapitlets; granskad 8 dec mot filen: kap. 05 ok
 lecuyer-2007	fulltext	författarens sida (iro.umontreal.ca/~lecuyer); läst s. 1–3 (sammanfattning, inledning, avsnitt 2)		
 hong-2013	sammanfattning	bara sammanfattningen, ur Crossrefs post; journals.ametsoc.org gav 403		
-chamberlin-1890	fulltext	underlag		maskingranskad 6 dec (omg. 16): anm: s. 93; bär flera hypoteser samtidigt, 'some … will die', snarare än 'hypotheses that can fail'
-fanelli-2010	fulltext	underlag		maskingranskad 6 dec (omg. 16): ja: 2434; 2045 (84 %) 'positive or partial support'; s. 1, 3, 7
-schmidt-2017	fulltext	underlag		maskingranskad 6 dec (omg. 16): ja: s. 3207 och 3219; närliggande parameterindelning s. 3208
-iooss-2015	fulltext	underlag		maskingranskad 6 dec (omg. 16): ja: läst i förtrycket arXiv 1404.2405v1, s. 1
+chamberlin-1890	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 16): anm: s. 93; bär flera hypoteser samtidigt, 'some … will die', snarare än 'hypotheses that can fail'; granskad 8 dec mot filen: kap. 06 ok
+fanelli-2010	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 16): ja: 2434; 2045 (84 %) 'positive or partial support'; s. 1, 3, 7; granskad 8 dec mot filen: kap. 06 ok
+schmidt-2017	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 16): ja: s. 3207 och 3219; närliggande parameterindelning s. 3208; granskad 8 dec mot filen: kap. 06 ok
+iooss-2015	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 16): ja: läst i förtrycket arXiv 1404.2405v1, s. 1; granskad 8 dec mot filen: kap. 06 ok
 fanelli-2012	sammanfattning	underlag		
 hourdin-2017	sammanfattning	underlag		
 mauritsen-2012	sammanfattning	underlag		
 watson-1953	post	underlag		maskingranskad 6 dec (omg. 17): ja: bara Crossref-posten: 25 april 1953, Nature 171:737–738; dec 1949 → apr 1953 = 3 år 4 mån
 wootters-1990	post	underlag		
-mitchell-1999	fulltext	underlag		maskingranskad 6 dec (omg. 18): ja: s. 594–595: den enkla algoritmen, bitsträngar
+mitchell-1999	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 18): ja: s. 594–595: den enkla algoritmen, bitsträngar; granskad 8 dec mot filen: kap. 08 ok
 lehman-2020	fulltext	underlag		
-levy-1992b	fulltext	underlag		maskingranskad 6 dec (omg. 18): anm: s. 24, 26–27 stämmer; 'brittle … stop the system' står s. 26, inte s. 24; citatet börjar 'But as it turns out'
-dawkins-2015	fulltext	underlag		maskingranskad 6 dec (omg. 18): anm: embryologi, nio gener, skärm och mus, föredraget stämmer; årtalet 1987 står inte här
+levy-1992b	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 18): anm: s. 24, 26–27 stämmer; 'brittle … stop the system' står s. 26, inte s. 24; citatet börjar 'But as it turns out'; granskad 8 dec mot filen: kap. 08 ok
+dawkins-2015	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 18): anm: embryologi, nio gener, skärm och mus, föredraget stämmer; årtalet 1987 står inte här; granskad 8 dec mot filen: kap. 08 ok
 delaware-1992	fulltext	underlag		
 msu-2003	fulltext	underlag		
 holland-1973	post	underlag		
 fogel-1998	post	underlag		
-aoki-1982	fulltext	underlag		maskingranskad 6 dec (omg. 19): ja: tre växelverkningar, no consistent leader, Ichiro
-reynolds-1999	fulltext	underlag		maskingranskad 6 dec (omg. 19): ja: Walter: late 40s, neurophysiologist, robotic turtles, among the first machines
+aoki-1982	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 19): ja: tre växelverkningar, no consistent leader, Ichiro; granskad 8 dec mot filen: kap. 09 ok
+reynolds-1999	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 19): ja: Walter: late 40s, neurophysiologist, robotic turtles, among the first machines; granskad 8 dec mot filen: kap. 09 ok
 dvoretskii-2022	fulltext	underlag		maskingranskad 6 dec (omg. 19): anm: coward/aggressive/love stämmer (tabell 2, arXiv-versionen); orden är Braitenbergs egna
 holland-2003	post	underlag		
 stanley-2017	fulltext	webbtext hos O'Reilly (19 dec 2017), läst i sin helhet som text (k12/txt/stanley-2017.txt); bär inledningen rad 8–12 och uppgiften om Geb		maskingranskad 6 dec (omg. 22): anm: citatet ordagrant, tre författare, 2017; gäller i källan evolutionära algoritmer, inte alife-världarna
 radford-2021	sammanfattning	sammanfattningen läst hos arXiv (2103.00020) och PMLR v139; 400 miljoner bild–text-par; bär rad 114–115		
-shugart-2018	fulltext	underlag		maskingranskad 6 dec (omg. 20): anm: s. 3 initialerna, Newnham 1964, förenklingen, termen 1980 stämmer; källan talar om kronornas tredimensionella geometri, inte kartor
+shugart-2018	fulltext	underlag	2026-12-08	maskingranskad 6 dec (omg. 20): anm: s. 3 initialerna, Newnham 1964, förenklingen, termen 1980 stämmer; källan talar om kronornas tredimensionella geometri, inte kartor; granskad 8 dec mot filen: kap. 10 ok
 lotka-1920b	post	underlag		
-dobzhansky-1973	post	underlag		
+dobzhansky-1973	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 10 ok
 kelly-1994	fulltext	kap11-kallor.md 2.1, 2.2 (kap. 13 avsnitt b, kap. 17 avsnitt h, kap. 22 avsnitt i; författarens webbutgåva, utan sidnummer)		maskingranskad 6 dec (omg. 21): anm: båda citaten ordagranna (kap. 13); 'who watched it played' avviker – Kelly återger en bekants berättelse
 bandai-2025	fulltext	kap11-kallor.md 2.3 (hela sidan)		maskingranskad 6 dec (omg. 21): ja: 23 november 1996
 ea-2008	fulltext	kap11-kallor.md 2.5 (hela pressmeddelandet, 2 s.)		
 jenkins-1998	fulltext	kap11-kallor.md 2.3 (ingressen och intervjun)		maskingranskad 6 dec (omg. 21): anm: 11 november 1996 utan ort; 'in Europe' kommer ur cliff-1999
 bohannon-2010	sammanfattning	kap11-kallor.md 2.5 (förlagets sammanfattning; författarnamn ur Crossref)		
+garwood-1983	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 19 ny (införd ur fulltexten, s. 159)
+dalling-2011	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 19 ny (införd ur fulltexten, s. 89–90)
+gallery-2007	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 19 ny (införd ur fulltexten, s. 582)
+borchert-1994	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 19 ny (införd ur fulltexten, s. 1437)
+rivera-2001	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 19 ny (införd ur fulltexten, s. 201)
+wright-1994	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 19 ny (införd ur fulltexten, s. 192)
+sakai-2006	fulltext	underlag	2026-12-08	granskad 8 dec mot filen: kap. 19 ny (införd ur fulltexten, s. 1134)

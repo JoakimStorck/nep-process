@@ -3,7 +3,7 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{03}{The hexagon of cells seen from straight above, from the simulation.}
 \chapter{Space and Time}\label{ch:space-and-time}
-\asof{0425}
+\asof{0505}
 
 A computer cannot hold a continuous landscape or a flowing afternoon.
 Every simulation has to chop space and time into pieces, and the chopping
@@ -55,8 +55,8 @@ animals had been moving two hundred times too slowly.
 
 The fields of the world, such as soil water and litter, are kept per cell.
 Animals are not: they have continuous positions and can move a fraction of
-a cell. A plant, too, has a place within its cell, the point where its
-seed landed.
+a cell. A plant, too, has a place within its cell: the cell is the one its
+seed landed in, and the point within it is set once, at birth.
 
 The scale was chosen by measurement. Three independent quantities in an
 early world each implied a size for the cell: the plants' biomass per cell
@@ -107,9 +107,11 @@ The unit of time is the month, and the step, the \emph{tick}, is one hour:
 730.5 ticks to a month. Three rhythms run on top of it (Figure~\ref{fig:03-3}). Every hour the
 animals move, look, decide, meet, call, sleep and digest. Every day the
 world is reckoned: temperature, rain, soil water, the transport and
-leaching of nutrients, decomposition. Every week the plants do their
-accounts, first income, then growth, death and seed. A fourth rhythm, the
-month, is reserved for geology.
+leaching of nutrients, decomposition, and the running sums of warmth and
+wetness by which seeds germinate and plants come into flower. Every week
+the plants do their accounts, income in one pass and growth, death and
+seed in another, and the seeds lying in the soil germinate or die. A
+fourth rhythm, the month, is reserved for geology.
 
 Water is the fast process that is solved rather than followed. Water in a
 channel crosses the whole world within a day, and passing it from cell
@@ -251,8 +253,8 @@ Beyond the ring lies the planet. It is described but not simulated: its
 height can be computed wherever it is needed, and for the sake of the
 rivers the terrain is kept in full detail for 128 cells outside the
 region. The region itself is a flat piece of the plane that touches the
-sphere, an approximation whose error over a hundred kilometres is about
-a few parts in ten thousand.
+sphere, an approximation whose error over a hundred kilometres is of the order
+of one part in ten thousand.
 \end{inmodel}
 
 \figplaceholder{03-9}{The ghost ring and the mirror: the region, its

@@ -3,7 +3,7 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{10}{The lynx and the hare: the Hudson's Bay Company fur returns as a plot, or Darwin's entangled bank in a period engraving (public domain).}
 \chapter{Ecology in the Computer}\label{ch:ecology-in-silico}
-\asof{0425}
+\asof{0505}
 
 The artificial-life researchers of the last three chapters came to living
 systems from computing. The ecologists came the other way, from the field
@@ -125,11 +125,11 @@ measured.
 \section{Forest gap models and vegetation models}
 
 The forest was reckoned tree by tree before the phrase individual-based
-existed. In the summer of 1970 Yale University, whose ecologists were
-studying a
-forest in New Hampshire, worked with IBM's research division, and Daniel
+existed. In the summer of 1970 Yale University worked with IBM's
+research division, and Daniel
 Botkin of Yale with James Janak and James Wallis of IBM wrote a program that grew a mixed
-forest on plots of ten metres by ten \parencite{botkin-1972ibm,
+forest on the plots of ten metres by ten of the Hubbard Brook Ecosystem
+Study in New Hampshire \parencite{botkin-1972ibm,
 botkin-1972}. It was named JABOWA for the initials of its
 developers \parencite[p.~3]{shugart-2018}. Each tree's yearly
 growth depends on its species, its size and the light it receives when the
@@ -203,10 +203,14 @@ for instance to ask what happens when the large carnivores are removed
 \begin{inmodel}[Built]
 The model in this book stands wholly on the individual side of the
 divide. Every plant and animal is an organism of its own, and there is no
-equation for a population anywhere: no ceiling and no carrying capacity
-as a parameter. Oscillations like Lotka's and Volterra's are therefore
+equation for a population anywhere: no carrying capacity as a
+parameter. The only limit on the number of animals is the size of the
+table that holds them, a technical limit set in the scenario.
+Oscillations like Lotka's and Volterra's are therefore
 something the model may show or fail to show, and at present its animals
-boom and crash (Chapter~\ref{ch:population}).
+boom and crash, or, with food enough, boom until they fill that table,
+8,192 animals in the larger landscape; a run that reaches it measures the
+table and not the regulation (Chapter~\ref{ch:population}).
 
 From the gap models it has the device itself, plants as individuals that
 shade each other by height (Chapter~\ref{ch:plants-and-light}); its cell
@@ -216,7 +220,8 @@ only inherited traits in each plant; it reckons a landscape and not a
 planet; and it is not built to forecast. Against Madingley it is almost a
 mirror image. Madingley has animals as cohorts and plants as stocks, over
 the whole Earth in monthly steps. This model has both plants and animals
-as individuals with inheritance, in six and a half square kilometres in hourly steps,
+as individuals with inheritance, in six and a half square kilometres,
+in hourly steps for the animals and weekly ones for the plants,
 with water and nitrogen as cycles of their own.
 
 With Daisyworld it shares the question of organisms that shape their own

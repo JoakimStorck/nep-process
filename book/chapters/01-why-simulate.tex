@@ -3,13 +3,19 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{01}{A large still from the simulation: the landscape at eye height, with grass, a lake and a few animals.}
 \chapter{Why Simulate a World}\label{ch:why-simulate}
-\asof{0425}
+\asof{0505}
 
 Somewhere in the memory of an ordinary desktop computer there are six and a
 half square kilometres of grassland. Rain falls on it and runs off into
 streams and lakes. Three hundred thousand plants compete for light, water
-and nitrogen, and among them walk about a hundred small grazing animals
-that sleep at night, keep company by day, give birth, fight and starve. No
+and nitrogen,\note{about 300\,000 at the start from the equilibrium model;
+620\,000--630\,000 in years 25--40 of the reference world without animals
+(measured with the seed bank and the flowering clock). Choose which moment
+the opening describes} and among them walk small grazing animals, eighty at the
+start and, within a few years, thousands,\note{three seeds of four reached
+the ceiling of 8\,192 animals within 3.5--8.5 years in a run before the
+correction of the breeding phase, which cut births by about a third; not
+measured since (docs/varldens-skala.md 2.5)} that sleep at night, keep company by day, give birth, fight and starve. No
 one drew the streams or placed the herds. They are there because water
 runs downhill and because an animal that is alone grows uneasy.
 
@@ -57,8 +63,8 @@ snowshoe rabbits they live on disappear \parencite{elton-1942}.
 The younger tradition, which grew up with the computer in the 1970s and
 1980s,
 follows individuals. In 1972 Daniel Botkin, James Janak and James Wallis
-described a forest of north-eastern North America in which each tree in a gap
-of forest, typically a thousand square metres, was carried as a single number, the diameter of its stem, and
+described a forest of north-eastern North America in which each tree on a
+plot of ten metres by ten was carried as a single number, the diameter of its stem, and
 shaded according to its species and its height among its
 neighbours \parencites{botkin-1972}{huston-1988}[p.~1]{deangelis-2014}.
 In such a model the behaviour of the population is
@@ -229,8 +235,9 @@ small effects in the animals: an effect of 10 per cent in the number of
 births needs about 150 runs to be seen through the noise. It cannot say how
 much vegetation a real grassland in the same climate would carry, because
 its own is about ten times too sparse above ground. And it cannot yet say
-what regulates the animal population, because the population in the
-reference world was long kept up by immigrants.
+what regulates the animal population: in the reference world the animals
+multiply until they meet the ceiling that the program sets on their
+number, 8\,192, and what would hold them below it is not yet known.
 
 The project keeps a list of what makes a conclusion invalid: measuring
 during the run-in, trusting a single seed, averaging over a skewed
@@ -265,7 +272,8 @@ its terrain (Chapter~\ref{ch:planet-and-landscape}) receive a climate
 and lakes (Chapter~\ref{ch:water}). Rock weathers and the air gives
 nitrogen, which circulates through plants, animals, litter and decomposers
 until it is washed to the sea (Chapter~\ref{ch:nutrients}). Plants turn
-light into carbon, choose a shape, set seed and die
+light into carbon, choose a shape, flower, set seed that waits in the soil
+until it can germinate, and die
 (Chapters~\ref{ch:plants-and-light}--\ref{ch:plant-lives}). Animals have a
 body with an energy budget, a gut and an age
 (Chapter~\ref{ch:animal-body}), a build that follows from their mass
@@ -285,10 +293,17 @@ A year in the small test world gives a sense of the traffic. It began with
 46. Forty animals became 77, by way of 67 births and 98 deaths; in all, 376
 different individuals lived there during the year, most of them passing
 through. The water budget of the whole year closed to sixteen decimal
-places.\note{numbers from one run at patch 0417, seed 1; rerun before
-print} In the reference world a simulated day takes about a third of a
-second to compute, so that a year passes in two minutes and a century in
-three or four hours.\note{check against the current cost per day}
+places.\note{numbers from one run at patch 0417, seed 1; since then the
+breeding phase has been corrected (births about a third fewer) and the
+plants have a seed bank and a flowering clock; rerun before print} In the
+reference world, with about a hundred animals, a simulated day takes about
+a third of a second to compute, so that a year passes in two minutes. The
+cost follows the number of animals, and they do not stay a hundred: at the
+ceiling of 8\,192 each hour costs some thirty times as much, and a century
+and a half is reckoned at six and a half days.\note{14.5~ms per hourly
+tick with 99 animals, measured; about 430~ms at 8\,192 animals projected
+linearly from 10~ms plus 51 microseconds per animal, not measured
+(docs/varldens-skala.md 2.5)}
 
 \figplaceholder{01-3}{The landscape in first person: a still from the web
 client.}

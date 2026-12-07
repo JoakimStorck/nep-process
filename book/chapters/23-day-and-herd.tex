@@ -3,7 +3,7 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{23}{The herd at dusk, from the simulation.}
 \chapter{The Day and the Herd}\label{ch:day-and-herd}
-\asof{0425}
+\asof{0505}
 
 Towards evening a flock of sheep on a hillside grows quiet. The animals
 graze less, lie down one after another, and by dark the whole flock is
@@ -85,8 +85,11 @@ followed for 35 days, slept two hours a day on average, the shortest of
 any mammal recorded, and at times went 46 hours without
 \parencite{gravett-2017}.
 
-When wild animals sleep is another matter. Sloths on a mainland with predators and on an island without slept
-equally long, but at different hours \parencite{voirin-2014}. People living
+When wild animals sleep is another matter. Three-toed sloths of two
+closely related species, one on a mainland with predators and one on an
+island without, slept about equally long, nine to ten hours, but at
+different hours: the mainland sloths mostly at night, the island sloths
+by day and night alike \parencite{voirin-2014}. People living
 without electric light in three societies fell asleep on average 3.3
 hours after sunset and woke, in two of the three, about an hour before
 sunrise; ``awakening was much closer to sunrise than sleep onset was to
@@ -192,7 +195,7 @@ In 1987 Craig Reynolds showed that a convincing flock of simulated birds
 needs no leader, only three local rules: keep your distance, move towards
 your neighbours, and match their heading. Later models put the rules in
 zones of distance: repulsion close by, alignment and attraction further
-out \parencites{reynolds-1987}{couzin-2002}[p.~513]{couzin-2005}.\note{Couzin et al.\ 2002 verified as a record, not read}
+out \parencites{reynolds-1987}{couzin-2002}[p.~513]{couzin-2005}.
 In such a model a small share of informed individuals, whom the others
 cannot tell apart, is enough to lead a group, and the larger the group
 the smaller the share needed \parencite[p.~513]{couzin-2005}.
@@ -229,8 +232,7 @@ the outcome is all or nothing: either every sheep follows the trained
 one or none does, depending on how long she keeps walking
 \parencite{toulet-2015}. And a sheep pays for company in pasture: it
 will not leave its group for a preferred feeding site further off
-unless several others come with it \parencite{dumont-2000}.\note{Dumont
-and Boissy read in abstract only} Who leads matters less than one
+unless several others come with it \parencite{dumont-2000}. Who leads matters less than one
 might think. Decisions by the majority usually cost a group less than
 decisions by one individual \parencite{conradt-2003}, and in a model of
 pairs that gain by grazing together, leaders emerge without special
@@ -286,7 +288,9 @@ that Pillot's rate gives over an hour, where those who have gone and those
 who stay are counted by affinity, so that a close companion pulls harder
 than a stranger. Following runs as a chain through the group within the
 same hour: one who follows is itself a departure for those who see it. The
-follower walks to an edible plant in the cell its closest companion chose.
+follower walks to an edible plant in the cell chosen by its closest
+companion among those whose cell it can itself reach without wading deeper
+than its own body; if it can reach none of them, it stays.
 Over a year in six worlds there was about one follower for every four
 departures. The
 groups grew tighter: the median distance to the nearest conspecific fell
@@ -307,15 +311,22 @@ There is no packing under threat, because there are no real predators in
 today's worlds. And there is a gap that following did not close. Since
 intake became a matter of bite rate and grazing time, animals that keep to
 the flock graze where the group stands, and that pasture is often eaten:
-under the claims of flock, company and warmth they get a fifth to a quarter
-of their appetite.\note{one run, one quarter; measured at 0425} The flock
-can now move to fresh pasture together, but it seldom has a reason to.
-Hunger in the model reads the body's reserves, not the meagre bite of the
-last hour, so an animal on eaten ground does not break away until its
-reserves are spent, and until one breaks away there is nothing to
-follow.\status{Open} Real sheep make the same
-trade, as Dumont and Boissy's did, but they can see the better pasture
-they are giving up.
+under the claims of flock, company and warmth they got a fifth to a quarter
+of their appetite.\note{one run, one quarter; measured at 0425, before
+the warmth goal and the dry path} Hunger in the model reads the body's
+reserves, not the meagre bite of the last hour, so an animal on eaten
+ground stays with its group until its reserves run low. That looked like
+the reason animals starved, but it was not. The animals that starved had
+already broken away, hunger having won their decisions; they were walking
+towards pasture they had seen across a lake, and an animal stops where the
+water is deeper than its body. Once a goal had to be reachable on dry
+ground, for the animal and for those who follow it, and once an animal
+seeking warmth stayed and grazed where moving would not pay, deaths from
+starvation per animal-year fell from 0.83 to 0.47 over a year in twelve
+worlds. What remains is a gap in sight: an animal in a tall meadow often
+sees no cell but its own, and has no way to go and look.\status{Open}
+Real sheep make the same trade as Dumont and Boissy's did, but they can
+see the better pasture they are giving up.
 
 \section{Company as a need}
 
@@ -396,5 +407,5 @@ Neither the night nor the flock is written into the model as a pattern.
 Both come from needs that grow and are met: sleep pressure against a
 threshold set by the sun, the wish for company against the contact an
 animal can see and hear. The herd that moves off together comes from a rule
-measured in real sheep. What it still lacks is a hunger that notices an
-empty pasture before the body does.
+measured in real sheep. What it still lacks is a hungry animal that,
+seeing nothing better, goes to look.

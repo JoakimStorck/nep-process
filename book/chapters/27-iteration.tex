@@ -3,7 +3,7 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{27}{A personal picture supplied by the author, or the earliest surviving screenshot of the prototype.}
 \chapter{Iteration}\label{ch:iteration}
-\asof{0425}
+\asof{0505}
 
 The world described in the third part of this book was not designed and
 then built. No one could have specified it in advance: which process would
@@ -22,7 +22,7 @@ and not a function; the program is an instrument for finding something
 out, and what one finds out changes what should be built
 next.\note{source needed: research software engineering; candidates Segal 2005 and Johanson \& Hasselbring 2018 are verified as records but not read}
 
-The record of the project is its history of changes, some seven hundred
+The record of the project is its history of changes, some eight hundred
 of them between February and December of one year, and the first thing it
 shows is a rhythm. The work came in five bursts with four long pauses
 between them (Figure~\ref{fig:27-1}). Two weeks in February gave a first working version, with
@@ -32,8 +32,8 @@ nothing for sixteen weeks. Three weeks from late July gave the test suite,
 the hexagonal grid, the closed nitrogen cycle, the life cycle of plants,
 perception and the first geology and water: 94 changes in the first week
 and 132 in the second. After five weeks' pause came two weeks in
-September with mating, fighting and rank; after seven more, the last week
-of November and the first of December, with the gut, the leaves, water in
+September with mating, fighting and rank; after seven more, from the last
+week of November into December, with the gut, the leaves, water in
 millimetres, the image in real time, the open region, the planet, sleep
 and the hourly step: more than 230 changes in a single week.
 
@@ -159,8 +159,8 @@ history. A report describes one experiment. An idea is a thought. One
 revises in place and does not write a new document beside the old. A
 change is not finished until its row and its section stand in the
 chronicle, and a failure is written up as carefully as a success, so
-that it is not tried again. The chronicle is now some fifteen thousand
-lines long and the foundation documents eleven thousand; nobody holds
+that it is not tried again. The chronicle is now nearly nineteen thousand
+lines long and the foundation documents some twelve and a half thousand; nobody holds
 them in the head, and nobody has to.
 
 \section{Measuring before building}
@@ -192,15 +192,16 @@ bits if nothing was meant to change, a short measurement in a couple of
 worlds if something was (Chapter~\ref{ch:knowing-it-is-right}). At
 milestones the model gets a proper experiment instead, about 150 years in
 at least three worlds, written up as a report. Five hundred years is never
-a routine test, only an experiment with a motive; it takes an afternoon
-of computing.
+a routine test, only an experiment with a motive; for the vegetation alone
+it took four to six hours of computing.
 
 The comparison of bits had a finding of its own. With a certain compiler
 option for fast arithmetic and with loops running in parallel, the last
 digit of the trajectory depended on the number of processor cores: the
 same program and the same seed gave different worlds on a machine with one
-core and a machine with twenty-four. The option was turned off, and the
-comparison is made on a single thread.
+core and a machine with twenty-four. The parallel loops had gained nothing
+anyway; they were made serial, and the trajectory no longer depends on the
+machine.
 
 None of this was planned as a method. Each rule was written down after
 something had gone wrong, and the list is still growing. That may be the
