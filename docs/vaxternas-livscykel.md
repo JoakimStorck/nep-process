@@ -582,7 +582,8 @@ Ska inte prövas om.
   konstanter öppna.
 - **Fröbank.** Frön som inte etablerar sig läggs i en per-cell-pool med
   förlusttakt och prövar igen. Ger pionjärstrategin något att bygga på och
-  fröstorleken en andra konsekvens (stora frön lever kortare i banken).
+  fröstorleken en andra konsekvens (stora frön lever kortare i banken). Utredd
+  med källor i 10.13 (fenologin, 7 december).
 - **Temperaturgrinden på kolet**, inte bara på upptaget.
 - **Rotdjup** som egenskap med kostnad, läsare till jorddjupet i
   `docs/geologin-och-vattnet.md` 7.6. Avvägningarna rot mot skott (vatten mot
@@ -2420,6 +2421,287 @@ Skillnaden mot 3.3 går att räkna i förväg: utströdda skivor täcker
 `1 − exp(−ΣA)` av marken (en Booleanmodell), alltså 63 % vid ΣA = 1, där
 3.3 räknar med 100 %. Mätning före bygge: täckningen och överlappen i ett
 körande bestånd, ur platserna och rotareorna.
+
+### 10.13 Fenologin: blomning, frömognad, groning och fröbank — *Förslag* (7 december)
+
+Användaren 7 december: verkliga växter fäller inte frön året runt utan i
+bestämda perioder, och mekanismerna ska vara verklighetsförankrade och
+grundade på utvalda källor. Inget här är beslutat. Avsnittet är underlaget
+för en diskussion, och varje del kräver ett beslut innan något byggs.
+
+**Läget i modellen.**
+- **Inga årstider i fortplantningen.** Plantan lägger en ärftlig andel av
+  näringsinkomsten i fröpoolen varje vecka. Den sätter frön så fort poolen
+  räcker och plantan nått sin ärftliga mognadsandel av vuxenmassan, med
+  högst 448 frön per vecka.
+- **Fröet avgörs samma vecka:** det etablerar sig, eller dör och blir
+  förna där det landade (avsnitt 4). Det finns ingen fröbank, ingen
+  groningssäsong och ingen dvala.
+- **Uppmätt i `oppen6-256-utan-fauna`** (sonden till 0490, frö 1):
+  under år 2–27 ligger frönas antal per månad mellan 24 % under och 32 %
+  över årsmedel. Toppen ligger 9–11 månader efter vårdagjämningen och
+  botten efter 4–6. Under år 50–100 är variationen omkring ±10 %. Den
+  kommer bara ur inkomsten.
+- **Efter omslaget vid år 40** (0488) godtas bara 0,5–3 % av de frön som
+  skulle passera etableringens tak. Beståndet är så tätt att nästan alla
+  frön dör på grund av trängseln.
+
+**Källorna,** lästa i fulltext 7 december (`refs/README.md` avsnitt 17;
+filerna ligger i `refs/inkommande/`):
+- Cohen 1971 (`cohen-1971.pdf`)
+- Rathcke & Lacey 1985 (`rathcke-1985.pdf`)
+- Eriksson & Ehrlén 1991 (`eriksson-1991.pdf`)
+- Bradford 2002 (`bradford-2002.pdf`)
+- Finch-Savage & Leubner-Metzger 2006 (`finchsavage-2006.pdf`)
+- Dürr m.fl. 2015 (`durr-2015.pdf`)
+- Cohen 1966 (`cohen-1966.pdf`)
+- Venable & Brown 1988 (`venable-1988.pdf`)
+- Rees 1994 (`rees-1994.pdf`)
+- Gremer m.fl. 2016 (`gremer-2016.pdf`)
+- Thompson, Band & Hodgson 1993 (`thompson-1993.pdf`)
+- Saatkamp m.fl. 2009 (`saatkamp-2009.pdf`)
+
+Wilczek m.fl. 2009 (blomningen ur fototermiska enheter) och King &
+Roughgarden 1982 (graderat byte vid osäker säsong) gick inte att nå. De
+används inte nedan.
+
+#### Del 1. När plantan blommar
+
+**Källorna säger:**
+- Bara tre fysiska signaler för blomningens start är kända: dagslängd,
+  temperatur och fukt (Rathcke & Lacey s. 190).
+  - Dagslängd styr främst kortlivade örter.
+  - Värmesumma över en tröskel styr de flesta tempererade vedartade och
+    många perenna örter, och gradtimmar förutsäger blomningen över
+    breddgraderna (s. 188).
+  - Regn styr i säsongstroperna.
+- Många arter blommar först vid en resurströskel i storlek,
+  "ripeness-to-flower" (s. 197). Hos träd och buskar styrs knoppen av
+  förrådet och blomningen av en yttre signal, med månader emellan (s. 198).
+- Perenner blommar senare än annueller (s. 199).
+- Blomningstiden är ärftlig, ibland genom en eller få gener, och svarar på
+  urval inom några generationer (s. 190–191).
+- Blomningens fördelning är ofta högerskev, med tvär start och utdragen
+  svans (s. 190).
+- Hos 34 svenska arter varade blomningen 28,6 dygn i medel (sd 10,8;
+  Eriksson & Ehrlén s. 465).
+- **Teorin för en ettårig växt** (Cohen 1971):
+  - Med känd säsongslängd lönar det sig att växa rent vegetativt och
+    sedan byta helt till frö vid `t_r = t_s − 1/RL` (ekv. 17, s. 302).
+    RL är 0,05–0,1 per dygn (s. 302–303), så bytet ligger 10–20 dygn
+    före säsongens slut.
+  - Med osäker säsongslängd blir bytet gradvis och ökar monotont med
+    tiden (sats 2, ekv. 19–20, s. 303–304).
+  - Begränsar vattnet säsongen sker bytet när markvattnet räcker 1/RL
+    dygn (s. 305–306).
+  - Cohen behandlar inte perenner.
+
+**I modellen i dag** finns mognadsandeln, som motsvarar resurströskeln,
+och dagslängd, temperatur och markvatten per cell. Det saknas en signal
+som öppnar blomningen.
+
+**Alternativ:**
+- **(A1) En ärftlig signal och tröskel.**
+  - Poolen fylls året runt, som förrådet hos träden.
+  - Frön sätts bara medan ett blomningsfönster är öppet. Fönstret öppnas
+    när en ackumulerad signal passerar ett ärftligt värde, till exempel
+    en värmesumma över en bastemperatur sedan vintersolståndet,
+    dagslängden eller markfukten. Det står öppet ett ärftligt antal
+    veckor.
+  - Signalens slag kan vara ett ärftligt val eller en viktning, eller så
+    väljer vi en signal per klimat. Det måste avgöras.
+- **(A2) Cohens regel som regel.** Avvisas: plantan kan inte veta när
+  säsongen slutar, och regeln är ett optimum, inte en mekanism. Den
+  används i stället som **prov på A1**: når urvalet i A1 fram till
+  Cohens tidpunkt `t_s − 1/RL` där säsongen slutar av kyla eller torka?
+- **(A3) Graderad omfördelning:** andelen av inkomsten till poolen växer
+  med signalen. Det är närmare King & Roughgarden, som vi inte nått.
+
+#### Del 2. Frömognaden och fröfallet
+
+**Källorna säger:**
+- Fruktens mognad styrs inifrån, av utvecklingens takt, och sällan av
+  omvärlden. Värme kortar den. Själva fröfallet utlöses av torka,
+  luftfuktighet eller brand (Rathcke & Lacey s. 196).
+- Från blomma till mogen frukt tar det 36–118 dygn hos 34 svenska
+  köttfruktiga arter. Fröets vikt förklarar 17 % av variationen
+  (r² = 0,17; Eriksson & Ehrlén s. 465, bilagan s. 468–469).
+  Fruktningsperioden var 74,6 dygn i medel (sd 60,7; s. 465).
+- När fröet faller i förhållande till groningssäsongen avgör dess öde:
+  - vindspridda tropiska arter släpper fröna i slutet av torrperioden;
+  - hos *Daucus* gror bara de frön som sprids före eller under
+    höstens groningssäsong (s. 192, 203).
+
+**Alternativ:**
+- **(B1) Mognaden som termisk tid efter blomningen,** med en ärftlig
+  längd som är svagt kopplad till fröstorleken. Fröna som binds vid
+  blomningen mognar som en kohort och faller när de är mogna.
+  Erikssons tal är i dygn och inte i graddygn, så en översättning
+  behövs.
+- **(B2) En fast fördröjning.** Avvisas som heuristik.
+
+#### Del 3. Groningen
+
+**Källorna säger:**
+- **Hydrotermisk tid** (Bradford ekv. 9, s. 253):
+  `θHT = (Ψ − Ψb(g)) · (T − Tb) · t_g`.
+  - Över optimum: ekv. 10–11, s. 254.
+  - `θHT` och `Tb` är gemensamma för fröna. Fröets tröskel `Ψb` är
+    normalfördelad med medianen `Ψb(50)` och spridningen `σΨb` (s. 251).
+- **Dvalan är förskjutningar av samma tröskel.** Primär dormans,
+  efterkantsmognad, sekundär dormans och dormanscykling är alla
+  förskjutningar av `Ψb(50)` med oförändrad `σΨb` (Bradford s. 252–255;
+  Finch-Savage & Leubner-Metzger s. 516–517, fig. 7).
+  - Efterkantsmognaden kan själv drivas som termisk tid (Bradford s. 255).
+  - En enda tillståndsvariabel per kohort bär alltså både groningens
+    säsong och dvalan.
+- **Uppkomst i fält:** modeller som ackumulerar termisk tid bara medan
+  markens `Ψ > Ψb(50)` stämde väl för lök och morot, men utan mått på
+  träffsäkerheten (Bradford s. 256–257).
+- **Intervallen över 243 arter** (Dürr m.fl. s. 224–228, fig. 2–4).
+  Talen gäller frön som inte är i dvala.
+  - Tb: under 0 till omkring 13 °C, alla under 20 °C.
+  - Topt: under 15 till över 35 °C.
+  - Tmax: 35–40 °C för vilda arter.
+  - Ψb: över −0,5 till under −1,6 MPa.
+  - Termisk tid till 50 %: under 15 till över 75 graddygn.
+  - Arter från svalt klimat har lägre Tb och gror vid torrare mark.
+  - Groningen tar ändå 2–4 dygn överallt.
+- **Dvalans klasser** (Baskin & Baskin enligt Finch-Savage &
+  Leubner-Metzger s. 505): fysiologisk dvala är vanligast. Typ 1 vidgar
+  temperaturfönstret mot värme (höstgroende vinterannueller), och typ 2
+  vidgar det mot kyla (vårgroende sommarannueller).
+- **Inducerad dvala under bladverk:** hos många gräsmarksarter framkallas
+  dvala av det låga förhållandet mellan rött och fjärrött ljus under
+  bladverk. Ljuskvaliteten följer det etablerade beståndet och
+  konkurrensen (Rathcke & Lacey s. 183).
+
+**Vad modellen saknar:**
+- **Markens vattenpotential i MPa.** Modellen har markvattnet i mm mot
+  fältkapaciteten (FAO-56). Omräkningen kräver en retentionskurva för
+  jorden, och den står inte i någon av källorna. Källa ska letas fram.
+- **Marktemperaturen.** I dag finns bara luftens dygnsmedel per cell. På
+  våren styr markens temperatur på 5–10 cm djup (10.7, Wingler & Hennessy
+  2016, tabell 1). Att luften värms före marken och därför ger en för
+  tidig groning är en tolkning, inte mätt. Luften räcker som första steg.
+
+**Alternativ:**
+- **(C1) Full hydrotermisk tid per kohort.**
+  - Varje fröpaket i banken bär ett ärftligt `Ψb(50)`, och kanske
+    ärftligt `Tb`.
+  - Paketet ackumulerar `θHT` när `Ψ > Ψb` och `T > Tb`, och en andel
+    gror enligt normalfördelningen.
+  - Dvalan efter fröfallet är ett `Ψb(50)` som sjunker med termisk tid.
+  - Den inducerade dvalan under bladverk höjer `Ψb(50)` med cellens
+    bladarea, som redan finns per cell.
+- **(C2) Ett förenklat fönster:** gro när markvattnet ligger över en
+  andel av fältkapaciteten och T > Tb. Tb är ärftlig. Detta behöver ingen
+  retentionskurva och kan vara ett första steg mot C1.
+- **(C3) Etablering direkt** som i dag.
+
+Groning är inte etablering. Groddplantans chans ur förrådet och trängseln
+(avsnitt 4) gäller efter groningen, som i dag.
+
+#### Del 4. Fröbanken
+
+**Källorna säger:**
+- **Cohen 1966** (ekv. 4, s. 120): groningsandelen G optimerar det
+  geometriska medelvärdet av tillväxten. Med två utfall är G ≈
+  sannolikheten för ett gott år (s. 123). G och frönas dödlighet D
+  samevolverar (s. 128).
+- **Venable & Brown 1988:**
+  - Riskspridning evolverar bara mot global variation över tid (s. 367).
+  - Dvala lönar sig bara där den väntade skörden är mindre än fröets
+    överlevnad i marken (s. 373).
+  - Dvala, spridning och fröstorlek ersätter varandra delvis (s. 368,
+    fig. 2–4). Flera fläckar ger mer spridning, och kortare
+    spridningsradie ger mer dvala och större frön (fig. 5 och 7).
+- **Rees 1994, för perenner:**
+  - Riskspridningen mellan år är svag. Med varierande etablering stiger
+    den bästa groningsandelen från 0,27 vid ett års livslängd till 0,91
+    vid fem år (fig. 3, s. 54).
+  - Frön som känner av en upptagen plats och väntar ger G = 1 på lediga
+    platser, mot 0,1 utan den avkänningen (100 års livslängd, s. 54–55).
+  - Empiriskt har 77 % av annuellerna och 47 % av perennerna i
+    Sheffieldfloran en persistent fröbank (s. 61).
+- **Gremer m.fl. 2016:** groningsandelen mellan år var 0,09–0,69 för tolv
+  ökenannueller (tabell 1, s. 1210). Fröbankens överlevnad står i
+  bilagan, som vi inte har.
+- **Thompson m.fl. 1993:**
+  - Kompakta frön under 3 mg är alltid persistenta (≥ 5 år), och för
+    platta eller avlånga frön avgör formen. Gränsen är satt på ögat ur
+    fig. 1 (s. 237–238).
+  - Nedgrävningen skyddar mot predation (s. 240).
+  - Formindexet mättes utan pappus (s. 237).
+- **Saatkamp m.fl. 2009:** efter 2,5 år nedgrävda dog 3,5–100 % av
+  fröna, beroende på art (38 åkerogräs, s. 718, fig. 2, bilagan).
+  Dödligheten hade inget samband med livslängdsindex ur jordprover
+  (R² = 0,02) eller med fröproduktionen (R² = 0,01). Index ska alltså
+  inte användas för dödligheten.
+
+**Vad det betyder här.** Modellens plantor är perenna, och världen saknar
+mellanårsvariation utöver vädret i klimatets medel. Riskspridning mellan år
+(Cohen) har därför lite att verka på. Det som har verkan är att vänta på en
+lucka (Rees), och den mekanismen finns i källorna: dvala som framkallas
+under bladverk (Rathcke & Lacey s. 183). Det knyter an till
+`ESTABLISH_CROWD`, protesen för etableringens trängsel. Den får inte tas
+bort på vägen, utan avvecklas i sin ordning (CLAUDE.md; 10.12).
+
+**Alternativ:**
+- **(D1) Fröbanken som kohorter per cell.**
+  - Ett paket per moder och fröfall bär moderns gener, frönas antal och
+    massa, cellen och sin groningsstatus.
+  - Dödligheten i banken följer fröets massa och form: vingandelen (det
+    ärftliga `apparatus`) står för formen, efter Thompson. Vingade frön
+    lever då kortare i banken, och Venable & Browns utbyte mellan
+    spridning och dvala kan uppstå av sig självt.
+  - Dödlighetens nivå ur Saatkamps tal per art (bilagan, ska läsas ut).
+  - Groningen enligt del 3.
+- **(D2) Ingen fröbank,** som i dag.
+- **(D3) En fröbank med bara massa och utan gener.** Avvisas: arvet går
+  förlorat.
+
+#### Hur delarna hänger ihop med P8 steg 4
+
+Sållningen mot `p_max` (0490) bygger på att ett frö som inte etablerar sig
+dör. Med D1 är det inte sant, så sållningen kan inte byggas som den står.
+Det som håller med båda är alternativ (b) för förnans plats: paket per
+moder som landar enligt spridningskärnan. Med D1 blir paketen bankens
+kohorter. Antalet paket blir mödrar gånger fröfall, inte frön: med ett
+blomningsfönster några veckor om året handlar det om hundratusentals per
+år mot dagens omkring hundra miljoner frön.
+
+#### Det som inte görs
+
+- **En fast kalender** som IBC-grass: frön vecka 16–21, två fasta
+  etableringsfönster, fröbank högst ett år (May m.fl. 2009, uppgiften ur
+  litteratursökningen 7 december; inte läst i original, ingen åtkomst).
+  Det vore en heuristik.
+- **Reproduktionen som en fast andel av produktionen,** som LPJ-GUESS med
+  10 % av NPP utan frön (Smith m.fl. 2014, bilaga B, s. 2047–2050). Den
+  ger ingen fenologi.
+
+#### Luckor
+
+- Retentionskurvan för markens vattenpotential (del 3).
+- Frönas årliga dödlighet i tal: Saatkamps bilaga ska läsas ut.
+- Mognadstiden i graddygn (del 2).
+- Blomningens signal som ackumulator: Wilczek m.fl. 2009 gick inte att
+  nå.
+
+#### Förslag till ordning (för diskussion)
+
+0. **Mätning utan kod:** årets gång i markvatten, temperatur och
+   dagslängd per cell vid 30° och 45°. Vilka signaler finns i modellens
+   klimat, och när är groningen möjlig?
+1. **Fröbanken som kohorter (D1),** med dagens etablering. Den bär också
+   P8:s sållning, alternativ (b).
+2. **Groningen (C2, sedan C1),** med den inducerade dvalan under bladverk.
+3. **Blomningsfönstret (A1) och mognaden (B1),** med Cohens tidpunkt som
+   prov.
+
+Varje steg är en dynamikändring med en egen körning och ett uppmätt
+utfall.
 
 ## 11. Vad som inte görs
 

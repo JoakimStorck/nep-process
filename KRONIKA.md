@@ -2916,6 +2916,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0488~~ | floran över 150 år: de låga strategierna krymper till 6–10 % utan att försvinna, bördigheten verkar 1–3 %, 15° blir öken, jämviktsmodellens drivare W är platt | floran, mätning | **klart**, se nedan — två beslut lagda i planen |
 | ~~0489~~ | rättelse: etableringarna i `oppen6-256-utan-fauna` är omkring 1 900 per vecka och kostade 57 µs per planta, inte 15 000 och 7 µs (0486, 0487) | prestanda, text | **klart**, se nedan — profilens åtta veckopass lästes som en vecka |
 | ~~0490~~ | frösållningen mätt: 0,3–0,5 % av fröna passerar `p_max` före omslaget vid år 40, 1,4–1,8 % efter; förnan med kärnans vikter kostar 19–29 cellskrivningar per frö | prestanda, P8, mätning | **klart**, se nedan — beslut om förnans plats lagt i planen |
+| ~~0491~~ | fenologin som förslag: blomning, frömognad, groning och fröbank ur tretton källor i fulltext; sållningen mot `p_max` förutsätter att frön som inte etablerar sig dör, vilket en fröbank upphäver | floran, P8, förslag | **klart**, se nedan — besluten i planen |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3141,6 +3142,38 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fenologin som förslag, ur tretton källor (0491)
+
+Användaren 7 december: verkliga växter fäller inte frön året runt, och
+fenologin ska byggas på verklighetsförankrade mekanismer med utvalda källor.
+Litteratursökningen gav sexton källor (`refs/README.md` avsnitt 17).
+Tretton finns i fulltext i `refs/inkommande/`. Tre gick inte att nå, varken
+för användaren eller för Claude: Wilczek 2009, King & Roughgarden 1982 och
+May 2009. De tretton lästes i fulltext, och talen som valen vilar på
+kontrollerades mot texten.
+
+Underlaget står som *Förslag* i floran 10.13, i fyra delar: blomning,
+frömognad, groning och fröbank, med alternativ i varje del. Inget är
+beslutat och ingen kod är ändrad.
+
+**Det som rör P8:** sållningen mot `p_max` (0490) förutsätter att ett frö
+som inte etablerar sig dör. Rees 1994 (s. 54–55) visar att för perenner
+lönar sig frön som känner av en upptagen plats och väntar: G = 1 på lediga
+platser, mot 0,1 utan den avkänningen. Riskspridning mellan år ger
+däremot lite. Källan till avkänningen finns: dvala som framkallas av lågt
+rött mot fjärrött ljus under bladverk (Rathcke & Lacey s. 183). Med en
+fröbank kan sållningen inte byggas som den står. Paketen per moder
+(alternativ b) håller med båda.
+
+**Kontroll av sondens tal:** årsgången för frönas antal per månad i
+`oppen6-256-utan-fauna` (frö 1, sonden till 0490) var under år 2–27 24 %
+under till 32 % över medel. Toppen låg 9–11 månader efter vårdagjämningen
+och botten efter 4–6. Under år 50–100 var variationen omkring ±10 %.
+
+**Luckor:** retentionskurvan för markens vattenpotential i MPa (källorna
+förutsätter den, och modellen har mm), frönas årliga dödlighet i tal
+(Saatkamps bilaga ska läsas ut) och mognadstiden i graddygn.
 
 ### Frösållningen mätt: 0,3–1,8 % av fröna passerar taket (0490)
 
