@@ -5892,9 +5892,8 @@ class Population:
         # flockning är den aktivt skadlig: en flockkamrat färdas jämsides, och
         # där var räckvidden kortast.
         #
-        # Kvar är en enda parameter för synvidd. `ray_eccentricity` har därmed
-        # ingen läsare alls och kan tas bort när strålmodellens övriga rester
-        # städas.
+        # Kvar är en enda parameter för synvidd; `ray_eccentricity` togs bort
+        # med strålmodellens övriga rester i 0479.
 
         # **Varje djur ser till sin egen synvidd (0235).**
         #
@@ -6047,7 +6046,7 @@ class Population:
             r = int(cand_row[k])
             s_ = int(cand_slot[k])
             d = float(dist[k])
-            j = min(int(AP0.n_rays) * 0 + int(d / max(step, 1e-9)), 10_000)
+            j = min(int(d / max(step, 1e-9)), 10_000)
             alive[idx[r]]._follow_id = int(st.id[s_])
             out[idx[r]] = (
                 1.0,

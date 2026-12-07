@@ -126,7 +126,8 @@ Nivåerna emellan skalar med strålar × räckvidd.
 
 **Vad nivån faktiskt köper i dag** är mindre än tabellen säger:
 
-- `n_rays` har ingen läsare utanför den döda strålkoden.
+- `n_rays` hade ingen läsare utanför den döda strålkoden och togs bort med
+  den i 0479; kolumnen ovan är historik.
 - Sektorperceptet och grannsökningen läser varje djurs **egen** synvidd
   sedan 0476. Före 0476 togs radien från det första sensande djuret i
   listan (`AP0`) och gällde alla, med den egna synvidden som tak under den,
@@ -1878,15 +1879,16 @@ byggs in.
    slutpositionerna. 74–76 % av episoderna med en komplementär partner inom
    tre celler varar en tick. Öppen rad, "nästa", ägs gemensamt med
    `docs/design-regleringen.md`.
-3. **`AP0`-radien** (§4). Öppen rad sedan 0235.
+3. **`AP0`-radien** (§4). Rättad i 0476.
 4. **Genomuppslaget** i hot- och bytesbedömningen (§3).
 5. **Pingtakten är en heuristik utan kostnad**, och affinitetens avklingning
    (§6) ärver dess kadens.
-6. **Döda fält och parametrar:** `risk_aversion` (locus 9), `flee_radius`,
-   `attack_energy_gain`, `n_rays`, `ray_eccentricity`, `ray_step` (bara
-   avståndssteget i `_acquire_neighbours`), `RaySensors.sense` och
-   `see_agent_first_hit`; `store.sense_radius` och `store.sense_rate` skrivs
-   men läses aldrig. Kommentaren i `_integrate_motion` beskriver fortfarande
+6. **Döda fält och parametrar:** `risk_aversion` (locus 9) och `ray_step`
+   (bara avståndssteget i `_acquire_neighbours` och synviddens steg i
+   schemat). Borttagna: `flee_radius`, `attack_energy_gain`,
+   `store.sense_radius` och `store.sense_rate` i 0472; `n_rays`,
+   `ray_eccentricity`, `RaySensors.sense`, `see_agent_first_hit` och
+   strålbuffrarna i 0479. Kommentaren i `_integrate_motion` beskriver fortfarande
    farten som kraftbalans.
 
 ---

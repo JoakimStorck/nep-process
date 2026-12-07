@@ -1249,8 +1249,9 @@ def fauna_spacing(pop) -> dict[str, float]:
 
     AP = ag[0].AP
     rf = float(AP.ray_len_front)
-    e = max(0.0, min(0.999, float(AP.ray_eccentricity)))
-    area = math.pi * rf * rf * (1.0 - e) ** 2 / (1.0 - e * e) ** 1.5
+    # Synfältet är en cirkel sedan 0101 (ellipsens excentricitet togs bort
+    # i 0479; den var noll).
+    area = math.pi * rf * rf
 
     out["fauna_nn_mean"] = float(np.mean(nn))
     out["fauna_nn_median"] = float(np.median(nn))

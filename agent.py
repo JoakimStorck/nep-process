@@ -78,21 +78,17 @@ def _sense_level(u: float) -> int:
 
 def _apply_sense_to_AP(AP: "AgentParams", level: int) -> None:
     # Basnivå (level 0) = default.
-    # Höj stegvis: fler strålar + längre räckvidd + mindre brus.
+    # Höj stegvis: längre räckvidd och mindre brus (strålarna togs bort i 0479).
     if level <= 0:
-        AP.n_rays = 12
         AP.ray_len_front = 7.0
         AP.noise_sigma = 0.06
     elif level == 1:
-        AP.n_rays = 16
         AP.ray_len_front = 8.0
         AP.noise_sigma = 0.055
     elif level == 2:
-        AP.n_rays = 24
         AP.ray_len_front = 10.0
         AP.noise_sigma = 0.050
     else:  # level 3
-        AP.n_rays = 32
         AP.ray_len_front = 12.0
         AP.noise_sigma = 0.045
 
@@ -222,27 +218,7 @@ class AgentParams:
     # ------------------------
     # Sensing / perception
     # ------------------------
-    n_rays: int = 12
-    ray_len_front: float = 7.0    # max räckvidd framåt (ellipsens långa halva)
-    # Artfrändesynens form. Sedan 0084 läser världskanalerna sitt grannskap
-    # isotropt via sektoraggregat; ellipsen styr numera bara var en artfrände
-    # kan upptäckas.
-    #
-    # Vid 0,7 gav r(θ) = r_front(1−e)/(1−e·cos θ) tio enheter rakt fram, tre
-    # åt sidan och 1,8 rakt bak. En flockkamrat som färdas jämsides på fyra
-    # enheters avstånd var alltså osynlig — och det är just där en flockkamrat
-    # befinner sig. Visuellt syntes det som att djur upptäckte varandra
-    # frontalt, gjorde en ömsesidig riktningsändring och sedan fortsatte i
-    # tangentens riktning, eftersom motparten försvann ur perceptionen i samma
-    # ögonblick som de passerade.
-    #
-    # Vid 0,3 blir det tio fram, sju åt sidan och 5,4 bak. Framåtriktningen är
-    # kvar men sidosynen räcker för att hålla sällskap. Samma ändring bör också
-    # höja parningsfrekvensen, som legat på sex till sju procent av alla
-    # tillfällen då en partner setts.
-    # Kvar bara som historik: synfältet är cirkulärt och delat mellan aggregat
-    # och identitet sedan 0101, och ingen kod läser detta värde.
-    ray_eccentricity: float = 0.0  # oanvänd sedan 0101
+    ray_len_front: float = 7.0    # synvidden, cellbredder (sektorperceptets och grannsökningens radie)
     # Hur många dygn en sedd artfrände minns efter att den lämnat synfältet
     # (i tick före 0378, då en tick redan var ett dygn). 0 = av. Sensingen körs var tionde tick i vila, och djuret förflyttar sig
     # 7,4 enheter däremellan — nästan hela synfältets längd. Utan minne finns
@@ -3176,50 +3152,23 @@ class Body:
 # -------------------------
 @dataclass
 class RaySensors:
+    """
+    Det som är lokalt för individen i perceptionen: cellens eget innehåll och
+    sensorbruset (`sense_local`). Sektorerna och artfränden kommer färdiga ur
+    `Population._build_sector_percept` och `_acquire_neighbours`.
+
+    Strålmodellen (`sense`, `see_agent_first_hit`, strålbuffrarna och
+    `n_rays`) hade inga anropare sedan 0084–0085 och togs bort i 0479. Kvar
+    är `_m`, synviddens antal steg, som sensingschemat läser.
+    """
     AP: AgentParams
     grid: Grid
     store: object | None = None
 
-    _n: int = field(init=False, default=0)
     _m: int = field(init=False, default=0)
-
-    _ang_base: np.ndarray = field(init=False)
-    _ang: np.ndarray = field(init=False)
-    _d: np.ndarray = field(init=False)
-    _w: np.ndarray = field(init=False)
-    _wsum: np.float32 = field(init=False)
-    _inv_wsum: np.float32 = field(init=False)
-
-    _dx: np.ndarray = field(init=False)
-    _dy: np.ndarray = field(init=False)
-    _xs: np.ndarray = field(init=False)
-    _ys: np.ndarray = field(init=False)
-
-    # samples (kg); overwritten to u for integration
-    _Bp: np.ndarray = field(init=False)
-    _Cp: np.ndarray = field(init=False)
-
-    # ray accumulators (u-domain)
-    _accB: np.ndarray = field(init=False)
-    _accC: np.ndarray = field(init=False)
-
-    _noiseB: np.ndarray = field(init=False)
-    _noiseC: np.ndarray = field(init=False)
-    _noise64: np.ndarray = field(init=False)
 
     def __post_init__(self) -> None:
         self._rebuild_cache()
-
-    def _wrap_points_inplace(self, xs: np.ndarray, ys: np.ndarray) -> None:
-        self.grid.wrap_pos_inplace(xs, ys)
-        
-    @staticmethod
-    def _sat_u(x_kg: np.ndarray, K: float) -> np.ndarray:
-        if K <= 0.0:
-            return (x_kg > 0.0).astype(np.float32, copy=False)
-        np.maximum(x_kg, 0.0, out=x_kg)
-        x_kg /= (x_kg + np.float32(K))
-        return x_kg
 
     @staticmethod
     def _sat1_u(x_kg: float, K: float) -> float:
@@ -3229,78 +3178,14 @@ class RaySensors:
         return float(x / (x + K))
 
     def _rebuild_cache(self) -> None:
-        n    = int(self.AP.n_rays)
+        # Synviddens antal steg à `ray_step`, räknat som strålbuffertens djup
+        # räknades före 0479, så att schemat får samma tal.
         step = float(self.AP.ray_step)
         r_front = float(self.AP.ray_len_front)
-        e       = max(0.0, min(0.999, float(self.AP.ray_eccentricity)))
-
-        self._n = max(0, n)
-
-        def z1(dtype=np.float32):
-            return np.zeros((0,), dtype=dtype)
-        def z2(dtype=np.float32):
-            return np.zeros((0, 0), dtype=dtype)
-
-        if self._n <= 0 or step <= 0.0 or r_front <= 0.0:
+        if step <= 0.0 or r_front <= 0.0:
             self._m = 0
-            self._ray_m = np.zeros((0,), dtype=np.int32)
-            self._ang_base = z1(); self._ang = z1()
-            self._d = z1(); self._w = z1()
-            self._wsum = np.float32(1.0); self._inv_wsum = np.float32(1.0)
-            self._dx = z1(); self._dy = z1()
-            self._xs = z2(); self._ys = z2()
-            self._Bp = z2(); self._Cp = z2()
-            self._accB = z1(); self._accC = z1()
-            self._noiseB = z1(); self._noiseC = z1()
-            self._noise64 = z1(dtype=np.float64)
-            self._ixs = np.empty((0, 0), dtype=np.int32)
-            self._iys = np.empty((0, 0), dtype=np.int32)
             return
-
-        # Strålvinklar i [0, 2π)
-        self._ang_base = (
-            np.float32(2.0 * np.pi)
-            * (np.arange(self._n, dtype=np.float32) / np.float32(self._n))
-        )
-        self._ang = np.empty((self._n,), dtype=np.float32)
-
-        # Buffrar allokeras för maximalt djup (framåt = r_front)
-        self._d = np.arange(step, r_front + 1e-6, step, dtype=np.float32)
-        self._m = int(self._d.size)
-
-        # Per-stråle djup via ellipsformeln (polär konik med fokus i origo):
-        #   r(θ) = r_front × (1-e) / (1 - e × cos(θ))
-        # θ=0   → r_front          (framåt, maximum)
-        # θ=π/2 → r_front × (1-e) (sida)
-        # θ=π   → r_front×(1-e)/(1+e) (bakåt, minimum)
-        self._ray_m = np.empty((self._n,), dtype=np.int32)
-        for i in range(self._n):
-            ang = float(self._ang_base[i])
-            if ang > math.pi:
-                ang -= 2.0 * math.pi
-            r_i = r_front * (1.0 - e) / (1.0 - e * math.cos(ang))
-            m_i = max(1, int(r_i / step + 0.5))
-            self._ray_m[i] = min(m_i, self._m)
-
-        self._w = (np.float32(1.0) / (np.float32(1.0) + np.float32(0.25) * self._d)).astype(
-            np.float32, copy=False
-        )
-        self._wsum    = np.sum(self._w, dtype=np.float32) + np.float32(1e-9)
-        self._inv_wsum = np.float32(1.0) / self._wsum
-
-        self._dx = np.empty((self._n,), dtype=np.float32)
-        self._dy = np.empty((self._n,), dtype=np.float32)
-        self._xs = np.empty((self._n, self._m), dtype=np.float32)
-        self._ys = np.empty((self._n, self._m), dtype=np.float32)
-        self._Bp = np.empty((self._n, self._m), dtype=np.float32)
-        self._Cp = np.empty((self._n, self._m), dtype=np.float32)
-        self._accB = np.empty((self._n,), dtype=np.float32)
-        self._accC = np.empty((self._n,), dtype=np.float32)
-        self._noiseB = np.empty((self._n,), dtype=np.float32)
-        self._noiseC = np.empty((self._n,), dtype=np.float32)
-        self._noise64 = np.empty((self._n,), dtype=np.float64)
-        self._ixs = np.empty((self._n, self._m), dtype=np.int32)
-        self._iys = np.empty((self._n, self._m), dtype=np.int32)
+        self._m = int(np.arange(step, r_front + 1e-6, step, dtype=np.float32).size)
 
     def sense_local(
         self,
@@ -3359,197 +3244,6 @@ class RaySensors:
         self._acc_dir_ang = self._sector_ang
 
         return (clamp(B0_u, 0.0, 1.0), clamp(C0_u, 0.0, 1.0)), accB, accC
-
-    def sense(
-        self,
-        world: World,
-        x: float,
-        y: float,
-        heading: float,
-        rng: np.random.Generator | None = None,
-        m_eff: int = 0,
-    ) -> tuple[tuple[float, float], np.ndarray, np.ndarray]:
-        """
-        Perception API (u-domain):
-          - Returns (B0_u, C0_u)
-          - Returns rays_B_u, rays_C_u
-        m_eff: effektivt antal avståndssteg (0 = använd alla).
-        World sampling (new API):
-          - world.sample(x,y) -> (B_kg, C_kg)
-          - world.sample_many(xs,ys) -> (B_kg_array, C_kg_array)
-        """
-        # ---- (A) Sample local physics ----
-        B0_kg, C0_kg = world.sample_food_local(x, y)
-        
-        Pworld = getattr(world, "WP", None)
-        Kb = float(getattr(Pworld, "B_K", 0.0)) if Pworld is not None else 0.0
-        Kc = float(getattr(Pworld, "C_sense_K", 0.0)) if Pworld is not None else 0.0
-        
-        B0_u = self._sat1_u(float(B0_kg), Kb)
-        C0_u = self._sat1_u(float(C0_kg), Kc)
-        
-        n = int(self._n)
-        m_full = int(self._m)
-        if n <= 0 or m_full <= 0:
-            return (float(B0_u), float(C0_u)), self._accB[:0], self._accC[:0]
-        
-        # ---- (B) Ray geometry — alltid full räckvidd (m_full) ----
-        np.add(self._ang_base, np.float32(heading), out=self._ang)
-        np.cos(self._ang, out=self._dx)
-        np.sin(self._ang, out=self._dy)
-        
-        xx = np.float32(x)
-        yy = np.float32(y)
-        
-        np.multiply(self._dx[:, None], self._d[None, :], out=self._xs)
-        self._xs += xx
-        np.multiply(self._dy[:, None], self._d[None, :], out=self._ys)
-        self._ys += yy
-        
-        self._wrap_points_inplace(self._xs, self._ys)
-        
-        # ---- (C) Sample flora + carcass separately ----
-        self._Bp[:] = world.sample_flora_rays(self._xs, self._ys)
-        world.sample_many_carcass(self._xs, self._ys, outC=self._Cp)
-        
-        Bkg = self._Bp
-        Ckg = self._Cp
-
-        # ---- (D) Konvertera kg→u, maskera bortom per-stråle djup, integrera ----
-        self._sat_u(Bkg, Kb)
-        self._sat_u(Ckg, Kc)
-
-        # Använd m_eff som globalt tak om angivet, annars _ray_m per stråle
-        if m_eff > 0 and m_eff < m_full:
-            ray_depths = np.minimum(self._ray_m, m_eff)
-        else:
-            ray_depths = self._ray_m
-
-        # Mask: True där avståndssteg j < stråle i's djup
-        j_idx  = np.arange(m_full, dtype=np.int32)[None, :]   # (1, m)
-        dmask  = j_idx < ray_depths[:, None]                   # (n, m)
-
-        # Viktad summa per stråle med per-stråle viktsum
-        w2d    = np.where(dmask, self._w[None, :], np.float32(0.0))
-        wsum_r = w2d.sum(axis=1, keepdims=True).clip(min=1e-9)
-        self._accB[:] = (Bkg * w2d).sum(axis=1) / wsum_r.squeeze()
-        self._accC[:] = (Ckg * w2d).sum(axis=1) / wsum_r.squeeze()
-
-        # ---- (E) Noise in u-domain
-        sig = float(self.AP.noise_sigma)
-        if sig > 0.0 and (rng is not None):
-            rng.standard_normal(size=n, out=self._noise64)
-            self._noiseB[:] = (self._noise64 * sig).astype(np.float32, copy=False)
-
-            rng.standard_normal(size=n, out=self._noise64)
-            self._noiseC[:] = (self._noise64 * sig).astype(np.float32, copy=False)
-
-            self._accB += self._noiseB
-            self._accC += self._noiseC
-
-            B0_u = float(B0_u + rng.normal(0.0, sig * 0.5))
-            C0_u = float(C0_u + rng.normal(0.0, sig * 0.5))
-
-        # ---- (F) Clamp outputs
-        np.clip(self._accB, 0.0, 1.0, out=self._accB)
-        np.clip(self._accC, 0.0, 1.0, out=self._accC)
-        B0_u = clamp(B0_u, 0.0, 1.0)
-        C0_u = clamp(C0_u, 0.0, 1.0)
-
-        self._acc_dir_B = self._accB
-        self._acc_dir_C = self._accC
-        self._acc_dir_ang = self._ang_base
-
-        return (float(B0_u), float(C0_u)), self._accB, self._accC
-
-    def see_agent_first_hit(
-        self,
-        world: World,
-        x: float,
-        y: float,
-        heading: float,
-        self_id: int,
-        m_eff: int = 0,
-    ) -> tuple[float, float, float, int, int, int]:
-        """
-        Returns (present, bearing_u, dist_u, j_hit, hit_slot, hit_agent_id).
-        j_hit: avståndssteg-index för träffen (-1 om ingen träff).
-        hit_slot: store-slot för träffen (-1 om ingen träff).
-        hit_agent_id: biologiskt agent-ID vid träffpunkten (0 om ingen träff).
-    
-        Fauna upptäcks via store.spatial_index.
-        """
-        n = int(self._n)
-        m_full = int(self._m)
-        if n <= 0 or m_full <= 0:
-            return 0.0, 0.0, 0.0, -1, -1, 0
-    
-        store = getattr(self, "store", None)
-        if store is None:
-            return 0.0, 0.0, 0.0, -1, -1, 0
-    
-        np.add(self._ang_base, np.float32(heading), out=self._ang)
-        np.cos(self._ang, out=self._dx)
-        np.sin(self._ang, out=self._dy)
-    
-        xx = np.float32(x)
-        yy = np.float32(y)
-    
-        np.multiply(self._dx[:, None], self._d[None, :], out=self._xs)
-        self._xs += xx
-        np.multiply(self._dy[:, None], self._d[None, :], out=self._ys)
-        self._ys += yy
-    
-        self._wrap_points_inplace(self._xs, self._ys)
-    
-        if m_eff > 0 and m_eff < m_full:
-            ray_depths = np.minimum(self._ray_m, m_eff)
-        else:
-            ray_depths = self._ray_m
-    
-        for j in range(m_full):
-            hit_i = -1
-            hit_slot = -1
-            hit_id = 0
-    
-            for i in range(n):
-                if j >= int(ray_depths[i]):
-                    continue
-    
-                cell = int(self.grid.cell_of_spegel(float(self._xs[i, j]), float(self._ys[i, j])))
-                slots = store.fauna_slots_in_cell(cell)
-                if slots.size == 0:
-                    continue
-    
-                for slot in slots:
-                    s = int(slot)
-    
-                    if not bool(store.alive[s]):
-                        continue
-                    if int(store.kind[s]) != 0:
-                        continue
-    
-                    oid = int(store.id[s])
-                    if oid == int(self_id):
-                        continue
-                    if oid <= 0:
-                        continue
-    
-                    hit_i = i
-                    hit_slot = s
-                    hit_id = oid
-                    break
-    
-                if hit_i >= 0:
-                    break
-    
-            if hit_i >= 0:
-                bearing_u = float(hit_i) / float(n)
-                dist_u = float(self._d[j]) / max(float(self.AP.ray_len_front), 1e-9)
-                return 1.0, bearing_u, dist_u, j, hit_slot, hit_id
-    
-        return 0.0, 0.0, 0.0, -1, -1, 0
-
 
 
 class ActionPlan:
