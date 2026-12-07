@@ -3,7 +3,7 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{19}{Seedlings in a gap: a close still from the simulation.}
 \chapter{The Lives and Deaths of Plants}\label{ch:plant-lives}
-\asof{0424}
+\asof{0505}
 
 A birch seedling in a forest clearing grows fast, and an oak beside it
 more slowly. In Loehle's list of North American trees the paper birch
@@ -102,7 +102,7 @@ pass a plant adds the dry mass
 \end{equation}
 the room left to its adult mass, the tissue its nitrogen reserve can pay
 for at the nitrogen content $n(s)$ of its tissue, and its carbon store less
-what goes to seed. Behind each lies a minimum of its own: carbon is already
+what goes to seed while it is in flower. Behind each lies a minimum of its own: carbon is already
 the smaller of what light and water allow
 (Chapter~\ref{ch:plants-and-light}), and nitrogen the smallest of root
 capacity, supply and need (Chapter~\ref{ch:plant-form}).
@@ -205,8 +205,9 @@ Jakobsson and Eriksson, and Moles and Westoby 2004 read in abstract only}
 Seed mass in the model is an inherited trait, from a tenth of a gram to
 half a kilogram. The budget comes from two pools, of nitrogen and of
 carbon, each filled with an inherited share of the plant's income; the
-number of seeds is the smaller of what the two can pay for, and a plant
-must be large enough before it sets any.
+number of seeds is the smaller of what the two can pay for. The pools fill
+all year, but a plant sets seed only when it is large enough and in flower
+(below).
 
 The chance that a seed establishes rises with its store, the seed's mass
 less any wing or pappus, $r$:
@@ -222,9 +223,10 @@ seed lands, so that large seeds win where it is crowded and small ones where
 it is open.
 
 Seed mass has an internal optimum and follows crowding, as the theory
-says. It started at 7 grams, reached a median of 157 grams after forty
-years, and stood at 210--250 grams in the five-hundred-year run
-(Figure~\ref{fig:19-6}). In an
+says. From the founders' median of about 10 grams it rises to 20--25 grams
+in the first ten years and to about 50 grams after twenty-five to forty
+(Figure~\ref{fig:19-6}); in an older run of five hundred years, before the
+seed bank and the flowering season, it stood at 210--250 grams. In an
 older measurement the median seed landed in a cell so crowded that its
 half-saturation was about five kilograms.
 \end{inmodel}
@@ -233,13 +235,13 @@ half-saturation was about five kilograms.
 of establishment against the seed's store for three levels of crowding, and
 the return per gram, with its maximum at the half-saturation. The grey band
 lies beyond the largest seed the model allows.}
-\figplaceholder{19-6}{The model's seed mass over time, from 7 grams to
-over 200, against Salisbury's averages for open ground, wood margin and
-shade, on a logarithmic axis.}
+\figplaceholder{19-6}{The model's seed mass over time, against Salisbury's
+averages for open ground, wood margin and shade, on a logarithmic axis.}
 
 Two things must be said plainly. The first is that the seeds are far too
-heavy, some five orders of magnitude heavier than Salisbury's average for
-open ground: a seed of two hundred grams is a tuber, not a grass seed. It
+heavy, more than four orders of magnitude heavier than Salisbury's average
+for open ground: a seed of fifty grams is a tuber or a nut, not a grass
+seed. It
 belongs with the open question of what a model
 plant is (Chapter~\ref{ch:plants-and-light}): if the plant is a clone, its
 ``seed'' might be read as a ramet that has broken loose. That is an
@@ -259,6 +261,90 @@ take over its work, and one change per run, so that each step can be
 measured. Earlier forms of the seed failed instructively: a seed fixed at a tenth of the mother's adult
 mass made the axis scale-free, so that it could only fall, and a linear
 penalty for crowding had no measurable effect.
+
+\section{When to flower}
+
+A plant that sheds seed all year wastes much of it, on seasons in which
+nothing can germinate or no seedling can live. Real plants flower and fruit
+in seasons, and only three physical signals are known to start the
+flowering: day length, temperature and moisture. Beverly Rathcke and
+Elizabeth Lacey, who reviewed the evidence in 1985, found day length
+governing mainly short-lived herbs, a sum of warmth above a threshold most
+temperate woody plants and many perennial herbs, and rain the plants of the
+seasonal tropics. Many species flower only once they have reached a certain
+size, a ``ripeness to flower''. Flowering time is inherited, sometimes
+through one gene or a few, and answers selection within a few generations
+\parencite[pp.~188--191, 197]{rathcke-1985}.
+
+How a plant combines the signals has been measured in the thale cress,
+\emph{Arabidopsis thaliana}. Amity Wilczek and colleagues sowed genotypes
+at field sites from Finland to Spain and found that the date of flowering
+followed a single developmental clock. The plant flowers when a sum of
+\emph{photothermal units} reaches a threshold: hours of warmth above a base
+temperature, multiplied by a factor for day length and one for the winter
+cold that some genotypes need first. The threshold was the same for all
+sites and genotypes; what differed between genotypes was how strongly the
+rate answered to each signal. The clock starts when the seed germinates,
+and the model explained more than 92 per cent of the variation in the day
+of flowering over nine sowings \parencite[pp.~930--933]{wilczek-2009}.
+
+When to stop growing and start making seed has its own theory. Dan Cohen
+showed in 1971 that an annual which knows how long its season lasts should
+grow without reproducing and then switch entirely to seed, a little before
+the end; if the length of the season is uncertain, the switch should be
+gradual \parencite[pp.~302--304]{cohen-1971}. Once flowering is over, the
+fruit ripens at a pace set mainly from within and shortened by warmth
+\parencite[p.~196]{rathcke-1985}. Ove Eriksson and Johan Ehrlén followed 34
+Swedish plants with fleshy fruits: flowering lasted 28.6 days on average,
+and it took from 36 to 118 days for a flower to become a ripe fruit, a time
+that the weight of the seed explained only in small part
+\parencite[pp.~465, 468--469]{eriksson-1991}. When the seed falls, relative
+to the season in which it can germinate, decides much of its fate
+\parencite[pp.~192, 203]{rathcke-1985}.
+
+\begin{inmodel}[Built]
+A model plant flowers in a season. It carries a clock after Wilczek's. In
+every cell the world sums, hour by hour, the warmth above 3\,\textdegree C
+over the day's share of the hours, and the same warmth weighted by day
+length: nothing below ten hours of daylight, the full amount above fourteen.
+A plant's progress mixes the two sums in a proportion set by an inherited
+sensitivity to short days. A plant with a sensitivity of one counts plain
+warmth, and one that develops faster in short days than in long is a
+short-day plant. Two sums per cell serve every genotype.
+
+When the progress reaches an inherited threshold and the plant is large
+enough, it flowers, for an inherited number of days between one week and
+twelve; Eriksson and Ehrlén's four weeks lie inside. While it flowers it
+sets seed each week, paid from the pools that have filled all year. The
+seeds stay on the plant until they have ripened, which takes 610 degree days
+of daytime warmth after the flowering ends. That figure is calibrated:
+it is Eriksson and Ehrlén's median of 73 days from flower to ripe fruit,
+counted in the model's own climate at the latitude of their site from the
+tenth of June. At 30\,\textdegree N ripening then takes about 40 days in summer
+and 140 in winter. The ripe seeds fall together, and the clock starts
+again. A plant that dies with seeds on it leaves them to the litter.
+
+In forty-year runs without animals, three seeds, the season changed the
+stand little: after the first ten years the number of plants, their mass
+and the number of seedlings lay within the noise of runs without it. The
+seed rain fell by 39 per cent in the first ten years and 23 later, and the
+bank of seed in the soil (below) by a third to a half, but establishment
+did not follow it down. It is limited by something other than the supply
+of seed. Selection on the three new traits was weak: after forty years
+their medians stood near the founders'. And at 30\,\textdegree N the seed fall
+has no season. Each month takes 6 to 11 per cent of it, because a year
+there holds about four times the median threshold, so that a plant goes
+round its clock several times a year, and the temperature seldom falls
+below 3\,\textdegree C to stop it in winter.
+\end{inmodel}
+
+The liberties: there is no need for winter cold, so a winter annual at
+30\,\textdegree N could not wait for spring. The model's temperature has no
+daily rhythm, so the day's share of the warmth is simply the day's share of
+the hours. Ripening runs on warmth alone. And a plant cannot save carbon for
+its flowering: the carbon it may put into seed in a week is capped at one
+week's seeds, a limit from the time when seeds fell every week, and that
+may be why the seed rain fell. It has not been measured.
 
 \section{Dispersal and establishment}
 
@@ -335,6 +421,49 @@ and it did not differ between the tropics and the temperate zone
 \parencite{comita-2014}. All the experiments concern the survival of seeds
 and seedlings, not the density of grown trees.
 
+\begin{inmodel}[Built]
+In the model a mother's ripe seeds are divided into at most four bundles,
+and each bundle lands where the kernel puts it: at a distance drawn with a
+stretched tail from the mother's place in her cell, in a random direction.
+The scale grows with the mother's adult mass, standing for the height of
+release, and with the share of the seed that is wing or pappus, an
+inherited trait; it falls weakly with the seed's mass
+(Figure~\ref{fig:19-7}). The wing carries a seed further but leaves it a
+smaller store. The bundles are a computational choice. The expected number
+of seedlings does not depend on how many there are, and one, four, sixteen
+and sixty-four bundles gave the same stand, within the noise, over forty
+years.
+
+From mother to offspring the median distance is one cell width, ten
+metres; one seed in a hundred goes fourteen. Forty-five per cent of
+offspring land in the same fifth of the moisture gradient as their mother,
+against twenty per cent by chance. Letting seeds leave from the mother's
+place rather than from the middle of her cell cut the share falling in her
+own cell from 33 to 28 per cent. A seedling takes the cell in which its
+seed landed and a random place within it. Offspring are asexual: the
+mother's traits are copied, each with a small chance of a small mutation.
+\end{inmodel}
+
+\figscript{19-7}{The dispersal kernel. (a) The share of seeds that travel further
+than a given distance, for the smallest, a middling and the largest mother,
+with heavy wingless, middling and light winged seed; the dots mark the
+median. (b) The share of seeds landing in the mother's own cell against the
+median distance, when they leave from the cell's centre and from the plant's
+own place in the cell, as in the model.}
+
+The shape of the kernel now has support, its scale does not. The model's
+stretched tail belongs to the fat-tailed family that fitted 117 of
+Bullock's 144 kernels, and the weak fall of distance with seed mass, as
+the mass to the power of minus one-sixth, is close to Thomson's slope of
+$-0.13$ at a given height. But a median of ten metres is that of a winged
+tree seed in the wind; it is 26 times the median for herbs and grasses.
+The release height comes from the adult mass, not from the height of the
+shoot of Chapter~\ref{ch:plant-form}, though height is what the
+measurements say matters most. Establishment reads the crowding of the
+whole cell, not whether the seed fell inside another plant's root zone;
+that is the proposed first use of roots as discs. Seeds do not travel with
+water. And there is no sexual reproduction.
+
 \subsection*{A place to stand}
 
 Where a seed lands decides its fate. In 1965 John Harper and two
@@ -372,6 +501,18 @@ often did not match the vegetation above it: some sites held large stores
 of seed of species that were rare or absent in the stand
 \parencite{thompson-1979}.
 
+Which seeds last depends on their size and shape. Ken Thompson and
+colleagues set the persistence of seeds in the soil of the British flora
+against their weight and form: compact seeds lighter than three milligrams
+were all persistent, and among flatter or longer seeds the shape decided.
+Small, round seeds are carried down into the soil, and burial protects them
+from the animals that eat seeds \parencite[pp.~237--240]{thompson-1993}.
+How fast buried seeds die differs greatly between species. Arne Saatkamp
+and colleagues buried the seeds of 38 weeds of arable fields for two and a
+half years; between 3.5 and 100 per cent of them died, and the mortality
+bore no relation to the indices of longevity that had been derived from
+soil samples \parencite[p.~718, fig.~2]{saatkamp-2009}.
+
 How long a seed can wait is known from a few famous cases. In an
 experiment in Michigan, with bottles of seed buried in the ground, 23 seeds of a mullein germinated after 120
 years, and the plants were normal and set seed
@@ -383,64 +524,128 @@ stenophylla} raised from permafrost 31\,800 years old is another matter:
 what grew was tissue from immature fruits, brought up in tissue culture,
 not a seed that germinated \parencite{yashina-2012}.
 
-Waiting is a way of spreading risk. An annual in an uncertain environment
-should, in theory, let only part of its seed germinate each year. Lawrence
-Venable tested this on 22 years of records for ten desert annuals in the
-Sonoran Desert: the species whose reproductive success varied most from
-year to year had the lowest germination fractions
-\parencite{venable-2007}.\note{Thompson and Grime, Telewski, Yashina and
-Venable read in abstract only; the theory is Cohen's of 1966, known here
-through Venable}
+A seed in moist soil may still not germinate, for one of two reasons: the
+conditions are wrong for it, or it is dormant. Dormancy takes several
+forms, and the commonest, physiological dormancy, is found in all the major
+groups of seed plants and is the usual form in the seed banks of temperate
+soils \parencite[p.~505]{finchsavage-2006}. Kent Bradford showed how both
+reasons can be put on one scale, the \emph{hydrothermal time}. A seed
+germinates when it has gathered enough of a product: the degrees above a
+base temperature, times the amount by which the water potential of the soil
+lies above the seed's own threshold, times the time. The base temperature
+and the time needed are shared by a population of seeds; the thresholds
+vary from seed to seed around a median. Dormancy, its loss, its return and
+its yearly cycling are all shifts in that median threshold
+\parencites[pp.~251--255]{bradford-2002}[pp.~516--517]{finchsavage-2006}. A
+dormant seed would need soil wetter than any it will meet; as it
+\emph{after-ripens}, the threshold falls until ordinary moist soil will do.
+In the cheatgrass \emph{Bromus tectorum} the median threshold fell from
+about zero at harvest to $-1.1$ or $-1.2$ megapascals in seed that had
+ripened \parencite[table~1]{meyer-2009}, and the fall itself runs on a
+thermal time \parencite{bair-2006}. Over the 243 species compiled by
+Carolyne Dürr and colleagues, base temperatures range from below zero to
+about 13\,\textdegree C and thresholds from above $-0.5$ to below $-1.6$
+megapascals, and species from cooler climates germinate in colder and
+drier soil \parencite[pp.~224--228]{durr-2015}.
+
+Waiting is a way of spreading risk. In 1966 Dan Cohen worked out what
+share of its seed an annual should let germinate each year when its yield
+varies from year to year. The best share maximises the growth over many
+years, not in the average year; when years are either good or bad, it comes
+close to the chance of a good one; and it evolves together with the seeds'
+survival in the soil \parencite[pp.~120--128]{cohen-1966}. Lawrence
+Venable and Joel Brown added that dormancy, dispersal and large seeds can
+partly stand in for one another as ways of meeting a varying world, and
+that dormancy pays only where the yield a germinating seed can expect is
+smaller than the survival of a seed that stays in the soil
+\parencite[pp.~367--373]{venable-1988}.
+Venable later tested the theory on 22 years of records for ten annuals of
+the Sonoran Desert: the species whose reproductive success varied most from
+year to year had the lowest germination fractions \parencite{venable-2007}.
+Among twelve desert annuals the fractions lay between 0.09 and 0.69
+\parencite[table~1]{gremer-2016}.
+
+For a perennial the argument is weaker, because a plant that lives for
+several years already spreads its risk over them. Mark Rees found that with
+establishment varying from year to year, the best germination fraction rose
+from 0.27 for a plant that lives one year to 0.91 for one that lives five.
+What can pay for a perennial is waiting for a gap: seeds that can sense
+whether a site is taken, and wait while it is, should all germinate when it
+falls free \parencite[pp.~54--55]{rees-1994}. In the Sheffield flora 77 per
+cent of the annuals have a persistent seed bank and 47 per cent of the
+perennials \parencite[p.~61]{rees-1994}. One such sense is known. In many
+grassland species dormancy is induced by the light under a canopy, which
+is poor in red against far-red, so that the light itself marks established
+vegetation and competition \parencite[p.~183]{rathcke-1985}.\note{Thompson
+and Grime, Telewski, Yashina and Venable 2007 read in abstract only}
 
 \begin{inmodel}[Built]
-In the model a seed's distance is drawn, with a stretched tail, around its
-mother's place in the cell and in a random direction. Its scale grows with
-the mother's adult mass, standing for the height of release, and with the
-share of the seed that is wing or pappus, an inherited trait; it falls
-weakly with the seed's mass (Figure~\ref{fig:19-7}). The wing carries a seed further but leaves it
-a smaller store.
+The bundles of seed land in a seed bank, not straight among the
+plants (Figure~\ref{fig:19-8}). The mother paid for the seeds when she set them, and
+nothing goes to the litter when they land. Each cell keeps its bank in
+monthly cohorts, which age into classes of one, two and three or more
+years, and each cohort has five places. A place holds a number of seeds from
+one mother together with what the seeds carry: her genes, the seed's mass
+and wing, its germination threshold and its yearly survival.
 
-The seed stands where it lands: the landing point becomes the plant's place
-in its cell. Establishment is decided before any place in the table is
-taken, and a seed that fails becomes litter in the cell where it fell; the
-seed rain feeds the soil. There is no seed bank. Offspring are asexual: the
-mother's traits are copied, each with a small chance of a small mutation.
+The seeds die at a yearly rate that follows their form and mass, after
+Thompson: a winged seed lasts less long in the soil than a compact one, and
+a small seed longer than a large one. The level is calibrated to
+Saatkamp's buried weeds, so that the founders' seeds survive a year with a
+median of 85 per cent and a spread from 58 to 96.
 
-From mother to offspring the median distance is one cell width, ten
-metres; one seed in a hundred goes fourteen. Forty-five per cent of
-offspring land in the same fifth of the moisture gradient as their mother,
-against twenty per cent by chance. Letting seeds stand where they land,
-rather than in the middle of the cell, cut the share falling in the
-mother's own cell from 33 to 28 per cent, and the plants became 1.8 per
-cent more numerous in each of six runs. In a year, 83 per cent of plants
-survive and 11 per cent gain at least one recruit.
+Germination is Bradford's hydrothermal time. Every hour, in every cell, the
+world adds up the warmth above 6\,\textdegree C times the margin by which the
+surface layer is wetter than each of twelve thresholds, and the bank reads a
+cohort's progress as the change in those sums since the cohort was last
+updated. The shared numbers come from Dürr's compilation and from Meyer and
+Allen's cheatgrass. The median threshold is inherited, between $-2.0$ and
+$-0.4$ megapascals. A new cohort is dormant: its threshold starts one
+megapascal above its inherited value and falls as the seeds after-ripen
+with warmth, at Meyer and Allen's pace. It is the surface layer that
+decides, not the root zone. The bucket of Chapter~\ref{ch:water} is nearly
+always wet enough to germinate, while the top ten centimetres dries below
+the thresholds within a few days of rain. In the sea and under a lake
+nothing germinates; the seeds lie there until they die. Those that
+germinate face establishment as before (Figure~\ref{fig:19-5}): the winners
+get their mother's genes, mutated, and the rest become litter.
+
+Five places a cohort is a limit of computation; a real cell might hold the
+seeds of hundreds of mothers. When a new mother's bundle finds the places
+full, it takes over one at random with a chance in proportion to its mass,
+and the number of seeds is worked out again from the mass, so that the mass
+is kept exactly and the expected number of each kind of seed is unchanged.
+It is the combining rule of the weighted-ensemble method, with mass as the
+weight \parencite[p.~7]{zhang-2010}. A first version, which merged by number
+and gave the place the mean mass of its seeds, failed: small seeds were
+given the store of large ones, and the median seed mass fell from 55 to 17
+grams in forty years.
+
+Over forty years without animals the bank held 20 to 35 million seeds, and
+a million or more germinated each week. Against the model without a bank,
+the first ten years had 8 per cent fewer plants and 12 per cent fewer
+seedlings, as one would expect when seeds wait and die in the soil; after
+twenty-five years the difference lay within the noise. The median threshold
+hardly moved. With the flowering season the germination has a season of its
+own even where the seed fall has none: at 30\,\textdegree N it peaks five to
+eight months after the spring equinox, and 63 per cent of the seedlings
+appear in those three months.
 \end{inmodel}
 
-\figscript{19-7}{The dispersal kernel. (a) The share of seeds that travel further
-than a given distance, for the smallest, a middling and the largest mother,
-with heavy wingless, middling and light winged seed; the dots mark the
-median. (b) The share of seeds landing in the mother's own cell against the
-median distance, when they leave from the cell's centre and from the plant's
-own place in the cell, as in the model.}
+\figplaceholder{19-8}{A seed's way through the bank: bundles landing in a
+cell's monthly cohorts, the yearly death, after-ripening, the hydrothermal
+time read from the surface layer, germination, and establishment or litter.}
 
-The shape of the kernel now has support, its scale does not. The model's
-stretched tail belongs to the fat-tailed family that fitted 117 of
-Bullock's 144 kernels, and the weak fall of distance with seed mass, as
-the mass to the power of minus one-sixth, is close to Thomson's slope of
-$-0.13$ at a given height. But a median of ten metres is that of a winged
-tree seed in the wind; it is 26 times the median for herbs and grasses.
-The release height comes from the adult mass, not from the height of the
-shoot of Chapter~\ref{ch:plant-form}, though height is what the
-measurements say matters most. Although a seed now has a place, establishment
-still reads the crowding of the whole cell, not whether the seed fell
-inside another plant's root zone; that is the proposed first use of roots
-as discs. Seeds germinate in the sea and in lakes, where they starve of
-drought rather than drown, because the model has no salt and no oxygen in
-the soil. There is no sexual reproduction. And there is no seed bank: a
-seed establishes at once or becomes litter. The model therefore has no
-store of seed that differs from the stand above it, as Thompson and Grime
-found, and no germination fraction for selection to set, as Venable's
-annuals have.
+The liberties: the numbers for germination come from a winter annual grass
+and from compilations over many species, but the model's plants are
+perennials. The after-ripening runs on warmth
+alone; it was measured in soil far drier than the model's surface ever
+becomes. The temperature is that of the air, not of the soil. The one
+mechanism the sources give for waiting for a gap, dormancy induced under
+leaves, is not built; its strength is set to zero until it can be measured.
+The model's years differ little from one another, so Cohen's spreading of
+risk has little to work on. And how the five places a cohort shape the
+drift of the genes in the bank has not been measured.
 
 \section{Starvation and rot}
 
@@ -585,9 +790,9 @@ The second is starvation. When respiration exceeds photosynthesis, the
 deficit is drawn from the carbon store and then from tissue, and a plant
 that falls below half the mass of its own seed dies. Nothing marks seedlings
 for special risk; they die when they do not grow faster than their losses.
-At death the body and its standing dead go to the litter, the nitrogen in
-reserve returns to the cell before the neighbours claim it, and the carbon
-store is lost to the air. The standing dead---withered leaves and straws
+At death the body, its standing dead and any seeds still on it go to the
+litter, the nitrogen in reserve returns to the cell before the neighbours
+claim it, and the carbon store is lost to the air. The standing dead---withered leaves and straws
 that stay on the living plant---fall to the litter at a tenth a month.
 \end{inmodel}
 
@@ -726,9 +931,11 @@ be no more than that
 \begin{inmodel}[Measured]
 The model has no species and no life forms; annual and perennial, herb and
 tree, are meant to fall out of the allocation and the structural fraction.
-Of the flora's eleven inherited traits, those that act are the height of
-the shoot, the share of root, the mass of the seed, the share of it that is
-wing, and the share of income set aside for seed. Through height, the
+Of the flora's fifteen inherited traits, those that have acted over long
+runs are the height of the shoot, the share of root, the mass of the seed,
+the share of it that is wing, and the share of income set aside for seed.
+The four newest, the seed's germination threshold and the three numbers of
+the flowering clock, have not yet been followed for long. Through height, the
 structural fraction is a fast--slow axis in Wright's and Loehle's sense,
 but in one dimension: a short plant has leafy, nitrogen-rich tissue that
 is quickly renewed and rots easily, a tall one tough, nitrogen-poor tissue
@@ -749,8 +956,12 @@ they differ by at most 0.6 per cent of their variance; there are no two
 peaks. The flora has one state, not two: in the five-hundred-year run,
 different starting points converged within one per cent in production. The
 structural fraction settles after three hundred years, but at 0.60 to 0.65
-in different runs, which suggests weak selection and drift. And height,
-after fifty years, has not divided.
+in different runs, which suggests weak selection and drift. Height has not
+divided either. In runs of 150 years, before the seed bank, it kept a
+single peak at 0.4--0.6 metres. The low plants, under 0.3 metres, shrank
+from a quarter or a third of all plants at fifty years to 6--10 per cent at
+150, but did not vanish, and the distribution ended at the founders'
+tallest, 1.6 metres.
 \end{inmodel}
 
 \figplaceholder{19-14}{Selection of opposite sign: the selection gradient on the
@@ -769,8 +980,8 @@ of the shade does not exist.
 The liberties set the limits of what could emerge. Leaf area per mass is
 fixed, so Westoby's first axis is missing, and with it one of the three
 leaf measurements from which Grime's triangle is now calculated. The
-model has no specialised enemies and no seed bank, two of the things that
-can favour the rare. Everything is asexual. Traits
+model has no specialised enemies, and its seed bank cannot sense a gap:
+two of the things that can favour the rare. Everything is asexual. Traits
 with a benefit and no cost, such as the capacity for uptake, are dials
 rather than adaptations, and drift. The straws, stems and bushes of the
 image are its reading of height and stiffness, not classes in the model.

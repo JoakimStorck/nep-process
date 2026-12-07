@@ -4,7 +4,7 @@
 % Working notes appear as \note{...}.
 \openingimage{17}{The canopy from below: leaves against the light, from the simulation or a photograph of a meadow.}
 \chapter{Plants and Light}\label{ch:plants-and-light}
-\asof{0424}
+\asof{0505}
 
 Stand in a meadow in early summer and almost everything you see is a
 machine for turning light into carbon. Each leaf is a solar panel that also
@@ -64,8 +64,10 @@ A plant in the model is a row in the same table that holds every living
 thing, animals included (Chapter~\ref{ch:organisms-as-data}). Its mass is
 kept in kilograms of dry matter, divided into root and shoot. Beside the
 body it keeps a few accounts: a reserve of nitrogen, a pool set aside for
-seeds, a store of sugars, and the standing dead---withered leaves and
-straws that remain on the plant for a while before they fall (Figure~\ref{fig:17-1}).
+seeds, a store of sugars, the seeds that are ripening on it, and the
+standing dead---withered leaves and straws that remain on the plant for a
+while before they fall (Figure~\ref{fig:17-1}). A clock of warmth and day
+length tells it when to flower (Chapter~\ref{ch:plant-lives}).
 
 The composition of the tissue is carried by a single number, the
 \emph{structural fraction}: the share of the dry matter that is supporting,
@@ -77,20 +79,22 @@ follows from the plant's inherited height: a tall shoot needs more support.
 The bookkeeping is done in two passes, both once a week of simulated time.
 The first gathers income---the claim on the soil, nitrogen, light, water,
 respiration---and changes no tissue. The second spends it: shedding litter,
-dying, growing, and dispersing seed.
+dying, growing, flowering and setting seed. In the same week the seed bank
+in the soil is brought up to date, and the seeds that germinate try to
+establish (Chapter~\ref{ch:plant-lives}).
 \end{inmodel}
 
 One question the model has not answered is what a model plant \emph{is}. Its
 median weight, a few hundred grams to a few kilograms, is that of a tuft or
 a small clone, and its inner structure is a set of Givnish's shoots. But it
 does not spread clonally: it has one place in its cell and multiplies only
-by seed, and its seeds weigh a fifth of a kilogram, more like a tuber than a
-grass seed. Until the question is settled, its density of about one plant
+by seed, and its seeds weigh some fifty grams, more like a tuber or a nut
+than a grass seed. Until the question is settled, its density of about one plant
 per twelve square metres cannot be compared with field counts.\status{Open}
 
 \figplaceholder{17-1}{The model plant's accounts: root and shoot (leaves
-and stem), standing dead, nitrogen reserve, seed pools and carbon store, with
-the weekly income and growth passes as arrows.}
+and stem), standing dead, nitrogen reserve, seed pools, ripening seeds and
+carbon store, with the weekly income and growth passes as arrows.}
 
 \section{Light in a stand}
 
@@ -531,20 +535,22 @@ sugar.\note{both read in abstract only}
 The plant's net income goes into a store with a ceiling of a fifth of its
 mass, the middle of the winter range in leys. Carbon that does not fit is
 not taken up, since accumulated sugar inhibits photosynthesis. In the growth
-pass the store is divided: a share set by the plant's genes goes to seed,
-the rest to the body as far as nitrogen and the plant's adult size
-allow---the law of the minimum (Chapter~\ref{ch:plant-lives}). What is not
+pass the store is divided: while the plant is in flower a share set by its
+genes goes to seed, and the rest goes to the body as far as nitrogen and the
+plant's adult size allow---the law of the minimum
+(Chapter~\ref{ch:plant-lives}). What is not
 built in stays for later; a negative store is a debt paid in tissue.
 
 The store raised production by a quarter, most of all in spring and early
 summer: carbon that used to be lost when growth was limited by nitrogen now
 waited until it could be used.
 
-Two simplifications: the store has no floor, so model plants empty it
-without resistance, which real plants seldom do; and there is no brake in
-the cold, so a plant with nitrogen to spare builds its store into tissue
-even in winter. A brake based on John Peacock's measurements of leaf growth
-is a proposal.
+Three simplifications. The store has no floor, so model plants empty it
+without resistance, which real plants seldom do. There is no brake in the
+cold, so a plant with nitrogen to spare builds its store into tissue even
+in winter; a brake based on John Peacock's measurements of leaf growth is a
+proposal. And the carbon a plant may put into seed in a week is capped at
+one week's seeds, so it cannot save sugar for its flowering.
 \end{inmodel}
 
 \section*{Where the model's meadow stands}
@@ -556,7 +562,8 @@ area is a tenth of a tall moist meadow's, though it is within the range of
 the world's grasslands, whose average stand is far more open than Monsi
 and Saeki's. The model's nitrogen is tens of times short of a real soil's,
 because the soil's slow pool is missing (Chapter~\ref{ch:nutrients}). Its plants never reach their adult size, and
-its seeds are ten thousand times too heavy (Chapter~\ref{ch:plant-lives}).
+its seeds are tens of thousands of times too heavy
+(Chapter~\ref{ch:plant-lives}).
 
 What has changed is the nature of the gap. When this book's model was a few
 months younger, a long run gave a flora with a thirty-sixth of a
