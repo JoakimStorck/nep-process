@@ -2917,6 +2917,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0489~~ | rättelse: etableringarna i `oppen6-256-utan-fauna` är omkring 1 900 per vecka och kostade 57 µs per planta, inte 15 000 och 7 µs (0486, 0487) | prestanda, text | **klart**, se nedan — profilens åtta veckopass lästes som en vecka |
 | ~~0490~~ | frösållningen mätt: 0,3–0,5 % av fröna passerar `p_max` före omslaget vid år 40, 1,4–1,8 % efter; förnan med kärnans vikter kostar 19–29 cellskrivningar per frö | prestanda, P8, mätning | **klart**, se nedan — beslut om förnans plats lagt i planen |
 | ~~0491~~ | fenologin som förslag: blomning, frömognad, groning och fröbank ur tretton källor i fulltext; sållningen mot `p_max` förutsätter att frön som inte etablerar sig dör, vilket en fröbank upphäver | floran, P8, förslag | **klart**, se nedan — besluten i planen |
+| ~~0492~~ | groningens vattenpotential ur hinken och ytskiktet: van Genuchten (Assouline & Or 2014), vissningsgränsen 15 atm (Richards 1954); trösklarna ligger i hinkens nedersta 14 %, ytskiktet avgör, groningen i pulser efter regn | floran, förslag, räkning | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3142,6 +3143,39 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Groningens vattenpotential ur hinken och ytskiktet (0492)
+
+Användaren pekade på bokens kapitel 15, som beskriver markvattnet. Den lucka
+0491 lämnade, retentionskurvan, går att fylla med källor som redan fanns i
+`refs/inkommande/`:
+- **Hinken** `soil_water`, 0–150 mm, är FAO:s tillgängliga vatten (ekv.
+  82). Noll mm är vissningsgränsen, 15 atmosfärer (Richards 1954, s.
+  22–23).
+- **Ytskiktet** `ytans_underskott` (0276) följer FAO ekv. 73.
+- **Kurvan** däremellan är van Genuchtens, med parametrar och
+  fältkapacitet ur Assouline & Or 2014 (tabell 1, ekv. 2, s. 4789).
+
+Två av tabellens 23 jordar stämmer med modellens TAW och TEW: Gilat sandy
+loam (163 och 18,9 mm) och Columbia silt (158 och 18,8 mm).
+
+**Räknat för Gilat:**
+- I hinken ligger −0,5 MPa vid 21 mm och −1,0 MPa vid 6,5 mm av 150.
+- I ytskiktet ligger −0,1 MPa vid D = 7,4 mm, −0,5 vid 14,1, −1,0 vid
+  15,7 och −1,5 vid 16,4 mm av 19.
+
+Groningens trösklar (Dürr: −0,5 till under −1,6 MPa) ligger alltså i
+hinkens nedersta 14 %, och det är ytskiktet som avgör. Med bokens
+torrperiod är ytan över −0,5 MPa omkring tre dygn efter ett regn som väter
+den helt. Groningen skulle komma i pulser efter regn ur den hydrotermiska
+tiden och det ytskikt som redan finns. Det är en räkning, inte en körning.
+
+**Förbehåll:**
+- Jorden är vald för att stämma med modellens tal, inte uppmätt på en
+  plats.
+- Jorden är densamma överallt.
+- Den hydrotermiska tiden måste summeras i världens takt, inte i florans
+  veckopass.
 
 ### Fenologin som förslag, ur tretton källor (0491)
 

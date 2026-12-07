@@ -2577,13 +2577,68 @@ som öppnar blomningen.
   konkurrensen (Rathcke & Lacey s. 183).
 
 **Vad modellen saknar:**
-- **Markens vattenpotential i MPa.** Modellen har markvattnet i mm mot
-  fältkapaciteten (FAO-56). Omräkningen kräver en retentionskurva för
-  jorden, och den står inte i någon av källorna. Källa ska letas fram.
+- **Markens vattenpotential i MPa** finns inte i modellen, men den går att
+  räkna ur det som finns (räknat 7 december, se nedan).
 - **Marktemperaturen.** I dag finns bara luftens dygnsmedel per cell. På
   våren styr markens temperatur på 5–10 cm djup (10.7, Wingler & Hennessy
   2016, tabell 1). Att luften värms före marken och därför ger en för
   tidig groning är en tolkning, inte mätt. Luften räcker som första steg.
+
+**Vattenpotentialen ur hinken och ytskiktet** (räknat 7 december; bokens
+kapitel 15 beskriver hinken).
+- **Hinken.** `soil_water` ligger mellan 0 och `soil_capacity` = 150 mm.
+  Det är FAO:s tillgängliga vatten, `TAW = 1000 · (θFC − θWP) · Zr`
+  (`allen-1998.pdf` ekv. 82; geologin). Noll mm är alltså
+  vissningsgränsen, 15 atmosfärer ≈ −1,5 MPa (Richards 1954, s. 22–23,
+  `refs/inkommande/richards-1954.pdf`), och 150 mm är fältkapaciteten.
+- **Ytskiktet.** Modellen har redan FAO:s ytskikt per cell:
+  `ytans_underskott` D i mm (0276) med `tew` = 19 och `rew` = 9 mm. Enligt
+  FAO ekv. 73 är `TEW = 1000 · (θFC − 0,5 · θWP) · Ze` med Ze = 0,10 m.
+  Vid D = TEW är ytan alltså torrare än vissningsgränsen.
+- **Kurvan däremellan.** Van Genuchtens retentionskurva
+  `Se = [1 + (α|ψ|)^n]^(−m)`, m = 1 − 1/n. Assouline & Or 2014
+  (`refs/inkommande/assouline-2014.pdf`) ger parametrarna för 23
+  jordar (tabell 1, s. 4789) och fältkapaciteten ur kurvan själv:
+  `|ψFC| = (1/α) · ((n−1)/n)^((1−2n)/n)` (ekv. 2, s. 4789).
+- **Två jordar stämmer med modellens tal**, av de 23 i tabellen:
+  - Gilat sandy loam (α = 0,0115 cm⁻¹, n = 1,50, θs = 0,44, θr = 0,02):
+    ψFC = −37 kPa, TAW 163 mm över 1 m rötter (modellen har 150) och TEW
+    18,9 mm (modellen har 19).
+  - Columbia silt (α = 0,0176, n = 1,34, θs = 0,40, θr = 0): ψFC = −31
+    kPa, TAW 158 mm och TEW 18,8 mm.
+
+  Tabellen nedan gäller Gilat. Columbia silt ger samma tal inom 1–4 mm i
+  hinken och 1 mm i ytan. Valet är en anpassning till de tal modellen
+  redan har, inte en mätning av en plats.
+
+| Ψ (MPa) | hinken (mm av 150) | ytans underskott D (mm av 19) |
+|---|---|---|
+| −0,1 | 83 | 7,4 |
+| −0,25 | 42 | 11,8 |
+| −0,5 | 21 | 14,1 |
+| −1,0 | 6,5 | 15,7 |
+| −1,5 | 0 | 16,4 |
+
+**Vad det betyder.**
+- **Hinken avgör inte groningen.** Groningens trösklar (Ψb från −0,5 till
+  under −1,6 MPa; Dürr) ligger i hinkens nedersta 14 %. Rotzonen är
+  nästan alltid våt nog att gro. Över tabellens tretton lerjordar ligger
+  −1,0 MPa vid 0–6,5 mm av hinken: kurvorna är branta.
+- **Ytskiktet avgör.** Fröna gror vid ytan (Gremer m.fl. s. 1211). I
+  ytskiktet faller Ψ från −0,1 till −1,5 MPa medan D går från 7 till
+  16 mm. Med bokens torrperiod (kapitel 15: 4,8 mm avdunstat första och
+  andra dygnet, 4,5 det tredje, en sommarvecka med 5 mm avdunstningsbehov
+  per dygn) är ytan:
+  - över −0,5 MPa i omkring tre dygn efter ett regn som väter den helt;
+  - under vissningsgränsen efter fyra.
+- **Pulser blir följden.** Med Bradfords exempel (θH = 40 MPa·h, Ψb(50) =
+  −1,0 MPa) behöver medianfröet omkring 40 timmar på våt yta. Groningen
+  kommer alltså i pulser efter regn, ur den hydrotermiska tiden och
+  ytskiktet som redan finns, utan en ny kalender. Det är en tolkning ur
+  räkningen och inte mätt i en körning.
+- **Takterna skiljer.** Floran går i veckopass och ytskiktet i världens
+  takt. Den hydrotermiska tiden måste summeras över veckans steg i
+  världspasset, inte läsas av en gång per vecka.
 
 **Alternativ:**
 - **(C1) Full hydrotermisk tid per kohort.**
@@ -2683,7 +2738,9 @@ blomningsfönster några veckor om året handlar det om hundratusentals per
 
 #### Luckor
 
-- Retentionskurvan för markens vattenpotential (del 3).
+- Jordens kurva är vald för att stämma med hinkens och ytskiktets tal
+  (del 3). Jorden är densamma överallt (bokens kapitel 15); en jordart
+  per plats skulle ge kurvan per plats.
 - Frönas årliga dödlighet i tal: Saatkamps bilaga ska läsas ut.
 - Mognadstiden i graddygn (del 2).
 - Blomningens signal som ackumulator: Wilczek m.fl. 2009 gick inte att
