@@ -179,6 +179,11 @@ vid sidan av.
   ordbokens metoder, och insättningsordningen är ett löpande tal per kant
   (`OF`, `OS`). Kod som läser kanterna i svep går i den ordningen, inte i
   platsernas; ordningen bär bitarna i följandet och i flockminnet.
+  Grannarnas flockslinga har två vägar sedan 0464:
+  `Population._flockslinga_python` äger semantiken,
+  `flock_karna.flock_kernel` ska ge samma resultat, och
+  `runs/takter/flockkoll.py` jämför dem. Blocket hålls så smalt det går;
+  varje svep över kanterna betalar för bredden.
 - **CPythons `math.hypot` är inte C-bibliotekets**, och numba använder
   C-bibliotekets: sista biten skiljer i 0,15 % av fallen. En kärna som
   ska vara bitlik med Python använder `anspravk_karna._hypot`.
