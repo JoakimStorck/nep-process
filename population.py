@@ -5325,8 +5325,17 @@ class Population:
             z = np.zeros((0, S), dtype=np.float32)
             return z, z, z, z, z, z
 
-        AP0 = alive[0].AP
-        r_max = max(1, int(round(float(AP0.ray_len_front))))
+        # Varje djur ser till sin egen synvidd (0476). Grannskapet hämtas ut
+        # till den största, och cellerna bortom djurets egen radie får vikten
+        # noll. Offsettabellen är bredden först, så den mindre radiens
+        # tabell är ett prefix av den större, och siktkedjans föräldrar
+        # ligger innanför: aggregatet är detsamma som med djurets egen radie.
+        # Före 0476 gällde det första djurets radie för alla.
+        r_egen = np.fromiter(
+            (max(1, int(round(float(a.AP.ray_len_front)))) for a in alive),
+            dtype=np.int64, count=n,
+        )
+        r_max = int(r_egen.max())
         dq, dr, dist, sec, w = self._sector_tables(r_max, S)
 
         xs = self.ft.T[self.ft.rader(alive), K_X]
@@ -5405,6 +5414,8 @@ class Population:
         # Det djuret ser väger med siktlinjens genomsläpp (0375): en dold cell
         # bidrar inte, och en sektor där inget syns blir noll.
         tau = self._genomslapp(cells, self._ogon(alive), r_max)
+        if int(r_egen.min()) < r_max:
+            tau = tau * (dist[None, :] <= r_egen[:, None])
         wm = w[m][None, :] * tau[:, m]
         wsum = np.bincount(flat, weights=wm.ravel(),
                            minlength=n * S).reshape(n, S)
@@ -5783,9 +5794,15 @@ class Population:
         counts = np.bincount(fcells_s, minlength=int(self.grid.n_cells))
 
         AP0 = alive[idx[0]].AP
-        r_front = float(AP0.ray_len_front)
         step = float(AP0.ray_step)
-        r_top = max(1, int(round(r_front)))
+        # Varje djur ser till sin egen synvidd (0235); kandidaterna hämtas ut
+        # till den största (0476; före 0476 det första djurets, så att ett
+        # djur med längre syn än det kapades).
+        r_egen = np.fromiter(
+            (float(alive[i].AP.ray_len_front) for i in idx), dtype=np.float64,
+            count=len(idx),
+        )
+        r_top = max(1, int(round(float(r_egen.max()))))
 
         sub = [alive[i] for i in idx]
         n = len(sub)
@@ -5878,7 +5895,6 @@ class Population:
         # Kvar är en enda parameter för synvidd. `ray_eccentricity` har därmed
         # ingen läsare alls och kan tas bort när strålmodellens övriga rester
         # städas.
-        r_lim = np.full(rel.shape, r_front, dtype=np.float64)
 
         # **Varje djur ser till sin egen synvidd (0235).**
         #
@@ -5892,10 +5908,7 @@ class Population:
         # Taket sparade ingen beräkning: kandidaterna hämtas ut till `r_top`
         # oavsett och filtreras här. Kvar är djurets egen `ray_len_front`,
         # samma tal som taket gav i tomgångsläget (`m_full · ray_step`).
-        r_egen = np.fromiter(
-            (float(alive[i].AP.ray_len_front) for i in idx), dtype=np.float64, count=n
-        )
-        r_lim = np.minimum(r_lim, r_egen[cand_row])
+        r_lim = r_egen[cand_row]
 
         # Parningsvillig som egen sökkanal.
         #
@@ -6039,7 +6052,7 @@ class Population:
             out[idx[r]] = (
                 1.0,
                 float(rel[k] / (2.0 * math.pi)),
-                float(d / max(r_front, 1e-9)),
+                float(d / max(float(r_egen[r]), 1e-9)),
                 int(j),
                 s_,
                 int(st.id[s_]),

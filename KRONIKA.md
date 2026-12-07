@@ -2640,7 +2640,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~—~~ | uppbromsning vid möte: farten skalas med `1 − närhet` när parningen vinner arbitreringen | reproduktionen | **falsifierad** — bromsen tar i under en tiondel av mötena; utdöende tidigare i alla tre frön, se nedan |
 | ~~—~~ | mätning: sensingen mot rörelsen, två prober och fyra facitexperiment (`docs/arkiv/sensingen-mot-rorelsen.md`) | perceptionen | **klart**, se nedan — dagens sensing kostar ungefär halva reproduktionen |
 | ~~0235~~ | räckviddstaket `_sense_m_eff` borttaget: varje djur ser till sin egen synvidd i stället för 3 celler så fort föda finns nära | perceptionen | **klart**, se nedan — "ser ingen alls" 53–57 % → 18–29 %; populationsutfallet inom bruset |
-| — | sektorpercepten och grannsökningens yttre radie läser `ray_len_front` från det första djuret i listan (`AP0`) och använder den för alla; synvidden är ärftlig och betald per nivå | perceptionen | **öppen** — funnen i 0235 |
 | — | tre frön avgör inte populationens öde: B och 0235 är samma mekanism men gav utdöende vid månad 124 respektive 85 i frö 1 | mätningen | **öppen** — fler frön eller ett mått som inte hänger på banan |
 | ~~0236~~ | parningsläget låser på: ping varje tick i stället för den döda grenen i `build_inputs` | perceptionen | **klart**, se nedan — parningar per redo-tick +30–60 %; populationsutfallet inom bruset |
 | ~~0237~~ | partnerkanalen kräver komplementär roll: ett parningsberett djur söker närmaste villiga av den andra rollen | reproduktionen | **klart**, se nedan — fyra frön av fem lever vid månad 150; svansen efter kraschen överlever och växer igen |
@@ -2902,6 +2901,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0473~~ | profilen vid 1024² efter planeten (P8 steg 1): ticken 7,3 s, 90 % fröspridningen över alla frön; uppstarten ~450 s, terrängen på klotet räknad två gånger | mätning, P8 | **klart**, se nedan — följd: P8 steg 4 först |
 | ~~0474~~ | landningsplatsen räknas bara för fröna som etablerar sig; bitlik | prestanda, P8 | **klart**, se nedan — 256² spridningen 1 195 → 909 ms per pass, ticken −21 % |
 | ~~0475~~ | spridningsskalan per moder och etableringens halvmättnad per cell i stället för per frö; bitlik | prestanda, P8 | **klart**, se nedan — profilen 932 → 810 ms per pass; väggklockan inom bruset, mäts om |
+| ~~0476~~ | sektorperceptet och grannsökningen läser varje djurs egen synvidd i stället för det första djurets | perceptionen | **klart**, se nedan — liten verkan i oppen6: sikten släcker de yttre ringarna |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3134,6 +3134,52 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Varje djur ser till sin egen synvidd (0476)
+
+Dynamikändring, liten rättelse (TODO 6.2). Funnen i 0235.
+
+Sektorperceptet (`_build_sector_percept`) tog grannskapets radie från det
+första djuret i listan och använde den för alla. Grannsökningen
+(`_acquire_neighbours`) hämtade kandidaterna ut till samma radie, kapade
+den egna synvidden under den (`min(r_AP0, r_egen)`) och normerade
+avståndet till den sedda med den. Synvidden är ärftlig i fyra nivåer (7,
+8, 10 och 12 cellbredder) och betald per nivå. I `oppen6` bar en
+tredjedel av djuren nivå 2 eller 3, medan det första djuret oftast hade
+nivå 0.
+
+Nu hämtas grannskapet ut till den största radien bland djuren. I
+sektorperceptet får cellerna bortom djurets egen radie vikten noll, och i
+grannsökningen gäller djurets egen radie som gräns och som normering.
+Grannskapets offsettabell är bredden först. Den mindre radiens tabell och
+siktkedja är därför ett prefix av den största (prövat för 7, 8 och 10 mot
+12), och aggregatet blir detsamma som med djurets egen radie.
+
+**Mätt** (`oppen6`, frö 1–3, 2 160 tick, `runs/p12-python/synsond.py` och
+`sektorsond.py`). Varje runda räknades på samma tillstånd i båda formerna,
+eftersom banorna skiljer sig från första ticken.
+
+```
+                                   frö 1    frö 2    frö 3
+sedda artfränder                    4 003    8 286    3 597
+  bortom det första djurets radie       3        0        0
+sektorperceptet, långsynta djur, rundor  1 325      662    1 121
+  bästa fodersektorn byts            0,1 %    0,5 %    0,3 %
+  bästa faunasektorn byts            6,5 %    2,7 %    0,8 %
+  medel |Δ| foder (mättad, 0–1)    0,0003   0,0008   0,0004
+```
+
+Rättelsen ändrar alltså lite. Sikten genom bladen (0375) släcker de yttre
+ringarna, och den sedda artfränden ligger i median under en cellbredd bort.
+Populationen efter 90 dygn (61/83/54 djur mot 63/87/52 på 0475) ligger
+inom bruset. Invariantsviten godkänd i alla sex körningarna. Takten går
+inte att jämföra, eftersom referensträdet kompilerade numbacachen under
+körningen.
+
+**Förbehåll.** Mätt i `oppen6`, där bladen är täta. I en glesare värld
+eller i ett öppet landskap köper nivån mer. `invariants.fauna_in_range_frac`
+läser fortfarande det första djurets synvidd; det är ett mått, inte
+dynamik, och får en egen rättelse om det behövs.
 
 ### Spridningsskalan per moder och halvmättnaden per cell (0475)
 

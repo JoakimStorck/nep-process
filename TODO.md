@@ -937,7 +937,6 @@ finns i krönikan.
 - Katabolismens behov räknas med `E_labile` och bryter ned 1,85 gånger för
   mycket.
 - Kadavrets energi räknas med förnans konstant.
-- Sektorpercepten läser `ray_len_front` från det första djuret.
 - Ett `cell_idx`-brott i p194, en slot av 1,2 miljoner.
 
 ### 6.3 Faunans kropp och livshistoria (parkerat)

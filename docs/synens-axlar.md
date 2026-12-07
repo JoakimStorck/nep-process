@@ -127,12 +127,19 @@ Nivåerna emellan skalar med strålar × räckvidd.
 **Vad nivån faktiskt köper i dag** är mindre än tabellen säger:
 
 - `n_rays` har ingen läsare utanför den döda strålkoden.
-- Sektorperceptets radie tas från **det första sensande djuret i listan**
-  (`AP0`) och gäller alla. Grannsökningens yttre radie likaså, och den egna
-  synvidden verkar bara som tak under den: `r = min(r_AP0, r_egen)`. Ett djur
-  på nivå 3 ser alltså ofta bara 7 celler. Funnet i 0235, öppen rad.
-- Kvar som verklig skillnad är bruset och, när `AP0` råkar ha längre syn,
-  artfrändernas räckvidd.
+- Sektorperceptet och grannsökningen läser varje djurs **egen** synvidd
+  sedan 0476. Före 0476 togs radien från det första sensande djuret i
+  listan (`AP0`) och gällde alla, med den egna synvidden som tak under den,
+  så att ett djur på nivå 3 ofta bara såg 7 celler. Grannskapet hämtas nu
+  ut till den största radien, och cellerna bortom djurets egen får vikten
+  noll; offsettabellen är bredden först, så aggregatet är detsamma som med
+  djurets egen radie.
+- **Mätt efter 0476** (`oppen6`, tre frön, 90 dygn, på samma tillstånd):
+  nästan inget av det nivån köper syns. Av omkring 3 000 sedda artfränder
+  låg 3 bortom det första djurets radie, och för de långsynta djuren byts
+  sektorperceptets bästa fodersektor i 0,1–0,5 % av rundorna och bästa
+  faunasektor i 0,8–6,5 %. Sikten genom bladen (0375) släcker de yttre
+  ringarna, och djuren går antingen tätt eller långt isär.
 
 Kostnadens härledning vilar alltså på en provtagning (strålar × räckvidd) som
 inte längre är den som görs.
@@ -303,7 +310,7 @@ föda nära (> 0,15)    intervall 3 dygn   (sense_alert_dygn)
 ingenting             intervall 10 dygn  (sense_idle_dygn)
 ```
 
-Räckvidden är i alla lägen djurets egen synvidd, under `AP0`-taket ovan.
+Räckvidden är i alla lägen djurets egen synvidd (utan `AP0`-taket sedan 0476).
 Räckviddstaket `_sense_m_eff` — tre celler så fort föda fanns nära — är
 borttaget i 0235.
 
