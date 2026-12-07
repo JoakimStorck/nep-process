@@ -2891,6 +2891,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0462~~ | grannarnas parningskanal, kurser och häckningsfas läses ur tabellen per kandidat (radernas slotkarta), i stället för ur ordböcker byggda över alla levande djur varje synrunda; `_bearare` som kolumn; bitlik | prestanda, P12 E4d | **klart**, se nedan — 3 000 djur 152,8 → 151,3 ms/tick vid tick 20–50, 208,7 → 203,2 (−2,6 %) vid tick 200–240 |
 | ~~0463~~ | flockens relation som kanttabell (E4d, lagringen): `_flock` och `_flock_sett` i block per rad i faunans tabell med insättningsordningen som löpande tal, vyer med ordbokens metoder; flockminnets flagga, följandets kandidater och par läses ur blocken i svep; bitlik | lagring, P12 E4d | **klart**, se nedan — 3 000 djur 204,4 → 211,9 ms/tick (+3,7 %) vid tick 200–240, före kärnorna |
 | ~~0464~~ | grannarnas flockslinga i kärna över kanttabellen (`flock_karna.py`): affiniteten, var kamraten sågs, kontakten, flockens kurs och häckningsfasens dragning; `_flock_t` som kolumn; bitlik | prestanda, P12 E4d | **klart**, se nedan — 3 000 djur 211,5 → 207,6 ms/tick (−1,8 %), sinnena 31,2 → 25,0 |
+| ~~0465~~ | det hörda ropet i anspråkskärnan: avsändarens affinitet ur flockens kanttabell, ropet som grannminne och sällskapsmål; djuren med ett hört rop går inte längre genom Python (29,2 → 14,9 % av djurticken); bitlik | prestanda, P12 E5 | **klart**, se nedan — 3 000 djur 207,5 → 198,9 ms/tick (−4,1 %), beslutet 51,3 → 38,9 |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3127,6 +3128,49 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Det hörda ropet i anspråkskärnan (0465)
+
+P12, djuren som går genom Python i beslutspasset. Prestanda, bitlik.
+
+**Mätt först.** Efter 0464 gick 29,2 % av djurticken genom
+`_plan_fore_valet` (3 000 djur, tick 200–240). Skälen, ur en omräkning
+av kärnans urval som prövas mot kärnans egen markering:
+
+| skäl | andel av djurticken | ensamt skäl |
+|---|---|---|
+| hört rop (`_hort`) | 15,6 % | 14,2 % |
+| parningsläge | 11,1 % | 9,7 % |
+| självt rovdjur (`hunt_eff ≥ predator_trait_min`) | 2,6 % | 2,4 % |
+| flockminne | 1,9 % | 0,9 % |
+| okänd granne, sektorfälten, grannen ett hot | 0 | 0 |
+
+Planens antagande efter 0464, att flockminnet och ropets uppslag var det
+som återstod, stämde alltså bara för ropet.
+
+**Ändringen.** Ropet låg redan i kolumner (`K_HORT_*`); djuret gick genom
+Python bara för att kontakten slår upp avsändarens affinitet i `_flock`.
+Kärnan gör nu det `_plan_fore_valet` gör med ropet:
+- kontakten: avsändarens affinitet ur kanttabellen (första platsen med
+  id:t, som vyns `get`), noll om kanten inte finns i `_flock`;
+- ropet glöms när djuret ser en artfrände;
+- för det sällskapliga djuret (`sociability > 0,5`) som inte ser någon:
+  ropet som grannminne åt flocken (bäring, avstånd mot synvidden, ingen
+  kurs, full tillit), och glömt när djuret är inom en cell från platsen;
+- sällskapets mål är ropets plats när djuret inte ser någon.
+Flockminnets villkor i urvalet är oförändrat och täcker de fall där ropet
+glöms och minnet slås upp i stället.
+
+**Prövat.** `anspravkkoll.py`: `oppen6` 2 280 djurtick (kärnan 1 943,
+förut omkring 1 700) och 3 000 djur 18 659 djurtick (kärnan 15 985), inga
+fel; 17 667 av kärnans djurtick hade ett hört rop. Bitprovet noll
+skillnad i fyra scenarier mot 0464; sluttillståndet och pop- och
+livsloggen lika.
+
+**Utfall** (3 000 djur, tick 200–240, mot 0464 växelvis två omgångar):
+207,5 → 198,9 ms per tick (−4,1 %), beslutspasset 51,3 → 38,9 ms. Genom
+Python går nu 14,9 %: parningsläget 11,1 %, självt rovdjur 2,6 %,
+flockminnet 1,9 %.
 
 ### Grannarnas flockslinga i kärna (0464)
 

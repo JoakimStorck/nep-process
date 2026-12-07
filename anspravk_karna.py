@@ -9,8 +9,6 @@ pekar ut de andra (`SPEC`), som passet låter gå genom
 
 Ett djur går genom Python när något av det här gäller:
 - det är i parningsläge (`last_mate_terms` är en ordbok);
-- det har ett hört rop i minnet (`_hort`; affiniteten slås upp i flockens
-  ordbok);
 - det ser en artfrände som kan vara hot eller byte, eller som inte är
   med i passet;
 - det har ett flockminne (`_flock_sett`) och ser ingen artfrände eller
@@ -20,8 +18,13 @@ Ett djur går genom Python när något av det här gäller:
 Urvalet görs innan något skrivs, så att ett djur aldrig räknas halvvägs.
 Det får vara för stort, aldrig för litet.
 
+Det hörda ropet (`_hort`) räknas här sedan 0465: avsändarens affinitet
+slås upp i flockens kanttabell (`FB_ID`, `FB_W`, `FB_OF`), ropet blir
+grannminne åt flocken och mål åt sällskapet, och det glöms när djuret ser
+en artfrände eller når platsen.
+
 Kärnan skriver det `_plan_fore_valet` skriver: grannminnet (`_nb_mem`),
-sällskapsbehovet och `_mate_search`. Kolumner som Python lämnar orörda
+sällskapsbehovet, det hörda ropet och `_mate_search`. Kolumner som Python lämnar orörda
 lämnas orörda här också, så att raderna är lika bit för bit.
 
 Allt kärnan läser kommer som argument: kolumnernas nummer i `Q`,
@@ -47,8 +50,9 @@ from numba import njit
  Q_SEK_NB, Q_SEK_NC, Q_SEK_NANG, Q_SEK_B, Q_SEK_C, Q_SEK_ANG,
  Q_SVALT, Q_TB,
  Q_VG_N, Q_VG_X, Q_VG_Y,
- Q_SS_N, Q_SS_CX, Q_SS_CY, Q_SS_HX, Q_SS_HY) = range(41)
-NQ = 41
+ Q_SS_N, Q_SS_CX, Q_SS_CY, Q_SS_HX, Q_SS_HY,
+ Q_HORT_X, Q_HORT_Y, Q_HORT_ID) = range(44)
+NQ = 44
 
 # --- Parametrarna (R) -------------------------------------------------------
 (R_SOC, R_DIET, R_HUNT_EFF, R_HUNT_EXP, R_THREAT_MIN, R_PRED_MIN, R_MEM_LIM,
@@ -176,7 +180,8 @@ def _lagg(A, nA, i, kod, niva, st, baring, tmin, emult):
 
 @njit(cache=True)
 def anspravk_kernel(T, P, rr, Q, R, C, TLOC, HUNGER, BAL, IDS, MM, FM,
-                    s_alive, s_kind, s_id, rad_av_slot, A, nA, SPEC):
+                    s_alive, s_kind, s_id, rad_av_slot, A, nA, SPEC,
+                    FB_ID, FB_W, FB_OF):
     """
     Anspråken för djuren på raderna `rr` (se modulens text).
 
@@ -185,7 +190,9 @@ def anspravk_kernel(T, P, rr, Q, R, C, TLOC, HUNGER, BAL, IDS, MM, FM,
     djurens id, `MM` parningsläget och `FM` om djuret har ett flockminne
     (`_flock_sett` och `_flock` båda icke-tomma). `s_alive`, `s_kind` och
     `s_id` är storens arrayer och `rad_av_slot` raden för djuret i en slot
-    (−1 om sloten inte hör till ett djur i passet).
+    (−1 om sloten inte hör till ett djur i passet). `FB_ID`, `FB_W` och
+    `FB_OF` är flockens kanttabell (`fauna_tabell.Flockblock`): id, affinitet
+    och ordningstalet i `_flock` (0 = kanten finns inte där).
 
     Skriver anspråken i `A` (djur × anspråk × fält) med antalet i `nA`, och
     `SPEC[i] = True` för de djur som ska gå genom `_plan_fore_valet`; för
@@ -233,7 +240,7 @@ def anspravk_kernel(T, P, rr, Q, R, C, TLOC, HUNGER, BAL, IDS, MM, FM,
         nb_ = np.int64(T[r, Q[Q_SEK_NB]])
         nc_ = np.int64(T[r, Q[Q_SEK_NC]])
         na_ = np.int64(T[r, Q[Q_SEK_NANG]])
-        sp = okand or MM[i] or T[r, Q[Q_HORT_FINNS]] != 0.0
+        sp = okand or MM[i]
         if nb_ < 0 or nc_ < 0 or na_ < 0:
             sp = True
         if nb_ > 0 and nc_ > 0 and na_ > 0 and (nc_ != nb_ or na_ < nb_):
@@ -271,7 +278,20 @@ def anspravk_kernel(T, P, rr, Q, R, C, TLOC, HUNGER, BAL, IDS, MM, FM,
                 T[r, Q[Q_NB_ALDER]] = alder
 
         # --- Sällskapsbehovet (0382) -----------------------------------------
+        # Kontakten: de djuret såg, och den det senast hörde ropa
+        # (`_flock.get(id, 0.0)`: första platsen med id:t, och dess affinitet
+        # om kanten finns i `_flock`).
         kont = T[r, Q[Q_SALL_K]] if sall_finns else 0.0
+        hort = T[r, Q[Q_HORT_FINNS]] != 0.0
+        if hort:
+            hid = np.int64(T[r, Q[Q_HORT_ID]])
+            wf = 0.0
+            for j in range(FB_ID.shape[1]):
+                if FB_ID[r, j] == hid:
+                    if FB_OF[r, j] > 0:
+                        wf = FB_W[r, j]
+                    break
+            kont += wf
         und = 1.0 - _pmin(1.0, kont)
         beh = T[r, Q[Q_SBEHOV]]
         if math.isnan(beh):
@@ -287,7 +307,29 @@ def anspravk_kernel(T, P, rr, Q, R, C, TLOC, HUNGER, BAL, IDS, MM, FM,
         nb_d = 0.0
         nb_h = 0.0
         nb_trust = 0.0
-        if det < 0 and T[r, Q[Q_NB_FINNS]] != 0.0 and mem_lim > 0.0:
+        # Det hörda ropet (`_hort_anspravk`, 0376): glöms när djuret ser en
+        # artfrände; annars, för det sällskapliga, riktning och avstånd till
+        # platsen, utan kurs och med full tillit, och glömt inom en cell.
+        if det >= 0:
+            if hort:
+                T[r, Q[Q_HORT_FINNS]] = 0.0
+                hort = False
+        elif soc > 0.5 and hort:
+            dxm = T[r, Q[Q_HORT_X]] - x
+            dym = T[r, Q[Q_HORT_Y]] - y
+            dm = _hypot(dxm, dym)
+            if dm <= 1.0:
+                T[r, Q[Q_HORT_FINNS]] = 0.0
+                hort = False
+            else:
+                rf = P[r, R[R_RF]]
+                nb = True
+                nb_a = math.atan2(dym, dxm)
+                nb_d = dm / _pmax(rf, 1e-9)
+                nb_h = math.nan
+                nb_trust = 1.0
+        if (det < 0 and not nb and T[r, Q[Q_NB_FINNS]] != 0.0
+                and mem_lim > 0.0):
             dxm = T[r, Q[Q_NB_X]] - x
             dym = T[r, Q[Q_NB_Y]] - y
             dm = _hypot(dxm, dym)
@@ -459,9 +501,14 @@ def anspravk_kernel(T, P, rr, Q, R, C, TLOC, HUNGER, BAL, IDS, MM, FM,
         # --- Sällskapet (`_sallskap_anspravk`) -------------------------------
         sb = 2.0 * soc - 1.0
         st = beh * sb
-        if not st <= 0.0 and sall_finns:
-            dxm = T[r, Q[Q_SALL_X]] - x
-            dym = T[r, Q[Q_SALL_Y]] - y
+        # Målet: de djuret ser, annars platsen för ropet det hörde.
+        if not st <= 0.0 and (sall_finns or hort):
+            if sall_finns:
+                dxm = T[r, Q[Q_SALL_X]] - x
+                dym = T[r, Q[Q_SALL_Y]] - y
+            else:
+                dxm = T[r, Q[Q_HORT_X]] - x
+                dym = T[r, Q[Q_HORT_Y]] - y
             if not _hypot(dxm, dym) * LU <= BAL[i]:
                 baring = math.atan2(dym, dxm)
                 bias = _clamp(_signed_angle(baring - head) / math.pi, -1.0, 1.0)

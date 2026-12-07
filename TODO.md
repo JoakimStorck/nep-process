@@ -791,10 +791,11 @@ och med sluttillståndet bitvis.
    0462 (−1 till −2,6 %). Mätt efter: flockens ordböcker kostar omkring
    3 ms per tick av 205, så E4d är förberedelse för E5, inte fart.
    Flockens relation som kanttabell, 0463 (lagringen, +3,7 %);
-   grannarnas flockslinga i kärna, 0464 (−1,8 %). Nästa: flockminnet och
-   ropets uppslag för djuren som går genom Python i beslutspasset.
-   *Nästa (förslag):* resten av sinnespasset (grannarna, synrundan för
-   de 6 % och sektorpercepten), sedan E4d och
+   grannarnas flockslinga i kärna, 0464 (−1,8 %). Djuren som går genom
+   Python i beslutspasset, mätt per skäl efter 0464: hört rop 15,6 %,
+   parningsläge 11,1 %, självt rovdjur 2,6 %, flockminne 1,9 %. Ropet i
+   kärnan, 0465 (29,2 → 14,9 %, −4,1 %). *Nästa:* parningsläget, sedan
+   resten av sinnespasset (grannarna, synrundan och sektorpercepten) och
    budgetens mål (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger

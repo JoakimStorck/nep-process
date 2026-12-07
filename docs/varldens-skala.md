@@ -1490,6 +1490,11 @@ Nästa steg i ordning:
    (`population.FLOCK_I_KARNA`), `runs/takter/flockkoll.py` jämför. −1,8 %
    med 3 000 djur, sinnespasset 31,2 → 25,0 ms. Blocket vidgas bara för
    nya kamrater: ett bredare block gjorde varje svep över kanterna dyrare.
+   **Det hörda ropet i anspråkskärnan** (*Byggt* 0465): avsändarens
+   affinitet ur kanttabellen, ropet som grannminne och sällskapsmål.
+   Djuren genom Python i beslutspasset 29,2 → 14,9 % av djurticken;
+   −4,1 % med 3 000 djur. Kvar: parningsläget (11,1 %), självt rovdjur
+   (2,6 %), flockminnet (1,9 %).
 
 **Läget 7 december** — *Mätt* (3 000 grundare i `oppen6-256`, 3 063
 djur, `runs/takter/passtid.py`, efter 0457, 30 tick efter 20 tick

@@ -619,7 +619,9 @@ for _q, _k in (
         (ak.Q_VG_Y, _ft_mod.K_VG_Y),
         (ak.Q_SS_N, _ft_mod.K_SS_N), (ak.Q_SS_CX, _ft_mod.K_SS_CX),
         (ak.Q_SS_CY, _ft_mod.K_SS_CY), (ak.Q_SS_HX, _ft_mod.K_SS_HX),
-        (ak.Q_SS_HY, _ft_mod.K_SS_HY)):
+        (ak.Q_SS_HY, _ft_mod.K_SS_HY),
+        (ak.Q_HORT_X, _ft_mod.K_HORT_X), (ak.Q_HORT_Y, _ft_mod.K_HORT_Y),
+        (ak.Q_HORT_ID, _ft_mod.K_HORT_ID)):
     _ANSP_Q[_q] = _k
 del _q, _k
 assert (bk.X_REF, bk.X_HIND, bk.X_VIKT, bk.X_MARG, bk.X_RACK, bk.X_NPROV,
@@ -6815,7 +6817,8 @@ class Population:
                 FT, P, rr, _ANSP_Q, _ANSP_R, C, tloc, hunger, BAL, IDS, MM, FM,
                 np.ascontiguousarray(st.alive[:ns], dtype=np.bool_),
                 np.ascontiguousarray(st.kind[:ns]),
-                np.ascontiguousarray(st.id[:ns]), rad_av_slot, A, nA, SPEC)
+                np.ascontiguousarray(st.id[:ns]), rad_av_slot, A, nA, SPEC,
+                _FB.ID, _FB.W, _FB.OF)
         KOD = bk.KOD
         tl = tloc.tolist()
         hl = hunger.tolist()
