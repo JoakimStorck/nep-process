@@ -183,8 +183,9 @@ inga vikter per cell.
 
    Görs efter P2–P3, eftersom de flyttar jämvikten.
 
-Hör hit: `flora.plantmassa` i scenariot har ingen läsare, och 23 % av de
-sådda plantorna svälter ihjäl vid första ticken.
+Hör hit: med jämviktsstarten dör 4,5 % av de sådda plantorna första
+ticken (mätt i 0467; 23 % gällde den gamla sådden). `flora.plantmassa` har
+en läsare sedan 0467.
 
 ### P2. Vattnet i millimeter (`docs/geologin-och-vattnet.md` 7.1a–b)
 
@@ -796,7 +797,8 @@ och med sluttillståndet bitvis.
    parningsläge 11,1 %, självt rovdjur 2,6 %, flockminne 1,9 %. Ropet i
    kärnan, 0465 (29,2 → 14,9 %, −4,1 %). Parningsläget i kärnan, 0466
    (14,9 → 4,4 %, −6,0 %); kvar genom Python: självt rovdjur 2,6 %,
-   flockminnet 1,9 %. *Nästa:* resten av sinnespasset (grannarna, synrundan och sektorpercepten) och
+   flockminnet 1,9 %, tillsammans 4,6 ms per tick av 189 (mätt efter
+   0466; väntar, högst omkring 2 %). *Nästa:* resten av sinnespasset (grannarna, synrundan och sektorpercepten) och
    budgetens mål (ordningen i `docs/varldens-skala.md` 2.5, "Tabellen"). Det äldre
    beslutet: *arrayerna är målet*, för större världar (R = 591 ger 10⁴–10⁵ djur). I
    steg, efter kärnorna, eftersom läsningen genom store är tre gånger
@@ -842,7 +844,7 @@ finns i krönikan.
 ### 6.1 Hör till ett paket
 
 - P1: världen skapas överfull, och transienten är 200–300 månader; sådden
-  skapar plantor som inte bär sig; `flora.plantmassa` saknar läsare.
+  skapar plantor som inte bär sig (4,5 % med jämviktsstarten, 0467).
 - P2–P3: *klara (0275–0279).* Produktionen saknar fortfarande årstid, och
   orsaken är kolets saknade temperaturgrind under P6 (mätt i 0279). ET₀ ur
   modellens klimat blir 865 mm mot 736–779 med CRU:s, eftersom modellens

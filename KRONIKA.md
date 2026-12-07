@@ -2893,6 +2893,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0464~~ | grannarnas flockslinga i kärna över kanttabellen (`flock_karna.py`): affiniteten, var kamraten sågs, kontakten, flockens kurs och häckningsfasens dragning; `_flock_t` som kolumn; bitlik | prestanda, P12 E4d | **klart**, se nedan — 3 000 djur 211,5 → 207,6 ms/tick (−1,8 %), sinnena 31,2 → 25,0 |
 | ~~0465~~ | det hörda ropet i anspråkskärnan: avsändarens affinitet ur flockens kanttabell, ropet som grannminne och sällskapsmål; djuren med ett hört rop går inte längre genom Python (29,2 → 14,9 % av djurticken); bitlik | prestanda, P12 E5 | **klart**, se nedan — 3 000 djur 207,5 → 198,9 ms/tick (−4,1 %), beslutet 51,3 → 38,9 |
 | ~~0466~~ | parningsläget i anspråkskärnan: partnern ur synrundan, driften gånger närheten, `_mate_search`, och parningstermerna i en array som passet gör till `last_mate_terms`; genom Python 14,9 → 4,4 % av djurticken; bitlik | prestanda, P12 E5 | **klart**, se nedan — 3 000 djur 201,0 → 188,8 ms/tick (−6,0 %), beslutet 39,5 → 28,7 |
+| ~~0467~~ | `flora.plantmassa` i scenariot får en läsare: talet förs till `PopParams.flora_init_plant_mass`, och `--flora-plant-mass` vinner; bitlik (alla scenarier anger förvalet) | scenarierna, P1 | **klart**, se nedan — mätt samtidigt: med jämviktsstarten dör 4,5 % av de sådda plantorna första ticken, inte 23 % |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3011,7 +3012,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | 1017 | vattnet som kanal i bilden | ögat | **väntar på 7010** |
 | ~~—~~ | dokument: ett grunddokument per område i `docs/`, tolv dokument arkiverade i `docs/arkiv/`, tabellen i CLAUDE.md | dokumenten | **klart** |
 | — | katabolismens behov räknas med `E_labile` (9,3 MJ/kg, `agent.py:2565`) medan `_catabolize` ger proteinets utbyte: vävnaden bryts ned ~1,85 gånger för mycket och överskottet läggs i glykogenet; svältsignalen och `E_loss_catabolism` blir fel | budgeten | **öppen** — funnen vid revisionen av `docs/metabolismen.md`; verkan på dynamiken omätt |
-| — | `flora.plantmassa` i scenariot har ingen läsare: den förs aldrig till `PopParams.flora_init_plant_mass` (osynligt eftersom alla filer anger förvalet 1,32) | scenarierna | **öppen** — se `docs/scenariers-anatomi.md` |
 | — | scenariofilen skriver tyst över `--dt`, `--width` och `--init_pop`, och överstyrande flaggor hamnar inte i den dumpade `scenario.yaml` | scenarierna | **öppen** — en regel för vem som vinner behövs |
 | — | etableringens trängsel (`flora_crowd`) räknar `Σ min(1, m/B_K)`, anspråket före 0063, medan upptaget delas efter rotarean; docstringen säger att det är samma storhet | floran | **öppen** — se `docs/vaxternas-livscykel.md` §12 |
 | — | florans mutationsklämma är hårdkodad till ±2,5 (`population.py:3435`) medan `traits_clip` är 4,0 sedan 0185; florans axlar pinnar vid 0,076–0,924 av intervallet | floran | **öppen** |
@@ -3130,6 +3130,30 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
 
+### Plantmassan i scenariot får en läsare (0467)
+
+Rättelse, bitlik. Öppen punkt sedan krönikans tabell (P1, "hör hit").
+
+**Felet.** `flora.plantmassa` lästes in i `Scenario` och skrevs i
+sammanfattningsraden, men fördes aldrig till
+`PopParams.flora_init_plant_mass`; bara flaggan `--flora-plant-mass`
+gjorde det. Det märktes inte, eftersom varje scenario anger förvalet 1,32.
+Samma sorts fält utan läsare som `flora.sadd` före sin rättelse.
+
+**Ändringen.** `apply_scenario` för talet vidare. Flaggan vinner, som för
+`--flora-ratio` (`docs/scenariers-anatomi.md` 2.1). Prövat: filens värde
+når parametrarna, och flaggan går före.
+
+**Prövat.** Bitprovet noll skillnad i fyra scenarier mot 0466. Talet läses
+bara av den gamla sådden (`flora.sadd` som tal); jämviktsstarten tar
+plantornas massor ur skattningens kvantiler.
+
+**Mätt samtidigt** (P1:s andra punkt, att 23 % av de sådda plantorna
+svälter vid första ticken): med jämviktsstarten i
+`oppen6-utan-fauna`, frö 1, dör 715 av 16 023 sådda plantor (4,5 %)
+första ticken och 748 (4,7 %) på 30 tick. Siffran 23 % gällde den gamla
+sådden. Resten hör till jämviktsmodellen (P1 punkt 5).
+
 ### Parningsläget i anspråkskärnan (0466)
 
 P12, djuren som går genom Python i beslutspasset. Prestanda, bitlik.
@@ -3166,6 +3190,11 @@ Python går nu omkring 4,4 %: självt rovdjur 2,6 %, flockminnet 1,9 %.
 **Förbehåll.** Parningsanspråk med partner är sällsynta (20 av 24 878
 prövade djurtick), så den grenen är prövad på få fall; bitprovet täcker
 banan i fyra scenarier.
+
+**Mätt efter.** Det som går genom `_plan_fore_valet` kostar 4,6 ms per
+tick av 189 (2,4 %): 141 djur à 32 µs. Resten är jaktens och hotets
+bedömning (`attack_score`) och flockminnets strykning; en kärna för dem
+kan ge högst omkring 2 % och väntar.
 
 ### Det hörda ropet i anspråkskärnan (0465)
 

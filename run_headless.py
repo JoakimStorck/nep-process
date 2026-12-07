@@ -1231,6 +1231,11 @@ def build_population(a: argparse.Namespace, seed: int, hub=None) -> Population:
         PP.flora_init_mass_ratio = float(a.flora_ratio)
     if getattr(a, "flora_plant_mass", None) is not None:
         PP.flora_init_plant_mass = float(a.flora_plant_mass)
+    elif getattr(a, "_scenario", None) is not None:
+        # `flora.plantmassa` hade ingen läsare (0467): bara flaggan förde
+        # talet vidare, och det märktes inte eftersom varje scenario anger
+        # förvalet. Flaggan vinner, som för `--flora-ratio`.
+        PP.flora_init_plant_mass = float(a._scenario.flora.plantmassa)
     if getattr(a, "sociability_init", None) is not None:
         PP.sociability_init = float(a.sociability_init)
     if getattr(a, "sociability_init_sd", None) is not None:

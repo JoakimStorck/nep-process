@@ -74,12 +74,13 @@ bördigheten är antaget, inte mätt.
 måltotal i kg. Sådden låg tidigare som en regel i koden och bytte gren beroende
 på om faunan var insatt än (0130).
 
-`plantmassa` är tänkt som medelmassan per planta, så att **antalet faller ut**
-ur måltotalen delat med den. **Fältet har ingen läsare.** Det skrivs i
-sammanfattningsraden men förs aldrig till `PopParams.flora_init_plant_mass`;
-bara flaggan `--flora-plant-mass` gör det. Att det inte märkts beror på att
-varje scenario anger 1,32, som är förvalet i `PopParams`. Samma fel som
-`flora.sadd` hade innan det fick en läsare.
+`plantmassa` är medelmassan per planta i den gamla sådden (`sadd` som
+tal), så att **antalet faller ut** ur måltotalen delat med den.
+Jämviktsstarten läser den inte; plantornas massor kommer ur skattningens
+kvantiler. *Rättat i 0467:* fältet hade ingen läsare och fördes aldrig
+till `PopParams.flora_init_plant_mass`, vilket inte märktes eftersom varje
+scenario anger förvalet 1,32. Nu läses det, och `--flora-plant-mass`
+vinner.
 
 ### `fauna` — vilka som släpps in, var och när
 
@@ -141,8 +142,9 @@ adaptiv. Alla scenarier utom `geo`-filerna sätter `sociability: 0.8`.
   `--fauna-at`, `--fauna-spawn-radius`, `--sociability-init`,
   `--sociability-init-sd`.
 - **Bara på kommandoraden:** `--nutrient-loss-frac`, `--uptake-rate`,
-  `--sense-idle`, `--sense-alert`, `--flora-ratio` — och i praktiken
-  `--flora-plant-mass`, eftersom `flora.plantmassa` inte läses.
+  `--sense-idle`, `--sense-alert`, `--flora-ratio`.
+- **Flaggan vinner över filen** sedan 0467: `--flora-plant-mass` över
+  `flora.plantmassa`.
 
 **Överstyrningen hamnar inte i den dumpade filen.** `scenario.yaml` i en
 körningskatalog är filen som den lästes, inte utgångsläget som kördes; den
@@ -274,7 +276,7 @@ torusens scenarier (3.0).
 | mätpunkt | målvärde | status |
 |---|---|---|
 | okända nycklar | fel på varje nivå | håller |
-| fält utan läsare | inga | **`flora.plantmassa`** |
+| fält utan läsare | inga | håller (`flora.plantmassa` läst sedan 0467) |
 | `dt` utskriven | alla scenarier | båda de gällande (0367) |
 | dumpad fil = kört utgångsläge | alltid | **nej**, flaggor saknas i `scenario.yaml` |
 | samma regel för fil mot flagga | en regel | **nej**, tre (§2.1) |
