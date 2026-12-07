@@ -1370,7 +1370,7 @@ kväve med massan per fraktion och påverkar inte förrådets form.
 lägger in genom `excrete_cells`, `excrete_at` och `add_carcass`, som får ett
 kväveargument.
 
-### 7.11 Jordarten per cell: tabellen och kartan — strukturen *Byggd i 0494*, kurvan *Förslag* (7 december)
+### 7.11 Jordarten per cell: tabellen och kartan — strukturen *Byggd i 0494*, kurvan *Byggd i 0495*, groningens summor *Byggda i 0501* (7 december)
 
 Användaren 7 december: världen ska kunna täckas av olika slags jord, även om
 modellen i dag bara har en. Jordarten behövs nu för att räkna groningens
@@ -1437,10 +1437,22 @@ jorden, eftersom det bara finns ett värde att välja.
 **Kurvan (0495).** `jordar.VanGenuchten` räknar θ(ψ), ψ(θ), fältkapaciteten
 (Assouline & Or ekv. 2) och Ψ för ytskiktet och rotzonen. Den stämmer med
 Assoulines tabell 2 inom 0,8 %, skillnaden kommer ur avrundningen av α.
-`dagens` bär kurvan `GILAT`. Den läses ännu bara av mätningen (floran 10.13,
-J2); groningen blir den första läsaren i simuleringen. Att härleda talen ur kurvan i
-stället (TEW 18,9, och TAW 150 vid Zr = 0,92 m) är en egen
-dynamikändring.
+`dagens` bär kurvan `GILAT`. Att härleda talen ur kurvan i stället (TEW
+18,9, och TAW 150 vid Zr = 0,92 m) är en egen dynamikändring.
+
+**Groningens summor, världens fält (0501).** Groningen är kurvans första
+läsare i simuleringen. Ytans Ψ slås upp i en förräknad tabell per jordart
+över D/TEW (`jordar.ytans_psi_tabell`, 257 punkter; −0,04 MPa vid
+fältkapacitet, −0,15 vid halva TEW, −46 vid full TEW). Varje timme lägger
+markpassets kärna `hydro.groningens_summor` till två fält som världen äger
+och ensam skriver:
+- `World.groning_summa[k, c]` += (Ψ_yta − ψ_k)(T − Tb) · Δt för tolv
+  trösklar ψ_k (−0,1 till −2,85 MPa) när Ψ_yta > ψ_k och T > Tb = 6 °C;
+- `World.mognad_summa[c]` += (T − T_L) · Δt över T_L = 10 °C.
+
+T är luftens temperatur med cellens förskjutning. En cell under vatten har
+Ψ = 0. Summorna nollställs aldrig; fröbanken läser skillnaden mot sina egna
+förra värden (floran 4).
 
 **Vad som inte görs nu:**
 - genomsläppligheten Ks per jordart för perkolationen och avrinningen;

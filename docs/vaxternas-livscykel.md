@@ -378,7 +378,11 @@ Frigöringshöjd ur vuxenmassan, apparat vars massa växer brantare än sin area
 Korrelationen "stora frön faller nära" kodas inte in; syndromet ska uppstå ur
 kostnaderna om de är rätt.
 
-**Etableringen** dras innan sloten allokeras:
+**Paketen landar i fröbanken** (0501), inte direkt som plantor. Modern
+betalar fröna när hon sår; ingen massa går till förnan vid landningen.
+Etableringen sker när fröet har grott (nedan).
+
+**Etableringen** dras för de grodda innan sloten allokeras:
 
 ```
 förråd  = fröets massa · (1 − apparat)
@@ -389,15 +393,157 @@ trängsel = Σ min(1, m / B_K) i målcellen
 
 Hillexponent 2 ger ett inre optimum för fröstorleken exakt vid `h` (Smith &
 Fretwell 1974). Att `h` växer med trängseln låter stora frön vinna där det är
-trångt och små där det är öppet. Antalet som etablerar sig ur ett paket är
-`binomial(frön i paketet, p)`. Frön som inte etablerar sig blir förna i
-paketets cell med `s = 0,15`. Det finns ingen fröbank.
+trångt och små där det är öppet. Antalet som etablerar sig ur en plats i
+banken är `binomial(grodda, p)`, med fröets massa ur platsen och
+vingandelen ur moderns rad. Grodda frön som inte etablerar sig blir förna i
+cellen med `s = 0,15`.
 
 **Avkomman** är asexuell: moderns traits muterade med `σ = 0,05`, `p = 0,10`
 och klämma `±4,0` i logitrymden (genetikens `traits_clip`, som faunans, sedan
 0482; före den `±2,5`). Plantan startar med fröets hela massa och
 rotandel `ρ`; skillnaden i näringsinnehåll mot det betalda regleras mot
-målcellen.
+målcellen. Generationstiden räknas från moderns fröfall (radens `r_fodd`).
+
+### 4.1 Fröbanken och groningen — *Byggt i 0501*
+
+`frobank.py` (klassen `Frobank` och dess numba-kärnor), världens summor i
+`hydro.groningens_summor` (geologin 7.11), anropen i
+`Population._dispersal_system_flora` och `_frobankens_vecka`. Designen och
+källorna står i 10.13; utredningen av sammanslagningen i
+`rapporter/2026-12-07-frobankens-sammanslagning.md`.
+
+**Ägarskap.** Världen äger tröskelsummorna och mognadssumman och skriver
+dem varje timme. Banken äger sina arrayer och skrivs bara av florapasset,
+i veckotakt. Den läser världens summor som skillnad mot sina egna förra
+värden.
+
+**Arrayerna**, täta över celler × kullar × platser:
+
+| array | form | innehåll |
+|---|---|---|
+| `n` | cell × kull × S | antal frön på platsen (int32) |
+| `mor` | cell × kull × S | moderns rad, −1 för tom plats |
+| `m` | cell × kull × S | platsens frömassa, kg |
+| `f` | cell × kull × S | andelen av platsens frön som grott (F_förra) |
+| `theta` | cell × kull × 12 | groningens progress per tröskel ψ_k |
+| `mognad` | cell × kull | efterkantsmognaden, °C·dygn över T_L |
+
+- **Kullarna:** tolv månadskullar i en ring och tre årsklasser (1, 2 och
+  3+ år). Vid varje månadsskifte slås den kull som ska ta emot månadens
+  frön ihop med första årsklassen; vid årsskiftet 2 → 3+ och 1 → 2.
+  Progress och mognad vägs med fröantalen.
+- **S = 5 platser** per cell och kull (`flora.frobank_platser`).
+- **Moderns rad** är en kopia av generna och de tal fröna bär: frömassa,
+  vingandel, Ψb50, årets överlevnad och fröfallets tid. Raden frigörs när
+  ingen plats pekar på den.
+
+**Sammanslagningen (regel D).** Ett paket från samma moder läggs till hennes
+plats; annars tar det en ledig plats. Är platserna fulla väljs en plats
+slumpvis, och den tar paketets genotyp med sannolikheten
+`m_nytt / (m_gammal + m_nytt)`. Antalet räknas om ur massan: `x = M / m_w`
+med vinnarens frömassa `m_w`, och `n = golv(x) + Bernoulli(x − golv(x))`.
+Ett frö väger `M / n`.
+- Väntevärdet: E[n] per genotyp = nᵢ, eftersom P(i) · M / mᵢ = nᵢ. Massan
+  är exakt. Blir n noll går massan till förna i cellen.
+- Det är weighted ensembles kombination (Zhang m.fl. 2010 s. 7,
+  `refs/inkommande/zhang-2010.pdf`) med massan som vikt. Villkoret är Doucs
+  (2005 ekv. 3, `refs/inkommande/douc-2005.pdf`). Härledningen med massan
+  som vikt är vår egen.
+- Driften är en koalescent med Σwᵢ² per sammanslagning (Koskela m.fl. 2020
+  Remark 3, `refs/inkommande/koskela-2020.pdf`). S avgör den, inte
+  väntevärdet.
+- *Falsifierat 7 december:* vinnaren efter antal med platsens medelmassa.
+  Små frön fick de stora frönas förråd; frömassans median föll från 55 till
+  17 g på 40 år, och syntetiskt fick de minsta fröna 2,2–2,5 gånger så
+  många etablerade som utan sammanslagning, de största 0,21 gånger.
+- Andelen grodda `f` vägs med antalen och läses sedan med vinnarens Ψb50.
+  Det är ungefärligt och inte mätt.
+
+**Veckan**, i florapasset före spridningen:
+1. **Kullarnas ålder** (rotationen ovan) och städningen av raderna.
+2. **Progressen.** Dvalan per cell och kull är
+   `δ = max(0, δ0 − DLR · mognad)` (Bair m.fl. 2006 ekv. 5–6). Veckans
+   tillskott vid tröskel ψ_k är världens tillskott vid ψ_k + δ, linjärt
+   interpolerat i rutnätet.
+3. **Dödligheten:** `binomial(n, 1 − s_år^(Δt/år))`. De dödas massa blir
+   förna i cellen med fröets strukturandel.
+4. **Groningen.** ψ* är den högsta tröskeln där `theta ≥ θHT`,
+   interpolerad. Andelen grodda är `F = Φ((ψ* − Ψb50)/σ)` med `math.erf`,
+   och nya groningar `binomial(kvar, (F − f)/(1 − f))`.
+5. **Etableringen** av de grodda (avsnitt 4 ovan). Vinnarna får moderns
+   gener muterade och en slumpvis plats i cellen.
+
+**Årets överlevnad** följer fröets form och massa (beslut 3b):
+
+```
+logit(s_år) = 1,735 − 7,6 · (vinge − 0,245) − 0,127 · (ln m + 4,58)
+```
+
+Kalibrerad konstant (`phenotype.frobank_overlevnad_ar`): nivån och
+spännvidden ur Saatkamp m.fl. 2009 (median 0,85, p10 0,58, p90 0,96),
+formen ur Thompson m.fl. 1993 (platta och avlånga frön består inte), över
+grundarnas spridning i vinge och massa.
+
+**Groningens tal** (beslut 8; Ψb50 ärftligt, resten gemensamt):
+
+| tal | värde | källa |
+|---|---|---|
+| Tb | 6 °C | Dürr m.fl. 2015, öppna data (PANGAEA 829536): median 6,4 °C, p10 1,0, p90 13,0 för träd, foder och vilda arter (n = 181) |
+| θHT | 40 MPa·°C·d | Meyer & Allen 2009 tabell 1, *Bromus tectorum*: 22–52, median 39 (sex samlingar). Dürr: \|Ψb\| · TT50 median 66 (n = 13) |
+| σ | 0,3 MPa | Meyer & Allen 2009 tabell 1: 0,31–0,60, median 0,32. Bradford fig. 3: 0,2 som exempel. Finch-Savage s. 517: σ ändras lite, dvalan flyttar Ψb50 |
+| Ψb50, mogna frön | ärftligt, −2,0 till −0,4 MPa (locus 43, `phenotype.flora_grobas_cols`); grundarna kring −1,2 | intervallet: Dürr p10–p90 (−2,0 och −0,5, n = 37). Grundarna: *B. tectorum* −0,81 till −1,27 (Meyer & Allen tabell 1); Dürr median −1,5 |
+| δ0, dvalan vid fröfallet | 1,0 MPa | Meyer & Allen tabell 1, 10/20 °C: Ψb50 från −0,15–+0,12 vid skörden till −1,1–−1,2 som moget |
+| DLR, mognadens takt | 0,006 MPa per °C·vecka | Meyer & Allen tabell 2: 0,0052–0,0064 |
+| T_L, mognadens bastemperatur | 10 °C | Meyer & Allen tabell 2: 7 och 13 |
+| trösklarna ψ_k | tolv, −0,1 till −2,85 MPa var 0,25 MPa | täcker Ψb50 ± 2σ |
+| k, dvalan under bladverk | 0 | beslut 4; källorna i `refs/README.md` §17 |
+
+Locus 43 var reserverat och är nu Ψb50; genomets längd och grundarnas
+dragningar är oförändrade. Mognaden räknas på bara temperaturen; ytskiktet
+når inte de torra värden (−400 till −150 MPa) som Bair m.fl. mätte på.
+Talen kommer från en vinterannuell; modellens plantor är fleråriga.
+
+**Budgeten.** Bankens massa gånger fröets näringshalt är en pool i
+invariantsvitens näringsbalans (`in_frobank`). Massan går moderns pool →
+banken → förnan eller plantan. Rökprovet: drift 3e-10.
+
+**Referensvägen för groningen** (`runs/p13-f2/referens.py`): frö för frö
+med dragna Ψb, mot rutnätet och Φ, ett år syntetiskt väder i en cell.
+Veckan då 5 % grott är densamma för Ψb50 −1,6, −1,2 och −0,8, och
+slutandelen skiljer högst 0,002. Under förloppet skiljer det upp till
+0,10 vid Ψb50 = −0,8, där rutnätets steg (0,25) ligger nära σ.
+
+**Mätt, 40 år** i `oppen6-256-utan-fauna`, tre frön, mot F1 (0498):
+medel över fröna, halva spännvidden inom parentes (`runs/p13-f2/analys.py`).
+
+| år | | F1 | F2+G1 |
+|---|---|---|---|
+| 0–10 | plantor | 431 000 (15 000) | 399 000 (13 000) |
+| | etableringar per pass | 915 (13) | 807 (25) |
+| | frömassans median | 27 g (2) | 23 g (2) |
+| 25–40 | plantor | 662 000 (114 000) | 622 000 (111 000) |
+| | etableringar per pass | 1 720 (413) | 1 542 (307) |
+| | frömassans median | 55 g (8) | 49 g (7) |
+| | floramassa | 1 215 t | 1 181 t |
+
+- Banken: 28 miljoner frön (32 t) år 0–10, 35 miljoner (37 t) år 25–40;
+  1,1–1,5 miljoner grodda per veckopass. 70 000–138 000 moderrader vid
+  år 40.
+- Ψb50:s median flyttar från −1,23 till −1,25 MPa.
+- Under de första tio åren är skillnaden mot F1 större än spännvidden:
+  8 % färre plantor, 12 % färre etableringar och 16 % mindre frön. Det
+  passar med att fröna väntar i banken och dör där, och att små frön
+  överlever längre i banken (Thompsons form), men de två är inte skilda åt.
+  År 25–40 ligger allt inom spännvidden.
+- Tiden: 40 år tog 1 150–1 350 s mot 994 s för F1, tre körningar
+  samtidigt på en belastad maskin.
+
+**Öppet:**
+- Frön som landar i sjö eller hav behandlas som på land: under vatten är
+  Ψ = 0, och de gror och prövar etableringen. Så var det före 0501 också;
+  förslaget i 10.13 sade felaktigt att de blev förna.
+- Årsklasserna slår ihop tolv månaders mödrar; hur många som ryms är inte
+  mätt.
 
 ---
 
@@ -2442,7 +2588,8 @@ för en diskussion, och varje del kräver ett beslut innan något byggs.
   högst 448 frön per vecka.
 - **Fröet avgörs samma vecka:** det etablerar sig, eller dör och blir
   förna där det landade (avsnitt 4). Det finns ingen fröbank, ingen
-  groningssäsong och ingen dvala.
+  groningssäsong och ingen dvala. *(Läget före 0501; fröbanken och
+  groningen står i 4.1.)*
 - **Uppmätt i `oppen6-256-utan-fauna`** (sonden till 0490, frö 1):
   under år 2–27 ligger frönas antal per månad mellan 24 % under och 32 %
   över årsmedel. Toppen ligger 9–11 månader efter vårdagjämningen och
@@ -2796,74 +2943,14 @@ Ett paket bär alltså tre tal i stället för ett tröskelvärde per frö.
   - Det mäts mot en referensväg som följer enskilda frön. Den vägen äger
     semantiken, enligt projektets mönster med två vägar.
 
-**Cellsummorna och veckosteget** står under F2 och G1 nedan. De byggs på
-rutnätet av trösklar och fröbankens täta arrayer, inte på den slutna formen
-och inte per paket.
-
-**Fröbanken i täta arrayer** (reviderad 7 december; ersätter kull- och
-pakettabellerna, som växte med mödrar × K × livslängd till omkring 14
-miljoner rader med Saatkamps överlevnad på 0,85 per år).
-
-Inget frö räknas för sig. Av omkring 2 miljoner frön per vecka etablerar sig
-1 000–2 000, och de övriga dör utan genetiskt spår. Generna behövs alltså
-först när ett frö gror och etablerar sig. Fram till dess behöver banken bara
-antal, massa och progress.
-
-| array | form | innehåll |
-|---|---|---|
-| `n` | cell × kull × S | antal frön per genotypplats |
-| `mor` | cell × kull × S | index till en rad med moderns egenskaper |
-| `theta` | cell × kull × K_ψ | groningens progress för varje tröskel ψ_k |
-| `mognad` | cell × kull | efterkantsmognaden |
-
-- **Kull** är årsklasser (0, 1, 2, 3+ år). Efter tre år finns 61 % kvar
-  med en överlevnad på 0,85 per år, så den äldsta klassen samlar resten.
-- **S = 5 platser** per cell och kull (användaren 7 december). S är en
-  parameter i scenariofilen och kan ändras om biologin behöver mer
-  mångfald lokalt.
-- **Viktad sampling.** Ett paket som landar i en cell vars platser är
-  fulla tar en plats med sannolikheten n_nytt/(N_gammalt + n_nytt), och
-  antalet läggs till. En slumpvis vald plats är då en slumpvis vald fröets
-  genotyp, i väntevärde exakt.
-  - Mångfalden i populationen begränsas inte: banken rymmer celler ×
-    kullar × S genotyper.
-  - Den lokala mångfalden begränsas: två ovanliga genotyper ur samma cell
-    och kull kan sällan båda etablera sig.
-  - Urvalet på groningens egenskaper får en drift som minskar som 1/√S.
-- **Progressen är cellens och kullens.** Med gemensamt Tb beror θ_k bara
-  på vädret i cellen sedan fröfallet och på dvalan. Genotypen kommer in när
-  andelen som grott räknas, genom sitt Ψb50.
-- **Moderns egenskaper** kopieras till en rad per moder och fröfall,
-  eftersom hennes plats kan återanvändas (princip 5). Mutationen sker som i
-  dag, vid etableringen och bara för vinnarna.
-- **Veckosvepen** går över de täta arrayerna med numpy eller numba:
-  dödligheten (binomial per plats), groningen och etableringsförsöken. Ingen
-  kompaktering, ingen Python-loop.
-- **Fröbankens massa** (kol och näring) är en pool i budgeten och ska in i
-  invariantsviten.
-- **Minne vid 256²**, omkring 50 000 landceller, fyra kullar, S = 5 och
-  K_ψ = 8: räknare och index 8 MB, progress 6 MB. Moderns egenskaper tar
-  144 byte per moder och fröfall och bestäms av hur många mödrar som har
-  frön i banken. Talen är uppskattade och ska mätas.
+**Fröbanken och groningen (F2 och G1)** är byggda i 0501 och står i
+avsnitt 4.1: täta arrayer [cell, kull, S], cellsummor för ett rutnät av
+trösklar, sammanslagningen efter massa (regel D) och groningens tal.
 
 **Fröfallet och spridningen (F1)** är byggt i 0498 och står i avsnitt 4.
 K ändrar hur syskonens öden hänger ihop: spridningen av risken (Venable &
 Brown), syskonkonkurrensen och vilka celler en moders frön väntar i. När
 blomningen (B1) samlar fröfallet prövas K_max = 4 igen.
-
-**Dödligheten i banken (beslut 3b, 7 december)** följer fröets form och
-massa, utan något nytt ärftligt drag. Vingandelen (`apparatus`) ger kortare
-liv: platta och avlånga frön blir inte bestående (Thompson m.fl. 1993).
-Nivån spänner över Saatkamps intervall: årlig överlevnad med median 0,85,
-tionde percentilen 0,58 och nittionde 0,96, över 35 arter (bilagan,
-överlevnaden mellan ett halvt och två och ett halvt år; 3 av 38 arter dog
-helt). Sambandet med massan är svagt i Saatkamps data, r = −0,27 mot log
-massa.
-
-**F2 och G1 byggs tillsammans.** Det som håller banken liten är groningen:
-de flesta frön gror första gynnsamma säsong, och bara de vilande ligger
-kvar. Utan G1 behöver banken en regel för hur frön lämnar den, och den
-regeln vore en protes.
 
 **Blomningen och mognaden som plantans fas:**
 - **Nya fält per planta:** `fas` (vegetativ, blommar, mognar), `ref_G` och
@@ -2904,132 +2991,8 @@ regeln vore en protes.
 7. ~~**Kullarna före B1**~~: *beslutat 7 december:* månadsklasser första
    året och årsklasser därefter, 12 + 3 kullar. När blomningen samlar
    fröfallet kan klasserna glesas.
-8. **Groningens tal:** Ψb50 ärftligt (beslutat 7 december). Talen står i
-   tabellen under F2 och G1 och väntar på användarens granskning.
-
-#### F2 och G1: fröets väg genom banken — *Förslag* (7 december)
-
-F2 är fröbanken och G1 groningen. Här står vad som händer med ett frö från
-att det landar tills det gror, dör eller blir planta, vilka svep som går i
-vilken ordning och vem som skriver vad. Talen som ännu inte är beslutade står
-i listan sist.
-
-**Ägarskap (princip 5).**
-- **Världen** äger tröskelsummorna per cell och är enda skrivaren. Markpassets
-  kärna lägger till dem varje timme.
-- **Fröbanken** äger sina arrayer, i en ny modul `frobank.py` i stil med
-  `fauna_tabell.py`. Den skrivs bara av florapasset i veckotakt.
-- **Moderns rad** skrivs när modern sår och läses när ett frö etablerar sig.
-  Raderna städas när ingen plats i banken pekar på dem.
-
-**1. Världen: tröskelsummorna (timme).** Ett rutnät av K_ψ trösklar ψ_k
-(tolv, se groningens tal nedan). För varje cell och tröskel summeras Bradfords progress för ett
-frö med just den tröskeln:
-
-```
-Θ_k[c] += (Ψ_yta[c] − ψ_k) · (T[c] − Tb) · Δt     när Ψ_yta > ψ_k och T > Tb
-```
-
-- Ψ_yta är ytskiktets vattenpotential ur underskottet D och jordartens
-  kurva (geologin 7.11). T är luftens temperatur tills marken har en egen.
-- Summorna nollställs aldrig. Floran läser skillnaden mot förra veckans
-  värde och sparar det värdet som sitt eget fält.
-- Det är samma progress som J2 räknade som `S1_k − ψ_k · S0_k`. En summa per
-  tröskel räcker när Tb är gemensamt. Ärftligt Tb kräver ett rutnät även
-  över Tb (beslut 1).
-
-**2. Fröfallet: paketen in i banken (vecka, efter spridningen).** Varje
-paket från F1 landar i en cell. I stället för att etablera sig direkt läggs
-det i cellens yngsta kull:
-- Har kullen en ledig plats tar paketet den: `n` = paketets frön, `mor` =
-  moderns rad.
-- Är platserna fulla väljs en plats slumpvis, och paketet tar den med
-  sannolikheten n_nytt/(N_gammalt + n_nytt). Antalet läggs till platsen.
-  Det är den viktade samplingen ovan.
-- Frö som landar i vatten (sjö eller hav) blir förna där, som i dag.
-- Fröets massa går från moderns pool till bankens pool. Ingen massa går till
-  förnan vid landningen.
-
-Med F2 försvinner etableringen vid landningen. Den flyttar till steg 5.
-
-**3. Dödligheten (vecka).** Varje plats förlorar
-`binomial(n, 1 − s_vecka)` frön, där `s_vecka = s_år^(Δt/år)`. Årets
-överlevnad följer fröets vingandel och massa ur moderns rad (beslut 3b).
-- Funktionen är en kalibrerad konstant: logit(s_år) linjär i vingandelen
-  och i log massa. Den kalibreras så att den nuvarande florans spridning i
-  de två dragen ger Saatkamps median 0,85 och spännvidd 0,58–0,96.
-- De dödas massa går som förna till cellen, med fröets strukturandel, via
-  `world.detritus_tillfor`.
-
-**4. Groningen (vecka).**
-- **Dvalan δ** per cell och kull är summan av två delar.
-  - Efterkantsmognaden: `δ_m = max(0, δ0 − DLR · TT_m)`, där `TT_m` är
-    termisk tid över T_L sedan fröfallet (fältet `mognad`). Ψb50 sjunker
-    linjärt med den tiden tills fröet är moget (Bradford s. 254–255; Bair
-    m.fl. 2006, ekv. 5–6).
-  - Dvalan under bladverk: `k · bladtackning[c]` (Rathcke & Lacey s. 183).
-    k = 0 tills en källa är läst (beslut 4).
-- **Progressen.** Med dvalan blir ett fröets verkliga tröskel Ψb + δ.
-  Veckans tillskott för tröskel ψ_k är världens tillskott vid ψ_k + δ,
-  linjärt interpolerat i rutnätet. Det läggs till `theta[c, kull, k]`.
-- **Andelen som grott.** ψ* är den högsta tröskeln där `theta ≥ θHT`,
-  interpolerad mellan rutnätets punkter. För en plats med genotypens Ψb50
-  har då andelen `F = Φ((ψ* − Ψb50)/σ)` av fröna grott.
-- **Nya groningar** dras som `binomial(n, (F − F_förra)/(1 − F_förra))`.
-  F_förra kräver en array till, `f_forra[c, kull, S]`.
-
-**Groningens tal** (beslut 8; Ψb50 ärftligt, resten gemensamt):
-
-| tal | förslag | källa |
-|---|---|---|
-| Tb | 6 °C | Dürr m.fl. 2015, öppna data (PANGAEA 829536): median 6,4 °C, p10 1,0, p90 13,0 för träd, foder och vilda arter (n = 181) |
-| θHT | 40 MPa·°C·d | Meyer & Allen 2009 tabell 1, *Bromus tectorum*: 22–52, median 39 (sex samlingar). Dürr: \|Ψb\| · TT50 median 66 (n = 13) |
-| σ | 0,3 MPa | Meyer & Allen 2009 tabell 1: 0,31–0,60, median 0,32. Bradford fig. 3: 0,2 som exempel. Finch-Savage s. 517: σ ändras lite, dvalan flyttar Ψb50 |
-| Ψb50, mogna frön | ärftligt, −2,0 till −0,4 MPa; grundarna kring −1,2 | intervallet: Dürr p10–p90 (−2,0 och −0,5, n = 37). Grundarna: *B. tectorum* −0,81 till −1,27 (Meyer & Allen tabell 1); Dürr median −1,5 |
-| δ0, dvalan vid fröfallet | 1,0 MPa | Meyer & Allen tabell 1, 10/20 °C: Ψb50 från −0,15–+0,12 vid skörden till −1,1–−1,2 som moget; Strawberry 0,46 |
-| DLR, mognadens takt | 0,006 MPa per °C·vecka | Meyer & Allen tabell 2: 0,0052–0,0064 |
-| T_L, mognadens bastemperatur | 10 °C | Meyer & Allen tabell 2: 7 och 13 |
-| trösklarna ψ_k | tolv, −0,1 till −2,85 MPa var 0,25 MPa | täcker Ψb50 ± 2σ; avståndet är mindre än σ |
-
-- **Ett nytt locus** för Ψb50 i `phenotype.py`, avbildat på −2,0 till
-  −0,4 MPa. Det ändrar genomets längd.
-- **Mognaden utan vatten.** Bair m.fl. visar att efterkantsmognaden beror
-  på hur torrt fröet ligger (−400 till −150 MPa, tabell 2). Ytskiktet i
-  modellen når inte så torra värden, så mognaden räknas på bara
-  temperaturen. Det är den termiska modellen, som räckte för fältet 1995
-  (Meyer & Allen s. 228).
-- **Förbehåll.** Groningens tal kommer från en art, *B. tectorum*, en
-  vinterannuell. Fördelningarna över arter kommer från Dürr. Modellens
-  plantor är fleråriga.
-
-**5. Etableringen (vecka, få).** Ett grott frö etablerar sig med dagens
-chans, `p = r²/(r² + h²)` mot cellens halvmättnad (0475), så antalet är
-`binomial(grodda, p)`.
-- Vinnarna blir plantor som i dag: moderns gener ur raden, mutationen och
-  en plats slumpvis i cellen (beslut 2b).
-- De grodda som inte etablerar sig blir förna i cellen.
-
-**6. Årsskiftet.** Kullarna åldras ett steg. Den yngsta töms, och den näst
-äldsta slås ihop med den äldsta (3+) genom samma viktade sampling.
-
-**7. Städningen.** Moderns rader som ingen plats pekar på frigörs. Det görs
-med `bincount` över `mor`.
-
-**Budgeten.** Banken håller kol och näring som pool, och invariantsviten
-räknar den. Massan flyttas i tre led:
-- moderns pool → banken (steg 2);
-- banken → förnan (steg 3 och 5);
-- banken → plantan (steg 5).
-
-**Referensvägen.** En Python-väg som följer enskilda frön, med var sitt
-dragna Ψb, äger semantiken för groningen. Täta arrayerna jämförs mot den i
-en liten värld, i fördelning och inte bitvis: dragningen per plats skiljer
-sig från dragningen per frö. Φ räknas med `math.erf`, och det ska prövas att
-Python och numba ger samma bitar, som med `hypot`.
-
-**Kostnad per vecka** vid 256²: dödligheten och groningen är svep över
-50 000 celler × kullar × S platser, omkring en miljon element. Paketen in i
-banken är lika många som F1:s paket. Etableringarna är lika få som i dag.
+8. ~~**Groningens tal**~~: *byggt i 0501.* Ψb50 ärftligt; talen i
+   avsnitt 4.1.
 
 #### Mätning J2: ytans vattenpotential över året — *Mätt i 0495* (7 december)
 
@@ -3120,8 +3083,8 @@ vidare.
 2. ~~**J2 mätning**~~: *mätt i 0495* (ovan). Ytan dröjer i bandet, och
    G1 får rutnätet av trösklar.
 3. ~~**F1 paket per moder**~~: *byggt i 0498* (avsnitt 4), K_max = 4.
-4. **F2 och G1 tillsammans:** fröbanken i täta arrayer och groningen ur
-   cellsummor för ett rutnät av trösklar (C1, reviderat efter J2).
+4. ~~**F2 och G1 tillsammans**~~: *byggt i 0501* (avsnitt 4.1), med
+   sammanslagningen efter massa och S = 5.
 5. **B1 blomningen och mognaden** (A1, B1), med Cohens tidpunkt som prov.
 
 J1 och J2 kräver inga beslut. F1–B1 kräver besluten ovan och är

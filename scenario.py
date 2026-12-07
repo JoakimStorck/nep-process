@@ -109,6 +109,10 @@ class FloraSpec:
     # Medelmassa per sådd planta. Antalet faller ut ur måltotalen delat med
     # det här talet, i stället för ur cellantalet.
     plantmassa: float = 1.32
+    # Fröbankens genotypplatser per cell och kull (P13 F2, beslut 3b):
+    # `PopParams.flora_frobank_platser`. Fler platser ger mer mångfald lokalt
+    # till priset av 8 byte per plats, kull och cell.
+    frobank_platser: int = 5
 
 
 @dataclass

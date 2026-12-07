@@ -171,3 +171,25 @@ def cellernas_taw(jord_id: np.ndarray, tabell: tuple[Jordart, ...]) -> np.ndarra
         raise ValueError(
             f"jord_id {int(jord_id.max())} saknar rad i tabellen ({len(tabell)} jordarter)")
     return np.array([j.taw_mm for j in tabell], dtype=np.float64)[jord_id]
+
+
+# Upplösningen i ytans tabell över D/TEW. 256 steg ger ett största fel i Ψ
+# på under 0,5 % i det band där fröna gror (−3 till 0 MPa) för Gilat.
+YTANS_PSI_STEG = 256
+
+
+def ytans_psi_tabell(tabell: tuple[Jordart, ...], steg: int = YTANS_PSI_STEG) -> np.ndarray:
+    """
+    Ytskiktets vattenpotential (MPa) per jordart som tabell över `D/TEW` i
+    `steg + 1` jämna punkter från 0 till 1, formen `(jordarter, steg + 1)`.
+    Världens groningssummor slår upp i den med linjär interpolation, så att
+    kärnan slipper van Genuchtens potenser per cell och timme.
+    """
+    u = np.linspace(0.0, 1.0, int(steg) + 1)
+    rader = []
+    for j in tabell:
+        if j.kurva is None:
+            raise ValueError(f"jordarten {j.namn} saknar retentionskurva")
+        rader.append(j.kurva.ytans_psi_mpa(u * j.tew_mm, j.tew_mm))
+    return np.ascontiguousarray(np.array(rader, dtype=np.float64))
+

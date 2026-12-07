@@ -40,6 +40,7 @@ import json
 import time as _time
 
 import phenotype as _ph
+from frobank import Frobank
 from fauna_karnor import (bete_uttag_kernel, bete_tugga_kernel, genomslapp_kernel,
                           torr_vag_kernel, bete_alla_kernel)
 import world as _world_mod
@@ -372,6 +373,10 @@ class PopParams:
     # inom bruset mellan frön. 4 är valt som marginal inför blomningen (B1),
     # som samlar fröfallet till några veckor; då prövas talet igen.
     flora_fro_paket_max: int = 4
+    # Fröbankens genotypplatser per cell och kull (P13 F2, beslut 3b,
+    # användaren 7 december). Begränsar mångfalden lokalt, inte i
+    # populationen; scenariofilens `flora.frobank_platser`.
+    flora_frobank_platser: int = 5
     # Florans takt (P8 steg 2, variant a): tillväxt- och spridningspasset
     # körs var `flora_takt_dygn`:e dygn, för alla plantor samtidigt, med
     # passets tid som tidssteg. Sedan 0377 räknas takten i dygn och översätts
@@ -1088,6 +1093,13 @@ class Population:
             n_traits=int(self.PP.n_traits),
         )
         self._slot_to_agent = [None] * int(self.PP.max_pop)        
+        # Fröbanken (P13 F2 och G1, frobank.py). Skrivs bara av florapasset.
+        self.frobank = Frobank(
+            int(self.grid.n_cells), int(self.PP.flora_frobank_platser),
+            int(self.PP.n_traits), self.world.groning_psi,
+            float(self.world.t), int(self.PP.max_pop),
+            float(nutrient_content(SEED_STRUCTURE)),
+        )
         # Faunans tillstånd i en tabell (P12 E5, 0434).
         self.ft = FaunaTabell(
             npar=_NPAR, nx=int(Agent.OBS_DIM) + max(0, int(self.PP.h_dim)))
@@ -4781,77 +4793,109 @@ class Population:
                 i = min(int(np.searchsorted(cw, f * float(cw[-1]))), o.size - 1)
                 setattr(self, f"_last_flora_seed_crowd_{namn}", float(tc[o[i]]))
 
-        # Etableringen per paket: varje frö har samma chans som förut,
-        # `p = r²/(r² + h²)` med fröets förråd r och målcellens halvmättnad h
-        # (0475), och antalet som etablerar sig ur paketet är binomialt.
-        prov = seed_c * (1.0 - appar_c)
-        pr = establish_p_ur_halv(prov[mc], establish_halv(crowd)[targets])
-        vinster = self.rng.binomial(npk, pr)
-
+        # Paketen in i fröbanken (P13 F2, docs/vaxternas-livscykel.md 4.1).
+        # Ingen etablering vid landningen: fröna gror ur banken när
+        # ytan varit våt och varm nog (`_frobankens_vecka`).
         # Poolen debiteras en gång per moder, oavsett utfall: fröna byggdes.
         store.flora_repro_pool[fc[keep]] -= n_seed * seed_cost_c[keep]
         store.flora_carbon_pool[fc[keep]] -= n_seed * seed_c[keep]
         seed_pk = seed_c[mc]
         dispersed_mass = float(np.sum(npk * seed_pk))
         self._last_flora_seeds = int(npk.sum())
+        bank = self.frobank
+        rad_beh = np.full(fc.size, -1, dtype=np.int64)
+        rad_beh[kidx] = bank.rader(store, fc[kidx], float(self.world.t))
+        bank.lagg_in(targets, npk, rad_beh[mc], npk * seed_pk, self.rng)
 
-        # Frön som inte etablerar sig blir förna i paketets cell, med fröets
-        # egen strukturandel (poolen debiterades fröets sammansättning).
-        forlorade = npk - vinster
+        if dispersed_mass > 0.0:
+            self._flora_summary_cache = None
+
+        return 0, float(dispersed_mass)
+
+    def _frobankens_vecka(self) -> int:
+        """
+        Fröbankens vecka (P13 F2 och G1, docs/vaxternas-livscykel.md 4.1):
+        dödligheten, groningen och etableringen av de
+        grodda. De döda och de grodda som inte etablerar sig blir förna i sin
+        cell med fröets strukturandel. Returnerar antalet etableringar.
+        """
+        bank = self.frobank
+        store = self.store
+        doda_c, doda_m, g_c, g_n, g_rad, g_m = bank.vecka(self.world, self._dt_flora(), self.rng)
+        if doda_c.size:
+            self.world.excrete_cells(doda_c, doda_m, np.full(doda_c.size, SEED_STRUCTURE))
+        bank.senast["etablerade"] = 0
+        if g_c.size == 0:
+            return 0
+
+        # Etableringen: varje grott frö med dagens chans `p = r²/(r² + h²)`,
+        # fröets förråd r mot cellens halvmättnad h (0475).
+        BK = float(self.WP.B_K)
+        n_cells = int(self.grid.n_cells)
+        if flora_growth.HAVE_NUMBA:
+            crowd = flora_growth.flora_crowd(
+                store.alive, store.kind, store.cell_idx, store.mass, BK, n_cells,
+            )
+        else:
+            live = np.flatnonzero(store.alive & (store.kind == 1))
+            crowd = np.zeros(n_cells, dtype=np.float64)
+            if live.size:
+                lc = store.cell_idx[live].astype(np.int64, copy=False)
+                ok = lc >= 0
+                crowd = np.bincount(
+                    lc[ok],
+                    weights=np.minimum(1.0, store.mass[live][ok].astype(np.float64) / BK),
+                    minlength=n_cells,
+                )[:n_cells]
+        # Fröets massa är platsens medel, vingandelen moderns.
+        prov = g_m * (1.0 - bank.r_app[g_rad])
+        pr = establish_p_ur_halv(prov, establish_halv(crowd)[g_c])
+        vinster = self.rng.binomial(g_n, pr)
+        forlorade = g_n - vinster
         if np.any(forlorade > 0):
-            self.world.excrete_cells(
-                targets, forlorade * seed_pk, np.full(n_pkt, SEED_STRUCTURE))
+            self.world.excrete_cells(g_c, forlorade * g_m,
+                                     np.full(g_c.size, SEED_STRUCTURE))
 
-        # Etableringarna i tre steg (0487). Först, en och en: moderns
-        # mutation, som drar ur slumpströmmen per barn, och sloten, i samma
-        # ordning och med samma tillväxtregel som `_add_or_create_flora_in_cell`.
-        # Sedan initieras alla plantor på en gång (`_init_flora_slots`, bit för
-        # bit samma store som `_init_flora_slot`). Sist balanseras näringen per
-        # barn i samma ordning; inget i initieringen läser cellernas näring.
-        # Plantan står likformigt i paketets cell, ur sitt id (beslut 2b,
-        # 7 december): paketet har ingen punkt inne i cellen.
+        # Plantorna i tre steg (0487): först, en och en, moderns mutation och
+        # sloten; sedan initieras alla på en gång; sist balanseras näringen per
+        # barn. Modern kan vara död: generna och fröets tal läses ur bankens
+        # rad. Plantan står likformigt i cellen, ur sitt id (beslut 2b).
         clip = float(self.MC.traits_clip)
-        e_j: list[int] = []
+        e_cell: list[int] = []
+        e_rad: list[int] = []
+        e_m: list[float] = []
         e_slot: list[int] = []
         e_traits: list[np.ndarray] = []
-        for j in np.repeat(np.arange(n_pkt, dtype=np.int64), vinster).tolist():
-            mother = int(fc[mc[j]])
-            if not bool(store.alive[mother]):
-                continue
-
-            # Klämman är genetikens (`MutationConfig.traits_clip`, 4,0), som
-            # faunans (0482).
+        for j in np.repeat(np.arange(g_c.size, dtype=np.int64), vinster).tolist():
+            r = int(g_rad[j])
             child_traits = mutate_trait_vector(
-                store.traits[mother, :], self.rng, sigma=0.05, p=0.10, clip=clip,
+                bank.r_traits[r, :], self.rng, sigma=0.05, p=0.10, clip=clip,
             )
-            dm = float(seed_pk[j])
-            if not math.isfinite(dm) or dm <= 0.0:
-                continue
             if len(store.free_slots) < 2:
                 self._ensure_store_capacity(1)
             try:
                 e_slot.append(int(store.alloc_slot()))
             except RuntimeError:
                 continue
-            e_j.append(j)
+            e_cell.append(int(g_c[j]))
+            e_rad.append(r)
+            e_m.append(float(g_m[j]))
             e_traits.append(child_traits)
 
         if e_slot:
-            ej = np.asarray(e_j, dtype=np.int64)
+            ec = np.asarray(e_cell, dtype=np.int64)
             tr = np.stack(e_traits)
             ph = _ph.flora_fenotyp_batch(tr, float(self.WP.B_K), float(self.WP.E_labile_J_per_kg))
             self._init_flora_slots(
-                targets[ej], seed_pk[ej], tr, ph,
+                ec, np.asarray(e_m, dtype=np.float64), tr, ph,
                 slots=np.asarray(e_slot, dtype=np.int64),
             )
             self._flora_summary_cache = None
 
         established = 0
-        for j, child_slot in zip(e_j, e_slot):
-            mother = int(fc[mc[j]])
-            target = int(targets[j])
-            paid_each = float(seed_cost_c[mc[j]])
-
+        t_nu = float(self.world.t)
+        for target, r, mf, child_slot in zip(e_cell, e_rad, e_m, e_slot):
+            paid_each = mf * bank.naring_per_kg
             # Näringen balanseras mot cellen: fröet ärver muterad struktur, så
             # dess innehåll per kilo är inte moderns.
             nut_chi = float(store.mass[child_slot]) * nutrient_content(
@@ -4876,14 +4920,16 @@ class Population:
                         float(store.mass[child_slot]) * self._slot_energy_per_kg(child_slot),
                     ))
             established += 1
-            self._last_flora_est_seed_mass += float(seed_pk[j])
-            self._gen_acc_alder += float(store.age[mother])
+            self._last_flora_est_seed_mass += mf
+            # Generationstiden: moderns ålder när barnet etablerar sig, alltså
+            # tiden i banken inräknad.
+            self._gen_acc_alder += t_nu - float(bank.r_fodd[r])
             self._gen_acc_n += 1
 
-        if established > 0 or dispersed_mass > 0.0:
+        bank.senast["etablerade"] = int(established)
+        if established > 0:
             self._flora_summary_cache = None
-
-        return int(established), float(dispersed_mass)
+        return int(established)
     def sample_flora_local(self, x: float, y: float) -> float:
         """
         Lokal flora-sampling från härlett perceptionsfält.
@@ -5350,7 +5396,11 @@ class Population:
             _lev = _fl[self.store.alive[_fl]]
             self.store.age[_lev] = (self.store.age[_lev].astype(np.float64, copy=False)
                                     + self._dt_flora()).astype(np.float32)
-            flora_established, flora_dispersed_mass = self._dispersal_system_flora()
+            # Fröbanken före spridningen (P13 F2): veckans frön läggs i banken
+            # efter att de som redan låg där fått gro.
+            flora_established = self._frobankens_vecka()
+            _e, flora_dispersed_mass = self._dispersal_system_flora()
+            flora_established += _e
             self.store.rebuild_spatial_index()
         else:
             dM_growth_flora, flora_established, flora_dispersed_mass = 0.0, 0, 0.0

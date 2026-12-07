@@ -856,11 +856,13 @@ bygg.
    ett rutnät av trösklar. Regnet är detsamma vid båda latituderna.
 3. ~~**F1 paket per moder**~~ (ersätter P8 steg 4): *klart i 0498*,
    K_max = 4, plantan slumpvis i paketets cell. Prövas igen med B1.
-4. **F2 och G1 tillsammans:** fröbanken i täta arrayer `[cell, kull, S]`,
-   S = 5, dödligheten ur form och massa (beslut 3 taget), och groningen ur
-   ett rutnät av trösklar. Fröets väg genom banken står i floran 10.13,
-   "F2 och G1". Besluten 1, 4 och 7 tagna 7 december (Tb gemensamt, k = 0,
-   månadsklasser). Väntar på att användaren granskar groningens tal (8).
+4. ~~**F2 och G1 tillsammans**~~: *klart i 0501* (floran 4.1). Fröbanken
+   `[cell, kull, S]` med S = 5, sammanslagningen efter massa (regel D,
+   `rapporter/2026-12-07-frobankens-sammanslagning.md`), groningen ur ett
+   rutnät av trösklar. Öppet: frön i vatten gror som på land; årsklassernas
+   sammanslagning är inte mätt; S prövas igen med B1.
+5. **Dvalan under bladverk (k).** Eget steg när en kvantitativ källa är
+   läst (beslut 4; källorna i `refs/README.md` §17).
 6. **B1 blomningen och mognaden.** Väntar på beslut 6.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.
@@ -879,7 +881,7 @@ Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin (P13), kvar efter 7 december: (5) jordarten: dagens tal eller ur kurvan, vilka jordarter, (6) blomningens signal, (8) granskning av groningens tal (floran 10.13). (1), (2), (3), (4) och (7) är tagna | P13 | floran 10.13 "Arraydesignen" |
+| fenologin (P13), kvar efter 7 december: (5) jordarten: dagens tal eller ur kurvan, vilka jordarter, (6) blomningens signal (floran 10.13). (1), (2), (3), (4), (7) och (8) är tagna | P13 | floran 10.13 "Arraydesignen" |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---

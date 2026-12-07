@@ -270,18 +270,14 @@ _T_FAST_FRAC       = 41
 # i ungdödligheten och inte i investeringen.
 _T_LITTER          = 42
 
-# **Index 43 är reserverat (0239).** Det bar `bearer_p`, den ärftliga
-# benägenheten att föda bärare (0187), och läses inte längre. Könet dras sedan
-# 0239 genom mendelsk nedärvning, ett myntkast per unge; se `Population` där
-# rollen sätts vid födseln. Indexet behålls så att övriga loci behåller sina
-# nummer och genomets betydelse inte flyttas.
-#
-# Uppmätt i `runs/konskvot` spred locuset 0,13–0,90 redan hos grundarna, ärvdes
-# nästan oförändrat inom linjer och drev genom varje flaskhals: andelen bärare
-# bland levande gick från 0 till 0,80 i samma frö. Fishers selektion hann inte
-# verka, och fram till 0238 fanns den inte ens, eftersom samma roll kunde para
-# sig.
-_T_RESERVERAD_43   = 43
+# **Index 43: frönas groningströskel (P13 G1).** Floran uttrycker locuset som
+# Ψb50, medianen av den basvattenpotential under vilken ett moget frö inte gror
+# (Bradford 2002, refs/inkommande/bradford-2002.pdf, ekv. 9). Faunan läser det
+# inte. Locuset bar `bearer_p` till 0239 och var sedan reserverat; ingen
+# läsare fanns, så genomets längd och grundarnas dragningar är oförändrade.
+# Floran initierar det med standardintervallet, likformigt över hela
+# skalan med medel −1,2 MPa (`GROBAS_MIN`, `GROBAS_MAX`).
+_T_GROBAS          = 43
 
 # **Kväveförrådets storlek.** Hur mycket kväve kroppen kan bära mellan
 # måltider, som andel av den magra torrsubstansen.
@@ -1623,6 +1619,52 @@ def flora_seed_mass(traits: np.ndarray | None) -> float:
 def flora_apparatus(traits: np.ndarray | None) -> float:
     """Andel av propagulen som är spridningsapparat. Tar över `_T_DISPERSAL`."""
     return float(APPARATUS_MAX * dispersal_from_traits(traits, default=0.5))
+
+
+# Groningströskelns intervall i MPa (P13 G1, docs/vaxternas-livscykel.md
+# 10.13): tionde och nittionde percentilen av Ψb över 37 vilda arter, träd och
+# foderväxter i Dürr m.fl. 2015 (öppna data, PANGAEA 829536; −2,0 och −0,5),
+# med övre änden −0,4. Mogna frön av *Bromus tectorum* ligger på −0,81 till
+# −1,27 (Meyer & Allen 2009, refs/inkommande/meyer-2009.pdf, tabell 1).
+GROBAS_MIN = -2.0
+GROBAS_MAX = -0.4
+
+
+def flora_grobas_cols(traits2d: np.ndarray) -> np.ndarray:
+    """Ψb50 i MPa för mogna frön, en per rad i `traits2d`."""
+    t = np.asarray(traits2d, dtype=np.float32)
+    return _lerp_cols(GROBAS_MIN, GROBAS_MAX, _trait_unit_cols(t, _T_GROBAS, 0.5))
+
+
+# Fröbankens årliga överlevnad (P13 F2, beslut 3b, docs/vaxternas-livscykel.md
+# 10.13). Formen följer fröets form och massa: platta och avlånga frön blir
+# inte bestående (Thompson m.fl. 1993, refs/inkommande/thompson-1993.pdf,
+# s. 237–238), och vingandelen (`apparatus`) står för formen. Massan har ett
+# svagt samband, r = −0,27 mot log massa i Saatkamps bilaga.
+#
+# `logit(s_år) = L0 − B_APP · (a − A_REF) − B_LNM · (ln m − LNM_REF)`.
+#
+# **Kalibrerade konstanter.** Nivån och spridningen är Saatkamp m.fl. 2009
+# (refs/inkommande/saatkamp-2009.pdf, bilagan, 35 arter): median 0,85,
+# tionde percentilen 0,58 och nittionde 0,96, alltså logit 1,735 och en
+# standardavvikelse i logit på 1,11. Den fördelas efter Saatkamps r: massan
+# bär 0,27² = 7 % av variansen och vingandelen resten. Lutningarna är
+# kalibrerade mot grundarnas spridning i `oppen6-256-utan-fauna` efter ett
+# halvår (runs/p13-f1, k4-f1: vingandel p10–p90 0,068–0,43, frömassa
+# 0,00036–0,153 kg): B_APP = 1,073 / 0,141 och B_LNM = 0,30 / 2,36.
+FROBANK_LOGIT_S0 = 1.735
+FROBANK_B_APP = 7.6
+FROBANK_A_REF = 0.245
+FROBANK_B_LNM = 0.127
+FROBANK_LNM_REF = -4.58
+
+
+def frobank_overlevnad_ar(apparatus, seed_mass):
+    """Fröets årliga överlevnad i banken, ur vingandel och massa (kg). Array."""
+    a = np.asarray(apparatus, dtype=np.float64)
+    lnm = np.log(np.maximum(1e-12, np.asarray(seed_mass, dtype=np.float64)))
+    x = FROBANK_LOGIT_S0 - FROBANK_B_APP * (a - FROBANK_A_REF) - FROBANK_B_LNM * (lnm - FROBANK_LNM_REF)
+    return 1.0 / (1.0 + np.exp(-x))
 
 
 def establish_p(provision, crowd):

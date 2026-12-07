@@ -82,6 +82,11 @@ till `PopParams.flora_init_plant_mass`, vilket inte märktes eftersom varje
 scenario anger förvalet 1,32. Nu läses det, och `--flora-plant-mass`
 vinner.
 
+`frobank_platser` (0501, förval 5) är fröbankens platser S per cell och
+kull: hur många mödrars genotyper en cells månadskull bär samtidigt
+(floran 4). Det ändrar driften men inte väntevärdet. Nyckeln förs till
+`PopParams.flora_frobank_platser` och har ingen flagga.
+
 ### `fauna` — vilka som släpps in, var och när
 
 `antal`, `flackar` och `flackradie` sätter grundarnas rumsliga fördelning;

@@ -38,6 +38,7 @@ from hydro import (
     lake_levels as hydro_lake_levels,
     route_reservoirs as hydro_route,
     soil_pass as hydro_soil_pass,
+    groningens_summor as hydro_groningens_summor,
 )
 import jordar as _jordar
 from phenotype import (
@@ -360,6 +361,18 @@ class WorldParams:
     # 16–22; mitten av intervallen.
     ytans_tew_mm: float = 19.0
     ytans_rew_mm: float = 9.0
+    # Groningens och efterkantsmognadens summor per cell (P13 G1,
+    # docs/vaxternas-livscykel.md 10.13). Bastemperaturen för groningen:
+    # median 6,4 °C för träd, foder och vilda arter i Dürr m.fl. 2015 (öppna
+    # data, PANGAEA 829536, n = 181). Mognadens bastemperatur T_L: 7 och
+    # 13 °C för *Bromus tectorum* (Meyer & Allen 2009 tabell 2,
+    # refs/inkommande/meyer-2009.pdf). Trösklarnas rutnät: tolv steg om
+    # 0,25 MPa från −0,1 MPa, så att Ψb50 ± 2σ täcks med ett avstånd under σ.
+    groning_tb: float = 6.0
+    mognad_tl: float = 10.0
+    groning_psi_topp: float = -0.1
+    groning_psi_steg: float = 0.25
+    groning_n_psi: int = 12
     # Öppet vatten avdunstar utan markens torrhetsbroms: `Kc · ET₀` (0278),
     # Kc = 1,05 för öppet vatten under 2 m djup i subhumitt klimat (FAO-56
     # tabell 12, s. 112). Var 1,0 på `et_max`.
@@ -902,6 +915,16 @@ class World:
         # efter tillväxten (`Population._skriv_bladtackning`), läses av
         # markpasset nästa tick; den bara marken avdunstar.
         self.bladtackning = np.zeros(nc, dtype=np.float64)
+        # Groningens summor (P13 G1): progressen per tröskel ψ_k och cell i
+        # MPa·°C·dygn, och mognadens termiska tid i °C·dygn. Löpande, aldrig
+        # nollställda; markpasset är enda skrivaren, fröbanken läser
+        # skillnaden mot sitt förra värde (hydro.groningens_summor).
+        _K = int(self.WP.groning_n_psi)
+        self.groning_psi = (float(self.WP.groning_psi_topp)
+                            - float(self.WP.groning_psi_steg) * np.arange(_K, dtype=np.float64))
+        self.groning_summa = np.zeros((_K, nc), dtype=np.float64)
+        self.mognad_summa = np.zeros(nc, dtype=np.float64)
+        self._ytans_psi_tab = _jordar.ytans_psi_tabell(self.jordar)
         # discharge i float64: sjöarnas magasin och havets utflöde summeras ur
         # den, och vattenbalansen ska kunna påstås på 1e-6.
         self.discharge = np.zeros(nc, dtype=np.float64)
@@ -1390,8 +1413,33 @@ class World:
         Returnerar (tillfört, borttaget) för ledgern.
         """
         if self.drainage is not None:
-            return self._hydro_pass_terrain()
-        return self._hydro_pass_uniform()
+            ut = self._hydro_pass_terrain()
+        else:
+            ut = self._hydro_pass_uniform()
+        self._groningens_summor()
+        return ut
+
+    def _groningens_summor(self) -> None:
+        """Groningens och mognadens summor för ticken (hydro.groningens_summor),
+        efter markpasset så att ytans underskott är tickens."""
+        nc = int(self.grid.n_cells)
+        off = self._T_offset
+        if not isinstance(off, np.ndarray):
+            off = np.full(nc, float(off), dtype=np.float32)
+        dr = self.drainage
+        if dr is not None:
+            sea, lake_id = dr.sea, dr.lake_id
+        else:
+            sea = np.zeros(nc, dtype=np.bool_)
+            lake_id = np.full(nc, -1, dtype=np.int32)
+        hydro_groningens_summor(
+            self.ytans_underskott, self.jord_id, self._jord_tabeller[1],
+            self._ytans_psi_tab, float(self.T_air), off,
+            float(self.WP.groning_tb), float(self.WP.mognad_tl), self.groning_psi,
+            self._dt() / DYGN, sea, lake_id, self.water,
+            float(self.WP.submerged_threshold),
+            self.groning_summa, self.mognad_summa,
+        )
 
     def _hydro_pass_terrain(self) -> tuple[float, float]:
         WP = self.WP

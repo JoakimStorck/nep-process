@@ -1185,9 +1185,13 @@ def nutrient_balance(pop) -> dict[str, float]:
             in_fauna += (float(b.gest_M) * N_PER_KG_PROTEIN
                          * (1.0 - min(1.0, max(0.0, s))))
 
+    # Fröbanken (P13 F2): fröna bär den näring moderns pool betalade för dem.
+    bank = getattr(pop, "frobank", None)
+    in_frobank = float(bank.naring()) if bank is not None else 0.0
+
     added = float(getattr(world, "_nutrient_added_total", 0.0))
     lost = float(getattr(world, "_nutrient_lost_total", 0.0))
-    total = free + in_detritus + in_flora + in_fauna + in_transit
+    total = free + in_detritus + in_flora + in_fauna + in_transit + in_frobank
 
     return {
         "free": free,
@@ -1195,6 +1199,7 @@ def nutrient_balance(pop) -> dict[str, float]:
         "in_fauna": in_fauna,
         "in_transit": in_transit,
         "in_detritus": in_detritus,
+        "in_frobank": in_frobank,
         "in_litter": in_litter,
         "in_carcass": in_carcass,
         "total": total,

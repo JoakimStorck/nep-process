@@ -2926,6 +2926,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0498~~ | fröpaket per moder (P13 F1): K = min(frön, 4) paket, binomial etablering, plantan slumpvis i cellen; K_max 1–64 inom bruset mellan frön över 40 år | P13, dynamik | **klart**, se nedan |
 | ~~0499~~ | groningens tal ur källorna (Tb 6 °C, θHT 40 MPa·°C·d, σ 0,3, Ψb50 ärftligt −2,0 till −0,4, efterkantsmognaden ur Meyer & Allen 2009) och besluten om Tb, k = 0 och månadsklasser | P13, förslag, beslut | **klart**, se nedan |
 | ~~0500~~ | källorna för dvalan under bladverk registrerade (Evers 2006, Mollard 2014, Válio 2001, Hoyle 2023, Carrié 2023, Batlla 2014); k ≈ 0,3–1,1 MPa per enhet bladtäckning genom en kedja, G1 byggs med k = 0 | P13, källor | **klart**, se nedan |
+| ~~0501~~ | fröbanken och groningen (F2+G1): täta arrayer [cell, kull, S=5], groning ur hydrotermisk tid i ett rutnät av trösklar, sammanslagning efter massa (regel D) efter att medelmassan gav falskt urval för små frön; 40 år inom spännvidden mot F1 år 25–40 | P13, dynamik | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3151,6 +3152,55 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Fröbanken och groningen, F2 och G1 (0501)
+
+Fröna landar i en fröbank i stället för att etablera sig samma vecka, och de
+gror ur hydrotermisk tid (Bradford 2002) när ytan varit våt och varm nog.
+Det byggda står i floran 4.1, världens summor i geologin 7.11.
+
+**Världen.** Markpassets kärna `hydro.groningens_summor` lägger varje timme
+till Bradfords progress för tolv trösklar ψ_k (−0,1 till −2,85 MPa) och en
+mognadssumma över T_L = 10 °C. Ytans Ψ slås upp ur van Genuchtens kurva i en
+tabell per jordart (`jordar.ytans_psi_tabell`).
+
+**Banken** (`frobank.py`). Täta arrayer [cell, 15 kullar, S = 5]. Moderns
+gener kopieras till en rad. Dödligheten följer vingandel och massa,
+kalibrerad mot Saatkamp och Thompson. Groningen räknas ur rutnätet med dvala
+från efterkantsmognaden och andelen Φ((ψ* − Ψb50)/σ). Ψb50 är ärftligt på
+locus 43, som var reserverat. Etableringen sker för de grodda med dagens
+regel.
+
+**Sammanslagningen.** Den första formen gav fel urval. En full plats tog
+genotyp efter fröantal, och frömassan blev platsens medel, så små frön fick
+de stora frönas förråd. Över 40 år föll frömassans median från 55 till
+17 g. Utredningen står i `rapporter/2026-12-07-frobankens-sammanslagning.md`:
+- fröregnet per cell och månad;
+- fyra regler prövade syntetiskt;
+- 24 källor om superindivider och viktad omsampling.
+
+Det byggda är regel D: vinnaren väljs efter massa, och antalet avrundas
+stokastiskt ur massan. Den är väntevärdesriktig per genotyp (0,98–1,02 i
+kärnans prov) och bevarar massan exakt. Användaren valde den med S = 5.
+
+**Mätt.**
+- Rökprovet godkänt, näringsdrift 3e-10, 15,5 ms/tick.
+- Groningen mot frö för frö: veckan då 5 % grott stämmer, och slutandelen
+  skiljer högst 0,002.
+- 40 år i `oppen6-256-utan-fauna`, tre frön, mot F1:
+  - år 25–40 ligger plantor, etableringar och frömassa inom spännvidden
+    (622 000 mot 662 000 plantor, frömassa 49 mot 55 g);
+  - år 0–10 är det 8 % färre plantor, 12 % färre etableringar och 16 %
+    mindre frön, vilket är utanför spännvidden.
+  - Banken håller 28–35 miljoner frön.
+
+**Förbehåll.**
+- Frön i vatten gror som på land, som före bygget.
+- Hur många mödrar årsklasserna slår ihop är inte mätt.
+- `f` vägs över genotyper.
+- Tiden är mätt under belastning.
+
+Källorna för sammanslagningen är registrerade i refs/README §18.
 
 ### Källorna för dvalan under bladverk (0500)
 

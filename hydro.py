@@ -583,3 +583,61 @@ def derive_water(elev, sea, lake_id, lake_level, discharge, slope,
         if s < slope_floor:
             s = slope_floor
         water[i] = channel_k * (q / math.sqrt(s)) ** channel_exp
+
+
+@_njit(cache=True, fastmath=False)
+def groningens_summor(deficit, jord_id, tew_j, psi_tab, T_air, T_off, Tb, TL,
+                      psi_k, dygn, sea, lake_id, water, submerged_thr,
+                      theta_sum, mognad_sum):
+    """
+    Groningens och efterkantsmognadens löpande summor per cell (P13 G1,
+    docs/vaxternas-livscykel.md 10.13, "F2 och G1", steg 1).
+
+    För varje tröskel ψ_k i rutnätet summeras Bradfords hydrotermiska
+    progress för ett frö med just den tröskeln (Bradford 2002 ekv. 9):
+
+        theta_sum[k, i] += (Ψ_yta − ψ_k) · (T − Tb) · dygn   när Ψ_yta > ψ_k och T > Tb
+
+    och mognadens termiska tid `mognad_sum[i] += max(0, T − TL) · dygn`.
+
+    Ψ_yta är ytskiktets vattenpotential ur underskottet D, uppslagen i
+    jordartens tabell över D/TEW (`jordar.ytans_psi_tabell`). En cell under
+    vatten har vattenmättad yta, Ψ = 0. T är cellens lufttemperatur, årstiden
+    plus höjdens modifierare.
+
+    Summorna nollställs aldrig; fröbanken läser skillnaden mot sitt förra
+    värde. Världen är enda skrivaren.
+    """
+    n = deficit.shape[0]
+    K = psi_k.shape[0]
+    m = psi_tab.shape[1] - 1
+    for i in range(n):
+        T = T_air + T_off[i]
+        if T > TL:
+            mognad_sum[i] += (T - TL) * dygn
+        if T <= Tb:
+            continue
+        if sea[i] or (lake_id[i] >= 0 and water[i] > submerged_thr):
+            psi = 0.0
+        else:
+            j = jord_id[i]
+            u = deficit[i] / tew_j[j]
+            if u < 0.0:
+                u = 0.0
+            elif u > 1.0:
+                u = 1.0
+            x = u * m
+            q = int(x)
+            if q >= m:
+                psi = psi_tab[j, m]
+            else:
+                f = x - q
+                psi = psi_tab[j, q] + f * (psi_tab[j, q + 1] - psi_tab[j, q])
+        w = (T - Tb) * dygn
+        # Trösklarna står i fallande ordning; den lägsta får progress först.
+        for k in range(K - 1, -1, -1):
+            if psi > psi_k[k]:
+                theta_sum[k, i] += (psi - psi_k[k]) * w
+            else:
+                break
+

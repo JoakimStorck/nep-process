@@ -1236,6 +1236,8 @@ def build_population(a: argparse.Namespace, seed: int, hub=None) -> Population:
         # talet vidare, och det märktes inte eftersom varje scenario anger
         # förvalet. Flaggan vinner, som för `--flora-ratio`.
         PP.flora_init_plant_mass = float(a._scenario.flora.plantmassa)
+    if getattr(a, "_scenario", None) is not None:
+        PP.flora_frobank_platser = int(a._scenario.flora.frobank_platser)
     if getattr(a, "sociability_init", None) is not None:
         PP.sociability_init = float(a.sociability_init)
     if getattr(a, "sociability_init_sd", None) is not None:
@@ -2056,6 +2058,15 @@ def _run_loop(a: argparse.Namespace, seed: int, pop: Population,
                 f"(resten näring)",
                 flush=True,
             )
+            _fb = getattr(pop, "frobank", None)
+            if _fb is not None:
+                _sn = _fb.senast
+                print(
+                    f"[fröbank] {_fb.fron() / 1e6:.2f} M frön, {_fb.massa():.1f} kg  "
+                    f"senaste passet: in {_sn['in_fro']}  döda {_sn['doda']}  "
+                    f"grodda {_sn['grodda']}  etablerade {_sn['etablerade']}",
+                    flush=True,
+                )
         # Tre tal i stället för ett: uppstarten (allt före första ticken,
         # inklusive sådd och tick-0-kontrollen), loopen (som förr, pausjusterad
         # när servern kört), och deras summa. Väggtiden för processen är
