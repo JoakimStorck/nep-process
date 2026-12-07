@@ -2895,6 +2895,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0466~~ | parningsläget i anspråkskärnan: partnern ur synrundan, driften gånger närheten, `_mate_search`, och parningstermerna i en array som passet gör till `last_mate_terms`; genom Python 14,9 → 4,4 % av djurticken; bitlik | prestanda, P12 E5 | **klart**, se nedan — 3 000 djur 201,0 → 188,8 ms/tick (−6,0 %), beslutet 39,5 → 28,7 |
 | ~~0467~~ | `flora.plantmassa` i scenariot får en läsare: talet förs till `PopParams.flora_init_plant_mass`, och `--flora-plant-mass` vinner; bitlik (alla scenarier anger förvalet) | scenarierna, P1 | **klart**, se nedan — mätt samtidigt: med jämviktsstarten dör 4,5 % av de sådda plantorna första ticken, inte 23 % |
 | ~~0468~~ | kadavren prövas i glesfältsinvarianten (`check_sparse_fields`), som förnan; bitlik | invarianterna | **klart**, se nedan |
+| ~~0469~~ | världsloggens `nutrient_in_flora` räknar reserven, reproduktionspoolen och de stående döda, som ledgern; bitlik | mätningen | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -2960,7 +2961,6 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | sådden skapar plantor som inte bär sig: 20 % svälter ihjäl vid första ticken, 23 % efter 0202 | sådden | **öppen**, se p198 och 0202 |
 | — | ~~fröregnet halveras på ~100 mån~~ (falsifierat i p201: bottnar kring 220 frön/tick); 95 % av reproduktionspoolen hos omogna | florarevisionen | **öppen**, se p198 och p201 |
 | — | sammanfattningen saknar väg för en körning utan fauna: massakvot 2,9e17, "ingen omsättning alls" | mätningen | **öppen**, se p198 |
-| — | världsloggens `nutrient_in_flora` är bara vävnaden; reserven och reproduktionspoolen, 56 % av florans näring, saknas | mätningen | **öppen**, se p201 |
 | — | **mål: körtiden ned mot 30 ms/tick** (ursprungligen halverad, ~25; sänkt 2026-09-19 — de sista ~5 ms kräver omstrukturerad kärna eller avvikelse i sista biten, se p208). ms/tick i `f6-256-utan-fauna` vid jämvikt (~250 000 plantor), fast frö, ledig maskin; baslinje 49,6 (p203-trad) | prestanda | **pågår** — efter 0208: 35,5 (p208); 0209 ytterligare −1,6 i tidigt tillstånd |
 | — | `f6-256-mager` 800 tick: 36 → 15 djur; magra världen har inte flora nog utan förnan | ekologin | **öppen**, kör `f6-256` |
 | — | skade- och reparationssystemet är nästan inert: `D` har medianen 0,0000 och `repair_capacity` binder i 2 % av tickarna | selektionen | **öppen** — del av dödlighetsmätningen nedan |
@@ -3129,6 +3129,23 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Världsloggens florakväve med reserven och de döda (0469)
+
+Instrument, bitlik. Öppen punkt sedan p201 (6.2 i planen).
+
+Världsloggens `nutrient_in_flora` summerade bara vävnaden
+(`mass · nutrient_content(structure)` minus de betade bladen). Ledgern i
+invariantsviten räknar dessutom reserven, reproduktionspoolen och de
+stående dödas kväve (0361); i p201 var reserven och poolen 56 % av
+florans näring. Fältet räknas nu som ledgern.
+
+**Prövat.** Rad för rad i `oppen6` (200 tick) stänger fri + flora + förna
+mot tillfört minus förlorat inom omkring 0,35 kg på 12 281; det som
+återstår är faunans kväve, som loggen inte har något fält för. På samma
+tillstånd skiljer vävnaden ensam och det nya fältet omkring 12 kg.
+Bitprovet noll skillnad i fyra scenarier mot 0467 (loggen skrivs inte i
+utskriften).
 
 ### Kadavren i glesfältsinvarianten (0468)
 

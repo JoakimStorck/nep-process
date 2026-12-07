@@ -1641,13 +1641,20 @@ class Population:
             car_s = np.asarray(self.world.carcass_structure, dtype=np.float64)
             payload.update({
                 "nutrient_free": float(np.sum(self.world.nutrient, dtype=np.float64)),
-                "nutrient_in_flora": float(np.sum(
+                # Vävnaden, och sedan 0469 också reserven, reproduktionspoolen
+                # och de stående döda, som i invariantsvitens balans
+                # (`check_nutrient_balance`); före 0469 saknades omkring
+                # hälften av florans näring (p201).
+                "nutrient_in_flora": (float(np.sum(
                     self.store.mass[fl].astype(np.float64)
                     * nutrient_content_array(self.store.structure[fl])
                     - self.store.flora_leaf_deficit[fl].astype(np.float64)
                     * (NUTRIENT_PER_KG_LABILE - NUTRIENT_PER_KG_STRUCT),
                     dtype=np.float64,
-                )) if fl.size else 0.0,
+                )) + float(np.sum(self.store.flora_reserve[fl], dtype=np.float64))
+                  + float(np.sum(self.store.flora_repro_pool[fl], dtype=np.float64))
+                  + float(np.sum(self.store.flora_dod_n[fl], dtype=np.float64))
+                ) if fl.size else 0.0,
                 # `nutrient_in_detritus` är fortfarande båda poolerna, så att
                 # summan fri + flora + fauna + detritus stänger som förut för
                 # läsare som inte känner till delningen. `nutrient_in_litter`

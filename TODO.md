@@ -934,7 +934,6 @@ finns i krönikan.
   mycket.
 - Kadavrets energi räknas med förnans konstant.
 - Sektorpercepten läser `ray_len_front` från det första djuret.
-- Världsloggens `nutrient_in_flora` saknar reserven och reproduktionspoolen.
 - Sammanfattningen saknar väg för en körning utan fauna.
 - Ett `cell_idx`-brott i p194, en slot av 1,2 miljoner.
 
