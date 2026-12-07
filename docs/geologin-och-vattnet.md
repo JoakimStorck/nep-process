@@ -1432,8 +1432,13 @@ valet.
 jordart, `dagens`. Dess tal är 150, 19 och 9 mm och kommer ur
 `WorldParams`, som förut: de är kalibrerade mot dagens hink, inte
 härledda. Kartan är enhetlig, och scenariofilen har ännu ingen nyckel för
-jorden, eftersom det bara finns ett värde att välja. Gilats kurva ska
-användas för Ψ (J2). Att härleda talen ur kurvan i
+jorden, eftersom det bara finns ett värde att välja.
+
+**Kurvan (0495).** `jordar.VanGenuchten` räknar θ(ψ), ψ(θ), fältkapaciteten
+(Assouline & Or ekv. 2) och Ψ för ytskiktet och rotzonen. Den stämmer med
+Assoulines tabell 2 inom 0,8 %, skillnaden kommer ur avrundningen av α.
+`dagens` bär kurvan `GILAT`. Den läses ännu bara av mätningen (floran 10.13,
+J2); groningen blir den första läsaren i simuleringen. Att härleda talen ur kurvan i
 stället (TEW 18,9, och TAW 150 vid Zr = 0,92 m) är en egen
 dynamikändring.
 

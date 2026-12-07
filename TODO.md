@@ -849,11 +849,14 @@ bygg.
 1. ~~**J1 jordtabellen**~~: *klar i 0494* (bitlik). `jordar.py`, `jord_id`
    per cell, och markpasset slår upp i tabeller per jordart. `taw_mm` per
    cell läses av ruttningen och de fyra läsarna.
-2. **J2 mätning:** ytans Ψ (Gilat-kurvan) och de våta timmarna per vecka
-   per cell vid 30° och 45°. Instrument.
+2. ~~**J2 mätning**~~: *mätt i 0495* (floran 10.13). Årstiden för
+   groningen kommer ur mekanismen: vid 30° är det hösten och vintern, vid
+   45° våren och hösten. Ytan dröjer 45–60 timmar per sommarvecka i bandet
+   −1,5 till −0,5 MPa, så den slutna formen faller. G1 får cellsummor för
+   ett rutnät av trösklar. Regnet är detsamma vid båda latituderna.
 3. **F1 paket per moder** (ersätter P8 steg 4). Väntar på beslut 2.
 4. **F2 fröbanken.** Väntar på beslut 3.
-5. **G1 groningen.** Väntar på beslut 1 och 4.
+5. **G1 groningen** (rutnät av trösklar, 10.13 J2). Väntar på beslut 1 och 4.
 6. **B1 blomningen och mognaden.** Väntar på beslut 6.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.

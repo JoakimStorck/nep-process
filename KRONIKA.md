@@ -2920,6 +2920,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0492~~ | groningens vattenpotential ur hinken och ytskiktet: van Genuchten (Assouline & Or 2014), vissningsgränsen 15 atm (Richards 1954); trösklarna ligger i hinkens nedersta 14 %, ytskiktet avgör, groningen i pulser efter regn | floran, förslag, räkning | **klart**, se nedan |
 | ~~0493~~ | fenologin och jordarten som arrayer: `jord_id` och `JORDAR` (geologin 7.11), groningen i sluten form ur löpande cellsummor, fröbanken i kull- och pakettabell, plantans fas; paket P13 | floran, geologin, P13, förslag | **klart**, se nedan — sex beslut före F1 |
 | ~~0494~~ | jordarten per cell: `jordar.py`, `jord_id` och tabeller per jordart i markpasset, `taw_mm` per cell till läsarna; inversen `1/(tew − rew)` förräknad, annars viker fastmath om den sista biten | P13, världen, bitlik | **klart**, se nedan |
+| ~~0495~~ | ytans vattenpotential över året: groningens årstid ur mekanismen (30° höst–vinter, 45° vår och höst); ytan dröjer 45–60 h per sommarvecka i bandet −1,5…−0,5 MPa, den slutna formen faller, G1 får ett rutnät av trösklar | P13, mätning, instrument | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3145,6 +3146,33 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Ytans vattenpotential över året (0495)
+
+P13 J2. `jordar.VanGenuchten` räknar θ(ψ), ψ(θ), fältkapaciteten (Assouline &
+Or ekv. 2) och Ψ i ytskiktet och rotzonen. Jordarten `dagens` bär kurvan
+`GILAT`. Kurvan stämmer med Assoulines tabell 2 inom 0,8 %. Simuleringen
+läser den inte: rökprovet är bitlikt mot 0494.
+
+**Mätningen.** Sonden `runs/p13-j2/sond.py` körde `oppen6-256-utan-fauna`
+med timtick, frö 1, i fem år. Vid 45° är regionen hav, så där används
+30°-terrängen med klimatet vid 45°. Tabellen står i floran 10.13 (J2).
+
+**Utfall:**
+- **Groningens årstid kommer ur mekanismen.** Vid 30° är ytan våt hösten
+  och vintern (månad 7–11 efter vårdagjämningen, 13–18 °C), ett
+  medelhavsmönster. Vid 45° är ytan våt hela vintern men för kall, och de
+  våta och varma fönstren ligger på våren och hösten.
+- **Ytan dröjer i bandet −1,5 till −0,5 MPa** i 45–60 timmar per
+  sommarvecka. Antagandet i 0493 att den passerar bandet på ett dygn är
+  falsifierat. Groningens slutna form räknar fel just där, och G1 får i
+  stället cellsummor för ett rutnät av trösklar (K = 8).
+- **Regnet är detsamma vid 30° och 45°**: 6–14 mm och 2–3 regntimmar per
+  vecka.
+- **Under tätt bladverk (täckning över 0,8) är ytan alltid våt,** eftersom
+  bara bar mark avdunstar ur ytskiktet. Det gäller 1–2 % av cellerna.
+- **Rotzonen** når nära vissningsgränsen på sommaren vid 30° (−1,3 till
+  −1,5 MPa) och högst omkring −1,0 MPa vid 45°.
 
 ### Jordarten per cell: tabellen och kartan (0494)
 

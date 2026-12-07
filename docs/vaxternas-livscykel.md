@@ -2785,8 +2785,9 @@ Ett paket bär alltså tre tal i stället för ett tröskelvärde per frö.
 - **Felet.** Formen är exakt när ytan är våt för alla frön eller torr för
   alla. Annars räknas negativ progress för frön vars tröskel ligger över
   Ψ, där den verkliga progressen är noll.
-  - Ytan passerar bandet −0,5 till −1,5 MPa på omkring ett dygn (del 3),
-    så felet är begränsat till det dygnet.
+  - *Falsifierat i 0495:* ytan dröjer i bandet −1,5 till −0,5 MPa i
+    45–60 timmar per sommarvecka, inte ett dygn. Groningen byggs därför
+    med cellsummor för ett rutnät av trösklar (mätningen J2 nedan).
   - Det mäts mot en referensväg som följer enskilda frön. Den vägen äger
     semantiken, enligt projektets mönster med två vägar.
 
@@ -2872,18 +2873,99 @@ med `hypot`.
 6. **Blomningens signal:** värmesumma, dagslängd eller en ärftlig
    viktning av dem.
 
+#### Mätning J2: ytans vattenpotential över året — *Mätt i 0495* (7 december)
+
+**Metod.** Sonden `runs/p13-j2/sond.py` lindar `World.hydro_pass` och läser
+efter varje pass ytans underskott D, markvattnet och temperaturen per
+landcell.
+- Ψ räknas med `jordar.GILAT`: `ytans_psi_mpa` och `rotzonens_psi_mpa`.
+- Scenariot är `oppen6-256-utan-fauna` med timtick, som scenarierna med
+  fauna, frö 1, fem år. Det första året räknas inte, eftersom marken
+  startar full.
+- Vid 45° N och 8,5° O är regionen hav. Mätningen vid 45° har därför
+  30°-regionens terräng och klimatet vid 45°: de tre klimatkonstanterna
+  räknas om efter uppstart, och ET₀, dagslängden och PAR läser latituden
+  varje tick.
+
+**Timmar per vecka i varje Ψ-intervall,** medel över landcellerna. Månad 0
+är månaden efter vårdagjämningen.
+
+| månad | 30°: T °C | 30°: < −1,5 | 30°: −1,5…−0,5 | 30°: > −0,5 | 45°: T °C | 45°: < −1,5 | 45°: −1,5…−0,5 | 45°: > −0,5 |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 18,9 | 82 | 51 | 34 | 8,5 | 21 | 45 | 102 |
+| 2 | 26,7 | 83 | 48 | 37 | 19,8 | 78 | 51 | 40 |
+| 4 | 28,5 | 64 | 52 | 52 | 23,3 | 52 | 49 | 67 |
+| 6 | 22,6 | 51 | 59 | 58 | 15,7 | 16 | 35 | 118 |
+| 8 | 14,8 | 1 | 7 | 161 | 4,4 | 0 | 0 | 168 |
+| 10 | 13,0 | 7 | 41 | 120 | 0,8 | 0 | 0 | 168 |
+
+**Vad mätningen visar:**
+- **Årstiden kommer ur mekanismen.**
+  - Vid 30° är ytan våt (över −0,5 MPa) större delen av veckan i månad
+    7–11, alltså hösten och vintern med 13–18 °C. På sommaren är den torr
+    halva tiden. Det är ett medelhavsmönster.
+  - Vid 45° är ytan våt hela vintern, men då är det för kallt: med
+    Tb = 5 °C är värmesumman nära noll i månad 8–11. Fönstren där ytan är
+    både våt och varm ligger på våren (månad 0–1) och hösten (6–7).
+  - Inget av detta är inlagt. Det följer av regnet, ET₀ och ytskiktet.
+- **Ytan dröjer i bandet −1,5 till −0,5 MPa** i 45–60 timmar per vecka
+  under våren och sommaren. Det motsäger antagandet i arraydesignen, att
+  ytan passerar bandet på ungefär ett dygn.
+  - Regnet kommer två till tre timmar per vecka, alltså var tredje dag.
+  - Uttorkningen efter ett regn passerar bandet på omkring 1,4 dygn. FAO:s
+    steg 2 är linjärt i D, så närmandet mot TEW går exponentiellt, med en
+    tidskonstant på omkring två dygn vid sommarens ET₀ och en fjärdedel
+    bladtäckning (räknat ur FAO:s ekvationer, inte mätt).
+  - Den slutna formen för groningen räknar fel just i bandet, och där
+    ligger en tredjedel av sommarveckan. Den håller alltså inte som den
+    står (se revideringen nedan).
+- **Regnet är detsamma vid båda latituderna,** 6–14 mm och 2–3 regntimmar
+  per vecka, med topp i månad 3–4. Bara temperaturen, ET₀ och dagslängden
+  följer latituden. Det hör till det väntande beslutet om nederbördens
+  årsmängd per plats (TODO.md 4).
+- **Under tätt bladverk är ytan alltid våt.** Med en täckning över 0,8 är
+  ytan över −0,1 MPa 142–168 av veckans 168 timmar året runt. Det beror på att
+  bara den bara marken avdunstar ur ytskiktet; rötterna tar sitt vatten ur
+  rotzonen och rör inte ytskiktet. Det gäller 1–2 % av cellerna. Inför
+  dvalan under bladverk är det värt att veta: där är ytan alltid våt.
+- **Rotzonen** når −1,3 till −1,5 MPa på sommaren vid 30° (median av
+  veckans minimum), alltså nära vissningsgränsen. Vid 45° når den högst
+  −1,0 MPa.
+- **Dagslängden** är 10,2–13,8 timmar vid 30° och 8,8–15,3 vid 45°.
+
+**Revidering av groningen i arraydesignen (förslag).** De tre talen per
+paket räcker inte, eftersom ytan dröjer i bandet. Rätt mekanism är
+cellsummor för ett rutnät av trösklar:
+- **Cellen** håller `S0_k = Σ (T − Tb)·1[Ψ > ψ_k]·Δt` och
+  `S1_k = Σ Ψ·(T − Tb)·1[Ψ > ψ_k]·Δt` för K trösklar ψ_k mellan 0 och
+  −1,6 MPa, till exempel K = 8 med 0,2 MPa mellan.
+- **Ett frö med tröskeln ψ_k** har då progressen exakt:
+  `θ_k = S1_k − ψ_k · S0_k`.
+- **Mellan trösklarna** interpoleras θ linjärt. Gränströskeln Ψb\* där
+  `θ(Ψb*) = θHT` ger andelen som grott, `Φ((Ψb* − Ψb50)/σ)`. Felet beror då
+  bara på rutnätets täthet, inte på hur länge ytan dröjer i bandet.
+- **Dvalan** förskjuter fröets tröskel med δ. Det blir en förskjutning av
+  rutnätet per vecka: paketet tar veckans tillskott vid `ψ_k + δ` genom
+  interpolation.
+- **Varje paket** bär då K ackumulerade θ_k, 64 byte vid K = 8, i stället
+  för tre tal.
+- **Cellsummorna** blir 2K arrayer per cell med ett gemensamt Tb, och
+  fler med ett ärftligt.
+
+Den första versionen av G1 byggs så, och den slutna formen förs inte
+vidare.
+
 #### Ordning (TODO.md P13)
 
 1. **J1 jordtabellen** (geologin 7.11): en enda jordart med dagens tal.
    Bitlik.
-2. **J2 mätning:** ytans Ψ och timmarna per vecka över −0,5 MPa per cell
-   vid 30° och 45°, och årets gång i temperatur och dagslängd. Ett
-   instrument utan dynamik.
+2. ~~**J2 mätning**~~: *mätt i 0495* (ovan). Ytan dröjer i bandet, och
+   G1 får rutnätet av trösklar.
 3. **F1 paket per moder:** P8:s sållning, alternativ (b).
 4. **F2 fröbanken:** frön som misslyckas ligger kvar och dör i en viss
    takt (D1).
-5. **G1 groningen:** cellsummorna och paketkärnan (C1, med den slutna
-   formen ovan).
+5. **G1 groningen:** cellsummor för ett rutnät av trösklar och
+   paketkärnan (C1, reviderat efter J2).
 6. **B1 blomningen och mognaden** (A1, B1), med Cohens tidpunkt som prov.
 
 J1 och J2 kräver inga beslut. F1–B1 kräver besluten ovan och är

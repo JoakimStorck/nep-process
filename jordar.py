@@ -27,6 +27,74 @@ from dataclasses import dataclass
 import numpy as np
 
 
+# Vattenpelarens höjd per MPa: 1 MPa / (ρ_vatten · g) = 101,97 m.
+CM_PER_MPA = 1.0e6 / (1000.0 * 9.80665) * 100.0
+# Vissningsgränsen, 15 atmosfärer ≈ 1,52 MPa (Richards 1954, s. 22–23,
+# refs/inkommande/richards-1954.pdf).
+VISSNING_MPA = 15.0 * 0.101325
+
+
+@dataclass(frozen=True)
+class VanGenuchten:
+    """
+    Retentionskurvan `Se = [1 + (α|ψ|)^n]^(−m)`, m = 1 − 1/n, med
+    `θ = θr + (θs − θr) · Se` (van Genuchten 1980). Parametrarna ur Assouline
+    & Or 2014 (refs/inkommande/assouline-2014.pdf), tabell 1, s. 4789.
+    """
+    namn: str
+    alfa_per_cm: float
+    n: float
+    theta_s: float
+    theta_r: float
+
+    def theta(self, psi_cm):
+        """Vattenhalten (m³/m³) vid sugtrycket `psi_cm` (cm vattenpelare, ≥ 0)."""
+        m = 1.0 - 1.0 / self.n
+        return self.theta_r + (self.theta_s - self.theta_r) * (
+            1.0 + (self.alfa_per_cm * np.asarray(psi_cm, dtype=np.float64)) ** self.n) ** (-m)
+
+    def psi_mpa(self, theta):
+        """Vattenpotentialen (MPa, ≤ 0) vid vattenhalten `theta`."""
+        m = 1.0 - 1.0 / self.n
+        se = np.clip((np.asarray(theta, dtype=np.float64) - self.theta_r)
+                     / (self.theta_s - self.theta_r), 1e-12, 1.0)
+        return -((se ** (-1.0 / m) - 1.0) ** (1.0 / self.n) / self.alfa_per_cm) / CM_PER_MPA
+
+    def psi_fc_cm(self) -> float:
+        """Fältkapacitetens sugtryck, `(1/α)·((n−1)/n)^((1−2n)/n)` (Assouline & Or ekv. 2)."""
+        n = self.n
+        return (1.0 / self.alfa_per_cm) * ((n - 1.0) / n) ** ((1.0 - 2.0 * n) / n)
+
+    def theta_fc(self) -> float:
+        return float(self.theta(self.psi_fc_cm()))
+
+    def theta_wp(self) -> float:
+        return float(self.theta(VISSNING_MPA * CM_PER_MPA))
+
+    def ytans_psi_mpa(self, underskott_mm, tew_mm):
+        """
+        Ytskiktets vattenpotential (MPa) ur FAO:s underskott D. Ytskiktet går
+        från fältkapaciteten vid D = 0 till halva vissningsgränsens vattenhalt
+        vid D = TEW (FAO-56 ekv. 73, refs/allen-1998.pdf), linjärt i D.
+        """
+        f = self.theta_fc()
+        t = f - (np.asarray(underskott_mm, dtype=np.float64) / tew_mm) * (f - 0.5 * self.theta_wp())
+        return self.psi_mpa(t)
+
+    def rotzonens_psi_mpa(self, markvatten_mm, taw_mm):
+        """Rotzonens vattenpotential (MPa) ur hinken: 0 mm är vissningsgränsen, TAW fältkapaciteten."""
+        w, f = self.theta_wp(), self.theta_fc()
+        return self.psi_mpa(w + (np.asarray(markvatten_mm, dtype=np.float64) / taw_mm) * (f - w))
+
+
+# Gilat sandy loam: den av Assoulines 23 jordar vars TAW (163 mm över 1 m
+# rötter) och TEW (18,9 mm, Ze = 0,10 m) stämmer med dagens hink och ytskikt
+# och ligger inom FAO:s intervall för texturen (geologin 7.11). En anpassning
+# till modellens tal, inte en uppmätt plats.
+GILAT = VanGenuchten("Gilat sandy loam", alfa_per_cm=0.0115, n=1.50,
+                     theta_s=0.44, theta_r=0.02)
+
+
 @dataclass(frozen=True)
 class Jordart:
     """
@@ -44,6 +112,9 @@ class Jordart:
     taw_mm: float
     tew_mm: float
     rew_mm: float
+    # Retentionskurvan, för vattenpotentialen. Läses i dag bara av mätningen
+    # (P13 J2); groningen (G1) blir den första läsaren i simuleringen.
+    kurva: VanGenuchten | None = None
 
 
 def jordarter(WP) -> tuple[Jordart, ...]:
@@ -54,6 +125,7 @@ def jordarter(WP) -> tuple[Jordart, ...]:
             taw_mm=float(WP.soil_capacity),
             tew_mm=float(WP.ytans_tew_mm),
             rew_mm=float(WP.ytans_rew_mm),
+            kurva=GILAT,
         ),
     )
 
