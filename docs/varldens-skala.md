@@ -2238,6 +2238,13 @@ mindre delen.
 
 *Byggt efter profilen:* landningsplatsen räknas bara för fröna som
 etablerar sig (0474, bitlik); spridningspasset vid 256² 1 195 → 909 ms.
+Landningspunkten, etableringschansen och förnan räknas frö för frö i två
+numbakärnor (0486, bitlik; `flora_growth.fro_platser` och `fro_utfall`).
+Potensen, cosinus och sinus stannar i numpy, eftersom numpys AVX-512-`power`
+skiljer i sista biten från libm. I `oppen6-256-utan-fauna`, med omkring två
+miljoner frön per vecka, gick spridningen −22 % och ticken 89,2 → 71,1 ms.
+Kvar i passet: cosinus och sinus med platskärnan (37 %), etableringarna en
+och en i Python (34 %, omkring 7 µs per planta) och målcellen (13 %).
 
 **Uppstarten** under profilen: omkring 450 s, mot 28 s efter 0301. Planeten
 (0329–0330) gjorde terrängen dyr: `terrain.hojd_klot` tar 170 s per anrop

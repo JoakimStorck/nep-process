@@ -2911,6 +2911,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0483~~ | florans ålder i `store.age` och generationstiden i världsloggen; bitlik | floran, instrument | **klart**, se nedan — grundarna står för fröregnet i minst 17 år |
 | ~~0484~~ | `cell_idx`-brottet från p194 ej återsett: 464 godkända körningar med sviten sedan 0216, 55 efter torusen | invarianterna, mätning | **klart**, se nedan — stängd som ej återsedd; orsaken okänd |
 | ~~0485~~ | parningens möten efter timticken: ett par passerar varandra inom en tick i 0,09 % av avståndsproven | reproduktionen, mätning | **klart**, se nedan — dygnstickens rad besvarad |
+| ~~0486~~ | fröspridningens landningspunkt, etableringschans och förna i två numbakärnor; potensen, cos och sin kvar i numpy; bitlik | prestanda, P8 | **klart**, se nedan — spridningen −22 %, ticken 89,2 → 71,1 ms i `oppen6-256-utan-fauna` |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3136,6 +3137,74 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Spridningens frön i två kärnor (0486)
+
+Prestanda, P8 steg 1, bitlik. Användaren 7 december: långkörningarna går
+fortare om ticken kortas.
+
+**Profilen först.** `oppen6-256-utan-fauna` frö 1 ur jämviktsstarten,
+272 000 plantor, 56 tick med `runs/takter/florprofil.py` och
+`runs/takter/passplit.py`. Spridningen var 77 % av ticken. Ett veckopass
+har omkring två miljoner frön (1,96–2,09 miljoner per vecka) från 260 000
+plantor, och omkring 15 000 etablerar sig. Passets tid låg jämnt fördelad
+på ett tiotal numpy-uttryck över alla frön: kärnans dragning 29 ms per
+tick i medel, förnan 22, etableringens sannolikhet 17, etableringarna en
+och en 15 och fröarrayerna 14 (`np.repeat` och sex indexeringar på 16 MB
+var).
+
+**Ändringen.** Med numba räknas två delar frö för frö i
+`flora_growth.py`:
+- `fro_platser` räknar landningspunkten, moderns plats plus
+  `d · (cos θ, sin θ)` med `d = L · E^(1/0,7)`;
+- `fro_utfall` räknar etableringens `p²/(p² + h²)`, utfallet `U < pr`
+  och förnan ur de bortfallna fröna, summerad per cell i fröordning från
+  noll precis som `np.bincount`.
+
+`World.excrete_cells` är delad i summeringen och tillförseln,
+`World.detritus_tillfor`, som kärnan lämnar summorna till. Numpy-vägen
+står kvar och äger semantiken.
+
+Två villkor gör kärnan bitlik:
+- **Potensen, cosinus och sinus räknas i numpy före anropet.** Numpys
+  `power` går genom AVX-512 på den här maskinen och skiljer i sista biten
+  från libm, som numba använder: på två miljoner dragningar var
+  `E ** (1/0,7)` olika. Det var inte cosinus och sinus, men de stannar i
+  numpy ändå, eftersom kärnan inte vinner något på dem.
+- **Slumptalen dras i samma ordning:** avståndet, vinkeln och sedan
+  utfallet, nu direkt efter varandra. Inget mellan dem drar ur strömmen.
+  Kvävehalten skickas in som tal och läses inte som importerad konstant
+  (numbacachen).
+
+**Bitprov:** `bitprov.sh` med fyra körningar (rökprovet `oppen6` 2160
+tick, dygnstick, `oppen6-256` 720 tick och `oppen6-utan-fauna` 400 tick)
+gav noll diff, och invariantsviten var godkänd i alla. Sluttillståndet var
+bitvis lika i `oppen6`, `oppen6-256` och `oppen6-256-utan-fauna` (70
+tick, tio veckopass). Pop- och livsloggen var bytevis lika.
+
+**Utfall,** `oppen6-256-utan-fauna`, 56 tick efter en veckas uppvärmning,
+med fem långkörningar igång (lasten 5 av 24 kärnor):
+- spridningspasset 55,4 och 55,8 mot 42,6 och 43,4 ms per tick i medel,
+  ref och arb växelvis, alltså −22 %. Den tredje omgången i ref (71,5) var
+  störd;
+- hela ticken 89,2 → 71,1 ms (−20 %), en mätning per träd.
+
+**Kvar i passet,** uppdelat efter ändringen (44,7 ms per tick):
+- platskärnan med numpys cosinus och sinus, 16,6 ms. Cosinus och sinus
+  kostar 21–22 ms per pass var, kärnan 20 ms;
+- etableringarna en och en, 15,3 ms. Det är omkring 7 µs per planta i
+  Python (`mutate_trait_vector`, `_add_or_create_flora_in_cell`), och den
+  delen är nästa;
+- målcellen (`cell_of_many_speglad`), 5,6 ms.
+
+Exponentialen och potensen kostar tillsammans 1,5 ms, och utfallskärnan
+med förnan 1,5 ms.
+
+**Förbehåll:** tiderna är tagna på en maskin med andra körningar igång,
+och den första profilen (114,8 ms per tick i passet) går inte ihop med
+referensens 55 ms i omgångarna. Den togs med passplits femton klockpunkter
+direkt efter en annan körning och är troligen störd. Jämförelsen gäller
+omgångarna, där träden kördes växelvis.
 
 ### Parningens möten efter timticken (0485)
 

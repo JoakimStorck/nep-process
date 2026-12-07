@@ -2192,6 +2192,15 @@ class World:
         add_all = np.bincount(c, weights=a, minlength=nc)[:nc]
         addw_all = np.bincount(c, weights=a * s, minlength=nc)[:nc]
         addn_all = np.bincount(c, weights=nk, minlength=nc)[:nc]
+        return self.detritus_tillfor(add_all, addw_all, addn_all)
+
+    def detritus_tillfor(self, add_all, addw_all, addn_all) -> float:
+        """
+        Förna per cell, redan summerad: massan, massan gånger strukturandelen
+        och kvävet, var och en med längden `n_cells`. Andra halvan av
+        `excrete_cells`; spridningens kärna (0486) summerar de bortfallna
+        fröna själv i samma ordning som `np.bincount` och lämnar summorna hit.
+        """
         uniq = np.flatnonzero(add_all > 0.0)
         if uniq.size == 0:
             return 0.0

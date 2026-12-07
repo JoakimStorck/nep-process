@@ -920,3 +920,73 @@ def flora_crowd(alive, kind, cell_idx, mass, BK, n_cells):
                 crowd[c] += w
     return crowd
 
+
+@_njit(cache=True, nogil=True)
+def fro_platser(kidx, n_seed, L_m, fc, pos_x, pos_y, Ep, cth, sth):
+    """
+    Fröets landningspunkt (0486): `d = L · E^(1/0,7)` och moderns plats plus
+    `d · (cos θ, sin θ)`, frö för frö i moderordning. Potensen, cosinus och
+    sinus räknas i numpy före anropet (`Ep`, `cth`, `sth`): numpys `power`
+    går genom AVX-512 och skiljer i sista biten från libm. Här görs bara
+    multiplikationer och additioner, i samma ordning som numpy-vägen.
+
+    `kidx` är de behörigas index med minst ett frö, `n_seed` deras antal, och
+    `L_m`, `fc` indexeras med behörigindex. Returnerar (`mc`, `px`, `py`) som
+    numpy-vägens `np.repeat`.
+    """
+    n = Ep.shape[0]
+    mc = np.empty(n, np.int64)
+    px = np.empty(n, np.float64)
+    py = np.empty(n, np.float64)
+    i = 0
+    for q in range(kidx.shape[0]):
+        m = kidx[q]
+        s = fc[m]
+        x0 = np.float64(pos_x[s])
+        y0 = np.float64(pos_y[s])
+        L = L_m[m]
+        for _ in range(n_seed[q]):
+            d = L * Ep[i]
+            mc[i] = m
+            px[i] = x0 + d * cth[i]
+            py[i] = y0 + d * sth[i]
+            i += 1
+    return mc, px, py
+
+
+@_njit(cache=True, nogil=True)
+def fro_utfall(mc, targets, seed_c, appar_c, halv, U, s_fro, n_lab, n_str, n_cells):
+    """
+    Etableringen och förnan ur de bortfallna fröna (0486), frö för frö.
+
+    `pr = p² / (p² + h²)` med `p = max(0, frö · (1 − apparat))` och `h` ur
+    målcellen (`phenotype.establish_p_ur_halv`); fröet vinner om `U < pr`.
+    Ett frö som inte vinner blir förna i målcellen: massan, massan gånger
+    fröets strukturandel och kvävet summeras per cell i fröordning från noll,
+    precis som `np.bincount` i `World.excrete_cells`, och med samma filter.
+    Kvävehalten `n_lab · (1 − s) + n_str · s` skickas in som tal (fällan med
+    importerade konstanter i numbacachen).
+    """
+    n = mc.shape[0]
+    wins = np.empty(n, np.bool_)
+    add = np.zeros(n_cells, np.float64)
+    addw = np.zeros(n_cells, np.float64)
+    addn = np.zeros(n_cells, np.float64)
+    k_n = n_lab * (1.0 - s_fro) + n_str * s_fro
+    for i in range(n):
+        m = mc[i]
+        prov = seed_c[m] * (1.0 - appar_c[m])
+        p = 0.0 if 0.0 > prov else prov
+        c = targets[i]
+        h = halv[c]
+        pr = (p * p) / (p * p + h * h)
+        w = U[i] < pr
+        wins[i] = w
+        if not w:
+            a = seed_c[m]
+            if np.isfinite(a) and a > 0.0 and c >= 0 and c < n_cells:
+                add[c] += a
+                addw[c] += a * s_fro
+                addn[c] += a * k_n
+    return wins, add, addw, addn
+

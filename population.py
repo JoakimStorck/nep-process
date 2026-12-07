@@ -4735,20 +4735,38 @@ class Population:
             return 0, 0.0
 
         # `mc` indexerar de behörigas arrayer, ett element per frö.
-        mc = np.repeat(np.flatnonzero(keep), n_seed)
-        slots = fc[mc]
-        seed_m = seed_c[mc]
-        appar = appar_c[mc]
-        prov = seed_m * (1.0 - appar)
+        # Med numba (0486) räknas landningspunkten, etableringen och förnan
+        # frö för frö i två kärnor i stället för i ett tiotal numpy-temporärer
+        # över alla frön (omkring två miljoner per vecka i `oppen6-256`).
+        # Slumptalen dras i samma ordning som i numpy-vägen, som äger
+        # semantiken: avståndet, vinkeln och sedan utfallet.
+        karna = flora_growth.HAVE_NUMBA
+        if karna:
+            kidx = np.flatnonzero(keep)
+            n_fro = int(n_seed.sum())
+            L_m = dispersal_scale(cap_c, appar_c, seed_c)
+            Ep = self.rng.standard_exponential(n_fro) ** (1.0 / 0.7)
+            th = self.rng.uniform(0.0, 2.0 * np.pi, n_fro)
+            U = self.rng.random(n_fro)
+            mc, px, py = flora_growth.fro_platser(
+                kidx, n_seed, L_m, fc, store.pos_x, store.pos_y, Ep, np.cos(th), np.sin(th))
+            del Ep, th
+            seed_m = seed_c[mc]
+        else:
+            mc = np.repeat(np.flatnonzero(keep), n_seed)
+            slots = fc[mc]
+            seed_m = seed_c[mc]
+            appar = appar_c[mc]
+            prov = seed_m * (1.0 - appar)
 
-        # Skalan beror bara på modern: en gång per moder (0475).
-        L = dispersal_scale(cap_c, appar_c, seed_c)[mc]
-        # Stretchad exponentialkärna: tyngre svans än exponentialen, vilket är
-        # den kvalitativa egenskap verkliga spridningskärnor har.
-        d = L * self.rng.standard_exponential(mc.size) ** (1.0 / 0.7)
-        th = self.rng.uniform(0.0, 2.0 * np.pi, mc.size)
-        px = store.pos_x[slots].astype(np.float64) + d * np.cos(th)
-        py = store.pos_y[slots].astype(np.float64) + d * np.sin(th)
+            # Skalan beror bara på modern: en gång per moder (0475).
+            L = dispersal_scale(cap_c, appar_c, seed_c)[mc]
+            # Stretchad exponentialkärna: tyngre svans än exponentialen, vilket är
+            # den kvalitativa egenskap verkliga spridningskärnor har.
+            d = L * self.rng.standard_exponential(mc.size) ** (1.0 / 0.7)
+            th = self.rng.uniform(0.0, 2.0 * np.pi, mc.size)
+            px = store.pos_x[slots].astype(np.float64) + d * np.cos(th)
+            py = store.pos_y[slots].astype(np.float64) + d * np.sin(th)
         targets = grid.cell_of_many_speglad(px, py).astype(np.int64, copy=False)
 
         # Trängseln fröregnet faktiskt möter, som kvantiler och inte som
@@ -4767,8 +4785,15 @@ class Population:
             self._last_flora_seed_crowd_p90 = float(q90)
 
         # Halvmättnaden beror bara på målcellen: en gång per cell (0475).
-        pr = establish_p_ur_halv(prov, establish_halv(crowd)[targets])
-        wins = self.rng.random(mc.size) < pr
+        if karna:
+            wins, f_add, f_addw, f_addn = flora_growth.fro_utfall(
+                mc, targets, seed_c, appar_c, establish_halv(crowd), U,
+                float(SEED_STRUCTURE), float(_world_mod.NUTRIENT_PER_KG_LABILE),
+                float(_world_mod.NUTRIENT_PER_KG_STRUCT), n_cells)
+            del U
+        else:
+            pr = establish_p_ur_halv(prov, establish_halv(crowd)[targets])
+            wins = self.rng.random(mc.size) < pr
 
         # Poolen debiteras en gång per moder, oavsett utfall: fröna byggdes.
         store.flora_repro_pool[fc[keep]] -= n_seed * seed_cost_c[keep]
@@ -4783,9 +4808,12 @@ class Population:
             # debiterades fröets sammansättning, så någon annan struktur här
             # skapar eller förstör näring — uppmätt 89 kg på 1 500 tick innan
             # det rättades.
-            self.world.excrete_cells(
-                targets[lost], seed_m[lost], np.full(int(lost.sum()), SEED_STRUCTURE)
-            )
+            if karna:
+                self.world.detritus_tillfor(f_add, f_addw, f_addn)
+            else:
+                self.world.excrete_cells(
+                    targets[lost], seed_m[lost], np.full(int(lost.sum()), SEED_STRUCTURE)
+                )
 
         # Fröets plats i målcellen (0417): landningspunkten. Ett frö som
         # landar utanför den öppna regionen speglas på cellen (se
@@ -4799,7 +4827,7 @@ class Population:
 
         established = 0
         for k, j in enumerate(w_idx.tolist()):
-            mother = int(slots[j])
+            mother = int(fc[mc[j]])
             if not bool(store.alive[mother]):
                 continue
             target = int(targets[j])

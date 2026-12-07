@@ -492,6 +492,9 @@ och omkring 25 miljoner plantor.
    Landningsplatsen bara för vinnarna, 0474 (bitlik; spridningen −24 %
    vid 256²). Skalan per moder och halvmättnaden per cell, 0475 (bitlik;
    profilen −13 %, väggklockan inom bruset, mäts om på ledig maskin).
+   Fröna i två numbakärnor, 0486 (bitlik; spridningen −22 %, ticken
+   89,2 → 71,1 ms i `oppen6-256-utan-fauna`). Nästa: etableringarna en och
+   en, omkring 7 µs per planta i Python.
 2. *Profil vid 256² klar och variant (a) byggd som parameter i 0287
    (`docs/varldens-skala.md` 2.4). Mätt 1 december: veckotakt 2,2 gånger
    snabbare; vattnet och egenskaperna står kvar, men produktionen faller 5 %
