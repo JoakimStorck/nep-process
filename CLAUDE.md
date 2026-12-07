@@ -105,9 +105,12 @@ arbetsträdet, diffa utskrifterna med tidtagningsrader bortfiltrerade
 
 Tidsåtgång att räkna med innan ett kommando startas: rökprovet tar omkring
 40 s; `oppen6-256` kostar ~10–40 s i uppstart plus omkring 0,6 s per
-simulerat dygn med timtick (0397, ~25 ms/tick), så 150 år blir omkring tio
-timmar, och
-långkörningar (tiotusentals tick) startas i bakgrunden med `nohup … &` mot
+simulerat dygn med timtick så länge populationen är omkring hundra djur
+(0397, ~25 ms/tick; 14,5 efter 0457). Kostnaden följer antalet djur,
+omkring 10 ms plus 51 µs per djur och tick (0458), och populationen når
+taket på 8 192 djur inom tio år: 150 år tar då framskrivet omkring 6,5
+dygn, inte tio timmar. Räkna på populationen innan en lång körning
+startas. Långkörningar (tiotusentals tick) startas i bakgrunden med `nohup … &` mot
 en egen katalog under `runs/`.
 
 ## Commitkonventioner
