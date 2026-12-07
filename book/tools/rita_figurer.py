@@ -3,8 +3,9 @@
 
 Ett skript heter `<id>-<namn>.py`, där id är figurens nummer i boken
 (`14-10-et0-och-regn.py` → `figures/14-10.pdf`). En figur ritas om när pdf:en
-saknas eller är äldre än sitt skript, stilen (`stil.py`) eller någon av
-modellens moduler i projektets rot, eftersom skripten läser modellens egna
+saknas eller är äldre än sitt skript, stilen och hjälpmodulerna (de skript i
+figure-scripts/ som inte bär ett figurnummer, som `stil.py` och
+`varldar.py`) eller någon av modellens moduler i projektets rot, eftersom skripten läser modellens egna
 funktioner. Figurerna är byggprodukter (`*.pdf` ignoreras av git); skripten
 är källan.
 
@@ -40,7 +41,8 @@ def tolk() -> str:
 def main(argv: list[str]) -> int:
     alla = "--alla" in argv
     valda = {a for a in argv if not a.startswith("--")}
-    beroenden = [SKRIPT / "stil.py", *ROT.glob("*.py")]
+    hjalp = [p for p in SKRIPT.glob("*.py") if not ID.match(p.name)]
+    beroenden = [*hjalp, *ROT.glob("*.py")]
     nyast_beroende = max(p.stat().st_mtime for p in beroenden if p.exists())
     fel = 0
     for skript in sorted(SKRIPT.glob("*.py")):

@@ -3,33 +3,13 @@
 # (Q10 = 2), och fuktfunktionen efter Bauer m.fl. 2008 i Sierra m.fl. 2015
 # (refs/sierra-2015.pdf tabell 2). Båda är 1 vid 10 °C i fuktig mark.
 #
-# Faktorn räknas av världens egen metod, `World._nedbrytningens_klimat`,
-# på ett objekt som bara har de fält metoden läser: cellernas temperatur,
-# markvattnet, kapaciteten och ett hav utan celler. Ändras metoden ändras
-# figuren med den.
-
-from types import SimpleNamespace
+# Faktorn räknas av världens egen metod, `World._nedbrytningens_klimat`, genom
+# varldar.klimatfaktor. Ändras metoden ändras figuren med den.
 
 import numpy as np
 
 import stil
-from world import World, WorldParams
-
-
-def klimatfaktor(T, W):
-    """f(T) · f(W) per punkt, ur världens metod."""
-    T = np.asarray(T, dtype=np.float64)
-    W = np.asarray(W, dtype=np.float64)
-    n = T.size
-    WP = WorldParams()
-    w = SimpleNamespace(
-        WP=WP,
-        temperature_of_cells=lambda c: T[c],
-        soil_water=W * float(WP.soil_capacity),
-        water=np.zeros(n, dtype=np.float32),
-        drainage=SimpleNamespace(sea=np.zeros(n, dtype=bool)),
-    )
-    return World._nedbrytningens_klimat(w, np.arange(n))
+from varldar import klimatfaktor
 
 
 fig, (a1, a2) = stil.figur(hojd_mm=92, nrows=2, gridspec_kw=dict(hspace=0.55))

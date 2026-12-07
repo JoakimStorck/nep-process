@@ -60,7 +60,8 @@ with AI (Part IV). The outline is in `OUTLINE.md`.
 | `references.bib` | **generated** from `refs/README.md` by `tools/refs_to_bib.py`; never edited by hand |
 | `book-extra.bib` | sources only the book needs (mainly Part II) |
 | `figures/` | finished figures included by the book |
-| `figure-scripts/` | scripts that make the figures from `runs/` and the model's code, one per figure, named by figure id (`14-10-et0-och-regn.py` → `figures/14-10.pdf`); `stil.py` holds the shared style |
+| `figure-scripts/` | scripts that make the figures from `runs/` and the model's code, one per figure, named by figure id (`14-10-et0-och-regn.py` → `figures/14-10.pdf`); `stil.py` holds the shared style, `varldar.py` the shared model objects |
+| `figure-data/` | tables the figures read that the model does not hold, each with its provenance |
 | `tools/` | `make_skeleton.py` (outline → chapter files), `refs_to_bib.py`, `kallstatus.py` (the state of the sources) |
 
 ## Building
@@ -128,10 +129,15 @@ control) or calls the model's own functions, and writes to `figures/`.
 A script calls the model's functions rather than copying its formulas, so
 the figure follows the code: where a formula lives inside a method, the
 script calls the method on a bare object with the fields it reads.
+Such objects that several scripts share live in `varldar.py` (the world
+without terrain, and the decomposers' climate factor). Data that a figure
+needs and the model does not hold, such as the sleep compilation of figure
+23-3, lie in `figure-data/` with their provenance in its README.
 
 The PDF files are build products (`*.pdf` is ignored by git); the scripts
 are the source. `make` runs `tools/rita_figurer.py`, which redraws a figure
-when its PDF is missing or older than its script, `stil.py` or any of the
+when its PDF is missing or older than its script, the shared helpers
+(`stil.py`, `varldar.py`: every script without a figure id) or any of the
 model's modules (`make figurer-alla` redraws all). The scripts run at the
 lowest priority, so a timed run is not disturbed. In a chapter a scripted
 figure is `\figscript{id}{caption}` (`\figscriptwide` for both columns): it

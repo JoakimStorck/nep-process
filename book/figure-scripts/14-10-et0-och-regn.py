@@ -2,51 +2,21 @@
 # och 48° N. Talen räknas av världens egna metoder: `_update_temperature`
 # (årstidens temperatur och ET₀ ur klimat.et0_dygn, med världens fuktighet
 # och vind per månad) och `_rain_now` (årssumman fördelad efter
-# `nederbord_manadsandel`). Objektet skapas utan __init__, så att varken
-# terräng eller dränering byggs; utan dränering är orografin 1, alltså
-# regnet före höjdens lyft. Båda världarna har förvalens fuktighet, vind och
-# regn (för 46–50° N), som kapitlet säger.
-
-import math
+# `nederbord_manadsandel`), på världen utan terräng i varldar.py; utan
+# dränering är orografin 1, alltså regnet före höjdens lyft. Båda världarna
+# har förvalens fuktighet, vind och regn (för 46–50° N), som kapitlet säger.
 
 import numpy as np
 
 import stil
-import klimat
-from world import World, WorldParams, DYGN
-
-
-def varld(lat: float) -> World:
-    w = World.__new__(World)
-    w.WP = WorldParams(latitud=lat)
-    w.drainage = None
-    w._oro = None
-    w.T_mean = float(klimat.arsmedeltemperatur(lat, w.WP.kontinentalitet))
-    w.T_amp = float(klimat.arsamplitud(lat, w.WP.kontinentalitet)) * klimat.halvklotstecken(lat)
-    w.season_lag = float(klimat.faseftersläpning(lat, w.WP.kontinentalitet))
-    w.t = 0.0
-    return w
-
-
-def per_manad(w: World):
-    """ET₀ och regn i mm per kalendermånad, ur dygnsvärden över ett år."""
-    et0 = np.zeros(12)
-    regn = np.zeros(12)
-    for dag in range(365):
-        # Kalenderdag → modellens tid (t = 0 vid vårdagjämningen), mitt på dygnet.
-        w.t = ((dag + 0.5 - klimat._VARDAGJAMNING_J) % 365.0) / 365.0 * 12.0
-        w._update_temperature()
-        m = min(11, int(dag / 365.0 * 12.0))
-        et0[m] += w.et0_mm_dygn
-        regn[m] += w._rain_now() * DYGN        # mm per månad → mm per dygn
-    return et0, regn
+from varldar import varld, et0_och_regn_per_manad as per_manad
 
 
 fig, ax = stil.figur(hojd_mm=58)
 x = np.arange(12) + 0.5
 resultat = {}
 for lat in (30.0, 48.0):
-    resultat[lat] = per_manad(varld(lat))
+    resultat[lat] = per_manad(lat)
     et0, regn = resultat[lat]
     print(f"{lat:.0f}° N: ET0 {et0.sum():.0f} mm/år, regn {regn.sum():.0f} mm/år, "
           f"T {varld(lat).T_mean:.1f} ± {abs(varld(lat).T_amp):.1f} °C")
