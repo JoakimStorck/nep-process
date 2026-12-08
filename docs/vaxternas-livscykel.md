@@ -3022,12 +3022,35 @@ körning:
      är grundare än 0,10 m, alltså groddplantor som bara når ytan.
    - Körtiden steg från 143 till 220 s på tio år. Det är inte profilerat
      var tiden går.
-4. Medelfältet i sidled för vattnet. *Under omprövning* (8 december).
-   Med omrörda lager blir ett tak per planta, `a · W`, nästan aldrig
-   bindande, eftersom Feddes α redan följer W. Två fack per lager, med och
-   utan rötter, beror helt på rotareans storlek, som saknar källa (3.3).
-   Användaren tar frågan igen efter mätningen nedan.
-5. Medelfältet i sidled för näringen.
+4. ~~Medelfältet i sidled för vattnet~~: *struket 8 december* (användaren,
+   beslut 10e). Lagren är omrörda, så medelfältet kan bara verka på två
+   sätt, och inget av dem fungerar nu:
+   - **Ett tak per planta, `a · W` per dygn,** binder nästan aldrig.
+     Kvoten mellan tak och efterfrågan, `a · 0,4 · TAW / (T_p · rotandel)`,
+     beror inte på vattnet och ligger omkring 30 för en medianplanta i det
+     djupa lagret. Rotarean räknad ur de sparade plantorna efter 0505
+     (`runs/p150-0505/`): A per planta 0,006 / 0,24 / 2,9 efter 150 år.
+   - **Två fack per lager, med och utan rötter,** är rätt fysik, men
+     effekten hänger helt på rotareans storlek, som saknar källa (3.3).
+     Täckningen `1 − e^(−ΣA)` var 41 % efter 25 år och 92 % efter 150.
+     Facken drar också med sig ytskiktet, så avdunstningen och groningen
+     måste välja fack, och det är etableringen i punkt 1 ovan.
+
+   Frågan tas upp igen när rotarean har en form ur källorna (beslut 11).
+5. Medelfältet i sidled för näringen, efter beslut 11.
+6. **Rotareans form ur källorna (beslut 11, utreds).** Ersätter
+   `6,7 · rot · (1 − s)/11` i 3.3. Kandidaterna är rotsystemets utbredning
+   mot skottets bredd (Tumber-Dávila tabell 3) och den verksamma zonen,
+   omkring en tredjedel av den största utbredningen (Casper 2003 s. 2318).
+   Förslaget läggs fram innan något byggs.
+7. **Rotmassans roll för vattnet (beslut 12, utreds).** I dag ger mer rot
+   inget vatten: djupet följer höjden, och Feddes delar efter bladens
+   efterfrågan. Rotandelen kostar alltså utan att ge något, och det
+   förklarar troligen att den inte väljs (10.5). Kandidaten är ED2:s
+   tillgång tillsammans med Feddes: finrotens massa gånger vattnet,
+   `Ĝr · Cr · W*` (`refs/longo-2019b.pdf`, S201). Ĝr är en kalibrerad
+   standard, 150–160 m²·kgC⁻¹·år⁻¹ för tempererade och 600–900 för tropiska
+   typer (tabell S5–S6). Förslaget läggs fram innan något byggs.
 
 #### Mätning: Ψ per planta efter rötternas modell — *Mätt* (8 december, 0517)
 
@@ -3531,9 +3554,13 @@ med Wilczeks fototermiska klocka (A4).
    avtagande dagslängd; (b) K1 falsk start, K2 svamp i fröbanken, eller
    ingen kostnad. Tas när mätningen efter steg 3 i 10.12 finns.
 10. ~~**Rötterna i djup och bredd**~~: *beslutat 8 december* (10.12,
-    "Modellen"): två lager, rotdjupet ur höjden med djupväxt, profilen
-    ur Gale & Grigal, medelfältet i sidled i varje lager och uttaget per
-    planta i markpassets takt.
+    "Modellen"): lagren, rotdjupet ur höjden med djupväxt, profilen ur
+    Gale & Grigal och transpirationen per lager efter Feddes. Byggt i
+    0511–0516. Medelfältet för vattnet ströks (10e, 8 december).
+11. **Rotareans form ur källorna** (10.12 punkt 6): utreds. Förslaget
+    läggs fram innan något byggs.
+12. **Rotmassans roll för vattnet** (10.12 punkt 7): ED2:s tillgång
+    tillsammans med Feddes utreds. Förslaget läggs fram innan något byggs.
 
 #### Mätning J2: ytans vattenpotential över året — *Mätt i 0495* (7 december)
 

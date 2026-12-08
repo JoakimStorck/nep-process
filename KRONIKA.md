@@ -2943,6 +2943,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0515~~ | rotdjupet ur skottets höjd med djupväxt, profilen ur Gale & Grigal och transpirationen per lager efter Feddes; steg 3 av rötternas modell | P13, dynamik | **klart**, se nedan — massan +53 %, transpirationen 89 → 169 mm/år |
 | ~~0516~~ | tre lager i rotzonen som förval (gränsen 0,30 m); 2, 3 och 6 lager skiljer högst 1,4 % | P13, dynamik | **klart**, se nedan |
 | ~~0517~~ | Ψ per planta efter rötternas modell mätt: 36 % av plantdygnen över −0,2 MPa (fuktigaste rotlagret), 85–94 % på hösten och vintern | P13, mätning | **klart**, se nedan |
+| ~~0518~~ | medelfältet för vattnet struket (beslut 10e); rotareans form (11) och rotmassans roll för vattnet (12) utreds; beslut 9 först | P13, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3169,6 +3170,31 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Medelfältet för vattnet struket, rotareans form och rotmassans roll utreds (0518)
+
+Efter mätningen i 0517 gick vi igenom medelfältet för vattnet (steg 4 i
+rötternas modell) en gång till. Lagren är omrörda, så medelfältet kan bara
+verka på två sätt:
+- **Ett tak per planta** binder nästan aldrig. Taket och Feddes efterfrågan
+  växer båda med vattnet, och kvoten mellan dem ligger omkring 30 för en
+  medianplanta.
+- **Två fack per lager** vilar helt på rotareans storlek, som saknar källa.
+  Täckningen var 41 % efter 25 år och 92 % efter 150, räknat ur de sparade
+  plantorna efter 0505.
+
+Den viktigare bristen är att rotmassan inte ger plantan något vatten alls.
+
+**Beslutat (användaren 8 december, enligt förslagen):**
+- **10e:** medelfältet för vattnet stryks. Det tas upp igen efter beslut 11.
+- **11:** rotareans form ur källorna (Tumber-Dávila, Casper) utreds.
+- **12:** rotmassans roll för vattnet, ED2:s tillgång tillsammans med Feddes,
+  utreds.
+- **Ordningen:** beslut 9 först, sedan 11 och 12. Medelfältet för näringen
+  kommer efter 11.
+
+Ändrat i floran 10.12 (punkt 4–7 i ordningen), i beslutslistan i 10.13
+och i TODO. Ingen kod ändrades.
 
 ### Ψ per planta efter rötternas modell — mätningen (0517)
 

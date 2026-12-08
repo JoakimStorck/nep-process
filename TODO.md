@@ -888,9 +888,15 @@ bygg.
    3. ~~rotdjupet och profilen~~, med Feddes per lager: *klart i 0515*;
       massan +53 %, transpirationen 89 → 169 mm/år (30 % av regnet),
       körtiden +54 % (inte profilerat);
-   4. medelfältet för vattnet: *under omprövning* (taket per planta
-      binder knappt; facken vilar på rotareans storlek utan källa);
-   5. medelfältet för näringen.
+   4. ~~medelfältet för vattnet~~: *struket 8 december* (beslut 10e):
+      taket per planta binder knappt, och facken vilar på rotareans
+      storlek utan källa; tas upp igen efter beslut 11;
+   5. medelfältet för näringen, efter beslut 11.
+   Ordningen (användaren 8 december): beslut 9, sedan 11 och 12.
+   - **Beslut 11, rotareans form ur källorna:** utreds (floran 10.12
+     punkt 6).
+   - **Beslut 12, rotmassans roll för vattnet:** ED2:s tillgång
+     tillsammans med Feddes utreds (floran 10.12 punkt 7).
    ~~Ψ per planta mätt mot −0,2 MPa~~: *mätt i 0517* (floran 10.12):
    36 % av plantdygnen över −0,2 MPa (Ψ i fuktigaste rotlagret),
    85–94 % på hösten och vintern, 8–16 % på sommaren.
@@ -914,7 +920,7 @@ Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin (P13), kvar: (5) jordarten: dagens tal eller ur kurvan, vilka jordarter; (9) blomningens signal där vintern inte styr och kostnaden för fel tid (floran 10.13 del 5, 8 december), efter R steg 3. (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 "Arraydesignen" |
+| fenologin (P13), kvar: (5) jordarten: dagens tal eller ur kurvan, vilka jordarter; (9) blomningens signal där vintern inte styr och kostnaden för fel tid (floran 10.13 del 5, 8 december), mätningen finns (0517); (11) rotareans form och (12) rotmassans roll för vattnet utreds, förslagen läggs fram (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 "Arraydesignen", 10.12 |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---
