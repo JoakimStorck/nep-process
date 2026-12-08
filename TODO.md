@@ -888,12 +888,15 @@ bygg.
    3. ~~rotdjupet och profilen~~, med Feddes per lager: *klart i 0515*;
       massan +53 %, transpirationen 89 → 169 mm/år (30 % av regnet),
       körtiden +54 % (inte profilerat);
-   4. medelfältet för vattnet;
+   4. medelfältet för vattnet: *under omprövning* (taket per planta
+      binder knappt; facken vilar på rotareans storlek utan källa);
    5. medelfältet för näringen.
-   Därefter Ψ per planta mätt mot −0,2 MPa (beslut 9).
+   ~~Ψ per planta mätt mot −0,2 MPa~~: *mätt i 0517* (floran 10.12):
+   36 % av plantdygnen över −0,2 MPa (Ψ i fuktigaste rotlagret),
+   85–94 % på hösten och vintern, 8–16 % på sommaren.
 8. **B2 blomningens signal och väntans kostnad** (floran 10.13 del 5,
    beslut 9). Källorna lästa i 0508 (`refs/README.md` avsnitt 19).
-   Väntar på mätningen efter R steg 3 och på beslut 9.
+   Mätningen finns (0517); väntar på beslut 9.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 ---

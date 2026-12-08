@@ -3022,11 +3022,55 @@ körning:
      är grundare än 0,10 m, alltså groddplantor som bara når ytan.
    - Körtiden steg från 143 till 220 s på tio år. Det är inte profilerat
      var tiden går.
-4. Medelfältet i sidled för vattnet.
+4. Medelfältet i sidled för vattnet. *Under omprövning* (8 december).
+   Med omrörda lager blir ett tak per planta, `a · W`, nästan aldrig
+   bindande, eftersom Feddes α redan följer W. Två fack per lager, med och
+   utan rötter, beror helt på rotareans storlek, som saknar källa (3.3).
+   Användaren tar frågan igen efter mätningen nedan.
 5. Medelfältet i sidled för näringen.
 
-Efter steg 3 finns Ψ per planta över dess rotzon. Mätningen av hur ofta
-den når −0,2 MPa avgör V1 i beslut 9.
+#### Mätning: Ψ per planta efter rötternas modell — *Mätt* (8 december, 0517)
+
+**Metod.** Sonden `runs/p13-r2/psi.py` (utanför git) körde koden i 0516,
+alltså tre lager och Feddes, i `oppen6-256-utan-fauna` med frö 1 i tio år.
+Varje dygn räknade den för varje planta:
+- **Ψ_max:** Ψ i det fuktigaste lager plantan har rötter i. Vattnet i
+  plantan står i jämvikt med den fuktigaste delen av rotzonen före
+  gryningen, och modellen saknar ett eget förråd i plantan. Det är så Ψ
+  jämförs med Borcherts stam-Ψ. Antagandet har ingen källa bland de lästa.
+- **Ψ_med:** Ψ ur det rotandelsvägda relativa vatteninnehållet över
+  plantans lager.
+
+Ytans Ψ räknas ur underskottet, som för groningen, och lagren under ur
+sitt vatten med Gilats kurva. Tabellen är medel över år 5–10 per månad
+efter vårdagjämningen. Omkring 509 000 plantor; 0,9 % av dem är grundare
+än 0,30 m.
+
+| månad | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ψ_max p50, MPa | −0,69 | −0,84 | −0,89 | −1,07 | −1,11 | −0,95 | −0,97 | −0,45 | −0,09 | −0,06 | −0,06 | −0,22 |
+| Ψ_med p50, MPa | −0,99 | −1,16 | −1,19 | −1,31 | −1,33 | −1,24 | −1,26 | −0,83 | −0,29 | −0,16 | −0,16 | −0,43 |
+| plantdygn över −0,2 (Ψ_max) | 14 % | 12 % | 16 % | 10 % | 8 % | 11 % | 9 % | 37 % | 85 % | 94 % | 87 % | 55 % |
+| plantdygn över −0,2 (Ψ_med) | 2 % | 0 | 0 | 0 | 0 | 0 | 0 | 3 % | 39 % | 65 % | 61 % | 31 % |
+| plantor över −0,2 någon dag i månaden (Ψ_max) | 39 % | 32 % | 44 % | 36 % | 32 % | 36 % | 27 % | 86 % | 100 % | 100 % | 100 % | 64 % |
+| grunda plantor (< 0,30 m) över −0,2 | 9 % | 4 % | 2 % | 1 % | 0 | 0 | 1 % | 8 % | 51 % | 71 % | 51 % | 18 % |
+
+**Vad mätningen visar:**
+- **Hinken nådde nästan aldrig −0,2 MPa, men plantornas egna lager gör
+  det.** Med en hink låg högst 6 % av cellerna över −0,2 MPa i någon
+  månad (del 5). Nu ligger 36 % av plantdygnen över, räknat med Ψ_max.
+- **Säsongen är tydlig.** Under hösten och vintern (månad 8–10) ligger
+  85–94 % av plantdygnen över −0,2 MPa, och alla plantor når dit någon dag.
+  Under sommaren ligger 8–16 % av plantdygnen över, och en tredjedel av
+  plantorna når dit någon dag i månaden. Det är pulserna efter regn i ytan
+  och mittlagret.
+- **Definitionen avgör mycket.** Rotandelsvägt (Ψ_med) når sommaren nästan
+  aldrig −0,2 MPa, men hösten och vintern når det 39–65 % av plantdygnen.
+- **Grunda plantor** når −0,2 MPa mer sällan än djupa. De är groddplantor
+  som bara når ytan, och ytan torkar fortast.
+- **V1 i beslut 9 går nu att pröva med Borcherts tal.** En utslagning när
+  Ψ stiger över −0,2 MPa efter stress skulle ge blomning efter
+  sommarregnen hos en del av plantorna och hos alla när hösten kommer.
 
 ### 10.13 Fenologin: blomning, frömognad, groning och fröbank — *Förslag* (7 december)
 
@@ -3667,6 +3711,10 @@ medianen per månad efter vårdagjämningen, år 5–10:
 - **Borcherts −0,2 MPa gäller stammen, inte marken.** Djuprotade träd med
   vattenförråd i veden når mättnad efter regn när ytjorden fortfarande är
   torr. Modellen har varken stammens förråd eller rötternas djup per planta.
+
+*Efter rötternas modell (0511–0516):* Ψ per planta över dess egna lager
+når −0,2 MPa i 36 % av plantdygnen, säsongsbundet (mätningen i 10.12,
+0517). Hinkens tabell ovan gäller koden före 0511.
 
 **Alternativ för blomningen (beslut 9a):**
 - **(V0) Ingenting nytt.** A4 står kvar. Säsongen måste då komma ur en
