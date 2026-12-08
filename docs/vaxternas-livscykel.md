@@ -194,7 +194,9 @@ första bygge, inte en vetenskapligt förankrad konkurrensmodell. Den skulle
 begränsa hur många plantor som får plats i en cell och frigöra utrymme när
 en planta dör. Den antar dessutom att rotarean lägger sig kant i kant utan
 överlapp tills cellen är full, vilket är ett antagande om plantornas
-läge; se 10.12 för vad platserna (0417) gör möjligt.
+läge; se 10.12 för vad platserna (0417) gör möjligt. Delningen är
+storlekssymmetrisk, lika per rotarea, och det har stöd i fält (10.12,
+8 december). Det som saknar stöd är formen och kant-i-kant-antagandet.
 
 ```
 A_rot = SRA · rot · (1 − s) / B_K               SRA = root_area_per_kg = 6,7
@@ -321,7 +323,7 @@ och sjöceller har inget markvatten, och det är hela regeln för att växter
 inte står i vatten. Regeln är fel mekanism: i vatten saknas syre, inte vatten
 (förslag i 10.10). I en värld utan terräng är vattnet ingen resurs
 (`_water_per_kg_effective`). Rötterna har ingen roll för vattnet förrän ett
-rotdjup finns.
+rotdjup finns. Utredningen om lager och rotdjup står i 10.12 (beslut 10).
 
 ### 3.8 Tillväxt
 
@@ -2660,31 +2662,231 @@ det stämmer med Givnish. Förbehåll:
 - vindlasten på växter: vindprofilen i och över bestånd och
   luftmotståndet mot bladverk.
 
-### 10.12 Rötterna kring plantans plats — *Förslag* (5 december)
+### 10.12 Rötterna i djup och bredd — *Förslag* (5 och 8 december)
 
-Plantan har en plats i cellen (avsnitt 2). Rotarean `A_rot` (3.3) kan då
-läsas som en skiva kring stjälken med arean `A_rot · cellarean`. Det ger två
-mekanismer i stället för heuristiken i 3.3, i den här ordningen:
+*Ursprung.* Förslaget 5 december gällde rötterna åt sidorna: rotskivor kring
+plantans plats (0417) i stället för rotarean i 3.3. Del 5 i 10.13 (0508)
+visade sedan att både blomningens vattensignal (V1) och den falska starten
+(K1) hänger på rötternas djup. Floran håller den gemensamma hinken nära
+vissningsgränsen, så ingen planta ser regnet. Användaren 8 december: frågan
+om rötterna måste hanteras först, och 10.12 tas med i samma utredning.
+Källorna, 30 stycken, står i `refs/README.md` avsnitt 20. Några är bokens:
+Jackson m.fl. 1996 (`refs/jackson-1996.pdf`), Canadell m.fl. 1996
+(`refs/canadell-1996.pdf`) och Schenk & Jackson 2002 och 2002b
+(`refs/schenk-2002.pdf`, `refs/schenk-2002b.pdf`).
 
-1. **Etableringen där fröet landar.** Ett frö som landar inne i en annan
-   plantas rotskiva möter den plantans rötter; ett frö på bar mark gör det
-   inte. Utrymmet frigörs när plantan dör, eftersom skivan försvinner med
-   den. Det är den egentliga avsikten med 3.3 och knyter an till
-   etableringens trängsel (avsnitt 4, `ESTABLISH_CROWD`). `ESTABLISH_CROWD`
-   är protes för underhållsrespirationen och avvecklas i sin ordning
-   (CLAUDE.md); det här steget får inte ta bort den på vägen.
-2. **Andelen ur överlappet.** Varje plantas andel av cellens näring och
-   vatten ur hur mycket dess skiva överlappar grannarnas, som i
-   zone-of-influence-modellerna (Weiner 1990, `refs/weiner-1990.pdf`;
-   Schwinning & Weiner 1998, `refs/schwinning-1998.pdf`; båda listade i
-   `refs/README.md` utan fulltext). Det som når över cellkanten går till den granncell
-   skivan faktiskt når, inte jämnt till alla sex. Kostnaden är parvis inom
-   cellen och grannarna.
+**I dag.** Rötterna har ingen roll för vattnet (3.7). Cellen har en hink på
+1 m med TAW 163 mm. Transpirationen dras ur den efter bladtäckningen, och
+plantorna delar den efter blad och skugga. Ytskiktet på 10 cm är FAO-56:s
+underskott D inne i samma hink (geologin 4). Det styr markavdunstningen och
+groningen. Transpirationen ändrar inte D, så ingen planta torkar ytan. Rotmassan ger bara
+näringsandelen, genom rotarean i 3.3.
 
-Skillnaden mot 3.3 går att räkna i förväg: utströdda skivor täcker
-`1 − exp(−ΣA)` av marken (en Booleanmodell), alltså 63 % vid ΣA = 1, där
-3.3 räknar med 100 %. Mätning före bygge: täckningen och överlappen i ett
-körande bestånd, ur platserna och rotareorna.
+#### Rötterna nedåt
+
+- **Djupet följer storleken, men svagt.** Medel för maximalt rotdjup:
+  örter 1,0 m, gräs 1,1 m, buskar 2,4 m och träd 3,6 m (Tumber-Dávila
+  m.fl. 2022, `refs/tumberdavila-2022.pdf`, tabell 2, s. 6). Mot skottets
+  höjd gäller `log₁₀ D = 0,05 + 0,39 · log₁₀ H` för örtartade och
+  `0,08 + 0,28 · log₁₀ H` för vedartade (tabell 3, s. 8, D och H i m;
+  R² 0,20 och 0,24). Att sambandet är log–log läser jag ur figur 5. Det ger
+  [räknat] 0,46 m vid 10 cm höjd, 0,86 m vid 0,5 m och 1,4 m vid 1,9 m,
+  den största höjden i dag (0507). Storleken förklarar omkring 10 % av
+  djupet hos vedväxter (Schenk & Jackson 2002b s. 484). Ingen källa ger
+  djupet mot rotmassan i kg.
+- **Djupet följer vattnet.** I väldränerad mark följer rotdjupet
+  infiltrationsdjupet (Fan m.fl. 2017, `refs/fan-2017.pdf`, s. 1 av 6).
+  Rötterna växer "only as deeply as needed", som djupast i subhumitt klimat
+  (Schenk & Jackson 2002b s. 481). D95 över 2,4 m förekommer bara under 39°
+  latitud (Schenk & Jackson 2002 tabell 6, s. 321). Vid 30° kan alltså en
+  meter vara för grunt för vedväxter.
+- **Profilen.** Gale & Grigal, `Y = 1 − β^d` med d i cm: gräs β 0,952,
+  träd 0,970, buskar 0,978 (Jackson m.fl. 1996 fig. 5, s. 394). Det ger
+  [räknat] D50 14, 23 och 31 cm. Gräsen har 44 % av rötterna i de översta
+  10 cm.
+- **Djupt vatten betyder mer än de djupa rötternas andel.** Hos vete stod
+  3 % av rötterna, de under 1 m, för 20 % av vattnet i torka (Canadell
+  m.fl. 1996 s. 586, andrahand). Med rötterna samlade i ytan halverades
+  transpirationen efter 30 dygn i ett modellförsök (Feddes m.fl. 2001,
+  `refs/feddes-2001.pdf`, fig. 4, s. 2801).
+- **Walters två lager** stöds av 25 av 36 studier. I torra savanner under
+  650 mm är det 7 av 8 (Ward m.fl. 2013, `refs/ward-2013.pdf`, s. 621,
+  fig. 2). Modellens 551 mm ligger där. Regn på 5–15 mm når bara gräsets
+  översta centimetrar (s. 625). Unga trädplantor tar vatten grundare än
+  gräset och måste växa förbi det (Sankaran m.fl. 2004,
+  `refs/sankaran-2004.pdf`, s. 485–486).
+- **Hur modellerna gör.** ED2.2 har en gemensam mark per lapp, och varje
+  kohort når ned till sitt eget djup (Longo m.fl. 2019,
+  `refs/longo-2019a.pdf`, s. 4317). Uttaget fördelas på lagren efter
+  lagrets andel av det tillgängliga vatten kohorten når (ekv. 96,
+  s. 4331). Stressen räknas över kohortens egen rotzon
+  (`refs/longo-2019b.pdf`, ekv. S201–S203, s. S67). Djupet följer stammens
+  diameter, `z = −1,114 · DBH^0,422` (ekv. S210, s. S69). Feddes fördelar
+  sänkan efter rottätheten och skriver ned den med α(h) (ekv. 4–5,
+  s. 2799–2800). Schenk 2008 tömmer lagren uppifrån och ned
+  (`refs/schenk-2008.pdf`, s. 1120).
+- **Rötternas fart nedåt saknas för vuxna**: "how quickly, if at all" är
+  olöst (Schenk & Jackson 2002 s. 325).
+
+#### Groddplantans rot (K1)
+
+- **Fart.** Efter 42 dygn var rotdjupet 60–560 mm hos 42 arter, de flesta
+  3–6 mm/dygn [räknat] (Reader m.fl. 1993, `refs/reader-1993.pdf`, s. 546,
+  fig. 1). Gräsplantor i torkande sand växte 3–8 mm/dygn (Hanslin m.fl.
+  2019, `refs/hanslin-2019.pdf`, fig. 1b, avläst). Medelhavsbuskar i fält
+  nådde 16–60 cm på 153 dygn, alltså 0,4–3,3 mm/dygn [räknat] (Padilla &
+  Pugnaire 2007, `refs/padilla-2007.pdf`, tabell 1, s. 492). Inget tal
+  finns för de första två veckorna i jord.
+- **Kapplöpningen.** De översta 5–10 cm torkar på 5–25 dygn i torrt klimat
+  (Leishman & Westoby 1994, `refs/leishman-1994.pdf`, s. 256, andrahand).
+  I Hanslins sand gick torkfronten omkring 13 mm/dygn, och rötterna hann
+  inte med efter dag 17 (avläst).
+- **Djupet avgör där det finns fuktig jord att nå.** Överlevnaden följde
+  rotdjupet: 100 % för arter som nådde under 45 cm och 20–40 % kring
+  22 cm. Den följde inte rot:skott-kvoten (Padilla s. 489, 492, fig. 2).
+  Under ≈ 8 % markfukt etablerades inget, och över ≈ 18–20 % etablerades
+  alla (s. 492–493; silt, procent och inte Ψ). Där ytan återfuktas ofta
+  avgör i stället rotens andel och fröets massa (Lloret m.fl. 1999,
+  `refs/lloret-1999.pdf`, s. 213; Markesteijn & Poorter 2009,
+  `refs/markesteijn-2009.pdf`, tabell 4, s. 320).
+- **Uthålligheten när vattnet är slut** följer fröets massa. Fyra dygn
+  gamla plantor i grunda krukor levde 7,5–14,5 dygn, r 0,73 mot fröets
+  massa (Larson m.fl. 2020, `refs/larson-2020.pdf`, fig. 4c, s. 975).
+  Plantor utan vatten efter dag fyra levde omkring 6 dygn under 0,15 mg och
+  upp till 110 dygn för 8–22 mg (Leishman fig. 9, s. 256, avläst). Torka
+  av den längden är en fjärdedel av säsongens torrperioder i södra
+  Kalifornien (Larson 2020 s. 977).
+- **Dödsorsakerna** över 20 arter: herbivori 38 %, torka 35 %, svamp 20 %.
+  Torkan dominerar i medelhavsklimat, svampen i fuktig tropik (Moles &
+  Westoby 2004, `refs/moles-2004b.pdf`, s. 194, tabell 1).
+- **Plasticitet.** Roten djupnade i torr jord hos 7 av 42 arter, blev
+  grundare hos 5 som sedan dog, och var oförändrad hos 30 (Reader s. 543,
+  548). Svaret syns i djupet, inte i mer rotmassa (Hanslin, tabell 1).
+
+#### Rötterna åt sidorna
+
+- **Rotkonkurrensen är storlekssymmetrisk.** Upptaget är proportionellt
+  mot rotsystemets storlek, alltså lika per rotmassa (θ = 1). Ljuset
+  konkurreras däremot asymmetriskt (Casper & Jackson 1997,
+  `refs/casper-1997.pdf`, s. 560–561; Schwinning & Weiner 1998,
+  `refs/schwinning-1998.pdf`, s. 449; Weiner 1990, `refs/weiner-1990.pdf`,
+  fig. 3). Underlaget är mest krukförsök, och för vatten finns inget mätt:
+  "nothing is known about the size symmetry" (Schwinning & Weiner s. 447).
+  **Delningen i 3.3 gör redan just detta.** Formen saknar källa, men
+  symmetrin har en.
+- **Skivor med överlapp lägger till en asymmetri som inte är belagd.** I
+  Weiners zone of influence, `A = cB^(2/3)` (Weiner m.fl. 2001,
+  `refs/weiner-2001.pdf`, ekv. 1–2, s. 440), delas överlappet lika.
+  Den större plantan vinner ändå, eftersom en mindre del av dess skiva
+  ligger i överlappet (s. 440; Schwinning & Weiner fig. 1).
+- **Den verksamma skivan är liten.** *Abutilon* nådde 32 cm, men zonen
+  täckte 11 % av ytan inom den (Casper m.fl. 2003,
+  `refs/casper-2003.pdf`, s. 2318). Med den största utbredningen som radie
+  blir skivan omkring nio gånger för stor [räknat]. Sannolikheten för rot
+  avtar exponentiellt med avståndet, med längdskalan 11–13 cm (ekv. 2–3,
+  fig. 2).
+- **Utbredningen** är i medel dubbla skottets bredd hos vedväxter
+  (Tumber-Dávila s. 1, 9). För örtartade gäller
+  `log₁₀ L = −0,1 + 0,56 · log₁₀ W` (tabell 3), så små örter når relativt
+  längre.
+- **Etablering under en vuxens rötter.** Rekryteringen lyckas bäst i
+  luckor där de vuxnas rottäthet är lägst (Casper & Jackson s. 562). Det
+  enda talet är en modellregel med antagna parametrar, `P = 1 − 2F` (Berger
+  & Hildenbrandt 2000, `refs/berger-2000.pdf`, ekv. 8, s. 294). Inget
+  samband mellan överlevnad och rottäthet är mätt.
+- **Medelfältet utan parvisa ytor** [härlett]. Om skivorna ligger slumpvis
+  och överlappet delas lika får plantan i i medel
+  `A_i · (1 − e^(−μ_i)) / μ_i` av cellen, där `μ_i = Σ_(j≠i) A_j`. Det är
+  proportionellt mot A_i (θ = 1), och summan blir `1 − e^(−ΣA)`. Dagens
+  `min(A, 1) / max(1, ΣA)` är gränsfallet med plantor kant i kant.
+  Vedväxter i torr mark ligger nära kanten-i-kanten-fallet, med rötter som
+  undviker varandra (Casper 2003 s. 2319), och *Abutilon* nära slumpfallet.
+
+#### Vad det betyder för modellen
+
+1. **Det som saknas ligger på djupet, inte vid sidan.** Med en hink späds
+   varje regn ut över en meter: 20 mm höjer en nästan tom hink med 12 %
+   [räknat], men fyller nästan ytskiktet (TEW 18,9 mm). Regnet blir då en
+   signal bara för den som har rötter i ytan. Det är därför ingen planta i
+   del 5 når −0,2 MPa. Ytan ligger däremot över −0,5 MPa 34–58 timmar i
+   veckan på sommaren vid 30° (J2, 0495).
+2. **K1 blir en mekanism, inte en regel.** En groddplanta som bara når
+   ytskiktet får inget kol när ytan torkar. Den betalar då sin respiration
+   ur fröets reserv och svälter (döden ur kolet, 10.9, 0294). Larson och
+   Leishman ger uthålligheten att pröva mot, i stället för att lägga in den.
+3. **Åt sidorna har dagens delning stöd i symmetrin.** Det som saknar stöd
+   är att rötterna ligger kant i kant. Skivor med parvist överlapp skulle
+   lägga till en asymmetri som fältdata inte visar.
+
+#### Beslut 10: rötterna
+
+**(a) Markens lager.**
+- **L0:** en hink som i dag.
+- **L1, två lager:** ytskiktet (Ze 10 cm, finns som D) blir ett förråd som
+  rötterna tar ur, och resten ned till 1 m blir det djupa lagret. Regnet
+  fyller ytan först. Detta är Walter, Sankarans unga trädplantor och K1.
+  Lagren delas av alla plantor i cellen, som i ED2.
+- **L2, många lager** (Feddes, ED2, Schenk 2008): finare, men varje lager
+  kostar per cell och tick, och inget i dag läser mer än två.
+
+*Rekommendation:* L1. Djupet under 1 m (Schenk 2002 tabell 6, jorddjupet
+h* i geologin 7.2) väntar tills jorddjupet finns.
+
+**(b) Plantans rotdjup.**
+- **R1, ur skottets höjd** (Tumber-Dávila tabell 3, örtartad eller vedartad
+  efter 10.11). Inget nytt locus.
+- **R2, en ärftlig profil** (β i Gale & Grigal, eller en djupandel) med en
+  kostnad. Det är geologin 7.6:s avvägning, rotdjup mot jorddjup. Talet för
+  kostnaden saknas, eftersom ingen källa ger djupet per kg rot.
+- **R3, djupväxt per dygn för unga plantor**, 3–6 mm/dygn (Reader,
+  Hanslin), tills R1:s djup nås.
+
+*Rekommendation:* R1 med R3. R2 prövas först när en mätning visar att
+djupet väljs.
+
+**(c) Vattnets delning.** Efterfrågan kommer ur bladen som i dag. Uttaget
+fördelas på de lager plantan når efter lagrens tillgängliga vatten (ED2
+ekv. 96), och stressfaktorn Ks räknas över plantans egen rotzon.
+- **D1:** inom ett lager delar plantorna efter efterfrågan, som i dag.
+- **D2:** inom ett lager delar de efter rotarean (θ = 1 per rot), vilket
+  ger rötterna en roll för vattnet.
+
+*Rekommendation:* D1. Vattnets symmetri är inte mätt (Schwinning &
+Weiner), och D1 ändrar en sak i taget. D2 ger rotandelen något att svara
+på (10.5: rotandelen väljs inte). Det är ett skäl att pröva den som ett
+eget steg.
+
+**(d) Den falska starten.**
+- **K1-mekanism:** groddplantan når bara ytskiktet tills R3 tagit den
+  förbi 10 cm, och döden kommer ur kolet (10.9).
+- **K1-regel:** en överlevnadstid efter fröets massa när ytan är torr
+  (Larson 2020, Leishman).
+
+*Rekommendation:* mekanismen. Regelns tal används som prov. Floran går i
+veckotakt (0385), men ytan växlar på dygn. Groddplantans vatten bör därför
+läsas ur markpassets timsummor, som groningens.
+
+**(e) Rötterna åt sidorna.**
+- **S0:** delningen i 3.3 står kvar.
+- **S1:** medelfältet `A_i · (1 − e^(−μ_i)) / μ_i` i stället för
+  kanten-i-kanten. Det är en sluten form utan parvisa ytor.
+- **S2:** skivor med parvist överlapp (Weiner 2001).
+
+*Rekommendation:* S0 nu. S1 först när täckningen ΣA är mätt i ett körande
+bestånd och visar att antagandet kanten-i-kanten flyttar något. S2 inte:
+den lägger till en asymmetri utan stöd och kostar parvis. Etableringen i
+en annan plantas skiva saknar tal och byggs inte. `ESTABLISH_CROWD` står
+kvar i sin ordning (CLAUDE.md).
+
+**Ordning, om a–d tas som rekommenderat:**
+1. Lagren (L1) med alla plantor på full djup.
+2. Rotdjupet (R1 och R3).
+3. Groddplantan i ytskiktet (K1).
+4. Mätning: Ψ per planta över dess rotzon, och hur ofta den når −0,2 MPa.
+   Den avgör V1 i beslut 9.
+
+Steg 1–3 är dynamikändringar, var och en med en egen körning. Steg 1 skiljer
+sig från i dag bara i att transpirationen också torkar ytskiktet.
 
 ### 10.13 Fenologin: blomning, frömognad, groning och fröbank — *Förslag* (7 december)
 
@@ -3143,7 +3345,11 @@ med Wilczeks fototermiska klocka (A4).
 9. **Blomningens signal där vintern inte styr, och kostnaden för fel tid**
    (del 5, 8 december): (a) V0, V1 vattnet släpper utslagningen, eller V2
    avtagande dagslängd; (b) K1 falsk start, K2 svamp i fröbanken, eller
-   ingen kostnad.
+   ingen kostnad. Väntar på beslut 10, som avgör om rötterna ser regnet.
+10. **Rötterna i djup och bredd** (10.12, 8 december): (a) markens lager,
+    L0, L1 eller L2; (b) rotdjupet, R1, R2 och R3; (c) vattnets delning
+    inom ett lager, D1 eller D2; (d) den falska starten som mekanism eller
+    regel; (e) rötterna åt sidorna, S0, S1 eller S2.
 
 #### Mätning J2: ytans vattenpotential över året — *Mätt i 0495* (7 december)
 
@@ -3344,9 +3550,10 @@ medianen per månad efter vårdagjämningen, år 5–10:
 **Alternativ för kostnaden (beslut 9b):**
 - **(K1) Falsk start.** Groddplantan har sina rötter i ytskiktet tills
   roten nått rotzonen, och dör om ytskiktet torkar ut förbi en gräns
-  innan dess. Mekanismen har stöd (Garwood, Engelbrecht) men talen saknas:
-  rotens djupväxt hos groddplantor och dödligheten per tid i torr yta.
-  Kräver en ny litteratursökning.
+  innan dess. Mekanismen har stöd (Garwood, Engelbrecht). *Talen är
+  lästa i 0509* (10.12): rotens djupväxt 3–6 mm/dygn och uthålligheten
+  6–14 dygn för små frön. K1 kräver ett ytskikt som rötterna tar ur,
+  alltså beslut 10.
 - **(K2) Svamp i fröbanken** som följer markens fukt och värme. Ett tal
   från en plats och säsong (Gallery), riktningen är en hypotes (Dalling).
   Vid 30° straffar den väntan under den fuktiga vintern, inte under
@@ -3365,7 +3572,10 @@ medianen per månad efter vårdagjämningen, år 5–10:
    sammanslagningen efter massa och S = 5.
 5. ~~**B1 blomningen och mognaden**~~: *byggt i 0505* (avsnitt 4.2), med
    A4. Cohens tidpunkt som prov står i mätningen där.
-6. **B2 blomningens signal och väntans kostnad** (del 5), efter beslut 9.
+6. **R rötterna i djup** (10.12), efter beslut 10: lagren, rotdjupet,
+   groddplantan i ytskiktet och mätningen av Ψ per planta.
+7. **B2 blomningens signal och väntans kostnad** (del 5), efter beslut 9,
+   som tas när R:s mätning finns.
 
 J1 och J2 kräver inga beslut. F1–B1 kräver besluten ovan och är
 dynamikändringar, var och en med en egen körning och ett uppmätt utfall.

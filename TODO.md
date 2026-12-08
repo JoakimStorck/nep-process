@@ -869,9 +869,14 @@ bygg.
    fönster, och frömognaden som graddygn. Mätt: beståndet inom bruset,
    fröfallet −23 %, ingen säsong i fröfallet vid 30°. Öppet: kolets tak
    på en veckas frön, vernaliseringen, K_max och S med samlat fröfall.
-7. **B2 blomningens signal och väntans kostnad** (floran 10.13 del 5,
+7. **R rötterna i djup** (floran 10.12, beslut 10). Källorna lästa i 0509
+   (`refs/README.md` avsnitt 20). Förslaget: två lager (ytskiktet och resten
+   av metern), rotdjupet ur skottets höjd med djupväxt för unga plantor,
+   groddplantan i ytskiktet (K1 som mekanism) och därefter Ψ per planta
+   mätt. Rötterna åt sidorna står kvar som i 3.3. Väntar på beslut.
+8. **B2 blomningens signal och väntans kostnad** (floran 10.13 del 5,
    beslut 9). Källorna lästa i 0508 (`refs/README.md` avsnitt 19).
-   Väntar på beslut.
+   Väntar på R:s mätning och beslut 9.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 ---
@@ -889,7 +894,7 @@ Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin (P13), kvar: (5) jordarten: dagens tal eller ur kurvan, vilka jordarter; (9) blomningens signal där vintern inte styr och kostnaden för fel tid (floran 10.13 del 5, 8 december). (1)–(4) och (6)–(8) är tagna | P13 | floran 10.13 "Arraydesignen" |
+| fenologin (P13), kvar: (5) jordarten: dagens tal eller ur kurvan, vilka jordarter; (9) blomningens signal där vintern inte styr och kostnaden för fel tid (floran 10.13 del 5, 8 december), efter (10); (10) rötterna: lagren, rotdjupet, vattnets delning, den falska starten och rötterna åt sidorna (floran 10.12, 8 december). (1)–(4) och (6)–(8) är tagna | P13 | floran 10.13 "Arraydesignen", 10.12 |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---
@@ -957,7 +962,10 @@ finns i krönikan.
 - P6: rotarean (floran 3.3) är en heuristik från florans första bygge och
   antar rötter kant i kant; med plantans plats (0417) kan rötterna bli
   skivor kring stjälken: etableringen där fröet landar, sedan andelen ur
-  överlappet (förslag i floran 10.12, mät täckningen först).
+  överlappet (förslag i floran 10.12, mät täckningen först). *Källorna
+  lästa i 0509:* delningen lika per rotarea har stöd, skivor med parvist
+  överlapp har det inte; medelfältet (S1) prövas först om täckningen
+  visar att kant i kant flyttar något (beslut 10e, P13 punkt 7).
 - P6: frön gror i havsceller; 0,76 % av plantorna står i havet efter 300
   dygn, och andelen växer (sett i bilden, 0320; floran 10.10).
 - P6: bilden ritar varje planta som om den vore lika styv: böjliga plantor

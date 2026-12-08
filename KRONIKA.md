@@ -2934,6 +2934,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0506~~ | dokumentens rättelser: groningens och blomningens summor skrivs en gång per dygn (inte varje timme), och fotoperioden har två läsare (sömnen, blomningsklockan) | floran, geologin, världen; dokumentation | **klart**, se nedan |
 | ~~0507~~ | floran över 150 år på koden efter 0505: fröbanken och blomningen ändrar inte förloppet (inom bruset från 0488), höjden når 1,9 m trots vidgad klämma, efter omslaget 373 g/m²·år och bladarealindex 2,8; 0385:s 83 g/m²·år räknat mot fel landyta | floran, mätning | **klart**, se nedan |
 | ~~0508~~ | 21 källor om blomningens signal i tropik och subtropik och om vad fröets väntan kostar, lästa; rotzonens vattenpotential mätt vid 30° (når nästan aldrig −0,2 MPa); beslut 9 | P13, källor | **klart**, se nedan |
+| ~~0509~~ | 30 källor om rötternas djup, markens lager, groddplantans rot och rötterna åt sidorna, lästa; floran 10.12 omskriven; beslut 10 | P13, källor | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3159,6 +3160,69 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Rötterna i djup och bredd — källorna (0509)
+
+Del 5 i floran 10.13 (0508) visade att både blomningens vattensignal (V1)
+och den falska starten (K1) hänger på rötterna. Floran håller den gemensamma
+hinken nära vissningsgränsen, så ingen planta ser regnet. Användaren
+8 december: frågan om rötterna måste hanteras först, och 10.12 (rotskivorna)
+tas med i samma utredning.
+
+Sökningen gav 30 källor. Två agenter hämtade 19 fritt, och användaren
+hämtade 8 av de 9 som återstod. May m.fl. 2009 nåddes inte. De nya står i
+`refs/README.md` avsnitt 20. Fem är bokens nycklar och har ingen rad där.
+Moles & Westoby 2004 i *Oikos* heter `moles-2004b`, eftersom bokens
+`moles-2004` är deras artikel i *J. Ecol.* samma år. Weiner 1990 och
+Canadell 1996 lästes med OCR. Tre agenter läste var sin grupp med sida och
+citat, och citaten är stickprovade mot texten. Underlaget och beslut 10
+står i floran 10.12, som är omskriven på plats. Det fanns ingen mätning
+eller kod.
+
+- **Djupet.**
+  - Djupet följer skottets höjd svagt (Tumber-Dávila 2022, tabell 3):
+    0,46 m vid 10 cm höjd och 1,4 m vid 1,9 m [räknat].
+  - Djupet följer infiltrationen (Fan 2017).
+  - Walters två lager stöds av 25 av 36 studier, och av 7 av 8 i torra
+    savanner under 650 mm (Ward 2013). Modellen har 551 mm.
+  - ED2.2 låter varje kohort nå sitt eget djup i en gemensam mark och
+    fördelar uttaget efter lagrens tillgängliga vatten (Longo 2019,
+    ekv. 96).
+  - Ingen källa ger djupet mot rotmassan, eller farten nedåt för vuxna
+    plantor.
+- **Groddplantan.**
+  - Roten växer 3–6 mm/dygn (Reader 1993, Hanslin 2019).
+  - Överlevnaden följer rotdjupet där det finns fuktig jord att nå, inte
+    rot:skott-kvoten (Padilla 2007).
+  - Uthålligheten utan vatten är 6–14 dygn för små frön och växer med
+    fröets massa (Leishman 1994, Larson 2020).
+  - Torka står för 35 % av groddplantornas död och dominerar i
+    medelhavsklimat (Moles & Westoby 2004b).
+  - Inget tal finns för de första två veckorna i jord.
+- **Åt sidorna.**
+  - Rotkonkurrensen är storlekssymmetrisk (Casper & Jackson 1997,
+    Schwinning & Weiner 1998). Delningen i 3.3 gör redan detta.
+  - Skivor med parvist överlapp (Weiner 2001) ger den större plantan en
+    fördel som fältdata inte visar.
+  - Den verksamma zonen täcker 11 % av ytan inom rötternas största
+    utbredning (Casper 2003).
+  - Ett slutet medelfält, `A_i(1 − e^(−μ_i))/μ_i`, ersätter
+    kanten-i-kanten utan parvisa ytor [härlett].
+
+**Förslaget (beslut 10, rekommendationerna):**
+- Två lager, ytskiktet och resten av metern.
+- Rotdjupet ur skottets höjd, med djupväxt för unga plantor.
+- Vattnet delas inom lagren efter efterfrågan, som i dag.
+- K1 som mekanism: groddplantan når bara ytan och svälter ur kolet (10.9).
+  Larson och Leishman blir provet, inte regeln.
+- Rötterna åt sidorna står kvar. Medelfältet prövas om täckningen visar
+  att kanten-i-kanten flyttar något.
+
+Beslut 9 väntar på mätningen av Ψ per planta efter R.
+
+**Öppet:** beslut 10 och därefter 9 (TODO 4). Talen för groddplantans
+första två veckor finns inte. Padillas trösklar är i procent fukt och inte
+i Ψ.
 
 ### Blomningens signal där vintern inte styr, och vad väntan kostar — källorna (0508)
 

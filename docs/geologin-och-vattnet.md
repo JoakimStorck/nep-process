@@ -1077,6 +1077,10 @@ Utan en läsare är fältet write-only-yta. Minst:
 - **Rotdjupet** blir en egenskap med kostnad; det avgör hur mycket av
   jordens vatten plantan når. En djuprotad planta vinner i djup jord och
   slösar i tunn.
+  Källorna och förslaget står i floran 10.12 (0509): två lager, ytskiktet
+  och resten av metern, och rotdjupet först ur skottets höjd. Kostnaden
+  för ett ärftligt djup saknar tal, eftersom ingen källa ger djupet per kg
+  rot.
 - **Upptaget** läser den lösta näringen som i dag, men tillförseln kommer ur
   jordens vittring och humus.
 
