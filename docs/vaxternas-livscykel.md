@@ -2946,6 +2946,11 @@ körning:
      än ytan.
    - Ks räknas fortfarande över båda lagren tillsammans, så en vuxen
      planta ser alltjämt regnet utspätt. Det avgörs i steg 3.
+   - *Ordningen inom dygnet rättad i 0513* (geologin 4). Kr och Ks räknas
+     ur samma läge, som i FAO-56. Mot 0512: massan +32 % (1 944 291 kg),
+     plantorna +3,1 %, transpirationen 61 → 89 mm om året (16 % av
+     regnet), och vattnet satte inkomsten för 63 % mot 72 %. Ψ i median
+     −1,06 MPa, och 2,3 % av cellerna ligger över −0,2 MPa.
 3. Rotdjupet och profilen, och därmed den falska starten.
 4. Medelfältet i sidled för vattnet.
 5. Medelfältet i sidled för näringen.

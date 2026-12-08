@@ -2938,6 +2938,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0510~~ | rötternas modell beslutad: två lager, rotdjupet ur höjden med djupväxt, profilen ur Gale & Grigal, medelfältet i sidled i varje lager, uttaget per planta i markpassets takt | P13, beslut | **klart**, se nedan |
 | ~~0511~~ | transpirationen dras i markpasset varje dygn, och floran gör kol av veckans Σ Tr/ET₀ (AquaCrop); steg 1 av rötternas modell | P13, dynamik | **klart**, se nedan — inom bruset; plantorna får 7 % av regnet |
 | ~~0512~~ | rotzonen i två lager: ytan (FAO:s underskott) och djupet; regnet fyller ytan först, avdunstningen tar bara ur ytan; steg 2 av rötternas modell | P13, dynamik | **klart**, se nedan — massan +34 %, transpirationen 39 → 61 mm/år |
+| ~~0513~~ | avdunstningens Kr och transpirationens Ks ur samma läge inom dygnet, som i FAO-56 | P13, dynamik | **klart**, se nedan — massan +32 %, transpirationen 61 → 89 mm/år |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3164,6 +3165,35 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Avdunstningen och transpirationen ur samma läge inom dygnet (0513)
+
+Inför steg 3 valde användaren att rätta ordningen enligt FAO-56. Markpasset
+drog avdunstningen först och räknade sedan transpirationens Ks på det som
+blev kvar. Avdunstningen gick alltså före plantorna i ytan. FAO-56 räknar
+Kr och Ks ur samma läge, dygnets början efter regnet (`refs/allen-1998.pdf`,
+exempel 35–36, kolumnerna 9–10 och 5). Nu gör `hydro.soil_pass` likadant.
+Räcker ytan inte till både avdunstningen och transpirationens del ur ytan
+delas den i proportion.
+
+**Prov:** rökprovet godkänns, och vattenbalansen är 0,0.
+
+**Mätt** (`runs/p13-r1/ny3`, `oppen6-256-utan-fauna`, frö 1, år 5–10, mot
+0512:s körning `ny2` med samma kod före rättelsen):
+
+| | 0512 | 0513 |
+|---|---|---|
+| plantor | 463 269 | 477 820 (+3,1 %) |
+| massa, kg | 1 471 969 | 1 944 291 (+32 %) |
+| transpiration, mm/år per landcell | 61 | 89 |
+| andel av regnet | 11 % | 16 % |
+| Ψ rotzon p50, MPa | −1,16 | −1,06 |
+| andel celler över −0,2 MPa | 1,8 % | 2,3 % |
+| vattnet satte inkomsten | 0,722 | 0,633 |
+
+Från 0510 till 0513 har plantorna gått från 7 % till 16 % av regnet och
+massan från 1,09 till 1,94 miljoner kg. Allt kommer ur hur vattnet räknas,
+inte ur någon ny egenskap hos plantorna.
 
 ### Rotzonen i två lager (0512)
 

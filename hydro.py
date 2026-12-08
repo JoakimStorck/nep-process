@@ -189,6 +189,10 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
             d -= D
             D = 0.0
 
+        # Avdunstningens Kr och transpirationens Ks ur samma läge, dygnets
+        # början efter regnet (0513; FAO-56 exempel 35–36, kolumnerna 9–10 och
+        # 5, refs/allen-1998.pdf). Ingen av dem går före den andra.
+        #
         # Ytskiktet (0276): avdunstningen avtar när ytan torkat förbi det
         # lättavdunstade, och tar bara ur ytan.
         if D <= rew_i:
@@ -201,21 +205,18 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
         if bar < 0.0:
             bar = 0.0
         e = e_pot_dt * kr * bar
-        if e > tew_i - D:
-            e = tew_i - D
         if e < 0.0:
             e = 0.0
-        e_tot += e
-        D += e
 
-        # Bladens transpiration (0285; i markpasset sedan 0511), efter
-        # avdunstningen och före perkolationen som i FAO-56 ekv. 85. Ur båda
+        # Bladens transpiration (0285; i markpasset sedan 0511), ur båda
         # lagren efter deras tillgängliga vatten (0512).
         y = ty_i - D
         if y < 0.0:
             y = 0.0
         dd = d if d > 0.0 else 0.0
         s = y + dd
+        t = 0.0
+        ty = 0.0
         cv = cover[i]
         if cv > 0.0 and tr_pot_dt > 0.0 and s > 0.0:
             gr = (1.0 - p_utt) * taw_j[j]
@@ -226,8 +227,18 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
             if t > s:
                 t = s
             ty = t * (y / s)
-            D += ty
-            d -= t - ty
+
+        # Ytan räcker inte alltid till båda: då delas den i proportion.
+        ut_y = tew_i - D
+        if e + ty > ut_y:
+            f = ut_y / (e + ty) if e + ty > 0.0 else 0.0
+            t -= ty * (1.0 - f)
+            e *= f
+            ty *= f
+        e_tot += e
+        D += e + ty
+        d -= t - ty
+        if t > 0.0:
             t_tot += t
             tr_norm[i] += t * inv_et0
         if D > tew_i:

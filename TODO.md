@@ -880,7 +880,8 @@ bygg.
       läser den våta ytan och transpirationen den utspädda metern;
    2. ~~två lager, där alla plantor når båda~~: *klart i 0512*; massan
       +34 %, transpirationen 39 → 61 mm/år, eftersom avdunstningen inte
-      längre når djupet;
+      längre når djupet; ordningen inom dygnet enligt FAO-56 i 0513
+      (massan +32 %, transpirationen 61 → 89 mm/år);
    3. rotdjupet och profilen;
    4. medelfältet för vattnet;
    5. medelfältet för näringen.

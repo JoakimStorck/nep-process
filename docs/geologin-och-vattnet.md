@@ -759,6 +759,12 @@ regn är i medel omkring 4 mm (551 mm på 134 regndagar).
   Återinfiltrationen ur ruttningen fyller i samma ordning.
 - **Avdunstningen** tas bara ur ytan, med FAO-56:s Kr som förut (0276), ned
   till TEW.
+- **Ordningen inom dygnet (0513).** Kr och Ks räknas ur samma läge,
+  dygnets början efter regnet, som i FAO-56 (`refs/allen-1998.pdf`,
+  exempel 35–36, kolumnerna 9–10 och 5). Räcker ytan inte till både
+  avdunstningen och transpirationens del ur ytan delas den i proportion.
+  Fram till 0513 drogs avdunstningen först, och Ks räknades på det som var
+  kvar.
 - **Transpirationen** dras i markpasset varje dygn (0511), ur båda lagren
   efter deras tillgängliga vatten (ED2.2 ekv. 96). Ks räknas över båda
   lagren tillsammans, eftersom alla plantor ännu når båda fullt (floran
