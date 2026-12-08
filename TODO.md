@@ -882,6 +882,9 @@ bygg.
       +34 %, transpirationen 39 → 61 mm/år, eftersom avdunstningen inte
       längre når djupet; ordningen inom dygnet enligt FAO-56 i 0513
       (massan +32 %, transpirationen 61 → 89 mm/år);
+   2b. lagren under ytan som en lista (*klart i 0514*, bitlikt med två
+      lager); användaren 8 december: tre lager (gränsen 0,30 m) som förval
+      efter steg 3, med jämförelsen 2, 3 och 6 lager under hela modellen;
    3. rotdjupet och profilen;
    4. medelfältet för vattnet;
    5. medelfältet för näringen.

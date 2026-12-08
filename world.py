@@ -364,6 +364,10 @@ class WorldParams:
     # FAO-56 tabell 19, s. 144 (refs/allen-1998.pdf), loam: REW 8–10, TEW
     # 16–22; mitten av intervallen.
     ytans_tew_mm: float = 19.0
+    # Rotzonens lager under ytskiktet (0514, docs/geologin-och-vattnet.md 4):
+    # gränserna i meter under Ze = 0,10 m, stigande; rotzonens botten Zr
+    # följer ur jordarten. Tom: ett lager, djupet (0512).
+    lagergranser_m: tuple = ()
     ytans_rew_mm: float = 9.0
     # Groningens och efterkantsmognadens summor per cell (P13 G1,
     # docs/vaxternas-livscykel.md 10.13). Bastemperaturen för groningen:
@@ -920,7 +924,12 @@ class World:
         # växttillgängliga i båda lagren och skrivs av dem för läsarna.
         self._taw_yta_j = _jordar.ytans_taw_tabell(self.jordar)
         self.taw_yta_mm = self._taw_yta_j[self.jord_id]
-        self.djupets_vatten = np.zeros(nc, dtype=np.float64)
+        # Lagren under ytan (0514): gränserna i `lagergranser_m`, kapaciteten
+        # per jordart `[jordart, lager]` och per cell `[lager, cell]`, och
+        # vattnet `[lager, cell]` i mm. Utan gränser ett enda lager, djupet.
+        self._lag_taw_j = _jordar.lagrens_taw(self.jordar, self.WP.lagergranser_m)
+        self.lagrens_taw = np.ascontiguousarray(self._lag_taw_j[self.jord_id].T)
+        self.lagrens_vatten = np.zeros_like(self.lagrens_taw)
         # Markpassets tabeller per jordart: taw, tew, rew och 1/(tew − rew).
         self._jord_tabeller = _jordar.markpassets_tabeller(self.jordar)
         # Bladens ljusfångst per cell, 1 − exp(−k Λ) (0276). Skrivs av floran
@@ -981,8 +990,8 @@ class World:
             self.soil_water[dr.sea] = 0.0
             # Båda lagren fulla på land; havets yta står som torr (D = TEW),
             # så att vattnets lager börjar utan vatten där (0512).
-            self.djupets_vatten[:] = self.taw_mm - self.taw_yta_mm
-            self.djupets_vatten[dr.sea] = 0.0
+            self.lagrens_vatten[:] = self.lagrens_taw
+            self.lagrens_vatten[:, dr.sea] = 0.0
             self.ytans_underskott[dr.sea] = self._jord_tabeller[1][self.jord_id[dr.sea]]
             self._update_lake_levels()
             self._n_land = int((~dr.sea).sum())
@@ -1505,7 +1514,7 @@ class World:
             1.0 / et0 if et0 > 0.0 else 0.0,
             float(WP.uttomning_p),
             self.transpiration_norm,
-            self.djupets_vatten, self._taw_yta_j,
+            self.lagrens_vatten, self._taw_yta_j, self._lag_taw_j,
         )
         added = float(self._hydro_acc[0])
         transpirerat = float(self._hydro_acc[2])
@@ -1527,7 +1536,8 @@ class World:
             self.soil_water, self.taw_mm,
             float(WP.reinfiltration_max) * dt,
             self.discharge, self._hydro_acc, dr.mynning,
-            self.ytans_underskott, self.djupets_vatten, self.taw_yta_mm,
+            self.ytans_underskott, self.lagrens_vatten, self.taw_yta_mm,
+            self.lagrens_taw,
         )
         # Det som når havet lämnar landvattenbudgeten. Havet är en absorberande
         # rand och ackumulerar inget tryck mot omgivningen — manifestets
@@ -1600,7 +1610,7 @@ class World:
         # Markens vatten i två lager (0512): djupet och ytans avdunstningsbara
         # vatten, `TEW − D`, som också rymmer det under vissningsgränsen.
         tew = self._jord_tabeller[1][self.jord_id]
-        return (float(np.sum(self.djupets_vatten, dtype=np.float64))
+        return (float(np.sum(self.lagrens_vatten, dtype=np.float64))
                 + float(np.sum(tew - self.ytans_underskott, dtype=np.float64))
                 + float(np.sum(self.grundvatten, dtype=np.float64))
                 + float(np.sum(self.lake_storage, dtype=np.float64)))

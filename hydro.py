@@ -67,7 +67,7 @@ except Exception:  # pragma: no cover - beror på miljön
 def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
               krinv_j, gw_frac, sea, lake_id, water, submerged_thr, runoff,
               acc, deficit, cover, gw, tr_pot_dt, inv_et0, p_utt, tr_norm,
-              deep, taw_y_j):
+              lag, taw_y_j, lag_taw_j):
     """
     Markvattnet, punktvis. Returnerar via `runoff` och två summor i `acc`.
 
@@ -111,8 +111,10 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
     Ytans tillstånd är FAO-56:s underskott `deficit` (D, 0 till TEW): det
     avdunstningsbara vattnet är `TEW − D`, och växterna når `TAW_yta − D`
     av det, ned till vissningsgränsen. Djupet `deep` är växttillgängligt
-    vatten, 0 till `TAW − TAW_yta`. Regnet fyller ytan först, och det som
-    ytan inte rymmer går till djupet. Avdunstningen tar bara ur ytan.
+    vatten, 0 till `TAW − TAW_yta`. Sedan 0514 är lagren under ytan en lista,
+    `lag[k, cell]` med kapaciteten `lag_taw_j[jordart, k]`
+    (`jordar.lagrens_taw`); med en enda är det djupet ovan. Regnet fyller
+    ytan först, och det som ytan inte rymmer går till djupet. Avdunstningen tar bara ur ytan.
     Transpirationen tar ur båda lagren efter deras tillgängliga vatten (ED2.2
     ekv. 96, refs/longo-2019a.pdf), och Ks räknas över båda tillsammans,
     eftersom alla plantor ännu når båda fullt (steg 2). Perkolationen sker ur
@@ -153,6 +155,7 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
     mellan maskiner med olika kärnantal.
     """
     n = soil.shape[0]
+    L = lag.shape[0]
     p_tot = 0.0
     e_tot = 0.0
     t_tot = 0.0
@@ -169,8 +172,11 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
         if sea[i] or (lake_id[i] >= 0 and water[i] > submerged_thr):
             # Under vatten: allt i marken blir avrinning, och ytan står som
             # torr (D = TEW), så att en strand som blottas börjar utan vatten.
-            runoff[i] = deep[i] + (tew_i - deficit[i]) + gw[i]
-            deep[i] = 0.0
+            w = 0.0
+            for k in range(L):
+                w += lag[k, i]
+                lag[k, i] = 0.0
+            runoff[i] = w + (tew_i - deficit[i]) + gw[i]
             deficit[i] = tew_i
             soil[i] = 0.0
             gw[i] = 0.0
@@ -179,14 +185,13 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
         p_tot += p
         rew_i = rew_j[j]
         ty_i = taw_y_j[j]
-        td_i = taw_j[j] - ty_i
-        d = deep[i]
 
         # Regnet fyller ytan först (0512); det ytan inte rymmer går till
-        # djupet.
+        # lagret under. Det som ett lager inte rymmer går vidare nedåt efter
+        # transpirationen, i slutet av dygnet (FAO-56 ekv. 88).
         D = deficit[i] - p
         if D < 0.0:
-            d -= D
+            lag[0, i] -= D
             D = 0.0
 
         # Avdunstningens Kr och transpirationens Ks ur samma läge, dygnets
@@ -208,13 +213,17 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
         if e < 0.0:
             e = 0.0
 
-        # Bladens transpiration (0285; i markpasset sedan 0511), ur båda
-        # lagren efter deras tillgängliga vatten (0512).
+        # Bladens transpiration (0285; i markpasset sedan 0511), ur alla
+        # lager efter deras tillgängliga vatten (0512).
         y = ty_i - D
         if y < 0.0:
             y = 0.0
-        dd = d if d > 0.0 else 0.0
-        s = y + dd
+        sub = 0.0
+        for k in range(L):
+            wk = lag[k, i]
+            if wk > 0.0:
+                sub += wk
+        s = y + sub
         t = 0.0
         ty = 0.0
         cv = cover[i]
@@ -237,7 +246,15 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
             ty *= f
         e_tot += e
         D += e + ty
-        d -= t - ty
+        # Resten ur lagren under ytan efter deras vatten; det sista tar
+        # återstoden, så att summan är exakt.
+        rest = t - ty
+        for k in range(L - 1):
+            wk = lag[k, i]
+            tk = rest * (wk / sub) if (wk > 0.0 and sub > 0.0) else 0.0
+            lag[k, i] -= tk
+            rest -= tk
+        lag[L - 1, i] -= rest
         if t > 0.0:
             t_tot += t
             tr_norm[i] += t * inv_et0
@@ -245,26 +262,39 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
             D = tew_i
         deficit[i] = D
 
-        # Vatten över djupets fältkapacitet perkolerar till grundvattnet
-        # (FAO-56: ingen dränering under fältkapaciteten). Grundvattnet är ett
-        # linjärt magasin, Q = κ · G (Beck m.fl. 2013 ekv. 1), som håller
-        # fårorna rinnande mellan regnen; `gw_frac = 1 − exp(−κ · dygn)` är
-        # tickens andel, exakt för magasinet och oberoende av dt (0286).
+        # Vatten över ett lagers fältkapacitet går till lagret under, och
+        # ur det understa perkolerar det till grundvattnet (FAO-56: ingen
+        # dränering under fältkapaciteten). Grundvattnet är ett linjärt
+        # magasin, Q = κ · G (Beck m.fl. 2013 ekv. 1), som håller fårorna
+        # rinnande mellan regnen; `gw_frac = 1 − exp(−κ · dygn)` är tickens
+        # andel, exakt för magasinet och oberoende av dt (0286).
+        for k in range(L - 1):
+            cap_k = lag_taw_j[j, k]
+            if lag[k, i] > cap_k:
+                lag[k + 1, i] += lag[k, i] - cap_k
+                lag[k, i] = cap_k
+            if lag[k, i] < 0.0:
+                lag[k, i] = 0.0
         perk = 0.0
-        if d > td_i:
-            perk = d - td_i
-            d = td_i
+        cap_k = lag_taw_j[j, L - 1]
+        d = lag[L - 1, i]
+        if d > cap_k:
+            perk = d - cap_k
+            d = cap_k
         if d < 0.0:
             d = 0.0
+        lag[L - 1, i] = d
         g = gw[i] + perk
         q = g * gw_frac
         gw[i] = g - q
 
-        deep[i] = d
+        w = 0.0
+        for k in range(L):
+            w += lag[k, i]
         y = ty_i - D
         if y < 0.0:
             y = 0.0
-        soil[i] = d + y
+        soil[i] = w + y
         runoff[i] = q
     acc[0] = p_tot
     acc[1] = e_tot
@@ -274,7 +304,7 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
 @_njit(cache=True, fastmath=True)
 def route_reservoirs(supply, flow_to, flow_order, outlet_lake, lake_id,
                      storage, capacity, sea, soil, soil_cap, reinf_max,
-                     discharge, acc, mynning, deficit, deep, taw_yta):
+                     discharge, acc, mynning, deficit, lag, taw_yta, lag_taw):
     """
     Ett svep nedströms med sjöarna som magasin och marken som mottagare.
 
@@ -300,8 +330,8 @@ def route_reservoirs(supply, flow_to, flow_order, outlet_lake, lake_id,
     beter sig.
 
     **Två lager (0512).** Det som infiltrerar fyller ytan först (underskottet
-    `deficit`) och därefter djupet (`deep`, upp till `soil_cap − taw_yta`),
-    som regnet i `soil_pass`. Cellens utrymme är summan av båda. `soil` är
+    `deficit`) och därefter lagren under uppifrån (`lag`, upp till
+    `lag_taw`), som regnet i `soil_pass`. Cellens utrymme är summan av båda. `soil` är
     det växttillgängliga och räknas om efteråt.
 
     acc[0] = summa som nådde havet, acc[1] = summa som återinfiltrerade,
@@ -326,9 +356,12 @@ def route_reservoirs(supply, flow_to, flow_order, outlet_lake, lake_id,
                 spill = 0.0
             discharge[c] = spill
         elif lake_id[c] < 0 and not sea[c] and discharge[c] > 0.0:
-            td = soil_cap[c] - taw_yta[c]
+            L = lag.shape[0]
             D = deficit[c]
-            room = D + (td - deep[c])
+            rum = 0.0
+            for k in range(L):
+                rum += lag_taw[k, c] - lag[k, c]
+            room = D + rum
             if room > 0.0:
                 take = reinf_max
                 if take > room:
@@ -338,13 +371,23 @@ def route_reservoirs(supply, flow_to, flow_order, outlet_lake, lake_id,
                 if take <= D:
                     D -= take
                 else:
-                    deep[c] += take - D
+                    rest = take - D
                     D = 0.0
+                    for k in range(L - 1):
+                        r_k = lag_taw[k, c] - lag[k, c]
+                        if r_k > 0.0:
+                            a_k = rest if rest < r_k else r_k
+                            lag[k, c] += a_k
+                            rest -= a_k
+                    lag[L - 1, c] += rest
                 deficit[c] = D
                 y = taw_yta[c] - D
                 if y < 0.0:
                     y = 0.0
-                soil[c] = deep[c] + y
+                w = 0.0
+                for k in range(L):
+                    w += lag[k, c]
+                soil[c] = w + y
                 discharge[c] -= take
                 reinf += take
         t = flow_to[c]

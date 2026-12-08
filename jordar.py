@@ -182,6 +182,37 @@ def ytans_taw_tabell(tabell: tuple[Jordart, ...]) -> np.ndarray:
     return np.array([j.taw_yta_mm for j in tabell], dtype=np.float64)
 
 
+def lagrens_taw(tabell: tuple[Jordart, ...], granser_m=()) -> np.ndarray:
+    """
+    Kapaciteten i mm för rotzonens lager under ytan, per jordart (0514),
+    som `[jordart, lager]`, float64.
+
+    Ytan är 0–Ze (`ZE_M`). `granser_m` är gränserna under den, i meter och
+    stigande; rotzonens botten är `Zr = TAW / (1000 · (θFC − θWP))`, 0,92 m
+    för `dagens`. Lager k mellan gränserna b_k och b_(k+1) rymmer
+    `1000 · (θFC − θWP) · (b_(k+1) − b_k)`, avkortat vid Zr; det understa tar
+    det som återstår av TAW, så att summan med ytan är exakt TAW. Utan
+    gränser är det ett enda lager, djupet, `TAW − TAW_yta` (0512).
+    """
+    gr = [float(g) for g in granser_m]
+    if any(b <= a for a, b in zip([ZE_M] + gr, gr)):
+        raise ValueError(f"lagrens gränser måste stiga och ligga under Ze: {gr}")
+    ut = np.zeros((len(tabell), len(gr) + 1), dtype=np.float64)
+    for r, j in enumerate(tabell):
+        kv = j.kurva
+        dth = (kv.theta_fc() - kv.theta_wp()) if kv is not None else 0.0
+        zr = j.taw_mm / (1000.0 * dth) if dth > 0.0 else ZE_M
+        b = [ZE_M] + gr
+        fylld = 0.0
+        for k in range(len(gr)):
+            ovre, undre = min(b[k], zr), min(b[k + 1], zr)
+            v = 1000.0 * dth * max(0.0, undre - ovre)
+            ut[r, k] = v
+            fylld += v
+        ut[r, len(gr)] = (j.taw_mm - j.taw_yta_mm) - fylld
+    return ut
+
+
 def cellernas_taw(jord_id: np.ndarray, tabell: tuple[Jordart, ...]) -> np.ndarray:
     """
     Hinkens storlek TAW per cell i mm, ur kartan och tabellen. Läses av

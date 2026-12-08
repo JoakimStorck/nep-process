@@ -2939,6 +2939,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0511~~ | transpirationen dras i markpasset varje dygn, och floran gör kol av veckans Σ Tr/ET₀ (AquaCrop); steg 1 av rötternas modell | P13, dynamik | **klart**, se nedan — inom bruset; plantorna får 7 % av regnet |
 | ~~0512~~ | rotzonen i två lager: ytan (FAO:s underskott) och djupet; regnet fyller ytan först, avdunstningen tar bara ur ytan; steg 2 av rötternas modell | P13, dynamik | **klart**, se nedan — massan +34 %, transpirationen 39 → 61 mm/år |
 | ~~0513~~ | avdunstningens Kr och transpirationens Ks ur samma läge inom dygnet, som i FAO-56 | P13, dynamik | **klart**, se nedan — massan +32 %, transpirationen 61 → 89 mm/år |
+| ~~0514~~ | rotzonens lager under ytan som en lista med gränserna i WorldParams.lagergranser_m; förvalet två lager, bitlikt | P13, struktur | **klart**, se nedan — bitlikt mot 0513 |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3165,6 +3166,37 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Rotzonens lager under ytan som en lista (0514)
+
+Användaren valde Feddes per lager inför steg 3 och frågade hur många lager
+rotzonen bör ha. Avvägningen står i floran 10.12. Kort sagt:
+- I en hinkmodell utan flöde under fältkapaciteten lägger fler lager inte
+  till fysik. Ett regn blir liggande där det stannade, och upptaget beror
+  på antalet lager.
+- Många lager kräver Richards ekvation.
+- Gränserna bör ligga där något läser dem eller en källa sätter dem: 0,10 m
+  (FAO:s ytskikt) och 0,30 m (Jackson 1996 tabell 1, Borchert 1994 s. 1438).
+
+Användaren valde tre lager, med en jämförelse mot sex.
+
+**Ändringen.** Lagren under ytan är en lista, `World.lagrens_vatten[lager,
+cell]`. Kapaciteten kommer ur `jordar.lagrens_taw` med gränserna i
+`WorldParams.lagergranser_m`. Ett lager mellan b och b′ rymmer
+`1000 · (θFC − θWP) · (b′ − b)`, och det understa tar resten av TAW.
+
+`hydro.soil_pass` och ruttningen hanterar godtyckligt många lager:
+- regnet och återinfiltrationen fyller uppifrån;
+- transpirationens del under ytan delas efter lagrens vatten, och det
+  understa tar återstoden;
+- det som ett lager inte rymmer går nedåt i slutet av dygnet;
+- ur det understa perkolerar vattnet.
+
+Förvalet är inga gränser, alltså två lager som i 0512.
+
+**Prov:** rökprovet godkänns. Det är bitlikt med 0513: utskriften har noll
+skillnad utom tidtagningen. `lagrens_taw` ger 133,65 mm för ett lager, 32,70
+och 100,95 mm med gränsen 0,30 m, och summan med ytan är exakt 150 mm.
 
 ### Avdunstningen och transpirationen ur samma läge inom dygnet (0513)
 

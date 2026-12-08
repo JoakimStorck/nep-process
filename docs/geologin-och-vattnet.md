@@ -746,8 +746,14 @@ regn är i medel omkring 4 mm (551 mm på 134 regndagar).
   - Plantorna når ytan ned till vissningsgränsen,
     `TAW_yta − D`. `TAW_yta = 1000 · (θFC − θWP) · Ze` = 16,3 mm ur Gilats
     kurva (`Jordart.taw_yta_mm`).
-  - Djupet (`World.djupets_vatten`) rymmer 0 till `TAW − TAW_yta` =
-    133,7 mm växttillgängligt vatten.
+  - Djupet rymmer 0 till `TAW − TAW_yta` = 133,7 mm växttillgängligt
+    vatten. Sedan 0514 är lagren under ytan en lista
+    (`World.lagrens_vatten[lager, cell]`, kapaciteten ur
+    `jordar.lagrens_taw`), med gränserna i `WorldParams.lagergranser_m`.
+    Utan gränser, som förval, är det ett lager, djupet. Ett lager mellan
+    gränserna b och b′ rymmer `1000 · (θFC − θWP) · (b′ − b)`, och det
+    understa tar resten av TAW. Det som ett lager inte rymmer går till lagret
+    under i slutet av dygnet.
   - `soil_water` är summan av det växttillgängliga i båda lagren. Den
     skrivs av markpasset och ruttningen och läses av nedbrytningen,
     urlakningen, rapporten och bilden.
