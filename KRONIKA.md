@@ -2933,6 +2933,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0505~~ | Blomningen och frömognaden (B1) med Wilczeks fototermiska klocka (A4): tre loci, två världssummor, frön binds i fönstret och faller samlat | P13, dynamik | **klart**, se nedan |
 | ~~0506~~ | dokumentens rättelser: groningens och blomningens summor skrivs en gång per dygn (inte varje timme), och fotoperioden har två läsare (sömnen, blomningsklockan) | floran, geologin, världen; dokumentation | **klart**, se nedan |
 | ~~0507~~ | floran över 150 år på koden efter 0505: fröbanken och blomningen ändrar inte förloppet (inom bruset från 0488), höjden når 1,9 m trots vidgad klämma, efter omslaget 373 g/m²·år och bladarealindex 2,8; 0385:s 83 g/m²·år räknat mot fel landyta | floran, mätning | **klart**, se nedan |
+| ~~0508~~ | 21 källor om blomningens signal i tropik och subtropik och om vad fröets väntan kostar, lästa; rotzonens vattenpotential mätt vid 30° (når nästan aldrig −0,2 MPa); beslut 9 | P13, källor | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3158,6 +3159,44 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Blomningens signal där vintern inte styr, och vad väntan kostar — källorna (0508)
+
+0505 gav ett fröfall utan säsong vid 30°. Användaren frågade hur blomning
+och frösättning fungerar i tropiska klimat, och bad om källorna. Elva
+hämtades fritt, och användaren hämtade resten. Alla 21 är lästa i fulltext
+och står i `refs/README.md` avsnitt 19. Två skannade källor (Borchert
+1983, Vázquez-Yanes 1993) lästes med OCR. Underlaget står i floran 10.13
+del 5, med beslut 9.
+
+- **Blomningen.**
+  - I säsongstorr tropik släpps utslagningen när trädet återfuktas efter
+    vattenstress, och stammens Ψ stiger över −0,2 MPa (Borchert 1983,
+    1994; Reich & Borchert 1984).
+  - Avtagande dagslängd inducerar 1–16 % av trädarterna och vissa örter
+    (Rivera & Borchert 2001).
+  - Flera cykler per år är vanligast i fuktig tropik, 55 % av träden
+    (Newstrom 1994).
+  - Massblomning kräver en sällsynt gemensam signal och en skalfördel som
+    modellen saknar (Ashton 1988, Sakai 2006, Kelly & Sork 2002).
+- **Väntan.**
+  - Groningen synkroniseras av fröet, inte av blomningen (Garwood 1983),
+    som i modellen.
+  - Falsk start är motivet för dvalan men är inte mätt.
+  - Död i marken är 0,80–0,93 per månad i fuktig tropik (Gallery 2007).
+  - Predation ges bara som andelar, inte per tid (Janzen 1971, Hulme 1998).
+
+**Mätt, instrument** (`runs/p13-b2/rotzon.py`, utanför git): rotzonens
+vattenpotential per vecka i tio år, `oppen6-256-utan-fauna`, frö 1.
+- Rotzonen har en säsong, med medianen −1,48 MPa som torrast och −0,84
+  MPa som fuktigast, år 5–10.
+- Den når nästan aldrig mättnad: högst 6 % av landcellerna kommer över
+  −0,2 MPa i någon månad, mot 29–67 % de två första åren.
+- Med Borcherts tal skulle en vattensignal (V1) alltså nästan aldrig
+  släppa blomningen.
+
+**Öppet:** beslut 9 (TODO 4). Falsk start (K1) kräver en ny sökning efter
+rotens djupväxt hos groddplantor och torkdöd per tid.
 
 ### Floran över 150 år efter 0505 (0507)
 

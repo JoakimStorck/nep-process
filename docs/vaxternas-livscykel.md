@@ -3140,6 +3140,10 @@ med Wilczeks fototermiska klocka (A4).
    fröfallet kan klasserna glesas.
 8. ~~**Groningens tal**~~: *byggt i 0501.* Ψb50 ärftligt; talen i
    avsnitt 4.1.
+9. **Blomningens signal där vintern inte styr, och kostnaden för fel tid**
+   (del 5, 8 december): (a) V0, V1 vattnet släpper utslagningen, eller V2
+   avtagande dagslängd; (b) K1 falsk start, K2 svamp i fröbanken, eller
+   ingen kostnad.
 
 #### Mätning J2: ytans vattenpotential över året — *Mätt i 0495* (7 december)
 
@@ -3223,6 +3227,133 @@ cellsummor för ett rutnät av trösklar:
 Den första versionen av G1 byggs så, och den slutna formen förs inte
 vidare.
 
+#### Del 5. Blomningens signal där vintern inte styr, och vad väntan kostar — *Förslag* (8 december)
+
+**Varför.** Med Wilczeks klocka (4.2) saknar fröfallet säsong vid 30°: 6–11 %
+av fröna faller varje månad. Klockan går också på vintern, eftersom
+temperaturen sällan faller under 3 °C, och med årets summa på omkring
+3 500 graddygn hinner plantan flera varv. Groningen har ändå en säsong,
+eftersom fröbanken väntar in vattnet. Det kostar alltså nästan ingenting
+att fälla frön vid fel tid, och urvalet på blomningens tid är svagt
+(tröskelns median 894 → 806 på 40 år). Källorna, 21 stycken, står i
+`refs/README.md` avsnitt 19.
+
+**Vad källorna säger om blomningen:**
+- **Flera cykler per år är vanligt i fuktig tropik.** Av 254 träd vid
+  La Selva (10° N) blommar 55 % flera gånger om året, 29 % en gång, 7 %
+  kontinuerligt och 9 % med flera års mellanrum (Newstrom m.fl. 1994,
+  s. 152, fig. 9). Även där finns säsongsdrag. Vintern synkroniserar den
+  tempererade zonen till en cykel per år (s. 143).
+- **I säsongstorr tropik släpper vattnet blomningen.** Knoppen anläggs
+  under växtsäsongen och vilar i månader (Reich & Borchert 1984 s. 65).
+  Den slår ut när trädet återfuktas efter vattenstress, genom lövfällning
+  eller regn (Borchert 1983 s. 81). Blomningen föregås av att stammens
+  vattenpotential stiger till över −0,2 MPa, inom 48 timmar efter regn
+  (Borchert 1994 s. 1444, 1446). 30 mm regn gav blomning inom 6 dygn i
+  torrområdets kanter men inte i dess torra centrum (s. 1443). Ett träd
+  som aldrig fick vattenstress blommade aldrig (Reich & Borchert 1984
+  s. 66).
+- **Trädets eget vattenförråd avgör när.** Lättvedsträd med stort
+  vattenförråd i stammen blommar mitt i torrtiden, utan regn. Hårdvedsträd
+  når −3,9 MPa och blommar först vid regnet (Borchert 1994, tabell 2,
+  s. 1440).
+- **Avtagande dagslängd inducerar en minoritet.** 30 minuter eller mindre
+  räcker (Rivera & Borchert 2001 s. 1). Det gäller 16 % av 130 trädarter
+  i Mexiko, 12 % av 113 i Guanacaste och 1 % på Barro Colorado (s. 18),
+  och örter som annars dör i torrtiden (s. 15). Den kritiska dagslängden
+  varierar mellan arter och ligger i subtropiken något över 12 timmar
+  (s. 16). Det minsta beloppet är inte mätt (Borchert m.fl. 2005 s. 2).
+- **Instrålningen** ovan atmosfären är föreslagen som signal (Calle m.fl.
+  2010), men stödet är korrelationer. Den verkliga instrålningen förklarar
+  *varför* träden blommar i den soligaste tiden när vattnet räcker
+  (van Schaik m.fl. 1993 s. 366; Wright & van Schaik 1994), inte *vad*
+  som utlöser blomningen.
+- **Synkron massblomning** kräver en gemensam, sällsynt signal: en torka
+  under 40 mm på 30 dygn (Sakai m.fl. 2006 s. 1135), eller ett fall i
+  nattens minimum på omkring 2 °C i minst tre nätter (Ashton m.fl. 1988
+  s. 64). Ett förråd med tröskel och utarmning styr storleken och
+  känsligheten, inte tidpunkten (Sakai s. 1138; Kelly & Sork 2002 s. 431).
+  Fördelen kräver en skalfördel, alltså vindpollinering eller fröätare
+  (Kelly & Sork s. 432). Modellen har ingetdera.
+- **Flykten från torkan** hos en ettårig ört i medelhavsklimat sker genom
+  selektion på blomningens tid, inte genom plasticitet: omkring ett dygn
+  tidigare efter fem torra år (Franks 2011, tabell 1 och fig. 1, s. 252).
+
+**Vad källorna säger om väntan och fel tid:**
+- **Groningen synkroniseras av fröet, inte av blomningen.** På Barro
+  Colorado har 75 % av arterna sin mediangroning inom regntidens tre
+  första månader (Garwood 1983 s. 159), oavsett när fröna föll. Väntan
+  krymper ju närmare regntiden fröet faller (tabell 6, s. 172). Det är
+  samma mönster som modellen ger.
+- **Falsk start** är motivet för dvalan: ett frö som gror på ett ensamt
+  regn dör av torkan efteråt (Garwood s. 175). Det är inte mätt. Ett
+  exempel: av *Posoqueria*-frön sådda i september grodde 46 %, och ingen
+  blev planta (s. 169).
+- **Död i marken:** 30–67 % överlevde fem månader i fuktig tropisk mark
+  utan leddjur, alltså omkring 0,80–0,93 per månad om risken är konstant
+  (Gallery m.fl. 2007 s. 585; omräkningen är min). Svampen tar en stor del
+  (fungicid +40–45 %, s. 582). Att svampen följer markens fukt och värme
+  är en hypotes (Dalling m.fl. 2011 s. 93).
+- **Predation** tar 10–90 % före spridningen (Janzen 1971 s. 468), och
+  gnagare tar 45 % mot evertebraternas 24 % efter den (Hulme 1998
+  s. 37). Ingen källa ger tal per tid eller per årstid.
+- **Groddplantornas torkdöd** skiljer 0–100 % mellan 48 arter per
+  torrtid och förklarar deras utbredning (Engelbrecht m.fl. 2007 s. 81).
+  Inget tal per dygn, och inget för nygrodda plantor.
+
+**Läget i modellen för en vattensignal.** Rotzonens vattenpotential finns
+redan ur hinken (`jordar.VanGenuchten.rotzonens_psi_mpa`).
+Mätt över tio år i `oppen6-256-utan-fauna`, frö 1 (`runs/p13-b2/`):
+medianen per månad efter vårdagjämningen, år 5–10:
+
+| månad | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Ψ_rot, MPa | −1,33 | −1,38 | −1,40 | −1,47 | −1,46 | −1,47 | −1,48 | −1,28 | −1,04 | −0,84 | −0,92 | −1,19 |
+| andel över −0,2 MPa | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 % | 5 % | 6 % | 1 % |
+
+- **Rotzonen har en säsong.** Den är som torrast fyra till sju månader
+  efter vårdagjämningen och som fuktigast efter nio. Groningen toppar
+  fem till åtta månader efter vårdagjämningen (4.2).
+- **Men den når nästan aldrig mättnad.** Floran håller hinken nära
+  vissningsgränsen, −1,5 MPa, större delen av året. Högst 6 % av
+  landcellerna kommer över −0,2 MPa i någon månad. De två första åren,
+  innan floran tömt startens fulla hink, låg 29–67 % av cellerna över.
+- **Borcherts −0,2 MPa gäller stammen, inte marken.** Djuprotade träd med
+  vattenförråd i veden når mättnad efter regn när ytjorden fortfarande är
+  torr. Modellen har varken stammens förråd eller rötternas djup per planta.
+
+**Alternativ för blomningen (beslut 9a):**
+- **(V0) Ingenting nytt.** A4 står kvar. Säsongen måste då komma ur en
+  kostnad för fel tid (9b).
+- **(V1) Vattnet släpper utslagningen.** A4:s tröskel blir *induktionen*,
+  alltså en anlagd knopp. Utslagningen kräver därefter att rotzonen varit
+  under en ärftlig stressgräns och sedan stigit över −0,2 MPa (Borchert
+  1994). En ärftlig vikt avgör om utslagningen kräver stress, så att både
+  lättved (ingen) och hårdved (kräver) ryms. Har starkast stöd, men
+  rotzonen når nästan aldrig −0,2 MPa (mätningen ovan), så med Borcherts
+  tal skulle nästan ingen planta blomma. En ärftlig släppgräns, eller en
+  höjning från årets lägsta, saknar källa. Saknar också: dos–respons och
+  belägg för örter.
+- **(V2) Avtagande dagslängd inducerar.** En ärftlig kritisk dagslängd, och
+  induktionen sker när dagen kortas förbi den (Rivera & Borchert 2001). En
+  minoritet av arterna, och örter. Ryms delvis redan i A4 med D_SD > 1,
+  men som takt, inte som passage.
+- **Inte:** instrålningen som signal (bara korrelationer), och massblomning
+  (kräver fröätare eller vindpollinering).
+
+**Alternativ för kostnaden (beslut 9b):**
+- **(K1) Falsk start.** Groddplantan har sina rötter i ytskiktet tills
+  roten nått rotzonen, och dör om ytskiktet torkar ut förbi en gräns
+  innan dess. Mekanismen har stöd (Garwood, Engelbrecht) men talen saknas:
+  rotens djupväxt hos groddplantor och dödligheten per tid i torr yta.
+  Kräver en ny litteratursökning.
+- **(K2) Svamp i fröbanken** som följer markens fukt och värme. Ett tal
+  från en plats och säsong (Gallery), riktningen är en hypotes (Dalling).
+  Vid 30° straffar den väntan under den fuktiga vintern, inte under
+  sommaren, och ger troligen liten kostnad för fel tid.
+- **Inte:** en fast predation per månad. Predation kräver en konsument,
+  alltså fauna som äter frön.
+
 #### Ordning (TODO.md P13)
 
 1. **J1 jordtabellen** (geologin 7.11): en enda jordart med dagens tal.
@@ -3234,6 +3365,7 @@ vidare.
    sammanslagningen efter massa och S = 5.
 5. ~~**B1 blomningen och mognaden**~~: *byggt i 0505* (avsnitt 4.2), med
    A4. Cohens tidpunkt som prov står i mätningen där.
+6. **B2 blomningens signal och väntans kostnad** (del 5), efter beslut 9.
 
 J1 och J2 kräver inga beslut. F1–B1 kräver besluten ovan och är
 dynamikändringar, var och en med en egen körning och ett uppmätt utfall.
