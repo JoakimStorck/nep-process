@@ -2686,7 +2686,7 @@ Jackson m.fl. 1996 (`refs/jackson-1996.pdf`), Canadell m.fl. 1996
 (`refs/schenk-2002.pdf`, `refs/schenk-2002b.pdf`).
 
 **I dag.** Rötterna har ingen roll för vattnet (3.7). Cellen har en hink på
-1 m med TAW 163 mm. Transpirationen dras ur den efter bladtäckningen, och
+1 m med TAW 150 mm (för Gilat motsvarar det 0,92 m). Transpirationen dras ur den efter bladtäckningen, och
 plantorna delar den efter blad och skugga. Ytskiktet på 10 cm är FAO-56:s
 underskott D inne i samma hink (geologin 4). Det styr markavdunstningen och
 groningen. Transpirationen ändrar inte D, så ingen planta torkar ytan. Rotmassan ger bara
@@ -2846,8 +2846,11 @@ beslutet, eftersom det är mekanismerna som ska fastställas.
    Markens sida står i geologin 4, "Två lager i rotzonen":
    - regnet fyller ytan först, och överskottet går till djupet;
    - markavdunstningen tas bara ur ytan;
-   - plantorna når ytan ned till vissningsgränsen, 16 mm
-     (TAW · Ze / Zr), medan avdunstningen torkar den till TEW 18,9 mm.
+   - plantorna når ytan ned till vissningsgränsen, 16,3 mm
+     (`1000 · (θFC − θWP) · Ze` ur Gilats kurva), medan avdunstningen
+     torkar den till TEW, 19 mm;
+   - djupet rymmer resten av TAW, 150 − 16,3 = 133,7 mm. Med Gilats kurva
+     motsvarar TAW 150 mm ett rotdjup Zr på 0,92 m, inte 1 m.
 2. **Rotdjupet per planta:**
    - Målet är `log₁₀ D = 0,04 + 0,34 · log₁₀ H`, med D och H i m. Det är
      sambandet för alla livsformer (Tumber-Dávila tabell 3, s. 8). Modellen
@@ -2925,13 +2928,24 @@ körning:
      bruset. Plantorna är 433 608 mot 434 032, och massan +0,6 %.
    - Vattnet sätter inkomsten för 79 % av plantorna i båda körningarna.
    - **Plantorna transpirerar 39 mm om året av 569 mm regn, alltså 7 %.**
-     Markvattnet står på 3,7 mm i median av 163.
+     Markvattnet står på 3,7 mm i median av 150.
    - Orsaken är utspädningen i hinken. Avdunstningen läser ytskiktet, som
      ett regn väter så att Kr = 1. Transpirationen läser hela metern, så
-     Ks ≈ 3,7 / 65 ≈ 0,06. Samma regn är alltså vått för avdunstningen och
+     Ks ≈ 3,7 / 60 ≈ 0,06. Samma regn är alltså vått för avdunstningen och
      torrt för plantorna.
    - Steg 2–3 tar bort den asymmetrin.
-2. Två lager, där alla plantor når båda fullt.
+2. ~~Två lager, där alla plantor når båda fullt~~: *byggt i 0512*
+   (geologin 4). *Mätt* (`runs/p13-r1/`, som steg 1, år 5–10, mot 0511):
+   - **Massan +34 %** (1 471 969 mot 1 099 162 kg), och plantorna +6,8 %.
+   - **Transpirationen** steg till 61 mm om året (11 % av regnet), från 39.
+   - Vattnet satte inkomsten för 72 % av plantorna, mot 79 %.
+   - Rotzonens Ψ i median −1,16 MPa mot −1,26, och 1,8 % av cellerna
+     ligger över −0,2 MPa, mot 1,3 %.
+   - Mekanismen: avdunstningen når inte längre djupets vatten. I en hink
+     tog avdunstningen ur hela förrådet, också det regn som runnit djupare
+     än ytan.
+   - Ks räknas fortfarande över båda lagren tillsammans, så en vuxen
+     planta ser alltjämt regnet utspätt. Det avgörs i steg 3.
 3. Rotdjupet och profilen, och därmed den falska starten.
 4. Medelfältet i sidled för vattnet.
 5. Medelfältet i sidled för näringen.

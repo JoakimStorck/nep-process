@@ -107,24 +107,45 @@ class Jordart:
       `1000 · (θFC − 0,5 · θWP) · Ze` (FAO-56 ekv. 73).
     - `rew_mm`: det som avdunstar med full takt ur ytskiktet (FAO-56
       tabell 19).
+    - `taw_yta_mm`: ytskiktets del av TAW, `1000 · (θFC − θWP) · Ze` ur
+      kurvan (0512, docs/vaxternas-livscykel.md 10.12). Rotzonens två lager
+      är ytan, `taw_yta_mm`, och djupet, `taw_mm − taw_yta_mm`. Skillnaden
+      `tew_mm − taw_yta_mm` är vatten under vissningsgränsen i ytan, som
+      bara avdunstningen når.
     """
     namn: str
     taw_mm: float
     tew_mm: float
     rew_mm: float
+    taw_yta_mm: float = 0.0
     # Retentionskurvan, för vattenpotentialen. Läses i dag bara av mätningen
     # (P13 J2); groningen (G1) blir den första läsaren i simuleringen.
     kurva: VanGenuchten | None = None
 
 
+# Ytskiktets djup Ze, m: FAO-56:s 0,10–0,15 m (tabell 19, s. 144,
+# refs/allen-1998.pdf), den undre gränsen, som `ytans_tew_mm` är räknad för.
+ZE_M = 0.10
+
+
+def _taw_yta(kurva, taw_mm: float, tew_mm: float) -> float:
+    """Ytskiktets del av TAW, `1000 · (θFC − θWP) · Ze`, högst TAW och TEW."""
+    if kurva is None:
+        return min(taw_mm, tew_mm)
+    v = 1000.0 * (kurva.theta_fc() - kurva.theta_wp()) * ZE_M
+    return float(min(v, taw_mm, tew_mm))
+
+
 def jordarter(WP) -> tuple[Jordart, ...]:
     """Tabellen. Rad 0, `dagens`, tar sina tal ur `WP` (se modulens text)."""
+    taw, tew = float(WP.soil_capacity), float(WP.ytans_tew_mm)
     return (
         Jordart(
             namn="dagens",
-            taw_mm=float(WP.soil_capacity),
-            tew_mm=float(WP.ytans_tew_mm),
+            taw_mm=taw,
+            tew_mm=tew,
             rew_mm=float(WP.ytans_rew_mm),
+            taw_yta_mm=_taw_yta(GILAT, taw, tew),
             kurva=GILAT,
         ),
     )
@@ -154,6 +175,11 @@ def markpassets_tabeller(tabell: tuple[Jordart, ...]
     with np.errstate(divide="ignore"):
         krinv = 1.0 / (tew - rew)
     return taw, tew, rew, krinv
+
+
+def ytans_taw_tabell(tabell: tuple[Jordart, ...]) -> np.ndarray:
+    """Ytskiktets del av TAW per jordart, mm, float64 (0512)."""
+    return np.array([j.taw_yta_mm for j in tabell], dtype=np.float64)
 
 
 def cellernas_taw(jord_id: np.ndarray, tabell: tuple[Jordart, ...]) -> np.ndarray:

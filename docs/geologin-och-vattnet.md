@@ -644,7 +644,9 @@ näringsupptaget, och markavdunstningen drivs sedan 0278 av ET₀.
                       tr = Kcb · ET₀ · dygn · bladtäckning · Ks    (transpiration, 0285;
                            Ks = s / ((1 − p) · TAW) ≤ 1;            i markpasset sedan 0511)
                       Σ Tr/ET₀ per cell, löpande                   (florans kol, AquaCrop)
-                      perk = s − kapacitet om s > kapacitet        (perkolation, 0286)
+                      perk = djup − djupets kapacitet om större   (perkolation, 0286)
+                      två lager sedan 0512: regnet och återinfiltrationen fyller ytan
+                      först, avdunstningen tar ur ytan, transpirationen ur båda
                       G += perk;  q = G · (1 − exp(−κ · dygn))     (grundvattnet, κ 0,08/dygn)
 2. sjöar              avdunstning ur magasinet
 3. routing            q längs flow_order; sjön fångar och spiller; varje cell
@@ -731,26 +733,41 @@ hänt: marken rymmer lika mycket överallt, avdunstningen tömmer den efter
 samma regel överallt, och ingen växtegenskap svarar mot fukt. `flood_tolerance`
 är ett fält utan läsare och sätts alltid till noll.
 
-### Två lager i rotzonen — *Beslutat* (8 december), inte byggt
+### Två lager i rotzonen — *Beslutat* (8 december), *byggt i 0512*
 
 Växternas sida och skälen står i floran 10.12, "Modellen". Med en hink på
 1 m späds varje regn ut, så ingen planta ser det (floran 10.13 del 5). Ett
 regn är i medel omkring 4 mm (551 mm på 134 regndagar).
 
-- **Lagren.** Ytan är 0–Ze (0,10 m) och djupet Ze–Zr (0,10–1 m). Båda
-  räknas i mm per cell. Ytans underskott D blir ett verkligt förråd. I dag
-  är det en bokföring inne i hinken, som transpirationen inte rör.
-- **Regnet** fyller ytan först, och överskottet går till djupet. Djupets
-  överskott över fältkapaciteten perkolerar till grundvattnet som i dag.
-- **Avdunstningen** tas bara ur ytan, med FAO-56:s Kr som i dag (0276).
-  Den torkar ytan ned till TEW, 18,9 mm. Plantorna når ytan ned till
-  vissningsgränsen, TAW · Ze / Zr = 16 mm för Gilat.
-- **Transpirationen** dras per planta och lager i markpassets takt, ett
-  dygn. Vikterna kommer från florans veckopass (floran 10.12 punkt 5).
-  Sedan 0511 dras den ur dagens hink i markpasset (avsnitt 4).
-- **Ψ** räknas per lager med van Genuchten (7.11). Groningen läser ytans Ψ
-  som i dag.
-- **Startläget** är båda lagren på fältkapacitet, som hinken i dag.
+- **Lagren.** Ytan är ytskiktet, Ze = 0,10 m (`jordar.ZE_M`), och djupet
+  är resten av rotzonen.
+  - Ytans tillstånd är FAO-56:s underskott D (`ytans_underskott`, 0 till
+    TEW). Det avdunstningsbara vattnet är `TEW − D`.
+  - Plantorna når ytan ned till vissningsgränsen,
+    `TAW_yta − D`. `TAW_yta = 1000 · (θFC − θWP) · Ze` = 16,3 mm ur Gilats
+    kurva (`Jordart.taw_yta_mm`).
+  - Djupet (`World.djupets_vatten`) rymmer 0 till `TAW − TAW_yta` =
+    133,7 mm växttillgängligt vatten.
+  - `soil_water` är summan av det växttillgängliga i båda lagren. Den
+    skrivs av markpasset och ruttningen och läses av nedbrytningen,
+    urlakningen, rapporten och bilden.
+  - Vattnets lager (`water_stock`) räknar djupet och `TEW − D`, alltså
+    också de 2,7 mm i ytan under vissningsgränsen, som bara avdunstningen
+    når.
+- **Regnet** fyller ytan först, och det ytan inte rymmer går till djupet.
+  Djupets överskott över fältkapaciteten perkolerar till grundvattnet.
+  Återinfiltrationen ur ruttningen fyller i samma ordning.
+- **Avdunstningen** tas bara ur ytan, med FAO-56:s Kr som förut (0276), ned
+  till TEW.
+- **Transpirationen** dras i markpasset varje dygn (0511), ur båda lagren
+  efter deras tillgängliga vatten (ED2.2 ekv. 96). Ks räknas över båda
+  lagren tillsammans, eftersom alla plantor ännu når båda fullt (floran
+  10.12 steg 2). I steg 3 får varje planta sin egen rotzon.
+- **Under vatten** blir djupet och ytans vatten avrinning, och ytan står
+  som torr (D = TEW). Havet startar så.
+- **Ψ** per lager med van Genuchten (7.11) är inte byggt. Groningen läser
+  ytans Ψ som förut.
+- **Startläget** är båda lagren på fältkapacitet på land.
 
 ---
 

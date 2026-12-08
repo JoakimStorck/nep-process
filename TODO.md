@@ -878,7 +878,9 @@ bygg.
    1. ~~uttaget i markpassets takt ur dagens hink~~: *klart i 0511*,
       inom bruset; plantorna får 7 % av regnet, eftersom avdunstningen
       läser den våta ytan och transpirationen den utspädda metern;
-   2. två lager, där alla plantor når båda;
+   2. ~~två lager, där alla plantor når båda~~: *klart i 0512*; massan
+      +34 %, transpirationen 39 → 61 mm/år, eftersom avdunstningen inte
+      längre når djupet;
    3. rotdjupet och profilen;
    4. medelfältet för vattnet;
    5. medelfältet för näringen.

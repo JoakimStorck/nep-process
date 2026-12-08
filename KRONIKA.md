@@ -2937,6 +2937,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0509~~ | 30 källor om rötternas djup, markens lager, groddplantans rot och rötterna åt sidorna, lästa; floran 10.12 omskriven; beslut 10 | P13, källor | **klart**, se nedan |
 | ~~0510~~ | rötternas modell beslutad: två lager, rotdjupet ur höjden med djupväxt, profilen ur Gale & Grigal, medelfältet i sidled i varje lager, uttaget per planta i markpassets takt | P13, beslut | **klart**, se nedan |
 | ~~0511~~ | transpirationen dras i markpasset varje dygn, och floran gör kol av veckans Σ Tr/ET₀ (AquaCrop); steg 1 av rötternas modell | P13, dynamik | **klart**, se nedan — inom bruset; plantorna får 7 % av regnet |
+| ~~0512~~ | rotzonen i två lager: ytan (FAO:s underskott) och djupet; regnet fyller ytan först, avdunstningen tar bara ur ytan; steg 2 av rötternas modell | P13, dynamik | **klart**, se nedan — massan +34 %, transpirationen 39 → 61 mm/år |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3163,6 +3164,57 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Rotzonen i två lager (0512)
+
+Steg 2 av rötternas modell (beslut 10, floran 10.12; geologin 4 "Två lager
+i rotzonen"). Marken är nu två förråd per cell:
+- **Ytan** är ytskiktet, Ze = 0,10 m. Dess tillstånd är FAO-56:s underskott
+  D. Plantorna når `TAW_yta − D`, där TAW_yta = 16,3 mm ur Gilats kurva
+  (`Jordart.taw_yta_mm`). Avdunstningen når ned till TEW, 19 mm.
+- **Djupet** (`World.djupets_vatten`) rymmer resten av TAW, 133,7 mm.
+
+Regnet och återinfiltrationen fyller ytan först, och det ytan inte rymmer
+går till djupet. Avdunstningen tar bara ur ytan. Transpirationen tar ur
+båda lagren efter deras tillgängliga vatten (ED2.2 ekv. 96), med Ks över
+båda, eftersom alla plantor ännu når båda fullt. Perkolationen sker ur
+djupet.
+
+`soil_water` är summan av det växttillgängliga och skrivs av markpasset och
+ruttningen. Vattnets lager räknar djupet och `TEW − D`. Under vatten blir
+båda lagren avrinning, och ytan står torr. Havet startar så.
+
+**Rättat:** modellens TAW är 150 mm, inte 163. 163 mm är Gilats TAW över
+1 m, och 150 mm motsvarar Zr = 0,92 m. I 0511 och 10.12 stod "3,7 mm av
+163" och "Ks ≈ 3,7/65"; rätt är 150 och 60, och Ks blir ändå ≈ 0,06.
+
+**Prov:** rökprovet godkänns, och vattenbalansen sluter sig på 5e-16. Floran
+är oförändrad, så vägarna är inte prövade mot varandra.
+
+**Mätt** (`runs/p13-r1/`, `oppen6-256-utan-fauna`, frö 1, tio år mot
+referensträdet 0511, år 5–10):
+
+| | 0511 | 0512 |
+|---|---|---|
+| plantor | 433 608 | 463 269 (+6,8 %) |
+| massa, kg | 1 099 162 | 1 471 969 (+34 %) |
+| transpiration, mm/år per landcell | 39 | 61 |
+| andel av regnet | 7 % | 11 % |
+| Ψ rotzon p10/p50/p90, MPa | −1,31/−1,26/−0,84 | −1,28/−1,16/−0,70 |
+| andel celler över −0,2 MPa | 1,3 % | 1,8 % |
+| markvatten p50, mm | 3,7 | 5,6 (djupet 2,5) |
+| vattnet satte inkomsten | 0,790 | 0,722 |
+
+**Mekanismen:** i en hink tog avdunstningen ur hela förrådet, också det regn
+som runnit förbi ytan. Nu når den bara ytan, och det som når djupet går
+till plantorna.
+
+**Kvar:**
+- Ks räknas över båda lagren tillsammans, så en vuxen planta ser fortfarande
+  regnet utspätt. Steg 3 avgör det.
+- Bokens figurskript `15-3-ytskiktet.py` och `15-6-basflodet.py` anropar
+  `hydro.soil_pass` med den gamla signaturen och har inte fungerat sedan
+  0511. Det är inte rättat här, eftersom boken är användarens.
 
 ### Transpirationen dras i markpasset varje dygn (0511)
 
