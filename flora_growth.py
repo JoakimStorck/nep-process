@@ -514,7 +514,7 @@ def _inkomst_kernel_impl(
     # --- per planta, i `fl`-ordning ---------------------------------------
     cells, temp,
     # --- värld -----------------------------------------------------------
-    nutrient, neighbor_idx, tr_kol,
+    nutrient, neighbor_idx, w_kol,
     # --- skalärer ----------------------------------------------------------
     dt, BK, u_area, sra, sla, k_ext, L_cell,
     w_per_kg, rm_blad_dt, rm_rot_dt, rm_rot_q10, npp_frac,
@@ -533,13 +533,15 @@ def _inkomst_kernel_impl(
     Semantiken är oförändrad mot `Population._inkomst_flora_numpy`. Ordningen
     i summorna följer numpy-vägen som i 0206.
 
-    Vattnet (0511): `tr_kol` är per cell det kol veckans transpiration
-    räcker till, `WP* · Σ Tr/ET₀` i kg; markpasset har redan dragit vattnet.
-    `w_per_kg` är bara grinden: noll när vatten inte är en resurs.
+    Vattnet (0511, per lager sedan 0515): `w_kol` är per planta, i `fl`-
+    ordning, det kol veckans transpiration räcker till, `WP* · Σ Tr/ET₀` i kg,
+    räknat av skalet; markpasset har redan dragit vattnet. `w_per_kg` är bara
+    grinden: noll när vatten inte är en resurs.
 
     Returnerar `(n_pos, n_vatten, row_plant, row_cell, row_share, leaf,
-    height)`; `n_pos` är plantorna med kolinkomst och `n_vatten` de av dem
-    vars inkomst vattnet satte.
+    height, eff)`; `n_pos` är plantorna med kolinkomst och `n_vatten` de av
+    dem vars inkomst vattnet satte, och `eff` plantans andel av cellens ljus,
+    som skalet väger rötternas andel med.
     """
     n = fl.shape[0]
     n_cells = nutrient.shape[0]
@@ -554,7 +556,7 @@ def _inkomst_kernel_impl(
     access = np.zeros(n, np.float64)
     resp = np.zeros(n, np.float64)
     take = np.empty(n, np.float64)
-    eff = np.empty(n, np.float64)
+    eff = np.zeros(n, np.float64)
     alloc = np.empty(n, np.float64)
     holds = np.zeros(n, np.bool_)
 
@@ -607,7 +609,7 @@ def _inkomst_kernel_impl(
 
     if n_holds == 0:
         return (0, 0, np.empty(0, np.int32), np.empty(0, np.int32),
-                np.empty(0, np.float64), leaf, height)
+                np.empty(0, np.float64), leaf, height, eff)
 
     # --- 2. anspråk: en rad per planta och berörd cell --------------------
     n_rows = n_holds + n_big * k_nb
@@ -790,12 +792,10 @@ def _inkomst_kernel_impl(
         else:
             light = 0.0
         # Vattnet begränsar kolets inkomst (0270). Transpirationen är dragen
-        # i markpasset (0511); plantans del av cellens kol följer blad · skugga.
+        # i markpasset (0511), och plantans kol ur den är räknat av skalet per
+        # lager (0515).
         if w_per_kg > 0.0:
-            if d > 0.0:
-                w_cap = tr_kol[c] * eff[i] / d * (1.0 - 1e-12)
-            else:
-                w_cap = 0.0
+            w_cap = w_kol[i]
         else:
             w_cap = 1e300
         # Nettot (0293) till förrådet (0385). Ett underskott dras ur förrådet
@@ -818,7 +818,7 @@ def _inkomst_kernel_impl(
             ny = kt if kt > k0 else k0
         kol[sl] = ny
 
-    return (n_pos, n_vatten, row_plant, row_cell, row_share, leaf, height)
+    return (n_pos, n_vatten, row_plant, row_cell, row_share, leaf, height, eff)
 
 
 inkomst_kernel = _njit(cache=True, nogil=True)(_inkomst_kernel_impl)

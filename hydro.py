@@ -67,7 +67,7 @@ except Exception:  # pragma: no cover - beror på miljön
 def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
               krinv_j, gw_frac, sea, lake_id, water, submerged_thr, runoff,
               acc, deficit, cover, gw, tr_pot_dt, inv_et0, p_utt, tr_norm,
-              lag, taw_y_j, lag_taw_j):
+              lag, taw_y_j, lag_taw_j, rotvikt):
     """
     Markvattnet, punktvis. Returnerar via `runoff` och två summor i `acc`.
 
@@ -100,8 +100,9 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
     refs/allen-1998.pdf), efter avdunstningen och före perkolationen, som i
     FAO-56:s dagliga balans (ekv. 85). `tr_pot_dt` är `Kcb · ET₀ · dygn` för
     passet. Fram till 0511 drog floran sin transpiration en gång i veckan med
-    veckans första ET₀ och Ks. `tr_norm` är den löpande summan av
-    `Tr / ET₀` per cell, i dygn: AquaCrops normerade transpiration, ur vilken
+    veckans första ET₀ och Ks. Sedan 0515 räknas stressen per lager efter
+    Feddes, och `tr_norm[lager, cell]` är den löpande summan av
+    `Tr / ET₀` per lager och cell (lager 0 är ytan), i dygn: AquaCrops normerade transpiration, ur vilken
     biomassan är `WP* · Σ Tr/ET₀` (Steduto m.fl. 2012, refs/steduto-2012.pdf,
     ekv. 5). Den nollställs aldrig; floran läser skillnaden mot sitt förra
     värde och delar cellens del mellan plantorna efter blad och skugga.
@@ -213,51 +214,59 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
         if e < 0.0:
             e = 0.0
 
-        # Bladens transpiration (0285; i markpasset sedan 0511), ur alla
-        # lager efter deras tillgängliga vatten (0512).
+        # Bladens transpiration (0285; i markpasset sedan 0511) per lager
+        # efter Feddes (0515; refs/feddes-2001.pdf ekv. 4–5, s. 2799–2800):
+        # den potentiella `Kcb · ET₀ · dygn · cover` fördelas på lagren efter
+        # cellens rotvikt `rotvikt[k]` (plantornas efterfrågan gånger
+        # rotandel, skriven av floran en gång i veckan), och varje lager
+        # skrivs ned med sin egen stressfaktor, FAO-56:s Ks på lagrets vatten,
+        # `α = W / ((1 − p) · TAW_lager)` högst 1 (ekv. 84).
         y = ty_i - D
         if y < 0.0:
             y = 0.0
-        sub = 0.0
-        for k in range(L):
-            wk = lag[k, i]
-            if wk > 0.0:
-                sub += wk
-        s = y + sub
-        t = 0.0
         ty = 0.0
+        tsub = 0.0
         cv = cover[i]
-        if cv > 0.0 and tr_pot_dt > 0.0 and s > 0.0:
-            gr = (1.0 - p_utt) * taw_j[j]
-            ks = s / gr if gr > 0.0 else 1.0
-            if ks > 1.0:
-                ks = 1.0
-            t = tr_pot_dt * cv * ks
-            if t > s:
-                t = s
-            ty = t * (y / s)
+        tp = tr_pot_dt * cv
+        if cv > 0.0 and tr_pot_dt > 0.0:
+            w0 = rotvikt[0, i]
+            if w0 > 0.0 and y > 0.0:
+                gr = (1.0 - p_utt) * ty_i
+                a = y / gr if gr > 0.0 else 1.0
+                if a > 1.0:
+                    a = 1.0
+                ty = tp * w0 * a
+                if ty > y:
+                    ty = y
 
-        # Ytan räcker inte alltid till båda: då delas den i proportion.
+        # Ytan räcker inte alltid till både avdunstningen och rötterna där:
+        # då delas den i proportion.
         ut_y = tew_i - D
         if e + ty > ut_y:
             f = ut_y / (e + ty) if e + ty > 0.0 else 0.0
-            t -= ty * (1.0 - f)
             e *= f
             ty *= f
         e_tot += e
         D += e + ty
-        # Resten ur lagren under ytan efter deras vatten; det sista tar
-        # återstoden, så att summan är exakt.
-        rest = t - ty
-        for k in range(L - 1):
-            wk = lag[k, i]
-            tk = rest * (wk / sub) if (wk > 0.0 and sub > 0.0) else 0.0
-            lag[k, i] -= tk
-            rest -= tk
-        lag[L - 1, i] -= rest
-        if t > 0.0:
-            t_tot += t
-            tr_norm[i] += t * inv_et0
+        if ty > 0.0:
+            tr_norm[0, i] += ty * inv_et0
+
+        if cv > 0.0 and tr_pot_dt > 0.0:
+            for k in range(L):
+                wk = rotvikt[k + 1, i]
+                W = lag[k, i]
+                if wk > 0.0 and W > 0.0:
+                    gr = (1.0 - p_utt) * lag_taw_j[j, k]
+                    a = W / gr if gr > 0.0 else 1.0
+                    if a > 1.0:
+                        a = 1.0
+                    tk = tp * wk * a
+                    if tk > W:
+                        tk = W
+                    lag[k, i] = W - tk
+                    tsub += tk
+                    tr_norm[k + 1, i] += tk * inv_et0
+        t_tot += ty + tsub
         if D > tew_i:
             D = tew_i
         deficit[i] = D

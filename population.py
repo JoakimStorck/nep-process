@@ -1061,6 +1061,12 @@ class Population:
     # inkomstpasset gör kol av (`_transpirationens_vecka`).
     _tr_norm_forra: object = None
     _tr_norm_vecka: object = None
+    # Rötterna (0515): plantornas del av cellens transpiration per lager,
+    # satt i förra inkomstpasset (slot, id, andel[planta, lager]), vattnets
+    # kol per planta för passet, och ljusets andel `eff` ur vägen.
+    _rot_andel: object = None
+    _w_kol: object = None
+    _eff_vecka: object = None
     
     _flora_summary_cache: dict[str, float] | None = field(init=False, default=None)
 
@@ -3242,6 +3248,7 @@ class Population:
             else:
                 mass = BK * float(self.rng.uniform(init_mass_frac_lo, init_mass_frac_hi))
             self._init_flora_slot(int(slot), int(cell), float(mass), traits)
+            self._rotdjup_vid_sadd(np.array([int(slot)], dtype=np.int64))
 
             # Sådden betalas ur marken. Tidigare myntade den näring: hela
             # stocken kom in i världen som vävnad i den sådda floran, vilket
@@ -3351,6 +3358,7 @@ class Population:
                                          float(self.WP.E_labile_J_per_kg))
             mass = np.minimum(np.maximum(m, golv), np.maximum(golv, ph["adult_mass"]))
             slots = self._init_flora_slots(c_cell[i0:i1][plant_c], mass, traits, ph)
+            self._rotdjup_vid_sadd(slots)
             massor.append(self.store.mass[slots])
             created += N
             i0 = i1
@@ -4162,16 +4170,13 @@ class Population:
         # kolpoolen och kroppen, så en vattenbunden planta får också färre
         # frön. Noll i `w_per_kg` betyder att vatten inte är en resurs i den
         # här världen — se `_water_per_kg_effective`.
-        w_per_kg = self._water_per_kg_effective()
-        tr_v = self._tr_norm_vecka
-        if w_per_kg > 0.0 and tr_v is not None:
-            kol_tr = np.asarray(tr_v[:n_cells], dtype=np.float64) * self._kol_per_tr_norm()
-            w_cap = np.where(
-                holds & (eff_cell[cells] > 0.0),
-                kol_tr[cells] * eff / np.where(eff_cell > 0.0, eff_cell, 1.0)[cells]
-                * (1.0 - 1e-12),
-                0.0,
-            )
+        # Sedan 0515 per lager: plantans kol ur vattnet är räknat före passet
+        # (`_rotternas_vecka_fore`) ur cellens transpiration per lager och
+        # plantans andel av varje lager.
+        self._eff_vecka = eff
+        w_kol = self._w_kol
+        if w_kol is not None:
+            w_cap = np.where(holds, w_kol, 0.0)
         else:
             w_cap = np.full(fl.size, np.inf, dtype=np.float64)
 
@@ -4346,10 +4351,116 @@ class Population:
         och andning till kolförrådet. Väljer väg som `_growth_system_flora`.
         """
         self._transpirationens_vecka()
+        self._rotternas_vecka_fore()
+        self._eff_vecka = None
         if self._flora_vag() == "numpy":
             self._inkomst_flora_numpy()
         else:
             self._inkomst_flora_numba()
+        self._rotternas_vecka_efter()
+
+    def _rotdjup_vid_sadd(self, slots) -> None:
+        """
+        Sådda plantor börjar med rotdjupet vid sitt mål ur skottets höjd (0515):
+        de står där som om de vuxit upp. Groddplantor ur fröbanken och
+        spridningen börjar på noll (`OrganismStore`).
+        """
+        st = self.store
+        slots = np.asarray(slots, dtype=np.int64)
+        if slots.size == 0:
+            return
+        m = st.mass[slots].astype(np.float64)
+        root = np.minimum(m, st.flora_root_mass[slots].astype(np.float64))
+        H = skott_hojd(np.maximum(0.0, m - root), st.structure[slots].astype(np.float64))
+        mal = _ph.rotdjup_mal(H)
+        zr = getattr(self.world, "rotzonens_djup_m", None)
+        if zr is not None:
+            c = st.cell_idx[slots].astype(np.int64)
+            mal = np.minimum(mal, np.where(c >= 0, zr[np.maximum(c, 0)], 0.0))
+        st.flora_rotdjup[slots] = mal.astype(np.float32)
+
+    def _rotternas_vecka_fore(self) -> None:
+        """
+        Rötterna före inkomstpasset (0515, docs/vaxternas-livscykel.md 10.12
+        punkt 2 och 5):
+        - rotdjupet växer mot målet ur skottets höjd med
+          `ROTDJUP_TAKT_M_DYGN`, högst till rotzonens botten, och minskar
+          aldrig;
+        - vattnets kol per planta: cellens normerade transpiration per lager
+          sedan förra passet gånger plantans andel av lagret, som sattes i
+          förra passet. Det var med de andelarna markpasset drog vattnet.
+          En planta som inte fanns förra passet har inte transpirerat.
+        Båda vägarna läser `_w_kol`.
+        """
+        self._w_kol = None
+        store, world = self.store, self.world
+        fl = self._flora_slots(rebuild=True)
+        if fl.size == 0:
+            return
+        cells = store.cell_idx[fl].astype(np.int64, copy=False)
+        ok = cells >= 0
+        m = store.mass[fl].astype(np.float64, copy=False)
+        root = np.minimum(m, store.flora_root_mass[fl].astype(np.float64, copy=False))
+        struct = store.structure[fl].astype(np.float64, copy=False)
+        H = skott_hojd(np.maximum(0.0, m - root), struct)
+        zr = getattr(world, "rotzonens_djup_m", None)
+        mal = _ph.rotdjup_mal(H)
+        if zr is not None:
+            mal = np.minimum(mal, np.where(ok, zr[np.where(ok, cells, 0)], 0.0))
+        dygn = self._dt_flora_inkomst() / float(DYGN)
+        D = store.flora_rotdjup[fl].astype(np.float64)
+        ny = np.maximum(D, np.minimum(mal, D + _ph.ROTDJUP_TAKT_M_DYGN * dygn))
+        store.flora_rotdjup[fl] = ny.astype(np.float32)
+
+        tr_v = self._tr_norm_vecka
+        if tr_v is None or self._water_per_kg_effective() <= 0.0:
+            return
+        w_kol = np.zeros(fl.size, dtype=np.float64)
+        ra = self._rot_andel
+        if ra is not None:
+            slots_f, ids_f, andel_f = ra
+            pos = np.full(max(int(store.capacity), int(slots_f.max()) + 1 if slots_f.size else 0), -1,
+                          dtype=np.int64)
+            pos[slots_f] = np.arange(slots_f.size)
+            jx = pos[fl]
+            same = (jx >= 0) & ok
+            same[same] = ids_f[jx[same]] == store.id[fl[same]]
+            if np.any(same):
+                c = cells[same]
+                w_kol[same] = np.einsum("ik,ki->i", andel_f[jx[same]], tr_v[:, c])
+        self._w_kol = w_kol * self._kol_per_tr_norm() * (1.0 - 1e-12)
+
+    def _rotternas_vecka_efter(self) -> None:
+        """
+        Rötterna efter inkomstpasset (0515): plantans rotandel per lager ur
+        rotdjupet (Gale & Grigal, `phenotype.rotprofil`) gånger dess andel av
+        cellens ljus, `eff`, som är dess andel av bladens transpiration (3.7).
+        Cellens rotvikt per lager skrivs till världen för markpasset (Feddes
+        per lager), och plantans andel av varje lager sparas till nästa pass.
+        """
+        world, store = self.world, self.store
+        rv = getattr(world, "rotvikt", None)
+        if rv is None:
+            return
+        rv[...] = 0.0
+        fl = self._flora_slots(rebuild=True)
+        eff = self._eff_vecka
+        if fl.size == 0 or eff is None:
+            self._rot_andel = None
+            return
+        n_cells = rv.shape[1]
+        cells = store.cell_idx[fl].astype(np.int64, copy=False)
+        ok = (cells >= 0) & (eff > 0.0)
+        frac = _ph.rotprofil(store.flora_rotdjup[fl], world.lagergranser_m)
+        w = frac * np.where(ok, eff, 0.0)[:, None]
+        c = np.where(ok, cells, 0)
+        E = np.bincount(c, weights=np.where(ok, eff, 0.0), minlength=n_cells)[:n_cells]
+        andel = np.zeros_like(w)
+        for k in range(rv.shape[0]):
+            S = np.bincount(c, weights=w[:, k], minlength=n_cells)[:n_cells]
+            rv[k] = np.where(E > 0.0, S / np.where(E > 0.0, E, 1.0), 0.0)
+            andel[:, k] = np.where(ok & (S[c] > 0.0), w[:, k] / np.where(S[c] > 0.0, S[c], 1.0), 0.0)
+        self._rot_andel = (fl.copy(), store.id[fl].copy(), andel)
 
     def _transpirationens_vecka(self) -> None:
         """
@@ -4503,15 +4614,14 @@ class Population:
         claimed, lam, cellacc = self._flora_cell_buffers(n_cells)
 
         skott_ln_h, skott_s, skott_ln_m = skott_tabell()
-        w_per_kg = self._water_per_kg_effective()
-        tr_v = self._tr_norm_vecka
-        if tr_v is None:
+        w_kol = self._w_kol
+        if w_kol is None:
             w_per_kg = 0.0
-            tr_kol = np.zeros(n_cells, dtype=np.float64)
+            w_kol = np.zeros(fl.size, dtype=np.float64)
         else:
-            tr_kol = np.asarray(tr_v[:n_cells], dtype=np.float64) * self._kol_per_tr_norm()
+            w_per_kg = 1.0
         (n_pos, n_vatten,
-         row_plant, row_cell, row_share, k_leaf, k_height) = flora_growth.inkomst_kernel(
+         row_plant, row_cell, row_share, k_leaf, k_height, k_eff) = flora_growth.inkomst_kernel(
             fl,
             store.mass, store.structure, store.flora_adult_mass,
             store.flora_root_mass, store.flora_leaf_deficit,
@@ -4519,7 +4629,7 @@ class Population:
             store.uptake_capacity, store.flora_repro_alloc, store.repro_capacity,
             store.flora_reserve, store.flora_repro_pool, store.flora_kol,
             cells, temp,
-            world.nutrient, self.grid.neighbor_idx_spegel, tr_kol,
+            world.nutrient, self.grid.neighbor_idx_spegel, w_kol,
             dt, BK,
             float(self.WP.uptake_rate_max),
             float(self.WP.root_area_per_kg),
@@ -4535,6 +4645,7 @@ class Population:
             claimed, lam, cellacc,
             skott_s, skott_ln_h, skott_ln_m,
         )
+        self._eff_vecka = k_eff
         if row_plant.size == 0:
             store.clear_flora_claims()
             return

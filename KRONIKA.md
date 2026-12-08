@@ -2940,6 +2940,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0512~~ | rotzonen i två lager: ytan (FAO:s underskott) och djupet; regnet fyller ytan först, avdunstningen tar bara ur ytan; steg 2 av rötternas modell | P13, dynamik | **klart**, se nedan — massan +34 %, transpirationen 39 → 61 mm/år |
 | ~~0513~~ | avdunstningens Kr och transpirationens Ks ur samma läge inom dygnet, som i FAO-56 | P13, dynamik | **klart**, se nedan — massan +32 %, transpirationen 61 → 89 mm/år |
 | ~~0514~~ | rotzonens lager under ytan som en lista med gränserna i WorldParams.lagergranser_m; förvalet två lager, bitlikt | P13, struktur | **klart**, se nedan — bitlikt mot 0513 |
+| ~~0515~~ | rotdjupet ur skottets höjd med djupväxt, profilen ur Gale & Grigal och transpirationen per lager efter Feddes; steg 3 av rötternas modell | P13, dynamik | **klart**, se nedan — massan +53 %, transpirationen 89 → 169 mm/år |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3166,6 +3167,62 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Rotdjupet, profilen och Feddes per lager (0515)
+
+Steg 3 av rötternas modell (beslut 10, floran 10.12). Användaren valde
+Feddes per lager i stället för ED2:s samlade stress. Andelen av det djupa
+lagret ströks ur punkt 3, eftersom djupet verkar genom profilen när
+stressen räknas per lager.
+
+**Ändringen:**
+- **Rotdjupet** (`OrganismStore.flora_rotdjup`) växer i inkomstpasset mot
+  `10^0,04 · H^0,34` m ur skottets höjd (Tumber-Dávila 2022 tabell 3, alla
+  livsformer; `phenotype.rotdjup_mal`), högst till rotzonens botten Zr,
+  0,92 m (`jordar.rotzonens_djup_m`). Farten är 4 mm/dygn, valt inom
+  källornas 3–6. Djupet minskar aldrig. Groddplantan börjar på 0 och en
+  sådd planta på målet.
+- **Profilen** fördelar roten på lagren med Gale & Grigal, β 0,966,
+  avkortad vid djupet (`phenotype.rotprofil`).
+- **Feddes per lager** i `hydro.soil_pass`:
+  - den potentiella transpirationen fördelas efter cellens rotvikt per
+    lager (`World.rotvikt`, Σ eff · rotandel / Σ eff, skriven av floran en
+    gång i veckan);
+  - varje lager skrivs ned med `α = W / ((1 − p) · TAW_lager)` högst 1;
+  - `Σ Tr/ET₀` summeras per lager.
+- **Floran** gör kol av veckans summa per lager med förra veckans andelar,
+  `eff · rotandel` inom lagret. Det var med dem vattnet drogs. Andelarna
+  följer plantan med slot och id (`Population._rotternas_vecka_fore` och
+  `_efter`). Båda vägarna får kolet per planta. Kärnan returnerar `eff`.
+
+**Prov:** rökprovet godkänns. Numpy- och numbavägen ger samma utskrift.
+
+**Mätt** (`runs/p13-r1/ny5`, `oppen6-256-utan-fauna`, frö 1, år 5–10,
+två lager, mot 0513, som 0514 är bitlik med):
+
+| | 0513–0514 | 0515 |
+|---|---|---|
+| plantor | 477 820 | 508 910 (+6,5 %) |
+| massa, kg | 1 944 291 | 2 975 113 (+53 %) |
+| transpiration, mm/år per landcell | 89 | 169 |
+| andel av regnet | 16 % | 30 % |
+| vattnet satte inkomsten | 0,633 | 0,447 |
+| Ψ rotzon p50, MPa | −1,06 | −0,96 |
+| andel celler över −0,2 MPa | 2,3 % | 4,1 % |
+| körtid, 10 år | 143 s | 220 s |
+
+Rotdjupet är 0,66 / 0,83 / 0,92 m (p10/p50/p90), och 0,3 % av plantorna
+är grundare än 0,10 m. Mekanismen är att rötterna i ytan dricker med ytans
+egen stress. Ett regn som väter ytan når dem fullt, i stället för att
+spädas ut över hela rotzonen.
+
+**Rättat i dokumenten:** rotdjupet vid 10 cm höjd är 0,50 m, inte 0,46 (jag
+glömde 10^0,04). Profilens andelar för tre lager är 37/44/19 % vid 0,50 m och
+31/37/33 % vid 0,92 m. I samtalet sa jag 57/6 % och 48/22 %, räknat med fel
+exponent.
+
+**Förbehåll:** körtiden steg med 54 %, och det är inte profilerat var tiden
+går.
 
 ### Rotzonens lager under ytan som en lista (0514)
 

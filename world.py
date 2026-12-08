@@ -930,17 +930,25 @@ class World:
         self._lag_taw_j = _jordar.lagrens_taw(self.jordar, self.WP.lagergranser_m)
         self.lagrens_taw = np.ascontiguousarray(self._lag_taw_j[self.jord_id].T)
         self.lagrens_vatten = np.zeros_like(self.lagrens_taw)
+        # Rötternas lager (0515): alla lagrens gränser under markytan med Ze
+        # först, för florans profil, och rotzonens botten Zr per cell.
+        self.lagergranser_m = np.array([_jordar.ZE_M] + [float(g) for g in self.WP.lagergranser_m],
+                                       dtype=np.float64)
+        self.rotzonens_djup_m = _jordar.rotzonens_djup_m(self.jordar)[self.jord_id]
+        # Cellens rotvikt per lager (0515, lager 0 är ytan): plantornas
+        # efterfrågan gånger rotandel, delad med cellens efterfrågan. Skrivs
+        # av floran i inkomstpasset, läses av markpasset (Feddes per lager).
+        self.rotvikt = np.zeros((self.lagrens_taw.shape[0] + 1, nc), dtype=np.float64)
+        # Bladens normerade transpiration per lager, Σ Tr/ET₀ i dygn (0511;
+        # per lager sedan 0515): löpande, aldrig nollställd. Markpasset är
+        # enda skrivaren; floran läser skillnaden mot sitt förra värde.
+        self.transpiration_norm = np.zeros_like(self.rotvikt)
         # Markpassets tabeller per jordart: taw, tew, rew och 1/(tew − rew).
         self._jord_tabeller = _jordar.markpassets_tabeller(self.jordar)
         # Bladens ljusfångst per cell, 1 − exp(−k Λ) (0276). Skrivs av floran
         # efter tillväxten (`Population._skriv_bladtackning`), läses av
         # markpasset nästa tick; den bara marken avdunstar.
         self.bladtackning = np.zeros(nc, dtype=np.float64)
-        # Bladens normerade transpiration, Σ Tr/ET₀ i dygn per cell (0511):
-        # löpande, aldrig nollställd. Markpasset är enda skrivaren; floran
-        # läser skillnaden mot sitt förra värde i inkomstpasset och gör kol av
-        # den med WP* (hydro.soil_pass, docs/vaxternas-livscykel.md 10.12).
-        self.transpiration_norm = np.zeros(nc, dtype=np.float64)
         # Transpirerat vatten totalt, mm · celler (diagnostik för ledgern).
         self._transpiration_total = 0.0
         # Groningens summor (P13 G1): progressen per tröskel ψ_k och cell i
@@ -1514,7 +1522,7 @@ class World:
             1.0 / et0 if et0 > 0.0 else 0.0,
             float(WP.uttomning_p),
             self.transpiration_norm,
-            self.lagrens_vatten, self._taw_yta_j, self._lag_taw_j,
+            self.lagrens_vatten, self._taw_yta_j, self._lag_taw_j, self.rotvikt,
         )
         added = float(self._hydro_acc[0])
         transpirerat = float(self._hydro_acc[2])

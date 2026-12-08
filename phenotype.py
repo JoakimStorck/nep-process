@@ -1469,6 +1469,54 @@ def skott_struktur_ln(ln_hojd):
     return np.interp(ln_hojd, ln_h, s_tab)
 
 
+# --- Rötterna (0515, docs/vaxternas-livscykel.md 10.12 "Modellen" punkt 2–3) ---
+# Målet för rotdjupet ur skottets höjd: log10 D = 0,04 + 0,34 · log10 H, D och H
+# i meter, sambandet för alla livsformer (Tumber-Dávila m.fl. 2022,
+# refs/tumberdavila-2022.pdf, tabell 3, s. 8; R² 0,29). Modellen saknar
+# livsformer som kategorier.
+ROTDJUP_A = 10.0 ** 0.04
+ROTDJUP_B = 0.34
+# Rotens djupväxt mot målet, m per dygn. Valt inom källornas 3–6 mm/dygn för
+# groddplantor (Reader m.fl. 1993, refs/reader-1993.pdf, fig. 1, räknat;
+# Hanslin m.fl. 2019, refs/hanslin-2019.pdf, fig. 1b, avläst). Inte ärftligt.
+ROTDJUP_TAKT_M_DYGN = 0.004
+# Rotprofilen Y(d) = 1 − β^d, d i cm (Gale & Grigal), med det globala β
+# (Jackson m.fl. 1996, refs/jackson-1996.pdf, tabell 1, s. 391).
+ROTPROFIL_BETA = 0.966
+
+
+def rotdjup_mal(hojd_m):
+    """Rotdjupets mål i meter ur skottets höjd (0515). Array."""
+    h = np.maximum(np.asarray(hojd_m, dtype=np.float64), 0.0)
+    return np.where(h > 0.0, ROTDJUP_A * np.power(h, ROTDJUP_B), 0.0)
+
+
+def rotprofil(djup_m, granser_m):
+    """
+    Rotandelen per lager för plantor med rotdjupet `djup_m` (0515): Gale &
+    Grigals `Y(z) = 1 − β^(100 z)` avkortad vid djupet. `granser_m` är lagrens
+    gränser under markytan, stigande, med Ze först; det sista lagret går
+    ned till rotdjupet. Ett rotdjup på noll ger allt i ytan. Returnerar
+    `[planta, lager]`, raderna summerar till 1.
+    """
+    D = np.maximum(np.asarray(djup_m, dtype=np.float64), 0.0)
+    b = np.asarray(granser_m, dtype=np.float64)
+    ln_b = math.log(ROTPROFIL_BETA) * 100.0
+
+    def Y(z):
+        return -np.expm1(ln_b * z)
+
+    ovre = np.concatenate(([0.0], b))
+    undre = np.concatenate((b, [np.inf]))
+    zo = np.minimum(ovre[None, :], D[:, None])
+    zu = np.minimum(undre[None, :], D[:, None])
+    yd = Y(D)
+    ut = (Y(zu) - Y(zo)) / np.where(yd > 0.0, yd, 1.0)[:, None]
+    ut[yd <= 0.0, :] = 0.0
+    ut[yd <= 0.0, 0] = 1.0
+    return ut
+
+
 def skott_hojd(shoot_mass, structure):
     """
     Plantans höjd i meter: skottets höjd, som läses tillbaka ur stödandelen,

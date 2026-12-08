@@ -417,6 +417,10 @@ class OrganismStore:
     flora_klocka_b: np.ndarray = field(init=False)
     flora_fas_ref: np.ndarray = field(init=False)
     flora_bundna: np.ndarray = field(init=False)
+    # Rotdjupet i meter (0515, docs/vaxternas-livscykel.md 10.12): växer mot
+    # målet ur skottets höjd och minskar aldrig. Skrivs bara av florans
+    # inkomstpass; groddplantan börjar på noll, sådden på målet.
+    flora_rotdjup: np.ndarray = field(init=False)
     flora_seed_mass: np.ndarray = field(init=False)
     # Livslängden i månader, härledd ur strukturandelen när plantan skapas
     # (0209). Strukturandelen är fast under en plantas liv, så `pow` i
@@ -495,6 +499,7 @@ class OrganismStore:
         self.flora_klocka_b = np.zeros(cap, dtype=np.float64)
         self.flora_fas_ref = np.zeros(cap, dtype=np.float64)
         self.flora_bundna = np.zeros(cap, dtype=np.int64)
+        self.flora_rotdjup = np.zeros(cap, dtype=np.float32)
         self.flora_seed_mass = np.zeros(cap, dtype=np.float32)
         self.flora_lifespan = np.zeros(cap, dtype=np.float64)
 
@@ -808,6 +813,7 @@ class OrganismStore:
         self.flora_klocka_b[slot] = 0.0
         self.flora_fas_ref[slot] = 0.0
         self.flora_bundna[slot] = 0
+        self.flora_rotdjup[slot] = 0.0
         self.flora_seed_mass[slot] = 0.0
         self.flora_lifespan[slot] = 0.0
     

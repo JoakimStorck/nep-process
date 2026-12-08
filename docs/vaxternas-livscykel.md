@@ -2700,7 +2700,7 @@ näringsandelen, genom rotarean i 3.3.
   höjd gäller `log₁₀ D = 0,05 + 0,39 · log₁₀ H` för örtartade och
   `0,08 + 0,28 · log₁₀ H` för vedartade (tabell 3, s. 8, D och H i m;
   R² 0,20 och 0,24). Att sambandet är log–log läser jag ur figur 5. Det ger
-  [räknat] 0,46 m vid 10 cm höjd, 0,86 m vid 0,5 m och 1,4 m vid 1,9 m,
+  [räknat] 0,50 m vid 10 cm höjd, 0,87 m vid 0,5 m och 1,4 m vid 1,9 m,
   den största höjden i dag (0507). Storleken förklarar omkring 10 % av
   djupet hos vedväxter (Schenk & Jackson 2002b s. 484). Ingen källa ger
   djupet mot rotmassan i kg.
@@ -2842,8 +2842,11 @@ sidleden hör ihop, och vid den andra genomgången föll tre saker:
 Timtakten godtogs. Användaren valde också bort en mätning av ΣA före
 beslutet, eftersom det är mekanismerna som ska fastställas.
 
-1. **Två lager per cell:** ytan (Ze = 0,10 m) och djupet (0,10–1 m), i mm.
-   Markens sida står i geologin 4, "Två lager i rotzonen":
+1. **Lager per cell:** ytan (Ze = 0,10 m) och lagren under den ned till
+   rotzonens botten, i mm. Först två lager; sedan 0514 en lista
+   (`lagergranser_m`), och användaren valde tre lager med gränsen 0,30 m
+   (antalet lager, nedan). Markens sida står i geologin 4, "Två lager i
+   rotzonen":
    - regnet fyller ytan först, och överskottet går till djupet;
    - markavdunstningen tas bara ur ytan;
    - plantorna når ytan ned till vissningsgränsen, 16,3 mm
@@ -2854,20 +2857,24 @@ beslutet, eftersom det är mekanismerna som ska fastställas.
 2. **Rotdjupet per planta:**
    - Målet är `log₁₀ D = 0,04 + 0,34 · log₁₀ H`, med D och H i m. Det är
      sambandet för alla livsformer (Tumber-Dávila tabell 3, s. 8). Modellen
-     saknar livsformer som kategorier. Taket är Zr = 1 m.
+     saknar livsformer som kategorier. Taket är rotzonens botten, Zr =
+     0,92 m för Gilat (`phenotype.rotdjup_mal`).
    - Roten växer mot målet med 4 mm per dygn. Det valet ligger inom
      källornas 3–6 (Reader fig. 1; Hanslin fig. 1b) och är märkt som valt
      i koden.
    - Djupet minskar aldrig: ett betat skott lämnar rötterna kvar.
-   - Groddplantan börjar på djupet 0.
+   - Groddplantan börjar på djupet 0. En sådd planta börjar på sitt mål.
+   - Rotdjupet är `flora_rotdjup` och växer i inkomstpasset (0515).
 3. **Profilen.** Rotarean fördelas på lagren efter Gale & Grigal med det
    globala β 0,966 (Jackson 1996, `refs/jackson-1996.pdf`, s. 391),
-   avkortat vid D:
-   - andelen i ytan är `(1 − β^10) / (1 − β^(100·D))` för D > 0,1 m och 1
-     annars;
-   - i djupet når plantan andelen `(D − Ze) / (Zr − Ze)` av lagret, på
-     samma sätt som FAO-56:s TAW växer med Zr (`refs/allen-1998.pdf`,
-     ekv. 82).
+   avkortat vid D (`phenotype.rotprofil`): lagret mellan b och b′ får
+   `(Y(min(b′, D)) − Y(min(b, D))) / Y(D)` med `Y(z) = 1 − β^(100 z)`, och
+   en planta grundare än Ze har allt i ytan. *Strukit 8 december
+   (användaren):* andelen `(D − Ze)/(Zr − Ze)` av det djupa lagret. Med
+   Feddes per lager (punkt 5) verkar djupet genom profilen. Ett lager är ett
+   jämnt fuktigt förråd med samma α för alla rötter, och andelen ändrar
+   inte det. Förbehållet är att en grund rot dricker ur samma förråd som
+   vattnet längre ned i lagret. Det rättas bara med fler lager.
 4. **Åt sidorna gäller medelfältet i varje lager.**
    - Plantan når `a_i,k = A_i,k · (1 − e^(−μ_i,k)) / μ_i,k` av lagret k,
      där `A_i,k` är rotarean i lagret och `μ_i,k = Σ_(j≠i) A_j,k`.
@@ -2875,24 +2882,30 @@ beslutet, eftersom det är mekanismerna som ska fastställas.
    - Vattnet under bar mark blir orört av plantorna. Ur ytan avdunstar det
      ändå.
    - Det som når över cellkanten sprids som i 3.3.
-5. **Uttaget per planta i markpassets takt:**
-   - Efterfrågan kommer ur bladen som i dag (3.7).
-   - Tillgången är det vatten plantan når i varje lager: `a_i,k` gånger
-     lagrets växttillgängliga vatten, och i djupet också djupandelen.
-   - Stressfaktorn Ks räknas med FAO:s regel över plantans egen rotzon,
-     som ED2 räknar stressen över kohortens (`refs/longo-2019b.pdf`,
-     S201–S203).
-   - Uttaget fördelas på lagren efter deras tillgängliga vatten
-     (`refs/longo-2019a.pdf`, ekv. 96).
-   - Kärnan går över plantorna i markpassets takt. Den är ett dygn
-     (`takt_varld_dygn` = 1) också med timtick, inte en timme som
-     beslutet först sa. Plantans vikter sätts i florans veckopass.
-   - Vattnet summeras per planta, och floran läser summan:
-     `A = min(ljus, vatten/pris)`, som i dag.
-   - Kostnaden är uppskattad till 10–30 ns per planta och pass, alltså
-     3–18 ms per dygn vid 270 000–600 000 plantor. Den är inte mätt. I
-     steg 1–2 räcker en summa per cell, eftersom andelarna inom cellen
-     ligger fast under veckan. Kärnan per planta behövs först i steg 3.
+5. **Uttaget per lager i markpassets takt, efter Feddes** (*ändrat 8
+   december, användaren:* stressen per lager i stället för samlad):
+   - Efterfrågan kommer ur bladen som i dag (3.7): `Kcb · ET₀ · dygn ·
+     täckning` per cell, och plantans del är `eff`, blad gånger skugga.
+   - Den potentiella transpirationen fördelas på lagren efter cellens
+     rotvikt, `Σ eff_i · rotandel_i,k / Σ eff_i`. Varje lager skrivs ned
+     med sin egen stressfaktor, `α_k = W_k / ((1 − p) · TAW_k)` högst 1
+     (FAO-56 ekv. 84 per lager). Det är Feddes ekv. 4–5
+     (`refs/feddes-2001.pdf`, s. 2799–2800), med FAO:s linjära gren som
+     α; Feddes 2001 ger inga tal för trapetsens hörn.
+   - *Valt bort:* ED2:s samlade stress över plantans rotzon
+     (`refs/longo-2019b.pdf`, S201). Den lät profilen avgöra bara
+     åtkomsten. Med Feddes avgör profilen var plantan dricker. Feddes
+     saknar ED2:s kompensation, och verkligheten ligger någonstans mellan
+     de två.
+   - Inom ett lager delas uttaget mellan plantorna efter `eff · rotandel`.
+     α är densamma för alla rötter i lagret. Därför räcker en vikt per
+     cell och lager, som floran skriver en gång i veckan (`World.rotvikt`),
+     och ingen kärna per planta behövs.
+   - Markpasset går ett dygn (`takt_varld_dygn` = 1), också med timtick.
+     Det summerar `Tr/ET₀` per lager och cell. Floran gör kol av veckans
+     summa med förra veckans andelar, eftersom det var med dem vattnet
+     drogs. En planta som inte fanns då har inte transpirerat.
+     `A = min(ljus, vatten/pris)` som förut.
 6. **Den falska starten följer av punkt 2–5.** Groddplantan når bara ytan
    tills roten passerat 10 cm, vilket tar omkring 25 dygn. Torkar ytan
    får den inget kol och svälter ur fröets reserv (10.9). Uthålligheten
@@ -2901,8 +2914,31 @@ beslutet, eftersom det är mekanismerna som ska fastställas.
 7. **Näringen** ligger kvar i en pool per cell och delas efter hela
    rotarean, med samma medelfält i en egen ändring.
 
+**Antalet lager** (användaren 8 december). Varje lager är ett omrört
+förråd. Vattnet rör sig bara nedåt, över fältkapaciteten, och dygnet är
+steget. Fler lager ger en finare profil och fronter, och beräkningen kostar
+nästan inget. Men utan flöde under fältkapaciteten blir ett regn liggande
+där det stannade, och upptaget beror på antalet lager: α är begränsad till
+1, så ett tunt fullt lager ger mer än samma vatten utspätt i ett tjockt.
+Många lager kräver Richards ekvation, alltså flöde efter vattenpotentialen
+med van Genuchten–Mualem, och steg på timmar. Det är en annan modellklass.
+
+Gränserna sätts därför där något läser dem eller en källa sätter dem:
+- 0,10 m: FAO:s avdunstningsskikt och groningen;
+- 0,30 m: Jackson 1996 tabell 1 redovisar rötterna i de översta 30 cm, och
+  Borchert 1994 s. 1438 skriver att ytjordens 30–40 cm torkar inom en
+  månad;
+- Zr: rotzonens botten.
+
+Ur profilen med tre lager (ytan, 0,10–0,30, 0,30–Zr):
+- vid D = 0,50 m, en planta på 10 cm: 37 / 44 / 19 %;
+- vid D = 0,92 m: 31 / 37 / 33 %.
+
+Användaren valde tre lager, med en jämförelse mot sex (0516).
+
 **Valt bort:**
-- **Många lager:** inget läser mer än två.
+- **Många lager:** utan flöde under fältkapaciteten lägger de inte till
+  fysik (ovan).
 - **Ett ärftligt djup:** kostnaden saknar tal.
 - **Delningen efter efterfrågan inom lagret:** rötterna skulle inte få
   någon roll.
@@ -2951,7 +2987,21 @@ körning:
      plantorna +3,1 %, transpirationen 61 → 89 mm om året (16 % av
      regnet), och vattnet satte inkomsten för 63 % mot 72 %. Ψ i median
      −1,06 MPa, och 2,3 % av cellerna ligger över −0,2 MPa.
-3. Rotdjupet och profilen, och därmed den falska starten.
+3. ~~Rotdjupet och profilen med Feddes per lager~~, och därmed den falska
+   starten: *byggt i 0515*, med två lager. *Mätt* (`runs/p13-r1/ny5`, år
+   5–10, mot 0513–0514):
+   - **Massan +53 %** (2 975 113 kg), och plantorna +6,5 %.
+   - **Transpirationen 89 → 169 mm om året, 30 % av regnet.**
+   - Vattnet satte inkomsten för 45 % av plantorna, mot 63 %.
+   - Rotzonens Ψ i median −0,96 MPa, och 4,1 % av cellerna ligger över
+     −0,2 MPa.
+   - Mekanismen: rötterna i ytan dricker med ytans egen stress. Ett regn
+     som väter ytan når dem fullt, i stället för att spädas ut över hela
+     rotzonen.
+   - Rotdjupet är 0,66 / 0,83 / 0,92 m (p10/p50/p90). 0,3 % av plantorna
+     är grundare än 0,10 m, alltså groddplantor som bara når ytan.
+   - Körtiden steg från 143 till 220 s på tio år. Det är inte profilerat
+     var tiden går.
 4. Medelfältet i sidled för vattnet.
 5. Medelfältet i sidled för näringen.
 

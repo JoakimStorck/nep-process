@@ -213,6 +213,17 @@ def lagrens_taw(tabell: tuple[Jordart, ...], granser_m=()) -> np.ndarray:
     return ut
 
 
+def rotzonens_djup_m(tabell: tuple[Jordart, ...]) -> np.ndarray:
+    """Rotzonens botten Zr i meter per jordart, `TAW / (1000 · (θFC − θWP))`
+    (0515); 0,92 m för `dagens`. Utan kurva Ze."""
+    ut = []
+    for j in tabell:
+        kv = j.kurva
+        dth = (kv.theta_fc() - kv.theta_wp()) if kv is not None else 0.0
+        ut.append(j.taw_mm / (1000.0 * dth) if dth > 0.0 else ZE_M)
+    return np.array(ut, dtype=np.float64)
+
+
 def cellernas_taw(jord_id: np.ndarray, tabell: tuple[Jordart, ...]) -> np.ndarray:
     """
     Hinkens storlek TAW per cell i mm, ur kartan och tabellen. Läses av
