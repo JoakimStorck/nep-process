@@ -2944,6 +2944,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0516~~ | tre lager i rotzonen som förval (gränsen 0,30 m); 2, 3 och 6 lager skiljer högst 1,4 % | P13, dynamik | **klart**, se nedan |
 | ~~0517~~ | Ψ per planta efter rötternas modell mätt: 36 % av plantdygnen över −0,2 MPa (fuktigaste rotlagret), 85–94 % på hösten och vintern | P13, mätning | **klart**, se nedan |
 | ~~0518~~ | medelfältet för vattnet struket (beslut 10e); rotareans form (11) och rotmassans roll för vattnet (12) utreds; beslut 9 först | P13, beslut | **klart**, se nedan |
+| ~~0519~~ | beslut 9 omarbetat för många världar (9a–9f); klimatet följer inte världens plats (CRU 46–50° N vid 30°), görs först som P14 | P13, P14, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3170,6 +3171,31 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Beslut 9 för många världar, och klimatet ur platsen först (0519)
+
+Användaren påpekade att blomningens modell ska fungera för många världar,
+placerade på olika delar av klotet. Förslaget till beslut 9 omarbetades
+(floran 10.13 del 5):
+- **9a:** Wilczeks klocka med en ärftlig vattengrind, där vikten 0 är "av"
+  och urvalet väljer i varje värld.
+- **9b:** K1, som redan är byggd.
+- **9c:** plantans Ψ efter en källsökning.
+- **9d:** klimatet ur platsen.
+- **9e:** kortdag och vernalisering som senare steg.
+- **9f:** prov vid tre eller fyra placeringar.
+
+**Upptäckten.** Regnets årssumma, regndagarna, årstiden och luftens
+fuktighet och vind är världens parametrar med förval ur CRU för 46–50° N, och
+de följer inte med till scenariots plats. `oppen6` ligger vid 30° med
+Centraleuropas regn, med topp i juni. Det förklarar en del av att rotzonen
+vid 30° laddades så sällan (0508). Positionen är en plats på modellens eget
+klot, och CRU finns nedladdat i `runs/hamtat-cru/`.
+
+**Beslutat (användaren 8 december):** klimatet görs till platsens först
+(9d, ny utvecklingscykel, TODO P14), med några korta körningar utan fauna
+och befintlig kod innan något mer byggs. Hur en plats får sitt klimat
+väntar på beslut. Ingen kod.
 
 ### Medelfältet för vattnet struket, rotareans form och rotmassans roll utreds (0518)
 

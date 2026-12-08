@@ -617,11 +617,29 @@ multipliceras den med det orografiska lyftet `oro = 1 + 0,038 · z_m/100`,
 3,8 % per 100 m höjd över havet (0283; Dura m.fl. 2024,
 `refs/dura-2024.pdf`). Ingen regnskugga.
 
-*Öppet (8 december):* profilen följer inte latituden. J2 (0495) fann samma
-regn vid 30° och 45°. Vid 30° faller regnet då när avdunstningen är störst,
-och rotzonen laddas nästan aldrig (floran 10.13 del 5). Ett klimat vid 30°
-kan ha vinterregn (medelhavsklimat) eller sommarregn (östkust), och det är
-inte valt vilket regionen ska ha.
+*Öppet (8 december):* klimatet följer inte världens plats.
+- Regnets årssumma (551 mm), regndagarna (134), årstiden och luftens
+  fuktighet och vind per månad är världens egna parametrar.
+- Förvalen är CRU-medianen för 46–50° N och kontinentalitet 0,45–0,65.
+  Kommentaren i `WorldParams` säger att talen sätts om när världen flyttas,
+  men scenarierna gör det inte. `oppen6` och `oppen6-256-utan-fauna`
+  ligger vid 30° med Centraleuropas regn, med topp i juni när
+  avdunstningen är störst.
+- Beslutet att inte räkna regnet ur latituden står: läget förklarar bara
+  26 % av spridningen (0266), och Sahara och monsun-Indien ligger båda kring
+  20°.
+- Positionen är en plats på modellens eget klot (2.2), inte på jorden. CRU
+  vid samma koordinater ger alltså inte regionens klimat, eftersom 30° N
+  8,5° Ö är Sahara på jorden.
+- CRU CL 2.0 på 10 minuters rutnät finns redan nedladdat i
+  `runs/hamtat-cru/` (`pre`, `rd0`, `reh`, `wnd`, `tmp`, `dtr`, `sunp`,
+  `elv`).
+
+*Beslutat (användaren 8 december):* klimatet görs till platsens först
+(floran 10.13 del 5, beslut 9d), före blomningens vattensignal. Därefter
+några korta körningar utan fauna med befintlig kod, för att se hur det
+påverkar, innan något mer byggs. Hur en plats väljer sitt klimat är den
+första frågan och väntar på beslut (TODO P14).
 
 **Mätt (968a195):** i `f6-256` ger 53 meters relief 0,2 °C, och
 tillväxtgrinden ligger på 0,69–0,74 i varje kvintil av landet. Temperaturen

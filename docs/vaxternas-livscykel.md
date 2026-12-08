@@ -3776,6 +3776,35 @@ når −0,2 MPa i 36 % av plantdygnen, säsongsbundet (mätningen i 10.12,
 - **Inte:** en fast predation per månad. Predation kräver en konsument,
   alltså fauna som äter frön.
 
+**Beslut 9 omarbetat för många världar (8 december).** Efter mätningen
+(0517) påpekade användaren att modellen ska fungera för många världar på
+olika delar av klotet. Förslaget blev:
+- **9a:** Wilczeks klocka plus en ärftlig vattengrind, inte V1 i stället
+  för klockan.
+  - Klockans tröskel blir induktionen överallt.
+  - Utslagningen grindas av vattnet i den grad en ärftlig vikt säger. Med
+    vikt 0 blir det som i dag. Med vikt 1 krävs att Ψ legat under en
+    ärftlig stressgräns och sedan stiger över −0,2 MPa (Borchert 1994).
+  - Grundarna sprids kring 0, och urvalet avgör i varje värld.
+  - Stressgränsen kan bara ligga mellan −1,5 och −0,2 MPa, eftersom
+    lagren inte bokför vatten under vissningsgränsen.
+- **9b:** K1, den falska starten, är redan byggd (0515) och gäller överallt.
+- **9c:** plantans Ψ, det fuktigaste rotlagret eller rotandelsvägt,
+  avgörs efter en kort källsökning (Améglio m.fl. 1999, Donovan m.fl.
+  2001).
+- **9d:** klimatet följer världens plats (geologin 3). Det är en
+  förutsättning för att vattengrinden ska kunna bedömas.
+- **9e:** kortdagsväxter (en ärftlig riktning i dagslängdens svar) och
+  vernaliseringen för kalla världar. Båda kräver källor och blir senare
+  steg.
+- **9f:** B2 prövas vid tre eller fyra placeringar: tempererat,
+  medelhavsklimat, säsongstorr tropik och fuktig tropik. Blomningens
+  säsong ska uppstå olika ur samma mekanism.
+
+*Beslutat (användaren 8 december):* 9d görs först, som en ny
+utvecklingscykel, med några korta körningar utan fauna och befintlig kod
+innan något mer byggs. 9a–9c och 9e–9f väntar.
+
 #### Ordning (TODO.md P13)
 
 1. **J1 jordtabellen** (geologin 7.11): en enda jordart med dagens tal.

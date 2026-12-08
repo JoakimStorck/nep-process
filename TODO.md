@@ -905,6 +905,29 @@ bygg.
    Mätningen finns (0517); väntar på beslut 9.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.
+### P14. Klimatet följer världens plats (geologin 3, floran 10.13 del 5 beslut 9d)
+
+*Beslutat 8 december (användaren):* görs före blomningens vattensignal (B2)
+och som en egen utvecklingscykel.
+
+*Läget:* regnets årssumma, regndagarna, årstiden och luftens fuktighet och
+vind är världens parametrar. Förvalen är CRU-medianen för 46–50° N. De
+följer inte med när scenariot placerar världen vid 30°. Positionen är en
+plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
+`runs/hamtat-cru/`.
+
+1. **Hur en plats får sitt klimat.** Väntar på beslut. Det ska läggas
+   fram med alternativ, till exempel:
+   - scenariot anger en jordisk förlaga (koordinater i CRU);
+   - scenariot anger en klimattyp, och medianen tas ur CRU för typen
+     och breddgraden;
+   - klimatet hämtas ur CRU efter planetens egen position.
+2. **Bygget:** scenariots klimat ur CRU (`pre`, `rd0`, `reh`, `wnd`).
+   Temperaturen följer redan latituden och kontinentaliteten (`klimat.py`).
+3. **Korta körningar utan fauna** med befintlig kod vid några platser, för
+   att se hur klimatet påverkar floran, vattnet och Ψ per planta innan
+   något mer byggs.
+
 ---
 
 ## 4. Beslut som väntar på användaren
@@ -920,7 +943,8 @@ Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin (P13), kvar: (5) jordarten: dagens tal eller ur kurvan, vilka jordarter; (9) blomningens signal där vintern inte styr och kostnaden för fel tid (floran 10.13 del 5, 8 december), mätningen finns (0517); (11) rotareans form och (12) rotmassans roll för vattnet utreds, förslagen läggs fram (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 "Arraydesignen", 10.12 |
+| klimatet ur platsen (P14): hur en plats får sitt klimat (jordisk förlaga, klimattyp, eller planetens position) | P14 | geologin 3 |
+| fenologin (P13), kvar: (5) jordarten: dagens tal eller ur kurvan, vilka jordarter; (9) blomningens signal, omarbetad för många världar (9a–9f, floran 10.13 del 5), 9d först som P14; (11) rotareans form och (12) rotmassans roll för vattnet utreds, förslagen läggs fram (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 "Arraydesignen", 10.12 |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---
@@ -1016,11 +1040,7 @@ finns i krönikan.
   som är ärftligt.
 - P7: jorddjupet ur Heimsath föll; topografin är flack; reliefens 53 m i
   scenariot stämmer inte med landets 20–29 m.
-- P7: regnets årstid följer inte latituden. Förvalet är CRU:s medianprofil
-  med topp i juni (0282), och J2 fann samma regn vid 30° och 45°. Vid 30°
-  faller regnet när avdunstningen är störst, och hinken laddas aldrig
-  (floran 10.13 del 5). Vilket klimat vid 30° som avses, med vinterregn
-  eller sommarregn, är inte valt (geologin 3).
+- P7: regnets årstid följer inte världens plats. *Blev P14, 8 december.*
 
 ### 6.2 Små rättelser, oberoende av paketen
 
