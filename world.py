@@ -366,8 +366,12 @@ class WorldParams:
     ytans_tew_mm: float = 19.0
     # Rotzonens lager under ytskiktet (0514, docs/geologin-och-vattnet.md 4):
     # gränserna i meter under Ze = 0,10 m, stigande; rotzonens botten Zr
-    # följer ur jordarten. Tom: ett lager, djupet (0512).
-    lagergranser_m: tuple = ()
+    # följer ur jordarten. Tom: ett lager, djupet (0512). Förval sedan 0516:
+    # 0,30 m, alltså tre lager (användaren 8 december). Gränsen har två
+    # källor: Jackson m.fl. 1996 tabell 1 redovisar rötterna i de översta
+    # 30 cm, och Borchert 1994 s. 1438 skriver att ytjordens 30–40 cm torkar
+    # inom en månad. Sex lager gav samma utfall inom 1 % (floran 10.12).
+    lagergranser_m: tuple = (0.30,)
     ytans_rew_mm: float = 9.0
     # Groningens och efterkantsmognadens summor per cell (P13 G1,
     # docs/vaxternas-livscykel.md 10.13). Bastemperaturen för groningen:

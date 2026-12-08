@@ -2934,7 +2934,27 @@ Ur profilen med tre lager (ytan, 0,10–0,30, 0,30–Zr):
 - vid D = 0,50 m, en planta på 10 cm: 37 / 44 / 19 %;
 - vid D = 0,92 m: 31 / 37 / 33 %.
 
-Användaren valde tre lager, med en jämförelse mot sex (0516).
+Användaren valde tre lager, med en jämförelse mot sex. *Förval sedan
+0516.* Mätt med koden i 0515 (`runs/p13-r1/`, `oppen6-256-utan-fauna`,
+frö 1, år 5–10). Sex lager har gränserna 0,10, 0,20, 0,30, 0,45 och
+0,65 m:
+
+| lager | massa, kg | transpiration, mm/år | vattnet satte | Ψ p50, MPa | över −0,2 MPa |
+|---|---|---|---|---|---|
+| 2 | 2 975 113 | 169 | 0,447 | −0,96 | 4,1 % |
+| 3 | 3 016 746 | 171 | 0,440 | −1,02 | 3,4 % |
+| 6 | 3 004 833 | 170 | 0,433 | −0,97 | 4,5 % |
+
+- **Utfallet skiljer högst 1,4 % i massan.** Antalet lager spelar alltså
+  liten roll för beståndet när ytan är ett eget lager.
+- Omfördelningen under fältkapaciteten, som hinkmodellen saknar, väger
+  inte tungt i det här klimatet. Richards ekvation behövs inte för
+  beståndets skull.
+- Ψ här är hela rotzonens, `soil_water/TAW`. Ψ per planta över dess egna
+  lager är mätningen för beslut 9.
+- Med två lager (0512–0513) och samlad stress var utfallet ett annat:
+  massan 1,9 miljoner kg och transpirationen 89 mm/år. Skillnaden kom ur
+  Feddes per lager, inte ur antalet lager.
 
 **Valt bort:**
 - **Många lager:** utan flöde under fältkapaciteten lägger de inte till

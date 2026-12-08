@@ -883,8 +883,8 @@ bygg.
       längre når djupet; ordningen inom dygnet enligt FAO-56 i 0513
       (massan +32 %, transpirationen 61 → 89 mm/år);
    2b. lagren under ytan som en lista (*klart i 0514*, bitlikt med två
-      lager); användaren 8 december: tre lager (gränsen 0,30 m) som förval
-      efter steg 3, med jämförelsen 2, 3 och 6 lager under hela modellen;
+      lager); tre lager (gränsen 0,30 m) som förval *klart i 0516*: 2, 3
+      och 6 lager skiljer högst 1,4 % i massan;
    3. ~~rotdjupet och profilen~~, med Feddes per lager: *klart i 0515*;
       massan +53 %, transpirationen 89 → 169 mm/år (30 % av regnet),
       körtiden +54 % (inte profilerat);

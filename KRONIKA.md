@@ -2941,6 +2941,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0513~~ | avdunstningens Kr och transpirationens Ks ur samma läge inom dygnet, som i FAO-56 | P13, dynamik | **klart**, se nedan — massan +32 %, transpirationen 61 → 89 mm/år |
 | ~~0514~~ | rotzonens lager under ytan som en lista med gränserna i WorldParams.lagergranser_m; förvalet två lager, bitlikt | P13, struktur | **klart**, se nedan — bitlikt mot 0513 |
 | ~~0515~~ | rotdjupet ur skottets höjd med djupväxt, profilen ur Gale & Grigal och transpirationen per lager efter Feddes; steg 3 av rötternas modell | P13, dynamik | **klart**, se nedan — massan +53 %, transpirationen 89 → 169 mm/år |
+| ~~0516~~ | tre lager i rotzonen som förval (gränsen 0,30 m); 2, 3 och 6 lager skiljer högst 1,4 % | P13, dynamik | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3167,6 +3168,40 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Tre lager i rotzonen som förval (0516)
+
+Användaren valde tre lager, med gränsen 0,30 m, och en jämförelse mot sex.
+Avvägningen står i floran 10.12, "Antalet lager":
+- I hinkmodellen lägger fler lager inte till fysik, eftersom inget flöde
+  sker under fältkapaciteten.
+- Gränserna sätts där något läser dem eller en källa sätter dem. 0,30 m
+  kommer ur Jackson 1996 tabell 1 och Borchert 1994 s. 1438.
+
+Förvalet `lagergranser_m` är nu `(0,30,)`. Lagren rymmer 16,3 mm (ytan),
+32,7 mm (0,10–0,30 m) och 101,0 mm (0,30–0,92 m).
+
+**Prov:** rökprovet godkänns. Vattenbalansen är 1e-15.
+
+**Mätt** med koden i 0515, som bara skiljer i förvalet, i
+`oppen6-256-utan-fauna`, frö 1, år 5–10 (`runs/p13-r1/ny5`, `lag3`,
+`lag6`). Sex lager har gränserna 0,10, 0,20, 0,30, 0,45 och 0,65 m.
+
+| lager | massa, kg | transpiration, mm/år | vattnet satte | Ψ rotzon p50, MPa |
+|---|---|---|---|---|
+| 2 | 2 975 113 | 169 | 0,447 | −0,96 |
+| 3 | 3 016 746 | 171 | 0,440 | −1,02 |
+| 6 | 3 004 833 | 170 | 0,433 | −0,97 |
+
+Utfallet skiljer högst 1,4 % i massan och 1,4 % i transpirationen. Antalet
+lager spelar alltså liten roll när ytan är ett eget lager och stressen
+räknas per lager. Omfördelningen under fältkapaciteten väger inte tungt i
+det här klimatet.
+
+De tidigare utfallen med en och två lager räknades med samlad stress:
+massan var 1,1 och 1,9 miljoner kg, och transpirationen 39 och 89 mm/år.
+Det mesta av skillnaden kom ur Feddes per lager och ur ordningen inom
+dygnet, inte ur antalet lager.
 
 ### Rotdjupet, profilen och Feddes per lager (0515)
 

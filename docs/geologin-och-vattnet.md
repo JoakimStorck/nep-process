@@ -750,7 +750,10 @@ regn är i medel omkring 4 mm (551 mm på 134 regndagar).
     vatten. Sedan 0514 är lagren under ytan en lista
     (`World.lagrens_vatten[lager, cell]`, kapaciteten ur
     `jordar.lagrens_taw`), med gränserna i `WorldParams.lagergranser_m`.
-    Utan gränser, som förval, är det ett lager, djupet. Ett lager mellan
+    Utan gränser är det ett lager, djupet (0512–0515). Förvalet sedan 0516
+    är gränsen 0,30 m, alltså tre lager: ytan 16,3 mm, 0,10–0,30 m 32,7 mm
+    och 0,30–0,92 m 101,0 mm. Valet och jämförelsen mot två och sex lager
+    står i floran 10.12, "Antalet lager". Ett lager mellan
     gränserna b och b′ rymmer `1000 · (θFC − θWP) · (b′ − b)`, och det
     understa tar resten av TAW. Det som ett lager inte rymmer går till lagret
     under i slutet av dygnet.
