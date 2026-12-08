@@ -450,14 +450,14 @@ Därtill:
 
 | id | figur | typ | underlag i repot | läge |
 |---|---|---|---|---|
-| 21.1 | Förlagan med mått, blått modell och grått konvention | bild | `docs/djurets-forlaga.svg` ur `djurets_forlaga.py` (finns i huvudträdet, ritad efter 0380) | finns |
+| 21.1 | Förlagan med mått, blått modell och grått konvention | bild | `docs/djurets-forlaga.svg` ur `djurets_forlaga.py` (finns i huvudträdet, ritad efter 0380) | ritad: `figure-scripts/21-1-forlagan.py` (förlagans former i bokens stil; modellens storheter gröna) |
 | 21.2 | Varianterna: storlek, hull, vapen, skelett och det hypotetiska benlängdsdraget | bild | `docs/djurens-varianter.svg` | finns (se motsägelse om fettets spann nedan) |
 | 21.3 | Måtten mot massan, log–log: munnen, räckvidden, höften, steget, bålen och travfarten över 0,2–4 kg, med källornas datafönster | diagram | `djurets_forlaga.kropp`, `phenotype.py` | går att göra |
-| 21.4 | Pontzers höfthöjd: de sju däggdjuren och regressionen, med modellens massintervall | diagram | `refs/pontzer-2007.pdf` tabell 1 (råtta 0,20 kg / 4,9 cm, katt 4,0 / 22, get 23 / 42,9, hund 26,3 / 39,0, ren 73,5 / 98,8 och fler hundar) | går att göra |
-| 21.5 | Tre farter i samma skala: travfarten (m/s), marschfarten (dygnsmedel), bansträckan och den uppmätta förflyttningen med timtick | diagram | `phenotype.fardfart_m_min`, `AgentParams.v_travel_ref`, `forage_path_rate`, `runs/p0392/t92_s*.txt` | går att göra |
+| 21.4 | Pontzers höfthöjd: de sju däggdjuren och regressionen, med modellens massintervall | diagram | `refs/pontzer-2007.pdf` tabell 1 (råtta 0,20 kg / 4,9 cm, katt 4,0 / 22, get 23 / 42,9, hund 26,3 / 39,0, ren 73,5 / 98,8 och fler hundar) | ritad: `figure-scripts/21-4-pontzers-hofthojd.py`, talen i `figure-data/pontzer-2007.csv` |
+| 21.5 | Tre farter i samma skala: travfarten (m/s), marschfarten (dygnsmedel), bansträckan och den uppmätta förflyttningen med timtick | diagram | `phenotype.fardfart_m_min`, `AgentParams.v_travel_ref`, `forage_path_rate`, `runs/p0392/t92_s*.txt` | ritad: `figure-scripts/21-5-tre-farter.py`, frönas medianer i `figure-data/p0392-forflyttning.csv` |
 | 21.6 | Två vågräta räckvidder: betesytans kapsel (4·kroppsdjup) mot ätplatsens sektor (r_n, ±10°) ovanifrån | schema | `Agent._svept_yta`, `phenotype.atplats_yta_m2` | måste ritas |
 | 21.7 | Halsen följer benen: betande hållning med huk 0,8·h och huvudet −65°, och med benfaktor 0,6 / 1,0 / 1,3 | schema | `djurets_forlaga.hallning(k, "bete")` | går att göra (finns delvis i varianterna) |
-| 21.8 | Giraffen, elanden och "elaffen": hjärtats höjd och vänsterkammarens kostnad | schema | `refs/seymour-2025.txt` fig. 1–2 | måste ritas |
+| 21.8 | Giraffen, elanden och "elaffen": hjärtats höjd och vänsterkammarens kostnad | schema | `refs/seymour-2025.txt` fig. 1–2 | ritad: `figure-scripts/21-8-elaffen.py`, (b) omräknad ur artikelns modell |
 | 21.9 | Käkarnas form mot födan (insektsätare, rovdjur, växtätare) | schema | `refs/moralesgarcia-2021.pdf` | måste ritas (efter källan) |
 
 ## Ännu inte i modellen

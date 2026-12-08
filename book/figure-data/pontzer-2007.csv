@@ -1,0 +1,10 @@
+art,namn,massa_kg,hofthojd_cm,tabell,i_regressionen
+Rattus norvegicus,rat,0.20,4.9,1,ja
+Felis catus,cat,4.0,22,1,ja
+Canis familiaris,dog (small),5.60,24.0,2,ja
+Capra hircus,goat,23.0,42.9,1,ja
+Canis familiaris,dog (medium),26.3,39.0,1,ja
+Canis familiaris,dog (large),37.9,56.0,2,ja
+Rangifer tarandus granti,caribou,73.5,98.8,1,ja
+Equus caballus,horse,448,124,1,nej
+Loxodonta africana,elephant,1632,168,1,nej
