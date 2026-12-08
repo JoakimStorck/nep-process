@@ -2932,6 +2932,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0504~~ | Wilczeks tillägg läst: Tb 3 °C dagtid, dagslängdens brutna linje 10–14 h med D_SD 0,63–0,69, tröskeln 2392–2604 gradtimmar; underlag för A4 | P13, källor | **klart**, se nedan |
 | ~~0505~~ | Blomningen och frömognaden (B1) med Wilczeks fototermiska klocka (A4): tre loci, två världssummor, frön binds i fönstret och faller samlat | P13, dynamik | **klart**, se nedan |
 | ~~0506~~ | dokumentens rättelser: groningens och blomningens summor skrivs en gång per dygn (inte varje timme), och fotoperioden har två läsare (sömnen, blomningsklockan) | floran, geologin, världen; dokumentation | **klart**, se nedan |
+| ~~0507~~ | floran över 150 år på koden efter 0505: fröbanken och blomningen ändrar inte förloppet (inom bruset från 0488), höjden når 1,9 m trots vidgad klämma, efter omslaget 373 g/m²·år och bladarealindex 2,8; 0385:s 83 g/m²·år räknat mot fel landyta | floran, mätning | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3157,6 +3158,42 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Floran över 150 år efter 0505 (0507)
+
+Mätning, ingen kodändring. Användaren 8 december: kör 150 år utan djur på
+aktuell kod och spara som aktuellt utfall. Rapporten är
+`rapporter/2026-12-08-floran-150-ar-0505.md`, körningarna och analysen i
+`runs/p150-0505/` (`kor.py`, `analys.py`, `analys.txt`).
+
+Tre körningar i `oppen6-256-utan-fauna` vid 30°, frö 1–3, 150 år på HEAD
+`9d8abe3`. Invariantsviten var godkänd i alla tre. Det tog 55–60 minuter
+per körning, 60–65 ms per tick.
+
+Utfall:
+- **Fröbanken och blomningen ändrar inte det långa förloppet.** Efter år 40
+  ligger produktion, massa, rotandel, struktur och höjd inom bruset från
+  0488 (kod före 0476). Produktionen är 404 ± 16 g/m²·år mot 415 ± 2 vid år
+  90–100 och 373 ± 14 mot 369 ± 8 vid år 140–150. Massan tredubblas mellan
+  år 40 och 60 som förut.
+- **Höjden:** de låga (0,1–0,3 m) är 25–33 % vid 50 år och 6–11 % vid 150
+  år. Högsta plantan är 1,90 m trots att klämman vidgades i 0482, så den är
+  inte det som håller gränsen (floran 10.11b).
+- **Ängen efter omslaget,** år 140–150: produktionen är 373 g/m²·år, varav
+  234 ovan jord. Bladarealindex är 2,8, fångsten 75 % av ljuset och kvävet
+  på land 66 g/m².
+- **Facittabellen var fel räknad.** 0385:s 83 g/m²·år (år 10–20) delades
+  med torusvärldens 52 429 landceller i stället för de 65 269 i
+  `oppen6-256`. Med rätt yta är det omkring 67. Under år 25–40 är
+  produktionen nu 106 ± 17.
+- **Frömassans median** stiger hela tiden: 20 g första decenniet, 50 g vid
+  år 25–40 och 106 g vid år 125–150. Fröbanken håller 12–23 miljoner frön.
+  Blomningens tröskel faller från 844 till 728 graddygn, nästan helt före
+  år 60. D_SD, fönstret och Ψb50 står stilla.
+
+Förbehåll: en breddgrad, ingen fauna. Överlevnaden per år går inte att läsa
+ur världsloggen, eftersom dödsräknarna gäller senaste passet. Vattnet per
+torrsubstans och årstiden är inte mätta.
 
 ### Två fel i grunddokumenten (0506)
 

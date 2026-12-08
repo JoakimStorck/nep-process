@@ -449,9 +449,10 @@ I ordning:
       fortfarande efter 50 år. *150 år mätt i 0488*
       (`rapporter/2026-12-07-floran-150-ar.md`): de låga (0,1–0,3 m)
       krymper från 24–33 % vid 50 år till 6–10 % vid 150 utan att försvinna.
-      Fördelningen har en topp och slutar vid grundarnas 1,6 m. Nästa: mät
-      om höjdlocuset når över 1,6 m på kod efter 0482. Vindlasten som
-      marginal står kvar.
+      Fördelningen har en topp och slutar vid grundarnas 1,6 m. *Mätt igen
+      efter 0505 i 0507* (`rapporter/2026-12-08-floran-150-ar-0505.md`,
+      tre frön, klämman vidgad): samma andelar, högsta plantan 1,9 m;
+      klämman höll inte gränsen. Vindlasten som marginal står kvar.
    4. Kronans bas ur kompensationspunkten (10.3). *Beslut 3 december:* eget
       fält (a). *Väntar på tätheten:* i dag når bara 0,05 % av cellerna
       kompensationspunkten (10.11b).

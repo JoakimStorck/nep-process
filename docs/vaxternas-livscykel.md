@@ -2544,6 +2544,14 @@ Falsifieringsvillkoret nedan är därför varken uppfyllt eller avvisat. Det
 som avgör det är om mutationen alls hinner pröva skott över 1,6 m, inte en
 längre körning (rapporten 5.2).
 
+**Mätt igen efter 0505 (0507,** `rapporter/2026-12-08-floran-150-ar-0505.md`).
+Tre frön vid 30°, kod med fröbanken och blomningen och med 0482:s vidgade
+klämma. De låga (0,1–0,3 m) är 25–33 % av plantorna vid 50 år och 6–11 %
+vid 150, som i 0488. Höjdens median är 0,56–0,65 m vid 150 år, p99
+1,50–1,53 m, och högsta plantan i någon körning är 1,90 m. Klämman höll
+alltså inte den övre gränsen: höjden når knappt över grundarnas 1,6 m, och
+fördelningen har fortfarande en topp.
+
 **Ordning:**
 
 1. Räkna `s_krav(h)` ur Niklas och jämför med Givnishs ekv. 5. Ingen kod
