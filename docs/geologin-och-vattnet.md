@@ -641,6 +641,9 @@ näringsupptaget, och markavdunstningen drivs sedan 0278 av ET₀.
 1. mark, punktvis     s += regn · oro;  ytskiktets uttorkning D −= regn
                       e  = Kc_max · ET₀ · dygn · Kr(D) · (1 − bladtäckning)
                                                                    (avdunstning, 0276–0278)
+                      tr = Kcb · ET₀ · dygn · bladtäckning · Ks    (transpiration, 0285;
+                           Ks = s / ((1 − p) · TAW) ≤ 1;            i markpasset sedan 0511)
+                      Σ Tr/ET₀ per cell, löpande                   (florans kol, AquaCrop)
                       perk = s − kapacitet om s > kapacitet        (perkolation, 0286)
                       G += perk;  q = G · (1 − exp(−κ · dygn))     (grundvattnet, κ 0,08/dygn)
 2. sjöar              avdunstning ur magasinet
@@ -742,9 +745,9 @@ regn är i medel omkring 4 mm (551 mm på 134 regndagar).
 - **Avdunstningen** tas bara ur ytan, med FAO-56:s Kr som i dag (0276).
   Den torkar ytan ned till TEW, 18,9 mm. Plantorna når ytan ned till
   vissningsgränsen, TAW · Ze / Zr = 16 mm för Gilat.
-- **Transpirationen** dras per planta och lager i markpassets takt, varje
-  tick: en timme med fauna och ett dygn utan. Vikterna kommer från florans
-  veckopass (floran 10.12 punkt 5).
+- **Transpirationen** dras per planta och lager i markpassets takt, ett
+  dygn. Vikterna kommer från florans veckopass (floran 10.12 punkt 5).
+  Sedan 0511 dras den ur dagens hink i markpasset (avsnitt 4).
 - **Ψ** räknas per lager med van Genuchten (7.11). Groningen läser ytans Ψ
   som i dag.
 - **Startläget** är båda lagren på fältkapacitet, som hinken i dag.

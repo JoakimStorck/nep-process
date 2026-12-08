@@ -862,11 +862,11 @@ def check_water_balance(pop, rel_tol: float = 1e-9) -> list[Violation]:
     if not hasattr(world, "_water_added_total"):
         return []
 
-    # Marken kan inte bära ett underskott. Floran drar transpiration efter
-    # hydro-passet, begränsad av sin andel gånger `water_extract_frac`, så
-    # summan över en cell ska aldrig kunna överstiga vad som fanns. Blir den
-    # negativ är delningen fel, och felet skulle annars gömma sig: balansen
-    # sluter sig ändå, eftersom uttaget bokförs oavsett om det fanns täckning.
+    # Marken kan inte bära ett underskott. Transpirationen dras sedan 0511 i
+    # markpasset och är begränsad av markvattnet, så summan över en cell ska
+    # aldrig kunna överstiga vad som fanns. Blir den negativ är dragningen
+    # fel, och felet skulle annars gömma sig: balansen sluter sig ändå,
+    # eftersom uttaget bokförs oavsett om det fanns täckning.
     soil = np.asarray(getattr(world, "soil_water", np.zeros(0)))
     neg = np.flatnonzero(soil < 0.0)
     out: list[Violation] = []

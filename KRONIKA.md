@@ -2936,6 +2936,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0508~~ | 21 källor om blomningens signal i tropik och subtropik och om vad fröets väntan kostar, lästa; rotzonens vattenpotential mätt vid 30° (når nästan aldrig −0,2 MPa); beslut 9 | P13, källor | **klart**, se nedan |
 | ~~0509~~ | 30 källor om rötternas djup, markens lager, groddplantans rot och rötterna åt sidorna, lästa; floran 10.12 omskriven; beslut 10 | P13, källor | **klart**, se nedan |
 | ~~0510~~ | rötternas modell beslutad: två lager, rotdjupet ur höjden med djupväxt, profilen ur Gale & Grigal, medelfältet i sidled i varje lager, uttaget per planta i markpassets takt | P13, beslut | **klart**, se nedan |
+| ~~0511~~ | transpirationen dras i markpasset varje dygn, och floran gör kol av veckans Σ Tr/ET₀ (AquaCrop); steg 1 av rötternas modell | P13, dynamik | **klart**, se nedan — inom bruset; plantorna får 7 % av regnet |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3162,6 +3163,63 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Transpirationen dras i markpasset varje dygn (0511)
+
+Steg 1 av rötternas modell (beslut 10, floran 10.12). Fram till nu drog
+floran sin transpiration en gång i veckan, i inkomstpasset, med veckans
+första ET₀ och Ks. Ett ytskikt på 16 mm går inte att räkna så, eftersom
+regnet kommer var tredje dag.
+
+**Ändringen:**
+- `hydro.soil_pass` drar transpirationen per cell,
+  `Kcb · ET₀ · dygn · bladtäckning · Ks`. Den kommer efter avdunstningen
+  och före perkolationen, som i FAO-56:s dagliga balans.
+- Markpasset summerar `Σ Tr/ET₀` per cell (`World.transpiration_norm`),
+  löpande och aldrig nollställd.
+- Inkomstpasset läser skillnaden sedan förra passet
+  (`Population._transpirationens_vecka`, före vägvalet). Kolet blir
+  AquaCrops `WP* · Σ Tr/ET₀`, räknat med varje dygns ET₀. Plantans del
+  följer blad och skugga som förut. Både numpy-vägen och kärnan är
+  ändrade.
+- `_transpiration_skalarer`, `World.take_soil_water` och
+  `book_transpiration` har inga anropare och är borttagna. Ledgern får
+  transpirationen ur markpasset.
+- Kolet ur vattnet ligger nu en vecka efter ljuset, eftersom vattnet
+  transpirerades under veckan innan.
+
+Markpasset går ett dygn också med timtick (`takt_varld_dygn` = 1). Beslutet
+i 0510 sa "per timme med fauna", och det är rättat i floran 10.12 och
+geologin 4. Kostnaden per tick blir därför försumbar. I steg 1–2 räcker en
+summa per cell.
+
+**Prov:** rökprovet godkänns. Numpy- och numbavägen ger samma utskrift.
+Mot 0510 skiljer rökprovet i sista siffrorna: floran 36 856 mot 36 774 kg
+efter 90 dygn.
+
+**Mätt** (`runs/p13-r1/`, `oppen6-256-utan-fauna`, frö 1, tio år mot
+referensträdet 0510, år 5–10):
+
+| | 0510 | 0511 |
+|---|---|---|
+| plantor | 434 032 | 433 608 |
+| massa, kg | 1 092 863 | 1 099 162 |
+| Ψ rotzon p10/p50/p90, MPa | −1,32/−1,26/−0,87 | −1,31/−1,26/−0,84 |
+| andel celler över −0,2 MPa | 1,1 % | 1,3 % |
+| markvatten p50, mm | 3,6 | 3,7 |
+| vattnet satte inkomsten | 0,789 | 0,790 |
+| körtid, 10 år | 143 s | 138 s |
+
+Utfallet ligger inom bruset (ett frö).
+
+**Fynd:** plantorna transpirerar 39 mm om året av 569 mm regn, alltså 7 %.
+Avdunstningen läser ytskiktets underskott, som ett regn återställer, så
+Kr = 1 efter varje regn. Transpirationen läser hela metern, där samma regn
+är utspätt: Ks ≈ 3,7/65 ≈ 0,06. Resten av regnet går till avdunstningen,
+sjöarna och avrinningen; de är inte skilda åt i körningen. Det är just den
+asymmetri som steg 2–3 tar bort. Det svarar också på frågan om vattnet
+inte räcker för att regionen är för torr: det räcker inte heller för att
+modellen ger avdunstningen regnet först.
 
 ### Rötternas modell — beslutet (0510)
 

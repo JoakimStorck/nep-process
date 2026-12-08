@@ -66,7 +66,7 @@ except Exception:  # pragma: no cover - beror på miljön
 @_njit(cache=True, fastmath=True)
 def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
               krinv_j, gw_frac, sea, lake_id, water, submerged_thr, runoff,
-              acc, deficit, cover, gw):
+              acc, deficit, cover, gw, tr_pot_dt, inv_et0, p_utt, tr_norm):
     """
     Markvattnet, punktvis. Returnerar via `runoff` och två summor i `acc`.
 
@@ -90,8 +90,21 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
     blir avrinning, vilket är skillnaden mellan en torr och en våt regim vid
     samma årsnederbörd.
 
-    acc[0] = tillförd nederbörd, acc[1] = avdunstat. Båda över land; havet har
-    inget markvatten och räknas i sitt eget lager.
+    acc[0] = tillförd nederbörd, acc[1] = avdunstat, acc[2] = transpirerat.
+    Alla över land; havet har inget markvatten och räknas i sitt eget lager.
+
+    **Transpirationen i markpassets takt (0511, docs/vaxternas-livscykel.md
+    10.12 steg 1).** Bladen transpirerar `Kcb · ET₀ · dygn · cover · Ks`,
+    med `Ks = markvatten / ((1 − p) · TAW)` högst 1 (FAO-56 ekv. 84,
+    refs/allen-1998.pdf), efter avdunstningen och före perkolationen, som i
+    FAO-56:s dagliga balans (ekv. 85). `tr_pot_dt` är `Kcb · ET₀ · dygn` för
+    passet. Fram till 0511 drog floran sin transpiration en gång i veckan med
+    veckans första ET₀ och Ks. `tr_norm` är den löpande summan av
+    `Tr / ET₀` per cell, i dygn: AquaCrops normerade transpiration, ur vilken
+    biomassan är `WP* · Σ Tr/ET₀` (Steduto m.fl. 2012, refs/steduto-2012.pdf,
+    ekv. 5). Den nollställs aldrig; floran läser skillnaden mot sitt förra
+    värde och delar cellens del mellan plantorna efter blad och skugga.
+    Transpirationen ändrar inte ytskiktets underskott.
 
     **Jordarten per cell (P13 J1).** Hinkens tal slås upp per cell ur
     `jord_id` i tabellerna per jordart: `taw_j` (fältkapaciteten i hinken),
@@ -127,6 +140,7 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
     n = soil.shape[0]
     p_tot = 0.0
     e_tot = 0.0
+    t_tot = 0.0
     for i in range(n):
         # En cell under vatten har ingen mark att lagra fukt i. Havet gäller
         # alltid; en sjöcell gäller när magasinets yta faktiskt står över den,
@@ -171,6 +185,22 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
             D = tew_i
         deficit[i] = D
 
+        # Bladens transpiration (0285; i markpasset sedan 0511), efter
+        # avdunstningen och före perkolationen som i FAO-56 ekv. 85.
+        j_cap = taw_j[j]
+        cv = cover[i]
+        if cv > 0.0 and tr_pot_dt > 0.0 and s > 0.0:
+            gr = (1.0 - p_utt) * j_cap
+            ks = s / gr if gr > 0.0 else 1.0
+            if ks > 1.0:
+                ks = 1.0
+            t = tr_pot_dt * cv * ks
+            if t > s:
+                t = s
+            s -= t
+            t_tot += t
+            tr_norm[i] += t * inv_et0
+
         # Vatten över fältkapaciteten perkolerar ur rotzonen till grundvattnet
         # (FAO-56: ingen dränering under fältkapaciteten). Grundvattnet är ett
         # linjärt magasin, Q = κ · G (Beck m.fl. 2013 ekv. 1), som håller
@@ -189,6 +219,7 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
         runoff[i] = q
     acc[0] = p_tot
     acc[1] = e_tot
+    acc[2] = t_tot
 
 
 @_njit(cache=True, fastmath=True)

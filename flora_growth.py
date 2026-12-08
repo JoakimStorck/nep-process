@@ -514,10 +514,10 @@ def _inkomst_kernel_impl(
     # --- per planta, i `fl`-ordning ---------------------------------------
     cells, temp,
     # --- värld -----------------------------------------------------------
-    nutrient, neighbor_idx, soil_water,
-    # --- skalärer (utom `ks_taw`, per cell sedan P13 J1) ------------------
+    nutrient, neighbor_idx, tr_kol,
+    # --- skalärer ----------------------------------------------------------
     dt, BK, u_area, sra, sla, k_ext, L_cell,
-    w_per_kg, tr_full, ks_taw, rm_blad_dt, rm_rot_dt, rm_rot_q10, npp_frac,
+    w_per_kg, rm_blad_dt, rm_rot_dt, rm_rot_q10, npp_frac,
     kol_tak,
     # --- skrivbuffertar med längd n_cells --------------------------------
     claimed, lam, cellacc,
@@ -533,9 +533,13 @@ def _inkomst_kernel_impl(
     Semantiken är oförändrad mot `Population._inkomst_flora_numpy`. Ordningen
     i summorna följer numpy-vägen som i 0206.
 
-    Returnerar `(transpired, n_pos, n_vatten, row_plant, row_cell,
-    row_share, leaf, height)`; `n_pos` är plantorna med kolinkomst och
-    `n_vatten` de av dem vars inkomst vattnet satte.
+    Vattnet (0511): `tr_kol` är per cell det kol veckans transpiration
+    räcker till, `WP* · Σ Tr/ET₀` i kg; markpasset har redan dragit vattnet.
+    `w_per_kg` är bara grinden: noll när vatten inte är en resurs.
+
+    Returnerar `(n_pos, n_vatten, row_plant, row_cell, row_share, leaf,
+    height)`; `n_pos` är plantorna med kolinkomst och `n_vatten` de av dem
+    vars inkomst vattnet satte.
     """
     n = fl.shape[0]
     n_cells = nutrient.shape[0]
@@ -548,11 +552,9 @@ def _inkomst_kernel_impl(
     leaf = np.zeros(n, np.float64)
     height = np.zeros(n, np.float64)
     access = np.zeros(n, np.float64)
-    w_avail = np.zeros(n, np.float64)
     resp = np.zeros(n, np.float64)
     take = np.empty(n, np.float64)
     eff = np.empty(n, np.float64)
-    wc_out = np.zeros(n, np.float64)
     alloc = np.empty(n, np.float64)
     holds = np.zeros(n, np.bool_)
 
@@ -604,7 +606,7 @@ def _inkomst_kernel_impl(
             height[i] = _skott_hojd(shoot, su, skott_s, skott_ln_h, skott_ln_m)
 
     if n_holds == 0:
-        return (0.0, 0, 0, np.empty(0, np.int32), np.empty(0, np.int32),
+        return (0, 0, np.empty(0, np.int32), np.empty(0, np.int32),
                 np.empty(0, np.float64), leaf, height)
 
     # --- 2. anspråk: en rad per planta och berörd cell --------------------
@@ -773,20 +775,6 @@ def _inkomst_kernel_impl(
         if holds[i]:
             cellacc[cells[i]] += eff[i]
 
-    # Transpirationen per cell (0285, FAO-56 dubbla Kc och AquaCrop).
-    tr_c = np.zeros(n_cells, np.float64)
-    if w_per_kg > 0.0:
-        for c in range(n_cells):
-            if cellacc[c] > 0.0:
-                sw = soil_water[c]
-                if sw < 0.0:
-                    sw = 0.0
-                ks = sw / ks_taw[c] if ks_taw[c] > 0.0 else 1.0
-                if ks > 1.0:
-                    ks = 1.0
-                tp = tr_full * (1.0 - np.exp(-k_ext * lam[c])) * ks
-                tr_c[c] = tp if tp < sw else sw
-
     # --- 6. ljuset och vattnet till kolförrådet --------------------------
     n_pos = 0
     n_vatten = 0
@@ -801,18 +789,13 @@ def _inkomst_kernel_impl(
             light = L_cell * (1.0 - np.exp(-k_ext * lam[c])) * eff[i] / d * (1.0 - 1e-12)
         else:
             light = 0.0
-        # Vattnet begränsar kolets inkomst (0270), och transpireras oavsett
-        # om plantan växer (0285).
+        # Vattnet begränsar kolets inkomst (0270). Transpirationen är dragen
+        # i markpasset (0511); plantans del av cellens kol följer blad · skugga.
         if w_per_kg > 0.0:
             if d > 0.0:
-                wa = tr_c[c] * eff[i] / d * (1.0 - 1e-12)
+                w_cap = tr_kol[c] * eff[i] / d * (1.0 - 1e-12)
             else:
-                wa = 0.0
-            w_avail[i] = wa
-            w_cap = wa / w_per_kg
-            if wa > 0.0:
-                soil_water[c] -= wa
-                wc_out[i] = wa
+                w_cap = 0.0
         else:
             w_cap = 1e300
         # Nettot (0293) till förrådet (0385). Ett underskott dras ur förrådet
@@ -835,11 +818,7 @@ def _inkomst_kernel_impl(
             ny = kt if kt > k0 else k0
         kol[sl] = ny
 
-    transpired = 0.0
-    if w_per_kg > 0.0:
-        for i in range(n):
-            transpired += wc_out[i]
-    return (transpired, n_pos, n_vatten, row_plant, row_cell, row_share, leaf, height)
+    return (n_pos, n_vatten, row_plant, row_cell, row_share, leaf, height)
 
 
 inkomst_kernel = _njit(cache=True, nogil=True)(_inkomst_kernel_impl)

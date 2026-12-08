@@ -919,6 +919,13 @@ class World:
         # efter tillväxten (`Population._skriv_bladtackning`), läses av
         # markpasset nästa tick; den bara marken avdunstar.
         self.bladtackning = np.zeros(nc, dtype=np.float64)
+        # Bladens normerade transpiration, Σ Tr/ET₀ i dygn per cell (0511):
+        # löpande, aldrig nollställd. Markpasset är enda skrivaren; floran
+        # läser skillnaden mot sitt förra värde i inkomstpasset och gör kol av
+        # den med WP* (hydro.soil_pass, docs/vaxternas-livscykel.md 10.12).
+        self.transpiration_norm = np.zeros(nc, dtype=np.float64)
+        # Transpirerat vatten totalt, mm · celler (diagnostik för ledgern).
+        self._transpiration_total = 0.0
         # Groningens summor (P13 G1): progressen per tröskel ψ_k och cell i
         # MPa·°C·dygn, och mognadens termiska tid i °C·dygn. Löpande, aldrig
         # nollställda; markpasset är enda skrivaren, fröbanken läser
@@ -1468,6 +1475,7 @@ class World:
         #    ET₀ och den statiska orografin — se hydro.soil_pass.
         dygn = dt / DYGN
         et0_dt = float(self.et0_mm_dygn) * dygn
+        et0 = float(self.et0_mm_dygn)
         hydro_soil_pass(
             self.soil_water,
             self._regn_idag() * dt,
@@ -1480,9 +1488,15 @@ class World:
             self._runoff, self._hydro_acc,
             self.ytans_underskott, self.bladtackning,
             self.grundvatten,
+            float(WP.kcb_full) * et0_dt,
+            1.0 / et0 if et0 > 0.0 else 0.0,
+            float(WP.uttomning_p),
+            self.transpiration_norm,
         )
         added = float(self._hydro_acc[0])
-        removed = float(self._hydro_acc[1])
+        transpirerat = float(self._hydro_acc[2])
+        self._transpiration_total += transpirerat
+        removed = float(self._hydro_acc[1]) + transpirerat
 
         # 2. Sjöytan avdunstar utan markens torrhetsbroms. Per bassäng, alltså
         #    några hundra tal.
@@ -1785,38 +1799,6 @@ class World:
             return 0.0
         self.nutrient[c] += amt
         return amt
-
-    def take_soil_water(self, cells, amounts) -> float:
-        """
-        Dra transpirerat vatten ur marken och bokför det som förlust.
-
-        Symmetriskt med `take_nutrient`: biologin äger inte fysiken, men den
-        får konsumera världens fält genom världen. Skillnaden är att näringen
-        cirkulerar medan vattnet lämnar systemet — transpirerat vatten går till
-        atmosfären, precis som avdunstningen i hydro-passet.
-        """
-        if self.drainage is None:
-            return 0.0
-        c = np.asarray(cells, dtype=np.int64)
-        a = np.asarray(amounts, dtype=np.float64)
-        if c.size == 0:
-            return 0.0
-        np.subtract.at(self.soil_water, c, a)
-        total = float(a.sum())
-        self._water_lost_total += total
-        return total
-
-    def book_transpiration(self, amount: float) -> None:
-        """
-        Bokför vatten som redan dragits ur `soil_water` av tillväxtkärnan.
-
-        Kärnan får inte göra världsanrop, så den muterar fältet på plats precis
-        som den gör med `nutrient`, och ledgern uppdateras här. Transpirerat
-        vatten lämnar systemet till atmosfären, som avdunstningen.
-        """
-        a = float(amount)
-        if a > 0.0:
-            self._water_lost_total += a
 
     def take_nutrient(self, cell: int, amount: float) -> float:
         """Ta upp till `amount` kg näring ur en cell. Returnerar faktiskt uttag."""

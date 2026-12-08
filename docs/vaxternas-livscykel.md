@@ -311,15 +311,24 @@ gick förlorat.
 ### 3.7 Vatten
 
 ```
+markpasset, varje dygn (0511):
 Tr_cell   = Kcb · (1 − exp(−k Λ)) · ET₀ · dygn · Ks        mm, Ks = markvatten/((1 − p)·TAW) ≤ 1
-Tr_i      = Tr_cell · blad·skugga_i / Σ blad·skugga         plantans del, som ljuset (0285)
-pris      = ET₀ · 1000 / WP* / 100                         mm per kg och cell (0279)
-A         = min(ljus, Tr_i / pris)                         kolets inkomst (0270)
+N_cell   += Tr_cell / ET₀                                  normerad transpiration, dygn
+inkomstpasset, varje vecka:
+kol_i     = WP* · ΔN_cell · cellarea · blad·skugga_i / Σ blad·skugga
+A         = min(ljus, kol_i)                               kolets inkomst (0270)
 ```
 
 Vattnet begränsar kolets inkomst, inte tillväxten direkt (0270, 10.6).
-Transpirationen `Tr_i` dras ur markvattnet oavsett om plantan växer (FAO-56
-dubbla Kc, 0285). Kcb 0,90 och p 0,60 för betesmark. Bara egen cell. Hav
+Transpirationen dras ur markvattnet oavsett om plantan växer (FAO-56
+dubbla Kc, 0285). Kcb 0,90 och p 0,60 för betesmark. Bara egen cell.
+Sedan 0511 dras den i markpasset, varje dygn med dygnets ET₀ och Ks, och
+inte en gång i veckan med veckans första. Kolet är AquaCrops
+`B = WP* · Σ Tr/ET₀` (`refs/steduto-2012.pdf`, ekv. 5), räknat per dygn.
+Den gamla formen delade med inkomstpassets ET₀ (0279). Blad och skugga
+gäller vid veckans slut, men vattnet transpirerades under veckan innan.
+Kolet ur vattnet ligger alltså en vecka efter, medan ljuset räknas för
+veckan framåt. Hav
 och sjöceller har inget markvatten, och det är hela regeln för att växter
 inte står i vatten. Regeln är fel mekanism: i vatten saknas syre, inte vatten
 (förslag i 10.10). I en värld utan terräng är vattnet ingen resurs
@@ -2872,12 +2881,15 @@ beslutet, eftersom det är mekanismerna som ska fastställas.
      S201–S203).
    - Uttaget fördelas på lagren efter deras tillgängliga vatten
      (`refs/longo-2019a.pdf`, ekv. 96).
-   - Kärnan går över plantorna en gång per tick, alltså per timme med
-     fauna och per dygn utan. Plantans vikter sätts i florans veckopass.
+   - Kärnan går över plantorna i markpassets takt. Den är ett dygn
+     (`takt_varld_dygn` = 1) också med timtick, inte en timme som
+     beslutet först sa. Plantans vikter sätts i florans veckopass.
    - Vattnet summeras per planta, och floran läser summan:
      `A = min(ljus, vatten/pris)`, som i dag.
-   - Kostnaden är uppskattad till 10–30 ns per planta och tick, alltså
-     3–18 ms per tick vid 270 000–600 000 plantor. Den är inte mätt.
+   - Kostnaden är uppskattad till 10–30 ns per planta och pass, alltså
+     3–18 ms per dygn vid 270 000–600 000 plantor. Den är inte mätt. I
+     steg 1–2 räcker en summa per cell, eftersom andelarna inom cellen
+     ligger fast under veckan. Kärnan per planta behövs först i steg 3.
 6. **Den falska starten följer av punkt 2–5.** Groddplantan når bara ytan
    tills roten passerat 10 cm, vilket tar omkring 25 dygn. Torkar ytan
    får den inget kol och svälter ur fröets reserv (10.9). Uthålligheten
@@ -2906,8 +2918,19 @@ beslutet, eftersom det är mekanismerna som ska fastställas.
 
 **Ordning (TODO.md P13 R).** Varje steg är en dynamikändring med en egen
 körning:
-1. Uttaget i markpassets takt ur dagens hink, med floran som läser
-   veckans summa.
+1. ~~Uttaget i markpassets takt ur dagens hink~~: *byggt i 0511.*
+   Floran läser veckans summa av `Tr/ET₀` per cell (3.7). *Mätt*
+   (`runs/p13-r1/`, `oppen6-256-utan-fauna`, frö 1, år 5–10, mot 0510):
+   - Beståndet, massan, rotzonens Ψ och markvattnet är oförändrade inom
+     bruset. Plantorna är 433 608 mot 434 032, och massan +0,6 %.
+   - Vattnet sätter inkomsten för 79 % av plantorna i båda körningarna.
+   - **Plantorna transpirerar 39 mm om året av 569 mm regn, alltså 7 %.**
+     Markvattnet står på 3,7 mm i median av 163.
+   - Orsaken är utspädningen i hinken. Avdunstningen läser ytskiktet, som
+     ett regn väter så att Kr = 1. Transpirationen läser hela metern, så
+     Ks ≈ 3,7 / 65 ≈ 0,06. Samma regn är alltså vått för avdunstningen och
+     torrt för plantorna.
+   - Steg 2–3 tar bort den asymmetrin.
 2. Två lager, där alla plantor når båda fullt.
 3. Rotdjupet och profilen, och därmed den falska starten.
 4. Medelfältet i sidled för vattnet.

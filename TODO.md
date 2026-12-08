@@ -875,7 +875,9 @@ bygg.
    djupväxt 4 mm/dygn, profilen ur Gale & Grigal, medelfältet i sidled i
    varje lager, uttaget per planta i markpassets takt. Den falska starten
    följer av modellen. Steg, var och en en dynamikändring med egen körning:
-   1. uttaget i markpassets takt ur dagens hink;
+   1. ~~uttaget i markpassets takt ur dagens hink~~: *klart i 0511*,
+      inom bruset; plantorna får 7 % av regnet, eftersom avdunstningen
+      läser den våta ytan och transpirationen den utspädda metern;
    2. två lager, där alla plantor når båda;
    3. rotdjupet och profilen;
    4. medelfältet för vattnet;
