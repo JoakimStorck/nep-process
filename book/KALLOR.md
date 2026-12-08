@@ -8,11 +8,11 @@ står i `README.md` under Källor.*
 
 | | antal |
 |---|---|
-| citerade källor | 747 |
-| … granskade mot fulltext i `refs/` (inget märke) | 423 |
+| citerade källor | 742 |
+| … granskade mot fulltext i `refs/` (inget märke) | 422 |
 | … fulltext finns, inte granskad (‡) | 4 |
-| … ingen fulltext hos oss (†) | 320 |
-| poster i `book-extra.bib` som ingen text citerar | 304 |
+| … ingen fulltext hos oss (†) | 316 |
+| poster i `book-extra.bib` som ingen text citerar | 309 |
 
 Läsnivån hos de citerade källor som saknar fil (vad ett källpass har läst
 på nätet; ingen fil är sparad och ingen människa har sett texten):
@@ -21,8 +21,8 @@ på nätet; ingen fil är sparad och ingen människa har sett texten):
 |---|---|
 | fulltext | 94 |
 | hamtverktyg | 6 |
-| sammanfattning | 129 |
-| post | 91 |
+| sammanfattning | 128 |
+| post | 88 |
 | okand | 0 |
 
 ## Per kapitel
@@ -45,7 +45,7 @@ på nätet; ingen fil är sparad och ingen människa har sett texten):
 | 14 | 31 | 10 | 0 | 21 |
 | 15 | 30 | 17 | 0 | 13 |
 | 16 | 48 | 22 | 0 | 26 |
-| 17 | 48 | 28 | 0 | 20 |
+| 17 | 48 | 29 | 0 | 19 |
 | 18 | 43 | 27 | 0 | 16 |
 | 19 | 83 | 64 | 0 | 19 |
 | 20 | 48 | 32 | 0 | 16 |
@@ -54,7 +54,7 @@ på nätet; ingen fil är sparad och ingen människa har sett texten):
 | 23 | 42 | 30 | 0 | 12 |
 | 24 | 37 | 21 | 0 | 16 |
 | 25 | 23 | 19 | 0 | 4 |
-| 26 | 20 | 12 | 0 | 8 |
+| 26 | 14 | 9 | 0 | 5 |
 | 27 | 4 | 3 | 0 | 1 |
 
 ## Att hämta och granska: citerade källor med märke
@@ -125,7 +125,6 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `fischer-2002` | 21 | Fischer m.fl. (2002). Basic limb kinematics of small therian mammals | post | – |  |  |
 | † | `fishkind-1993` | 11 | Fishkind (1993). SimLife | fulltext (gissad) | – | [url](https://www.atarimagazines.com/compute/issue155/93_SimLife.php) | läsnivå höjd 6 dec (post → fulltext), källpass kap. 11; maskingranskad 6 dec (omg. 21): ja: COMPUTE! 155, aug. 1993, s. 93; stöder ekosystem, genetik, fysikens lagar |
 | † | `foley-1996` | 10 | Foley m.fl. (1996). An integrated biosphere model of land surface processes, terrestria… | sammanfattning (gissad) | – | [doi](https://doi.org/10.1029/96gb02692) | läsnivå höjd 6 dec (post → sammanfattning), källpass kap. 10 |
-| † | `foley-2008` | 26 | Foley m.fl. (2008). Severe drought and calf survival in elephants | sammanfattning | – | [doi](https://doi.org/10.1098/rsbl.2008.0370) | maskingranskad 6 dec (omg. 10): r. 212–216: prövad mot sammanfattningen, stämmer; parken namnges inte (Tanzania); 'the study usually cited' obelagt |
 | † | `ford-1992` | 13 | Ford & Pettengill (1992). Venus Topography and Kilometer-Scale Slopes | sammanfattning | – | [doi](https://doi.org/10.1029/92JE01085) |  |
 | † | `fournier-1982` | 13 | Fournier m.fl. (1982). Computer Rendering of Stochastic Models | sammanfattning | – | [doi](https://doi.org/10.1145/358523.358553) |  |
 | † | `fowler-2013` | 16 | Fowler m.fl. (2013). The global nitrogen cycle in the twenty-first century | hamtverktyg | – | [doi](https://doi.org/10.1098/rstb.2013.0164) |  |
@@ -311,7 +310,6 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `schlaepfer-2014` | 15 | Schlaepfer m.fl. (2014). Terrestrial Water Fluxes Dominated by Transpiration: Comment | fulltext | – | [doi](https://doi.org/10.1890/ES13-00391.1) |  |
 | † | `schneider-2006` | 14 | Schneider (2006). The General Circulation of the Atmosphere | fulltext | – | [doi](https://doi.org/10.1146/annurev.earth.34.031405.125144) |  |
 | † | `schnyder-1999` | 17 | Schnyder & de Visser (1999). Fluxes of Reserve-Derived and Currently Assimilated Carbon and Nitr… | sammanfattning | – | [doi](https://doi.org/10.1104/pp.119.4.1423) |  |
-| † | `schwinning-1998` | 17 | Schwinning & Weiner (1998). Mechanisms determining the degree of size asymmetry in competition … | post | – |  |  |
 | † | `seitzinger-2006` | 16 | Seitzinger m.fl. (2006). Denitrification across Landscapes and Waterscapes: A Synthesis | sammanfattning | – | [doi](https://doi.org/10.1890/1051-0761(2006)016[2064:dalawa]2.0.co;2) |  |
 | † | `shugart-1977` | 10 | Shugart & West (1977). Development of an Appalachian Deciduous Forest Succession Model and… | post (gissad) | – |  |  |
 | † | `shugart-1980` | 10 | Shugart & West (1980). Forest Succession Models | fulltext (gissad) | – | [doi](https://doi.org/10.2307/1307854) |  |
@@ -342,8 +340,6 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | † | `thomson-2011` | 19 | Thomson m.fl. (2011). Seed dispersal distance is more strongly correlated with plant heig… | sammanfattning | – | [doi](https://doi.org/10.1111/j.1365-2745.2011.01867.x) |  |
 | † | `thornley-2011` | 17 | Thornley (2011). Plant growth and respiration re-visited: maintenance respiration de… | fulltext | – | [doi](https://doi.org/10.1093/aob/mcr238) |  |
 | † | `tinbergen-1951` | 22 | Tinbergen (1951). The Study of Instinct | post | – |  |  |
-| † | `tolkien-1977` | 26 | Tolkien (1977). The Silmarillion | post | – |  |  |
-| † | `tolkien-1980` | 26 | Tolkien (1980). Unfinished Tales of N'umenor and Middle-earth | post | – |  |  |
 | † | `tolman-1948` | 22 | Tolman (1948). Cognitive maps in rats and men | fulltext | – | [doi](https://doi.org/10.1037/h0061626) | maskingranskad 6 dec (omg. 6): citat s. 192 stämmer; mat/vatten-försöket var Spence & Lippitts, mätta råttor med mild belöning |
 | † | `tomova-2020` | 23 | Tomova m.fl. (2020). Acute social isolation evokes midbrain craving responses similar to… | fulltext | – | [doi](https://doi.org/10.1038/s41593-020-00742-z) | maskingranskad 6 dec (omg. 7): rad 329–332 följer sammanfattningen men utelämnar: anatomisk SN/VTA ej signifikant (P = 0,50); mot baslinjen ingen höjning |
 | † | `trenberth-2003` | 14 | Trenberth m.fl. (2003). The Changing Character of Precipitation | sammanfattning | – | [doi](https://doi.org/10.1175/BAMS-84-9-1205) |  |
@@ -447,7 +443,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `booth-2009` | 02 | Booth (2009). The AI Systems of Left 4 Dead | 2026-12-08 |
 | `borbely-1982` | 23, 27 | Borbély (1982). A two process model of sleep regulation | modellen |
 | `borbely-2016` | 23 | Borbély m.fl. (2016). The two-process model of sleep regulation: a reappraisal | 2026-12-08 |
-| `borchert-1994` | 19 | Borchert (1994). Soil and Stem Water Storage Determine Phenology and Distribution of… | 2026-12-08 |
+| `borchert-1994` | 19 | Borchert (1994). Soil and stem water storage determine phenology and distribution of… | 2026-12-08 |
 | `botkin-1972` | 01, 10 | Botkin m.fl. (1972). Some ecological consequences of a computer model of forest growth | 2026-12-08 |
 | `botkin-1972ibm` | 10 | Botkin m.fl. (1972). Rationale, Limitations, and Assumptions of a Northeastern Forest Gr… | 2026-12-08 |
 | `bracis-2015` | 22 | Bracis m.fl. (2015). Memory Effects on Movement Behavior in Animal Foraging | 2026-12-08 |
@@ -497,14 +493,14 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `coughenour-1985` | 18 | Coughenour (1985). Graminoid Responses to Grazing by Large Herbivores: Adaptations, Ex… | 2026-12-08 |
 | `courant-1928` | 02, 03, 15 | Courant m.fl. (1928). Über die partiellen Differenzengleichungen der mathematischen Physik | 2026-12-08 |
 | `couzin-2002` | 09, 23 | Couzin m.fl. (2002). Collective Memory and Spatial Sorting in Animal Groups | 2026-12-08 |
-| `couzin-2005` | 23, 26 | Couzin m.fl. (2005). Effective leadership and decision-making in animal groups on the move | 2026-12-08 |
+| `couzin-2005` | 23 | Couzin m.fl. (2005). Effective leadership and decision-making in animal groups on the move | 2026-12-08 |
 | `cox-2000` | 10 | Cox m.fl. (2000). Acceleration of global warming due to carbon-cycle feedbacks in a c… | 2026-12-08 |
 | `cramer-2001` | 10 | Cramer m.fl. (2001). Global Response of Terrestrial Ecosystem Structure and Function to … | 2026-12-08 |
 | `crnokrak-1999` | 24 | Crnokrak & Roff (1999). Inbreeding depression in the wild | 2026-12-08 |
 | `curcio-1990` | 25 | Curcio m.fl. (1990). Human photoreceptor topography | 2026-12-08 |
 | `daan-1984` | 23, 27 | Daan m.fl. (1984). Timing of human sleep: recovery process gated by a circadian pacemaker | modellen |
 | `dai-1999` | 14 | Dai m.fl. (1999). Effects of clouds, soil moisture, precipitation, and water vapor on… | modellen |
-| `dalling-2011` | 19 | Dalling m.fl. (2011). Seed Survival in Soil: Interacting Effects of Predation, Dormancy a… | 2026-12-08 |
+| `dalling-2011` | 19 | Dalling m.fl. (2011). Seed survival in soil: interacting effects of predation, dormancy a… | 2026-12-08 |
 | `danis-2024` | 20 | Danis & Rokas (2024). The evolution of gestation length in eutherian mammals | 2026-12-08 |
 | `danowitz-2015` | 21 | Danowitz m.fl. (2015). Fossil evidence and stages of elongation of the emphGiraffa camelop… | 2026-12-08 |
 | `darwin-1859` | 19 | Darwin (1859). On the Origin of Species by Means of Natural Selection, or the Pres… | 2026-12-08 |
@@ -562,12 +558,12 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `fristoe-2015` | 20 | Fristoe m.fl. (2015). Metabolic heat production and thermal conductance are mass-independ… | 2026-12-08 |
 | `gagnon-2006` | 13 | Gagnon m.fl. (2006). Multifractal earth topography | modellen |
 | `galilei-1638` | 21 | Galilei (1914). Dialogues Concerning Two New Sciences | 2026-12-08 |
-| `gallery-2007` | 19 | Gallery m.fl. (2007). Diversity, Host Affinity, and Distribution of Seed-Infecting Fungi:… | 2026-12-08 |
+| `gallery-2007` | 19 | Gallery m.fl. (2007). Diversity, host affinity, and distribution of seed-infecting fungi:… | 2026-12-08 |
 | `galloway-2004` | 05, 16 | Galloway m.fl. (2004). Nitrogen cycles: past, present, and future | modellen |
 | `garland-1983` | 20, 21 | Garland (1983). Scaling the ecological cost of transport to body mass in terrestria… | modellen |
 | `garland-1983b` | 21 | Garland (1983). The relation between maximal running speed and body mass in terrest… | 2026-12-08 |
 | `garland-1993` | 21 | Garland & Janis (1993). Does metatarsal/femur ratio predict maximal running speed in cursor… | modellen |
-| `garwood-1983` | 19 | Garwood (1983). Seed Germination in a Seasonal Tropical Forest in Panama: A Communi… | 2026-12-08 |
+| `garwood-1983` | 19 | Garwood (1983). Seed germination in a seasonal tropical forest in Panama: a communi… | 2026-12-08 |
 | `gascoigne-2009` | 24 | Gascoigne m.fl. (2009). Dangerously few liaisons: a review of mate-finding Allee effects | 2026-12-08 |
 | `genovart-2010` | 24 | Genovart m.fl. (2010). The Young, the Weak and the Sick: Evidence of Natural Selection by … | 2026-12-08 |
 | `gilbert-1877` | 13 | Gilbert (1877). Report on the Geology of the Henry Mountains | 2026-12-08 |
@@ -693,7 +689,6 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `oreskes-1994` | 01, 06 | Oreskes m.fl. (1994). Verification, validation, and confirmation of numerical models in t… | 2026-12-08 |
 | `otero-2018` | 16 | Otero m.fl. (2018). Seabird colonies as important global drivers in the nitrogen and ph… | 2026-12-08 |
 | `packard-2019b` | 12 | Packard m.fl. (2019). An Overview of Open-Ended Evolution: Editorial Introduction to the … | 2026-12-08 |
-| `park-2023` | 26 | Park m.fl. (2023). Generative Agents: Interactive Simulacra of Human Behavior | 2026-12-08 |
 | `peacock-1975-I` | 19 | Peacock (1975). Temperature and leaf growth in emphLolium perenne. I. The thermal m… | modellen |
 | `peacock-1975-II` | 19 | Peacock (1975). … II. The site of temperature perception | modellen |
 | `peacock-1975-III` | 19 | Peacock (1975). … III. Factors affecting seasonal differences | modellen |
@@ -724,11 +719,11 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `reynolds-1987` | 01, 04, 09, 23 | Reynolds (1987). Flocks, Herds and Schools: A Distributed Behavioral Model | 2026-12-08 |
 | `reynolds-1999` | 09 | Reynolds (1999). Steering Behaviors For Autonomous Characters | 2026-12-08 |
 | `richards-1954` | 15 | (red.) (1954). Diagnosis and improvement of saline and alkali soils | 2026-12-08 |
-| `rivera-2001` | 19 | Rivera & Borchert (2001). Induction of Flowering in Tropical Trees by a 30-min Reduction in P… | 2026-12-08 |
+| `rivera-2001` | 19 | Rivera & Borchert (2001). Induction of flowering in tropical trees by a 30-min reduction in p… | 2026-12-08 |
 | `ruimy-1995` | 17 | Ruimy m.fl. (1995). CO2 fluxes over plant canopies and solar radiation: a review | modellen |
 | `running-2015` | 17 | Running & Zhao (2015). Daily GPP and annual NPP (MOD17A2/A3) products, NASA EOS MODIS Land… | modellen |
 | `saatkamp-2009` | 19 | Saatkamp m.fl. (2009). The seed bank longevity index revisited | modellen |
-| `sakai-2006` | 19 | Sakai m.fl. (2006). Irregular Droughts Trigger Mass Flowering in Aseasonal Tropical For… | 2026-12-08 |
+| `sakai-2006` | 19 | Sakai m.fl. (2006). Irregular droughts trigger mass flowering in aseasonal tropical for… | 2026-12-08 |
 | `sala-1988` | 17 | Sala m.fl. (1988). Primary Production of the Central Grassland Region of the United St… | 2026-12-08 |
 | `salisbury-1942` | 19 | Salisbury (1942). The Reproductive Capacity of Plants | 2026-12-08 |
 | `salmon-2011` | 05 | Salmon m.fl. (2011). Parallel random numbers: as easy as 1, 2, 3 | 2026-12-08 |
@@ -742,6 +737,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `scholander-1950` | 20 | Scholander m.fl. (1950). Heat Regulation in Some Arctic and Tropical Mammals and Birds | 2026-12-08 |
 | `schulze-2005` | 15 | Schulze m.fl. (2005). Simulating River Flow Velocity on Global Scale | 2026-12-08 |
 | `schumann-2007` | 16 | Schumann & Huntrieser (2007). The Global Lightning-Induced Nitrogen Oxides Source | 2026-12-08 |
+| `schwinning-1998` | 17 | Schwinning & Weiner (1998). Mechanisms determining the degree of size asymmetry in competition … | modellen |
 | `scurlock-2001` | 17 | Scurlock m.fl. (2001). Worldwide Historical Estimates of Leaf Area Index, 1932--2000 | 2026-12-08 |
 | `scurlock-2002` | 01, 16, 17, 18 | Scurlock m.fl. (2002). Estimating net primary productivity from grassland biomass dynamics… | modellen |
 | `segel-1989` | 03 | Segel & Slemrod (1989). The quasi-steady-state assumption: a case study in perturbation | 2026-12-08 |
@@ -787,7 +783,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `vanderploeg-1999` | 16, 19 | van der Ploeg m.fl. (1999). On the Origin of the Theory of Mineral Nutrition of Plants and the … | 2026-12-08 |
 | `varelalasheras-2011` | 21 | Varela-Lasheras m.fl. (2011). Breaking evolutionary and pleiotropic constraints in mammals: On sl… | 2026-12-08 |
 | `venable-1988` | 19 | Venable & Brown (1988). The selective interactions of dispersal, dormancy, and seed size as… | modellen |
-| `venable-2007` | 19 | Venable (2007). Bet Hedging in a Guild of Desert Annuals | 2026-12-08 |
+| `venable-2007` | 19 | Venable (2007). Bet hedging in a guild of desert annuals | 2026-12-08 |
 | `vergutz-2012` | 16, 17, 19, 20 | Vergutz m.fl. (2012). Global resorption efficiencies and concentrations of carbon and nut… | modellen |
 | `verpoorter-2014` | 13, 15 | Verpoorter m.fl. (2014). A global inventory of lakes based on high-resolution satellite imagery | modellen |
 | `vicsek-1995` | 09 | Vicsek m.fl. (1995). Novel Type of Phase Transition in a System of Self-Driven Particles | 2026-12-08 |
@@ -795,7 +791,6 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `vonneumann-1966` | 07 | von Neumann (1966). Theory of Self-Reproducing Automata | 2026-12-08 |
 | `walls-1942` | 22 | Walls (1942). The Vertebrate Eye and Its Adaptive Radiation | 2026-12-08 |
 | `wang-2019` | 12 | Wang m.fl. (2019). Paired Open-Ended Trailblazer (POET): Endlessly Generating Increasi… | 2026-12-08 |
-| `wang-2023` | 26 | Wang m.fl. (2023). Voyager: An Open-Ended Embodied Agent with Large Language Models | 2026-12-08 |
 | `watson-1983` | 10, 11 | Watson & Lovelock (1983). Biological Homeostasis of the Global Environment: The Parable of Da… | 2026-12-08 |
 | `weaver-1919` | 18 | Weaver (1919). The Ecological Relations of Roots | 2026-12-08 |
 | `westoby-1998` | 04, 18, 19 | Westoby (1998). A leaf-height-seed (LHS) plant ecology strategy scheme | modellen |
@@ -807,7 +802,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `wolfram-1984` | 07 | Wolfram (1984). Universality and Complexity in Cellular Automata | 2026-12-08 |
 | `wolfram-1985` | 01 | Wolfram (1985). Undecidability and intractability in theoretical physics | 2026-12-08 |
 | `woolnough-2001` | 21 | Woolnough & du Toit (2001). Vertical zonation of browse quality in tree canopies exposed to a s… | modellen |
-| `wright-1994` | 19 | Wright & van Schaik (1994). Light and the Phenology of Tropical Trees | 2026-12-08 |
+| `wright-1994` | 19 | Wright & van Schaik (1994). Light and the phenology of tropical trees | 2026-12-08 |
 | `wright-2004` | 04, 17, 19, 25 | Wright & others (2004). The worldwide leaf economics spectrum | modellen |
 | `yaeger-1994` | 09 | Yaeger (1994). Computational Genetics, Physiology, Metabolism, Neural Systems, Lea… | 2026-12-08 |
 | `yang-2011` | 04 | Yang m.fl. (2011). Finding and understanding bugs in C compilers | 2026-12-08 |
@@ -818,4 +813,4 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 
 ## Poster som ingen text citerar
 
-`acton-2014`, `adair-2008`, `adami-2000`, `adams-2012`, `aguilar-2014`, `aharonson-2001`, `amthor-2000`, `amundson-2015`, `anderson-1999`, `andreassian-2019`, `anten-2005`, `argyle-2023`, `arnaudhaond-2012`, `asner-2003`, `augustine-2001`, `aureli-2008`, `batjes-1996`, `beck-2018`, `benhamou-2007`, `bennie-2014`, `berg-1993`, `berry-1978`, `berry-2004`, `blottner-1990`, `bobbink-2010`, `boehm-1981`, `bohannon-2010`, `borland-2007`, `bouwman-2013`, `box-1976`, `bradford-2016`, `briggs-1913`, `bugmann-2001`, `byl-1989`, `cacioppo-2009`, `campbell-1965`, `carlson-1984`, `castronova-2005`, `channon-2006`, `chapin-1990`, `chow-1959`, `cleveland-1984`, `cluttonbrock-1999`, `codd-1968`, `colwell-2008`, `conrad-1941`, `conrad-1946`, `conradt-1998`, `conradt-2005`, `cowan-1977`, `crameri-2020`, `dacosta-2004`, `damuth-2011`, `davidowitz-2002`, `davies-1976`, `deangelis-2005`, `delaware-1992`, `delucia-2007`, `dentener-2006`, `donald-1968`, `downing-2006`, `dvoretskii-2022`, `dybzinski-2011`, `ea-2008`, `ehleringer-1997`, `ellis-1979`, `enquist-1998`, `evenson-2003`, `fagan-2013`, `fanelli-2012`, `fiedler-2010`, `fogel-1998`, `fox-1985`, `frank-1994`, `frank-1997`, `gao-2005`, `gao-2024`, `gende-2002`, `gleeson-2016`, `gorczynski-1920`, `grand-1996`, `grand-1998`, `grand-2000`, `gustafson-1988`, `gutschick-1981`, `hack-1957`, `hack-1960`, `hairer-1996`, `harberd-1961`, `hardin-1968`, `harel-2016`, `harper-1977`, `hartig-2011`, `hassell-1975`, `hatton-1997`, `hedden-2003`, `hendry-1993`, `hewlett-1967`, `higham-1993`, `hoeks-2021`, `hoffman-2014`, `holland-1973`, `holland-1995`, `holland-2003`, `holloway-2002`, `hong-2013`, `hopcraft-2010`, `horton-1945`, `hosek-2012`, `hourdin-2017`, `howard-1994`, `hunicke-2004b`, `hunicke-2005`, `huxman-2004`, `iriartediaz-2002`, `jenkinson-1977`, `jetz-2004`, `jobbagy-2000`, `johanson-2018`, `jones-2019`, `kajiya-1986`, `karakotsios-1992`, `kays-1974`, `kelley-1988`, `kemeny-1955`, `kikusui-2006`, `kingsland-1985`, `kious-1996`, `kirchner-1989`, `klimes-1997`, `kloeden-1992`, `knapp-2001`, `komosinski-1999`, `koppen-1884`, `koppen-1900`, `koppen-2011`, `koppes-2009`, `kozlowski-2004`, `lambers-2008`, `lawson-2014`, `lax-1956`, `lax-1967`, `lecuyer-2007`, `lee-2016`, `lehdonvirta-2014`, `lehdonvirta-2014b`, `lehman-2020`, `lemoine-1998`, `lenski-1999`, `lenton-2001`, `lesku-2006`, `levy-1992`, `li-2001`, `lima-2005`, `lindsay-2006`, `lipson-2000`, `long-2006`, `lonsdale-1990`, `lopezsepulcre-2005`, `lorenz-1969`, `lynch-1988`, `lynch-2010`, `mandelbrot-1968`, `mandelbrot-1982`, `manning-1891`, `manzoni-2010`, `mark-1984`, `mauritsen-2012`, `may-1976`, `mcmahon-1975`, `mcnaughton-1997`, `melillo-1982`, `middleton-1952`, `middleton-1997`, `miller-1986`, `minamino-2014`, `minchin-2005`, `mitchell-1996`, `mock-2008`, `monteith-1972`, `montgomery-2002`, `mooney-1998`, `moritz-2000`, `morvanbertrand-2001`, `msu-2003`, `nagel-1992`, `nagy-2005`, `naiman-2002`, `nasa-2025`, `niklas-1994`, `niven-2008`, `noaa-1976`, `noymeir-1975`, `ocallaghan-1984`, `oki-2006`, `oksanen-1981`, `olson-2015`, `pacala-1996`, `parton-2007`, `pavlis-2012`, `peng-1999`, `peng-2011`, `penningdevries-1974`, `penningdevries-1975`, `perlin-2002`, `perron-2009`, `pesavento-1995`, `planchon-2002`, `polis-1996`, `pollock-1991`, `preetham-1999`, `prescott-1951`, `pulliam-1973`, `radford-2021`, `rattenborg-2017`, `reda-2008`, `rendell-2002`, `richards-1943`, `richardson-1981`, `ricklefs-2008`, `rigon-1996`, `roering-1999`, `rosenblatt-1994`, `rosenblueth-1945`, `ruimy-1994`, `ruimy-1999`, `ryan-1997`, `ryan-2006`, `rykiel-1996`, `saugier-2001`, `sausen-1988`, `saxton-2006`, `sayles-1978`, `scheffer-1995`, `schenk-2002b`, `schlesinger-2014`, `schneider-2001`, `schwember-2019`, `secor-2009`, `segal-2005`, `shanahan-2023`, `sheppard-2001`, `shugart-1984`, `sinclair-1984`, `smhi-nd`, `smil-2001`, `smith-1999`, `smith-2015`, `soros-2014`, `speakman-2008`, `stanley-2019b`, `steduto-2007`, `stefan-2018`, `sterner-2002`, `strahler-1957`, `strang-1968`, `sumers-2023`, `tanner-1983`, `tcherkez-2006`, `thornley-1970`, `thornley-1972`, `trenberth-2007`, `turchin-1998`, `turcotte-1997`, `turcotte-2002`, `turner-1989`, `uchmanski-1996`, `vanandel-1983`, `vangroenendael-1996`, `veihmeyer-1931`, `vezhnevets-2023`, `vitousek-1975`, `vitousek-1991`, `vitousek-2010`, `vonwehrden-2012`, `voss-1985`, `voss-1988`, `walker-2016`, `wang-2006`, `warner-1997`, `watt-1947`, `weaver-1926`, `west-1999`, `westoby-1984`, `whipple-1999`, `white-1993`, `whittaker-1975`, `whittaker-1975b`, `wiegand-2003`, `wilke-2001`, `wilks-1999`, `williams-1978`, `williams-2024`, `winter-1998`, `winter-2005`, `wolf-2013`, `wootters-1990`, `wright-1990`, `wright-2013`, `yedid-2002`, `zepelin-1974`, `zhang-2004`, `zhu-2010`, `zomer-2022`
+`acton-2014`, `adair-2008`, `adami-2000`, `adams-2012`, `aguilar-2014`, `aharonson-2001`, `amthor-2000`, `amundson-2015`, `anderson-1999`, `andreassian-2019`, `anten-2005`, `argyle-2023`, `arnaudhaond-2012`, `asner-2003`, `augustine-2001`, `aureli-2008`, `batjes-1996`, `beck-2018`, `benhamou-2007`, `bennie-2014`, `berg-1993`, `berry-1978`, `berry-2004`, `blottner-1990`, `bobbink-2010`, `boehm-1981`, `bohannon-2010`, `borland-2007`, `bouwman-2013`, `box-1976`, `bradford-2016`, `briggs-1913`, `bugmann-2001`, `byl-1989`, `cacioppo-2009`, `campbell-1965`, `carlson-1984`, `castronova-2005`, `channon-2006`, `chapin-1990`, `chow-1959`, `cleveland-1984`, `cluttonbrock-1999`, `codd-1968`, `colwell-2008`, `conrad-1941`, `conrad-1946`, `conradt-1998`, `conradt-2005`, `cowan-1977`, `crameri-2020`, `dacosta-2004`, `damuth-2011`, `davidowitz-2002`, `davies-1976`, `deangelis-2005`, `delaware-1992`, `delucia-2007`, `dentener-2006`, `donald-1968`, `downing-2006`, `dvoretskii-2022`, `dybzinski-2011`, `ea-2008`, `ehleringer-1997`, `ellis-1979`, `enquist-1998`, `evenson-2003`, `fagan-2013`, `fanelli-2012`, `fiedler-2010`, `fogel-1998`, `foley-2008`, `fox-1985`, `frank-1994`, `frank-1997`, `gao-2005`, `gao-2024`, `gende-2002`, `gleeson-2016`, `gorczynski-1920`, `grand-1996`, `grand-1998`, `grand-2000`, `gustafson-1988`, `gutschick-1981`, `hack-1957`, `hack-1960`, `hairer-1996`, `harberd-1961`, `hardin-1968`, `harel-2016`, `harper-1977`, `hartig-2011`, `hassell-1975`, `hatton-1997`, `hedden-2003`, `hendry-1993`, `hewlett-1967`, `higham-1993`, `hoeks-2021`, `hoffman-2014`, `holland-1973`, `holland-1995`, `holland-2003`, `holloway-2002`, `hong-2013`, `hopcraft-2010`, `horton-1945`, `hosek-2012`, `hourdin-2017`, `howard-1994`, `hunicke-2004b`, `hunicke-2005`, `huxman-2004`, `iriartediaz-2002`, `jenkinson-1977`, `jetz-2004`, `jobbagy-2000`, `johanson-2018`, `jones-2019`, `kajiya-1986`, `karakotsios-1992`, `kays-1974`, `kelley-1988`, `kemeny-1955`, `kikusui-2006`, `kingsland-1985`, `kious-1996`, `kirchner-1989`, `klimes-1997`, `kloeden-1992`, `knapp-2001`, `komosinski-1999`, `koppen-1884`, `koppen-1900`, `koppen-2011`, `koppes-2009`, `kozlowski-2004`, `lambers-2008`, `lawson-2014`, `lax-1956`, `lax-1967`, `lecuyer-2007`, `lee-2016`, `lehdonvirta-2014`, `lehdonvirta-2014b`, `lehman-2020`, `lemoine-1998`, `lenski-1999`, `lenton-2001`, `lesku-2006`, `levy-1992`, `li-2001`, `lima-2005`, `lindsay-2006`, `lipson-2000`, `long-2006`, `lonsdale-1990`, `lopezsepulcre-2005`, `lorenz-1969`, `lynch-1988`, `lynch-2010`, `mandelbrot-1968`, `mandelbrot-1982`, `manning-1891`, `manzoni-2010`, `mark-1984`, `mauritsen-2012`, `may-1976`, `mcmahon-1975`, `mcnaughton-1997`, `melillo-1982`, `middleton-1952`, `middleton-1997`, `miller-1986`, `minamino-2014`, `minchin-2005`, `mitchell-1996`, `mock-2008`, `monteith-1972`, `montgomery-2002`, `mooney-1998`, `moritz-2000`, `morvanbertrand-2001`, `msu-2003`, `nagel-1992`, `nagy-2005`, `naiman-2002`, `nasa-2025`, `niklas-1994`, `niven-2008`, `noaa-1976`, `noymeir-1975`, `ocallaghan-1984`, `oki-2006`, `oksanen-1981`, `olson-2015`, `pacala-1996`, `park-2023`, `parton-2007`, `pavlis-2012`, `peng-1999`, `peng-2011`, `penningdevries-1974`, `penningdevries-1975`, `perlin-2002`, `perron-2009`, `pesavento-1995`, `planchon-2002`, `polis-1996`, `pollock-1991`, `preetham-1999`, `prescott-1951`, `pulliam-1973`, `radford-2021`, `rattenborg-2017`, `reda-2008`, `rendell-2002`, `richards-1943`, `richardson-1981`, `ricklefs-2008`, `rigon-1996`, `roering-1999`, `rosenblatt-1994`, `rosenblueth-1945`, `ruimy-1994`, `ruimy-1999`, `ryan-1997`, `ryan-2006`, `rykiel-1996`, `saugier-2001`, `sausen-1988`, `saxton-2006`, `sayles-1978`, `scheffer-1995`, `schenk-2002b`, `schlesinger-2014`, `schneider-2001`, `schwember-2019`, `secor-2009`, `segal-2005`, `shanahan-2023`, `sheppard-2001`, `shugart-1984`, `sinclair-1984`, `smhi-nd`, `smil-2001`, `smith-1999`, `smith-2015`, `soros-2014`, `speakman-2008`, `stanley-2019b`, `steduto-2007`, `stefan-2018`, `sterner-2002`, `strahler-1957`, `strang-1968`, `sumers-2023`, `tanner-1983`, `tcherkez-2006`, `thornley-1970`, `thornley-1972`, `tolkien-1977`, `tolkien-1980`, `trenberth-2007`, `turchin-1998`, `turcotte-1997`, `turcotte-2002`, `turner-1989`, `uchmanski-1996`, `vanandel-1983`, `vangroenendael-1996`, `veihmeyer-1931`, `vezhnevets-2023`, `vitousek-1975`, `vitousek-1991`, `vitousek-2010`, `vonwehrden-2012`, `voss-1985`, `voss-1988`, `walker-2016`, `wang-2006`, `wang-2023`, `warner-1997`, `watt-1947`, `weaver-1926`, `west-1999`, `westoby-1984`, `whipple-1999`, `white-1993`, `whittaker-1975`, `whittaker-1975b`, `wiegand-2003`, `wilke-2001`, `wilks-1999`, `williams-1978`, `williams-2024`, `winter-1998`, `winter-2005`, `wolf-2013`, `wootters-1990`, `wright-1990`, `wright-2013`, `yedid-2002`, `zepelin-1974`, `zhang-2004`, `zhu-2010`, `zomer-2022`

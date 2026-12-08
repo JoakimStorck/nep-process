@@ -158,7 +158,6 @@ Word budgets per chapter below; see also STYLE.md.
   - Soil that owns something
   - Regulating the fauna
   - What the model leaves out on purpose
-  - An idea: the Maiar
 
 ## Building a World
 
