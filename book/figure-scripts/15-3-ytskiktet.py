@@ -4,10 +4,12 @@
 # bara marken avdunstar med Kc_max · ET₀ (FAO-56).
 #
 # Dagarna räknas av markpassets egen kärna, hydro.soil_pass, på en cell med
-# dagens jordart ur jordar.py (TAW, TEW och REW per jordart), utan regn och
-# utan växternas upptag, som tas ur marken i ett senare pass. Steget är ett
-# dygn, som världspasset (Population.PP.takt_varld_dygn = 1). Ändras
-# ytskiktets tal eller kärnan ändras figuren med dem.
+# dagens jordart ur jordar.py (TAW, TEW och REW per jordart, och rotzonens
+# lager under ytan), utan regn. Växterna transpirerar i samma kärna sedan 0511
+# och tar också ur ytan sedan 0512; här är transpirationen satt till noll, så
+# att figuren visar avdunstningen ensam. Steget är ett dygn, som världspasset
+# (Population.PP.takt_varld_dygn = 1). Ändras ytskiktets tal eller kärnan
+# ändras figuren med dem.
 
 import numpy as np
 
@@ -26,6 +28,11 @@ def torka(steg_per_dygn: int):
     tab = jordar.markpassets_tabeller(jordar.jordarter(WP))
     taw, tew, rew = float(tab[0][0]), float(tab[1][0]), float(tab[2][0])
     soil = np.array([taw])
+    lag_taw = jordar.lagrens_taw(jordar.jordarter(WP), WP.lagergranser_m)
+    lag = lag_taw[0][:, None].copy()       # lagren under ytan, fulla
+    taw_y = jordar.ytans_taw_tabell(jordar.jordarter(WP))
+    rotvikt = np.zeros((lag.shape[0] + 1, 1))
+    tr_norm = np.zeros_like(rotvikt)
     deficit = np.zeros(1)
     gw = np.zeros(1)
     runoff = np.zeros(1)
@@ -39,7 +46,9 @@ def torka(steg_per_dygn: int):
             soil_pass(soil, 0.0, np.ones(1), e_pot, jord_id, *tab, 0.0,
                       np.zeros(1, dtype=bool), np.full(1, -1, dtype=np.int32),
                       np.zeros(1, dtype=np.float32), 1.0, runoff, acc, deficit,
-                      np.full(1, COVER), gw)
+                      np.full(1, COVER), gw,
+                      0.0, 0.0, float(WP.uttomning_p), tr_norm,
+                      lag, taw_y, lag_taw, rotvikt)
             e_dag += float(acc[1])
         per_dag.append(e_dag)
         D.append(float(deficit[0]))
