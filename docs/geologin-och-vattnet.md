@@ -617,6 +617,12 @@ multipliceras den med det orografiska lyftet `oro = 1 + 0,038 · z_m/100`,
 3,8 % per 100 m höjd över havet (0283; Dura m.fl. 2024,
 `refs/dura-2024.pdf`). Ingen regnskugga.
 
+*Öppet (8 december):* profilen följer inte latituden. J2 (0495) fann samma
+regn vid 30° och 45°. Vid 30° faller regnet då när avdunstningen är störst,
+och rotzonen laddas nästan aldrig (floran 10.13 del 5). Ett klimat vid 30°
+kan ha vinterregn (medelhavsklimat) eller sommarregn (östkust), och det är
+inte valt vilket regionen ska ha.
+
 **Mätt (968a195):** i `f6-256` ger 53 meters relief 0,2 °C, och
 tillväxtgrinden ligger på 0,69–0,74 i varje kvintil av landet. Temperaturen
 varierar inte i rummet.
@@ -721,6 +727,27 @@ en översvämningsanpassad i dalen straffas på varandras platser. Det har inte
 hänt: marken rymmer lika mycket överallt, avdunstningen tömmer den efter
 samma regel överallt, och ingen växtegenskap svarar mot fukt. `flood_tolerance`
 är ett fält utan läsare och sätts alltid till noll.
+
+### Två lager i rotzonen — *Beslutat* (8 december), inte byggt
+
+Växternas sida och skälen står i floran 10.12, "Modellen". Med en hink på
+1 m späds varje regn ut, så ingen planta ser det (floran 10.13 del 5). Ett
+regn är i medel omkring 4 mm (551 mm på 134 regndagar).
+
+- **Lagren.** Ytan är 0–Ze (0,10 m) och djupet Ze–Zr (0,10–1 m). Båda
+  räknas i mm per cell. Ytans underskott D blir ett verkligt förråd. I dag
+  är det en bokföring inne i hinken, som transpirationen inte rör.
+- **Regnet** fyller ytan först, och överskottet går till djupet. Djupets
+  överskott över fältkapaciteten perkolerar till grundvattnet som i dag.
+- **Avdunstningen** tas bara ur ytan, med FAO-56:s Kr som i dag (0276).
+  Den torkar ytan ned till TEW, 18,9 mm. Plantorna når ytan ned till
+  vissningsgränsen, TAW · Ze / Zr = 16 mm för Gilat.
+- **Transpirationen** dras per planta och lager i markpassets takt, varje
+  tick: en timme med fauna och ett dygn utan. Vikterna kommer från florans
+  veckopass (floran 10.12 punkt 5).
+- **Ψ** räknas per lager med van Genuchten (7.11). Groningen läser ytans Ψ
+  som i dag.
+- **Startläget** är båda lagren på fältkapacitet, som hinken i dag.
 
 ---
 
@@ -1077,10 +1104,10 @@ Utan en läsare är fältet write-only-yta. Minst:
 - **Rotdjupet** blir en egenskap med kostnad; det avgör hur mycket av
   jordens vatten plantan når. En djuprotad planta vinner i djup jord och
   slösar i tunn.
-  Källorna och förslaget står i floran 10.12 (0509): två lager, ytskiktet
-  och resten av metern, och rotdjupet först ur skottets höjd. Kostnaden
-  för ett ärftligt djup saknar tal, eftersom ingen källa ger djupet per kg
-  rot.
+  Beslutat 8 december (floran 10.12, "Modellen"; markens sida i 4, "Två
+  lager i rotzonen"): rotdjupet ur skottets höjd med djupväxt för unga
+  plantor, inte som ärftlig egenskap. Kostnaden för ett ärftligt djup
+  saknar tal, eftersom ingen källa ger djupet per kg rot.
 - **Upptaget** läser den lösta näringen som i dag, men tillförseln kommer ur
   jordens vittring och humus.
 

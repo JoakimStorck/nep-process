@@ -869,14 +869,21 @@ bygg.
    fönster, och frömognaden som graddygn. Mätt: beståndet inom bruset,
    fröfallet −23 %, ingen säsong i fröfallet vid 30°. Öppet: kolets tak
    på en veckas frön, vernaliseringen, K_max och S med samlat fröfall.
-7. **R rötterna i djup** (floran 10.12, beslut 10). Källorna lästa i 0509
-   (`refs/README.md` avsnitt 20). Förslaget: två lager (ytskiktet och resten
-   av metern), rotdjupet ur skottets höjd med djupväxt för unga plantor,
-   groddplantan i ytskiktet (K1 som mekanism) och därefter Ψ per planta
-   mätt. Rötterna åt sidorna står kvar som i 3.3. Väntar på beslut.
+7. **R rötterna** (floran 10.12 "Modellen", geologin 4 "Två lager i
+   rotzonen"). Källorna lästa i 0509 (`refs/README.md` avsnitt 20).
+   *Beslutat 8 december:* två lager, rotdjupet ur skottets höjd med
+   djupväxt 4 mm/dygn, profilen ur Gale & Grigal, medelfältet i sidled i
+   varje lager, uttaget per planta i markpassets takt. Den falska starten
+   följer av modellen. Steg, var och en en dynamikändring med egen körning:
+   1. uttaget i markpassets takt ur dagens hink;
+   2. två lager, där alla plantor når båda;
+   3. rotdjupet och profilen;
+   4. medelfältet för vattnet;
+   5. medelfältet för näringen.
+   Därefter Ψ per planta mätt mot −0,2 MPa (beslut 9).
 8. **B2 blomningens signal och väntans kostnad** (floran 10.13 del 5,
    beslut 9). Källorna lästa i 0508 (`refs/README.md` avsnitt 19).
-   Väntar på R:s mätning och beslut 9.
+   Väntar på mätningen efter R steg 3 och på beslut 9.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 ---
@@ -894,7 +901,7 @@ Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin (P13), kvar: (5) jordarten: dagens tal eller ur kurvan, vilka jordarter; (9) blomningens signal där vintern inte styr och kostnaden för fel tid (floran 10.13 del 5, 8 december), efter (10); (10) rötterna: lagren, rotdjupet, vattnets delning, den falska starten och rötterna åt sidorna (floran 10.12, 8 december). (1)–(4) och (6)–(8) är tagna | P13 | floran 10.13 "Arraydesignen", 10.12 |
+| fenologin (P13), kvar: (5) jordarten: dagens tal eller ur kurvan, vilka jordarter; (9) blomningens signal där vintern inte styr och kostnaden för fel tid (floran 10.13 del 5, 8 december), efter R steg 3. (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 "Arraydesignen" |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---
@@ -964,8 +971,9 @@ finns i krönikan.
   skivor kring stjälken: etableringen där fröet landar, sedan andelen ur
   överlappet (förslag i floran 10.12, mät täckningen först). *Källorna
   lästa i 0509:* delningen lika per rotarea har stöd, skivor med parvist
-  överlapp har det inte; medelfältet (S1) prövas först om täckningen
-  visar att kant i kant flyttar något (beslut 10e, P13 punkt 7).
+  överlapp har det inte. *Beslutat 8 december:* medelfältet ersätter kant
+  i kant, i varje lager (P13 punkt 7, steg 4–5). Formen för rotarean
+  (SRA, 1 − s) står kvar som öppen punkt.
 - P6: frön gror i havsceller; 0,76 % av plantorna står i havet efter 300
   dygn, och andelen växer (sett i bilden, 0320; floran 10.10).
 - P6: bilden ritar varje planta som om den vore lika styv: böjliga plantor
@@ -989,6 +997,11 @@ finns i krönikan.
   som är ärftligt.
 - P7: jorddjupet ur Heimsath föll; topografin är flack; reliefens 53 m i
   scenariot stämmer inte med landets 20–29 m.
+- P7: regnets årstid följer inte latituden. Förvalet är CRU:s medianprofil
+  med topp i juni (0282), och J2 fann samma regn vid 30° och 45°. Vid 30°
+  faller regnet när avdunstningen är störst, och hinken laddas aldrig
+  (floran 10.13 del 5). Vilket klimat vid 30° som avses, med vinterregn
+  eller sommarregn, är inte valt (geologin 3).
 
 ### 6.2 Små rättelser, oberoende av paketen
 

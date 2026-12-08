@@ -2935,6 +2935,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0507~~ | floran över 150 år på koden efter 0505: fröbanken och blomningen ändrar inte förloppet (inom bruset från 0488), höjden når 1,9 m trots vidgad klämma, efter omslaget 373 g/m²·år och bladarealindex 2,8; 0385:s 83 g/m²·år räknat mot fel landyta | floran, mätning | **klart**, se nedan |
 | ~~0508~~ | 21 källor om blomningens signal i tropik och subtropik och om vad fröets väntan kostar, lästa; rotzonens vattenpotential mätt vid 30° (når nästan aldrig −0,2 MPa); beslut 9 | P13, källor | **klart**, se nedan |
 | ~~0509~~ | 30 källor om rötternas djup, markens lager, groddplantans rot och rötterna åt sidorna, lästa; floran 10.12 omskriven; beslut 10 | P13, källor | **klart**, se nedan |
+| ~~0510~~ | rötternas modell beslutad: två lager, rotdjupet ur höjden med djupväxt, profilen ur Gale & Grigal, medelfältet i sidled i varje lager, uttaget per planta i markpassets takt | P13, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3076,6 +3077,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | det hungriga djuret som står kvar ser ingen annan cell än sin egen i 64 % av fallen (ängen skymmer, 0375): det betar 28 g/m² medan bästa cellen inom synvidden har 118 (frö 6, ett år, efter 0427) | perceptionen, tidsbudgeten, P5 | **öppen**, mätt natten 6 december (`runs/takter/sikt_vid_svalt.py`); se `rapporter/2026-12-06-faunan-natten.md` |
 | — | diande ungar vars mor dött svälter ihjäl: 42 av 45 födda svältdöda (frö 1–6, ett år, efter 0429), vid 0,42 av mognadsåldern | reproduktionen, P5 | **öppen**, mätt natten 6 december (`runs/takter/vemsvalter.py`) |
 | — | invandrarna svälter oftare än de födda: 55 % av svältdöden mot 43 % av de levande, efter median 2,8 månader i världen, fast de kommer in med full reserv och utan hunger | världen, P5 | **öppen**, mätt natten 6 december (`runs/takter/vemsvalter.py`) |
+| — | regnets årstid följer inte latituden: CRU:s medianprofil med topp i juni gäller vid både 30° och 45° (J2, 0495), så vid 30° faller regnet när avdunstningen är störst och rotzonen laddas nästan aldrig (0508); vilket klimat vid 30° som avses är inte valt | geologin, P7 | **öppen** — se `docs/geologin-och-vattnet.md` 3 |
 | ~~—~~ | häckningsfasens anlag (`pheno.breed_phase`) verkar aldrig: `_breed_phase_real` har förvalet −1,0 sedan 264bf39 och sätts aldrig vid födseln, trots kommentaren, så säsongsgrinden räknar med fasen −1 (≡ 0) tills flockens dragning flyttar den, och dragningen utgår också från −1 | reproduktionen, P5 | **rättat i 0461** — funnen i 0460 |
 
 
@@ -3160,6 +3162,49 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Rötternas modell — beslutet (0510)
+
+Utredningen i 0509 lade fram beslut 10 med fem delar. Användaren invände att
+två lager och rötterna åt sidorna hör ihop, alltså att rötterna konkurrerar i
+sidled i varje lager. Vid en andra genomgång föll tre saker i förslaget:
+
+- **Veckotakten räcker inte.** Ytskiktet rymmer 16 mm växttillgängligt vatten,
+  men en sommarvecka transpirerar omkring 30 mm vid full täckning, och det
+  regnar var tredje dag. En planta som tar ur ytan en gång i veckan ser bara
+  ögonblicket.
+- **Djupet betyder nästan ingenting med två lager** om plantan når hela det
+  djupa lagret. En planta på 10 cm når redan 0,46 m. FAO:s TAW ∝ Zr ger
+  plantan en andel av lagret i stället.
+- **Kant i kant motsäger modellens egna platser.** Plantorna står slumpvis
+  (0498), och då gäller Booleanmodellens medelfält.
+
+ED2.2 räknar tillgången ur finrotens biomassa gånger vattnet i de lager
+kohorten når (`refs/longo-2019b.pdf`, S201). Det gav stöd åt att rötterna
+får en roll för vattnet.
+
+Användaren valde bort en mätning av ΣA före beslutet, eftersom det är
+mekanismerna som ska fastställas. Timtakten godtogs. Kärnans kostnad är
+uppskattad, inte mätt: 10–30 ns per planta och tick, alltså 3–18 ms per tick
+vid 270 000–600 000 plantor. Det första svaret sa "några mikrosekunder", vilket
+var fel med två storleksordningar.
+
+**Beslutat (floran 10.12 "Modellen", geologin 4 "Två lager i rotzonen"):**
+1. två lager, ytan 0–0,10 m och djupet 0,10–1 m;
+2. rotdjupet ur skottets höjd (Tumber-Dávila, alla livsformer), som växer mot
+   målet med 4 mm/dygn och aldrig minskar;
+3. profilen ur Gale & Grigal med β 0,966 och djupet som andel av det djupa
+   lagret;
+4. medelfältet `A(1 − e^(−μ))/μ` i sidled i varje lager;
+5. uttaget per planta i markpassets takt, med Ks över plantans egen rotzon
+   och fördelningen på lagren efter ED2 ekv. 96;
+6. den falska starten som följd av modellen;
+7. näringen i en pool, med medelfältet i en egen ändring.
+
+Det byggs i fem steg (TODO P13 punkt 7). Beslut 9 tas efter steg 3.
+
+**Ny öppen punkt:** regnets årstid följer inte latituden (geologin 3). Ett
+regn är i medel omkring 4 mm.
 
 ### Rötterna i djup och bredd — källorna (0509)
 
