@@ -3276,8 +3276,15 @@ alternativ (a).** Alternativen som lades fram:
 - **(d) Som LPJ: rotmassan förblir bara en kostnad.** Den väljs då inte,
   enligt 10.5.
 
-**Byggets öppna tal för (a) — *Förslag* (10 december, 0534).** Varje tal
-med underlag och förslag. Besluten är användarens.
+**Byggets tal för (a) — *Beslutat* (10 december, 0535).** Lades fram i
+0534. Användaren tog förslaget för alla fem:
+- sidled (ii), en skiva med radien LR/3 kring plantans plats;
+- Ksat 660,1 cm/d för Gilat;
+- SRL och rotradie interpolerade i s ur Jackson 1997;
+- Ψ_min −1,5 MPa;
+- finrotsandelen `0,68 − 0,60 · s`.
+
+Underlaget och alternativen står kvar nedan.
 
 1. **Rotlängdens fördelning i sidled** (beslut 11, öppen punkt 2).
    - *Underlag:*
@@ -3299,7 +3306,7 @@ med underlag och förslag. Besluten är användarens.
        som cirkelsegmentets area bortom kanten, utan iteration;
      - (iii) som (ii) men med hela LR;
      - (iv) dagens regel, där rotarean över 1 sprids jämnt till sex grannar.
-   - *Förslag: (ii).* Den bygger på plantans plats och två källor. För
+   - *Beslutat: (ii).* Den bygger på plantans plats och två källor. För
      dagens plantor är R högst 0,6 m, så nästan all rotlängd ligger i den
      egna cellen. Först träd på flera meter sprider sig tydligt. (iv)
      saknar källa och stämmer inte med att roten ligger kring plantan.
@@ -3308,7 +3315,7 @@ med underlag och förslag. Besluten är användarens.
      **660,1 cm/d** för Gilat sandy loam, på samma rad som α, n, θs och
      θr i `jordar.py`. Samma artikel har Mualems form
      `K(Se) = Ks Se^0,5 [1 − (1 − Se^(1/m))^m]²`.
-   - *Förslag:* 660,1 cm/d som ett fält i `VanGenuchten`, bredvid
+   - *Beslutat:* 660,1 cm/d som ett fält i `VanGenuchten`, bredvid
      kurvans övriga tal. Sperrys 81 cm/d gäller Campbells sandy loam och
      används inte.
 3. **SRL och rotradie.**
@@ -3327,7 +3334,7 @@ med underlag och förslag. Besluten är användarens.
      - (ii) ett ärftligt locus för SRL. Det kräver en kostnad för tunna
        rötter, kortare livslängd enligt rotekonomins spektrum. Den källan
        är inte läst.
-   - *Förslag: (i)* nu, och (ii) först med en källa för kostnaden.
+   - *Beslutat: (i)* nu, och (ii) först med en källa för kostnaden.
    - Rotradien r_r är halva d. Den verkar bara genom `ln(r_s/r_r)`, så
      felet är litet.
 4. **Ψ_min.**
@@ -3337,7 +3344,7 @@ med underlag och förslag. Besluten är användarens.
      - Ett lägre Ψ_min, som Williams −2,5 MPa, ger alltså inget mer
        vatten.
      - Ett högre lämnar vatten oåtkomligt som FAO räknar till TAW.
-   - *Förslag:* Ψ_min = −1,5 MPa, hinkens vissningsgräns, fast. Ett
+   - *Beslutat:* Ψ_min = −1,5 MPa, hinkens vissningsgräns, fast. Ett
      ärftligt Ψ_min (Sperrys Ψ_crit) kräver att hinken förlängs under
      vissningsgränsen, och det är en senare fråga.
 5. **Finrotsandelen** av rotmassan.
@@ -3361,7 +3368,7 @@ med underlag och förslag. Besluten är användarens.
        alltså 0,66 vid s 0,03 och 0,09 vid s 0,99;
      - (ii) `(1 − s)` som i dag;
      - (iii) aDGVM2:s antagande.
-   - *Förslag: (i)*, eftersom den är förankrad i data. (ii) ger träden för
+   - *Beslutat: (i)*, eftersom den är förankrad i data. (ii) ger träden för
      lite finrot.
 
 Rotlängden per planta och lager blir då

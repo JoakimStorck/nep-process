@@ -2960,6 +2960,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0532~~ | beslut 12 (a): rotmassan ger vatten genom Gardners tak per planta och lager; 9c omprövat till gryningens jämvikt Φ(Ψ_p) = Σ g_k Φ(Ψ_k)/Σ g_k med rotlängden som vikt; bygget av (a) före B2 | P13, beslut | **klart**, se nedan |
 | ~~0533~~ | beslut 11: näringen delas efter andelen av cellens rotlängd, vattnet mäts som rotlängd per lager; öppna punkter: upptagets tak i rotlängd, rotlängdens fördelning i sidled, massflödet för kväve | P13, beslut | **klart**, se nedan |
 | ~~0534~~ | byggets öppna tal för 12 (a) framlagda: Gilats Ksat 660 cm/d ur Assouline (åtta gånger Sperrys), sidled ur Tumber-Dávilas LR och Caspers verksamma zon, SRL och rotradie i s ur Jackson, Ψ_min vid hinkens vissningsgräns, finrotsandel ur Jackson 1996/1997; överslaget räknat om: glesa rötter binder under −0,9 MPa | P13, förslag | **klart**, se nedan |
+| ~~0535~~ | byggets tal för 12 (a) beslutade: sidled LR/3 kring plantan, Ksat 660,1 cm/d för Gilat, SRL och rotradie i s ur Jackson, Ψ_min −1,5 MPa, finrotsandel 0,68 − 0,60·s | P13, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3186,6 +3187,24 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Byggets tal för 12 (a) beslutade (0535)
+
+Användaren tog 10 december förslaget i 0534 för alla fem talen:
+1. Sidled: en skiva med radien LR/3 kring plantans plats, med
+   `log10 LR = 0,07 + 0,68 · log10 H` (Tumber-Dávila 2022 tabell 3,
+   Casper 2003). Delen bortom en cellkant går till grannen bakom.
+2. Ksat 660,1 cm/d för Gilat (Assouline & Or 2014 tabell 1).
+3. `SRL = 118^(1−s) · 12,2^s` m/g och `d = 0,22^(1−s) · 0,58^s` mm
+   (Jackson 1997).
+4. Ψ_min −1,5 MPa, hinkens vissningsgräns.
+5. `f_fin = 0,68 − 0,60 · s` (Jackson 1997 och 1996).
+
+Bygget av 12 (a) kan börja. Det är en dynamikändring, prövad på de fem
+klimattyperna. Efter det kommer 9c som gryningens jämvikt och B2.
+Kvar att besluta är 9a.
+
+Inget är byggt.
 
 ### Byggets öppna tal för 12 (a) (0534)
 
