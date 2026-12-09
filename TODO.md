@@ -33,10 +33,14 @@ bär detaljerna; här står bara ordningen.
       platserna låses. Tre mått på Ψ: det fuktigaste rotlagret, det
       rotandelsvägda och det uttagsvägda (Feddes uttag per lager som vikt).
       Tio år utan fauna per plats, med sonden från 0525.
-   2. ~~**Beslut 9c**~~ (vilket Ψ plantan känner): *beslutat i 0529*,
-      Ψ_utt, det uttagsvägda medlet. **Beslut 9a** (signalen) väntar,
-      med mätningen i 0528 som underlag.
+   2. ~~**Beslut 9c**~~ (vilket Ψ plantan känner): *beslutat i 0529*
+      som Ψ_utt, *omprövat i 0532* till gryningens jämvikt
+      `Φ(Ψ_p) = Σ g_k Φ(Ψ_k) / Σ g_k` (floran 10.13 del 5). Det kräver
+      rotlängden ur beslut 12 (a). **Beslut 9a** (signalen) väntar, med
+      mätningen i 0528 som underlag.
    3. **Bygget B2**, en dynamikändring, prövad på de fem platserna.
+      Kommer efter bygget av 12 (a) i tråd 2, eftersom 9c behöver
+      rotlängden.
    4. 9e (kortdag, vernalisering) senare, när källor är lästa.
 2. **Rötterna** (P13 punkt 7, floran 10.12):
    - ~~källpass om växthydrauliken~~: *klart i 0530* (floran 10.12, "Vad
@@ -44,15 +48,15 @@ bär detaljerna; här står bara ordningen.
      cellens plantor delar lagrets rhizosfär efter rotlängd. Ingen modell
      har en rotarea i sidled för vattnet. Användarens fyra källor lästa i
      0531: Sperry 1998 bekräftar 2π och avtagande vinst över en tröskel.
-     Förslagen väntar på användaren.
-   - beslut 11, rotens omfång: för vattnet rotlängd per lager; för
-     näringen (A) längdandel nu, (B) vänta på tråd 3 eller (C) sidoarea;
-   - beslut 12, rotmassans roll för vattnet: (a) Gardners tak per planta
-     och lager (rekommenderat), (b) full hydraulik, (c) ED2, (d) som LPJ;
-   - därefter medelfälten för vattnet och näringen.
-
-   Beslut 12 ändrar hur uttaget fördelas på lagren och därmed vikterna i
-   9c:s uttagsvägda mått. Måttet står kvar som definition.
+   - ~~beslut 12~~, rotmassans roll för vattnet: *beslutat 10 december
+     (0532), (a) Gardners tak per planta och lager*;
+   - byggets öppna tal för (a), som läggs fram innan bygget: Ksat för
+     Gilat, SRL och rotradie (livsform eller ärftligt), Ψ_min och
+     finrotsandelen (floran 10.12, "Byggets öppna tal");
+   - bygget av (a), en dynamikändring, prövad på de fem platserna. Det
+     ger också rotlängden som 9c behöver, och kommer därför före B2;
+   - beslut 11 för näringen: (A) längdandel nu, (B) vänta på tråd 3 eller
+     (C) sidoarea. För vattnet är 11 avgjort av (a).
 3. **Jordmånen** (ny tråd; geologin 7, "Inriktningen 9 december"). Den
    samlar beslut 5 (jordarten), beslutet om jordmodellens form efter
    Heimsath (P7) och humusen i P4.
@@ -969,11 +973,10 @@ bygg.
       storlek utan källa; tas upp igen efter beslut 11;
    5. medelfältet för näringen, efter beslut 11.
    Ordningen (användaren 8 december): beslut 9, sedan 11 och 12.
-   - **Beslut 11, rotens omfång:** förslag efter källpasset i 0530
-     (floran 10.12, "Vad modellerna gör").
-   - **Beslut 12, rotmassans roll för vattnet:** förslag (a)–(d) efter
-     källpasset i 0530; (a) Gardners tak per planta och lager
-     rekommenderas.
+   - **Beslut 11, rotens omfång:** för vattnet avgjort av 12 (a), rotlängd
+     per lager. För näringen väntar (A)–(C) (floran 10.12).
+   - ~~**Beslut 12, rotmassans roll för vattnet**~~: *beslutat 10 december
+     (0532)*, (a) Gardners tak per planta och lager.
    ~~Ψ per planta mätt mot −0,2 MPa~~: *mätt i 0517* (floran 10.12):
    36 % av plantdygnen över −0,2 MPa (Ψ i fuktigaste rotlagret),
    85–94 % på hösten och vintern, 8–16 % på sommaren.
@@ -981,8 +984,8 @@ bygg.
    beslut 9). Källorna lästa i 0508 (`refs/README.md` avsnitt 19).
    Mätningarna finns (0517, 0525). 9f är *beslutat 9 december*: platserna
    väljs efter klimattyp. Mätningen på fem klimattyper är gjord i 0528
-   (avsnitt 0, tråd 1), och 9c är beslutat i 0529 (Ψ_utt). Nästa steg är
-   beslut 9a.
+   (avsnitt 0, tråd 1). 9c är omprövat i 0532 till gryningens jämvikt,
+   som kräver bygget av 12 (a) först. Nästa steg är beslut 9a.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 ### P14. Klimatet följer världens plats (geologin 3, floran 10.13 del 5 beslut 9d)
@@ -1051,7 +1054,7 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin (P13), kvar: (5) jordarten, nu i tråd 3 (avsnitt 0); (9) blomningens signal: 9d byggt (P14), 9f beslutat 9 december (platser efter klimattyp), 9c beslutat i 0529 (Ψ_utt), 9a tas med mätningen i 0528, 9e senare; (11) rotareans form och (12) rotmassans roll för vattnet utreds, förslagen läggs fram (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 del 5, 10.12 |
+| fenologin (P13), kvar: (5) jordarten, nu i tråd 3 (avsnitt 0); (9) blomningens signal: 9d byggt (P14), 9f beslutat 9 december (platser efter klimattyp), 9c beslutat i 0532 (gryningens jämvikt, kräver 12 (a)), 9a tas med mätningen i 0528, 9e senare; (11) rotens omfång: för vattnet avgjort av 12, för näringen väntar (A)–(C); (12) beslutat 10 december: (a) Gardners tak per planta och lager (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 del 5, 10.12 |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---

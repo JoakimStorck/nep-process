@@ -3043,7 +3043,10 @@ körning:
    mot skottets bredd (Tumber-Dávila tabell 3) och den verksamma zonen,
    omkring en tredjedel av den största utbredningen (Casper 2003 s. 2318).
    Förslaget läggs fram innan något byggs.
-7. **Rotmassans roll för vattnet (beslut 12, utreds).** I dag ger mer rot
+7. **Rotmassans roll för vattnet (beslut 12): *beslutat 10 december
+   (användaren, 0532), alternativ (a)*, Gardners tak per planta och lager.
+   Formen och det som behövs står under "Förslag till beslut 12" nedan.**
+   Bakgrunden: I dag ger mer rot
    inget vatten: djupet följer höjden, och Feddes delar efter bladens
    efterfrågan. Rotandelen kostar alltså utan att ge något, och det
    förklarar troligen att den inte väljs (10.5). Kandidaten är ED2:s
@@ -3232,8 +3235,9 @@ modellen (`runs/p13-r3/gardner.py`, utanför git).
   Beräkningskostnaden var under 2 CPU-timmar per simulerat år på 6 222
   punkter (s. 966).
 
-**Förslag till beslut 12, rotmassans roll för vattnet:**
-- **(a) Gardners tak per planta och lager. Min rekommendation.**
+**Beslut 12, rotmassans roll för vattnet — *Beslutat* (10 december, 0532):
+alternativ (a).** Alternativen som lades fram:
+- **(a) Gardners tak per planta och lager. Valt.**
   - Efterfrågan fördelas som i dag, med rotandel och Feddes.
   - Varje plantas uttag ur lager k får ett tak:
     `q_jk = L_jk · 2π (Φ(Ψ_k) − Φ(Ψ_min)) / ln(r_s,k / r_r)`.
@@ -3262,7 +3266,20 @@ modellen (`runs/p13-r3/gardner.py`, utanför git).
 - **(d) Som LPJ: rotmassan förblir bara en kostnad.** Den väljs då inte,
   enligt 10.5.
 
-**Förslag till beslut 11, rotens omfång:**
+**Byggets öppna tal för (a).** De läggs fram innan bygget startar:
+- **Ksat per jordart.** Gilat har bara van Genuchten-kurvan (`jordar.py`).
+  Sperrys 81 cm/d är Campbells sandy loam och inte Gilats eget tal, så
+  en källa för Gilats Ksat söks (Assouline, som kurvan kommer från).
+- **SRL och rotradie,** per livsform ur Jackson 1997 eller ärftliga.
+  Plantorna har i dag ingen livsform, så valet hänger på hur gräs och
+  vedväxter skiljs i modellen.
+- **Ψ_min,** ett fast värde, till exempel −2,5 MPa (Williams), eller en
+  ärftlig egenskap motsvarande Sperrys Ψ_crit.
+- **Finrotsandelen** av rotmassan. aDGVM2 sätter 20 % för träd och 90 %
+  för gräs (`langan-2025b` s. 38, "We assume", utan källa).
+
+**Förslag till beslut 11, rotens omfång** (för vattnet avgjort av (a): roten
+mäts som längd per lager, och ingen area i sidled behövs):
 - **För vattnet** svarar källpasset entydigt. Ingen modell har en rotarea
   i sidled, och roten mäts som längd per lager. Den verksamma zonen är
   Gardners r_s, och cellen är omrörd. Med (a) behövs ingen rotarea för
@@ -4132,7 +4149,29 @@ platserna i 0525 saknade den blandade säsongen (tabellen i 10.12).
   fuktig tropik, säsongstorr tropik eller monsun, medelhavsklimat,
   tempererat havsnära och stäpp (oppen6). Klimattypen kontrolleras med
   Köppens ordning innan platserna låses.
-- *9c, beslutat (användaren 9 december, 0529): Ψ_utt.* Plantans Ψ är det
+- *9c, omprövat och beslutat (användaren 10 december, 0532): gryningens
+  jämvikt.* Plantans Ψ är det värde där inflödet från de fuktiga lagren tar
+  ut utflödet till de torra vid noll transpiration:
+
+      Φ(Ψ_p) = Σ g_k Φ(Ψ_k) / Σ g_k,   g_k = 2π L_k / ln(r_s,k / r_r)
+
+  - Φ är matriskflödespotentialen ur van Genuchten–Mualem, och den växer
+    monotont. Ψ_p fås alltså genom att Φ inverteras, utan iteration.
+  - L_k är plantans rotlängd i lagret, och r_s,k kommer ur cellens samlade
+    rotlängd. Båda finns i beslut 12 (a).
+  - Det torra lagret väger nästan ingenting, eftersom Φ faller med flera
+    tiopotenser, men hela roten räknas med sin längd.
+  - Ψ_p är vad Borchert mätte: kvistens Ψ före gryningen.
+  - Härledningen är min egen, ur Sperrys Kirchhoffform (ekv. 10–11, A4)
+    och Kennedys kontinuitetsvillkor (10.12 punkt 8). Ingen källa skriver
+    den så.
+  - Gravitationen och de osmotiska krafterna är utelämnade. (a) har ingen
+    omfördelning mellan lagren, så Ψ_p är en signal och inte ett flöde.
+  - Kräver (a). Sonden får måttet när (a) byggs, bredvid Ψ_utt och Ψ_max,
+    som kontroll av bygget.
+
+  Det ersatta beslutet:
+- *9c, beslutat 9 december (0529), ersatt 10 december: Ψ_utt.* Plantans Ψ är det
   uttagsvägda medlet över lagren, `Σ f_k α_k Ψ_k / Σ f_k α_k`. Här är f_k
   rotandelen och α_k markpassets stressfaktor per lager. Där Σ f α = 0 tas
   det rotandelsvägda medlet. Mätningen i 0528 (10.12, "fem klimattyper")

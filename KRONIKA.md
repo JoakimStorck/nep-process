@@ -2957,6 +2957,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0529~~ | beslut 9c: plantans Ψ är det uttagsvägda medlet över lagren (Ψ_utt, Feddes rotandel·α som vikt), efter mätningen i 0528 | P13, beslut | **klart**, se nedan |
 | ~~0530~~ | källpass om växthydrauliken inför beslut 11 och 12: roten ger vatten genom sin längd (Gardners cylinder), plantorna i en cell delar lagrets rhizosfär efter rotlängd (TFS, FATES), ingen modell har rotarea i sidled för vattnet; LPJ och LPJ-GUESS har samma lucka som vi; förslag (a)–(d) till 12, rotlängd per lager till 11 | P13, källor | **klart**, se nedan |
 | ~~0531~~ | fyra källor från användaren lästa i fulltext (Sperry 1998, Kennedy 2019, Scheiter 2013, Jackson 1997): Gardners cylinder har 2π (Sperry ekv. 6), rotlängden ger vatten med avtagande vinst när xylemet tar över, CLM5 löser plantans Ψ som en nod parallellt mot lagren; överslaget räknat om med Sperrys Ksat | P13, källor | **klart**, se nedan |
+| ~~0532~~ | beslut 12 (a): rotmassan ger vatten genom Gardners tak per planta och lager; 9c omprövat till gryningens jämvikt Φ(Ψ_p) = Σ g_k Φ(Ψ_k)/Σ g_k med rotlängden som vikt; bygget av (a) före B2 | P13, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3183,6 +3184,47 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Beslut 12 (a) och 9c som gryningens jämvikt (0532)
+
+Användaren beslutade 10 december:
+
+- **Beslut 12 = (a).** Rotmassan ger vatten genom ett tak per planta och
+  lager:
+
+      q_jk = L_jk · 2π (Φ(Ψ_k) − Φ(Ψ_min)) / ln(r_s,k / r_r)
+
+  - L_jk är plantans rotlängd i lagret, alltså finrotsmassan gånger SRL.
+  - r_s,k kommer ur cellens samlade rotlängd i lagret.
+  - Efterfrågan fördelas som i dag, och det som taket stänger ute flyttas
+    till lager med marginal.
+  - Formen har stöd i Sperry 1998 (ekv. 6 och 8) och Williams 1996 (A2).
+    Delningen efter rotlängd har stöd i TFS och FATES. Taket per planta
+    och lager är vår förlängning.
+- **9c omprövat.** Jag föreslog, och användaren valde, gryningens
+  jämvikt i stället för Ψ_utt:
+
+      Φ(Ψ_p) = Σ g_k Φ(Ψ_k) / Σ g_k,   g_k = 2π L_k / ln(r_s,k / r_r)
+
+  - Det är plantans Ψ vid noll transpiration, sluten form utan iteration.
+  - Hela roten räknas med sin längd, och de torra lagren väger lätt
+    genom Φ.
+  - Det är den storhet Borchert mätte, kvistens Ψ före gryningen.
+  - Härledningen är min, ur Sperrys Kirchhoffform och Kennedys
+    kontinuitetsvillkor.
+
+**Följd för ordningen.** 9c behöver rotlängden, så bygget av (a) kommer
+före B2.
+
+**Öppna tal före bygget:**
+- Ksat för Gilat; Sperrys 81 cm/d är Campbells sandy loam.
+- SRL och rotradie, per livsform eller ärftliga.
+- Ψ_min.
+- Finrotsandelen.
+
+**Kvar:** beslut 11 för näringen (A–C) och 9a.
+
+Inget är byggt.
 
 ### Källorna från användaren: Sperry, Kennedy, Scheiter, Jackson (0531)
 
