@@ -620,3 +620,37 @@ Inget i kapitlets tabell över solen motsägs: årsmedlen 31,5 och 25,2 och dags
 14. Ett tal för årsnederbördens variationskoefficient i fuktiga respektive torra klimat. Fatichi m.fl. 2012 och Conrad 1941 gick inte att läsa i fulltext (förlaget svarar 403, de öppna arkiven har ingen fil).
 15. Stationsnormaler för 1961–1990, den period som CRU CL 2.0 och modellens anpassningar bygger på. Alla stationstal här är 1991–2020 och alltså något varmare än modellens underlag.
 16. Tryckta sidnummer i `richardson-1984` (bara en omsatt kopia är läst).
+
+## Planetens klimat (P14, 0520–0526) — underlag för avsnittet "A climate for a whole planet"
+
+Fört in 9 december efter P14. Talen är modellens egna och står i
+`docs/geologin-och-vattnet.md` 3.1, KRONIKA 0520–0525 och rapporterna
+`rapporter/2026-12-09-klimatet-ur-planeten.md` och
+`rapporter/2026-12-09-klimatet-pa-fyra-platser.md`. Regionens ET₀ med
+planetens klimat (1 448 mm mot 316 mm regn, kvot 0,22) och de lånade
+förvalens (1 398 mot 551) räknades för boken med världens egna metoder
+(figurskriptet 14-10, `varldar.py`); Köppens tröskel ur samma tal: 20 · 20,3 +
+140 = 546 mm (52 % av regnet faller oktober–mars, alltså varken sommar- eller
+vinterregn), ökengränsen 273.
+
+Källorna, med det som står om dem i `refs/README.md` (lästa när de fördes in
+i refs, inte granskade mot boken):
+
+- `paradise-2022` (ExoPlaSim): godtycklig landmask och topografi, slabhav om
+  50 m, T21 30–60 s per år på 8–32 trådar (s. 11). Bokens "about half a
+  minute on eight processors" är modellens egen mätning (35 s per år).
+- `weaver-2001` (UVic): energi- och fuktbalansmodellen använder "prescribed
+  present-day winds" (s. 361).
+- `sun-2006`: GCM:er ger lätt regn för ofta och kraftigt för sällan (s. 916).
+- `agnew-2000`: regional regression i Medelhavet; största höjden inom 100 km
+  i en riktning väger tyngre än latitud och kustavstånd (tabell 5, s. 119).
+- `new-2002`: CRU CL 2.0, redan i kapitlet.
+
+Ej belagt med källa i texten: att PlaSim kommer från Hamburg (utelämnat), och
+att GCM:er i allmänhet ger rätt mönster med bara land och höjd (bara modellens
+eget prov på jorden redovisas).
+
+Figurer: 13-1 (skorpan, `13-1-planeten.py`), 14-10 (omgjord: regionen med
+planetens klimat mot förvalen), 14-11 (regn och temperatur på planeten,
+`14-11-planetens-klimat.py`), öppningsbilden 13 ur webbklientens rymdvy
+(`tools/oppningsbild_13.sh`, 0526).

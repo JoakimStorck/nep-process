@@ -3,7 +3,8 @@
 # __init__, så att varken terräng eller dränering byggs; utan dränering är
 # orografin 1, alltså regnet före höjdens lyft, och läget är havsnivån.
 # Medel, amplitud och eftersläpning sätts ur klimat som världen sätter dem
-# när den skapas. Läses av 14-3, 14-10 och 15-12.
+# när den skapas. Läses av 14-3, 14-10 och 15-12. `planetens(lat, lon)` ger
+# planetens klimat på en plats för oppen6:s frö (0522–0524), som 14-10 läser.
 #
 # `klimatfaktor` är nedbrytningens klimat, f(T) · f(W), ur världens metod
 # `_nedbrytningens_klimat` på ett objekt som bara har de fält metoden läser:
@@ -20,9 +21,13 @@ import klimat
 from world import World, WorldParams, DYGN
 
 
-def varld(lat: float) -> World:
+def varld(lat: float, **over) -> World:
+    """`over` är WorldParams-fält, till exempel planetens klimat på en plats
+    (`klimat_planet.klimat_for_plats`), som världen då läser i stället för
+    förvalen: regnet, regndagarna, fuktigheten, temperaturen per månad och
+    kontinentaliteten."""
     w = World.__new__(World)
-    w.WP = WorldParams(latitud=lat)
+    w.WP = WorldParams(latitud=lat, **over)
     w.drainage = None
     w._oro = None
     k = w.WP.kontinentalitet
@@ -38,9 +43,9 @@ def modelltid(dag: float) -> float:
     return ((dag - klimat._VARDAGJAMNING_J) % 365.0) / 365.0 * 12.0
 
 
-def et0_och_regn_per_manad(lat: float):
+def et0_och_regn_per_manad(lat: float, **over):
     """ET₀ och regn i mm per kalendermånad, ur dygnsvärden mitt på dygnet."""
-    w = varld(lat)
+    w = varld(lat, **over)
     et0 = np.zeros(12)
     regn = np.zeros(12)
     for dag in range(365):
@@ -68,3 +73,13 @@ def klimatfaktor(T, W):
         drainage=SimpleNamespace(sea=np.zeros(n, dtype=bool)),
     )
     return World._nedbrytningens_klimat(w, np.arange(n))
+
+
+def planetens(lat: float, lon: float) -> dict:
+    """Planetens klimat på platsen, för frö 1 (scenarierna oppen6), som
+    WorldParams-fält."""
+    import klimat_planet
+    from scenario import Scenario
+    from stil import ROT
+    tp = Scenario.load(str(ROT / "scenarios" / "oppen6.yaml")).terrain
+    return klimat_planet.klimat_for_plats(tp, lat, lon)

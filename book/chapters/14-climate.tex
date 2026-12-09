@@ -3,23 +3,26 @@
 % the author into his own voice. Working notes appear as \note{...}.
 \openingimage{14}{The landscape under a low winter sun and a high summer sun, from the simulation.}
 \chapter{Climate}\label{ch:climate}
-\asof{0505}
+\asof{0526}
 
 The model's region lies at 30° north, on a planet that exists only as a
-description. Nothing there makes weather: no atmosphere, no ocean to store
-heat, no wind from elsewhere. Yet
+description. Nothing in a run makes weather: no atmosphere moves, no ocean
+stores heat, no wind arrives from elsewhere. Yet
 the plants in the region need sunlight that changes with the seasons,
 warmth that lags behind the sun, rain that comes on some days and not
 others, and an air that draws water out of the soil. All of this has to
-come from the one thing the model knows: where on the globe the region
-lies.
+come from where on the globe the region lies, and from what the rest of
+the globe looks like.
 
 This chapter shows how far a position takes you. The path of the sun turns
-out to be pure astronomy. Temperature and cloud can only be read off from
-measurements. Rain can hardly be predicted from a position at all. And the
+out to be pure astronomy. Temperature and cloud can be read off from
+measurements, because they depend mostly on the place itself. Rain cannot:
+it depends on the circulation of the whole planet's air, and to find it
+the model's planet was given a climate model of its own, run once before
+any simulation. And the
 force that lifts water back into the air is an energy budget, which a
 formula named after Howard Penman and John Monteith works out. Throughout,
-the model's climate is one value in time for the whole region, plus a
+the region's climate is one value in time for the whole region, plus a
 fixed correction for each cell's height. It is computed once per simulated
 day, even though the animals live in hours, so the air has no daily rhythm
 of its own.
@@ -185,14 +188,16 @@ those facing away: a north-facing slope of 45° gets very little direct sun
 even at the equinox \parencite[p.~172]{oke-1987}.
 
 \figscript{14-3}{The year's temperature against the radiation at the top of the
-atmosphere, at 48°\,N (a) and at the region's 30°\,N (b), each drawn from the
-year's least to its most. The air is warmest 1.0 and 0.8 of a month after the
+atmosphere, at 48°\,N (a) and at 30°\,N (b), by the fitted formula that a
+world without a planet still uses, each drawn from the year's least to its
+most. The air is warmest 1.0 and 0.8 of a month after the
 solstice. The radiation itself peaks a few days before the solstice, because
 the Earth is farthest from the sun in July.}
 
 \begin{inmodel}[Built]
-The temperature of the air in the model is a sine wave in time, and the
-temperature of a cell is that wave less the effect of its height:
+In a world without a planet, the temperature of the air is a sine wave in
+time, and the temperature of a cell is that wave less the effect of its
+height:
 \begin{equation}
   T = \bar T + A \sin\!\left(\frac{2\pi\,(t-\tau)}{12}\right) - \Gamma z,
 \end{equation}
@@ -208,15 +213,24 @@ cells. At 48° and sea level the model gives a mean of 10.9\,°C, a swing of
 12.2 degrees and a lag of 1.0 month, against the normals' 10.5, 12.1 and
 0.97.
 
-At the region's 30° north, the mean is 21.7\,°C, the swing 8.2 degrees and
-the lag 0.8 of a month (Figure~\ref{fig:14-3}). The working region has 57 metres of relief, so its
+The region on the planet takes its temperature from the planet's own
+climate instead (two sections on): twelve monthly values at sea level,
+joined by straight lines between the middle of each month, with the
+cell's height taken off as before. At the region they run from 15.3\,°C
+in January to 24.2 in August, a mean of 20.3 and a swing of 4.3 degrees,
+with the warmest month 0.9 of a month after the sun. The sine fitted to
+the stations would have given 21.7\,°C and a swing of 8.2
+(Figure~\ref{fig:14-3}): the region lies near a coast, and the sea damps
+its seasons. Its continentality is not set by hand but worked back from
+that swing through the fitted formula, and comes out at 0.21, a maritime
+climate. The working region has 57 metres of relief, so its
 hilltops are only about 0.4 degrees cooler than its valleys. The day's
-temperature range is fitted separately to the same normals. It gives the
+temperature range is fitted separately to the same normals, from the
+latitude and the continentality. It gives the
 coldest hour of the day, which brakes the plants' production on cold
 mornings (Chapter~\ref{ch:plants-and-light}), and feeds the evaporation.
 
-The liberties: continentality is a free setting, not derived from the
-distance to the sea. There is no daily cycle in the air, no difference
+The liberties: there is no daily cycle in the air, no difference
 between years and no weather. There is no soil temperature, so everything
 that reads temperature, decomposition and the germination of seeds
 included, reads the air's. There is
@@ -294,18 +308,23 @@ almost nothing about the next, and where the rain is confined to one
 season a poor season is a poor year \parencite{fatichi-2012}.
 
 \begin{inmodel}[Built]
-The model therefore does not derive rain from position. The yearly total
-is the world's own setting: 551 millimetres, the median of the normals for
-46--50° north at moderate continentality, from 4\,817 cells. Its season is
-twelve monthly shares from the same cells, with a peak in June, lows in
-March and October, and twice as much in the wettest month as in the
-driest (Figure~\ref{fig:14-6}). Each day it rains with a probability of 134 in 365, the median
-number of rain days for the same cells, and a rainy day brings the day's
-average divided by that probability: 3 to 6 millimetres, in line with the
-normals. The days are drawn independently from a weather seed of their own,
+The model therefore does not derive rain from position alone. The region
+takes its rain from the planet's climate (next section): a yearly total
+and twelve monthly shares. At the region that is 316 millimetres, with
+the most in October, 1.4 times the monthly mean, and less than the mean
+in every month from December to July. The number of rain days in each month follows
+from the month's rain, by a relation fitted to the Climatic Research
+Unit's normals: a wet month has more rain days, though not in
+proportion. The region gets 83 in a year. Each day it rains with that
+month's probability, and a rainy day brings the month's average divided
+by it. The days are drawn independently from a weather seed of their own,
 and the same weather falls over the whole region. Rain increases with a
 cell's height by 3.8 per cent per hundred metres, the mean of Dura's winter
 and summer values.
+
+A world without a planet keeps the older settings: 551 millimetres, the
+median of the normals for 46--50° north, from 4\,817 cells, with a peak
+in June (Figure~\ref{fig:14-6}) and 134 rain days.
 
 Rain once followed temperature, doubling with every ten degrees, with
 Clausius--Clapeyron as the justification. It gave a summer peak in July and
@@ -315,12 +334,10 @@ of the rain fell in the winter half of the year, when the air's demand is
 small, and was stored in the soil until spring. The flora grew by 60 to 90
 per cent, and the streams came back.
 
-The liberties are larger here than anywhere else in the climate. The rain,
-the rain days, the humidity and the wind (next section) are the defaults
-for 46--50° north, while the region at 30° takes its temperature and sun
-from there: it has central European rain under a subtropical sun. No
-scenario yet sets its rain for its own place.\note{the two positions are
-flagged in the model's documents as worth a decision} Rain days are
+The liberties are larger here than anywhere else in the climate. Until
+the planet had a climate of its own, the region at 30° had central
+European rain under a subtropical sun, with its peak in June, when the
+air is thirstiest. Rain days are
 independent of one another, where real rain is twice as likely after a wet
 day as after a dry one, and every rain day in a month brings the same
 amount. Half of the model's yearly rain therefore takes about sixty days
@@ -335,6 +352,143 @@ hill of fifty metres, where it makes a difference of about 2 per cent.
 \figplaceholder{14-6}{The season of rain: the median monthly profile of
 the Climatic Research Unit's normals against the older rule that followed
 temperature.}
+
+\section{A climate for a whole planet}
+
+Where on its own planet does the region's rain come from? The planet has
+no weather stations, so the question has to be turned around: what does a
+place need to know about its surroundings to know its climate? The answer
+was tried on the Earth before it was applied to the model.
+
+Nine local properties of a place were taken from nothing but a map of
+land and sea and the height of the ground: among them the latitude, the
+distance to the coast, the distance to the sea to the west and to the
+east, the height, the high ground upwind, and the relief. Each was set
+against the Climatic Research Unit's normals on 566\,268 land cells
+\parencite{new-2002}, fitting the relations on all continents but one and
+testing them on the one left out. Temperature passed. Latitude alone
+explains 87 per cent of the yearly mean on a continent the fit has not
+seen, and 72 per cent of the seasonal swing. Rain failed. For its yearly
+total, its season and its number of rain days, the same properties
+predicted worse than a single average would have done. Within one region
+such properties can work: in the Mediterranean the highest ground within
+a hundred kilometres in a given direction predicts the season's rain
+better than the latitude or the distance to the coast
+\parencite[table~5]{agnew-2000}. But the relations differ from one
+continent to the next, because what brings the rain is not on the local
+map. It is the march of the rain belt with the sun, the monsoon, the
+subtropical highs, an ocean upwind or a cold current along a western
+coast. Rain belongs to the circulation of the whole planet.
+
+The tools for a circulation are climate models. The simpler ones, which
+balance energy and moisture in the atmosphere without moving it, take
+their winds as given, from today's Earth \parencite[p.~361]{weaver-2001},
+and a planet that is not the Earth has no winds to give. What is needed
+is a general circulation model, a GCM: the equations of motion, heat and
+moisture of the atmosphere, solved on a grid around the globe, so that
+the winds arise from the sun, the turning of the planet and the
+arrangement of land and sea. The model chosen was ExoPlaSim, a version of
+the Planet Simulator extended to planets other than the Earth, which
+accepts any map of land and height \parencite{paradise-2022}. At its
+coarsest grid, called T21, of 32 rows of latitude by 64 of longitude,
+about 600 kilometres to a box at the equator, a simulated year takes
+about half a minute on eight processors. Its ocean is a slab fifty metres
+deep that stores heat but does not flow.
+
+\begin{inmodel}[Measured]
+The test was the Earth stripped to what a model planet has. ExoPlaSim was
+given only the Earth's map of land and its heights, with every other
+property of the real surface left at a uniform default, and run for sixty
+years. Against the normals in 498 land boxes, its yearly rain correlated
+with the real at 0.71 (on a logarithmic scale), and between 0.53 and 0.85
+continent by continent. The monthly profile of rain in a box matched the
+real with a median correlation of 0.74, and the wettest month fell within
+a month of the real one in 55 per cent of the boxes. Temperature
+correlated at 0.97 for the yearly mean and 0.94 for the swing. Given the
+Earth's real surface as well, the figures were almost the same. The
+pattern, in other words, comes from land, height and the sun.
+
+The levels were wrong. The tropics north of the equator were too dry, the
+middle latitudes 25 to 35 per cent too wet, the air 3.3 degrees too cold
+and the seasons 3.7 degrees too strong. These errors were corrected by
+straight lines from the climate model's own output to the normals: for
+the logarithm of the rain, the temperature, its swing and the humidity.
+Fitted on three continents and tested on the fourth, the corrected model
+explains 48 to 58 per cent of the variation in yearly rain, 91 per cent
+of the yearly mean temperature and 86 per cent of the swing. The
+correction reads only what the climate model produced, not the Earth's
+geography, so it can be applied to a planet that is not the Earth. It is
+a calibration against the Earth all the same, and is marked as one.
+\end{inmodel}
+
+\begin{inmodel}[Built]
+The model's planet gets its climate once for each terrain seed. The
+planet's land and height are laid on the climate model's grid, ExoPlaSim
+runs for sixty years, and the mean of the last twenty, month by month, is
+stored as a file with the model. A run reads the file and nothing else; a
+region on a planet without one cannot be run. From the stored climate a
+region takes what its world needs, interpolated between the four nearest
+boxes and corrected: the yearly rain and its season, the humidity, and
+the temperature month by month. The rain days are reckoned from the
+monthly rain instead of taken from the climate model, because climate
+models make light rain far too often and heavy rain too seldom
+\parencite[p.~916]{sun-2006}. The day's range and the sunshine still come
+from the fits to the stations, now driven by the continentality worked
+back from the climate model's swing, because the climate model did not
+predict them. The wind is still the default, for the same reason.
+
+The planet of seed 1 has a wet belt along the equator and dry belts on
+either side, and the interior of its largest continent, between 20 and
+40° south, is desert (Figure~\ref{fig:14-11}). The region lies on the
+northern tip of a smaller continent, about 220 kilometres from the
+coast, and gets 316 millimetres a year, most of it in autumn: a
+semi-arid coastal climate with its rain in the cool half of the year.
+
+Moved to other places on the same planet, the same region becomes another
+world. Four places were run for ten years without animals
+(Table~\ref{tab:14-places}). Where rain was ample, the plants transpired
+a third of the water that came in and water seldom limited their growth;
+at the region they transpired 7 per cent, and water limited them almost
+everywhere. Across the four places the climate spread the water coming
+in fivefold and the plants' mass threefold.
+
+The liberties: the climate is the same every year; there is no year of
+drought and no change of climate, and the plants do not act back on the
+air. The climate model's grid is coarse, so a region inherits the
+climate of a box six hundred kilometres across, and the region's own hills
+make no rain shadows. And the climate model does not repeat itself bit
+for bit: run twice, the same planet gives the region 316 or 302
+millimetres. The stored file, not the climate model, is the model's
+climate.
+\end{inmodel}
+
+\begin{table}[tbp]\centering\footnotesize
+\caption{The same region at four places on the planet of seed 1, ten years
+without animals, means over years 5--10. ``Water in'' is the rain that
+reaches the region's ground, in millions of cell-millimetres a year. The
+last row is the share of the plants' growth for which water, rather than
+light or nutrients, set the limit.}\label{tab:14-places}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & tropics & ocean side & south & region \\
+ & 2.8°\,N & 41.5°\,N & 41.5°\,S & 30°\,N \\
+\midrule
+rain (mm a year) & 2\,003 & 1\,063 & 807 & 316 \\
+mean temperature (°C) & 24.6 & 11.0 & 11.2 & 20.3 \\
+water in & 113 & 58 & 47 & 22 \\
+transpired (\% of water in) & 37 & 32 & 34 & 7 \\
+plants (million kg) & 3.03 & 2.44 & 2.14 & 1.00 \\
+water set the limit & 0.05 & 0.04 & 0.09 & 0.86 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\figscriptwide{14-11}{The climate of the planet of seed 1, as a region at
+each place would get it: (a) the yearly rain before any lift by hills,
+and (b) the yearly mean temperature at the height of the ground, from the
+climate model corrected against the Earth. The sea is grey: the
+correction was fitted on land. The filled circle is the region; the open
+circles are the three other places of Table~\ref{tab:14-places}.}
 
 \section{The thirst of the air}
 
@@ -409,13 +563,20 @@ type is hot desert, with 14 per cent
 \parencite[p.~1642]{peel-2007}.
 
 \begin{inmodel}[Measured]
-Put through Köppen's rules, the model's present world is a hot steppe. Its
-yearly mean is 21.7\,°C, which sets the threshold for a dry climate at 574
-millimetres for rain spread over the year; the model's rain is 551. The
-margin is 23 millimetres. With that much more rain the same world would be
-classed as humid subtropical, the climate of Houston, which has the
-model's temperatures and 1\,317 millimetres. By the aridity index it is
-semi-arid, 551 against about 1\,400, a ratio of 0.39.
+Put through Köppen's rules, the region on its planet is a hot steppe. Its
+yearly mean is 20.3\,°C, and its rain comes neither mostly in summer nor
+mostly in winter (52 per cent falls from October to March), which sets
+the threshold for a dry climate at 546 millimetres; the region's rain is
+316. Half the threshold, 273, divides steppe from desert, and the region
+lies 43 millimetres above it. By the aridity index it is semi-arid, 316
+against 1\,448, a ratio of 0.22, close to the line at 0.20 below which
+the land counts as arid.
+
+The world it had before, at the same latitude with its rain borrowed from
+central Europe, was also a hot steppe, but at the other edge of the
+class: its 551 millimetres lay only 23 below the threshold of 574 for a
+humid climate, the climate of Houston, which has the model's temperatures
+and 1\,317 millimetres. Its aridity index was 0.39.
 
 The older world at 48°\,N sits on another boundary. Its coldest month is
 just below freezing, which makes it a continental climate with a hot
@@ -423,10 +584,11 @@ summer by the modern rules and a temperate one by Köppen's own, which put
 the line at three degrees of frost \parencite{kottek-2006}. Its aridity
 index is 0.65, exactly where dryland ends.
 
-Neither world was chosen for its class. They were worked out for this
-book, and the result is a caution: a climate assembled from a latitude and
-a borrowed rain can land on a boundary where a small change in one number
-gives it another name.
+None of these worlds was chosen for its class. They were worked out for
+this book, and the result is a caution: a climate assembled from a
+latitude and a borrowed rain can land on a boundary where a small change
+in one number gives it another name. The planet's own climate moved the
+region from one edge of the steppe to the other.
 \end{inmodel}
 
 \figplaceholder{14-9}{Penman--Monteith as an energy budget: radiation in,
@@ -436,9 +598,11 @@ heat to the ground, vapour out, and the wind carrying it away.}
 The model computes ET$_0$ by the FAO equation once per day for the whole
 region. The temperature is the day's mean, with the highest and lowest
 from the fitted daily range. The humidity is a relative humidity for each
-calendar month, 65 to 86 per cent, and the wind a monthly value of 3.0 to
-4.1 metres per second at ten metres, converted to two, both from the
-Climatic Research Unit's normals. The radiation is Ångström's,
+calendar month, which on the planet comes from its climate model: 57 to
+70 per cent at the region, lowest in June and July. The wind is a monthly
+value of 3.0 to 4.1 metres per second at ten metres, converted to two,
+from the Climatic Research Unit's normals for 46--50° north. The
+radiation is Ångström's,
 and the air pressure follows the height.
 
 ET$_0$ is read by the evaporation from bare soil and from lakes, by the
@@ -449,35 +613,46 @@ production also reads the vapour pressure deficit from the same humidity.
 At 48° north the model's climate gives 849 millimetres a year. Fed with
 the Climatic Research Unit's own temperature and humidity for the place,
 the formula gives 736; the difference came mostly from an autumn that was
-too warm. At 30° north, with the same humidity and wind, the model's
-region has about 1\,400 millimetres of thirst against 551 of rain: two and a
-half times as much (Figure~\ref{fig:14-10}).
+too warm. At the region the air's thirst is 1\,448 millimetres a year
+against 316 of rain, more than four and a half times as much. The rain
+comes in autumn, after the thirst has passed its peak in May and June
+(Figure~\ref{fig:14-10}). With the borrowed climate it was 1\,398
+against 551, and the most rain fell in June, when the air was near its thirstiest.
 
 Evaporation was once a calibrated constant times a temperature factor.
 When ET$_0$ replaced it, the potential evaporation from bare soil came to
 about 1\,000 millimetres against 530 of rain, and the flora starved until
 the price of water was derived from ET$_0$ as well.
 
-The liberties: humidity and wind are the defaults for 46--50° north, even
-at 30°. ET$_0$ is one number for the region; neither height, slope nor
+The liberties: the wind is the default for 46--50° north, wherever the
+region lies. ET$_0$ is one number for the region; neither height, slope nor
 shade changes it. The fitted daily range knows nothing of dryness or
 height, which govern it most. And the vapour pressure deficit used for
 production is computed from the day's mean temperature, while the source
 uses the mean of the daylight hours, which is higher.
 \end{inmodel}
 
-\figscript{14-10}{ET$_0$ and rain month by month at 30° and 48° north:
-when the air is thirstiest. Both worlds have the same rain, humidity and
-wind; only the sun and the temperature differ.}
+\figscript{14-10}{ET$_0$ and rain month by month at the region, 30° north
+on the planet of seed 1: with the planet's own climate, and with the
+climate borrowed from 46--50° north that the region had before. The wind
+is the same in both.}
 
-\section*{A position and its borrowings}
+\section*{A position on a planet}
 
 The model's climate is a boundary condition: everything that comes from
-beyond the region's edge, summed up in a latitude and one number for the
-nearness of the sea. The sun follows from the latitude exactly; the
-temperature and the clouds follow from fits to the world's weather
-stations. The rain, the humidity and the wind are borrowed from a place
-eighteen degrees further north. That last borrowing is the largest
-liberty in the model's world, and it shows: an air two and a half times
-thirstier than its rain, and a climate that Köppen would have called a hot
-steppe, where the rain was measured over the meadows of central Europe.
+beyond the region's edge. For a long time it was summed up in a latitude
+and one number for the nearness of the sea, and the rain, the humidity
+and the wind were borrowed from a place eighteen degrees further north.
+Now the region's position is a place on a planet with continents and
+oceans of its own, and its climate is the one that planet's circulation
+gives it. The sun still follows from the latitude exactly, and the clouds
+and the day's range from fits to the world's weather stations. The rain,
+its season, the humidity and the temperature come from a climate model
+run once for the whole planet and corrected against the Earth. Only the
+wind is still borrowed.
+
+The change was larger than any other in the model's world. The same
+region at the same latitude went from 551 millimetres of rain with a peak
+in June to 316 with a peak in October, and its plants from more than
+three million kilograms to one. Nothing in the region changed; the rest
+of the planet did.
