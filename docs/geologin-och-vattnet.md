@@ -1134,6 +1134,38 @@ geologiska (jordbildning, krypning, tusentals år) som bara kan sättas vid
 start, och den biologiska (humus, näringsinnehåll, år till sekler) som kan
 vara dynamisk under en körning.
 
+**Inriktningen 9 december (användaren, 0527).** Jordmånen slumpas inte ut;
+den uppstår. Vissa förlopp går inte att efterlikna, eftersom de är mycket
+långa: modermaterialet, vittringen, och istidernas morän och lössjord. Det
+översta lagret formas däremot av den nedbrutna förnan och beror på fukten
+och växtligheten.
+
+Det stämmer med de två tidsskalorna ovan och ger förslaget en riktning:
+- **Jordarten (texturen, och därmed vattenkurvan i 7.11) härleds vid
+  start** ur det modellen vet:
+  - reliefen och dräneringen: katenan, med grövre jord på krön och finare
+    i dalbottnar;
+  - planetens klimat (geologin 3.1): vittringens djup och lerhalt;
+  - ett modermaterial, tills vidare ett och detsamma.
+
+  Det svarar också på frågan i 7.8, att platsen behöver en grovkornig
+  egenskap ur något annat än cellens krökning.
+- **Ytjordens humus är tillstånd under körningen.** Den byggs ur förnan
+  och bryts ned efter fukt och värme (7.5, P4), och vattnet blir dess
+  läsare: humusen höjer jordens vattenhållning. Andra faktorer kan också
+  forma ytjorden, till exempel djurens omblandning och erosion och
+  avlagring längs sluttningen.
+
+*Inget är beslutat utöver inriktningen.* Först görs en källsökning:
+- de jordbildande faktorerna (klimat, organismer, relief, modermaterial,
+  tid; Jenny 1941, inte läst);
+- katenan;
+- humusens verkan på vattenhållningen och hur stor den är;
+- pedotransferfunktioner med organiskt material.
+
+Därefter läggs ett förslag fram här, som ersätter vägen genom Heimsath i
+7.2–7.8 (TODO avsnitt 0, tråd 3).
+
 ### 7.1 Enheter först
 
 Allt vatten i **millimeter vattenpelare** (1 mm över en cell om 100 m² är

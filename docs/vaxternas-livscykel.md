@@ -3825,6 +3825,29 @@ olika delar av klotet. Förslaget blev:
 utvecklingscykel, med några korta körningar utan fauna och befintlig kod
 innan något mer byggs. 9a–9c och 9e–9f väntar.
 
+**Efter P14 (9 december, 0527).** 9d är byggt (0522–0524), och de fyra
+platserna i 0525 saknade den blandade säsongen (tabellen i 10.12).
+- *9f, beslutat (användaren 9 december):* platserna fördelas om så att de
+  representerar olika klimattyper. Det blir fem platser på frö 1:s planet:
+  fuktig tropik, säsongstorr tropik eller monsun, medelhavsklimat,
+  tempererat havsnära och stäpp (oppen6). Klimattypen kontrolleras med
+  Köppens ordning innan platserna låses.
+- *9c, inriktning (användaren 9 december):* hela roten arbetar, så Ψ ska
+  vara vägt efter rötterna och inte tas ur det fuktigaste lagret.
+  - **Förslaget** är att vikten blir uttaget per lager, alltså Feddes
+    `rotandel · α_k`. Lagren är parallella ledningar, och den torra jorden
+    leder dåligt. Ett rakt rotvägt medel av Ψ skulle domineras av ett
+    uttorkat lager med många rötter, fast vattnet kommer ur det fuktiga.
+    Uttagsvikten hamnar mellan Ψ_max och Ψ_med.
+  - När plantan inte transpirerar faller vikten tillbaka på `rotandel ·
+    α_k`.
+  - Resonemanget följer de hydrauliska modellerna för rotupptag. Ingen
+    sådan källa är läst i fulltext.
+  - Beslutet tas med mätningen nedan.
+- **Mätningen före 9a och 9c:** Ψ per planta på de fem platserna med tre
+  mått (Ψ_max, rotandelsvägt, uttagsvägt), tio år utan fauna, med sonden
+  från 0525 (TODO avsnitt 0, tråd 1).
+
 #### Ordning (TODO.md P13)
 
 1. **J1 jordtabellen** (geologin 7.11): en enda jordart med dagens tal.

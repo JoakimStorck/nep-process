@@ -2952,6 +2952,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0524~~ | temperaturen per månad och kontinentaliteten ur planeten på den öppna regionen, k inte längre i scenariot: oppen6 20,3 ± 4,3 °C (sinusen 21,7 ± 8,2), k 0,21; floran 1,00 Mkg (+19 %), transpirationen +25 %, Ψ oförändrad | P14, dynamik | **klart**, se nedan |
 | ~~0525~~ | klimatet på fyra platser på planeten mätt (tropik, hav, syd, oppen6): massan 1,0–3,0 Mkg, vattnet satte gränsen 0,04–0,86; plantdygn över −0,2 MPa 85–92 % där det är vått, 3 % vid oppen6 | P14, mätning | **klart**, se nedan |
 | ~~0526~~ | planeten från rymden i webbklienten: hela klotets höjd ur skorpan och klimatet för en region i varje T21-nod (`planetkarta.py`, `GET /planet.bin`), strålföljt genom samma luft som himlen; lagren natur, relief, regn och temperatur; P eller över 30 km | bilden, verktyg | **klart**, se nedan — bitlik |
+| ~~0527~~ | arbetsplanen omordnad efter P14 (TODO avsnitt 0): vattensignalen för blomningen, rötterna, jordmånen; 9f beslutat (platser efter klimattyp), 9c:s inriktning (rotvägt, förslaget uttagsvägt), jordmånens inriktning (uppstår ur relief, klimat och förna); frö 1 står kvar | plan, P13, P7 | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3178,6 +3179,43 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Arbetsplanen efter P14: vattnet, rötterna och jordmånen (0527)
+
+Användaren 9 december: många trådar löper samtidigt efter P14 och
+planeten, och de ska ordnas så att arbetet kan fortsätta systematiskt. Det
+gäller planeten, boken, blomningens vattensignal, plantans Ψ, rötterna och
+jordmånen. Ingen kod och ingen körning.
+
+**Ordningen** (TODO avsnitt 0):
+1. Vattensignalen för blomningen: först mätningen på fem klimattyper med
+   tre mått på Ψ, sedan beslut 9c och 9a, sedan bygget B2.
+2. Rötterna: beslut 11 och 12, därefter medelfälten.
+3. Jordmånen: källsökning, förslag, beslut och bygge.
+4. En milstolpe efter tråd 1, *förslag*: floran 150 år på fem klimattyper.
+5. Övriga paket i oförändrad ordning.
+
+Tråd 2 och 3 kan byta plats.
+
+**Besluten och inriktningarna** (användaren 9 december):
+- **Planeten:** frö 1 står kvar. Frö 1–5 jämfördes
+  (`runs/planeter-fro1-5/`, utanför git). Landandelen är densamma (29 %,
+  den hypsografiska kurvan), och bara landets fördelning skiljer. Frö 3
+  har 77 % av landet i norr, de andra 26–46 %. Platser med jämförbara
+  förhållanden blir lika, så ett byte tillför inte nog nu.
+- **9f, beslutat:** platserna fördelas om efter klimattyp (floran 10.13
+  del 5). En grov Köppensortering av frö 1:s T21-rutor visar att alla
+  typer finns: fuktig tropik i 55 rutor, monsun och säsongstorr tropik,
+  medelhavsklimat i omkring tio rutor, och tempererat i 217. Sorteringen
+  prövade tropikerna före den torra klassen och ska göras om.
+- **9c, inriktning:** hela roten arbetar, så Ψ ska vara vägt efter
+  rötterna. Förslaget är att vikten blir uttaget per lager, eftersom ett
+  rakt medel av Ψ domineras av det torraste lagret. Ingen källa är läst i
+  fulltext för det.
+- **Jordmånen, inriktning:** den slumpas inte ut utan uppstår. Jordarten
+  härleds vid start ur relief, klimat och ett modermaterial. Ytjordens
+  humus är tillstånd ur förnan, med vattnet som läsare (geologin 7). Först
+  görs en källsökning.
 
 ### Planeten från rymden i webbklienten (0526)
 

@@ -8,6 +8,69 @@ annat. Historiken, med vad som gjorts, varför och vad det mätte, står i
 
 ---
 
+## 0. Ordningen framåt (9 december, efter P14)
+
+*Omplanerat 9 december (0527).* Efter P14 löper flera trådar samtidigt.
+De tas i den här ordningen, och bara en tråd i taget byggs. Källor till en
+senare tråd får läsas medan en tidigare byggs. Paketen nedan (avsnitt 3)
+bär detaljerna; här står bara ordningen.
+
+1. **Vattensignalen för blomningen** (P13 punkt 8, beslut 9; floran 10.13
+   del 5). Frågan som startade P14.
+   1. **Mätning, ingen dynamik:** Ψ per planta på fem platser på frö 1:s
+      planet, en per klimattyp (9f, *beslutat 9 december*):
+      - fuktig tropik;
+      - säsongstorr tropik eller monsun;
+      - medelhavsklimat;
+      - tempererat havsnära;
+      - stäpp (oppen6).
+
+      Klimattypen kontrolleras med Köppens ordning (torrt först) innan
+      platserna låses. Tre mått på Ψ: det fuktigaste rotlagret, det
+      rotandelsvägda och det uttagsvägda (Feddes uttag per lager som vikt).
+      Tio år utan fauna per plats, med sonden från 0525.
+   2. **Beslut 9c** (vilket Ψ plantan känner) och **9a** (signalen), med
+      mätningen som underlag.
+   3. **Bygget B2**, en dynamikändring, prövad på de fem platserna.
+   4. 9e (kortdag, vernalisering) senare, när källor är lästa.
+2. **Rötterna** (P13 punkt 7, floran 10.12):
+   - beslut 11, rotareans form;
+   - beslut 12, rotmassans roll för vattnet;
+   - därefter medelfälten för vattnet och näringen.
+
+   Beslut 12 ändrar hur uttaget fördelas på lagren och därmed vikterna i
+   9c:s uttagsvägda mått. Måttet står kvar som definition.
+3. **Jordmånen** (ny tråd; geologin 7, "Inriktningen 9 december"). Den
+   samlar beslut 5 (jordarten), beslutet om jordmodellens form efter
+   Heimsath (P7) och humusen i P4.
+   1. **Källsökning**, som får göras medan tråd 1 och 2 byggs. Ämnen:
+      - de jordbildande faktorerna;
+      - katenan;
+      - humusens verkan på vattenhållningen;
+      - pedotransferfunktioner med organiskt material.
+   2. **Förslag** i geologin 7:
+      - jordarten vid start härledd ur relief och klimat, med ett
+        modermaterial;
+      - ytjordens humus som tillstånd, med vattnet som läsare.
+   3. **Beslut**, sedan bygget i steg.
+
+   Tråd 2 och 3 kan byta plats. Användarens ordning den 8 december var
+   beslut 9, sedan 11 och 12; jordmånen fanns inte med då.
+4. **Milstolpe efter tråd 1:** floran i 150 år på de fem klimattyperna,
+   som rapport (avsnitt 2). Blomningens säsong ska uppstå olika ur samma
+   mekanism. *Förslag*, tas upp när B2 är byggt.
+5. **Därefter, i oförändrad ordning:** P1 (jämviktsdrivaren, beslut i
+   avsnitt 4), P5 faunans reglering, P12 kärnan, P6 florans strategier, P8
+   skala, P9 bilden och P11 landskapet.
+   - Körtiden har ökat 54 % sedan 0515 och är inte profilerad. Den
+     profileras före nästa långkörning.
+
+*Planeten:* frö 1 står kvar (användaren 9 december). Frö 1–5 jämfördes
+(`runs/planeter-fro1-5/`). Bara landets fördelning skiljer, och platser med
+jämförbara förhållanden blir lika. Planetperspektivet räcker för nu.
+
+---
+
 ## 1. Läget efter milstolpe M0 (30 november, 0274)
 
 **Floran** har verkliga proportioner och en ljusbudget med källor:
@@ -902,7 +965,9 @@ bygg.
    85–94 % på hösten och vintern, 8–16 % på sommaren.
 8. **B2 blomningens signal och väntans kostnad** (floran 10.13 del 5,
    beslut 9). Källorna lästa i 0508 (`refs/README.md` avsnitt 19).
-   Mätningen finns (0517); väntar på beslut 9.
+   Mätningarna finns (0517, 0525). 9f är *beslutat 9 december*: platserna
+   väljs efter klimattyp. Nästa steg är mätningen på fem klimattyper med
+   tre mått på Ψ (avsnitt 0, tråd 1), därefter 9c och 9a.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 ### P14. Klimatet följer världens plats (geologin 3, floran 10.13 del 5 beslut 9d)
@@ -948,7 +1013,13 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
    `rapporter/2026-12-09-klimatet-pa-fyra-platser.md`). Plantdygnen över
    −0,2 MPa är 85–92 % på de tre våta platserna och 3 % vid oppen6. Ingen
    plats har den blandade säsongen från 0517. **P14 är klart.** Nästa steg
-   är beslut 9, sedan 11 och 12.
+   är beslut 9, sedan 11 och 12 (avsnitt 0).
+4. ~~**Planeten från rymden**~~ i webbklienten (0526). Frö 1 står kvar
+   efter jämförelsen med frö 2–5 (avsnitt 0).
+   *Parkerat:*
+   - GCM:en är inte bitvis reproducerbar;
+   - vinden är förvalet;
+   - T21 ger en region klimatet från en ruta på 600 km.
 
 ---
 
@@ -957,7 +1028,7 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
 | beslut | paket | var det står |
 |---|---|---|
 | granskningens åtgärdslista: H0–H6 klara (0282–0286), 0281 avvisad; H7–H11 i P4 (skissat i geologin 7.10, bygget godkänt 1 december); H12 har källa (Reich 2008) | alla | `rapporter/2026-11-30-heuristik-granskning.md` |
-| jordmodellens form efter att Heimsath föll | P7 | geologin 7.8 |
+| jordmodellens form efter att Heimsath föll: inriktningen 9 december är att jordmånen uppstår ur relief, klimat och förna och inte slumpas ut; förslaget kommer efter källsökningen (avsnitt 0, tråd 3) | P7, P4 | geologin 7 |
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
@@ -965,7 +1036,7 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin (P13), kvar: (5) jordarten: dagens tal eller ur kurvan, vilka jordarter; (9) blomningens signal, omarbetad för många världar (9a–9f, floran 10.13 del 5), 9d först som P14; (11) rotareans form och (12) rotmassans roll för vattnet utreds, förslagen läggs fram (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 "Arraydesignen", 10.12 |
+| fenologin (P13), kvar: (5) jordarten, nu i tråd 3 (avsnitt 0); (9) blomningens signal: 9d byggt (P14), 9f beslutat 9 december (platser efter klimattyp), 9c (användaren: hela roten arbetar, rotvägt; förslaget är uttagsvägt) och 9a tas med mätningen i tråd 1, 9e senare; (11) rotareans form och (12) rotmassans roll för vattnet utreds, förslagen läggs fram (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 del 5, 10.12 |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---
