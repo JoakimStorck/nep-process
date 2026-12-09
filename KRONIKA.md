@@ -2953,6 +2953,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0525~~ | klimatet på fyra platser på planeten mätt (tropik, hav, syd, oppen6): massan 1,0–3,0 Mkg, vattnet satte gränsen 0,04–0,86; plantdygn över −0,2 MPa 85–92 % där det är vått, 3 % vid oppen6 | P14, mätning | **klart**, se nedan |
 | ~~0526~~ | planeten från rymden i webbklienten: hela klotets höjd ur skorpan och klimatet för en region i varje T21-nod (`planetkarta.py`, `GET /planet.bin`), strålföljt genom samma luft som himlen; lagren natur, relief, regn och temperatur; P eller över 30 km | bilden, verktyg | **klart**, se nedan — bitlik |
 | ~~0527~~ | arbetsplanen omordnad efter P14 (TODO avsnitt 0): vattensignalen för blomningen, rötterna, jordmånen; 9f beslutat (platser efter klimattyp), 9c:s inriktning (rotvägt, förslaget uttagsvägt), jordmånens inriktning (uppstår ur relief, klimat och förna); frö 1 står kvar | plan, P13, P7 | **klart**, se nedan |
+| ~~0528~~ | Ψ per planta på fem klimattyper mätt (Af, Aw, Csa, Cfb, BSh på frö 1:s planet) med fyra mått: Borcherts villkor utlöses i början av regntiden i Aw och Csa (2,2–2,8 per planta och år, Ψ_utt, S −0,5), efter oktoberregnen i stäppen (1,2), sällan i Af och Cfb (0,6–0,7); Ψ_utt följer Ψ_max, Ψ_rot domineras av den torra ytan | P13, mätning | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3179,6 +3180,51 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Ψ per planta på fem klimattyper (0528)
+
+Tråd 1 steg 1 i TODO avsnitt 0, och underlaget för beslut 9c och 9a.
+Instrument, ingen dynamik. Tabellerna står i floran 10.12, "Mätning: Ψ per
+planta på fem klimattyper".
+
+**Metod.**
+- Platserna är klassade med Köppens ordning, med den torra klassen först:
+  - Af, 2,8° N 355,4° Ö;
+  - Aw, 13,8° N 95,6° Ö;
+  - Csa, 36,0° S 275,6° Ö;
+  - Cfb, 41,5° N 275,6° Ö;
+  - BSh, oppen6.
+- `oppen6-256-utan-fauna` på varje plats, kod 0527, tio år, medel över
+  år 5–10 (`runs/p13-r3/`, utanför git).
+- Sonden bygger på 0525:s. Den lägger till det raka rotvägda medlet av Ψ
+  (Ψ_rot), det uttagsvägda (Ψ_utt, med vikten rotandel gånger markpassets
+  α per lager) och Borcherts villkor per planta, med S = −0,5 och −1,0
+  MPa.
+- Fem körningar parallellt tog 8–12 minuter.
+
+**Utfallet** (Ψ_utt, S = −0,5):
+- **Aw:** 2,75 utlösningar per planta och år, 45–50 % av plantorna i
+  april–maj, när regntiden börjar.
+- **Csa:** 2,18 per planta och år, 55–59 % i februari–mars, vid höstens
+  första regn på södra halvklotet.
+- **BSh:** 1,18 per planta och år, 37 % i oktober.
+- **Af och Cfb:** 0,6–0,7 per planta och år, spritt.
+
+Ψ_utt följer Ψ_max i tid och nästan i nivå. Ψ_rot hamnar under
+vissningsgränsen i stäppen (−2,5 MPa i median), eftersom ytans Ψ når −46
+MPa. Där försvinner utlösningen, och i Af ger ytans korta torka tre per
+år. S avgör hur många utlösningar det blir, inte när de kommer.
+
+**Följd.** Den blandade säsongen som saknades på 0525:s platser finns i
+Aw och Csa, de två klimattyper som då inte prövades. V1 ger där Borcherts
+mönster. Mätningen talar för Ψ_utt i 9c och mot ett rakt medel av Ψ.
+
+**Förbehåll:**
+- En körning och ett frö per plats.
+- En jordart.
+- Ingen fauna.
+- Groddplantorna räknas med.
+- Plantans Ψ är jämvikten med jorden, utan eget förråd.
 
 ### Arbetsplanen efter P14: vattnet, rötterna och jordmånen (0527)
 

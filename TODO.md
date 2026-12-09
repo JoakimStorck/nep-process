@@ -17,8 +17,12 @@ bär detaljerna; här står bara ordningen.
 
 1. **Vattensignalen för blomningen** (P13 punkt 8, beslut 9; floran 10.13
    del 5). Frågan som startade P14.
-   1. **Mätning, ingen dynamik:** Ψ per planta på fem platser på frö 1:s
-      planet, en per klimattyp (9f, *beslutat 9 december*):
+   1. ~~**Mätning, ingen dynamik**~~: *mätt i 0528* (floran 10.12,
+      "fem klimattyper"). V1 utlöses i början av regntiden i Aw och Csa
+      och efter oktoberregnen i stäppen; i Af och Cfb är den sällsynt.
+      Ψ_utt följer Ψ_max, och Ψ_rot domineras av den torra ytan.
+      Ψ per planta på fem platser på frö 1:s planet, en per klimattyp
+      (9f, *beslutat 9 december*):
       - fuktig tropik;
       - säsongstorr tropik eller monsun;
       - medelhavsklimat;
@@ -966,8 +970,8 @@ bygg.
 8. **B2 blomningens signal och väntans kostnad** (floran 10.13 del 5,
    beslut 9). Källorna lästa i 0508 (`refs/README.md` avsnitt 19).
    Mätningarna finns (0517, 0525). 9f är *beslutat 9 december*: platserna
-   väljs efter klimattyp. Nästa steg är mätningen på fem klimattyper med
-   tre mått på Ψ (avsnitt 0, tråd 1), därefter 9c och 9a.
+   väljs efter klimattyp. Mätningen på fem klimattyper är gjord i 0528
+   (avsnitt 0, tråd 1). Nästa steg är besluten 9c och 9a.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 ### P14. Klimatet följer världens plats (geologin 3, floran 10.13 del 5 beslut 9d)

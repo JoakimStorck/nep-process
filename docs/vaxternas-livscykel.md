@@ -3114,6 +3114,82 @@ finns inte på någon av de fyra platserna. Där det är vått ligger plantan ö
 som kräver stress och sedan återfuktning (V1) skulle sällan utlösas på någon
 av dem. Syd, med sommartorka i rotzonen (−0,22 MPa), ligger närmast.
 
+#### Mätning: Ψ per planta på fem klimattyper — *Mätt* (9 december, 0528)
+
+Underlaget för 9c och 9a (TODO avsnitt 0, tråd 1). Fem platser på frö 1:s
+planet, klassade med Köppens ordning med den torra klassen först. Kod 0527,
+tio år utan fauna, medel över år 5–10. Sonden `runs/p13-r3/psi.py` och
+analysen `analys.py` ligger utanför git.
+
+| plats | klass | regn, temperatur |
+|---|---|---|
+| 2,8° N 355,4° Ö | Af | 2 003 mm, 24,6 °C |
+| 13,8° N 95,6° Ö | Aw | 1 189 mm, torraste månaden 39 mm, våtast 193 |
+| 36,0° S 275,6° Ö | Csa | 479 mm, 16,8 °C, torr sommar |
+| 41,5° N 275,6° Ö | Cfb | 1 063 mm, 11,0 °C |
+| 30° N 8,5° Ö (oppen6) | BSh | 316 mm, 20,3 °C |
+
+**Fyra mått på plantans Ψ**, varje dygn och per planta:
+- **Ψ_max:** det fuktigaste lagret plantan har rötter i.
+- **Ψ_med:** Ψ ur rotandelsvägt relativt vatteninnehåll, som i 0517.
+- **Ψ_rot:** rakt rotandelsvägt medel av Ψ.
+- **Ψ_utt:** uttagsvägt medel. Vikten är `f_k · α_k`, där α_k är
+  markpassets stressfaktor per lager, alltså plantans uttag ur lagret vid
+  given efterfrågan.
+
+**Borcherts villkor (V1):** en planta är stressad när Ψ ligger under S, och
+utlöst när den sedan stiger över −0,2 MPa. Efter en utlösning kan den
+stressas på nytt. Mätt för S = −0,5 och −1,0 MPa.
+
+Andel plantdygn över −0,2 MPa, och utlösningar per planta och år med
+S = −0,5 (−1,0 inom parentes):
+
+| | Af | Aw | Csa | Cfb | BSh |
+|---|---|---|---|---|---|
+| över −0,2, Ψ_max | 85 % | 73 % | 58 % | 89 % | 4 % |
+| över −0,2, Ψ_utt | 84 % | 61 % | 51 % | 89 % | 3 % |
+| över −0,2, Ψ_rot | 79 % | 40 % | 22 % | 86 % | 0 |
+| utlösningar, Ψ_max | 0,81 (0,50) | 3,51 (1,56) | 2,30 (1,66) | 0,59 (0,43) | 1,20 (0,94) |
+| utlösningar, Ψ_utt | 0,71 (0,49) | 2,75 (1,44) | 2,18 (1,55) | 0,59 (0,43) | 1,18 (0,92) |
+| utlösningar, Ψ_rot | 3,02 (1,69) | 2,24 (1,65) | 1,59 (1,25) | 0,67 (0,32) | 0,01 (0,01) |
+
+**När utlösningarna kommer.** Andel plantor som utlöses i en månad, med
+Ψ_utt och S = −0,5. Månad 0 är vårdagjämningen i mars.
+- **Aw:** 45–50 % i månad 1–2, alltså april–maj, i början av regntiden.
+- **Csa:** 55–59 % i månad 0–1 och 32 % i månad 11, alltså februari–april,
+  vid höstens första regn på södra halvklotet.
+- **BSh:** 37 % i månad 7, oktober, när regnet toppar.
+- **Af och Cfb:** högst 12 % i någon månad, spritt.
+
+**Vad mätningen visar:**
+- **Den blandade säsongen finns i Aw och Csa.** Där är plantan stressad
+  under torrtiden och återfuktas när regnet kommer. V1 utlöses då i
+  början av regntiden hos de flesta plantorna, och det är det mönster
+  Borchert beskriver.
+- **Även stäppen får en utlösning.** Plantan ligger vid
+  vissningsgränsen nästan hela året, och oktoberregnen lyfter det
+  fuktigaste lagret över −0,2 MPa hos en tredjedel av plantorna.
+- **I de våta klimaten är utlösningen sällsynt och spridd,** 0,4–0,8 per
+  planta och år. En ärftlig vikt som urvalet kan stänga av (9a) behövs
+  alltså inte för att signalen ska saknas där, men den kostar inget.
+- **Ψ_utt följer Ψ_max** i tid och nästan i nivå. I torka ligger det något
+  lägre, eftersom ett torrt lager med rötter väger med lite. Hela roten
+  räknas, men vattnet kommer ur det fuktiga lagret.
+- **Ψ_rot domineras av den torra ytan.** Ytans Ψ når −46 MPa vid full
+  TEW, så medlet hamnar under vissningsgränsen: i stäppen −2,5 MPa i
+  median och −8,7 i den torraste månaden. Utlösningen försvinner där
+  (0,01 per år) och skjuts senare i Aw och Csa, eftersom regnet måste väta
+  alla lager. I Af ger ytans korta torka tre utlösningar per år. Ett rakt
+  medel av Ψ beskriver alltså inte vattnet i plantan.
+- **S avgör storleken, inte tidpunkten.** S = −1,0 halverar ungefär
+  utlösningarna i Aw och tar bort färre i Csa och BSh. Månaderna är
+  desamma.
+
+*Förbehåll:* en körning och ett frö per plats, och alltid samma jordart.
+Ingen fauna. Ψ i plantan är jämvikten med jorden utan eget förråd, som i
+0517. Utlösningarna räknas för alla plantor, också groddplantor som inte
+kan blomma.
+
 ### 10.13 Fenologin: blomning, frömognad, groning och fröbank — *Förslag* (7 december)
 
 Användaren 7 december: verkliga växter fäller inte frön året runt utan i
