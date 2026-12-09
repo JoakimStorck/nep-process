@@ -2946,6 +2946,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0518~~ | medelfältet för vattnet struket (beslut 10e); rotareans form (11) och rotmassans roll för vattnet (12) utreds; beslut 9 först | P13, beslut | **klart**, se nedan |
 | ~~0519~~ | beslut 9 omarbetat för många världar (9a–9f); klimatet följer inte världens plats (CRU 46–50° N vid 30°), görs först som P14 | P13, P14, beslut | **klart**, se nedan |
 | ~~0520~~ | klimatet ur planetens egen geografi utrett: lokala faktorer bär inte regnet; en GCM (ExoPlaSim T21) med bara land och höjd ger jordens mönster, nivåerna rättas ur dess utdata; planeten för frö 1 körd | P14, mätning, beslut | **klart**, se nedan — oppen6 får 374 mm med höst- och vinterregn i stället för 551 mm med topp i juni |
+| ~~0521~~ | klimatet ur planeten beslutat; rättelsen mätt för varje fält: temperaturen bär (R² 0,94), dygnsspann, solsken och vind inte; regndagarna ur månadssumman (CRU, R² 0,47 i log) | P14, mätning, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3172,6 +3173,40 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Klimatet ur planeten beslutat, rättelsen mätt för varje fält (0521)
+
+Användaren beslutade 9 december:
+- (a) GCM:en körs per frö och resultatet sparas som cache;
+- (b) rättelsen ur jorden används;
+- (c) temperatur, dygnsspann och solsken kommer ur GCM:en;
+- (d) bilinjär interpolation vid T21.
+
+Innan bygget mättes rättelsen för de fält som (c) och världen behöver.
+Provet är detsamma som i 0520, med en kontinent i taget utanför
+(`runs/p14-gcm/rattelse.py`).
+
+**Mätningen:**
+- Temperaturen per månad, vid havsnivå: R² 0,94.
+- Fuktigheten: R² 0,26.
+- Dygnsspannet: 0,02.
+- Solskenskvoten: 0,18 ur molnigheten och −0,03 ur instrålningen
+  (Ångström baklänges).
+- Vinden: −0,14.
+- `klimat.py`:s anpassningar, med kontinentaliteten ur GCM:ens rättade
+  amplitud, ger dygnsspannet 0,27 och solskenskvoten 0,47
+  (`klimatpy_prov.py`). Det är inte samma villkor: de anpassades på CRU.
+- Regndagarnas samband med månadssumman i CRU:s 10′-rutnät är
+  log((rd + 0,5)/n) = −3,123 + 0,520 · log(P + 1), med R² 0,47 i log när en
+  kontinent hålls utanför. Ur den rättade GCM-nederbörden på T21 ger
+  sambandet r 0,54 mot CRU:s regndagar per år.
+
+**Beslut (c) omformat (användaren 9 december).** Temperaturen per månad
+kommer ur GCM:en. Kontinentaliteten härleds ur GCM:ens amplitud och driver
+dygnsspannet och solskenet i `klimat.py`. Regndagarna räknas per månad ur
+den rättade nederbörden. Fuktigheten kommer ur GCM:en, och vinden står
+kvar. Det gällande står i geologin 3.1, och bygget i TODO P14
+(0522–0524). Ingen kod.
 
 ### Klimatet ur planetens egen geografi, utrett (0520)
 

@@ -927,14 +927,20 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
    - Planeten för frö 1: `oppen6` får 374 mm med höst- och vinterregn och
      18,8 °C, i stället för 551 mm med topp i juni.
 
-   **Väntar på beslut:**
-   - (a) GCM per frö som cache i `data/`;
-   - (b) rättelsen ur jorden som kalibrerad del;
-   - (c) temperatur, dygnsspann och solsken också ur GCM:en;
-   - (d) från rutnätet till regionen, och T21 eller T42.
-
-   Mätningen före bygget är regndagarna ur månadssumman (CRU `rd0` mot `pre`).
-2. **Bygget** efter besluten i punkt 1, en ändring per commit.
+   *Beslutat 9 december* (geologin 3.1, efter rättelsens mätning i 0521):
+   - GCM per frö som cache i `data/`.
+   - Rättelsen ur jorden.
+   - Temperaturen per månad ur GCM:en; kontinentaliteten ur GCM:ens
+     amplitud driver dygnsspann och solsken i `klimat.py`.
+   - Regndagar per månad ur den rättade nederbörden.
+   - Fuktigheten ur GCM:en; vinden står kvar.
+   - Bilinjär interpolation, T21.
+2. **Bygget**, en ändring per commit:
+   - 0522: verktyget som kör GCM:en per frö, klimatfilen för frö 1 och
+     modulen som läser, interpolerar och rättar. Inte inkopplat, bitlikt.
+   - 0523: regnet (summa, årstid, regndagar per månad) och fuktigheten på
+     den öppna regionen.
+   - 0524: temperaturen och kontinentaliteten.
 3. **Korta körningar utan fauna** med befintlig kod vid några platser, för
    att se hur klimatet påverkar floran, vattnet och Ψ per planta innan
    något mer byggs.
@@ -954,7 +960,6 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| klimatet ur planetens geografi (P14, utrett i 0520): (a) GCM per frö som cache, (b) rättelsen ur jorden, (c) temperatur, dygnsspann och solsken ur GCM:en, (d) rutnätet till regionen, T21 eller T42 | P14 | geologin 3.1, `rapporter/2026-12-09-klimatet-ur-planeten.md` |
 | fenologin (P13), kvar: (5) jordarten: dagens tal eller ur kurvan, vilka jordarter; (9) blomningens signal, omarbetad för många världar (9a–9f, floran 10.13 del 5), 9d först som P14; (11) rotareans form och (12) rotmassans roll för vattnet utreds, förslagen läggs fram (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 "Arraydesignen", 10.12 |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 

@@ -649,7 +649,7 @@ varierar inte i rummet.
 läses bara av diagnostiken. Floran har en egen, ärftlig gaussisk grind på
 näringsupptaget, och markavdunstningen drivs sedan 0278 av ET₀.
 
-### 3.1 Klimatet ur planetens egen geografi — *Förslag* och *Mätt* (0520)
+### 3.1 Klimatet ur planetens egen geografi — *Mätt* (0520–0521) och *Beslutat* (9 december)
 
 *Valt att utreda (användaren 8 december):* klimatet ska följa av
 modellplanetens egen geografi, inte lånas från en jordisk plats eller en
@@ -707,19 +707,50 @@ rättelsen 374 mm per år, med topp i september–november och en torr period
 februari–juni. Årsmedlet är 18,8 °C med amplituden 4,6 °C. Det är ett
 halvtorrt kustklimat med vinterregn, inte förvalens 551 mm med topp i juni.
 
-**Förslaget (väntar på beslut, TODO P14):**
-1. Planetens klimat ur en GCM som körs en gång per frö. Resultatet sparas
-   som en spårad fil i `data/`, med nyckeln frö, skorpans parametrar,
-   axellutning och GCM:ens version och inställningar. Simuleringen läser bara
-   filen, och saknas den är körningen ogiltig.
-2. Rättelsen ur jorden är en kalibrerad del av klimatet.
-3. Det är öppet om temperaturen, dygnsspannet och solskenet också ska komma
-   ur GCM:en. `klimat.py` skulle i så fall bara behålla astronomin.
-4. Det är också öppet hur värdet förs från rutnätet, där en ruta är omkring
-   600 km, till regionen, och om T21 räcker.
-5. Regndagarna kommer ur månadssumman med ett samband ur CRU, inte ur
-   GCM:ens dygn, eftersom GCM:er regnar lätt för ofta (Sun m.fl. 2006,
-   `refs/sun-2006.pdf`, s. 916). Sambandet är inte mätt.
+**Rättelsen för varje fält — *Mätt* (0521).** Samma prov som ovan: jorden
+med bara mask och höjd mot CRU, en kontinent i taget utanför. Skripten är
+`runs/p14-gcm/rattelse.py` och `klimatpy_prov.py`.
+
+| fält | ur GCM:en, rättat | `klimat.py` med k ur GCM:ens amplitud |
+|---|---|---|
+| temperatur per månad, havsnivå | R² 0,94 (0,96 ur medel och amplitud) | — |
+| log årsregn / log månadsregn | 0,58 / 0,40 | — |
+| relativ fuktighet | 0,26 | — |
+| dygnsspann | 0,02 | 0,27 (0,52 inom 15–70°) |
+| solskenskvot | 0,18 ur molnigheten, −0,03 ur instrålningen | 0,47 (0,71 inom 15–70°) |
+| vind 10 m | −0,14 | — |
+
+`klimat.py`:s anpassningar är gjorda på CRU självt, så de jämförs inte
+under samma villkor. Skillnaden är ändå stor.
+
+Regndagarna jämfördes med månadssumman i CRU:s eget 10′-rutnät:
+log((rd + 0,5)/n) = −3,123 + 0,520 · log(P + 1), där n är månadens dygn och
+P månadens mm. Med en kontinent utanför ger sambandet R² 0,47 i log och 0,33
+i andel regndagar. Ur den rättade GCM-nederbörden på T21 ger det regndagarna
+per år r 0,54 mot CRU, 15 dygn för få.
+
+**Beslutat (användaren 9 december):**
+1. Planetens klimat ur en GCM (ExoPlaSim, T21) som körs en gång per frö.
+   Klimatologin sparas som en spårad fil i `data/`, med nyckeln frö,
+   skorpans parametrar, axellutning och GCM:ens version och inställningar.
+   Simuleringen läser bara filen, och på den öppna regionen är körningen
+   ogiltig utan den.
+2. Rättelsen ur jorden är en kalibrerad del av klimatet, märkt med vad den
+   kalibrerades mot.
+3. Temperaturen per månad kommer ur GCM:en, rättad och reducerad till
+   havsnivå. Världens höjdmodifierare lägger på höjden som i dag.
+   Kontinentaliteten är inte längre ett fritt tal i scenariot. Den härleds
+   ur GCM:ens rättade årsamplitud genom att `klimat.arsamplitud` inverteras,
+   och driver dygnsspannet och solskenskvoten i `klimat.py`. Beslutet
+   ändrades efter mätningen ovan: först skulle även dygnsspannet och
+   solskenet komma direkt ur GCM:en.
+4. Regnets årssumma och årstid kommer ur GCM:en med rättelsen. Regndagarna
+   räknas per månad ur den rättade månadssumman med sambandet ur CRU, och
+   regnets sannolikhet får därmed en årstid.
+5. Fuktigheten kommer ur GCM:en med rättelsen. Vinden behåller förvalet,
+   eftersom GCM:en inte ger den.
+6. Värdet förs från rutnätet till regionens position genom bilinjär
+   interpolation mellan rutorna, med T21.
 
 Inget av detta är byggt. Klimatet är fortfarande statiskt: det finns ingen
 klimatförändring och ingen återkoppling från floran.
