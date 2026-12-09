@@ -2959,6 +2959,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0531~~ | fyra källor från användaren lästa i fulltext (Sperry 1998, Kennedy 2019, Scheiter 2013, Jackson 1997): Gardners cylinder har 2π (Sperry ekv. 6), rotlängden ger vatten med avtagande vinst när xylemet tar över, CLM5 löser plantans Ψ som en nod parallellt mot lagren; överslaget räknat om med Sperrys Ksat | P13, källor | **klart**, se nedan |
 | ~~0532~~ | beslut 12 (a): rotmassan ger vatten genom Gardners tak per planta och lager; 9c omprövat till gryningens jämvikt Φ(Ψ_p) = Σ g_k Φ(Ψ_k)/Σ g_k med rotlängden som vikt; bygget av (a) före B2 | P13, beslut | **klart**, se nedan |
 | ~~0533~~ | beslut 11: näringen delas efter andelen av cellens rotlängd, vattnet mäts som rotlängd per lager; öppna punkter: upptagets tak i rotlängd, rotlängdens fördelning i sidled, massflödet för kväve | P13, beslut | **klart**, se nedan |
+| ~~0534~~ | byggets öppna tal för 12 (a) framlagda: Gilats Ksat 660 cm/d ur Assouline (åtta gånger Sperrys), sidled ur Tumber-Dávilas LR och Caspers verksamma zon, SRL och rotradie i s ur Jackson, Ψ_min vid hinkens vissningsgräns, finrotsandel ur Jackson 1996/1997; överslaget räknat om: glesa rötter binder under −0,9 MPa | P13, förslag | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3185,6 +3186,35 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Byggets öppna tal för 12 (a) (0534)
+
+Användaren bad 10 december att talen skulle läggas fram. Underlaget står
+i floran 10.12, "Byggets öppna tal".
+
+**Förslagen:**
+
+| tal | förslag | underlag |
+|---|---|---|
+| sidled | skiva med radien LR/3 kring plantans plats; delen bortom en kant går till grannen | Tumber-Dávila 2022 tabell 3, s. 8: `log LR = 0,07 + 0,68 log H`; Casper 2003 s. 2318 |
+| Ksat för Gilat | 660,1 cm/d | Assouline & Or 2014, tabell 1, s. 4789, samma rad som kurvan |
+| SRL och rotradie | `118^(1−s) · 12,2^s` m/g och `0,22^(1−s) · 0,58^s` mm | Jackson 1997 s. 7363 |
+| Ψ_min | −1,5 MPa, fast | lagren räknar vattnet från vissningsgränsen, så vatten under den finns inte |
+| finrotsandel | `0,68 − 0,60 · s` | Jackson 1997 tabell 1 delad med Jackson 1996 tabell 1 (s. 391); `(1 − s)` ger träden tre till tio gånger för lite |
+
+**Gilats Ksat ändrar överslaget.** Med Gilats eget tal, åtta gånger
+Sperrys sandy loam, och Ψ_min −1,5 binder taket för glesa rötter (1
+km/m³) först under omkring −0,9 MPa. Skogens täthet binder först nära
+vissningsgränsen (`runs/p13-r3/gardner_gilat.py`).
+
+Taket verkar alltså mest där rotlängden är liten mot efterfrågan:
+- groddplantor;
+- plantor med låg rotandel;
+- torrtiden.
+
+Hur ofta det sker visar mätningen efter bygget.
+
+Inget är byggt.
 
 ### Beslut 11: näringen efter andelen av cellens rotlängd (0533)
 

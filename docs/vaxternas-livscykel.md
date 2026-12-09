@@ -3145,35 +3145,40 @@ Jacksons tal hänger ihop: 0,95 kg × 118 m/g = 112 km, och 112 km × π ×
 0,22 mm ≈ 77 m², nära 79.
 
 **6. Överslag: när begränsar rotlängden?** Räknat av mig och inte mätt i
-modellen (`runs/p13-r3/gardner.py`, utanför git).
+modellen (`runs/p13-r3/gardner_gilat.py`, utanför git).
 - **Antaganden:**
-  - Gilats van Genuchten–Mualem-kurva (`jordar.py`).
-  - Ksat 81 cm/d, Sperrys sandy loam (tabell 2, s. 350, omräknad). Det
-    är Campbells parameterisering och inte Gilats egen; modellen har ingen
-    Ksat. Först räknat med 106 cm/d ur minnet, vilket gav 30 % högre tal
-    och samma slutsats.
+  - Gilats van Genuchten–Mualem-kurva (`jordar.py`) med Gilats egen Ksat,
+    660,1 cm/d. Den kommer ur samma tabell som kurvan (Assouline & Or
+    2014, `refs/assouline-2014.pdf`, tabell 1, s. 4789).
   - Rotradie 0,25 mm.
-  - Rotytan vid −2,5 MPa.
+  - Rotytan vid hinkens vissningsgräns, −1,5 MPa (Ψ_min, se "Byggets
+    öppna tal").
   - Flödet räknat med matriskflödespotentialen över ett lager på 0,5 m.
 - **Största tillgång, mm/d:**
 
-| rotlängd | r_s | −0,1 MPa | −0,3 | −0,6 | −1,0 | −1,5 |
-|---|---|---|---|---|---|---|
-| 1 km/m³ (glest) | 18 mm | 99 | 8,4 | 1,7 | 0,50 | 0,16 |
-| 10 km/m³ (skog) | 5,6 mm | 1 350 | 115 | 24 | 6,8 | 2,1 |
-| 100 km/m³ (gräs) | 1,8 mm | 21 000 | 1 800 | 370 | 107 | 34 |
+| rotlängd | r_s | −0,1 MPa | −0,3 | −0,6 | −0,9 | −1,2 | −1,4 |
+|---|---|---|---|---|---|---|---|
+| 1 km/m³ (glest) | 18 mm | 800 | 67 | 13 | 4,0 | 1,2 | 0,31 |
+| 10 km/m³ (skog) | 5,6 mm | 11 000 | 920 | 174 | 55 | 17 | 4,3 |
+| 100 km/m³ (gräs) | 1,8 mm | 170 000 | 15 000 | 2 800 | 870 | 260 | 68 |
 
 - **Slutsatser:**
-  - Mot en efterfrågan på 3–5 mm/d binder rötterna i blöt jord aldrig.
-  - Glesa rötter binder under omkring −0,45 MPa, och skogens täthet under
-    omkring −1,2 MPa.
-  - Mer rot ger alltså vatten just i torka. Det är där urvalet på
-    rotandelen kan verka, och där Aw, Csa och BSh i 0528 tillbringar
-    torrtiden.
+  - Mot en efterfrågan på 3–5 mm/d binder glesa rötter under omkring
+    −0,9 MPa. Skogens täthet binder först nära vissningsgränsen, och
+    gräsets inte alls.
+  - Taket verkar alltså mest där rötterna är glesa i förhållande till
+    efterfrågan: groddplantor, plantor med låg rotandel, och torrtiden i
+    Aw, Csa och BSh (0528). Det är där urvalet på rotandelen kan verka.
+    Det som avgör är plantans rotlängd mot dess bladyta (Sperrys
+    A_R:A_L), inte cellens täthet. Mätningen efter bygget får visa hur
+    ofta det sker.
+  - De första versionerna (0530–0531) räknade med 106 cm/d ur minnet och
+    med Sperrys 81 cm/d för Campbells sandy loam, och med Ψ_min −2,5 MPa.
+    De gav en gräns omkring −0,45 MPa för glesa rötter. Gilats eget tal
+    flyttar den till omkring −0,9.
 - **Förbehåll:**
   - Rotens eget radiella motstånd står i serie och är utelämnat. Det är
     dåligt belagt; Xu 2023 sätter det "empirically".
-  - Ksat gäller en annan kurva än Gilats.
 
 **7. Fällor i källorna.**
 - TFS S23 och Xu ekv. 13 har π där Gardners formel har 2π. Sperry 1998
@@ -3271,19 +3276,98 @@ alternativ (a).** Alternativen som lades fram:
 - **(d) Som LPJ: rotmassan förblir bara en kostnad.** Den väljs då inte,
   enligt 10.5.
 
-**Byggets öppna tal för (a).** De läggs fram innan bygget startar:
-- **Rotlängdens fördelning i sidled** över egen cell och grannar (beslut
-  11, öppen punkt 2), ur Tumber-Dávila 2022.
-- **Ksat per jordart.** Gilat har bara van Genuchten-kurvan (`jordar.py`).
-  Sperrys 81 cm/d är Campbells sandy loam och inte Gilats eget tal, så
-  en källa för Gilats Ksat söks (Assouline, som kurvan kommer från).
-- **SRL och rotradie,** per livsform ur Jackson 1997 eller ärftliga.
-  Plantorna har i dag ingen livsform, så valet hänger på hur gräs och
-  vedväxter skiljs i modellen.
-- **Ψ_min,** ett fast värde, till exempel −2,5 MPa (Williams), eller en
-  ärftlig egenskap motsvarande Sperrys Ψ_crit.
-- **Finrotsandelen** av rotmassan. aDGVM2 sätter 20 % för träd och 90 %
-  för gräs (`langan-2025b` s. 38, "We assume", utan källa).
+**Byggets öppna tal för (a) — *Förslag* (10 december, 0534).** Varje tal
+med underlag och förslag. Besluten är användarens.
+
+1. **Rotlängdens fördelning i sidled** (beslut 11, öppen punkt 2).
+   - *Underlag:*
+     - LR är rotsystemets största radie (Tumber-Dávila 2022 s. 3).
+     - Sambandet med skottets höjd för alla livsformer är
+       `log10 LR = 0,07 + 0,68 · log10 H` (tabell 3, s. 8; R² 0,45). Det
+       är samma tabell och samma rad, "all observations", som rotdjupet
+       redan tas ur (0515).
+     - LR blir 0,25 m vid H 0,1 m, 1,2 m vid 1 m, 1,8 m vid 1,9 m (dagens
+       högsta plantor) och 5,6 m vid 10 m.
+     - Den verksamma zonen är omkring en tredjedel av den största radien
+       (`refs/casper-2003.pdf` s. 2318).
+     - Cellerna är sexkanter med 10 m mellan mittpunkterna, alltså 5 m
+       från mitten till kanten. Plantorna har en plats i cellen sedan 0416.
+   - *Alternativ:*
+     - (i) all rotlängd i den egna cellen;
+     - (ii) en skiva med radien `R = LR/3` kring plantans plats, där den
+       del som går över en kant går till grannen bakom kanten. Delen räknas
+       som cirkelsegmentets area bortom kanten, utan iteration;
+     - (iii) som (ii) men med hela LR;
+     - (iv) dagens regel, där rotarean över 1 sprids jämnt till sex grannar.
+   - *Förslag: (ii).* Den bygger på plantans plats och två källor. För
+     dagens plantor är R högst 0,6 m, så nästan all rotlängd ligger i den
+     egna cellen. Först träd på flera meter sprider sig tydligt. (iv)
+     saknar källa och stämmer inte med att roten ligger kring plantan.
+2. **Ksat för Gilat.**
+   - *Underlag:* Assouline & Or 2014, tabell 1, s. 4789, ger
+     **660,1 cm/d** för Gilat sandy loam, på samma rad som α, n, θs och
+     θr i `jordar.py`. Samma artikel har Mualems form
+     `K(Se) = Ks Se^0,5 [1 − (1 − Se^(1/m))^m]²`.
+   - *Förslag:* 660,1 cm/d som ett fält i `VanGenuchten`, bredvid
+     kurvans övriga tal. Sperrys 81 cm/d gäller Campbells sandy loam och
+     används inte.
+3. **SRL och rotradie.**
+   - *Underlag:* Jackson 1997 (s. 7363) per livsform:
+     - gräs 118 m/g och 0,22 mm;
+     - buskar 30,0 m/g och 0,44 mm;
+     - träd 12,2 m/g och 0,58 mm.
+
+     Modellen har ingen livsform. Strukturandelen s följer av skottets
+     höjd och går från 0,03 vid 1 cm till 0,99 vid 10 m.
+   - *Alternativ:*
+     - (i) logaritmisk interpolation i s mellan gräs (s = 0) och träd
+       (s = 1): `SRL = 118^(1−s) · 12,2^s` m/g och
+       `d = 0,22^(1−s) · 0,58^s` mm. Vid s = 0,5 ger det 38 m/g och
+       0,36 mm, mot buskarnas 30,0 (SE 11,0) och 0,44 (SE 0,055);
+     - (ii) ett ärftligt locus för SRL. Det kräver en kostnad för tunna
+       rötter, kortare livslängd enligt rotekonomins spektrum. Den källan
+       är inte läst.
+   - *Förslag: (i)* nu, och (ii) först med en källa för kostnaden.
+   - Rotradien r_r är halva d. Den verkar bara genom `ln(r_s/r_r)`, så
+     felet är litet.
+4. **Ψ_min.**
+   - *Underlag:* markpassets lager räknar vattnet från vissningsgränsen,
+     där 0 mm är −1,5 MPa (`jordar.py`, `rotzonens_psi_mpa`). Vatten
+     under den finns inte i modellen.
+     - Ett lägre Ψ_min, som Williams −2,5 MPa, ger alltså inget mer
+       vatten.
+     - Ett högre lämnar vatten oåtkomligt som FAO räknar till TAW.
+   - *Förslag:* Ψ_min = −1,5 MPa, hinkens vissningsgräns, fast. Ett
+     ärftligt Ψ_min (Sperrys Ψ_crit) kräver att hinken förlängs under
+     vissningsgränsen, och det är en senare fråga.
+5. **Finrotsandelen** av rotmassan.
+   - *Underlag:*
+     - Levande finrot (Jackson 1997, tabell 1, s. 7363) delad med total
+       rotmassa (Jackson 1996, `refs/jackson-1996.pdf`, tabell 1, s. 391)
+       ger:
+       - tempererad gräsmark 0,95/1,4 = 0,68;
+       - savann 0,36;
+       - tundra 0,28;
+       - skogar 0,07–0,11: boreal 0,08, tempererad lövskog 0,10,
+         tropisk städsegrön 0,07.
+     - Kvoten är min sammanställning av två tabeller ur olika dataset. Den
+       gäller hela bestånd, med undervegetationens finrötter i skogarna.
+     - Modellens rotarea har i dag `(1 − s)` som absorberande andel. Det
+       ger 0,8 vid s 0,2 men 0,01–0,03 vid trädens s 0,97–0,99, alltså tre
+       till tio gånger under skogarnas kvot.
+     - aDGVM2 antar 0,9 och 0,2 (`langan-2025b` s. 38), utan källa.
+   - *Alternativ:*
+     - (i) linjärt i s mellan Jacksons kvoter, `f_fin = 0,68 − 0,60 · s`,
+       alltså 0,66 vid s 0,03 och 0,09 vid s 0,99;
+     - (ii) `(1 − s)` som i dag;
+     - (iii) aDGVM2:s antagande.
+   - *Förslag: (i)*, eftersom den är förankrad i data. (ii) ger träden för
+     lite finrot.
+
+Rotlängden per planta och lager blir då
+`L_jk = f_fin · root_mass · SRL · rotandel_k`, där rotandelen per lager
+kommer ur Gale & Grigal som i dag. r_s,k räknas ur cellens samlade L i
+lagret delad med lagrets volym.
 
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den

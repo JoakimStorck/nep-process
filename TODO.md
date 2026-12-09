@@ -50,9 +50,11 @@ bär detaljerna; här står bara ordningen.
      0531: Sperry 1998 bekräftar 2π och avtagande vinst över en tröskel.
    - ~~beslut 12~~, rotmassans roll för vattnet: *beslutat 10 december
      (0532), (a) Gardners tak per planta och lager*;
-   - byggets öppna tal för (a), som läggs fram innan bygget: Ksat för
-     Gilat, SRL och rotradie (livsform eller ärftligt), Ψ_min och
-     finrotsandelen (floran 10.12, "Byggets öppna tal");
+   - byggets öppna tal för (a): *framlagda i 0534* (floran 10.12,
+     "Byggets öppna tal"), väntar på användaren. Förslagen är sidled (ii)
+     med en skiva LR/3 kring plantan, Ksat 660,1 cm/d (Assouline), SRL och
+     rotradie interpolerade i s ur Jackson, Ψ_min −1,5 MPa och f_fin
+     0,68 − 0,60·s;
    - bygget av (a), en dynamikändring, prövad på de fem platserna. Det
      ger också rotlängden som 9c behöver, och kommer därför före B2;
    - ~~beslut 11~~: *beslutat 10 december (0533)*. Vattnet: rotlängd per
