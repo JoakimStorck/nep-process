@@ -938,8 +938,10 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
 2. **Bygget**, en ändring per commit:
    - ~~0522~~: verktyget (`klimat_gcm.py`), klimatfilen för frö 1 och
      `klimat_planet.py` som läser, interpolerar och rättar. Klart, bitlikt.
-   - 0523: regnet (summa, årstid, regndagar per månad) och fuktigheten på
-     den öppna regionen.
+   - ~~0523~~: regnet (summa, årstid, regndagar per månad) och fuktigheten
+     på den öppna regionen. Klart: oppen6 blir halvtorr (316 mm), floran
+     sätter sig på 0,84 Mkg mot förvalens 3+ och vattnet sätter gränsen i
+     88 %.
    - 0524: temperaturen och kontinentaliteten.
 3. **Korta körningar utan fauna** med befintlig kod vid några platser, för
    att se hur klimatet påverkar floran, vattnet och Ψ per planta innan

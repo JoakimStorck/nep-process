@@ -1202,6 +1202,20 @@ def build_population(a: argparse.Namespace, seed: int, hub=None) -> Population:
         wp_over["latitud"] = float(_sc_terr.varld.latitud)
         wp_over["kontinentalitet"] = float(_sc_terr.varld.kontinentalitet)
 
+    # Planetens klimat på positionen (geologin 3.1, 0523). Den öppna regionen
+    # ligger på planetens klot, och regnet och fuktigheten följer cirkulationen
+    # där, ur en GCM räknad en gång för skorpans frö och rättad mot jorden
+    # (`klimat_planet`). Saknas klimatfilen är körningen ogiltig.
+    # Temperaturen och kontinentaliteten följer i 0524.
+    if (_sc_terr is not None and _sc_terr.terrain is not None
+            and str(_sc_terr.varld.rand) != "torus"):
+        import klimat_planet
+        _kl = klimat_planet.klimat_for_plats(_sc_terr.terrain, float(_sc_terr.varld.latitud),
+                                             float(_sc_terr.varld.longitud))
+        for _n in ("nederbord_mm_ar", "nederbord_manadsandel", "regndagar_manad",
+                   "luftfuktighet_manad"):
+            wp_over[_n] = _kl[_n]
+
     if int(a.size) > 0:
         WP = WorldParams(size=int(a.size), width=0, height=0, dt=float(a.dt), **wp_over)
     else:

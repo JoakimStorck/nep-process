@@ -93,7 +93,8 @@ _RF = (41.10118, 0.42892)
 # log((rd + 0,5) / n) = a + b · log(P + 1), n månadens dygn, P månadens mm.
 _REGNDAGAR = (-3.12319, 0.52026)
 
-_MANADENS_DYGN = (31.0, 28.25, 31.0, 30.0, 31.0, 30.0, 31.0, 31.0, 30.0, 31.0, 30.0, 31.0)
+# Kalendermånadernas längd i dygn; februari bär skottdygnets kvarts.
+MANADENS_DYGN = (31.0, 28.25, 31.0, 30.0, 31.0, 30.0, 31.0, 31.0, 30.0, 31.0, 30.0, 31.0)
 
 # Kontinentaliteten inverteras ur amplituden, A = (A0 + A1 · k) · sin|φ|. Nära
 # ekvatorn bär amplituden ingen information om k. Latituden hålls därför vid 15°,
@@ -204,7 +205,7 @@ def klimat_for_plats(tp, latitud: float, longitud: float) -> dict:
     p_ar = max(0.0, p_ar)
     p_m = np.maximum(np.exp(_P_MANAD[0] + _P_MANAD[1] * log_p_m) - 3.0, 0.0)
     andel = p_m / p_m.mean() if p_m.mean() > 0.0 else np.ones(12)
-    n = np.asarray(_MANADENS_DYGN)
+    n = np.asarray(MANADENS_DYGN)
     p_manad_mm = p_ar * p_m / p_m.sum() if p_m.sum() > 0.0 else p_ar * n / n.sum()
     rd = n * np.clip(np.exp(_REGNDAGAR[0] + _REGNDAGAR[1] * np.log(p_manad_mm + 1.0)) - 0.5 / n,
                      0.0, 1.0)

@@ -2948,6 +2948,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0520~~ | klimatet ur planetens egen geografi utrett: lokala faktorer bär inte regnet; en GCM (ExoPlaSim T21) med bara land och höjd ger jordens mönster, nivåerna rättas ur dess utdata; planeten för frö 1 körd | P14, mätning, beslut | **klart**, se nedan — oppen6 får 374 mm med höst- och vinterregn i stället för 551 mm med topp i juni |
 | ~~0521~~ | klimatet ur planeten beslutat; rättelsen mätt för varje fält: temperaturen bär (R² 0,94), dygnsspann, solsken och vind inte; regndagarna ur månadssumman (CRU, R² 0,47 i log) | P14, mätning, beslut | **klart**, se nedan |
 | ~~0522~~ | planetens klimat per frö: verktyget kör GCM:en och skriver klimatfilen, läsaren interpolerar och rättar; frö 1 vid oppen6 316 mm, topp i oktober, 15–24 °C, k 0,21; inte inkopplat | P14, verktyg | **klart**, se nedan |
+| ~~0523~~ | regnet och fuktigheten ur planeten på den öppna regionen, regndagar per månad: oppen6 316 mm med topp i oktober; floran 0,84 Mkg (platt från år 2) mot 3,02, transpirationen −89 %, Ψ p50 −1,48 MPa | P14, dynamik | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3174,6 +3175,52 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Regnet och fuktigheten ur planeten (0523)
+
+**Inkopplingen.** På den öppna regionen sätter `run_headless` världens
+nederbörd ur `klimat_planet.klimat_for_plats` vid scenariots position:
+- årssumman,
+- månadsandelarna,
+- regndagarna per månad (nytt fält, `regndagar_manad`),
+- fuktigheten per månad.
+
+`_regn_idag` drar regnets sannolikhet per dygn ur månadens regndagar,
+interpolerad mellan månadernas mitt. Utan `regndagar_manad` används
+årstalet som förut. Torusvärldar och världar utan scenario behåller
+förvalen. Temperaturen och kontinentaliteten är oförändrade (0524).
+
+**För oppen6.** 316 mm per år i stället för 551. Regnet har topp i oktober
+(1,4 × medel) i stället för juni, och faller på 84 regndagar i stället för
+134. Fuktigheten är 57–70 % i stället för 65–86 %.
+
+**Mätningen.** `oppen6-256-utan-fauna`, frö 1, tio år från jämviktsstarten
+(`runs/p14-r1`). Referensen är 0522 (`runs/ref-0522`). Medel över år 5–10:
+
+| | 0522 | 0523 |
+|---|---|---|
+| vatten in | 37,1 Mmm·c/år | 22,1 (−41 %) |
+| transpiration | 11,2 | 1,2 (−89 %) |
+| massa | 3,02 Mkg | 0,84 Mkg |
+| plantor | 508 000 | 375 000 |
+| Ψ p50 | −1,02 MPa | −1,48 MPa |
+| över −0,2 MPa | 3,4 % (vintern 12,8 %) | 0,6 % hela året |
+| markvatten p50 | 10,7 mm | 0,5 mm |
+| djupets vatten p50 | 5,6 mm | 0 mm |
+| vattnet satte gränsen | 0,44 | 0,88 |
+| ljuset satte gränsen | 0,14 | 0,01 |
+
+**Förloppet.** Referensens massa växer ännu vid år 10, från 0,83 till 3,85
+Mkg, så −72 % underskattar skillnaden mot dess jämvikt. 0523 planar ut på
+0,80–0,93 Mkg redan från år 2. Körtiden sjönk från 202 s till 169 s.
+
+**Förbehåll.**
+- Temperaturen är ännu scenariots, 21,7 °C i medel och ±8,2 °C. Den ger
+  ET₀ ur k 0,55, så torkan räknas mot en sommar som 0524 gör svalare
+  (15–24 °C, k 0,21).
+- Regnet och fuktigheten ändrades i samma patch, så deras andelar är inte
+  åtskilda.
+- En körning, ett frö.
 
 ### Planetens klimat per frö: verktyget och läsaren (0522)
 

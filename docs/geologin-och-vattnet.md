@@ -609,15 +609,18 @@ Temperaturen är en tidsprofil (årstiden) plus en statisk höjdmodifierare,
 `lapse_rate = 0,065` °C per längdenhet, alltså jordens 6,5 °C/km. Sänkor kyls
 inte; kalluftsdränering är en egen mekanism som inte finns.
 
-Nederbörden är en skalär i tiden. Årssumman är `nederbord_mm_ar` (551 mm ur
-CRU, 0275), och den faller på slumpvisa regndagar (134 per år, 0277).
-Årstiden är världens egen: tolv månadsandelar, förval CRU:s medianprofil för
-läget (0282; topp i juni, minimum i mars och oktober, kvot 2,0). Per cell
+Nederbörden är en skalär i tiden. Årssumman är `nederbord_mm_ar` (0275), och
+den faller på slumpvisa regndagar (0277). Årstiden är tolv månadsandelar
+(0282). På den öppna regionen kommer årssumman, årstiden, regndagarna per
+månad och luftens fuktighet ur planetens klimat på positionen (3.1, 0523).
+Regnets sannolikhet har därmed en årstid. För oppen6 är det 316 mm med topp
+i oktober och 84 regndagar. Utan scenario gäller förvalen: CRU-medianen för
+46–50° N, alltså 551 mm, 134 regndagar per år och topp i juni. Per cell
 multipliceras den med det orografiska lyftet `oro = 1 + 0,038 · z_m/100`,
 3,8 % per 100 m höjd över havet (0283; Dura m.fl. 2024,
 `refs/dura-2024.pdf`). Ingen regnskugga.
 
-*Öppet (8 december), utrett i 3.1 (0520):* klimatet följer inte världens plats.
+*Öppet (8 december), utrett i 3.1 (0520), regnet och fuktigheten byggda i 0523, temperaturen i 0524:* klimatet följde inte världens plats.
 - Regnets årssumma (551 mm), regndagarna (134), årstiden och luftens
   fuktighet och vind per månad är världens egna parametrar.
 - Förvalen är CRU-medianen för 46–50° N och kontinentalitet 0,45–0,65.
@@ -649,7 +652,7 @@ varierar inte i rummet.
 läses bara av diagnostiken. Floran har en egen, ärftlig gaussisk grind på
 näringsupptaget, och markavdunstningen drivs sedan 0278 av ET₀.
 
-### 3.1 Klimatet ur planetens egen geografi — *Mätt* (0520–0521), *Beslutat* (9 december), verktyget *Byggt* (0522)
+### 3.1 Klimatet ur planetens egen geografi — *Mätt* (0520–0521), *Beslutat* (9 december), verktyget *Byggt* (0522), regnet *Byggt* (0523)
 
 *Valt att utreda (användaren 8 december):* klimatet ska följa av
 modellplanetens egen geografi, inte lånas från en jordisk plats eller en
@@ -781,6 +784,33 @@ av samma planet skiljer sig med 0,3 °C och 2,9 mm per månad i medel över land
 och log årsregn per ruta har r 0,996 mellan dem. Vid oppen6 ger det 316 mm mot
 302 mm. Det är 20-årsmedlets brus, och filen i `data/` är därför den gällande
 klimatologin, inte GCM:en.
+
+**Regnet och fuktigheten på den öppna regionen — *Byggt* och *Mätt*
+(0523).** `run_headless` sätter `nederbord_mm_ar`, `nederbord_manadsandel`,
+`regndagar_manad` och `luftfuktighet_manad` ur `klimat_planet` när randen inte
+är torus. Regnets sannolikhet per dygn är månadens regndagar delat med
+månadens dygn, mitt i månaden, linjärt mellan månaderna. Temperaturen och
+kontinentaliteten är ännu scenariots (0524).
+
+Mätningen gjordes på `oppen6-256-utan-fauna`, frö 1, med tio år från
+jämviktsstarten (`runs/p14-r1`, `runs/p13-r1/kor.py`). Värdena är medel över
+år 5–10:
+
+| | 0522 (förvalen) | 0523 (planeten) |
+|---|---|---|
+| vatten in (Mmm·celler/år) | 37,1 | 22,1 |
+| transpiration | 11,2 | 1,2 |
+| florans massa | 3,02 Mkg, växer ännu år 10 (3,85) | 0,84 Mkg, platt från år 2 (0,80–0,93) |
+| rotzonens Ψ p50 | −1,02 MPa | −1,48 MPa |
+| andel celler över −0,2 MPa | 3,4 % (vinter 12,8 %) | 0,6 % hela året |
+| markvatten p50 | 10,7 mm | 0,5 mm |
+| djupets vatten p50 | 5,6 mm | 0,0 mm |
+| andel där vattnet satte gränsen | 0,44 | 0,88 |
+
+Med 316 mm, regn på hösten och en sommar med 21,7 °C i medel och amplituden
+8,2 °C (kontinentaliteten 0,55, ännu ur scenariot) blir regionen halvtorr.
+Floran sätter sig på en fjärdedel av massan, och vattnet begränsar den nästan
+överallt. Vinterns fuktiga rotzon, som 0517 mätte, finns inte längre.
 
 Klimatet är fortfarande statiskt: det finns ingen klimatförändring och ingen
 återkoppling från floran.

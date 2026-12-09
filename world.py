@@ -17,6 +17,7 @@ except ImportError:
     _NUMBA_AVAILABLE = False
 
 from grid import Grid
+from klimat_planet import MANADENS_DYGN
 from klimat import (
     solens_upp_och_nedgang,
     arsamplitud,
@@ -285,7 +286,9 @@ class WorldParams:
     # (`_rain_base_mm`). **Nederbörden härleds inte ur positionen:** läget
     # förklarar bara 26 % av dess spridning (0266-mätningen), och Sahara och
     # monsun-Indien ligger båda kring tjugo grader. Talet hör till världen och
-    # sätts om när världen flyttas.
+    # sätts om när världen flyttas. På den öppna regionen sätts det ur
+    # planetens klimat (`klimat_planet`, geologin 3.1, 0523): cirkulationen
+    # ur en GCM per frö, inte latituden. Förvalet gäller världar utan scenario.
     nederbord_mm_ar: float = 551.0
     # Regndagar per år (0277). Regnet faller i skurar: varje dygn regnar det
     # med sannolikheten regndagar / 365,25, och dagens mängd är dygnets
@@ -297,6 +300,12 @@ class WorldParams:
     # regnperioder (en Markovkedja) saknar källa. Samma väder i hela världen.
     # 365,25 betyder duggregn varje dag, som före 0277.
     regndagar_per_ar: float = 134.0
+    # Regndagar per kalendermånad, januari–december (0523). Sätts på den öppna
+    # regionen ur planetens rättade månadsnederbörd med CRU:s samband
+    # log((rd + 0,5)/n) = −3,12 + 0,52 · log(P + 1) (`klimat_planet`, 0521),
+    # och ger regnets sannolikhet en årstid. Ersätter `regndagar_per_ar` när
+    # det är satt; None behåller årstalet.
+    regndagar_manad: tuple | None = None
     # Vädrets eget frö, så att regnet inte drar ur populationens slumptal.
     # Sätts av Population ur dess frö; None ger 0.
     vader_fro: int | None = None
@@ -317,6 +326,8 @@ class WorldParams:
     # (New m.fl. 2002; vinden representerar 10 m, s. 6), median för 46–50°N
     # och k 0,45–0,65 (4 817 rutor; runs/hamtat-cru). Fuktigheten är världens
     # egen, som nederbörden. Vinden räknas om till 2 m med FAO-56 ekv. 47.
+    # På den öppna regionen sätts fuktigheten, inte vinden, ur planetens
+    # klimat (0523); GCM:ens vind förklarar inget av CRU:s (0521).
     # Ersätter ångtrycket ur Tmin (ekv. 48) och vinden 2 m/s.
     luftfuktighet_manad: tuple = (84.2, 82.2, 77.9, 68.2, 65.0, 66.3,
                                   65.9, 64.8, 68.7, 76.3, 83.9, 86.3)
@@ -1426,9 +1437,19 @@ class World:
     def _regn_idag(self) -> float:
         """
         Nederbörden den här ticken, mm per månad före orografi (0277): skurar
-        på slumpvisa regndagar, med medelmängden bevarad.
+        på slumpvisa regndagar, med medelmängden bevarad. Regndagarnas andel
+        följer månaden när `regndagar_manad` är satt (0523).
         """
-        p_dag = min(1.0, float(self.WP.regndagar_per_ar) / 365.25)
+        rdm = self.WP.regndagar_manad
+        if rdm is None:
+            p_dag = min(1.0, float(self.WP.regndagar_per_ar) / 365.25)
+        else:
+            # Månadens andel regndagar, mitt i månaden, linjärt mellan månaderna.
+            andel = getattr(self, "_regndagarnas_andel", None)
+            if andel is None:
+                andel = tuple(float(r) / n for r, n in zip(rdm, MANADENS_DYGN))
+                self._regndagarnas_andel = andel
+            p_dag = min(1.0, self._manadsvarde(andel, float(self.t)))
         r = self._rain_now()
         if p_dag >= 1.0:
             return r

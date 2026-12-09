@@ -2721,7 +2721,7 @@ näringsandelen, genom rotarean i 3.3.
   `refs/feddes-2001.pdf`, fig. 4, s. 2801).
 - **Walters två lager** stöds av 25 av 36 studier. I torra savanner under
   650 mm är det 7 av 8 (Ward m.fl. 2013, `refs/ward-2013.pdf`, s. 621,
-  fig. 2). Modellens 551 mm ligger där. Regn på 5–15 mm når bara gräsets
+  fig. 2). Förvalens 551 mm och oppen6:s 316 mm ur planeten (0523) ligger där. Regn på 5–15 mm når bara gräsets
   översta centimetrar (s. 625). Unga trädplantor tar vatten grundare än
   gräset och måste växa förbi det (Sankaran m.fl. 2004,
   `refs/sankaran-2004.pdf`, s. 485–486).
