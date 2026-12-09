@@ -944,9 +944,11 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
      88 %.
    - ~~0524~~: temperaturen per månad och kontinentaliteten ur planeten.
      Klart: oppen6 20,3 ± 4,3 °C, k 0,21; massan +19 % mot 0523.
-3. **Korta körningar utan fauna** med befintlig kod vid några platser, för
-   att se hur klimatet påverkar floran, vattnet och Ψ per planta innan
-   något mer byggs.
+3. ~~**Korta körningar utan fauna**~~ vid fyra platser (0525,
+   `rapporter/2026-12-09-klimatet-pa-fyra-platser.md`). Plantdygnen över
+   −0,2 MPa är 85–92 % på de tre våta platserna och 3 % vid oppen6. Ingen
+   plats har den blandade säsongen från 0517. **P14 är klart.** Nästa steg
+   är beslut 9, sedan 11 och 12.
 
 ---
 

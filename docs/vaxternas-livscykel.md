@@ -3095,6 +3095,25 @@ efter vårdagjämningen. Omkring 509 000 plantor; 0,9 % av dem är grundare
   Ψ stiger över −0,2 MPa efter stress skulle ge blomning efter
   sommarregnen hos en del av plantorna och hos alla när hösten kommer.
 
+#### Mätning: Ψ per planta på fyra platser på planeten — *Mätt* (9 december, 0525)
+
+Samma sond körd med kod 0524, där klimatet kommer ur planetens geografi
+(geologin 3.1). Fyra positioner på frö 1:s planet, tio år, medel över år
+5–10 (`rapporter/2026-12-09-klimatet-pa-fyra-platser.md`, `runs/p14-r2`):
+
+| plats | klimat | plantdygn över −0,2 (Ψ_max / Ψ_med) | Ψ_max p50 |
+|---|---|---|---|
+| tropik 2,8° N | 2 003 mm, 24,6 °C | 85 % / 83 % | −0,04 året om |
+| hav 41,5° N | 1 063 mm, 11,0 °C, k 0,05 | 89 % / 87 % | −0,04 året om |
+| syd 41,5° S | 807 mm, 0,9–24,5 °C, k 0,61 | 92 % / 80 % | −0,08 sommar, −0,04 vinter |
+| oppen6 30° N | 316 mm, 15–24 °C | 3 % / 0,2 % | −1,17 vinter, −1,51 sommar |
+
+Den blandade säsongen som mätningen ovan visade med förvalens klimat (36 %)
+finns inte på någon av de fyra platserna. Där det är vått ligger plantan över
+−0,2 MPa nästan alltid, och där det är torrt nästan aldrig. En vattengrind
+som kräver stress och sedan återfuktning (V1) skulle sällan utlösas på någon
+av dem. Syd, med sommartorka i rotzonen (−0,22 MPa), ligger närmast.
+
 ### 10.13 Fenologin: blomning, frömognad, groning och fröbank — *Förslag* (7 december)
 
 Användaren 7 december: verkliga växter fäller inte frön året runt utan i
@@ -3793,7 +3812,8 @@ olika delar av klotet. Förslaget blev:
   avgörs efter en kort källsökning (Améglio m.fl. 1999, Donovan m.fl.
   2001).
 - **9d:** klimatet följer världens plats (geologin 3). Det är en
-  förutsättning för att vattengrinden ska kunna bedömas.
+  förutsättning för att vattengrinden ska kunna bedömas. *Byggt* 0522–0524
+  (geologin 3.1), och Ψ per planta är mätt på fyra platser (0525, ovan).
 - **9e:** kortdagsväxter (en ärftlig riktning i dagslängdens svar) och
   vernaliseringen för kalla världar. Båda kräver källor och blir senare
   steg.

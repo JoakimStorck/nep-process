@@ -2950,6 +2950,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0522~~ | planetens klimat per frö: verktyget kör GCM:en och skriver klimatfilen, läsaren interpolerar och rättar; frö 1 vid oppen6 316 mm, topp i oktober, 15–24 °C, k 0,21; inte inkopplat | P14, verktyg | **klart**, se nedan |
 | ~~0523~~ | regnet och fuktigheten ur planeten på den öppna regionen, regndagar per månad: oppen6 316 mm med topp i oktober; floran 0,84 Mkg (platt från år 2) mot 3,02, transpirationen −89 %, Ψ p50 −1,48 MPa | P14, dynamik | **klart**, se nedan |
 | ~~0524~~ | temperaturen per månad och kontinentaliteten ur planeten på den öppna regionen, k inte längre i scenariot: oppen6 20,3 ± 4,3 °C (sinusen 21,7 ± 8,2), k 0,21; floran 1,00 Mkg (+19 %), transpirationen +25 %, Ψ oförändrad | P14, dynamik | **klart**, se nedan |
+| ~~0525~~ | klimatet på fyra platser på planeten mätt (tropik, hav, syd, oppen6): massan 1,0–3,0 Mkg, vattnet satte gränsen 0,04–0,86; plantdygn över −0,2 MPa 85–92 % där det är vått, 3 % vid oppen6 | P14, mätning | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3176,6 +3177,36 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Klimatet på fyra platser: floran, vattnet och Ψ per planta (0525)
+
+P14 punkt 3. Körningarna var `oppen6-256-utan-fauna` flyttad till fyra
+positioner på frö 1:s planet: tropik (2,8° N, 355,4° O, 2 003 mm), hav
+(41,5° N, 275,6° O, 1 063 mm, k 0,05), syd (41,5° S, 292,5° O, 807 mm, k
+0,61) och oppen6. Varje plats gick tio år utan fauna med kod 0524.
+Instrumenten var `runs/p13-r1/kor.py` och `runs/p13-r2/psi.py`, kopierade
+till `runs/p14-r2` med scenariot som argument.
+
+**Medel över år 5–10.**
+- **Massan:** 3,03, 2,44, 2,14 och 1,00 Mkg. De tre våta växer ännu vid
+  år 10.
+- **Vatten in:** 113, 58, 47 och 22 Mmm·c/år.
+- **Transpirationen** som andel av vatten in: 37, 32, 34 och 7 %.
+- **Vattnet satte gränsen:** 0,05, 0,04, 0,09 och 0,86.
+- **Ψ per planta,** andel plantdygn över −0,2 MPa: 85, 89, 92 och 3 %.
+  - Ψ_max p50 är −0,04 året om i tropiken och vid havet.
+  - Syd har sommartorka i rotzonen (−0,22), men plantan håller −0,08.
+  - Vid oppen6 ligger Ψ_max p50 mellan −1,2 och −1,5.
+
+**Vad det säger.** Den blandade säsongen från 0517 (36 %, förvalens
+klimat) finns inte på någon plats. En vattengrind med stress följd av
+återfuktning, V1, skulle sällan utlösas. Det är underlag för beslut 9.
+Rapporten ligger i `rapporter/2026-12-09-klimatet-pa-fyra-platser.md`, och
+talen är införda i floran 10.13 och geologin 3.1.
+
+**Förbehåll.** Ingen plats har nått jämvikt utom oppen6. Varje plats har
+ett frö, en körning och sin egen terräng. Tropiken ligger utanför
+`klimat.py`:s anpassning (15–70°). Ingen kod ändrades.
 
 ### Temperaturen och kontinentaliteten ur planeten (0524)
 

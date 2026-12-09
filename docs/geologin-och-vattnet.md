@@ -652,7 +652,7 @@ varierar inte i rummet.
 läses bara av diagnostiken. Floran har en egen, ärftlig gaussisk grind på
 näringsupptaget, och markavdunstningen drivs sedan 0278 av ET₀.
 
-### 3.1 Klimatet ur planetens egen geografi — *Mätt* (0520–0521), *Beslutat* (9 december), verktyget *Byggt* (0522), regnet *Byggt* (0523), temperaturen *Byggd* (0524)
+### 3.1 Klimatet ur planetens egen geografi — *Mätt* (0520–0521), *Beslutat* (9 december), verktyget *Byggt* (0522), regnet *Byggt* (0523), temperaturen *Byggd* (0524), fyra platser *Mätta* (0525)
 
 *Valt att utreda (användaren 8 december):* klimatet ska följa av
 modellplanetens egen geografi, inte lånas från en jordisk plats eller en
@@ -841,6 +841,22 @@ Mätningen följer samma uppställning som i 0523. Medel över år 5–10:
 
 Regionen är fortfarande halvtorr. Regnet bär nästan hela skillnaden mot
 förvalen (0523), och temperaturen ger en femtedel tillbaka.
+
+**Fyra platser — *Mätt* (0525).** `oppen6-256-utan-fauna` flyttad till fyra
+positioner på frö 1:s planet, tio år utan fauna
+(`rapporter/2026-12-09-klimatet-pa-fyra-platser.md`). Medel över år 5–10:
+
+| | tropik 2,8° N | hav 41,5° N | syd 41,5° S | oppen6 30° N |
+|---|---|---|---|---|
+| regn | 2 003 mm | 1 063 mm | 807 mm, sommarregn | 316 mm |
+| vatten in | 112,8 Mmm·c/år | 57,5 | 47,0 | 22,1 |
+| transpiration / in | 37 % | 32 % | 34 % | 7 % |
+| markvatten p50 | 142 mm | 147 mm | 96 mm | 0,5 mm |
+| floran | 3,03 Mkg | 2,44 Mkg | 2,14 Mkg | 1,00 Mkg |
+| vattnet satte gränsen | 0,05 | 0,04 | 0,09 | 0,86 |
+
+De tre våta platserna växer ännu vid år 10. Klimatet sprider vattnet in fem
+gånger och massan tre gånger.
 
 Klimatet är fortfarande statiskt: det finns ingen klimatförändring och ingen
 återkoppling från floran.
