@@ -55,8 +55,10 @@ bär detaljerna; här står bara ordningen.
      finrotsandelen (floran 10.12, "Byggets öppna tal");
    - bygget av (a), en dynamikändring, prövad på de fem platserna. Det
      ger också rotlängden som 9c behöver, och kommer därför före B2;
-   - beslut 11 för näringen: (A) längdandel nu, (B) vänta på tråd 3 eller
-     (C) sidoarea. För vattnet är 11 avgjort av (a).
+   - ~~beslut 11~~: *beslutat 10 december (0533)*. Vattnet: rotlängd per
+     lager. Näringen: andelen av cellens rotlängd. Öppna punkter: upptagets
+     tak i rotlängd och massflödet (tråd 3), och rotlängdens fördelning i
+     sidled (med byggets öppna tal, eftersom (a) behöver den).
 3. **Jordmånen** (ny tråd; geologin 7, "Inriktningen 9 december"). Den
    samlar beslut 5 (jordarten), beslutet om jordmodellens form efter
    Heimsath (P7) och humusen i P4.
@@ -64,7 +66,10 @@ bär detaljerna; här står bara ordningen.
       - de jordbildande faktorerna;
       - katenan;
       - humusens verkan på vattenhållningen;
-      - pedotransferfunktioner med organiskt material.
+      - pedotransferfunktioner med organiskt material;
+      - näringens väg till roten: Barber–Cushman, upptag per rotlängd
+        eller rotyta, och massflöde mot diffusion för kväve (beslut 11,
+        öppen punkt 1 och 3).
    2. **Förslag** i geologin 7:
       - jordarten vid start härledd ur relief och klimat, med ett
         modermaterial;
@@ -971,10 +976,12 @@ bygg.
    4. ~~medelfältet för vattnet~~: *struket 8 december* (beslut 10e):
       taket per planta binder knappt, och facken vilar på rotareans
       storlek utan källa; tas upp igen efter beslut 11;
-   5. medelfältet för näringen, efter beslut 11.
+   5. medelfältet för näringen: andelen av cellens rotlängd, beslutat i
+      0533 (beslut 11).
    Ordningen (användaren 8 december): beslut 9, sedan 11 och 12.
-   - **Beslut 11, rotens omfång:** för vattnet avgjort av 12 (a), rotlängd
-     per lager. För näringen väntar (A)–(C) (floran 10.12).
+   - ~~**Beslut 11, rotens omfång**~~: *beslutat 10 december (0533)*.
+     Vattnet: rotlängd per lager. Näringen: andelen av cellens rotlängd,
+     med tre öppna punkter (floran 10.12).
    - ~~**Beslut 12, rotmassans roll för vattnet**~~: *beslutat 10 december
      (0532)*, (a) Gardners tak per planta och lager.
    ~~Ψ per planta mätt mot −0,2 MPa~~: *mätt i 0517* (floran 10.12):
@@ -1054,7 +1061,7 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin (P13), kvar: (5) jordarten, nu i tråd 3 (avsnitt 0); (9) blomningens signal: 9d byggt (P14), 9f beslutat 9 december (platser efter klimattyp), 9c beslutat i 0532 (gryningens jämvikt, kräver 12 (a)), 9a tas med mätningen i 0528, 9e senare; (11) rotens omfång: för vattnet avgjort av 12, för näringen väntar (A)–(C); (12) beslutat 10 december: (a) Gardners tak per planta och lager (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 del 5, 10.12 |
+| fenologin (P13), kvar: (5) jordarten, nu i tråd 3 (avsnitt 0); (9) blomningens signal: 9d byggt (P14), 9f beslutat 9 december (platser efter klimattyp), 9c beslutat i 0532 (gryningens jämvikt, kräver 12 (a)), 9a tas med mätningen i 0528, 9e senare; (11) beslutat 10 december: rotlängd per lager för vattnet, andelen av cellens rotlängd för näringen; (12) beslutat 10 december: (a) Gardners tak per planta och lager (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 del 5, 10.12 |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---

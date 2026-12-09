@@ -2958,6 +2958,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0530~~ | källpass om växthydrauliken inför beslut 11 och 12: roten ger vatten genom sin längd (Gardners cylinder), plantorna i en cell delar lagrets rhizosfär efter rotlängd (TFS, FATES), ingen modell har rotarea i sidled för vattnet; LPJ och LPJ-GUESS har samma lucka som vi; förslag (a)–(d) till 12, rotlängd per lager till 11 | P13, källor | **klart**, se nedan |
 | ~~0531~~ | fyra källor från användaren lästa i fulltext (Sperry 1998, Kennedy 2019, Scheiter 2013, Jackson 1997): Gardners cylinder har 2π (Sperry ekv. 6), rotlängden ger vatten med avtagande vinst när xylemet tar över, CLM5 löser plantans Ψ som en nod parallellt mot lagren; överslaget räknat om med Sperrys Ksat | P13, källor | **klart**, se nedan |
 | ~~0532~~ | beslut 12 (a): rotmassan ger vatten genom Gardners tak per planta och lager; 9c omprövat till gryningens jämvikt Φ(Ψ_p) = Σ g_k Φ(Ψ_k)/Σ g_k med rotlängden som vikt; bygget av (a) före B2 | P13, beslut | **klart**, se nedan |
+| ~~0533~~ | beslut 11: näringen delas efter andelen av cellens rotlängd, vattnet mäts som rotlängd per lager; öppna punkter: upptagets tak i rotlängd, rotlängdens fördelning i sidled, massflödet för kväve | P13, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3184,6 +3185,31 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Beslut 11: näringen efter andelen av cellens rotlängd (0533)
+
+Användaren beslutade 10 december alternativ (A) för näringen: plantans
+andel av cellens näring är `l_j / Σ l`. Det ersätter `min(A,1)/max(1,ΣA)`
+i floran 3.3. För vattnet var 11 redan avgjort av 12 (a), med rotlängd
+per lager.
+
+Användaren frågade om något talade emot. Andelen själv har stöd: den är
+storlekssymmetrisk, och vatten och näring delas med samma mått. Tre saker
+följer med som öppna punkter (floran 10.12, "Beslut 11"):
+
+1. **Upptagets tak** (floran 3.4) är ett tak per rotarea, och arean saknar
+   källa. Det måste uttryckas i rotlängd, annars får en ensam liten
+   planta hela cellens näring som tillgång. Barber–Cushman läses i
+   tråd 3.
+2. **Rotlängdens fördelning i sidled.** Överskottet över 1 sprids i dag
+   till de sex grannarna. Fördelningen behövs också för vattnet i (a) och
+   läggs fram med byggets öppna tal, ur Tumber-Dávila 2022.
+3. **Massflödet.** Modellens näring är i praktiken kväve, och nitrat
+   följer vattnet. Dominerar massflödet kunde delningen följa
+   vattenupptaget i stället. Läses i tråd 3, och delningen omprövas om
+   källorna säger det.
+
+Inget är byggt.
 
 ### Beslut 12 (a) och 9c som gryningens jämvikt (0532)
 

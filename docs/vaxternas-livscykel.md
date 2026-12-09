@@ -198,6 +198,8 @@ läge; se 10.12 för vad platserna (0417) gör möjligt. Delningen är
 storlekssymmetrisk, lika per rotarea, och det har stöd i fält (10.12,
 8 december). Det som saknar stöd är formen och kant-i-kant-antagandet.
 Kant i kant ersätts av medelfältet i varje lager (10.12, beslut 10).
+Rotarean ersätts av andelen av cellens rotlängd (10.12, beslut 11,
+*beslutat 10 december, 0533*); regeln nedan gäller tills det är byggt.
 
 ```
 A_rot = SRA · rot · (1 − s) / B_K               SRA = root_area_per_kg = 6,7
@@ -3038,7 +3040,10 @@ körning:
 
    Frågan tas upp igen när rotarean har en form ur källorna (beslut 11).
 5. Medelfältet i sidled för näringen, efter beslut 11.
-6. **Rotareans form ur källorna (beslut 11, utreds).** Ersätter
+6. **Rotens omfång (beslut 11): *beslutat 10 december (användaren,
+   0533)*.** För vattnet mäts roten som längd per lager (12 (a)), och för
+   näringen delas cellen efter andelen av cellens rotlängd. Se "Beslut 11"
+   nedan, med de öppna punkterna. Det som utreddes: ersätta
    `6,7 · rot · (1 − s)/11` i 3.3. Kandidaterna är rotsystemets utbredning
    mot skottets bredd (Tumber-Dávila tabell 3) och den verksamma zonen,
    omkring en tredjedel av den största utbredningen (Casper 2003 s. 2318).
@@ -3267,6 +3272,8 @@ alternativ (a).** Alternativen som lades fram:
   enligt 10.5.
 
 **Byggets öppna tal för (a).** De läggs fram innan bygget startar:
+- **Rotlängdens fördelning i sidled** över egen cell och grannar (beslut
+  11, öppen punkt 2), ur Tumber-Dávila 2022.
 - **Ksat per jordart.** Gilat har bara van Genuchten-kurvan (`jordar.py`).
   Sperrys 81 cm/d är Campbells sandy loam och inte Gilats eget tal, så
   en källa för Gilats Ksat söks (Assouline, som kurvan kommer från).
@@ -3278,15 +3285,44 @@ alternativ (a).** Alternativen som lades fram:
 - **Finrotsandelen** av rotmassan. aDGVM2 sätter 20 % för träd och 90 %
   för gräs (`langan-2025b` s. 38, "We assume", utan källa).
 
-**Förslag till beslut 11, rotens omfång** (för vattnet avgjort av (a): roten
-mäts som längd per lager, och ingen area i sidled behövs):
+**Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
+- **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den
+  verksamma zonen (12 (a)). Ingen area i sidled.
+- **Näringen:** plantans andel av cellens näring är dess andel av cellens
+  rotlängd, `l_j / Σ l`. Det ersätter `min(A,1)/max(1,ΣA)` i 3.3.
+  - Delningen är storlekssymmetrisk per meter rot, i linje med Casper &
+    Jackson 1997 och Schwinning & Weiner 1998.
+  - Vattnet och näringen delas med samma mått.
+- **Öppna punkter, som följer med beslutet:**
+  1. **Upptagets tak.** I 3.4 är taket `uptake_rate_per_area · A_rot`,
+     men andelen styr bara tillgången. Taket måste också uttryckas i
+     rotlängd, som upptag per meter eller per rotyta. Annars hänger det
+     kvar på rotarean utan källa, och en ensam liten planta får hela
+     cellens näring som tillgång. Kandidaten är Barber–Cushman, som inte
+     är läst; läses i tråd 3.
+  2. **Rotlängdens fördelning i sidled över cellerna.** I dag sprids
+     rotarean över 1 jämnt till de sex grannarna. Med en andel per cell
+     måste en stor plantas rotlängd fördelas på egen cell och grannar.
+     Det gäller vattnet i (a) lika mycket och behövs därför i bygget av
+     (a). Kandidaten är rotsystemets utbredning mot kronans bredd
+     (`refs/tumberdavila-2022.pdf`, tabell 3). Läggs fram med byggets
+     öppna tal.
+  3. **Massflödet.** Modellens näring är i praktiken kväve (geologin 7.9),
+     och nitrat följer markvattnet till roten. Om massflödet dominerar
+     följer upptaget transpirationen mer än rotlängden, och kvävet kunde
+     delas efter plantans vattenupptag i (a). Det skiljer sig i torka. Ur
+     minnet och inte läst: diffusionen avgör för ämnen som inte rör sig,
+     som fosfor, med uttömningszoner på några millimeter. Läses i tråd 3,
+     och delningen omprövas om källorna säger det.
+
+Alternativen som lades fram (8–9 december):
 - **För vattnet** svarar källpasset entydigt. Ingen modell har en rotarea
   i sidled, och roten mäts som längd per lager. Den verksamma zonen är
   Gardners r_s, och cellen är omrörd. Med (a) behövs ingen rotarea för
   vattnet.
 - **För näringen** (3.3, `min(A,1)/max(1,ΣA)`) säger källorna ingenting;
   de handlar om vatten. Där är alternativen:
-  - **(A)** byta arean mot andelen av cellens rotlängd per lager redan nu,
+  - **(A), valt:** byta arean mot andelen av cellens rotlängd per lager redan nu,
     så att vatten och näring delas på samma sätt. Att näringsupptaget följer
     rotlängden har jag ur minnet (Barber–Cushman) och inte läst.
   - **(B)** låta näringen vänta på tråd 3 (jordmånen) och dess källpass.
