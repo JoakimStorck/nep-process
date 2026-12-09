@@ -3908,6 +3908,14 @@ platserna i 0525 saknade den blandade säsongen (tabellen i 10.12).
   fuktig tropik, säsongstorr tropik eller monsun, medelhavsklimat,
   tempererat havsnära och stäpp (oppen6). Klimattypen kontrolleras med
   Köppens ordning innan platserna låses.
+- *9c, beslutat (användaren 9 december, 0529): Ψ_utt.* Plantans Ψ är det
+  uttagsvägda medlet över lagren, `Σ f_k α_k Ψ_k / Σ f_k α_k`. Här är f_k
+  rotandelen och α_k markpassets stressfaktor per lager. Där Σ f α = 0 tas
+  det rotandelsvägda medlet. Mätningen i 0528 (10.12, "fem klimattyper")
+  låg till grund: Ψ_utt följer det fuktigaste lagret i tid, medan ett rakt
+  medel av Ψ domineras av den torra ytan. Ändras uttagets fördelning
+  (beslut 12) följer vikterna med, och definitionen står kvar.
+  Bakgrunden till beslutet:
 - *9c, inriktning (användaren 9 december):* hela roten arbetar, så Ψ ska
   vara vägt efter rötterna och inte tas ur det fuktigaste lagret.
   - **Förslaget** är att vikten blir uttaget per lager, alltså Feddes

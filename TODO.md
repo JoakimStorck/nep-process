@@ -33,8 +33,9 @@ bär detaljerna; här står bara ordningen.
       platserna låses. Tre mått på Ψ: det fuktigaste rotlagret, det
       rotandelsvägda och det uttagsvägda (Feddes uttag per lager som vikt).
       Tio år utan fauna per plats, med sonden från 0525.
-   2. **Beslut 9c** (vilket Ψ plantan känner) och **9a** (signalen), med
-      mätningen som underlag.
+   2. ~~**Beslut 9c**~~ (vilket Ψ plantan känner): *beslutat i 0529*,
+      Ψ_utt, det uttagsvägda medlet. **Beslut 9a** (signalen) väntar,
+      med mätningen i 0528 som underlag.
    3. **Bygget B2**, en dynamikändring, prövad på de fem platserna.
    4. 9e (kortdag, vernalisering) senare, när källor är lästa.
 2. **Rötterna** (P13 punkt 7, floran 10.12):
@@ -971,7 +972,8 @@ bygg.
    beslut 9). Källorna lästa i 0508 (`refs/README.md` avsnitt 19).
    Mätningarna finns (0517, 0525). 9f är *beslutat 9 december*: platserna
    väljs efter klimattyp. Mätningen på fem klimattyper är gjord i 0528
-   (avsnitt 0, tråd 1). Nästa steg är besluten 9c och 9a.
+   (avsnitt 0, tråd 1), och 9c är beslutat i 0529 (Ψ_utt). Nästa steg är
+   beslut 9a.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 ### P14. Klimatet följer världens plats (geologin 3, floran 10.13 del 5 beslut 9d)
@@ -1040,7 +1042,7 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin (P13), kvar: (5) jordarten, nu i tråd 3 (avsnitt 0); (9) blomningens signal: 9d byggt (P14), 9f beslutat 9 december (platser efter klimattyp), 9c (användaren: hela roten arbetar, rotvägt; förslaget är uttagsvägt) och 9a tas med mätningen i tråd 1, 9e senare; (11) rotareans form och (12) rotmassans roll för vattnet utreds, förslagen läggs fram (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 del 5, 10.12 |
+| fenologin (P13), kvar: (5) jordarten, nu i tråd 3 (avsnitt 0); (9) blomningens signal: 9d byggt (P14), 9f beslutat 9 december (platser efter klimattyp), 9c beslutat i 0529 (Ψ_utt), 9a tas med mätningen i 0528, 9e senare; (11) rotareans form och (12) rotmassans roll för vattnet utreds, förslagen läggs fram (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 del 5, 10.12 |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---

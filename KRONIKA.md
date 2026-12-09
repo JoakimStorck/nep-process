@@ -2954,6 +2954,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0526~~ | planeten från rymden i webbklienten: hela klotets höjd ur skorpan och klimatet för en region i varje T21-nod (`planetkarta.py`, `GET /planet.bin`), strålföljt genom samma luft som himlen; lagren natur, relief, regn och temperatur; P eller över 30 km | bilden, verktyg | **klart**, se nedan — bitlik |
 | ~~0527~~ | arbetsplanen omordnad efter P14 (TODO avsnitt 0): vattensignalen för blomningen, rötterna, jordmånen; 9f beslutat (platser efter klimattyp), 9c:s inriktning (rotvägt, förslaget uttagsvägt), jordmånens inriktning (uppstår ur relief, klimat och förna); frö 1 står kvar | plan, P13, P7 | **klart**, se nedan |
 | ~~0528~~ | Ψ per planta på fem klimattyper mätt (Af, Aw, Csa, Cfb, BSh på frö 1:s planet) med fyra mått: Borcherts villkor utlöses i början av regntiden i Aw och Csa (2,2–2,8 per planta och år, Ψ_utt, S −0,5), efter oktoberregnen i stäppen (1,2), sällan i Af och Cfb (0,6–0,7); Ψ_utt följer Ψ_max, Ψ_rot domineras av den torra ytan | P13, mätning | **klart**, se nedan |
+| ~~0529~~ | beslut 9c: plantans Ψ är det uttagsvägda medlet över lagren (Ψ_utt, Feddes rotandel·α som vikt), efter mätningen i 0528 | P13, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3180,6 +3181,21 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Beslut 9c: plantans Ψ är uttagsvägd (0529)
+
+Användaren 9 december: 9c tas som Ψ_utt. Plantans Ψ är `Σ f_k α_k Ψ_k / Σ
+f_k α_k` över lagren, där f_k är rotandelen och α_k markpassets
+stressfaktor per lager. Där Σ f α = 0 tas det rotandelsvägda medlet.
+
+Användarens inriktning var att hela roten arbetar. Mätningen i 0528 visade
+att ett rakt rotvägt medel av Ψ domineras av den torra ytan: i stäppen
+ligger det under vissningsgränsen, och utlösningen försvinner. Det
+uttagsvägda medlet låter varje rot väga efter vattnet den tar.
+
+Beslut 12 kan ändra uttagets fördelning, och då följer vikterna med.
+Inget är byggt; Ψ_utt byggs med B2. Samtidigt pågår ett källpass om
+växthydraulikens modeller, inför beslut 11 och 12.
 
 ### Ψ per planta på fem klimattyper (0528)
 
