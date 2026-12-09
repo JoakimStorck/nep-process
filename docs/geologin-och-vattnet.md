@@ -617,7 +617,7 @@ multipliceras den med det orografiska lyftet `oro = 1 + 0,038 · z_m/100`,
 3,8 % per 100 m höjd över havet (0283; Dura m.fl. 2024,
 `refs/dura-2024.pdf`). Ingen regnskugga.
 
-*Öppet (8 december):* klimatet följer inte världens plats.
+*Öppet (8 december), utrett i 3.1 (0520):* klimatet följer inte världens plats.
 - Regnets årssumma (551 mm), regndagarna (134), årstiden och luftens
   fuktighet och vind per månad är världens egna parametrar.
 - Förvalen är CRU-medianen för 46–50° N och kontinentalitet 0,45–0,65.
@@ -639,7 +639,7 @@ multipliceras den med det orografiska lyftet `oro = 1 + 0,038 · z_m/100`,
 (floran 10.13 del 5, beslut 9d), före blomningens vattensignal. Därefter
 några korta körningar utan fauna med befintlig kod, för att se hur det
 påverkar, innan något mer byggs. Hur en plats väljer sitt klimat är den
-första frågan och väntar på beslut (TODO P14).
+första frågan (TODO P14).
 
 **Mätt (968a195):** i `f6-256` ger 53 meters relief 0,2 °C, och
 tillväxtgrinden ligger på 0,69–0,74 i varje kvintil av landet. Temperaturen
@@ -648,6 +648,81 @@ varierar inte i rummet.
 *Rättelse 30 november:* världens tillväxtgrind (`T0`, `T1`, `_gate_from_T`)
 läses bara av diagnostiken. Floran har en egen, ärftlig gaussisk grind på
 näringsupptaget, och markavdunstningen drivs sedan 0278 av ET₀.
+
+### 3.1 Klimatet ur planetens egen geografi — *Förslag* och *Mätt* (0520)
+
+*Valt att utreda (användaren 8 december):* klimatet ska följa av
+modellplanetens egen geografi, inte lånas från en jordisk plats eller en
+klimattyp. Det får vara grovt, men variationerna ska hänga ihop med de
+viktigaste faktorerna. Försöket står i
+`rapporter/2026-12-09-klimatet-ur-planeten.md`, och instrumenten ligger i
+`runs/p14-gcm/`.
+
+**Mätt: temperaturen är lokal, regnet är det inte.** Nio faktorer ur
+landmasken och höjden prövades mot CRU CL 2.0 (566 268 landrutor) med en
+kontinent i taget utanför. Faktorerna var latitud, kustavstånd, avstånd till
+hav i väst och öst, höjd, barriär i lovart och relief.
+- Latituden ensam förklarar 87 % av temperaturens årsmedel och 72 % av
+  amplituden. Det är samma grund som `klimat.py` står på.
+- För regnets årssumma, säsong och regndagar ger samma faktorer negativt R²
+  (−0,1 till −0,6). De lokala sambanden skiljer sig mellan kontinenterna.
+- Regnet beror alltså på cirkulationen, och cirkulationen beror på hela
+  planetens land och hav. Det är regnbältets vandring, monsunen, de
+  subtropiska högtrycken, havet i lovart och de kalla västkusterna (Agnew &
+  Palutikof 2000, `refs/agnew-2000.pdf`, tabell 5; Makarieva & Gorshkov
+  2007, `refs/makarieva-2007.pdf`, tabell 1).
+- En statistisk översättning från jordens geografi bär därför inte, och
+  energi- och fuktbalansmodeller av UVic-typ kräver jordens vindar (Weaver
+  m.fl. 2001, `refs/weaver-2001.pdf`, s. 361).
+
+**Mätt: en GCM med bara land och höjd ger jordens mönster.** ExoPlaSim 3.4.2
+(PlaSims kärna; Paradise m.fl. 2022, `refs/paradise-2022.pdf`) vid T21, med
+10 lager och slabhav om 50 m utan flödeskorrektion. Körningen fick bara
+jordens landmask och topografi, alltså det en modellplanet har, och gick i
+60 år. Jämfört mot CRU i 498 landrutor:
+- Log årsregn ger r 0,71, och r 0,53–0,85 per kontinent.
+- Regnets månadsprofil korrelerar med median 0,74 per ruta, och toppmånaden
+  träffar inom ±1 månad i 55 % av rutorna.
+- Temperaturen ger r 0,97 för årsmedlet och 0,94 för amplituden.
+- Fuktigheten ger r 0,74.
+- Nivåerna är fel: tropikerna norr om ekvatorn är för torra och
+  mellanbredderna 25–35 % för våta, temperaturen är 3,3 °C för kall och
+  amplituden 3,7 °C för stor.
+- Med alla jordens övriga randfält blir talen nästan desamma.
+- Körtiden är 35 s per simulerat år på 8 trådar, och jämvikten nås på
+  omkring 30 år.
+
+**Mätt: nivåerna går att rätta ur GCM:ens egen utdata.** Rättelsen är linjär
+i log regn och i temperaturen, anpassad på tre kontinenter och prövad på den
+fjärde. R² blir 0,48–0,58 för årsregnet, 0,40 för månadsregnet, 0,91 för
+temperaturens årsmedel och 0,86 för amplituden. Rättelsen läser modellens
+utdata, inte jordens geografi, och kan därför tillämpas på en annan planet.
+Den är kalibrerad mot CRU och ska märkas så. Koefficienterna står i
+rapporten (3.3).
+
+**Mätt: planeten för frö 1.** Globalt medel 8,5 °C. Planeten har ett vått
+bälte vid ekvatorn och torra subtropiska bälten, och superkontinentens inland
+kring 20–40° S är öken. `oppen6`:s ruta (30,5° N, 55 % land) får efter
+rättelsen 374 mm per år, med topp i september–november och en torr period
+februari–juni. Årsmedlet är 18,8 °C med amplituden 4,6 °C. Det är ett
+halvtorrt kustklimat med vinterregn, inte förvalens 551 mm med topp i juni.
+
+**Förslaget (väntar på beslut, TODO P14):**
+1. Planetens klimat ur en GCM som körs en gång per frö. Resultatet sparas
+   som en spårad fil i `data/`, med nyckeln frö, skorpans parametrar,
+   axellutning och GCM:ens version och inställningar. Simuleringen läser bara
+   filen, och saknas den är körningen ogiltig.
+2. Rättelsen ur jorden är en kalibrerad del av klimatet.
+3. Det är öppet om temperaturen, dygnsspannet och solskenet också ska komma
+   ur GCM:en. `klimat.py` skulle i så fall bara behålla astronomin.
+4. Det är också öppet hur värdet förs från rutnätet, där en ruta är omkring
+   600 km, till regionen, och om T21 räcker.
+5. Regndagarna kommer ur månadssumman med ett samband ur CRU, inte ur
+   GCM:ens dygn, eftersom GCM:er regnar lätt för ofta (Sun m.fl. 2006,
+   `refs/sun-2006.pdf`, s. 916). Sambandet är inte mätt.
+
+Inget av detta är byggt. Klimatet är fortfarande statiskt: det finns ingen
+klimatförändring och ingen återkoppling från floran.
 
 ---
 

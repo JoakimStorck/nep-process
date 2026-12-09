@@ -481,3 +481,22 @@ samma år.
 | `weiner-2001.pdf` | Weiner J, Stoll P, Muller-Landau H, Jasentuliyana A (2001). The effects of density, spatial pattern, and competitive symmetry on size variation in simulated plant populations. *Am. Nat.* 158: 438–450. doi:10.1086/321988 | zone of influence A = cB^(2/3) och tillväxten (ekv. 1–2, s. 440); symmetri som lika delning i överlappet, som ändå gynnar den större (s. 440); rutnät i stället för analytiska ytor (s. 441) | **finns** |
 | `berger-2000.pdf` | Berger U, Hildenbrandt H (2000). A new approach to spatially explicit modelling of forest dynamics: spacing, ageing and neighbourhood competition of mangrove trees. *Ecol. Model.* 132: 287–302. doi:10.1016/S0304-3800(00)00298-2 | field of neighbourhood, ett fält som avtar med avståndet (ekv. 1–4, s. 290–291); etableringen 1 − 2F (ekv. 8, s. 294); talen antagna (tabell 1, s. 293) | **finns** |
 | `may-2009.pdf` | May F, Grimm V, Jeltsch F (2009). Reversed effects of grazing on plant diversity: the role of below-ground competition and size symmetry. *Oikos* 118: 1830–1843. doi:10.1111/j.1600-0706.2009.17724.x | rotkonkurrensens symmetri i en individmodell | ingen åtkomst |
+
+### 21. Klimatet ur planetens egen geografi (geologin 3.1, 0520)
+
+Litteratursökningen 8–9 december, när användaren valde att låta klimatet följa
+modellplanetens geografi (TODO P14). Övriga funna källor ligger ogranskade i
+`refs/inkommande/klimat/`: Fraedrich 2005, Vallis 2018 (Isca), Molteni 2024
+(SPEEDY), Klöwer 2024, Willeit 2022 (CLIMBER-X), Petoukhov 2000, Geen 2020,
+Roe 2005, Smith & Barstad 2003, van der Ent & Savenije 2011, Daly 2002 och
+Peel 2007.
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `paradise-2022.pdf` | Paradise A, Menou K, Lee C, Fan BL (2022). ExoPlaSim: Extending the Planet Simulator for exoplanets. *MNRAS* 511: 3272–3303. doi:10.1093/mnras/stab3804 | GCM:en med godtycklig landmask och topografi; T21 30–60 s per år på 8–32 trådar, T42 15–16 min per år på 16 (s. 11); slabhav om 50 m, ingen dynamisk ocean | **finns** |
+| `holden-2016.pdf` | Holden PB, Edwards NR, Fraedrich K, Kirk E, Lunkeit F, Zhu X (2016). PLASIM–GENIE v1.0: a new intermediate complexity AOGCM. *Geosci. Model Dev.* 9: 3347–3361. doi:10.5194/gmd-9-3347-2016 | PlaSims nederbörd "reasonable given our low resolution", ITCZ och monsuner fångas (s. 3354, fig. 2) | **finns** |
+| `haberkorn-2011.pdf` | Haberkorn K, Sielmann F, Lunkeit F, Kirk E, Schneidereit A, Fraedrich K (2011). *Planet Simulator Climate*. Teknisk rapport, Universität Hamburg | PlaSim med AMIP-SST mot ERA-40: tropiska maxima 1 200 mot 1 800 mm per säsong (s. 33) | **finns** |
+| `weaver-2001.pdf` | Weaver AJ, Eby M, Wiebe EC m.fl. (2001). The UVic Earth System Climate Model: model description, climatology, and applications to past, present and future climates. *Atmos.-Ocean* 39: 361–428. doi:10.1080/07055900.2001.9649686 | energi- och fuktbalansmodellen använder "prescribed present-day winds" (s. 361) och kan därför inte ge en främmande planets klimat | **finns** |
+| `sun-2006.pdf` | Sun Y, Solomon S, Dai A, Portmann RW (2006). How often does it rain? *J. Climate* 19: 916–934. doi:10.1175/JCLI3672.1 | GCM:er ger lätt regn (1–10 mm/dygn) för ofta och kraftigt för sällan (s. 916, sammanfattningen); regndagarna tas därför inte ur GCM:ens dygn | **finns** |
+| `makarieva-2007.pdf` | Makarieva AM, Gorshkov VG (2007). Biotic pump of atmospheric moisture as driver of the hydrological cycle on land. *Hydrol. Earth Syst. Sci.* 11: 1013–1033. doi:10.5194/hess-11-1013-2007 | nederbördens exponentiella avtagande inåt land, längdskala 220–870 km, 93 km bakom Anderna (tabell 1, s. 1016); tolkningen som skogspump är omstridd, anpassningarna är data | **finns** |
+| `agnew-2000.pdf` | Agnew MD, Palutikof JP (2000). GIS-based construction of baseline climatologies for the Mediterranean using terrain variables. *Clim. Res.* 14: 115–127. doi:10.3354/cr014115 | regional regression av nederbörden ur terrängen: justerat R² 0,36–0,85 per årstid, största höjden inom 100 km i en riktning före latitud och kustavstånd (tabell 5, s. 119) | **finns** |

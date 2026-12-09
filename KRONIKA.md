@@ -2945,6 +2945,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0517~~ | Ψ per planta efter rötternas modell mätt: 36 % av plantdygnen över −0,2 MPa (fuktigaste rotlagret), 85–94 % på hösten och vintern | P13, mätning | **klart**, se nedan |
 | ~~0518~~ | medelfältet för vattnet struket (beslut 10e); rotareans form (11) och rotmassans roll för vattnet (12) utreds; beslut 9 först | P13, beslut | **klart**, se nedan |
 | ~~0519~~ | beslut 9 omarbetat för många världar (9a–9f); klimatet följer inte världens plats (CRU 46–50° N vid 30°), görs först som P14 | P13, P14, beslut | **klart**, se nedan |
+| ~~0520~~ | klimatet ur planetens egen geografi utrett: lokala faktorer bär inte regnet; en GCM (ExoPlaSim T21) med bara land och höjd ger jordens mönster, nivåerna rättas ur dess utdata; planeten för frö 1 körd | P14, mätning, beslut | **klart**, se nedan — oppen6 får 374 mm med höst- och vinterregn i stället för 551 mm med topp i juni |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3171,6 +3172,60 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Klimatet ur planetens egen geografi, utrett (0520)
+
+Tre vägar lades fram för hur en plats får sitt klimat: en jordisk förlaga,
+en klimattyp plus breddgrad, eller planetens egen position. Användaren valde
+att utreda den tredje, med kravet att modellen får vara grov men att
+variationerna ska följa de viktigaste faktorerna. Försöket står i
+`rapporter/2026-12-09-klimatet-ur-planeten.md`, och det gällande är geologin
+3.1. Instrumenten ligger i `runs/p14-gcm/` (ExoPlaSim 3.4.2 i egen venv,
+gfortran och OpenMPI installerade av användaren).
+
+**Faktorerna.** Nio faktorer ur landmask och höjd prövades mot CRU med en
+kontinent i taget utanför.
+- Temperaturen bär sig: latituden ensam ger R² 0,87 för årsmedlet och 0,72
+  för amplituden.
+- Regnet gör det inte: årssumman, säsongen och regndagarna får −0,1 till
+  −0,6.
+- Regnet följer cirkulationen, och den beror på hela planeten.
+
+**GCM:en med jordens mask och höjd, 60 år vid T21.**
+- Log årsregn ger r 0,71 mot CRU, med 0,53–0,85 per kontinent.
+- Regnets månadsprofil korrelerar med median 0,74.
+- Temperaturen ger r 0,97, men den är 3,3 °C för kall och amplituden
+  3,7 °C för stor.
+- Tropikerna norr om ekvatorn är för torra och mellanbredderna för våta.
+- Med alla jordens randfält blir talen nästan desamma.
+- Körtiden är 35 s per år på 8 trådar.
+
+**Fällan.** GCM:ens år är 360 dygn, så månaderna glider 5 dygn per år mot
+kalendern. Varje år fasas mot sin deklination. Före rättelsen gav
+temperaturens månadsprofil r −0,77, efter den 0,99.
+
+**Rättelsen.** Den är linjär i GCM:ens egen utdata och prövad med en
+kontinent i taget utanför. Log årsregn går från R² 0,16 till 0,48–0,58,
+månadsregnet från 0,19 till 0,40, temperaturens årsmedel från 0,81 till 0,91
+och amplituden från 0,39 till 0,86.
+
+**Planeten för frö 1.** Planeten har 28,7 % land och nästan inget land norr
+om 30° N. Globalt medel är 8,5 °C. Den har ett vått bälte vid ekvatorn och
+öken i superkontinentens inland. `oppen6`:s ruta får efter rättelsen:
+- 374 mm per år (rått 200), med topp i september–november och torrt
+  februari–juni;
+- 18,8 °C i årsmedel, med amplituden 4,6.
+
+**Förbehåll.**
+- Regionen ligger under rutnätets upplösning. Rutan är 55 % land, och
+  regionen ligger 220 km från kusten i en ruta om 600 km.
+- Regndagarna är inte prövade.
+- Rättelsen är en regression och kalibrerad mot CRU.
+- Slabhavet saknar havets värmetransport.
+
+**Väntar på beslut (TODO P14):** (a) GCM per frö som cache i `data/`, (b)
+rättelsen ur jorden, (c) temperatur, dygnsspann och solsken ur GCM:en,
+(d) rutnätet till regionen och upplösningen. Ingen kod i modellen är ändrad.
 
 ### Beslut 9 för många världar, och klimatet ur platsen först (0519)
 
