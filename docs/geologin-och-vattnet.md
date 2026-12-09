@@ -649,7 +649,7 @@ varierar inte i rummet.
 läses bara av diagnostiken. Floran har en egen, ärftlig gaussisk grind på
 näringsupptaget, och markavdunstningen drivs sedan 0278 av ET₀.
 
-### 3.1 Klimatet ur planetens egen geografi — *Mätt* (0520–0521) och *Beslutat* (9 december)
+### 3.1 Klimatet ur planetens egen geografi — *Mätt* (0520–0521), *Beslutat* (9 december), verktyget *Byggt* (0522)
 
 *Valt att utreda (användaren 8 december):* klimatet ska följa av
 modellplanetens egen geografi, inte lånas från en jordisk plats eller en
@@ -752,8 +752,38 @@ per år r 0,54 mot CRU, 15 dygn för få.
 6. Värdet förs från rutnätet till regionens position genom bilinjär
    interpolation mellan rutorna, med T21.
 
-Inget av detta är byggt. Klimatet är fortfarande statiskt: det finns ingen
-klimatförändring och ingen återkoppling från floran.
+**Verktyget och klimatfilen — *Byggt* (0522).** `klimat_gcm.py <scenario>`
+räknar planetens klimat för scenariots frö. Det tar planetens land och höjd på
+T21 ur skorpan, kör ExoPlaSim i 60 år i en egen venv och fasar varje år mot sin
+deklination. Därefter skriver det kalendermånadernas medel för år 40–59 till
+`data/klimat/planet-fro<N>-<hash>.npz`. Hashen tas ur nyckeln: skorpans
+parametrar, hypsometrin och GCM:ens uppställning. En körning tar omkring 45
+minuter på 8 trådar. `klimat_planet.klimat_for_plats(tp, lat, lon)` läser filen,
+interpolerar bilinjärt och rättar. Ut kommer de tal som världen konsumerar:
+årsregnet, månadsandelarna, regndagarna per månad, fuktigheten, temperaturen
+per månad vid havsnivå och kontinentaliteten. Saknas filen, eller hör den till
+en annan nyckel, avbryts läsningen. Världen läser ännu ingenting härifrån.
+Inkopplingen görs i 0523–0524.
+
+Frö 1 vid oppen6 (30° N, 8,5° O):
+
+| | värde |
+|---|---|
+| årsregn | 316 mm |
+| regnets topp | oktober (1,4 × medel) |
+| regndagar | 84 per år |
+| fuktighet | 57–70 % |
+| temperatur | 15,3–24,2 °C |
+| kontinentalitet | 0,21 (scenariot anger 0,55) |
+
+Förbehåll: GCM:en är inte bitvis reproducerbar mellan körningar. Två körningar
+av samma planet skiljer sig med 0,3 °C och 2,9 mm per månad i medel över land,
+och log årsregn per ruta har r 0,996 mellan dem. Vid oppen6 ger det 316 mm mot
+302 mm. Det är 20-årsmedlets brus, och filen i `data/` är därför den gällande
+klimatologin, inte GCM:en.
+
+Klimatet är fortfarande statiskt: det finns ingen klimatförändring och ingen
+återkoppling från floran.
 
 ---
 

@@ -936,8 +936,8 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
    - Fuktigheten ur GCM:en; vinden står kvar.
    - Bilinjär interpolation, T21.
 2. **Bygget**, en ändring per commit:
-   - 0522: verktyget som kör GCM:en per frö, klimatfilen för frö 1 och
-     modulen som läser, interpolerar och rättar. Inte inkopplat, bitlikt.
+   - ~~0522~~: verktyget (`klimat_gcm.py`), klimatfilen för frö 1 och
+     `klimat_planet.py` som läser, interpolerar och rättar. Klart, bitlikt.
    - 0523: regnet (summa, årstid, regndagar per månad) och fuktigheten på
      den öppna regionen.
    - 0524: temperaturen och kontinentaliteten.

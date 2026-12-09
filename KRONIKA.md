@@ -2947,6 +2947,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0519~~ | beslut 9 omarbetat för många världar (9a–9f); klimatet följer inte världens plats (CRU 46–50° N vid 30°), görs först som P14 | P13, P14, beslut | **klart**, se nedan |
 | ~~0520~~ | klimatet ur planetens egen geografi utrett: lokala faktorer bär inte regnet; en GCM (ExoPlaSim T21) med bara land och höjd ger jordens mönster, nivåerna rättas ur dess utdata; planeten för frö 1 körd | P14, mätning, beslut | **klart**, se nedan — oppen6 får 374 mm med höst- och vinterregn i stället för 551 mm med topp i juni |
 | ~~0521~~ | klimatet ur planeten beslutat; rättelsen mätt för varje fält: temperaturen bär (R² 0,94), dygnsspann, solsken och vind inte; regndagarna ur månadssumman (CRU, R² 0,47 i log) | P14, mätning, beslut | **klart**, se nedan |
+| ~~0522~~ | planetens klimat per frö: verktyget kör GCM:en och skriver klimatfilen, läsaren interpolerar och rättar; frö 1 vid oppen6 316 mm, topp i oktober, 15–24 °C, k 0,21; inte inkopplat | P14, verktyg | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3173,6 +3174,43 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Planetens klimat per frö: verktyget och läsaren (0522)
+
+Tre delar, inget inkopplat.
+
+**`klimat_gcm.py`** är verktyget, inte en del av körningen.
+- Kartan: land och höjd på T21 ur skorpan, med 8 × 8 delpunkter per ruta.
+  Den är identisk med 0520:s karta för frö 1.
+- GCM:en: ExoPlaSim i 60 år, i sin egen venv, som en underprocess.
+- Klimatologin: varje år fasas mot sin deklination, sedan tas medlet för år
+  40–59. Efterbehandlingen ger samma fält som `runs/p14-gcm/jamfor.py`, inom
+  1e-5.
+
+**`data/klimat/planet-fro1-034ff05cad45.npz`** är filen för frö 1, 272 kB.
+Namnet bär nyckelns hash: skorpans parametrar, hypsometrin och GCM:ens
+uppställning.
+
+**`klimat_planet.py`** läser filen, interpolerar bilinjärt i rättelsens
+prediktorer och rättar sedan med koefficienterna ur 0521. Ut kommer världens
+klimattal. Saknas filen, eller hör den till en annan nyckel, avbryts
+läsningen.
+
+**Utfallet för frö 1 vid oppen6:**
+- 316 mm per år, med topp i oktober (1,4 gånger medel) och 84 regndagar.
+- Fuktighet 57–70 %.
+- Temperatur 15,3–24,2 °C vid havsnivå.
+- Kontinentalitet 0,21, mot scenariots 0,55.
+
+**Förbehåll.** Den nya körningen är inte bitlik med 0520:s körning av samma
+planet. Globalt skiljer de 0,02 °C och 0,3 mm per månad. Över land skiljer
+de i medel 0,3 °C och 2,9 mm per månad, med som mest 1,8 °C och 27 mm. Log
+årsregn per ruta har r 0,996, och vid oppen6 blir det 316 mm mot 302 mm.
+Uppställningen är densamma, så skillnaden är 20-årsmedlets brus. Det är
+filen som är klimatet. Ett omräknat frö ger ett något annat klimat.
+
+**Bitprov.** Rökprovet godkänt. Ingen spårad fil som körningen importerar
+har ändrats.
 
 ### Klimatet ur planeten beslutat, rättelsen mätt för varje fält (0521)
 
