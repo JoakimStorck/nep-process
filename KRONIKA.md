@@ -2956,6 +2956,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0528~~ | Ψ per planta på fem klimattyper mätt (Af, Aw, Csa, Cfb, BSh på frö 1:s planet) med fyra mått: Borcherts villkor utlöses i början av regntiden i Aw och Csa (2,2–2,8 per planta och år, Ψ_utt, S −0,5), efter oktoberregnen i stäppen (1,2), sällan i Af och Cfb (0,6–0,7); Ψ_utt följer Ψ_max, Ψ_rot domineras av den torra ytan | P13, mätning | **klart**, se nedan |
 | ~~0529~~ | beslut 9c: plantans Ψ är det uttagsvägda medlet över lagren (Ψ_utt, Feddes rotandel·α som vikt), efter mätningen i 0528 | P13, beslut | **klart**, se nedan |
 | ~~0530~~ | källpass om växthydrauliken inför beslut 11 och 12: roten ger vatten genom sin längd (Gardners cylinder), plantorna i en cell delar lagrets rhizosfär efter rotlängd (TFS, FATES), ingen modell har rotarea i sidled för vattnet; LPJ och LPJ-GUESS har samma lucka som vi; förslag (a)–(d) till 12, rotlängd per lager till 11 | P13, källor | **klart**, se nedan |
+| ~~0531~~ | fyra källor från användaren lästa i fulltext (Sperry 1998, Kennedy 2019, Scheiter 2013, Jackson 1997): Gardners cylinder har 2π (Sperry ekv. 6), rotlängden ger vatten med avtagande vinst när xylemet tar över, CLM5 löser plantans Ψ som en nod parallellt mot lagren; överslaget räknat om med Sperrys Ksat | P13, källor | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3182,6 +3183,43 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Källorna från användaren: Sperry, Kennedy, Scheiter, Jackson (0531)
+
+Användaren hämtade 9 december fyra av de sex källor som var spärrade i
+0530. Två agenter läste Sperry 1998, Kennedy 2019 och Scheiter 2013, och
+jag läste Jackson 1997. Jag kontrollerade själv mot pdf:en:
+- Sperrys ekvation 6 i sidbilden (s. 349);
+- ekvation 8, tabell 3 och citatet om avtagande vinst;
+- Kennedys RAI;
+- Jacksons tabell 1 och metodernas tal.
+
+Hickler 2006 och Scheiter & Higgins 2009 saknas fortfarande.
+
+**Fynd** (floran 10.12, "Vad modellerna gör", punkt 7–8):
+- **Gardners cylinder har 2π** (Sperry ekv. 6, efter Campbell 1985). π i
+  TFS S23 och Xu ekv. 13 tas inte över.
+- **Sperry: rotlängden ger vatten nästan linjärt** så länge rhizosfären
+  begränsar. Över en tröskel i A_R:A_L tar xylemet över, och vinsten
+  avtar ("a waste of root biomass", s. 357). Rotlängden betydde mer än
+  tätheten (tabell 3).
+- **Kennedy: CLM5 löser Ψ_root som en nod** parallellt mot lagren, och
+  omfördelningen uppstår av sig själv. RAI kommer ur LAI+SAI, inte ur
+  rotmassan. Ekvation A8 är tryckt inverterad.
+  - Egen slutsats: i gryningen är plantans Ψ ett ledningsvägt medel av
+    jordens Ψ. Det är ett alternativ till uttagsvikterna i 9c, som läggs
+    fram men inte ändras.
+- **Scheiter 2013** har inga ekvationer, bara den kvalitativa regeln:
+  rotbiomassans andel per lager, fukten och förmågan.
+- **Jackson 1997** förankrad med sidor, och vävnadsdensiteten (s. 7364)
+  tillkom.
+
+**Överslaget** räknades om med Sperrys Ksat för sandy loam (81 cm/d, i
+stället för 106 ur minnet). Glesa rötter binder under omkring −0,45 MPa
+och skogens täthet under −1,2. Slutsatsen är oförändrad.
+
+Förslag (a) till beslut 12 står kvar. Utplaningen kommer där från
+efterfrågan, inte från ett xylem, och Ψ_min motsvarar Sperrys Ψ_crit.
 
 ### Källpass: växthydrauliken och delningen av lagrets vatten (0530)
 

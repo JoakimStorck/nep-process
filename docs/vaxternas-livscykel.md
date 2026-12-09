@@ -3057,10 +3057,11 @@ körning:
 #### Vad modellerna gör: rotmassan, rotlängden och delningen av lagrets vatten — *Förslag* (9 december, 0530)
 
 Källpasset inför beslut 11 och 12. Fisher m.fl. 2018 (§3.9.3) pekade på
-växthydrauliken. Källorna står i `refs/README.md` §22. Det som inte kunde
-läsas står där också: Sperry 1998, Hickler 2006, Kennedy 2019 och aDGVM
-2009/2013 i original. CLM5 lästes i den tekniska noten §2.11 och aDGVM2 i
-`refs/langan-2025b.pdf` S3.
+växthydrauliken. Källorna står i `refs/README.md` §22. Användaren hämtade
+samma kväll Sperry 1998, Kennedy 2019, Scheiter 2013 och Jackson 1997, och
+de är lästa i fulltext (0531; punkt 8 nedan). Olästa är Hickler 2006 och
+Scheiter & Higgins 2009. aDGVM2:s ekvationer lästes i
+`refs/langan-2025b.pdf` S3, eftersom Scheiter 2013 inte har några.
 
 **1. De stora modellerna har samma lucka som vi.**
 - LPJ (`refs/sitch-2003.pdf`) har två lager med fast rotandel per typ
@@ -3121,11 +3122,15 @@ det verkliga uttaget per lager.
 
 | storhet | värde | källa |
 |---|---|---|
-| SRL för finrötter (≤ 2 mm) | gräs 118 m/g, buskar 30, träd 12,2 | Jackson 1997, metoderna (lästa som HTML, ingen pdf-sida) |
-| finrotsdiameter | gräs 0,22 mm, buskar 0,44, träd 0,58 | Jackson 1997 |
-| levande finrot per biom | 0,13–0,95 kg/m², 2,6–112 km/m², rotareaindex 4,6–79 | Jackson 1997, tabell 1 |
+| SRL för finrötter (≤ 2 mm) | gräs 118 m/g, buskar 30, träd 12,2 | Jackson 1997 s. 7363 |
+| finrotsdiameter | gräs 0,22 mm, buskar 0,44, träd 0,58 | Jackson 1997 s. 7363 |
+| levande finrot per biom | 0,13–0,95 kg/m², 2,6–112 km/m², rotareaindex 4,6–79 | Jackson 1997, tabell 1, s. 7363 |
 | rotradie i SPA | 0,35 mm | Williams 1996, tabell 1, s. 920 |
 | lägsta bladpotential, ek och lönn | −2,5 MPa | Williams 1996, tabell 1 |
+| finrotens vävnadsdensitet | gräs 0,21 g/cm³, buskar 0,22, träd 0,31 | Jackson 1997 s. 7364 |
+| Ksat, sandy loam (Campbell) | 53,2 mol s⁻¹ MPa⁻¹ m⁻¹ ≈ 81 cm/d | Sperry 1998, tabell 2, s. 350 |
+| rotradie i Sperrys modell | 0,1 mm | Sperry 1998 s. 352 |
+| p50 och c_k för hela plantan, tropisk skog | −1,75 MPa och 2,95, kalibrerade | Kennedy 2019, tabell 1, s. 493 |
 | srl i FATES | Gamma[1,70; 35,31] m/g | Xu 2023, tabell 1, s. 6271 (Iversen 2017) |
 
 Jacksons tal hänger ihop: 0,95 kg × 118 m/g = 112 km, och 112 km × π ×
@@ -3135,8 +3140,10 @@ Jacksons tal hänger ihop: 0,95 kg × 118 m/g = 112 km, och 112 km × π ×
 modellen (`runs/p13-r3/gardner.py`, utanför git).
 - **Antaganden:**
   - Gilats van Genuchten–Mualem-kurva (`jordar.py`).
-  - Ksat 106 cm/d, Carsel & Parrish 1988 för sandig lerjord, ur minnet
-    och inte kontrollerat; modellen har ingen Ksat.
+  - Ksat 81 cm/d, Sperrys sandy loam (tabell 2, s. 350, omräknad). Det
+    är Campbells parameterisering och inte Gilats egen; modellen har ingen
+    Ksat. Först räknat med 106 cm/d ur minnet, vilket gav 30 % högre tal
+    och samma slutsats.
   - Rotradie 0,25 mm.
   - Rotytan vid −2,5 MPa.
   - Flödet räknat med matriskflödespotentialen över ett lager på 0,5 m.
@@ -3144,29 +3151,86 @@ modellen (`runs/p13-r3/gardner.py`, utanför git).
 
 | rotlängd | r_s | −0,1 MPa | −0,3 | −0,6 | −1,0 | −1,5 |
 |---|---|---|---|---|---|---|
-| 1 km/m³ (glest) | 18 mm | 129 | 11 | 2,2 | 0,65 | 0,20 |
-| 10 km/m³ (skog) | 5,6 mm | 1 760 | 150 | 31 | 8,9 | 2,8 |
-| 100 km/m³ (gräs) | 1,8 mm | 28 000 | 2 400 | 490 | 140 | 44 |
+| 1 km/m³ (glest) | 18 mm | 99 | 8,4 | 1,7 | 0,50 | 0,16 |
+| 10 km/m³ (skog) | 5,6 mm | 1 350 | 115 | 24 | 6,8 | 2,1 |
+| 100 km/m³ (gräs) | 1,8 mm | 21 000 | 1 800 | 370 | 107 | 34 |
 
 - **Slutsatser:**
   - Mot en efterfrågan på 3–5 mm/d binder rötterna i blöt jord aldrig.
-  - Glesa rötter binder under omkring −0,5 MPa, och skogens täthet under
-    omkring −1,3 MPa.
+  - Glesa rötter binder under omkring −0,45 MPa, och skogens täthet under
+    omkring −1,2 MPa.
   - Mer rot ger alltså vatten just i torka. Det är där urvalet på
     rotandelen kan verka, och där Aw, Csa och BSh i 0528 tillbringar
     torrtiden.
 - **Förbehåll:**
   - Rotens eget radiella motstånd står i serie och är utelämnat. Det är
     dåligt belagt; Xu 2023 sätter det "empirically".
-  - Ksat är okontrollerad.
+  - Ksat gäller en annan kurva än Gilats.
 
 **7. Fällor i källorna.**
-- TFS S23 och Xu ekv. 13 har π där Gardners formel har 2π.
+- TFS S23 och Xu ekv. 13 har π där Gardners formel har 2π. Sperry 1998
+  har 2π (ekv. 6, s. 349, efter Campbell 1985), och 2π är den exakta
+  lösningen för stationärt radiellt flöde mot en cylinder. Vi använder
+  2π. Faktorn ändrar taket med en faktor två.
+- Kennedy 2019 ekv. A8 (s. 507) är tryckt som ett motstånd,
+  `(k_r + k_s)/(k_r k_s)`. Texten säger "two resistors in series", alltså
+  `k_r k_s/(k_r + k_s)`.
 - TFS S56 är tryckt som `(r_k − r_{k−1})²`.
 - aDGVM2 summerar lagrens rot- och jordmotstånd i serie (S62, S65), inte
   parallellt. Det är fysikaliskt tveksamt och ska inte tas över.
 - Sitchs tal i tabell 1 och 3 är OCR-lästa och bör kontrolleras mot
   pdf:en.
+
+**8. Det fulltexten tillförde (0531).**
+- **Sperry 1998: rotlängden ger vatten, med avtagande vinst.**
+  - Modellen har en jordvolym utan lager. Rhizosfären är Gardners cylinder
+    med `r_max = (π L)^−½` (ekv. 8, s. 350) och Campbells K(Ψ) (ekv. 5).
+  - Ett tak i transpirationen, E_crit, nås när ledningsförmågan någonstans
+    i kedjan faller mot noll (bilagan, s. 359).
+  - Rotarea mot bladarea (A_R:A_L) prövades mellan 0,24 och 40. Vid låg
+    kvot, grov jord eller tåligt xylem begränsar rhizosfären, och då ger
+    mer rot mer vatten nästan linjärt.
+  - Över en tröskel tar xylemet över, och "increases in A_R:A_L beyond
+    the threshold confer progressively diminishing returns with respect
+    to water uptake … a waste of root biomass" (s. 357).
+  - Tröskeln ligger mellan "< 0,20 i fina jordar" och "> 40 för grova
+    jordar och/eller tåligt xylem" (s. 347). Alla jordar finare än loam
+    var xylembegränsade.
+  - Tabell 3 (s. 352): 40 % mer rotlängd vid samma r_max gav E_crit
+    +28,6 %, och 40 % mindre r_max vid samma längd gav +10,7 %. "Total
+    root length was more important than density."
+  - *Följd för (a):* utplaningen kommer hos Sperry från plantans eget
+    xylem, inte från jorden. Ett tak per lager ur jorden planar aldrig ut
+    av sig självt. I (a) planar vinsten ut när plantans efterfrågan är
+    mött, men inte mot ett xylem. Ψ_min spelar Ψ_crits roll och är en
+    växtegenskap.
+- **Kennedy 2019 (CLM5): plantans Ψ är en löst nod.**
+  - Lagren är kopplade parallellt mot Ψ_root, och varje lager har jord och
+    rot i serie: `q_i = k_sr,i · RAI_i · (Ψ_soil,i − Ψ_root − ρ g z_i)`
+    (A6, s. 506).
+  - Ψ_root är det värde där Σ q_i möter flödet genom stammen (ekv. 16–19,
+    s. 491–492). Hydraulisk omfördelning uppstår av sig själv, eftersom q_i
+    får bli negativt.
+  - RAI kommer ur bladens och stammarnas area, `f_root · (LAI + SAI) · r_i`
+    (A7), och inte ur rotmassan. Det absoluta måttet ersätter den relativa
+    rotandelen (s. 489).
+  - Mot den gamla stressfaktorn ur jorden (SMS) blev transpirationen och
+    jordfukten bättre på Caxiuanã: dagar med fel över 1 mm/d sjönk från 67
+    till 23 av 414, och jordfuktens RMSE sjönk med 57 % (s. 493–494).
+    Stressen under regntiden blev däremot för stark (s. 497).
+  - *Egen slutsats:* utan gravitation ger kontinuiteten
+    `Ψ_root = (Σ k_i Ψ_soil,i − T) / Σ k_i`. Vid T = 0 i gryningen är det ett
+    ledningsvägt medel av jordens Ψ. Det är vad Borchert mätte, kvistens Ψ
+    före gryningen. Med (a) finns k per lager, och Ψ_utt (9c) kunde vägas
+    med k i stället för med uttaget. Båda väger det torra lagret lätt, så
+    9c står kvar tills användaren tar ställning.
+- **Scheiter 2013 (aDGVM2)** har inga ekvationer. Den säger att "water
+  uptake of single plants is defined by the fraction of root biomass in
+  different soil layers, the moisture content of these soil layers and by
+  the plant's capacity to extract water" (s. 963). Rotallokering och
+  rotdjup är ärftliga och binds av massbalansen (s. 963–965).
+  Beräkningskostnaden var under 2 CPU-timmar per simulerat år på 6 222
+  punkter (s. 966).
 
 **Förslag till beslut 12, rotmassans roll för vattnet:**
 - **(a) Gardners tak per planta och lager. Min rekommendation.**
@@ -3184,7 +3248,12 @@ modellen (`runs/p13-r3/gardner.py`, utanför git).
     - Ksat per jordart, en ny parameter med konsument.
     - SRL och rotradie, Jackson 1997 per livsform eller ärftligt.
     - Ψ_min, till exempel −2,5 MPa (Williams) eller ur plantans P50 om
-      den finns.
+      den finns. Ψ_min motsvarar Sperrys Ψ_crit och kan senare bli
+      ärftlig.
+  - Gardners tak har stöd i Sperry 1998 och Williams 1996, och delningen
+    i cellen efter rotlängd i TFS och FATES (punkt 3). Taket per planta och
+    lager är vår förlängning. De källorna löser i stället plantans Ψ ur
+    flödet.
 - **(b) Full hydraulik som i CLM5 och FATES.** Ψ_root löses per planta
   med Newton över alla lager, och med kapacitans. Det är mekanistiskt
   komplett, men kräver iteration per planta och tick för hundratusentals

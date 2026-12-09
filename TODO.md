@@ -42,7 +42,9 @@ bär detaljerna; här står bara ordningen.
    - ~~källpass om växthydrauliken~~: *klart i 0530* (floran 10.12, "Vad
      modellerna gör"). Roten ger vatten genom sin längd (Gardner), och
      cellens plantor delar lagrets rhizosfär efter rotlängd. Ingen modell
-     har en rotarea i sidled för vattnet. Förslagen väntar på användaren.
+     har en rotarea i sidled för vattnet. Användarens fyra källor lästa i
+     0531: Sperry 1998 bekräftar 2π och avtagande vinst över en tröskel.
+     Förslagen väntar på användaren.
    - beslut 11, rotens omfång: för vattnet rotlängd per lager; för
      näringen (A) längdandel nu, (B) vänta på tråd 3 eller (C) sidoarea;
    - beslut 12, rotmassans roll för vattnet: (a) Gardners tak per planta
