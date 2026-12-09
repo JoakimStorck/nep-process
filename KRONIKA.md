@@ -2955,6 +2955,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0527~~ | arbetsplanen omordnad efter P14 (TODO avsnitt 0): vattensignalen för blomningen, rötterna, jordmånen; 9f beslutat (platser efter klimattyp), 9c:s inriktning (rotvägt, förslaget uttagsvägt), jordmånens inriktning (uppstår ur relief, klimat och förna); frö 1 står kvar | plan, P13, P7 | **klart**, se nedan |
 | ~~0528~~ | Ψ per planta på fem klimattyper mätt (Af, Aw, Csa, Cfb, BSh på frö 1:s planet) med fyra mått: Borcherts villkor utlöses i början av regntiden i Aw och Csa (2,2–2,8 per planta och år, Ψ_utt, S −0,5), efter oktoberregnen i stäppen (1,2), sällan i Af och Cfb (0,6–0,7); Ψ_utt följer Ψ_max, Ψ_rot domineras av den torra ytan | P13, mätning | **klart**, se nedan |
 | ~~0529~~ | beslut 9c: plantans Ψ är det uttagsvägda medlet över lagren (Ψ_utt, Feddes rotandel·α som vikt), efter mätningen i 0528 | P13, beslut | **klart**, se nedan |
+| ~~0530~~ | källpass om växthydrauliken inför beslut 11 och 12: roten ger vatten genom sin längd (Gardners cylinder), plantorna i en cell delar lagrets rhizosfär efter rotlängd (TFS, FATES), ingen modell har rotarea i sidled för vattnet; LPJ och LPJ-GUESS har samma lucka som vi; förslag (a)–(d) till 12, rotlängd per lager till 11 | P13, källor | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3181,6 +3182,49 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Källpass: växthydrauliken och delningen av lagrets vatten (0530)
+
+Användaren frågade 9 december om befintliga modeller har löst rötternas
+problem, och bad sedan om ett källpass före beslut 11 och 12. Tre agenter
+läste i fulltext:
+- SPA (Williams 1996) och Couvreur 2012;
+- TFS-Hydro (Christoffersen 2016) och FATES-Hydro (Xu 2023), med
+  supplementen;
+- LPJ, LPJ-GUESS och aDGVM2 (genom Langan 2025b och Kumar 2021).
+
+Jackson 1997 lästes som HTML. Sperry 1998, Hickler 2006, Kennedy 2019
+(CLM5, lästes i stället i den tekniska noten) och aDGVM 2009/2013 i
+original var spärrade. Källorna står i `refs/README.md` §22. Jag
+kontrollerade själv de citat som besluten vilar på.
+
+**Fynd** (floran 10.12, "Vad modellerna gör"):
+- **LPJ och LPJ-GUESS** har fast rotandel per typ, och där är rotmassan
+  bara kostnad. Det är samma lucka som vår (10.5).
+- **I växthydrauliken** ger roten vatten genom sin längd, finrotsmassa
+  gånger SRL, via Gardners cylinder `r_s = (π L)^−½`. Kompensationen
+  mellan lagren följer av sig själv.
+- **TFS och FATES** låter cellens plantor dela lagrets rhizosfär. Andelen
+  följer rotlängden, och geometrin kommer ur cellens samlade rotlängd.
+- **Ingen modell har en rotarea i sidled för vattnet.**
+- **Plantans Ψ:** CLM5 kopplar en Ψ_root parallellt mot lagren, vilket
+  stämmer med 9c.
+
+**Överslag** (inte en mätning, `runs/p13-r3/gardner.py`). Med Gilats
+kurva och Ksat 106 cm/d, ett tal ur minnet, binder rotlängden bara i torr
+jord:
+- glesa rötter, 1 km/m³, under omkring −0,5 MPa;
+- skogens täthet, 10 km/m³, under omkring −1,3 MPa.
+
+**Förslag till beslut 12:**
+- (a) Gardners tak per planta och lager, explicit i markpassets takt
+  (rekommenderat);
+- (b) full hydraulik;
+- (c) ED2;
+- (d) oförändrat.
+
+**Beslut 11:** rotlängd per lager för vattnet. För näringen tre
+alternativ (A–C).
 
 ### Beslut 9c: plantans Ψ är uttagsvägd (0529)
 

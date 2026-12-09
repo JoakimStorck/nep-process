@@ -3052,6 +3052,161 @@ körning:
    standard, 150–160 m²·kgC⁻¹·år⁻¹ för tempererade och 600–900 för tropiska
    typer (tabell S5–S6). Förslaget läggs fram innan något byggs.
 
+   Källpasset i 0530 (nedan) ändrar kandidaterna för både 11 och 12.
+
+#### Vad modellerna gör: rotmassan, rotlängden och delningen av lagrets vatten — *Förslag* (9 december, 0530)
+
+Källpasset inför beslut 11 och 12. Fisher m.fl. 2018 (§3.9.3) pekade på
+växthydrauliken. Källorna står i `refs/README.md` §22. Det som inte kunde
+läsas står där också: Sperry 1998, Hickler 2006, Kennedy 2019 och aDGVM
+2009/2013 i original. CLM5 lästes i den tekniska noten §2.11 och aDGVM2 i
+`refs/langan-2025b.pdf` S3.
+
+**1. De stora modellerna har samma lucka som vi.**
+- LPJ (`refs/sitch-2003.pdf`) har två lager med fast rotandel per typ
+  (tabell 1, s. 164). Tillgången är `E_max · Σ z_i w_i` med E_max = 5
+  mm/d (s. 169, tabell 3).
+- LPJ-GUESS (`refs/smith-2001.pdf`) delar uttaget efter typens rotandel
+  per lager (supplement s. 2).
+- Rotmassan är i båda bara en kostnad i en föreskriven balans mellan blad
+  och rot (Sitch ekv. 2, Smith supplement ekv. 14). Urvalet kan alltså inte
+  välja den där heller. Det är samma läge som hos oss (10.5).
+
+**2. I växthydrauliken ger roten vatten genom sin längd.** SPA, CLM5,
+TFS-Hydro, FATES-Hydro och aDGVM2 räknar alla rotlängden per lager som
+finrotsmassan gånger specifik rotlängd (SRL). Längden bestämmer jordens
+ledningsförmåga mot roten genom Gardners cylinder:
+`R_s = ln(r_s/r_r) / (2π L K_jord)` med `r_s = (π L)^−½`
+(`refs/williams-1996.pdf` ekv. A2, s. 927; aDGVM2 S66–S67; CLM5 2.11.2,
+2.11.18). K_jord är jordens ledningsförmåga vid lagrets Ψ.
+- Mer rot ger mer vatten, men med avtagande vinst. aDGVM2 säger det rakt
+  ut: "root biomass is required for water uptake" (`langan-2025b`
+  s. 27).
+- När lagret torkar faller K_jord med flera tiopotenser, och uttaget
+  flyttas av sig självt till fuktigare lager. Kompensationen följer av
+  mekanismen (Xu 2023 supplement S4; CLM5 2.11.14) och behöver ingen egen
+  regel.
+
+**3. Ingen modell ger plantan en egen rotarea i sidled för vattnet.**
+- TFS-Hydro och FATES-Hydro låter alla plantor i cellen dela lagrets
+  rhizosfär. Rötterna är "well-mixed (regardless of the individual tree to
+  which they belong)" (`christoffersen-2016-supplement-s1` s. 7).
+  - Geometrin, r_s, kommer ur cellens samlade rotlängd i lagret (S20).
+  - Varje plantas andel är dess rotlängd delad med cellens, `l_j/l_comm`
+    (S25, S97; `xu-2023-supplement` S1, S5).
+  - Författarna kallar delad och individuell rhizosfär "extremes on a
+    spectrum" och valde den delade, "because water is not a directional
+    resource" (S1 s. 23).
+- aDGVM2 har en gemensam lagrad vattenpool per hektar
+  (`kumar-2021-supplement` s. 2).
+- Fisher 2018 (§3.9.3) sammanfattar: modellerna antar "perfectly
+  symmetric competition" inom en jordvolym.
+
+Vattnet som ingen rot når fick i beslut 10e två fack som förslag, och det
+ströks. Här har det en annan form. Ett lager med lite rot har stort r_s och
+låg ledningsförmåga, så vattnet nås långsamt i stället för inte alls.
+
+**4. Plantans Ψ.**
+- CLM5 kopplar en Ψ_root parallellt mot alla lager (2.11.23). Det ger
+  samma sak som 9c: lagren väger efter vad de faktiskt ger.
+- FATES-Hydro löser lagren i ordning efter fallande ledningsförmåga
+  (supplement S4), vilket ger en underförstådd vikt efter ledningsförmåga.
+- Couvreur 2012 har fasta vikter (SSF, ekv. 17) och lägger torkan i en
+  kompensationsterm (ekv. 11).
+
+Ψ_utt (9c) står sig med alla tre. Byggs alternativ (a) nedan blir vikterna
+det verkliga uttaget per lager.
+
+**5. Tal ur källorna.**
+
+| storhet | värde | källa |
+|---|---|---|
+| SRL för finrötter (≤ 2 mm) | gräs 118 m/g, buskar 30, träd 12,2 | Jackson 1997, metoderna (lästa som HTML, ingen pdf-sida) |
+| finrotsdiameter | gräs 0,22 mm, buskar 0,44, träd 0,58 | Jackson 1997 |
+| levande finrot per biom | 0,13–0,95 kg/m², 2,6–112 km/m², rotareaindex 4,6–79 | Jackson 1997, tabell 1 |
+| rotradie i SPA | 0,35 mm | Williams 1996, tabell 1, s. 920 |
+| lägsta bladpotential, ek och lönn | −2,5 MPa | Williams 1996, tabell 1 |
+| srl i FATES | Gamma[1,70; 35,31] m/g | Xu 2023, tabell 1, s. 6271 (Iversen 2017) |
+
+Jacksons tal hänger ihop: 0,95 kg × 118 m/g = 112 km, och 112 km × π ×
+0,22 mm ≈ 77 m², nära 79.
+
+**6. Överslag: när begränsar rotlängden?** Räknat av mig och inte mätt i
+modellen (`runs/p13-r3/gardner.py`, utanför git).
+- **Antaganden:**
+  - Gilats van Genuchten–Mualem-kurva (`jordar.py`).
+  - Ksat 106 cm/d, Carsel & Parrish 1988 för sandig lerjord, ur minnet
+    och inte kontrollerat; modellen har ingen Ksat.
+  - Rotradie 0,25 mm.
+  - Rotytan vid −2,5 MPa.
+  - Flödet räknat med matriskflödespotentialen över ett lager på 0,5 m.
+- **Största tillgång, mm/d:**
+
+| rotlängd | r_s | −0,1 MPa | −0,3 | −0,6 | −1,0 | −1,5 |
+|---|---|---|---|---|---|---|
+| 1 km/m³ (glest) | 18 mm | 129 | 11 | 2,2 | 0,65 | 0,20 |
+| 10 km/m³ (skog) | 5,6 mm | 1 760 | 150 | 31 | 8,9 | 2,8 |
+| 100 km/m³ (gräs) | 1,8 mm | 28 000 | 2 400 | 490 | 140 | 44 |
+
+- **Slutsatser:**
+  - Mot en efterfrågan på 3–5 mm/d binder rötterna i blöt jord aldrig.
+  - Glesa rötter binder under omkring −0,5 MPa, och skogens täthet under
+    omkring −1,3 MPa.
+  - Mer rot ger alltså vatten just i torka. Det är där urvalet på
+    rotandelen kan verka, och där Aw, Csa och BSh i 0528 tillbringar
+    torrtiden.
+- **Förbehåll:**
+  - Rotens eget radiella motstånd står i serie och är utelämnat. Det är
+    dåligt belagt; Xu 2023 sätter det "empirically".
+  - Ksat är okontrollerad.
+
+**7. Fällor i källorna.**
+- TFS S23 och Xu ekv. 13 har π där Gardners formel har 2π.
+- TFS S56 är tryckt som `(r_k − r_{k−1})²`.
+- aDGVM2 summerar lagrens rot- och jordmotstånd i serie (S62, S65), inte
+  parallellt. Det är fysikaliskt tveksamt och ska inte tas över.
+- Sitchs tal i tabell 1 och 3 är OCR-lästa och bör kontrolleras mot
+  pdf:en.
+
+**Förslag till beslut 12, rotmassans roll för vattnet:**
+- **(a) Gardners tak per planta och lager. Min rekommendation.**
+  - Efterfrågan fördelas som i dag, med rotandel och Feddes.
+  - Varje plantas uttag ur lager k får ett tak:
+    `q_jk = L_jk · 2π (Φ(Ψ_k) − Φ(Ψ_min)) / ln(r_s,k / r_r)`.
+    - L_jk är plantans rotlängd i lagret, alltså finrotsmassan gånger SRL.
+    - r_s,k kommer ur cellens samlade rotlängd i lagret, som i den delade
+      rhizosfären i TFS och FATES.
+    - Φ är matriskflödespotentialen ur van Genuchten–Mualem.
+  - När taket binder flyttas resten till lager där plantan har marginal,
+    och plantan stressas först när summan inte räcker.
+  - Allt räknas explicit i markpassets dygnstakt, utan iteration.
+  - Det som behövs:
+    - Ksat per jordart, en ny parameter med konsument.
+    - SRL och rotradie, Jackson 1997 per livsform eller ärftligt.
+    - Ψ_min, till exempel −2,5 MPa (Williams) eller ur plantans P50 om
+      den finns.
+- **(b) Full hydraulik som i CLM5 och FATES.** Ψ_root löses per planta
+  med Newton över alla lager, och med kapacitans. Det är mekanistiskt
+  komplett, men kräver iteration per planta och tick för hundratusentals
+  plantor, och rotens radiella ledningsförmåga saknar bra källa.
+- **(c) ED2:s `Ĝr · Cr · W*`.** Linjärt och kalibrerat, utan Ψ.
+- **(d) Som LPJ: rotmassan förblir bara en kostnad.** Den väljs då inte,
+  enligt 10.5.
+
+**Förslag till beslut 11, rotens omfång:**
+- **För vattnet** svarar källpasset entydigt. Ingen modell har en rotarea
+  i sidled, och roten mäts som längd per lager. Den verksamma zonen är
+  Gardners r_s, och cellen är omrörd. Med (a) behövs ingen rotarea för
+  vattnet.
+- **För näringen** (3.3, `min(A,1)/max(1,ΣA)`) säger källorna ingenting;
+  de handlar om vatten. Där är alternativen:
+  - **(A)** byta arean mot andelen av cellens rotlängd per lager redan nu,
+    så att vatten och näring delas på samma sätt. Att näringsupptaget följer
+    rotlängden har jag ur minnet (Barber–Cushman) och inte läst.
+  - **(B)** låta näringen vänta på tråd 3 (jordmånen) och dess källpass.
+  - **(C)** behålla en sidoarea ur Tumber-Dávila och Casper, enligt det
+    tidigare förslaget.
+
 #### Mätning: Ψ per planta efter rötternas modell — *Mätt* (8 december, 0517)
 
 **Metod.** Sonden `runs/p13-r2/psi.py` (utanför git) körde koden i 0516,

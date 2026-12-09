@@ -39,8 +39,14 @@ bär detaljerna; här står bara ordningen.
    3. **Bygget B2**, en dynamikändring, prövad på de fem platserna.
    4. 9e (kortdag, vernalisering) senare, när källor är lästa.
 2. **Rötterna** (P13 punkt 7, floran 10.12):
-   - beslut 11, rotareans form;
-   - beslut 12, rotmassans roll för vattnet;
+   - ~~källpass om växthydrauliken~~: *klart i 0530* (floran 10.12, "Vad
+     modellerna gör"). Roten ger vatten genom sin längd (Gardner), och
+     cellens plantor delar lagrets rhizosfär efter rotlängd. Ingen modell
+     har en rotarea i sidled för vattnet. Förslagen väntar på användaren.
+   - beslut 11, rotens omfång: för vattnet rotlängd per lager; för
+     näringen (A) längdandel nu, (B) vänta på tråd 3 eller (C) sidoarea;
+   - beslut 12, rotmassans roll för vattnet: (a) Gardners tak per planta
+     och lager (rekommenderat), (b) full hydraulik, (c) ED2, (d) som LPJ;
    - därefter medelfälten för vattnet och näringen.
 
    Beslut 12 ändrar hur uttaget fördelas på lagren och därmed vikterna i
@@ -961,10 +967,11 @@ bygg.
       storlek utan källa; tas upp igen efter beslut 11;
    5. medelfältet för näringen, efter beslut 11.
    Ordningen (användaren 8 december): beslut 9, sedan 11 och 12.
-   - **Beslut 11, rotareans form ur källorna:** utreds (floran 10.12
-     punkt 6).
-   - **Beslut 12, rotmassans roll för vattnet:** ED2:s tillgång
-     tillsammans med Feddes utreds (floran 10.12 punkt 7).
+   - **Beslut 11, rotens omfång:** förslag efter källpasset i 0530
+     (floran 10.12, "Vad modellerna gör").
+   - **Beslut 12, rotmassans roll för vattnet:** förslag (a)–(d) efter
+     källpasset i 0530; (a) Gardners tak per planta och lager
+     rekommenderas.
    ~~Ψ per planta mätt mot −0,2 MPa~~: *mätt i 0517* (floran 10.12):
    36 % av plantdygnen över −0,2 MPa (Ψ i fuktigaste rotlagret),
    85–94 % på hösten och vintern, 8–16 % på sommaren.
