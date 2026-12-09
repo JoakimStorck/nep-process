@@ -58,7 +58,8 @@ Bär in i loggarna och i körningskatalogen.
 | `bredd`, `hojd` | 64, 256 | i celler; `hojd` måste vara jämn. En cell är 100 m² och en värld på 256x256 är 2,75 x 2,38 km — se `docs/varldens-skala.md` §1 |
 | `dt` | `world.TIMME` = 1/730,485 | ticklängden i månader, en timme sedan 0398 (ett dygn 0250–0397). Scenarierna utan fauna har ett dygn |
 | `bordighet` | 1,0 | multiplikator på näringsflödet; skalar `nutrient_input`, `nutrient_init` och `detritus_init` tillsammans |
-| `latitud`, `kontinentalitet` | 48,0, 0,55 | världens position på planeten; klimatet härleds ur dem i `klimat.py`. Negativ latitud = södra halvklotet |
+| `latitud`, `longitud` | 48,0, 0,0 | världens position på planeten. På den öppna regionen kommer klimatet ur planetens klimatfil på positionen (`klimat_planet`, geologin 3.1). Saknas filen är körningen ogiltig. Negativ latitud = södra halvklotet |
+| `kontinentalitet` | utelämnad | anges bara på torusen (förval 0,55), och driver där `klimat.py`. På den öppna regionen härleds den ur planetens årsamplitud, och att ange den är fel (0524) |
 | `terrang` | utelämnad = platt | nycklarna är fälten i `terrain.TerrainParams`; se `docs/geologin-och-vattnet.md` §2 |
 
 Bördighetens basvärden (`_NUTRIENT_INPUT_BASE = 4,6e-5`,

@@ -2949,6 +2949,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0521~~ | klimatet ur planeten beslutat; rättelsen mätt för varje fält: temperaturen bär (R² 0,94), dygnsspann, solsken och vind inte; regndagarna ur månadssumman (CRU, R² 0,47 i log) | P14, mätning, beslut | **klart**, se nedan |
 | ~~0522~~ | planetens klimat per frö: verktyget kör GCM:en och skriver klimatfilen, läsaren interpolerar och rättar; frö 1 vid oppen6 316 mm, topp i oktober, 15–24 °C, k 0,21; inte inkopplat | P14, verktyg | **klart**, se nedan |
 | ~~0523~~ | regnet och fuktigheten ur planeten på den öppna regionen, regndagar per månad: oppen6 316 mm med topp i oktober; floran 0,84 Mkg (platt från år 2) mot 3,02, transpirationen −89 %, Ψ p50 −1,48 MPa | P14, dynamik | **klart**, se nedan |
+| ~~0524~~ | temperaturen per månad och kontinentaliteten ur planeten på den öppna regionen, k inte längre i scenariot: oppen6 20,3 ± 4,3 °C (sinusen 21,7 ± 8,2), k 0,21; floran 1,00 Mkg (+19 %), transpirationen +25 %, Ψ oförändrad | P14, dynamik | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3175,6 +3176,56 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Temperaturen och kontinentaliteten ur planeten (0524)
+
+**Vad som ändras.**
+- `WorldParams.temperatur_manad` (nytt) är temperaturen per kalendermånad
+  vid havsnivå. När den är satt följer `T_air` tabellen i stället för
+  sinusen: värdet mitt i varje månad, linjärt mellan månaderna.
+- `T_mean`, `T_amp` och `season_lag` blir beskrivning: medlet och tabellens
+  första harmoniska.
+- `run_headless` sätter `temperatur_manad` och `kontinentalitet` ur
+  `klimat_planet` på den öppna regionen. Kontinentaliteten är inverterad ur
+  den rättade amplituden och driver dygnsspannet, solskenet, ET₀ och PAR i
+  `klimat.py`.
+- `VarldSpec.kontinentalitet` har förvalet None. Scenariot får inte ange
+  den på den öppna regionen (ValueError), och raden är struken ur de fem
+  oppen6-scenarierna. Torusen behåller 0,55.
+- Scenarier- och världsdokumentet (3 och 5.4 punkt 5) är reviderade.
+
+**För oppen6.**
+
+| | sinusen | planeten |
+|---|---|---|
+| temperatur | 21,7 ± 8,2 °C | 20,3 ± 4,3 °C (tabellen 15,5–24,0) |
+| eftersläpning | — | 0,9 mån |
+| kontinentalitet | 0,55 | 0,21 |
+| ET₀ | — | 2,2–5,5 mm per dygn, topp i juni |
+
+**Mätningen.** `oppen6-256-utan-fauna`, frö 1, tio år (`runs/p14-r1`,
+referensen 0523 ur samma katalog). Medel över år 5–10:
+
+| | 0523 | 0524 |
+|---|---|---|
+| massa | 0,84 Mkg | 1,00 Mkg (+19 %, platt från år 2, 1,00–1,05) |
+| transpiration | 1,22 | 1,53 Mmm·c/år (+25 %) |
+| plantor | 375 000 | 381 000 |
+| Ψ p50 | −1,48 MPa | −1,47 MPa |
+| markvatten p50 | 0,5 mm | 0,5 mm |
+| vattnet satte gränsen | 0,88 | 0,86 |
+
+Körtid 163 s.
+
+Mot förvalen (0522: 3,02 Mkg och växande) bär regnet nästan hela skillnaden.
+Temperaturen ger en femtedel tillbaka. Regionen är halvtorr.
+
+**Förbehåll.**
+- Linjär interpolation mellan månadernas mitt plattar topparna något.
+- Planetens tabell ger amplituden 4,45 °C som halva spannet, och den första
+  harmoniska ger 4,26 °C.
+- Rökprovet är godkänt (drift −2,2e-10).
+- En körning, ett frö.
 
 ### Regnet och fuktigheten ur planeten (0523)
 

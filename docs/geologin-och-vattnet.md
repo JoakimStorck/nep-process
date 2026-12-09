@@ -652,7 +652,7 @@ varierar inte i rummet.
 läses bara av diagnostiken. Floran har en egen, ärftlig gaussisk grind på
 näringsupptaget, och markavdunstningen drivs sedan 0278 av ET₀.
 
-### 3.1 Klimatet ur planetens egen geografi — *Mätt* (0520–0521), *Beslutat* (9 december), verktyget *Byggt* (0522), regnet *Byggt* (0523)
+### 3.1 Klimatet ur planetens egen geografi — *Mätt* (0520–0521), *Beslutat* (9 december), verktyget *Byggt* (0522), regnet *Byggt* (0523), temperaturen *Byggd* (0524)
 
 *Valt att utreda (användaren 8 december):* klimatet ska följa av
 modellplanetens egen geografi, inte lånas från en jordisk plats eller en
@@ -811,6 +811,36 @@ Med 316 mm, regn på hösten och en sommar med 21,7 °C i medel och amplituden
 8,2 °C (kontinentaliteten 0,55, ännu ur scenariot) blir regionen halvtorr.
 Floran sätter sig på en fjärdedel av massan, och vattnet begränsar den nästan
 överallt. Vinterns fuktiga rotzon, som 0517 mätte, finns inte längre.
+
+**Temperaturen och kontinentaliteten — *Byggt* och *Mätt* (0524).** På den
+öppna regionen sätter `run_headless` även `temperatur_manad` och
+`kontinentalitet` ur `klimat_planet`. Världens `T_air` följer då
+månadstabellen, med värdet mitt i varje månad och linjärt mellan månaderna,
+i stället för sinusen. Höjdmodifieraren läggs på som förut. `T_mean`,
+`T_amp` och `season_lag` blir beskrivning: medlet och tabellens första
+harmoniska. Kontinentaliteten driver dygnsspannet, solskenskvoten, ET₀ och
+PAR i `klimat.py`. Scenariot får inte ange den på den öppna regionen, och
+raden är struken ur de fem oppen6-scenarierna.
+
+För oppen6:
+
+| | sinusen (scenariots k 0,55) | planeten |
+|---|---|---|
+| medeltemperatur | 21,7 °C | 20,3 °C |
+| amplitud | ±8,2 °C | ±4,3 °C (tabellen 15,5–24,0 °C) |
+| eftersläpning | — | 0,9 månader |
+| kontinentalitet | 0,55 | 0,21 |
+| ET₀ | — | 2,2–5,5 mm per dygn, topp i juni |
+
+Mätningen följer samma uppställning som i 0523. Medel över år 5–10:
+- massa 0,84 → 1,00 Mkg (+19 %), platt från år 2 (1,00–1,05)
+- transpiration 1,22 → 1,53 Mmm·c/år (+25 %)
+- plantor 375 000 → 381 000
+- Ψ p50 −1,48 → −1,47 MPa; markvatten p50 0,5 mm, oförändrat
+- vattnet satte gränsen 0,88 → 0,86
+
+Regionen är fortfarande halvtorr. Regnet bär nästan hela skillnaden mot
+förvalen (0523), och temperaturen ger en femtedel tillbaka.
 
 Klimatet är fortfarande statiskt: det finns ingen klimatförändring och ingen
 återkoppling från floran.

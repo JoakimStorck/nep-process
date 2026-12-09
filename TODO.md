@@ -942,7 +942,8 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
      på den öppna regionen. Klart: oppen6 blir halvtorr (316 mm), floran
      sätter sig på 0,84 Mkg mot förvalens 3+ och vattnet sätter gränsen i
      88 %.
-   - 0524: temperaturen och kontinentaliteten.
+   - ~~0524~~: temperaturen per månad och kontinentaliteten ur planeten.
+     Klart: oppen6 20,3 ± 4,3 °C, k 0,21; massan +19 % mot 0523.
 3. **Korta körningar utan fauna** med befintlig kod vid några platser, för
    att se hur klimatet påverkar floran, vattnet och Ψ per planta innan
    något mer byggs.

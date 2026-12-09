@@ -138,6 +138,13 @@ class WorldParams:
     # Årstiden inverteras söder om ekvatorn; det faller ur latitudens tecken.
     latitud: float = 48.0
     kontinentalitet: float = 0.55
+    # Temperaturen per kalendermånad vid havsnivå, °C, januari–december (0524).
+    # På den öppna regionen sätts den ur planetens klimat (`klimat_planet`,
+    # geologin 3.1): GCM:ens yttemperatur reducerad till havsnivå med 6,5 °C/km
+    # och rättad mot CRU. Den ersätter då sinusen ovan. Kontinentaliteten sätts
+    # samtidigt ur den rättade amplituden och driver bara dygnsspannet,
+    # solskenet, ET₀ och PAR i `klimat.py`. None behåller sinusen.
+    temperatur_manad: tuple | None = None
 
     # Fasen i årscykeln vid t = 0. Den termiska eftersläpningen är **inte**
     # detta tal utan en följd av kontinentaliteten — havet lagrar värme och
@@ -1087,9 +1094,24 @@ class World:
         # de tre konstanter under hela körningen — ingen tick rör dem.
         lat = float(self.WP.latitud)
         kont = float(self.WP.kontinentalitet)
-        self.T_mean = float(arsmedeltemperatur(lat, kont))
-        self.T_amp = float(arsamplitud(lat, kont)) * float(halvklotstecken(lat))
-        self.season_lag = float(faseftersläpning(lat, kont))
+        tm = self.WP.temperatur_manad
+        if tm is None:
+            self.T_mean = float(arsmedeltemperatur(lat, kont))
+            self.T_amp = float(arsamplitud(lat, kont)) * float(halvklotstecken(lat))
+            self.season_lag = float(faseftersläpning(lat, kont))
+        else:
+            # Månadstabellen styr (0524). De tre talen är då beskrivning, inte
+            # regel: medlet och tabellens första harmoniska i modelltiden.
+            yl = float(self.WP.year_len) if float(self.WP.year_len) > 1e-9 else 12.0
+            n = 365
+            tt = [k * yl / n for k in range(n)]
+            v = [self._manadsvarde(tm, x) for x in tt]
+            self.T_mean = sum(v) / n
+            a_s = 2.0 / n * sum((x - self.T_mean) * math.sin(2.0 * math.pi * q / yl) for x, q in zip(v, tt))
+            a_c = 2.0 / n * sum((x - self.T_mean) * math.cos(2.0 * math.pi * q / yl) for x, q in zip(v, tt))
+            self.T_amp = math.hypot(a_s, a_c)
+            # T ≈ T_mean + T_amp · sin(2π(t − lag)/yl)
+            self.season_lag = (-math.atan2(a_c, a_s) / (2.0 * math.pi) * yl) % yl
 
         self._update_temperature()
 
@@ -1124,7 +1146,8 @@ class World:
     def _update_temperature(self) -> None:
         """
         Årstiden. Ett sinusvarv per år kring `T_mean`, förskjutet med den
-        termiska eftersläpningen.
+        termiska eftersläpningen, eller planetens månadstabell när
+        `temperatur_manad` är satt (0524).
 
         Eftersläpningen är skälet att den varmaste månaden inte är den
         soligaste: underlaget lagrar värme och släpper den sent, en månad i
@@ -1142,7 +1165,11 @@ class World:
         phase = 2.0 * math.pi * (((self.t - self.season_lag) % year_len) / year_len)
         phase -= float(WP.season_phase0)
 
-        self.T_air = np.float32(self.T_mean + self.T_amp * math.sin(phase))
+        if WP.temperatur_manad is None:
+            self.T_air = np.float32(self.T_mean + self.T_amp * math.sin(phase))
+        else:
+            # Månadstabellen mitt i varje månad, linjärt mellan dem (0524).
+            self.T_air = np.float32(self._manadsvarde(WP.temperatur_manad, float(self.t)))
         # Avdunstningsbehovet (0278): referensavdunstningen ET₀, mm per dygn,
         # för världen som helhet ur läget, tiden och luftens temperatur.
         # Världen äger fältet; markpasset och floran läser det.

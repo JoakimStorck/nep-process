@@ -71,8 +71,10 @@ class VarldSpec:
     # Kontinentalitet 0 är en ö i havet, 1 är mitt i en landmassa. Den styr
     # årstidens djup och dess eftersläpning mot solen, alltså underlagets
     # termiska tröghet — samma breddgrad kan bära Dublin och Irkutsk.
+    # På den öppna regionen härleds den ur planetens klimat (`klimat_planet`,
+    # 0524) och får inte anges; None ger världens förval 0,55 på torusen.
     latitud: float = 48.0
-    kontinentalitet: float = 0.55
+    kontinentalitet: float | None = None
     # Longituden i grader. Läses bara på den öppna regionen, där latitud och
     # longitud är regionens position på planeten och terrängfältets
     # tangentpunkt (`docs/varldens-skala.md` 5.4). Klimatet läser den inte.
@@ -249,6 +251,9 @@ class Scenario:
             raise ValueError(f"varld.rand måste vara torus eller oppen, fick {rand!r}")
         if fel:
             raise ValueError(f"varld.terrang: {sorted(fel)} gäller inte randen {rand!r}")
+        if rand == "oppen" and self.varld.kontinentalitet is not None:
+            raise ValueError("varld.kontinentalitet härleds ur planetens klimat på den öppna "
+                             "regionen (geologin 3.1, 0524) och anges inte")
         tp = TerrainParams(**raw)
         if rand == "oppen":
             import dataclasses

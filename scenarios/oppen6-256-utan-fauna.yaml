@@ -18,7 +18,6 @@ varld:
   bordighet: 4.0
   latitud: 30.0
   longitud: 8.5
-  kontinentalitet: 0.55
   terrang:
     seed: 1
     lambda_min: 3.0

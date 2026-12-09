@@ -1575,9 +1575,13 @@ Den gamla och den nya profilen ligger i `runs/fart3000/`.
 
 ## 3. Världens position och årstiden — *Byggt*
 
-**Världen ligger *på* en breddgrad; den spänner inte över flera.** Scenariot
-anger `latitud` och `kontinentalitet` (förval 48,0 och 0,55), och `klimat.py`
-härleder ur dem tre tal en gång vid världens tillkomst (7014):
+**Världen ligger *på* en breddgrad; den spänner inte över flera.** På den
+öppna regionen kommer temperaturen per månad, regnet och fuktigheten ur
+planetens klimat på positionen. Kontinentaliteten härleds där ur planetens
+årsamplitud (`docs/geologin-och-vattnet.md` 3.1, 0523–0524). Sinusen nedan
+gäller torusen och världar utan scenario. Där anger scenariot `latitud` och
+`kontinentalitet` (förval 48,0 och 0,55), och `klimat.py` härleder ur dem tre
+tal en gång vid världens tillkomst (7014):
 
 ```
 årsmedel       T_mean = 25,93 − 49,20·(φ/100)² + k·(4,83 − 50,35·(φ/100)²)   residual 1,96 °C
@@ -2009,8 +2013,9 @@ ljuset: grovregionerna i 6.1 är planeten, statisk och envägs.
 
 **5. Positionen ger klimatets randvillkor.** Regionens latitud kommer ur
 dess position och inte ur en fri skalär. Den är fortfarande en skalär för
-hela regionen (§3, §7.3), eftersom regionen är liten. Om `kontinentalitet`
-ska härledas ur avståndet till havet är öppet.
+hela regionen (§3, §7.3), eftersom regionen är liten. Kontinentaliteten
+härleds ur planetens årsamplitud på positionen, ur en GCM (geologin 3.1,
+0524), och är inte fri.
 
 **6. Positionen anges som latitud och longitud i scenariot**, med ett
 atlasverktyg vid sidan av (användarens val 3 december). Fröet bestämmer var
