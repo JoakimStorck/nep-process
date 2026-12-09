@@ -14,6 +14,7 @@ import { Flora, MELLAN_M, NARA_M } from "./flora.js";
 import { CELL_DX, CELL_DZ, extentM } from "./geometri.js";
 import { Kamera } from "./kamera.js";
 import { Markorer } from "./markorer.js";
+import { Planet } from "./planet.js";
 import { koschmieder } from "./prov.js";
 import { tileGrid } from "./protokoll.js";
 import { solen } from "./sol.js";
@@ -85,6 +86,47 @@ function slappDjur() {
   kamera.slapp();
   state.konventioner.delete("djurets ögon");
 }
+// Planeten från rymden (0526): P, eller kameran över AUTO_KM. Markkamerans läge
+// sparas och tas tillbaka när vyn stängs, under gränsen.
+const AUTO_KM = 30;
+const planet = new Planet(canvas, atm);
+state.planet = planet;
+const markorEl = document.getElementById("markor");
+function tillPlaneten(auto) {
+  if (kamera.foljer) slappDjur();
+  const k = kamera.state, v = state.varld;
+  state.markkamera = k;
+  kamera.vilande = true;
+  kamera.keys.clear();
+  if (document.pointerLockElement) document.exitPointerLock();
+  markorEl.style.display = "none";
+  // Kursen räknas från norr (−z) mot öster (+x); lutningen från lodlinjen.
+  planet.oppna(auto ? { h: k.y / 1000, kurs: -k.yaw, luta: Math.PI / 2 + k.pitch }
+                    : { h: 8000, kurs: 0, luta: 0 });
+  planet.ladda().then(() => {
+    // Punkten under kameran: regionens position och kamerans förskjutning
+    // från regionens mitt (norr = −z), på klotet.
+    const rg = planet.data.huvud.region, R = planet.data.huvud.radie_km * 1000;
+    const [wM, hM] = v ? extentM(v.width, v.height) : [0, 0];
+    const lat = rg.latitud * Math.PI / 180 - (k.z - hM / 2) / R;
+    planet.lat = lat;
+    planet.lon = rg.longitud * Math.PI / 180 + (k.x - wM / 2) / (R * Math.max(Math.cos(lat), 0.05));
+  }).catch(() => {});
+}
+function franPlaneten() {
+  planet.stang();
+  kamera.vilande = false;
+  markorEl.style.display = "";
+  const k = state.markkamera;
+  if (k) kamera.set({ ...k, y: Math.min(k.y, 0.8 * AUTO_KM * 1000) });
+  state.konventioner.delete("planeten");
+}
+function textensSynlighet() {
+  for (const el of [hudEl, konvEl, testEl]) el.style.display = state.utanText ? "none" : "";
+}
+state.textensSynlighet = textensSynlighet;
+state.tillPlaneten = tillPlaneten;
+state.franPlaneten = franPlaneten;
 state.foljDjur = foljDjur;
 state.slappDjur = slappDjur;
 state.konventioner.set("djur", "djuren efter förlagan (docs/djurens-anatomi.md 4): kroppen ur ram, mager massa, reserv och foster; trav efter sträckan; huvudet nere vid födosök; skugga i plantornas skuggkarta (50 m kring kameran); ritade en och en halv bildruta bakåt i modellens tid");
@@ -218,6 +260,11 @@ function begarRutor(nu = false) {
 }
 
 document.addEventListener("keydown", (e) => {
+  // Planeten från rymden och tillbaka (0526).
+  if (e.code === "KeyP") { if (planet.aktiv) franPlaneten(); else tillPlaneten(false); return; }
+  // Texten på och av, för en bild (H, 0526); konventionerna står då i bildtexten.
+  if (e.code === "KeyH") { state.utanText = !state.utanText; textensSynlighet(); }
+  if (planet.aktiv && e.code !== "BracketLeft" && e.code !== "BracketRight") return;
   // Markörerna över djuren på och av.
   if (e.code === "KeyM") {
     markorer.vaxla();
@@ -305,11 +352,17 @@ function hud(now) {
     ? `ser med djur ${kamera.foljer.id}  öga x=${f(k.x, 0)} z=${f(k.z, 0)} y=${f(k.y, 1)} m   [mus: blicken  V: tillbaka till kameran]`
     : `kamera x=${f(k.x, 0)} z=${f(k.z, 0)} y=${f(k.y, 0)} m  ${k.fly ? "flyger" : "går"}`
       + `  fart ${f(k.speed, 0)} m/s`)
-    + `  plantor ${flora.antal} nära, ${flora.antalMellan} längre bort   [klick: mus, eller välj djuret vid siktet  WASD  mellanslag/C  G  hjul  [ ] klockan  N nätet  M djuren]`;
+    + `  plantor ${flora.antal} nära, ${flora.antalMellan} längre bort   [klick: mus, eller välj djuret vid siktet  WASD  mellanslag/C  G  hjul  [ ] klockan  N nätet  M djuren  P planeten  H texten]`;
   const s = state.sol;
   const solrad = s ? `sol kl ${f(state.klocka, 1)} (konvention): höjd ${f(s.hojd * 180 / Math.PI, 1)}°  `
     + `dagslängd ${f(s.dagslangd, 1)} h  solsken ${f(100 * s.nN, 0)} % (visas, används inte)` : "";
   if (now - hudT > 400) { state.hud = hudLines(); hudT = now; }
+  if (planet.aktiv) {
+    state.konventioner.set("planeten", planet.konvention());
+    hudEl.textContent = [state.status, ...state.hud, ...planet.hudRader(), solrad].join("\n");
+    konvEl.textContent = "konvention: " + state.konventioner.get("planeten");
+    return;
+  }
   const bt = state.bildtid;
   const bildrad = `bild ${f(bt.ms, 1)} ms (${f(1000 / Math.max(bt.ms, 1e-3), 0)}/s), varav JavaScript ${f(bt.js, 1)} ms  grafik: ${state.grafik}`;
   hudEl.textContent = [state.status, ...state.hud, kam, solrad, bildrad].join("\n");
@@ -341,7 +394,22 @@ function loop(now) {
   bt.ms = bt.ms ? 0.95 * bt.ms + 0.05 * (now - last) : now - last;
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
+  if (planet.aktiv) {
+    planet.update(dt);
+    if (state.frame && "sol_deklination" in state.frame.scalars) {
+      planet.setSol(state.frame.scalars.sol_deklination, state.klocka);
+    }
+    planet.rita(renderer);
+    state.ritade++;
+    hud(now);
+    bt.js = 0.95 * bt.js + 0.05 * (performance.now() - t0);
+    requestAnimationFrame(loop);
+    return;
+  }
   kamera.update(dt);
+  if (!kamera.foljer && kamera.pos.y > AUTO_KM * 1000 && state.varld && state.varld.oppen) {
+    tillPlaneten(true);
+  }
   atm.update(kamera.pos);
   if (state.terrang) {
     state.terrang.update(kamera.pos, state.nyaRutor);

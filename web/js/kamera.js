@@ -18,6 +18,9 @@
 // och ned, ungefär en växtätares synfält (konvention). Bildvinkeln är 90°
 // lodrätt, mot huvudkamerans 70°, och det närmaste planet 5 cm. WASD gör
 // ingenting medan kameran följer.
+//
+// Planeten (0526): medan rymdvyn visas vilar kameran (`vilande`), och musen,
+// hjulet och tangenterna går till planet.js.
 
 import * as THREE from "three";
 
@@ -43,8 +46,10 @@ export class Kamera {
     this.extent = [1, 1];
     this.ground = () => 0; // marken i meter under (x, z); sätts av terrängen
     this.keys = new Set();
+    this.vilande = false;  // planeten visas (0526): musen, hjulet och tangenterna är dess
     this.dom = dom;
     dom.addEventListener("click", (e) => {
+      if (this.vilande) return;
       if (this.klick && this.klick(e)) return;
       if (document.pointerLockElement !== dom && dom.requestPointerLock) dom.requestPointerLock();
     });
@@ -60,11 +65,13 @@ export class Kamera {
       this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch - e.movementY * 0.0022));
     });
     document.addEventListener("keydown", (e) => {
+      if (this.vilande) return;
       this.keys.add(e.code);
       if (e.code === "KeyG") { this.fly = !this.fly; this._golvAter(); }
     });
     document.addEventListener("keyup", (e) => this.keys.delete(e.code));
     dom.addEventListener("wheel", (e) => {
+      if (this.vilande) return;
       this.speed = Math.max(1, Math.min(2000, this.speed * (e.deltaY > 0 ? 0.8 : 1.25)));
       e.preventDefault();
     }, { passive: false });

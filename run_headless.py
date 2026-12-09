@@ -1872,6 +1872,14 @@ def _run_loop(a: argparse.Namespace, seed: int, pop: Population,
             control=bool(a.serve_control),
             selftest=bool(a.serve_selftest),
         )
+        # Planetens karta för rymdvyn (0526), bara när världen ligger på klotet.
+        # Den räknas först när en sida ber om den och rör inte körningen.
+        _sc_pl = getattr(a, "_scenario", None)
+        if (_sc_pl is not None and _sc_pl.terrain is not None
+                and str(_sc_pl.varld.rand) != "torus"):
+            import planetkarta
+            _pk = (_sc_pl.terrain, float(_sc_pl.varld.latitud), float(_sc_pl.varld.longitud))
+            server.planet = lambda: planetkarta.webbpaket(*_pk)
 
     snapshot_every = max(0, int(a.snapshot_every))
     _snap = {"viewer": None, "pygame": None}

@@ -2951,6 +2951,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0523~~ | regnet och fuktigheten ur planeten på den öppna regionen, regndagar per månad: oppen6 316 mm med topp i oktober; floran 0,84 Mkg (platt från år 2) mot 3,02, transpirationen −89 %, Ψ p50 −1,48 MPa | P14, dynamik | **klart**, se nedan |
 | ~~0524~~ | temperaturen per månad och kontinentaliteten ur planeten på den öppna regionen, k inte längre i scenariot: oppen6 20,3 ± 4,3 °C (sinusen 21,7 ± 8,2), k 0,21; floran 1,00 Mkg (+19 %), transpirationen +25 %, Ψ oförändrad | P14, dynamik | **klart**, se nedan |
 | ~~0525~~ | klimatet på fyra platser på planeten mätt (tropik, hav, syd, oppen6): massan 1,0–3,0 Mkg, vattnet satte gränsen 0,04–0,86; plantdygn över −0,2 MPa 85–92 % där det är vått, 3 % vid oppen6 | P14, mätning | **klart**, se nedan |
+| ~~0526~~ | planeten från rymden i webbklienten: hela klotets höjd ur skorpan och klimatet för en region i varje T21-nod (`planetkarta.py`, `GET /planet.bin`), strålföljt genom samma luft som himlen; lagren natur, relief, regn och temperatur; P eller över 30 km | bilden, verktyg | **klart**, se nedan — bitlik |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3177,6 +3178,33 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Planeten från rymden i webbklienten (0526)
+
+Användaren 9 december: hela planeten ska kunna visas i webbklienten, som en
+förlängning av flygningen uppåt, och samma vy ska ge bokens planetbild.
+Byggt enligt `docs/bilden.md` 19.
+
+- `planetkarta.py` räknar skorpans höjd i 1 024 × 2 048 rutor, och klimatet
+  ur `klimat_planet.klimat_for_plats` i T21-noderna. Det tar omkring 4 s och
+  ger 4,3 MB. Land är 29,1 % av ytan för frö 1.
+- `viewer_server` svarar på `GET /planet.bin` med kartan. Den räknas vid
+  första förfrågan, och källan sätts av `run_headless` bara när världen
+  ligger på klotet.
+- `web/js/planet.js` strålföljer klotet genom atmosfärens `luftIntegral`,
+  med samma tabeller som himlen över regionen. Vyn har fyra lager och visar
+  talen under pekaren. Den öppnas med P, eller när kameran flygs över 30 km.
+  `kamera.js` vilar medan vyn är öppen.
+- `webbprov.py --kanvas` sparar ritytan i dess egen upplösning.
+
+Ett fel på vägen: solens transmission togs först i ytpunkten. Där avgör
+avrundningen om klotet skuggar punkten, och ytan blev svart med vitt brus.
+Transmissionen tas nu en halv kilometer över ytan.
+
+Inget i körningen läser kartan. **Bitprov:** rökprovet (`oppen6`, 2 160 tick,
+frö 1) på ren HEAD mot arbetsträdet. Noll skillnad utom tidtagning.
+
+Inte mätt: bildtiden på grafikkortet. Firefox utan fönster ritar i mjukvara.
 
 ### Klimatet på fyra platser: floran, vattnet och Ψ per planta (0525)
 

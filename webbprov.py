@@ -9,7 +9,8 @@ skriven med standardbiblioteket, som servern. Verktyget
   * laddar en sida, kör JavaScript-satser i tur och ordning (`--js`),
   * väntar tills ett uttryck är sant (`--vanta`), som självtestets utfall,
   * skriver ut uttryck som JSON (`--uttryck`), sidans konsol och fel,
-  * och sparar en bild av sidan (`--bild`), till exempel ur en fast kamera.
+  * och sparar en bild av sidan (`--bild`), till exempel ur en fast kamera,
+    eller ritytan i dess egen upplösning (`--kanvas`, 0526).
 
     python webbprov.py --url http://127.0.0.1:8765/ \\
         --vanta "window.nep && window.nep.selftest.ok !== null" \\
@@ -183,6 +184,10 @@ def main() -> int:
     ap.add_argument("--uttryck", action="append", default=[], help="skriv ut som JSON; får upprepas")
     ap.add_argument("--bild", default="", help="spara en bild av sidan hit")
     ap.add_argument("--efter-ms", type=int, default=0, help="vänta så här länge före bilden")
+    ap.add_argument("--kanvas", default="",
+                    help="spara ritytan (#vy) som png hit, i ritytans egen upplösning (0526): "
+                         "fönstret utan ram följer inte --storlek, och en bild till boken behöver "
+                         "fler punkter än skärmen")
     a = ap.parse_args()
 
     w, h = (int(x) for x in a.storlek.lower().split("x"))
@@ -213,6 +218,12 @@ def main() -> int:
             with open(a.bild, "wb") as fh:
                 fh.write(base64.b64decode(d))
             print(f"bild: {a.bild}")
+        if a.kanvas:
+            url = ff.evaluate("document.getElementById('vy').toDataURL('image/png')")
+            os.makedirs(os.path.dirname(os.path.abspath(a.kanvas)), exist_ok=True)
+            with open(a.kanvas, "wb") as fh:
+                fh.write(base64.b64decode(url.split(",", 1)[1]))
+            print(f"rityta: {a.kanvas}")
     except Exception as exc:
         print(f"FEL: {exc}")
         code = 1

@@ -189,6 +189,13 @@ class ViewerServer:
         self._plant_tids: set = set()   # och rutorna den täckte
         self._last_publish = 0.0
         self.frames_packed = 0
+        # Planetens karta för rymdvyn (0526, `planetkarta.webbpaket`): en funktion
+        # som ger paketet, satt av körningen när världen ligger på ett klot. Den
+        # anropas vid första `GET /planet.bin`, i den anslutningens tråd, och
+        # svaret sparas. None = ingen planet (torusen), och sidan får 404.
+        self.planet = None
+        self._planet_bytes: bytes | None = None
+        self._planet_lock = threading.Lock()
 
         self._srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -524,7 +531,25 @@ class ViewerServer:
                                "selftest": self.selftest}).encode("utf-8"), opcode=1)
             self._register(c, rest)
             return
+        if url.path == "/planet.bin":
+            self._serve_planet(sock)
+            return
         self._serve_file(sock, url.path)
+
+    def _serve_planet(self, sock: socket.socket) -> None:
+        """Planetens karta (0526): räknas en gång, vid första förfrågan."""
+        if self.planet is None:
+            self._http_reply(sock, 404, b"ingen planet: v\xc3\xa4rlden ligger inte p\xc3\xa5 ett klot\n")
+            return
+        with self._planet_lock:
+            if self._planet_bytes is None:
+                t0 = time.perf_counter()
+                self._planet_bytes = self.planet()
+                self._log(f"planetens karta: {len(self._planet_bytes) / 1e6:.1f} MB "
+                          f"på {time.perf_counter() - t0:.1f} s")
+            body = self._planet_bytes
+        sock.settimeout(60.0)
+        self._http_reply(sock, 200, body, "application/octet-stream")
 
     def _serve_file(self, sock: socket.socket, path: str) -> None:
         rel = path.lstrip("/") or "index.html"

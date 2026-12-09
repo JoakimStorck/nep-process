@@ -1451,3 +1451,74 @@ ska gå i rutorna från början. Stillbilden (`platsbild.py`) står kvar som
 referens: varje steg i B och C jämförs mot den från samma underlag och samma
 kamera.
 
+
+## 19. Planeten från rymden — *Byggt* (0526)
+
+*Önskat (användaren 9 december):* hela planeten ska kunna visas i webbklienten,
+som en förlängning av flygningen uppåt, och samma vy ska ge bokens planetbild,
+senare med de platser som väljs för körningar utmärkta.
+
+**Kartan.** `planetkarta.py` räknar hela klotet i ett rutnät efter latitud och
+longitud. Höjden är skorpans (`terrain.skorpans_hojd`) i 1 024 × 2 048 rutor om
+omkring 20 km. Det fraktala fältet tas inte med, eftersom det ger meter på den
+skalan och hör till regionens terräng. Klimatet är det som en region på
+platsen skulle få: `klimat_planet.klimat_for_plats` anropas i var och en av de
+2 048 T21-noderna, och ger årsregnet före orografin, årsmedlet vid havsnivå,
+amplituden och regnets toppmånad. Mellan noderna interpoleras de rättade talen
+linjärt till ett likformigt rutnät om 64 × 128. Platsens egen väg interpolerar
+prediktorerna och rättar sedan; skillnaden gäller bara bilden. Kartan räknas på
+omkring 4 s (höjden 1 s, klimatet 3 s) och väger 4,3 MB. Land är 29,1 % av ytan
+för frö 1.
+
+**Servern.** `GET /planet.bin` ger kartan: fyra byte med huvudets längd, ett
+JSON-huvud (frö, regionens position, arrayernas typ, form och plats) och
+arrayerna (höjden int16 i meter, regnet och temperaturen float32). Servern
+räknar den vid första förfrågan, i den anslutningens tråd, och sparar svaret.
+`run_headless` sätter källan bara när världen ligger på klotet (randen är inte
+torus). Annars svarar servern 404. Körningen läser ingenting av detta.
+
+**Vyn** (`web/js/planet.js`). P öppnar och stänger den. Flygs kameran över
+30 km öppnas den av sig själv över kamerans plats på klotet. Markkameran är
+inte byggd för den höjden (det bortre planet är 40 km). När vyn stängs går
+markkameran tillbaka till sitt läge, högst 24 km upp. Bilden räknas per
+bildpunkt. Strålen skärs mot atmosfärens och klotets sfärer, och ljuset som
+sprids in längs strålen räknas med `luftIntegral` och samma tabeller som
+himlen över regionen (12.1). Det är alltså samma luft från marken till rymden.
+Ytan belyses av solen genom luften, med transmissionen tagen en halv kilometer
+över ytan. På själva ytan avgör avrundningen om klotet skuggar punkten, och
+ytan blev svart med vitt brus. Solen står där modellens deklination och
+klockan vid regionen sätter den, så nattsidan är mörk och `[` `]` flyttar den.
+
+Lagren (L):
+
+| lager | vad | status |
+|---|---|---|
+| natur | ytans reflektans ur årsregnet (öken, stäpp, gräs, skog) och temperaturen (tundra, is), havet efter djupet, belyst genom luften | **konvention** — klimatets bild, inte modellens flora |
+| relief | höjdskikt, belyst genom luften | **konvention** |
+| regn | rättat årsregn före orografin, logaritmisk skala 100–3 000 mm, jämnt belyst, utan luft | modellens (klimatet för en region på platsen) |
+| temperatur | årsmedel på ytans höjd (havsnivåns minus 6,5 °C/km), −20–32 °C | modellens |
+
+Över havet visas inga klimattal, eftersom rättelsen är anpassad på land.
+Reliefen är överdriven 30 gånger i skuggningen, himlens ljus på ytan är en
+sjättedel av solens, havet har ett matt glitter och exponeringen är fast
+(3,5). Allt det är konvention och står i bildtexten. HUD:en visar kamerans
+punkt, höjd, kurs och lutning, och under pekaren platsens höjd, årsregn och
+årsmedel. Det är vyns instrument.
+
+Regionen märks med en gul ring och andra platser med vita (`?platser=lat,lon;…`
+i adressen). Ringarna hålls omkring 9 bildpunkter i radie (`ringPx`, större i en stor bild), eftersom en region
+om några kilometer är mindre än en bildpunkt.
+
+Styrningen: dra flyttar punkten under kameran, och marken följer pekaren
+ungefär. Högerdrag eller skiftdrag vrider kursen och lutar blicken från
+lodlinjen upp mot horisonten. Hjulet ändrar höjden mellan 100 och 80 000 km,
+och WASD glider. H döljer texten för en bild. `webbprov.py --kanvas FIL`
+sparar ritytan i dess egen upplösning. Ritytan kan göras större än skärmen
+med `nep.renderer.setSize(B, H, false)`, eftersom Firefox utan fönster inte
+följer `--storlek` och vägrar `setViewport` utan systemåtkomst.
+
+**Prövat** (9 december, `oppen6`, Firefox utan fönster): kartan hämtas och
+avkodas, alla fyra lagren ritas, nattsidan är mörk, och en bild om 2 000 ×
+2 000 punkter tas ur ritytan. Bildtiden på grafikkortet är inte mätt.
+Strålningen per bildpunkt är 32 steg genom luften, samma storleksordning
+som luftperspektivet över regionen.
