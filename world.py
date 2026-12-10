@@ -50,6 +50,7 @@ from phenotype import (
     DECAY_SCALE_LABILE,
     DECAY_SCALE_STRUCT,
     KLYV_B_MPA,
+    BLOM_SLAPP_MPA,
     LENGTH_UNIT_M,
     NUTRIENT_PER_KG_LABILE,
     NUTRIENT_PER_KG_STRUCT,
@@ -1583,6 +1584,42 @@ class World:
         self.rot_psi = np.zeros((int(n_plantor), 4))
         self.rot_psi[:, 3] = 1.0
         self.rot_wp = np.zeros(self.rot_planta.shape[0])
+        # Blomningens vattensignal per planta (B2, 0559): sätts av floran
+        # med `satt_vattensignalen` och skrivs sedan av `_vattensignalen`.
+        self.rot_torr = np.zeros(int(n_plantor), dtype=np.bool_)
+        self.rot_S = np.full(int(n_plantor), -np.inf)
+        self.rot_slapp = np.zeros(int(n_plantor), dtype=np.int32)
+
+    def satt_vattensignalen(self, torr, grans) -> None:
+        """
+        Plantornas läge och torrgräns för veckans utdrag (B2, 0559), i
+        utdragets ordning: `torr` om plantan varit under sin gräns sedan den
+        senast var över släppgränsen, och gränsen S i MPa.
+        """
+        self.rot_torr = np.asarray(torr, dtype=np.bool_).copy()
+        self.rot_S = np.asarray(grans, dtype=np.float64).copy()
+        self.rot_slapp = np.zeros(self.rot_torr.shape[0], dtype=np.int32)
+
+    def _vattensignalen(self) -> None:
+        """
+        Blomningens vattensignal efter markpasset (B2, beslut 9a, 0559;
+        docs/vaxternas-livscykel.md 4.2). Per planta i utdraget, med Ψ_p ur
+        passets gryning (`rot_psi`):
+        - stiger Ψ_p över −0,2 MPa (`BLOM_SLAPP_MPA`) medan plantan är torr
+          räknas ett släpp, och plantan är inte längre torr (Borchert 1994);
+        - faller Ψ_p under plantans gräns S blir den torr.
+        En planta utan rötter i passet (Σ G = 0) och ett pass utan
+        transpiration (ingen Ψ_p räknad) lämnar läget orört.
+        """
+        ps = self.rot_psi
+        if ps.shape[0] == 0 or self.rot_torr.shape[0] != ps.shape[0]:
+            return
+        har = ps[:, 1] > 0.0
+        p = ps[:, 2]
+        slapp = har & self.rot_torr & (p > BLOM_SLAPP_MPA)
+        self.rot_slapp += slapp
+        self.rot_torr &= ~slapp
+        self.rot_torr |= har & (p < self.rot_S)
 
     def _hydro_pass_terrain(self) -> tuple[float, float]:
         WP = self.WP
@@ -1617,6 +1654,7 @@ class World:
             dygn * 86400.0 * 1000.0 / float(LENGTH_UNIT_M) ** 2,
             self.rot_psi, self._inv_dphi_j, self._inv_psi_j, self.rot_wp,
         )
+        self._vattensignalen()
         added = float(self._hydro_acc[0])
         transpirerat = float(self._hydro_acc[2])
         self._transpiration_total += transpirerat

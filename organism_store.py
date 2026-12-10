@@ -401,7 +401,8 @@ class OrganismStore:
     # tal ur loci 46–48, skrivna vid födseln: `flora_blom_dsd`, tröskeln i
     # graddygn dagtid och fönstret i dygn. Tillstånd, skrivet bara av
     # florapassets blomningssteg:
-    # - `flora_fas`: 0 vegetativ, 1 blommar, 2 fröna mognar;
+    # - `flora_fas`: 0 vegetativ, 1 blommar, 2 fröna mognar, 3 knoppen vilar
+    #   och väntar på vattnet (B2, 0559);
     # - `flora_klocka_a`, `flora_klocka_b`: världens summor `blom_a`, `blom_b`
     #   i plantans cell när klockan startade (groningen eller förra fröfallet);
     # - `flora_fas_ref`: i fas 1 tiden fönstret öppnade (månader), i fas 2
@@ -411,6 +412,16 @@ class OrganismStore:
     flora_blom_dsd: np.ndarray = field(init=False)
     flora_blom_troskel: np.ndarray = field(init=False)
     flora_blom_fonster: np.ndarray = field(init=False)
+    # Vattengrinden (B2, beslut 9a, 0559): ärftliga `flora_blom_vikt` (w) och
+    # `flora_blom_torrgrans` (S, MPa) ur loci 49–50. Tillstånd, skrivet bara
+    # av florapassets fällning av världens signal
+    # (`Population._vattensignalen_till_plantorna`): `flora_torr`, plantan
+    # har varit under S sedan den senast var över −0,2 MPa, och
+    # `flora_slapp`, antalet släpp sedan blomningens förra vecka.
+    flora_blom_vikt: np.ndarray = field(init=False)
+    flora_blom_torrgrans: np.ndarray = field(init=False)
+    flora_torr: np.ndarray = field(init=False)
+    flora_slapp: np.ndarray = field(init=False)
     flora_fas: np.ndarray = field(init=False)
     flora_klocka_a: np.ndarray = field(init=False)
     flora_klocka_b: np.ndarray = field(init=False)
@@ -492,6 +503,10 @@ class OrganismStore:
         self.flora_blom_dsd = np.zeros(cap, dtype=np.float32)
         self.flora_blom_troskel = np.zeros(cap, dtype=np.float32)
         self.flora_blom_fonster = np.zeros(cap, dtype=np.float32)
+        self.flora_blom_vikt = np.zeros(cap, dtype=np.float32)
+        self.flora_blom_torrgrans = np.zeros(cap, dtype=np.float32)
+        self.flora_torr = np.zeros(cap, dtype=np.bool_)
+        self.flora_slapp = np.zeros(cap, dtype=np.int32)
         self.flora_fas = np.zeros(cap, dtype=np.int8)
         self.flora_klocka_a = np.zeros(cap, dtype=np.float64)
         self.flora_klocka_b = np.zeros(cap, dtype=np.float64)
@@ -804,6 +819,10 @@ class OrganismStore:
         self.flora_blom_dsd[slot] = 0.0
         self.flora_blom_troskel[slot] = 0.0
         self.flora_blom_fonster[slot] = 0.0
+        self.flora_blom_vikt[slot] = 0.0
+        self.flora_blom_torrgrans[slot] = 0.0
+        self.flora_torr[slot] = False
+        self.flora_slapp[slot] = 0
         self.flora_fas[slot] = 0
         self.flora_klocka_a[slot] = 0.0
         self.flora_klocka_b[slot] = 0.0

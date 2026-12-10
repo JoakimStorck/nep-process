@@ -326,6 +326,13 @@ _T_SKOTT_HOJD      = 45
 _T_BLOM_DSD        = 46
 _T_BLOM_TROSKEL    = 47
 _T_BLOM_FONSTER    = 48
+# Blomningens vattengrind (P13 B2, beslut 9a, 0559; docs/vaxternas-livscykel.md
+# 4.2): genomet växte från 49 till 51.
+# - 49: vikten w, 0–1, sannolikheten att en anlagd knopp väntar på vattnet.
+#   Grundarna dras kring 0 (`BLOM_VATTENVIKT_INIT`).
+# - 50: torrgränsen S i MPa, −1,5 till −0,2, linjärt.
+_T_BLOM_VATTENVIKT = 49
+_T_BLOM_TORRGRANS  = 50
 
 @dataclass(frozen=True)
 class PhenoRanges:
@@ -1776,6 +1783,16 @@ BLOM_FONSTER_MAX_DYGN = 84.0
 # Värme kortar mognaden (Rathcke & Lacey 1985 s. 196). Fröets vikt förklarar
 # 17 % av variationen (Eriksson & Ehrlén); det kodas inte in.
 MOGNAD_GRADDYGN = 610.0
+# Vattengrinden (B2, beslut 9a, 0559). Knoppen är vilande tills plantans Ψ i
+# gryningen (Ψ_p, 0547) har legat under torrgränsen S och sedan stigit över
+# −0,2 MPa (Borchert 1994, floran 10.13 del 5). S kan bara ligga mellan
+# vissningsgränsen, där lagren slutar bokföra vatten, och släppgränsen.
+BLOM_SLAPP_MPA = -0.2
+BLOM_TORRGRANS_MIN = -1.5
+BLOM_TORRGRANS_MAX = -0.2
+# Grundarnas vikt kring 0 (beslut 9a): urvalet får driva den uppåt där
+# vattnet bär en säsong.
+BLOM_VATTENVIKT_INIT = (0.02, 0.20)
 
 
 def flora_blom_cols(traits2d: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -1787,6 +1804,15 @@ def flora_blom_cols(traits2d: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.nd
     fo = _lerp_cols(BLOM_FONSTER_MIN_DYGN, BLOM_FONSTER_MAX_DYGN,
                     _trait_unit_cols(t, _T_BLOM_FONSTER, 0.5))
     return dsd, tr, fo
+
+
+def flora_vattengrind_cols(traits2d: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(vikten w, torrgränsen S i MPa) per rad i `traits2d` (B2, 0559)."""
+    t = np.asarray(traits2d, dtype=np.float32)
+    w = _trait_unit_cols(t, _T_BLOM_VATTENVIKT, 0.0).astype(np.float64)
+    S = _lerp_cols(BLOM_TORRGRANS_MIN, BLOM_TORRGRANS_MAX,
+                   _trait_unit_cols(t, _T_BLOM_TORRGRANS, 0.5))
+    return w, S
 
 
 def flora_grobas_cols(traits2d: np.ndarray) -> np.ndarray:
@@ -1976,6 +2002,7 @@ def flora_fenotyp_batch(
         "repro_capacity": np.maximum(0.0, 1.0 - sexual),
         "buoyancy": np.clip(1.0 - np.abs(rho - 1.0) / DENSITY_DEV_REF, 0.0, 1.0),
         **dict(zip(("blom_dsd", "blom_troskel", "blom_fonster"), flora_blom_cols(t))),
+        **dict(zip(("blom_vikt", "blom_torrgrans"), flora_vattengrind_cols(t))),
     }
 
 # ---------------------------------------------------------------------------

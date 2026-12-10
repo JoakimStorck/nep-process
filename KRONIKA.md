@@ -2984,6 +2984,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0556~~ | stressen på g1 och Vcmax räknad med Zhou 2013: 0547:s exp(0,82 Ψ_p) ligger inom källans spann (mjukare än örter, hårdare än vedartade); beslut 15 framlagt | P13, mätning | **klart**, se nedan |
 | ~~0557~~ | beslut 15: kurvan exp(0,82 Ψ_p) står kvar och den öppna punkten från 0550 stängs; den ärftliga torkstrategin med hydrauliskt haveri som kostnad byggs med träden | P13, P6, beslut | **klart**, se nedan |
 | ~~0558~~ | beslut 9a: blomningen är Wilczeks klocka plus en ärftlig vattengrind (vikt och torrgräns, Borchert 1994), med grundarna kring vikten 0 | P13, beslut | **klart**, se nedan |
+| ~~0559~~ | B2: blomningens vattengrind (ärftlig vikt och torrgräns, loci 49–50); säsongen ur vattnet i Aw och stäppen, i de fuktiga klimaten fastnar 25–36 % av plantorna med en vilande knopp | P13, dynamik | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3127,6 +3128,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | invandrarna svälter oftare än de födda: 55 % av svältdöden mot 43 % av de levande, efter median 2,8 månader i världen, fast de kommer in med full reserv och utan hunger | världen, P5 | **öppen**, mätt natten 6 december (`runs/takter/vemsvalter.py`) |
 | — | regnets årstid följer inte latituden: CRU:s medianprofil med topp i juni gäller vid både 30° och 45° (J2, 0495), så vid 30° faller regnet när avdunstningen är störst och rotzonen laddas nästan aldrig (0508); vilket klimat vid 30° som avses är inte valt | geologin, P7 | **öppen** — se `docs/geologin-och-vattnet.md` 3 |
 | — | träd saknas: skottets höjd är ärftlig och växer inte med åldern, och vuxenmassan är högst 44 kg; ved och höjdtillväxt behövs, och med dem den ärftliga torkstrategin med hydrauliskt haveri som kostnad (beslut 15, 0557); källpass, förslag, beslut | P6, floran 10.11 | **öppen**, skriven i 0555 |
+| — | den vilande knoppen (B2, 0559) har ingen ände: i fuktiga klimat släpps den aldrig, och 25–36 % av plantorna vilar efter tio år; ska knoppen kunna dö eller slå ut ändå, och med vilken källa? | P13, floran 4.2 | **öppen**, funnen i 0559 |
 | ~~—~~ | häckningsfasens anlag (`pheno.breed_phase`) verkar aldrig: `_breed_phase_real` har förvalet −1,0 sedan 264bf39 och sätts aldrig vid födseln, trots kommentaren, så säsongsgrinden räknar med fasen −1 (≡ 0) tills flockens dragning flyttar den, och dragningen utgår också från −1 | reproduktionen, P5 | **rättat i 0461** — funnen i 0460 |
 
 
@@ -3211,6 +3213,47 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Blomningens vattengrind (0559)
+
+B2 är byggt efter beslut 9a (floran 4.2, "Vattengrinden").
+- **Knoppen:** när klockan når tröskeln är knoppen anlagd. Med
+  sannolikheten w (locus 49, grundarna 0,02–0,20) vilar den i fas 3, och
+  annars slår den ut direkt.
+- **Signalen:** efter varje markpass räknar världen per planta torrt läge
+  (Ψ_p under torrgränsen S, locus 50, −1,5 till −0,2 MPa) och släpp (Ψ_p
+  stiger över −0,2 MPa medan plantan är torr; `World._vattensignalen`).
+  Signalen förs till plantan när utdraget byts och när blomningens vecka
+  börjar.
+- **Utslagningen:** den vilande knoppen slår ut den vecka plantan har ett
+  släpp.
+- **Genomet** växte från 49 till 51.
+
+Mätt på fem klimat, tio år utan fauna, år 5–10 mot 8ba62af
+(`runs/p13-r10`). Öppnade knoppar per planta och år, och andelen plantor
+med vilande knopp:
+
+| plats | öppnade | vilande |
+|---|---|---|
+| Af | 1,06 → 0,39 | 36 % |
+| Aw | 1,32 → 1,21 | 5 % |
+| Csa | 0,75 → 0,70 | 2,5 % |
+| Cfb | 0,47 → 0,26 | 25 % |
+| BSh | 0,73 → 0,55 | 11 % |
+
+- **Säsongen ur vattnet:** i Aw flyttar toppen till regntidens början
+  (månad 3, andelen 0,09 → 0,14), och stäppen får en topp efter
+  oktoberregnen (månad 7, 0,07 → 0,13).
+- **Massan och plantorna:** massan ändras högst 6 % och antalet plantor
+  högst 6 % (Af).
+- **Urvalet:** vikten sjönk bara från 0,110 till 0,106–0,109.
+- **Körtiden** är oförändrad.
+- **Rökprovet** är godkänt med invariantsviten.
+
+Förbehåll: den vilande knoppen har ingen ände. I de fuktiga klimaten blir
+plantorna nästan aldrig torra, så var tionde knopp fastnar tills plantan
+dör. Det är en öppen punkt för användaren. En körning och ett frö per
+plats.
 
 ### Beslut 9a: blomningens vattengrind (0558)
 

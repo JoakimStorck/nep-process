@@ -13,6 +13,8 @@ from phenotype import (
     _T_SKOTT_HOJD,
     SKOTT_HOJD_INIT_FLORA,
     STRUCTURE_INIT_FAUNA,
+    BLOM_VATTENVIKT_INIT,
+    _T_BLOM_VATTENVIKT,
     UPTAKE_INIT,
     _T_UPTAKE,
     derive_pheno,
@@ -332,6 +334,8 @@ _FLORA_INIT: tuple[tuple[int, float, float], ...] = (
     # hela startpopulationen steril innan selektionen hunnit verka.
     # Selektionen får utforska uppåt om det lönar sig.
     (_T_MATURITY, 0.05, 0.40),
+    # Blomningens vattenvikt kring 0 (B2, beslut 9a, 0559).
+    (_T_BLOM_VATTENVIKT, *BLOM_VATTENVIKT_INIT),
 )
 
 _INIT_EPS = 0.02

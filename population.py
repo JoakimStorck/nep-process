@@ -414,7 +414,7 @@ class PopParams:
     store_growth_min_chunk: int = 256
     store_growth_factor: float = 2.0
     
-    n_traits: int = 49   # +3: blomningens loci 46–48 (0505); 46 sedan _T_SKOTT_HOJD (0344)
+    n_traits: int = 51   # +2: vattengrindens loci 49–50 (0559); 49 sedan blomningen (0505)
 
     spawn_jitter_r: float = 1.5
 
@@ -2520,17 +2520,22 @@ class Population:
         struct = float(self.store.structure[int(slot)])
         return float(self.WP.E_labile_J_per_kg) * (1.0 - struct)
 
-    def _blomningens_start(self, slots, cells, dsd, troskel, fonster) -> None:
+    def _blomningens_start(self, slots, cells, dsd, troskel, fonster, vikt, torrgrans) -> None:
         """
         Blomningens fält för nya plantor (P13 B1, docs/vaxternas-livscykel.md
         4.2): de ärftliga talen, vegetativ fas, inga bundna frön, och klockan
         startad vid groningen, alltså vid världens summor i cellen nu
-        (Wilczek m.fl. 2009: klockan räknas från sådden).
+        (Wilczek m.fl. 2009: klockan räknas från sådden). Vattengrindens
+        vikt och torrgräns sedan 0559; plantan börjar inte torr.
         """
         st = self.store
         st.flora_blom_dsd[slots] = np.asarray(dsd, dtype=np.float32)
         st.flora_blom_troskel[slots] = np.asarray(troskel, dtype=np.float32)
         st.flora_blom_fonster[slots] = np.asarray(fonster, dtype=np.float32)
+        st.flora_blom_vikt[slots] = np.asarray(vikt, dtype=np.float32)
+        st.flora_blom_torrgrans[slots] = np.asarray(torrgrans, dtype=np.float32)
+        st.flora_torr[slots] = False
+        st.flora_slapp[slots] = 0
         st.flora_fas[slots] = 0
         st.flora_fas_ref[slots] = 0.0
         st.flora_bundna[slots] = 0
@@ -2633,7 +2638,7 @@ class Population:
         st.flora_apparatus[slots] = appar
         st.flora_seed_mass[slots] = ph["seed_mass"].astype(np.float32)
         self._blomningens_start(slots, _c, ph["blom_dsd"], ph["blom_troskel"],
-                                ph["blom_fonster"])
+                                ph["blom_fonster"], ph["blom_vikt"], ph["blom_torrgrans"])
         st.growth_capacity[slots] = np.float32(0.0)
         st.dispersal_capacity[slots] = appar
         st.mobility[slots] = np.float32(0.0)
@@ -2745,7 +2750,8 @@ class Population:
         self.store.flora_seed_mass[slot] = s_mass
         self._blomningens_start(np.array([slot], dtype=np.int64),
                                 np.array([int(cell)], dtype=np.int64),
-                                *_ph.flora_blom_cols(np.asarray(traits)[None, :]))
+                                *_ph.flora_blom_cols(np.asarray(traits)[None, :]),
+                                *_ph.flora_vattengrind_cols(np.asarray(traits)[None, :]))
         
         # Härled enkla store-kapaciteter från traits istället för hårdkodade 1.0/0.0
         # growth_capacity har ingen läsare och sedan tillväxten blev
@@ -4440,6 +4446,9 @@ class Population:
         rv = getattr(world, "rotvikt", None)
         if rv is None:
             return
+        # Vattensignalen ur det gamla utdraget till plantorna, innan det
+        # ersätts (B2, 0559).
+        self._vattensignalen_till_plantorna()
         rv[...] = 0.0
         fl = self._flora_slots(rebuild=True)
         eff = self._eff_vecka
@@ -4507,9 +4516,30 @@ class Population:
         world.satt_rotternas_utdrag(start, e_planta, c_o[e_planta],
                                     andel_o[e_planta] * e_f[:, None], G, n_p)
         self._rot_andel = (fl[o].copy(), store.id[fl[o]].copy(), andel_o)
+        world.satt_vattensignalen(store.flora_torr[fl[o]], store.flora_blom_torrgrans[fl[o]])
         # Posternas planta, cell och andel av plantans rotlängd (0552), i
         # utdragets ordning, för näringens upptag i nästa inkomstpass.
         self._rot_poster = (e_planta, e_cell, e_f)
+
+    def _vattensignalen_till_plantorna(self) -> None:
+        """
+        Blomningens vattensignal ur världen till plantorna (B2, 0559): läget
+        `torr` och släppen sedan förra fällningen, ur utdragets rader
+        (`World._vattensignalen`) till `flora_torr` och `flora_slapp`.
+        Släppen nollställs i världen. Rader vars planta dött eller vars plats
+        återanvänts hoppas över (id).
+        """
+        ra = self._rot_andel
+        w, st = self.world, self.store
+        rs = getattr(w, "rot_slapp", None)
+        if ra is None or rs is None or rs.shape[0] != ra[0].shape[0] or rs.shape[0] == 0:
+            return
+        slots, ids = ra[0], ra[1]
+        ok = st.alive[slots] & (st.id[slots] == ids)
+        s = slots[ok]
+        st.flora_torr[s] = w.rot_torr[ok]
+        st.flora_slapp[s] += rs[ok]
+        rs[:] = 0
 
     def _naringens_tillgang(self, fl, cells, holds, dt):
         """
@@ -5254,10 +5284,19 @@ class Population:
         - mognar → fröfall, när `A − A_mognad ≥ MOGNAD_GRADDYGN`. Klockan
           startar då om, och plantan är vegetativ igen.
         A och B är världens summor i plantans cell (hydro.groningens_summor).
+
+        Vattengrinden (B2, beslut 9a, 0559): när klockan når tröskeln är
+        knoppen anlagd. Med sannolikheten w (ärftlig, locus 49) vilar den då
+        (fas 3) tills vattnet släpper den, annars slår den ut direkt. Den
+        vilande knoppen slår ut den vecka plantan har ett släpp: Ψ_p har
+        legat under torrgränsen S och sedan stigit över −0,2 MPa
+        (`World._vattensignalen`). Bara släpp efter veckan då knoppen
+        anlades räknas, och bara det första.
         Returnerar indexen i `fl` för plantorna vars frön faller nu.
         """
         st = self.store
         w = self.world
+        self._vattensignalen_till_plantorna()
         c = st.cell_idx[fl].astype(np.int64, copy=False)
         A = w.blom_a[c]
         B = w.blom_b[c]
@@ -5272,7 +5311,13 @@ class Population:
             st.flora_maturity[fl].astype(np.float64, copy=False)
             * st.flora_adult_mass[fl].astype(np.float64, copy=False),
         )
-        oppna = (fas == 0) & mogen & (prog >= st.flora_blom_troskel[fl])
+        anlagd = (fas == 0) & mogen & (prog >= st.flora_blom_troskel[fl])
+        vilar = np.zeros(fl.size, dtype=bool)
+        if anlagd.any():
+            u = self.rng.random(int(np.count_nonzero(anlagd)))
+            vilar[anlagd] = u < st.flora_blom_vikt[fl[anlagd]]
+        slapps = (fas == 3) & (st.flora_slapp[fl] > 0)
+        oppna = (anlagd & ~vilar) | slapps
         stang = (fas == 1) & (
             t - st.flora_fas_ref[fl]
             >= st.flora_blom_fonster[fl].astype(np.float64) * float(DYGN))
@@ -5281,6 +5326,8 @@ class Population:
         s = fl[oppna]
         st.flora_fas[s] = 1
         st.flora_fas_ref[s] = t
+        st.flora_fas[fl[anlagd & vilar]] = 3
+        st.flora_slapp[fl] = 0
         s = fl[stang]
         st.flora_fas[s] = 2
         st.flora_fas_ref[s] = A[stang]
@@ -5294,7 +5341,10 @@ class Population:
             vegetativa=int(np.count_nonzero(ny == 0)),
             blommar=int(np.count_nonzero(ny == 1)),
             mognar=int(np.count_nonzero(ny == 2)),
+            vilar=int(np.count_nonzero(ny == 3)),
             oppnade=int(np.count_nonzero(oppna)),
+            anlagda=int(np.count_nonzero(anlagd)),
+            slappta=int(np.count_nonzero(slapps)),
             foll=int(np.count_nonzero(faller)),
             satta=0,
             bundna=int(st.flora_bundna[fl].sum()),

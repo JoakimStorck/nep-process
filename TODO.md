@@ -40,9 +40,11 @@ bär detaljerna; här står bara ordningen.
       10 december (0558)*. Wilczeks klocka plus en ärftlig vattengrind
       (vikt och torrgräns), med grundarna kring vikten 0 (floran 10.13
       del 5). Underlaget är 0528 och 0548.
-   3. **Bygget B2**, en dynamikändring, prövad på de fem platserna.
-      Kommer efter bygget av 12 (a) i tråd 2, eftersom 9c behöver
-      rotlängden.
+   3. ~~**Bygget B2**~~: *byggt i 0559* (floran 4.2, "Vattengrinden").
+      Säsongen ur vattnet syns i Aw och i stäppen. I de fuktiga klimaten
+      fastnar var tionde anlagd knopp för alltid: 25–36 % av plantorna
+      vilar efter tio år. *Öppen fråga:* ska den vilande knoppen ha en
+      ände? Milstolpen (punkt 4) visar om urvalet ensamt tar bort vikten.
    4. 9e (kortdag, vernalisering) senare, när källor är lästa.
 2. **Rötterna** (P13 punkt 7, floran 10.12):
    - ~~källpass om växthydrauliken~~: *klart i 0530* (floran 10.12, "Vad
@@ -1047,7 +1049,7 @@ bygg.
    väljs efter klimattyp. Mätningen på fem klimattyper är gjord i 0528
    (avsnitt 0, tråd 1). 9c är omprövat i 0532 till gryningens jämvikt,
    som kräver bygget av 12 (a) först. Beslut 9a är taget i 0558, och
-   nästa steg är bygget B2.
+   B2 är byggt i 0559.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 ### P14. Klimatet följer världens plats (geologin 3, floran 10.13 del 5 beslut 9d)

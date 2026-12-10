@@ -686,6 +686,65 @@ medel över frön, halva spännvidden inom parentes (`runs/p13-b1/`,
   vänta in våren.
 - **K_max och S** prövas igen nu när fröfallet är samlat.
 
+#### Vattengrinden — *Byggt i 0559* (B2, beslut 9a)
+
+När klockan når tröskeln är knoppen **anlagd**. Med sannolikheten w vilar
+den (fas 3) tills vattnet släpper den; annars slår den ut direkt, som i
+B1. Vikten w och torrgränsen S är ärftliga (loci 49–50; genomet växte
+från 49 till 51):
+
+| locus | tal | intervall | grund |
+|---|---|---|---|
+| 49 | vikten w | 0–1, linjärt; grundarna 0,02–0,20 | beslut 9a: grundarna kring 0 |
+| 50 | torrgränsen S | −1,5 till −0,2 MPa, linjärt | vissningsgränsen och släppgränsen (10.13 del 5) |
+
+**Signalen.** Efter varje markpass räknar världen per planta i utdraget,
+med Ψ_p ur passets gryning (0547; `World._vattensignalen`):
+- en planta som är **torr** och vars Ψ_p stiger över −0,2 MPa får ett
+  **släpp** och är inte längre torr (Borchert 1994);
+- en planta vars Ψ_p faller under S blir torr.
+
+Läget och släppen förs till plantan (`flora_torr`, `flora_slapp`) när
+utdraget byts och när blomningens vecka börjar
+(`Population._vattensignalen_till_plantorna`). En vilande knopp slår ut
+den vecka plantan har ett släpp. Bara släpp efter veckan då knoppen
+anlades räknas, och fladdret i början av regntiden (0548) spelar ingen
+roll, eftersom knoppen slår ut vid det första.
+
+**Byggets val:** en vikt mellan 0 och 1 verkar som en sannolikhet per
+anlagd knopp. Det ger 0 och 1 exakt som beslutet säger, och däremellan
+en jämn gradient för urvalet. Slumptalet dras ur populationens generator.
+
+**Mätt, tio år** på de fem platserna utan fauna, frö 1, år 5–10, mot
+8ba62af (`runs/p13-r10`, `kor.py`):
+
+| plats | öppnade knoppar per planta och år | vilande plantor | massa | plantor | säsongen |
+|---|---|---|---|---|---|
+| Af | 1,06 → 0,39 | 36 % | −6 % | −6 % | jämn som förut |
+| Aw | 1,32 → 1,21 | 5 % | −1 % | +1 % | toppen flyttar till månad 3 (0,09 → 0,14 av årets), regntidens början |
+| Csa | 0,75 → 0,70 | 2,5 % | 0 % | 0 % | som förut, oktober–december |
+| Cfb | 0,47 → 0,26 | 25 % | −2 % | −4 % | som förut, vår och sommar |
+| BSh | 0,73 → 0,55 | 11 % | 0 % | −5 % | ny topp i månad 7 (0,07 → 0,13), efter oktoberregnen |
+
+- **Säsongen ur vattnet syns redan** där det finns en torrtid: i Aw i
+  början av regntiden och i stäppen efter höstregnen. Grundarnas vikt är
+  bara omkring 0,1, så effekten är liten än.
+- **I de fuktiga klimaten fastnar knopparna.** Där blir plantan nästan
+  aldrig torr (0,1–2 % av plantorna), så en vilande knopp släpps inte. Den
+  står kvar tills plantan dör. Var tionde anlagd knopp vilar, och efter
+  några cykler vilar en fjärdedel till en tredjedel av plantorna.
+  Massan och antalet påverkas lite, eftersom etableringen och inte
+  fröfallet begränsar (4.2 ovan).
+- **Urvalet hinner inte på tio år.** Vikten sjönk från 0,110 till
+  0,106–0,109, och torrgränsens median står vid −0,85 MPa. Det avgörs vid
+  milstolpen (150 år, TODO avsnitt 0 punkt 4).
+- Körtiden är oförändrad (777–968 s mot 799–958 s per tio år).
+
+**Öppet:** den vilande knoppen har ingen ände. Om en knopp som aldrig
+släpps ska kunna dö eller slå ut ändå saknar källa här. Det läggs fram
+som en fråga (TODO), och milstolpen visar om urvalet ensamt tar bort
+vikten där vattnet inte bär någon säsong.
+
 ---
 
 ## 5. Sådden — *Byggt*
@@ -5062,7 +5121,7 @@ innan något mer byggs. 9a–9c och 9e–9f väntar.
 
 **Efter P14 (9 december, 0527).** 9d är byggt (0522–0524), och de fyra
 platserna i 0525 saknade den blandade säsongen (tabellen i 10.12).
-- *9a, beslutat (användaren 10 december, 0558):* förslaget från 8
+- *9a, beslutat (användaren 10 december, 0558), byggt i 0559 (4.2):* förslaget från 8
   december. Wilczeks klocka ger induktionen, och en ärftlig vattengrind
   avgör utslagningen.
   - Med vikten 0 slår knoppen ut när klockan når tröskeln, som i dag.
