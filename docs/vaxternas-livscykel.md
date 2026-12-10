@@ -198,8 +198,9 @@ läge; se 10.12 för vad platserna (0417) gör möjligt. Delningen är
 storlekssymmetrisk, lika per rotarea, och det har stöd i fält (10.12,
 8 december). Det som saknar stöd är formen och kant-i-kant-antagandet.
 Kant i kant ersätts av medelfältet i varje lager (10.12, beslut 10).
-Rotarean ersätts av andelen av cellens rotlängd (10.12, beslut 11,
-*beslutat 10 december, 0533*); regeln nedan gäller tills det är byggt.
+Sedan 0552 delas näringen efter rotlängden (3.4; beslut 11 och 14), och
+anspråken nedan bär inte längre någon näring. De står kvar som marken
+bilden ritar som upptagen, och invarianten prövar dem.
 
 ```
 A_rot = SRA · rot · (1 − s) / B_K               SRA = root_area_per_kg = 6,7
@@ -212,17 +213,39 @@ och outnyttjad näring; över den späds alla lika. Samexistens är normalfallet
 Fördelningen sparas i `store.set_flora_claims` och får inte härledas på nytt
 någon annanstans.
 
-### 3.4 Inkomst: näring
+### 3.4 Inkomst: näring — *Byggt i 0552*
+
+Beslut 14 (10.12). Plantan har en post per cell där den har rötter, ur
+förra utdragets rötter i sidled (0540); en planta som inte var med där
+har alla sina rötter i den egna cellen. Per post och pass:
 
 ```
-tillgång  = Σ andel · cellens fria näring
-tak       = uptake_capacity · 0,03 · A_rot · grind(T) · dt      (uptake_rate_per_area)
+L_v       = Σ finrotslängd i cellen / (cellens yta · rotzonens djup)
+R₁        = (π L_v)^−½,  ρ = R₁/R₀            R₀ längdvägd rotradie
+k         = D / (R₀² Θβ G(ρ,0))                D = 0,1 cm²/d, Θβ = 0,3
+diffusion = l/Σl · (1 − e^(−k Δt)) · pool
+massflöde = vatten postens rötter tagit sedan utdraget / markvattnet · pool
+tillgång  = Σ över posterna (diffusion + massflöde)
 behov     = (vuxenmassa − m) · näring_per_kg(s) − reserv
-upptag    = min(tak, tillgång, behov)
+upptag    = min(grind(T) · tillgång, behov)
 grind(T)  = exp(−½ ((T − T_opt)/T_bredd)²)
 ```
 
-Temperaturgrinden verkar **bara på upptaget**, inte på ljuset.
+- G(ρ,0) är de Willigen & van Noordwijk 1987 ekv. 9.19, och k är deras
+  nollsänkas tidskonstant (ekv. 12.8; `jordar.nollsankans_takt`).
+- Markvattnet är `soil_water` plus vattnet under vissningsgränsen i
+  rotzonen (`jordar.vatten_under_vissning_mm`).
+- Vattnet per post skriver markpasset i `world.rot_wp` (Fisher m.fl.
+  2010 ekv. 2a).
+- Blir cellens andelar tillsammans över 1 skalas de ned, så att poolen
+  aldrig överdras.
+- Upptaget dras ur cellerna i proportion till posternas tillgång.
+- Båda vägarna räknar näringen med samma funktion
+  (`Population._naringens_upptag`), och kärnan får upptaget färdigt.
+
+Temperaturgrinden verkar **bara på upptaget**, inte på ljuset. Den står
+kvar från rotareans tak och är en heuristik: diffusionen och massflödet
+har ingen temperatur i sig.
 
 ### 3.5 Allokering
 
@@ -3948,6 +3971,51 @@ summan av två delar, och upptaget är högst behovet:
 Det ersätter rotareans andel och tak i 3.3 och 3.4 för näringen.
 Rotarean står kvar som anspråk på marken för bilden. `uptake_capacity`
 stryks i en egen ändring efter bygget.
+
+#### Bygget av beslut 14 — *Byggt* (10 december, 0552)
+
+Formeln står i 3.4. Några val i bygget:
+- **Takten** räknas med hela G(ρ,0) i ekv. 9.19, inte med approximationen
+  för stora ρ, `ln ρ − 3/4`, så att den håller även när rötterna står
+  tätt.
+- **L_v** gäller hela rotzonen, inte lager för lager. Poolen har inget
+  djup, så näringen kan inte ligga i ett visst lager.
+- **Posterna** kommer ur förra veckans utdrag (0540), samma som vattnet.
+  Massflödet läser det vatten posten faktiskt tagit sedan dess.
+- **Ingen kopplad sänka mellan plantorna.** Varje cell har en takt k ur
+  alla rötternas längd, och plantorna delar den efter längd. Två plantor
+  med samma rötter får alltså samma, oavsett vem som kom först.
+- **Kärnan** tar emot upptaget färdigt från skalet. Från samma tillstånd
+  är näringen, reserven och fröpoolen bitlika mellan numpy- och
+  numba-vägen (`runs/p13-r9/ettpass.py`). Före 0552 skilde de sig med
+  1e-17. Ljusandelen skiljer med 1e-16 som förut, och det växer över
+  några veckor till några mm i markvattnet. Så var det också på HEAD.
+
+**Mätning (`runs/p13-r9`).** Fem klimattyper, tio år utan fauna, frö 1,
+medel över år 5–10 mot c634f01 (samma kod som 0547):
+
+| klimat | massa | transpiration | poolen i marken | reserven | plantor | massflödets del av tillgången | upptag / tillgång |
+|---|---|---|---|---|---|---|---|
+| Af  | +25 % | +22 % | −30 % | ×5,0 | −26 % | 10 % | 1 % |
+| Aw  | +14 % | +11 % | −66 % | ×2,9 | −20 % | 17 % | 1 % |
+| Csa | +35 % | +44 % | −80 % | ×6,5 | +2 %  | 11 % | 2 % |
+| Cfb | +31 % | +26 % | −47 % | ×8,3 | −15 % | 6 %  | 2 % |
+| BSh | +17 % | +24 % | −96 % | ×3,7 | −4 %  | 8 %  | 7 % |
+
+- **Rotareans tak band.** Med det gamla taket, `0,03 · A_rot` per månad,
+  hade plantorna 2–8 ton i reserven över hela regionen. Nu har de 16–29
+  ton. Massan växer 14–35 % och transpirationen följer med.
+- **Diffusionen binder sällan i summa.** Plantorna tar 1–7 % av vad
+  diffusionen och massflödet kunde ge under passet. Det är behovet som
+  sätter upptaget, och poolen sjunker tills tillförseln och upptaget
+  möts. Hur stor andel av plantorna som binds av tillgången är inte mätt.
+- **Massflödet är den mindre delen**, 6–17 % av tillgången, störst i Aw
+  där regntiden ger mycket vatten.
+- **Stäppens pool** sjunker från 86 till 3,4 ton, och där är kvoten
+  störst (7 %). Det är där den glesa roten först skulle binda.
+- **Färre plantor och tyngre plantor** i de fuktiga klimaten. Det har
+  inte analyserats närmare.
+- **Körtiden** är oförändrad (676–873 s per tio år mot 707–855).
 
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den

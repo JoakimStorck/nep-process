@@ -84,7 +84,7 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
               acc, deficit, cover, gw, tr_pot_dt, inv_et0, b_klyv, tr_norm,
               lag, taw_y_j, lag_taw_j, rotvikt,
               rot_start, rot_planta, rot_egen, rot_andel, rot_G, rot_tr, rot_u,
-              phi_yta_j, phi_lag_j, gk, rot_s, inv_dphi_j, inv_psi_j):
+              phi_yta_j, phi_lag_j, gk, rot_s, inv_dphi_j, inv_psi_j, rot_wp):
     """
     Markvattnet, punktvis. Returnerar via `runoff` och två summor i `acc`.
 
@@ -177,6 +177,10 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
     (Σ G ΔΦ, Σ G, Ψ_p, f). Efterfrågan delas på lagren efter rotandelen som
     förut, och det ett torrt lager inte kan ge flyttar taket till lager
     med marginal.
+
+    **Vattnet per post (0552).** `rot_wp[post]` summerar postens upptag i mm
+    över cellen, alla lager, från utdraget till nästa. Floran läser det som
+    massflödet: vattnet gånger näringens koncentration (beslut 14).
 
     **Jordarten per cell (P13 J1).** Hinkens tal slås upp per cell ur
     `jord_id` i tabellerna per jordart: `taw_j` (fältkapaciteten i hinken),
@@ -415,6 +419,7 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
                 pl = rot_planta[pj]
                 for k in range(L + 1):
                     rot_tr[pl, k] += rot_u[pj, k] * fak[k] * inv_et0
+                    rot_wp[pj] += rot_u[pj, k] * fak[k]
         t_tot += ty + tsub
         if D > tew_i:
             D = tew_i

@@ -75,14 +75,12 @@ bär detaljerna; här står bara ordningen.
         −6 %; de fuktiga ±0,5 %. Kvar i rötterna: punkt 5 i P13.7,
         näringen efter andelen av cellens rotlängd (beslut 11);
      5. näringens andel och tak i rotlängd. *Källpasset gjort i 0549*
-        (refs §25), användarens källor lästa i 0550. ~~Beslut 14~~
-        *beslutat i 0551*: (e). Bygget är nästa, sedan `uptake_capacity`
-        bort i en egen ändring. Formen är de
-        Willigens nollsänka, `k = 2π L_v D / (Θβ (ln ρ − 3/4))` på cellens
-        pool, delad efter rotlängden, plus massflödet (plantans
-        transpirerade vatten gånger poolens koncentration, Fisher 2010
-        ekv. 2a), och att `uptake_capacity` stryks (floran 10.12,
-        "Upptagets tak ur rotlängden");
+        (refs §25), användarens källor lästa i 0550, beslut 14 (e) i 0551.
+        *Byggt i 0552*: de Willigens nollsänka på cellens pool, delad
+        efter rotlängden, plus massflödet. Massan +14–35 %, poolen −30 till
+        −96 %, och behovet binder, inte rotlängden (floran 10.12). Kvar:
+        `uptake_capacity` och `uptake_rate_per_area` bort i en egen
+        ändring;
      6. *öppen punkt (0550):* stressen exp(b Ψ_p) verkar i källorna på
         Medlyns g1, inte direkt på transpirationen som i 0547, så modellen
         stryper hårdare än källan. Det kräver en ledningsmodell med

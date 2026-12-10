@@ -288,6 +288,49 @@ def gardners_invers(tabell: tuple[Jordart, ...], n: int = GARDNER_PUNKTER
     return dphi, psi
 
 
+# Näringens diffusion till rötterna som nollsänkor (beslut 14, 0551; byggt
+# i 0552): de Willigen & van Noordwijk 1987 (refs/dewilligen-1987.pdf),
+# tabell 9.2 s. 123, talen för kväve. D är diffusionskoefficienten i jorden
+# (cm²/dygn) och Θβ buffertkapaciteten (vattenhalten 0,3 och ingen
+# adsorption, K_a = 0).
+NARING_D_CM2_DYGN = 0.1
+NARING_THETA_BETA = 0.3
+
+
+def nollsankans_takt(lv_cm, r0_cm, d=NARING_D_CM2_DYGN, theta_beta=NARING_THETA_BETA):
+    """
+    Takten k (per dygn) med vilken cellens näringspool töms av jämnt
+    fördelade rötter som nollsänkor (0552; de Willigen & van Noordwijk 1987,
+    ekv. 12.8 s. 184 och 9.19 s. 125): `k = D / (R₀² Θβ G(ρ, 0))` med
+    `G(ρ,0) = ½ [(1 − 3ρ²)/4 + ρ⁴ ln ρ / (ρ² − 1)]`, ρ = R₁/R₀ och
+    R₁ = (π L_v)^−½, samma cylinder som Gardners r_s. `lv_cm` i cm/cm³ och
+    `r0_cm` i cm, arrayer. ρ hålls över 2, ett numeriskt skydd som rötterna
+    når först vid L_v = 1/(4π R₀²), över 100 cm/cm³.
+    """
+    lv = np.asarray(lv_cm, dtype=np.float64)
+    r0 = np.asarray(r0_cm, dtype=np.float64)
+    rho = np.maximum((np.pi * lv) ** -0.5 / r0, 2.0)
+    r2 = rho * rho
+    G = 0.5 * ((1.0 - 3.0 * r2) / 4.0 + r2 * r2 * np.log(rho) / (r2 - 1.0))
+    return d / (r0 * r0 * theta_beta * G)
+
+
+def vatten_under_vissning_mm(tabell: tuple[Jordart, ...], lag_taw: np.ndarray) -> np.ndarray:
+    """
+    Vattnet under vissningsgränsen i rotzonen, mm per jordart (0552):
+    `1000 · θ_WP · Zr`, med Zr summan av lagrens tjocklek
+    (`lagrens_tjocklek_m`). Markvattnets totala mängd är detta plus det
+    växttillgängliga (`World.soil_water`); näringens koncentration räknas mot
+    summan. Utan kurva 0.
+    """
+    zr = lagrens_tjocklek_m(tabell, lag_taw).sum(axis=1)
+    ut = np.zeros(len(tabell), dtype=np.float64)
+    for r, j in enumerate(tabell):
+        if j.kurva is not None:
+            ut[r] = 1000.0 * j.kurva.theta_wp() * zr[r]
+    return ut
+
+
 def lagrens_tjocklek_m(tabell: tuple[Jordart, ...], lag_taw: np.ndarray) -> np.ndarray:
     """
     Lagrens tjocklek i meter per jordart, `[jordart, lager]` med ytan

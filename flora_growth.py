@@ -509,14 +509,14 @@ def _inkomst_kernel_impl(
     # --- store:ns arrayer, lästa och skrivna via slotindex --------------
     fl,
     mass, structure, adult_mass, root_mass, leaf_deficit,
-    temp_opt, temp_width, uptake_cap, repro_alloc, repro_cap,
+    temp_opt, temp_width, take_in, repro_alloc, repro_cap,
     reserve, pool, kol,
     # --- per planta, i `fl`-ordning ---------------------------------------
     cells, temp,
     # --- värld -----------------------------------------------------------
     nutrient, neighbor_idx, w_kol,
     # --- skalärer ----------------------------------------------------------
-    dt, BK, u_area, sra, sla, k_ext, L_cell,
+    dt, BK, sra, sla, k_ext, L_cell,
     w_per_kg, rm_blad_dt, rm_rot_dt, rm_rot_q10, npp_frac,
     kol_tak,
     # --- skrivbuffertar med längd n_cells --------------------------------
@@ -533,6 +533,12 @@ def _inkomst_kernel_impl(
     Semantiken är oförändrad mot `Population._inkomst_flora_numpy`. Ordningen
     i summorna följer numpy-vägen som i 0206.
 
+    Näringen (0552, beslut 14): `take_in` är upptaget per planta i
+    `fl`-ordning, räknat och draget ur poolen av skalet
+    (`Population._naringens_upptag`), samma för båda vägarna. Kärnan
+    fördelar det på reserven och fröpoolen. Anspråken på rotarean räknas
+    som förut, för bilden.
+
     Vattnet (0511, per lager sedan 0515): `w_kol` är per planta, i `fl`-
     ordning, det kol veckans transpiration räcker till, `WP* · Σ Tr/ET₀` i kg,
     räknat av skalet; markpasset har redan dragit vattnet. `w_per_kg` är bara
@@ -548,12 +554,9 @@ def _inkomst_kernel_impl(
     k_nb = neighbor_idx.shape[1]
 
     m = np.empty(n, np.float64)
-    cost = np.empty(n, np.float64)
     a_root = np.zeros(n, np.float64)
-    gate = np.zeros(n, np.float64)
     leaf = np.zeros(n, np.float64)
     height = np.zeros(n, np.float64)
-    access = np.zeros(n, np.float64)
     resp = np.zeros(n, np.float64)
     take = np.empty(n, np.float64)
     eff = np.zeros(n, np.float64)
@@ -566,22 +569,11 @@ def _inkomst_kernel_impl(
     for i in range(n):
         sl = fl[i]
         su = np.float64(structure[sl])
-        s = su
-        if s < 0.0:
-            s = 0.0
-        elif s > 1.0:
-            s = 1.0
-        cost[i] = _nutrient_content(s)
         mi = np.float64(mass[sl])
         m[i] = mi
         if cells[i] >= 0 and mi > 0.0:
             holds[i] = True
             n_holds += 1
-            g = np.float64(temp[i]) - np.float64(temp_opt[sl])
-            w = np.float64(temp_width[sl])
-            if w < 1e-6:
-                w = 1e-6
-            gate[i] = np.exp(-0.5 * (g / w) * (g / w))
             rm = np.float64(root_mass[sl])
             if rm > mi:
                 rm = mi
@@ -645,59 +637,16 @@ def _inkomst_kernel_impl(
         claimed[row_cell[t]] += row_claim[t]
 
     row_share = np.empty(n_rows, np.float64)
-    row_avail = np.empty(n_rows, np.float64)
     for t in range(n_rows):
         c = row_cell[t]
         d = claimed[c]
         if d < 1.0:
             d = 1.0
-        sh = row_claim[t] / d * (1.0 - 1e-12)
-        row_share[t] = sh
-        av = sh * nutrient[c]
-        row_avail[t] = av
-        access[row_plant[t]] += av
+        row_share[t] = row_claim[t] / d * (1.0 - 1e-12)
 
-    # --- 3. inkomst -------------------------------------------------------
+    # --- 3. inkomst: upptaget är räknat av skalet (0552) -----------------
     for i in range(n):
-        if holds[i] and gate[i] > 1e-6:
-            sl = fl[i]
-            adult = np.float64(adult_mass[sl])
-            if adult < 1e-12:
-                adult = 1e-12
-            head = (adult - m[i]) * cost[i] - reserve[sl]
-            if head < 0.0:
-                head = 0.0
-            uc = np.float64(uptake_cap[sl])
-            if uc < 0.0:
-                uc = 0.0
-            cap = uc * u_area * a_root[i] * gate[i] * dt
-            t_i = cap if cap < access[i] else access[i]
-            if head < t_i:
-                t_i = head
-            take[i] = t_i
-        else:
-            take[i] = 0.0
-
-    any_take = False
-    for i in range(n):
-        if take[i] > 0.0:
-            any_take = True
-            break
-    if any_take:
-        for c in range(n_cells):
-            cellacc[c] = 0.0
-        for t in range(n_rows):
-            i = row_plant[t]
-            a = access[i]
-            if a > 0.0:
-                fr = take[i] / a
-                if fr > 1.0:
-                    fr = 1.0
-            else:
-                fr = 0.0
-            cellacc[row_cell[t]] += fr * row_avail[t]
-        for c in range(n_cells):
-            nutrient[c] -= cellacc[c]
+        take[i] = take_in[i]
 
     # --- 4. bladarean per cell och ljuset i skikt (0342) ------------------
     for c in range(n_cells):

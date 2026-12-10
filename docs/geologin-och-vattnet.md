@@ -1304,6 +1304,12 @@ takt som skalar med lutningen (`sediment_rate = 0,5`, `sediment_slope_ref =
 
 **Diffusion** (`transport_pass`) mellan grannar, `nutrient_diffusion = 0,20`.
 
+**Växternas upptag** (0552, floran 3.4 och 10.12 beslut 14): cellens
+rötter är nollsänkor, och poolen avtar mot dem med de Willigens takt ur
+rotlängdens täthet. Därtill kommer massflödet, alltså plantornas vatten
+gånger poolens koncentration i markvattnet. Upptaget är högst plantans
+behov.
+
 **Nedbrytningen** frigör förnans näring med `detritus_decay = 0,077` per månad
 för den labila fraktionen och 0,15 av det för den strukturella. En andel
 `nutrient_loss_frac = 0,01` lämnar systemet.

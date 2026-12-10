@@ -971,6 +971,9 @@ class World:
         self._phi_yta_j, self._phi_lag_j = _jordar.gardners_tabeller(self.jordar)
         # Inversen för plantans Ψ i gryningen (0547).
         self._inv_dphi_j, self._inv_psi_j = _jordar.gardners_invers(self.jordar)
+        # Vattnet under vissningsgränsen i rotzonen per jordart, mm (0552):
+        # näringens koncentration räknas mot det plus soil_water.
+        self.vatten_under_vissning_j = _jordar.vatten_under_vissning_mm(self.jordar, self._lag_taw_j)
         self.lagrens_tjocklek_j = _jordar.lagrens_tjocklek_m(self.jordar, self._lag_taw_j)
         # Florans veckoutdrag för markpasset (0539; poster sedan 0540): en
         # post per planta och cell där plantan har rötter, sorterade efter
@@ -985,7 +988,9 @@ class World:
         # det, som Tr/ET₀ i dygn. `_rot_u` är kärnans mellanlager per post,
         # och `rot_psi` per planta (Σ G ΔΦ, Σ G, Ψ_p i MPa, stressen f) från
         # dygnets gryning (0547); markpasset skriver det, ingen läser det
-        # utom instrument.
+        # utom instrument. `rot_wp` per post är postens vatten i mm sedan
+        # utdraget (0552); markpasset skriver, florans näringsupptag läser
+        # det som massflödet.
         # Tomt tills floran skrivit sitt första utdrag: då transpirerar
         # ingen, som när rotvikten var noll.
         L1 = self.rotvikt.shape[0]
@@ -1592,6 +1597,7 @@ class World:
         self._rot_u = np.zeros_like(self.rot_andel)
         self.rot_psi = np.zeros((int(n_plantor), 4))
         self.rot_psi[:, 3] = 1.0
+        self.rot_wp = np.zeros(self.rot_planta.shape[0])
 
     def _hydro_pass_terrain(self) -> tuple[float, float]:
         WP = self.WP
@@ -1624,7 +1630,7 @@ class World:
             self.rot_tr, self._rot_u,
             self._phi_yta_j, self._phi_lag_j,
             dygn * 86400.0 * 1000.0 / float(LENGTH_UNIT_M) ** 2,
-            self.rot_psi, self._inv_dphi_j, self._inv_psi_j,
+            self.rot_psi, self._inv_dphi_j, self._inv_psi_j, self.rot_wp,
         )
         added = float(self._hydro_acc[0])
         transpirerat = float(self._hydro_acc[2])

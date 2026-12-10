@@ -40,6 +40,7 @@ import json
 import time as _time
 
 import phenotype as _ph
+import jordar as _jordar
 from frobank import Frobank
 from fauna_karnor import (bete_uttag_kernel, bete_tugga_kernel, genomslapp_kernel,
                           torr_vag_kernel, bete_alla_kernel)
@@ -4015,7 +4016,6 @@ class Population:
         world = self.world
         store = self.store
         grid = self.grid
-        u_area = float(self.WP.uptake_rate_max)
 
         m = store.mass[fl].astype(np.float64, copy=False)
         struct = store.structure[fl].astype(np.float64, copy=False)
@@ -4075,31 +4075,15 @@ class Population:
         # samma tal som näringsandelen räknas ur nedan. Ingen annan kod ska
         # härleda dem på nytt; se OrganismStore.set_flora_claims.
         store.set_flora_claims(claimed, fl[row_plant], row_cell, share_row)
-        avail_row = share_row * world.nutrient[row_cell]
-        access = np.bincount(row_plant, weights=avail_row, minlength=fl.size)[:fl.size]
 
         # --- 2. inkomst -------------------------------------------------------
-        # Taket är per areaenhet och grindas av temperaturen: upptag är arbete,
-        # och arbetet avstannar i kyla. Efterfrågan är vad reserven ännu har
-        # plats för — en planta som redan står vid vuxenmassa med full reserv
-        # tar inget, men den behåller sin mark.
-        A_full = a_root
+        # Sedan 0552 (beslut 14) räknas näringen ur rotlängden och vattnet,
+        # inte ur rotarean (`_naringens_upptag`); anspråken ovan står kvar som
+        # marken bilden ritar. Efterfrågan är vad reserven ännu har plats för
+        # — en planta som redan står vid vuxenmassa med full reserv tar inget.
         reserve = store.flora_reserve[fl].copy()
         head = np.maximum(0.0, (m_adult - m) * cost - reserve)
-        cap = (np.maximum(0.0, store.uptake_capacity[fl].astype(np.float64, copy=False))
-               * u_area * A_full * gate * dt)
-
-        take = np.where(holds & (gate > 1e-6),
-                        np.minimum(np.minimum(cap, access), np.maximum(head, 0.0)),
-                        0.0)
-        if np.any(take > 0.0):
-            frac = np.zeros(fl.size, dtype=np.float64)
-            ok = access > 0.0
-            frac[ok] = np.minimum(1.0, take[ok] / access[ok])
-            draw = frac[row_plant] * avail_row
-            world.nutrient -= np.bincount(
-                row_cell, weights=draw, minlength=n_cells
-            )[:n_cells]
+        take = self._naringens_upptag(fl, cells, holds, gate, head, dt)
 
         # --- 3. inkomstens delning ------------------------------------------
         # Andelen viks av från inkomsten, inte från reserven. Den som avsätter
@@ -4464,6 +4448,7 @@ class Population:
         eff = self._eff_vecka
         if fl.size == 0 or eff is None:
             self._rot_andel = None
+            self._rot_poster = None
             world.satt_rotternas_utdrag(np.zeros(rv.shape[1] + 1, dtype=np.int64),
                                         np.zeros(0, dtype=np.int64), np.zeros(0, dtype=np.int64),
                                         np.zeros((0, rv.shape[0])), np.zeros((0, rv.shape[0])), 0)
@@ -4525,6 +4510,113 @@ class Population:
         world.satt_rotternas_utdrag(start, e_planta, c_o[e_planta],
                                     andel_o[e_planta] * e_f[:, None], G, n_p)
         self._rot_andel = (fl[o].copy(), store.id[fl[o]].copy(), andel_o)
+        # Posternas planta, cell och andel av plantans rotlängd (0552), i
+        # utdragets ordning, för näringens upptag i nästa inkomstpass.
+        self._rot_poster = (e_planta, e_cell, e_f)
+
+    def _naringens_tillgang(self, fl, cells, holds, dt):
+        """
+        Näringen plantorna kan ta under passet (0552, beslut 14,
+        docs/vaxternas-livscykel.md 3.4 och 10.12). En rad per planta och
+        cell där den har rötter: förra utdragets poster för plantor som finns
+        kvar (rötterna i sidled, 0540), annars hela rotlängden i den egna
+        cellen. Två delar per rad, i kg:
+        - **Diffusionen** till cellens rötter som nollsänkor (de Willigen &
+          van Noordwijk 1987): cellens pool avtar med takten
+          `k = D / (R₀² Θβ G(ρ,0))` (`jordar.nollsankans_takt`), så att
+          cellen under passet kan ge `(1 − exp(−k Δt)) · pool`. L_v är
+          cellens finrotslängd (`phenotype.finrotslangd_m`, plantornas
+          aktuella rötter) delad med rotzonens volym, och R₀ den
+          längdvägda rotradien. Plantan får sin andel av rotlängden.
+        - **Massflödet** (Fisher m.fl. 2010 ekv. 2a): vattnet posten tagit
+          sedan utdraget (`world.rot_wp`, mm) gånger poolens koncentration,
+          pool / markvattnet, där markvattnet är `soil_water` plus vattnet
+          under vissningsgränsen.
+        Blir cellens summa av de två andelarna över 1 skalas de ned, så att
+        poolen aldrig överdras. Returnerar `(rad_planta, rad_cell, diff,
+        mf)`; `rad_planta` är index i `fl`.
+        """
+        world, store = self.world, self.store
+        n_cells = int(world.nutrient.shape[0])
+        nf = fl.size
+        m = store.mass[fl].astype(np.float64, copy=False)
+        rm = np.minimum(m, store.flora_root_mass[fl].astype(np.float64, copy=False))
+        s = store.structure[fl].astype(np.float64, copy=False)
+        Lp = np.where(holds, _ph.finrotslangd_m(rm, s), 0.0)
+        r0_cm = _ph.rotradie_m(s) * 100.0
+
+        rp = np.zeros(0, dtype=np.int64)
+        rc = np.zeros(0, dtype=np.int64)
+        rf = np.zeros(0, dtype=np.float64)
+        rw = np.zeros(0, dtype=np.float64)
+        ra = self._rot_andel
+        po = getattr(self, "_rot_poster", None)
+        if ra is not None and po is not None and po[0].size:
+            slots_f, ids_f, _ = ra
+            e_pl, e_c, e_f = po
+            sl_e = slots_f[e_pl]
+            pos = np.full(max(int(store.capacity), int(sl_e.max()) + 1, int(fl.max()) + 1), -1,
+                          dtype=np.int64)
+            pos[fl] = np.arange(nf)
+            i_e = pos[sl_e]
+            ok = (i_e >= 0) & (store.id[sl_e] == ids_f[e_pl])
+            ok[ok] = holds[i_e[ok]]
+            rp, rc, rf = i_e[ok], e_c[ok].astype(np.int64), e_f[ok]
+            wp = getattr(world, "rot_wp", None)
+            rw = wp[ok] if wp is not None and wp.shape[0] == ok.shape[0] else np.zeros(rp.size)
+        tackt = np.zeros(nf, dtype=bool)
+        tackt[rp] = True
+        ny = np.flatnonzero(holds & ~tackt)
+        rp = np.concatenate([rp, ny])
+        rc = np.concatenate([rc, cells[ny]])
+        rf = np.concatenate([rf, np.ones(ny.size)])
+        rw = np.concatenate([rw, np.zeros(ny.size)])
+
+        rL = Lp[rp] * rf
+        Lc = np.bincount(rc, weights=rL, minlength=n_cells)[:n_cells]
+        Rc = np.bincount(rc, weights=rL * r0_cm[rp], minlength=n_cells)[:n_cells]
+        zr = world.lagrens_tjocklek_j[world.jord_id].sum(axis=1)
+        cell_m2 = float(_ph.LENGTH_UNIT_M) ** 2
+        k = np.zeros(n_cells)
+        har = Lc > 0.0
+        # L_v i cm/cm³: m/m³ gånger 1e-4.
+        k[har] = _jordar.nollsankans_takt(Lc[har] / (cell_m2 * zr[har]) * 1e-4,
+                                          Rc[har] / Lc[har])
+        f_diff = -np.expm1(-k * (float(dt) / float(DYGN)))
+        S = world.soil_water + world.vatten_under_vissning_j[world.jord_id]
+        Wc = np.bincount(rc, weights=rw, minlength=n_cells)[:n_cells]
+        f_mf = np.where(S > 0.0, Wc / np.where(S > 0.0, S, 1.0), 0.0)
+        F = f_diff + f_mf
+        skala = np.where(F > 1.0, 1.0 / np.where(F > 1.0, F, 1.0), 1.0) * (1.0 - 1e-12)
+        pool = world.nutrient
+        diff = (np.where(Lc[rc] > 0.0, rL / np.where(Lc[rc] > 0.0, Lc[rc], 1.0), 0.0)
+                * f_diff[rc] * skala[rc] * pool[rc])
+        mf = (np.where(S[rc] > 0.0, rw / np.where(S[rc] > 0.0, S[rc], 1.0), 0.0)
+              * skala[rc] * pool[rc])
+        return rp, rc, diff, mf
+
+    def _naringens_upptag(self, fl, cells, holds, gate, head, dt):
+        """
+        Plantornas näringsupptag i passet (0552, beslut 14): det minsta av
+        tillgången ur `_naringens_tillgang` gånger temperaturgrinden och
+        behovet `head`. Grinden står kvar från rotareans tak (3.4) och
+        verkar nu på hela tillgången. Dras ur cellernas pool i proportion
+        till raderna. Returnerar upptaget per planta i `fl`-ordning. Båda
+        inkomstvägarna anropar den.
+        """
+        world = self.world
+        n_cells = int(world.nutrient.shape[0])
+        rp, rc, diff, mf = self._naringens_tillgang(fl, cells, holds, dt)
+        amt = diff + mf
+        access = np.bincount(rp, weights=amt, minlength=fl.size)[:fl.size]
+        take = np.where(holds & (gate > 1e-6),
+                        np.minimum(gate * access, np.maximum(head, 0.0)), 0.0)
+        if np.any(take > 0.0):
+            fr = np.zeros(fl.size, dtype=np.float64)
+            ok = access > 0.0
+            fr[ok] = np.minimum(1.0, take[ok] / access[ok])
+            world.nutrient -= np.bincount(rc, weights=fr[rp] * amt, minlength=n_cells)[:n_cells]
+        return take
 
     # Provpunkter per planta i ett hörn (0540): andelen räknas ned till 1/256.
     SIDLED_PUNKTER = 256
@@ -4747,6 +4839,19 @@ class Population:
         temp = world.temperature_of_cells(cells).astype(np.float64, copy=False)
         claimed, lam, cellacc = self._flora_cell_buffers(n_cells)
 
+        # Näringen (0552, beslut 14) räknas i skalet med samma funktion som
+        # numpy-vägen, och kärnan får upptaget per planta.
+        m = store.mass[fl].astype(np.float64, copy=False)
+        m_adult = np.maximum(1e-12, store.flora_adult_mass[fl].astype(np.float64, copy=False))
+        cost = nutrient_content_array(store.structure[fl].astype(np.float64, copy=False))
+        holds = (cells >= 0) & (m > 0.0)
+        Twid = np.maximum(1e-6, store.flora_temp_width[fl].astype(np.float64, copy=False))
+        gate = np.exp(-0.5 * ((temp - store.flora_temp_opt[fl].astype(np.float64, copy=False))
+                              / Twid) ** 2)
+        head = np.maximum(0.0, (m_adult - m) * cost
+                          - store.flora_reserve[fl].astype(np.float64, copy=False))
+        take_in = self._naringens_upptag(fl, cells, holds, gate, head, dt)
+
         skott_ln_h, skott_s, skott_ln_m = skott_tabell()
         w_kol = self._w_kol
         if w_kol is None:
@@ -4760,12 +4865,11 @@ class Population:
             store.mass, store.structure, store.flora_adult_mass,
             store.flora_root_mass, store.flora_leaf_deficit,
             store.flora_temp_opt, store.flora_temp_width,
-            store.uptake_capacity, store.flora_repro_alloc, store.repro_capacity,
+            take_in, store.flora_repro_alloc, store.repro_capacity,
             store.flora_reserve, store.flora_repro_pool, store.flora_kol,
             cells, temp,
             world.nutrient, self.grid.neighbor_idx_spegel, w_kol,
             dt, BK,
-            float(self.WP.uptake_rate_max),
             float(self.WP.root_area_per_kg),
             float(self.WP.leaf_area_per_kg),
             float(self.WP.light_extinction),
