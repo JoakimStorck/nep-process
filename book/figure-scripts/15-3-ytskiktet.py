@@ -56,7 +56,7 @@ def torka(steg_per_dygn: int):
                       0.0, 0.0, 0.0, tr_norm,
                       lag, taw_y, lag_taw, rotvikt,
                       rot_start, rot_idx, rot_idx, rot_tom, rot_tom, rot_tom, rot_tom,
-                      phi_y, phi_l, 0.0, np.zeros((0, 4)), inv_d, inv_p)
+                      phi_y, phi_l, 0.0, np.zeros((0, 4)), inv_d, inv_p, np.zeros(0))
             e_dag += float(acc[1])
         per_dag.append(e_dag)
         D.append(float(deficit[0]))
