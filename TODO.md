@@ -111,12 +111,13 @@ jämförbara förhållanden blir lika. Planetperspektivet räcker för nu.
 innan tiden börjar. Formen är beslutad (0542–0543, geologin 2.2) och
 bygget står som P15.
 
-**P15 byggs när rötterna är byggda klart** (användaren 10 december,
-0544). Rötterna är tråd 2: steg 3–4 med beslut 13. Bara en tråd byggs i
-taget. Inte avgjort är om P15 kommer före eller efter B2 (tråd 1) och
-jordmånen (tråd 3). Två saker talar för att P15 kommer först:
-- B2 prövas på de fem platserna, som P15 steg 7 placerar om;
-- jordmånen härleds ur relief, som P15 ändrar.
+**Ordningen** (användaren 10 december, 0544 och 0546): först görs
+rötterna (tråd 2, steg 3–4 med beslut 13) klart, sedan blomningen (tråd
+1, B2), och sist P15. Det som redan är påbörjat städas undan före
+tektoniken. Bara en tråd byggs i taget. Inte avgjort är om jordmånen
+(tråd 3) kommer före eller efter P15. Den härleds ur relief, som P15
+ändrar. B2 prövas på de fem platserna, och P15 steg 7 placerar om dem;
+B2:s mätningar får alltså göras om där efter P15.
 
 ---
 
@@ -1088,7 +1089,8 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
 - erosionen går i samma verktyg;
 - exempelvärldarna placeras om tillsammans.
 
-P15 byggs när rötterna är byggda klart (avsnitt 0, 0544).
+P15 byggs när rötterna och blomningen (B2) är byggda klart (avsnitt 0,
+0544 och 0546).
 
 1. **Plattorna och rörelsen** i ett verktyg (`tektonik.py`):
    - Fibonaccipunkter på klotet;
