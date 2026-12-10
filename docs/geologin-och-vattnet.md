@@ -1195,6 +1195,8 @@ regn är i medel omkring 4 mm (551 mm på 134 regndagar).
   transpiration på plantorna, och varje planta tar högst Gardners tak ur
   sin rotlängd, `G_jk · (Φ(Ψ_k) − Φ(Ψ_min))` (floran 10.12, beslut
   12 (a), "Steg 1"). Jordarten bär Ksat för det (`jordar.VanGenuchten`).
+  Sedan 0540 når rötterna också grannceller: en planta nära en kant drar
+  en del av sitt vatten ur grannens lager (floran 10.12, "Steg 2").
 - **Under vatten** blir djupet och ytans vatten avrinning, och ytan står
   som torr (D = TEW). Havet startar så.
 - **Ψ** per lager med van Genuchten (7.11) är inte byggt. Groningen läser

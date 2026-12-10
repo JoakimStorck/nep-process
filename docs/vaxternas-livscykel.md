@@ -3550,6 +3550,46 @@ d8a599c).
 Steg 1 ändrar alltså inte banan. Det lägger rotlängden och Gardners tak
 på plats för steg 3 och 4.
 
+#### Steg 2: rötterna i sidled — *Byggt* (10 december, 0540)
+
+**Vad som byggdes.** Tal 1 i 0535: plantans verksamma rotzon är en skiva
+med radien `R = LR/3` kring dess plats. `LR = 10^0,07 · H^0,68` kommer ur
+Tumber-Dávila 2022 (tabell 3, s. 8), och tredjedelen ur Casper 2003
+(s. 2318). Funktionen är `phenotype.rotternas_radie_m`.
+- **Delningen** (`Population._rotternas_sidled`): den del av skivan som
+  ligger bortom en kant hör till grannen bakom kanten. Andelen är
+  cirkelsegmentets area, eftersom kanten ligger mitt emellan två
+  cellmitter. Grannar i havet eller utanför regionen får ingen del.
+- **Hörnen:** där skivan når över två kanter räknade segmenten överlappet
+  två gånger. En planta i ett hörn fick då 0,5 + 0,49 utanför i stället
+  för en tredjedel till varje cell. Där tas andelarna i stället ur 256
+  provpunkter i en solrosspiral, och varje punkt hör till den närmaste
+  cellmitten. Sexhörningarna är Voronoiceller.
+- **Utdraget** har en post per planta och cell där plantan har rötter. En
+  post i en grannes cell drar sin andel av plantans efterfrågan med
+  grannlagrets α. Bladens efterfrågan, cover och rotvikt, kommer ur den
+  egna cellen. Taket räknas med grannens rottäthet, och grannens r_s
+  bestäms av alla poster där.
+- **Omfördelningen** när taket binder sker inom posten, inte mellan
+  plantans celler.
+
+**Mätt** (runs/p13-r6, fem platser, tio år, mot 0539):
+- **Bitprovet:** med R = 0 är banan bitlik med 0539. Bara summan av
+  `rot_tr` skiljer i sista biten, en gång, genom fastmath i kärnan.
+- **Sidled efter två år** (Aw och BSh): 1,7–1,9 % av rotlängden ligger i
+  grannceller, som överslaget i "Vägen för bygget" sa. 9,9 % av plantorna
+  har något utanför, och det blir 1,10 poster per planta. R har medianen
+  0,25 m och högst 0,59 m.
+- **Massan år 5–10** skiljer mot 0539 med Af −0,3 %, Aw −0,2 %,
+  Csa +0,1 %, Cfb 0,0 % och BSh +0,5 %. Tecknen är blandade, och banorna
+  går isär från första veckopasset, så skillnaden ligger i det bruset. Det
+  är inte mätt med flera frön.
+- **Rökprovet** godkänns.
+- **Kostnaden:** ett år i BSh utan fauna tar 18,2 s mot 12,5 s med 0539,
+  alltså +46 %. Ökningen ligger i veckoutdraget, 134 ms per vecka mot
+  40 ms, varav `_rotternas_sidled` 65 ms. Ingen optimering är gjord. Med
+  fauna och timtick slås veckans kostnad ut på 168 tick.
+
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den
   verksamma zonen (12 (a)). Ingen area i sidled.

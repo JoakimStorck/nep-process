@@ -2965,6 +2965,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0537~~ | Gardners tak mätt före bygget på fem klimattyper: ovanpå Feddes α binder det nästan aldrig plantans upptag (högst 0,05 % omött) och rotandelen ger inget vatten, eftersom α tar stressen först; utan α får plantorna 82–98 % i stället för 25–59 % i Csa och Aw, och i Csa ger mer rot mer vatten | P13, mätning | **klart**, se nedan |
 | ~~0538~~ | vägen för bygget av 12 (a) beslutad: taket ersätter Feddes α och stressen kommer ur plantans Ψ, i ordningen rotlängden och taket ovanpå α, plantans Ψ (9c), α mot stress ur Ψ; sidled som eget steg (överslag 1,8 % av rotlängden utanför cellen) | P13, beslut | **klart**, se nedan |
 | ~~0539~~ | 12 (a) steg 1: rotlängden och Gardners tak per planta och lager i markpasset, ovanpå α; plantans kol ur eget upptag; banan oförändrad på fem klimattyper (avrundningsnivå), taket binder aldrig — 0537:s bindning var ett sondfel (Ψ_min −1,5 mot hinkens −1,52); +24 % tid i floran ensam | P13, dynamik | **klart**, se nedan |
+| ~~0540~~ | 12 (a) steg 2: rötterna i sidled, en skiva LR/3 kring plantan delad på cellerna efter cirkelsegment (hörnen med provpunkter); en post per planta och cell i markpassets utdrag; 1,7–1,9 % av rotlängden i grannceller, massan inom ±0,5 % av 0539; +46 % tid i floran ensam | P13, dynamik | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3191,6 +3192,34 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### 12 (a) steg 2: rötterna i sidled (0540)
+
+Plantans verksamma rotzon är en skiva med radien LR/3 kring dess plats
+(tal 1 i 0535). Den del som ligger bortom en kant hör till grannen.
+Markpassets utdrag har nu en post per planta och cell. En post i en
+grannes cell drar sin andel av plantans efterfrågan med grannlagrets α,
+och dess tak räknas med grannens rottäthet. Floran 10.12, "Steg 2", har
+detaljerna.
+
+**Hörnen:** två segment räknade överlappet två gånger. En planta i ett
+hörn fick 0,99 utanför i stället för 2/3. Det hittades i mätningen innan
+något checkades in, och hörnen räknas nu med 256 provpunkter som tilldelas
+närmaste cellmitt. Tioårskörningarna startades om efter rättelsen.
+
+**Utfall** (runs/p13-r6, fem platser, tio år, mot 0539 i runs/p13-r5):
+- **Bitprovet:** med R = 0 är banan bitlik med 0539, utom sista biten i
+  summan av `rot_tr` en gång.
+- **Sidled:** 1,7–1,9 % av rotlängden ligger i grannceller, och 9,9 % av
+  plantorna har något där.
+- **Massan år 5–10** skiljer med −0,3 % till +0,5 % och blandade tecken,
+  alltså inom bruset från isärgående banor. Flera frön är inte körda.
+- **Rökprovet** godkänns.
+- **Kostnaden:** +46 % i floran ensam (BSh, 12,5 → 18,2 s per år).
+  Veckoutdraget går från 40 till 134 ms, varav sidledsdelningen 65 ms. Ej
+  optimerat.
+
+Bokens figurskript 15-3 får de nya argumenten i en egen bokcommit.
 
 ### 12 (a) steg 1: rotlängden och Gardners tak (0539)
 

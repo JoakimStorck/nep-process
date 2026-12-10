@@ -64,8 +64,9 @@ bär detaljerna; här står bara ordningen.
         oförändrad (avrundningsnivå), och taket binder aldrig ovanpå α.
         0537:s bindning var ett fel i sonden (Ψ_min −1,5 i stället för
         hinkens −1,52). Kostnaden är +24 % i floran ensam, ej optimerat;
-     2. sidledes spridning, LR/3 (överslag 1,8 % av rotlängden utanför
-        cellen);
+     2. ~~sidledes spridning, LR/3~~ — *byggt i 0540*: 1,7–1,9 % av
+        rotlängden i grannceller, massan inom ±0,5 % av 0539; kostnaden
+        +46 % i floran ensam (veckoutdraget 134 ms), ej optimerat;
      3. plantans Ψ ur gryningens jämvikt (9c);
      4. stressfunktionen ur Ψ läggs fram ur källor, och α byts mot den;
    - ~~beslut 11~~: *beslutat 10 december (0533)*. Vattnet: rotlängd per

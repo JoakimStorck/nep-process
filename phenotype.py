@@ -1491,6 +1491,22 @@ def rotdjup_mal(hojd_m):
     return np.where(h > 0.0, ROTDJUP_A * np.power(h, ROTDJUP_B), 0.0)
 
 
+# Rötternas största radie ur skottets höjd: log10 LR = 0,07 + 0,68 · log10 H,
+# LR och H i meter, samma tabell och rad som rotdjupet (Tumber-Dávila m.fl.
+# 2022, tabell 3, s. 8; R² 0,45). Den verksamma zonen är omkring en tredjedel
+# av den största radien (Casper m.fl. 2003, refs/casper-2003.pdf, s. 2318).
+# Beslutat i 0535 (tal 1), byggt i 0540.
+ROTRADIE_A = 10.0 ** 0.07
+ROTRADIE_B = 0.68
+ROTRADIE_VERKSAM = 1.0 / 3.0
+
+
+def rotternas_radie_m(hojd_m):
+    """Rotzonens verksamma radie i meter, `LR/3`, ur skottets höjd (0540). Array."""
+    h = np.maximum(np.asarray(hojd_m, dtype=np.float64), 0.0)
+    return np.where(h > 0.0, ROTRADIE_VERKSAM * ROTRADIE_A * np.power(h, ROTRADIE_B), 0.0)
+
+
 def rotprofil(djup_m, granser_m):
     """
     Rotandelen per lager för plantor med rotdjupet `djup_m` (0515): Gale &

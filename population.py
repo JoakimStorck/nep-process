@@ -4465,7 +4465,8 @@ class Population:
         if fl.size == 0 or eff is None:
             self._rot_andel = None
             world.satt_rotternas_utdrag(np.zeros(rv.shape[1] + 1, dtype=np.int64),
-                                        np.zeros((0, rv.shape[0])), np.zeros((0, rv.shape[0])))
+                                        np.zeros(0, dtype=np.int64), np.zeros(0, dtype=np.int64),
+                                        np.zeros((0, rv.shape[0])), np.zeros((0, rv.shape[0])), 0)
             return
         n_cells = rv.shape[1]
         cells = store.cell_idx[fl].astype(np.int64, copy=False)
@@ -4480,30 +4481,120 @@ class Population:
             rv[k] = np.where(E > 0.0, S / np.where(E > 0.0, E, 1.0), 0.0)
             andel[:, k] = np.where(ok & (S[c] > 0.0), w[:, k] / np.where(S[c] > 0.0, S[c], 1.0), 0.0)
 
-        # Utdraget till markpasset, sorterat efter cell (0539).
+        # Utdraget till markpasset (0539), med plantorna sorterade efter
+        # cell; sedan 0540 en post per planta och cell där den har rötter.
         sel = np.flatnonzero(ok)
         o = sel[np.argsort(cells[sel], kind="stable")]
         c_o = cells[o]
+        n_p = o.size
         m = store.mass[fl[o]].astype(np.float64)
         rm = np.minimum(m, store.flora_root_mass[fl[o]].astype(np.float64))
         s_o = store.structure[fl[o]].astype(np.float64)
         Lj = _ph.finrotslangd_m(rm, s_o)[:, None] * frac[o]
+        rr = _ph.rotradie_m(s_o)
+        andel_o = andel[o]
+
+        # Rötterna i sidled (0540): andelen av plantans rotlängd bortom varje
+        # kant, och posterna per planta och cell.
+        H = skott_hojd(np.maximum(0.0, m - rm), s_o)
+        f_kant, granne = self._rotternas_sidled(fl[o], c_o, _ph.rotternas_radie_m(H))
+        f_egen = 1.0 - f_kant.sum(axis=1)
+        ut = f_kant > 0.0
+        e_planta = np.concatenate([np.arange(n_p, dtype=np.int64),
+                                   np.broadcast_to(np.arange(n_p)[:, None], ut.shape)[ut]])
+        e_cell = np.concatenate([c_o, granne[ut].astype(np.int64)])
+        e_f = np.concatenate([f_egen, f_kant[ut]])
+        eo = np.lexsort((e_planta, e_cell))
+        e_planta, e_cell, e_f = e_planta[eo], e_cell[eo], e_f[eo]
+        e_L = Lj[e_planta] * e_f[:, None]
+
         cell_m2 = float(_ph.LENGTH_UNIT_M) ** 2
-        tjock = world.lagrens_tjocklek_j[world.jord_id[c_o]]          # [planta, lager]
+        tjock = world.lagrens_tjocklek_j[world.jord_id[e_cell]]       # [post, lager]
         Lc = np.empty((rv.shape[0], n_cells))
         for k in range(rv.shape[0]):
-            Lc[k] = np.bincount(c_o, weights=Lj[:, k], minlength=n_cells)[:n_cells]
-        Lv = Lc.T[c_o] / (cell_m2 * tjock)                             # m/m³
-        rr = _ph.rotradie_m(s_o)
-        har = Lj > 0.0
-        lnq = np.full_like(Lj, 1.0)
-        lnq[har] = np.log((np.pi * Lv[har]) ** -0.5 / np.broadcast_to(rr[:, None], Lj.shape)[har])
+            Lc[k] = np.bincount(e_cell, weights=e_L[:, k], minlength=n_cells)[:n_cells]
+        Lv = Lc.T[e_cell] / (cell_m2 * tjock)                          # m/m³
+        har = e_L > 0.0
+        lnq = np.full_like(e_L, 1.0)
+        lnq[har] = np.log((np.pi * Lv[har]) ** -0.5
+                          / np.broadcast_to(rr[e_planta][:, None], e_L.shape)[har])
         lnq = np.maximum(lnq, math.log(2.0))
-        G = np.where(har, 2.0 * np.pi * Lj / lnq, 0.0)
+        G = np.where(har, 2.0 * np.pi * e_L / lnq, 0.0)
         start = np.zeros(n_cells + 1, dtype=np.int64)
-        np.cumsum(np.bincount(c_o, minlength=n_cells)[:n_cells], out=start[1:])
-        world.satt_rotternas_utdrag(start, andel[o], G)
-        self._rot_andel = (fl[o].copy(), store.id[fl[o]].copy(), andel[o])
+        np.cumsum(np.bincount(e_cell, minlength=n_cells)[:n_cells], out=start[1:])
+        world.satt_rotternas_utdrag(start, e_planta, c_o[e_planta],
+                                    andel_o[e_planta] * e_f[:, None], G, n_p)
+        self._rot_andel = (fl[o].copy(), store.id[fl[o]].copy(), andel_o)
+
+    # Provpunkter per planta i ett hörn (0540): andelen räknas ned till 1/256.
+    SIDLED_PUNKTER = 256
+
+    def _rotternas_sidled(self, slots, cells, radie_m):
+        """
+        Rötterna i sidled (0540, docs/vaxternas-livscykel.md 10.12, tal 1 i
+        0535): plantans verksamma rotzon är en skiva med radien R kring dess
+        plats, och den del som ligger bortom en kant hör till grannen bakom
+        kanten. Andelen bortom kanten är cirkelsegmentets area delad med
+        skivans, `(R² acos(x/R) − x √(R² − x²)) / (π R²)`, där x är plantans
+        avstånd till kanten. Kanten mot en granne ligger mitt emellan de två
+        cellmitterna och vinkelrätt mot linjen mellan dem.
+
+        Vid ett hörn, där skivan når över två kanter, räknas två segment
+        överlappet två gånger: en planta i hörnet fick 0,5 + 0,49 i stället
+        för en tredjedel till var och en av cellerna (mätt i 0540). Där
+        räknas andelarna i stället med provpunkter: sexhörningarna är
+        Voronoiceller kring cellmitterna, så varje punkt hör till den
+        närmaste av den egna mitten och grannarnas. Punkterna ligger jämnt
+        över skivan i en solrosspiral, `SIDLED_PUNKTER` stycken, och andelen
+        är räknad ned till 1/256.
+
+        Grannar utanför regionen eller i havet får ingen del; den stannar i
+        den egna cellen. Returnerar `(f, granne)`, båda `[planta, 6]`, med
+        f = 0 där ingen del går över.
+        """
+        g = self.grid
+        cx, cy, _ = self._cellmitter()
+        R = np.asarray(radie_m, dtype=np.float64) / float(_ph.LENGTH_UNIT_M)
+        nb = g.neighbor_idx[cells].astype(np.int64)
+        n_c = cx.size
+        giltig = g.neighbor_mask[cells] & (nb >= 0) & (nb < n_c)
+        sea = getattr(getattr(self.world, "drainage", None), "sea", None)
+        nbc = np.where(giltig, nb, 0)
+        if sea is not None:
+            giltig &= ~np.asarray(sea, dtype=bool)[nbc]
+        ux = cx[nbc] - cx[cells][:, None]
+        uy = cy[nbc] - cy[cells][:, None]
+        d = np.hypot(ux, uy)
+        giltig &= (d > 0.0) & (d < 1.5 * float(g.COL_SPACING))
+        d = np.where(giltig, d, 1.0)
+        px = self.store.pos_x[slots].astype(np.float64) - cx[cells]
+        py = self.store.pos_y[slots].astype(np.float64) - cy[cells]
+        x = 0.5 * d - (px[:, None] * ux + py[:, None] * uy) / d
+        Rb = np.broadcast_to(R[:, None], x.shape)
+        inne = giltig & (x < Rb) & (Rb > 0.0)
+        f = np.zeros_like(x)
+        xi = np.maximum(x[inne], -Rb[inne])
+        ri = Rb[inne]
+        f[inne] = (ri * ri * np.arccos(xi / ri) - xi * np.sqrt(np.maximum(ri * ri - xi * xi, 0.0))) \
+            / (np.pi * ri * ri)
+        # Hörnen: provpunkter till närmaste mitt.
+        h = np.flatnonzero((x < Rb).sum(axis=1) >= 2)
+        if h.size:
+            N = self.SIDLED_PUNKTER
+            k = np.arange(N, dtype=np.float64)
+            rad = np.sqrt((k + 0.5) / N)
+            vink = k * (math.pi * (3.0 - math.sqrt(5.0)))
+            qx = px[h, None] + R[h, None] * (rad * np.cos(vink))[None, :]   # [hörn, punkt]
+            qy = py[h, None] + R[h, None] * (rad * np.sin(vink))[None, :]
+            d2 = np.empty((h.size, 7, N))
+            d2[:, 0] = qx * qx + qy * qy
+            for j in range(6):
+                d2[:, j + 1] = (qx - ux[h, j, None]) ** 2 + (qy - uy[h, j, None]) ** 2
+                d2[~giltig[h, j], j + 1] = np.inf
+            narm = np.argmin(d2, axis=1)
+            for j in range(6):
+                f[h, j] = (narm == j + 1).sum(axis=1) / N
+        return f, nb
 
     def _transpirationens_vecka(self) -> None:
         """

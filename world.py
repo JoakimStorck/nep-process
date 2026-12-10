@@ -971,19 +971,23 @@ class World:
         # skrivna under körningen.
         self._phi_yta_j, self._phi_lag_j = _jordar.gardners_tabeller(self.jordar)
         self.lagrens_tjocklek_j = _jordar.lagrens_tjocklek_m(self.jordar, self._lag_taw_j)
-        # Florans veckoutdrag för markpasset (0539): plantorna sorterade
-        # efter cell, med cellens plantor i `rot_start[i]:rot_start[i + 1]`,
-        # plantans andel av lagrets efterfrågan `rot_andel` och Gardners
+        # Florans veckoutdrag för markpasset (0539; poster sedan 0540): en
+        # post per planta och cell där plantan har rötter, sorterade efter
+        # cell, med cellens poster i `rot_start[i]:rot_start[i + 1]`. Posten
+        # har plantans index `rot_planta`, dess egen cell `rot_egen` (där
+        # bladen står), dess andel av den egna cellens efterfrågan per lager
+        # gånger andelen av rötterna i posten `rot_andel`, och Gardners
         # ledningstal `rot_G` (m) per lager. Utdraget skrivs av floran i
         # inkomstpasset (`Population._rotternas_vecka_efter`), som också
-        # skapar ett nytt nollställt `rot_tr`; markpasset är enda skrivaren
-        # av `rot_tr` och summerar plantans upptag per lager i det, som
-        # Tr/ET₀ i dygn. `_rot_u` är kärnans mellanlager. Tomt tills floran
-        # skrivit sitt första utdrag: då transpirerar ingen, som när
-        # rotvikten var noll.
+        # skapar ett nytt nollställt `rot_tr` per planta; markpasset är enda
+        # skrivaren av `rot_tr` och summerar plantans upptag per lager i
+        # det, som Tr/ET₀ i dygn. `_rot_u` är kärnans mellanlager per post.
+        # Tomt tills floran skrivit sitt första utdrag: då transpirerar
+        # ingen, som när rotvikten var noll.
+        L1 = self.rotvikt.shape[0]
         self.satt_rotternas_utdrag(np.zeros(nc + 1, dtype=np.int64),
-                                   np.zeros((0, self.rotvikt.shape[0])),
-                                   np.zeros((0, self.rotvikt.shape[0])))
+                                   np.zeros(0, dtype=np.int64), np.zeros(0, dtype=np.int64),
+                                   np.zeros((0, L1)), np.zeros((0, L1)), 0)
         # Markpassets tabeller per jordart: taw, tew, rew och 1/(tew − rew).
         self._jord_tabeller = _jordar.markpassets_tabeller(self.jordar)
         # Bladens ljusfångst per cell, 1 − exp(−k Λ) (0276). Skrivs av floran
@@ -1567,16 +1571,20 @@ class World:
                                           float(self.WP.year_len) or 12.0)
         return ned - upp
 
-    def satt_rotternas_utdrag(self, start, andel, G) -> None:
+    def satt_rotternas_utdrag(self, start, planta, egen, andel, G, n_plantor) -> None:
         """
-        Florans veckoutdrag till markpasset (0539): `start` (int64, celler +
-        1), `andel` och `G` (`[planta, lager]`, float64), plantorna sorterade
-        efter cell. `rot_tr` skapas nollställt för det nya utdraget.
+        Florans veckoutdrag till markpasset (0539, poster sedan 0540):
+        `start` (int64, celler + 1), per post `planta` och `egen` (int64),
+        `andel` och `G` (`[post, lager]`, float64), posterna sorterade efter
+        cell. `rot_tr` (`[planta, lager]`) skapas nollställt för det nya
+        utdraget.
         """
         self.rot_start = np.ascontiguousarray(start, dtype=np.int64)
+        self.rot_planta = np.ascontiguousarray(planta, dtype=np.int64)
+        self.rot_egen = np.ascontiguousarray(egen, dtype=np.int64)
         self.rot_andel = np.ascontiguousarray(andel, dtype=np.float64)
         self.rot_G = np.ascontiguousarray(G, dtype=np.float64)
-        self.rot_tr = np.zeros_like(self.rot_andel)
+        self.rot_tr = np.zeros((int(n_plantor), self.rot_andel.shape[1]))
         self._rot_u = np.zeros_like(self.rot_andel)
 
     def _hydro_pass_terrain(self) -> tuple[float, float]:
@@ -1606,7 +1614,8 @@ class World:
             float(WP.uttomning_p),
             self.transpiration_norm,
             self.lagrens_vatten, self._taw_yta_j, self._lag_taw_j, self.rotvikt,
-            self.rot_start, self.rot_andel, self.rot_G, self.rot_tr, self._rot_u,
+            self.rot_start, self.rot_planta, self.rot_egen, self.rot_andel, self.rot_G,
+            self.rot_tr, self._rot_u,
             self._phi_yta_j, self._phi_lag_j,
             dygn * 86400.0 * 1000.0 / float(LENGTH_UNIT_M) ** 2,
         )

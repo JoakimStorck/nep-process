@@ -68,8 +68,8 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
               krinv_j, gw_frac, sea, lake_id, water, submerged_thr, runoff,
               acc, deficit, cover, gw, tr_pot_dt, inv_et0, p_utt, tr_norm,
               lag, taw_y_j, lag_taw_j, rotvikt,
-              rot_start, rot_andel, rot_G, rot_tr, rot_u, phi_yta_j, phi_lag_j,
-              gk):
+              rot_start, rot_planta, rot_egen, rot_andel, rot_G, rot_tr, rot_u,
+              phi_yta_j, phi_lag_j, gk):
     """
     Markvattnet, punktvis. Returnerar via `runoff` och två summor i `acc`.
 
@@ -127,21 +127,26 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
     TEW i ytan, ingår inte i `soil` men i vattnets lager (`World.water_stock`).
 
     **Upptaget per planta och Gardners tak (0539, docs/vaxternas-livscykel.md
-    10.12, beslut 12 (a)).** Transpirationen räknas per planta. Plantorna
-    ligger sorterade efter cell, och cellens plantor är `rot_start[i]` till
-    `rot_start[i + 1]` i floras veckoutdrag. Plantan j:s efterfrågan ur lager
-    k är cellens Feddes-efterfrågan ovan gånger dess andel av lagret,
-    `rot_andel[j, k]`. Dess tak är Gardners
+    10.12, beslut 12 (a)).** Transpirationen räknas per planta. Florans
+    veckoutdrag har en post per planta och cell där plantan har rötter
+    (sedan 0540, rötterna i sidled), sorterade efter cell; cellens poster
+    är `rot_start[i]` till `rot_start[i + 1]`. Postens efterfrågan ur lager
+    k är plantans egen cells Feddes-efterfrågan (`cover` och `rotvikt` i
+    `rot_egen`, där bladen står) med lagrets α i cellen där posten ligger,
+    gånger `rot_andel[e, k]`: plantans andel av lagret i den egna cellen
+    gånger andelen av dess rötter i posten. Utan rötter i sidled är posten
+    plantan, och räkningen är den från 0539. Postens tak är Gardners
     `G_jk · (Φ(Ψ_k) − Φ(Ψ_min))`, där `rot_G = 2π L_jk / ln(r_s,k / r_r)`
     räknas en gång i veckan av floran, ΔΦ slås upp i `phi_yta_j` och
     `phi_lag_j` (jordar.gardners_tabeller) ur lagrets fyllnad, och `gk`
     räknar m³/s över passet till mm över cellen. Det som överstiger taket i
-    ett lager flyttas till plantans lager med marginal, i proportion till
-    marginalen, så att plantans upptag blir `min(Σ efterfrågan, Σ tak)`.
+    ett lager flyttas till postens lager med marginal, i proportion till
+    marginalen, så att postens upptag blir `min(Σ efterfrågan, Σ tak)`.
+    Omfördelningen sker inom posten, inte mellan plantans celler.
     Räcker lagrets vatten inte till plantornas summa skrivs alla ned i samma
-    proportion. Upptaget summeras per planta och lager i `rot_tr`, som
-    `Tr / ET₀` (dygn), och floran läser plantans eget kol ur det.
-    `rot_u` är kärnans mellanlager.
+    proportion. Upptaget summeras per planta och lager i `rot_tr`
+    (`rot_planta[e]`), som `Tr / ET₀` (dygn), och floran läser plantans
+    eget kol ur det. `rot_u` är kärnans mellanlager per post.
 
     **Jordarten per cell (P13 J1).** Hinkens tal slås upp per cell ur
     `jord_id` i tabellerna per jordart: `taw_j` (fältkapaciteten i hinken),
@@ -257,18 +262,18 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
         tp = tr_pot_dt * cv
         p0 = rot_start[i]
         p1 = rot_start[i + 1]
-        har = cv > 0.0 and tr_pot_dt > 0.0 and p1 > p0
+        har = tr_pot_dt > 0.0 and p1 > p0
         if har:
-            # Lagrens efterfrågan och ΔΦ, ur samma läge som Kr: dygnets
-            # början efter regnet.
+            # Lagrens α och ΔΦ, ur samma läge som Kr: dygnets början efter
+            # regnet. `dem[k]` är α; efterfrågan tas per post ur dess egen
+            # cell.
             dem[0] = 0.0
-            w0 = rotvikt[0, i]
-            if w0 > 0.0 and y > 0.0:
+            if y > 0.0:
                 gr = (1.0 - p_utt) * ty_i
                 a = y / gr if gr > 0.0 else 1.0
                 if a > 1.0:
                     a = 1.0
-                dem[0] = tp * w0 * a
+                dem[0] = a
             x = D / tew_i if tew_i > 0.0 else 1.0
             if x < 0.0:
                 x = 0.0
@@ -283,15 +288,14 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
                 dphi[0] = phi_yta_j[j, q] * (1.0 - r) + phi_yta_j[j, q + 1] * r
             for k in range(L):
                 dem[k + 1] = 0.0
-                wk = rotvikt[k + 1, i]
                 W = lag[k, i]
                 cap_k = lag_taw_j[j, k]
-                if wk > 0.0 and W > 0.0:
+                if W > 0.0:
                     gr = (1.0 - p_utt) * cap_k
                     a = W / gr if gr > 0.0 else 1.0
                     if a > 1.0:
                         a = 1.0
-                    dem[k + 1] = tp * wk * a
+                    dem[k + 1] = a
                 x = W / cap_k if cap_k > 0.0 else 0.0
                 if x < 0.0:
                     x = 0.0
@@ -311,8 +315,12 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
             for pj in range(p0, p1):
                 over = 0.0
                 mg = 0.0
+                eg = rot_egen[pj]
+                tpe = tr_pot_dt * cover[eg]
+                if tpe < 0.0:
+                    tpe = 0.0
                 for k in range(L + 1):
-                    d = dem[k] * rot_andel[pj, k]
+                    d = tpe * rotvikt[k, eg] * dem[k] * rot_andel[pj, k]
                     c = rot_G[pj, k] * dphi[k] * gk
                     if d > c:
                         rot_u[pj, k] = c
@@ -360,8 +368,9 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
                     tsub += tk
                     tr_norm[k + 1, i] += tk * inv_et0
             for pj in range(p0, p1):
+                pl = rot_planta[pj]
                 for k in range(L + 1):
-                    rot_tr[pj, k] += rot_u[pj, k] * fak[k] * inv_et0
+                    rot_tr[pl, k] += rot_u[pj, k] * fak[k] * inv_et0
         t_tot += ty + tsub
         if D > tew_i:
             D = tew_i
