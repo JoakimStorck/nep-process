@@ -110,7 +110,14 @@ bär detaljerna; här står bara ordningen.
 jämförbara förhållanden blir lika. Planetperspektivet räcker för nu.
 *10 december:* tektoniken är en process som körs en gång per frö,
 innan tiden börjar. Formen är beslutad (0542–0543, geologin 2.2) och
-bygget står som P15. Var P15 hamnar i ordningen ovan är inte avgjort.
+bygget står som P15.
+
+**P15 byggs när rötterna är byggda klart** (användaren 10 december,
+0544). Rötterna är tråd 2: steg 3–4 med beslut 13. Bara en tråd byggs i
+taget. Inte avgjort är om P15 kommer före eller efter B2 (tråd 1) och
+jordmånen (tråd 3). Två saker talar för att P15 kommer först:
+- B2 prövas på de fem platserna, som P15 steg 7 placerar om;
+- jordmånen härleds ur relief, som P15 ändrar.
 
 ---
 
@@ -1082,7 +1089,7 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
 - erosionen går i samma verktyg;
 - exempelvärldarna placeras om tillsammans.
 
-Ordningen mot trådarna i avsnitt 0 är inte avgjord.
+P15 byggs när rötterna är byggda klart (avsnitt 0, 0544).
 
 1. **Plattorna och rörelsen** i ett verktyg (`tektonik.py`):
    - Fibonaccipunkter på klotet;
