@@ -531,18 +531,23 @@ aDGVM2 lästes i stället i `langan-2025b.pdf` (finns, §18), avsnitt S3.
 ### 23. Tektoniken som process (geologin 2.2, 0536)
 
 Källgenomgången 10 december, när användaren ville låta planetens tektonik
-vara en process som körs en gång per frö. Cortial 2019 och Viitanen 2012
-gick inte att hämta automatiskt: HAL svarar med en robotspärr (Anubis),
-Wiley och theseus.fi med 403. Båda är fritt tillgängliga i en webbläsare.
+vara en process som körs en gång per frö. Cortial 2019, Viitanen 2012 och
+Parsons & Sclater 1977 gick inte att hämta automatiskt (HAL:s robotspärr,
+Wiley och theseus.fi 403). Användaren hämtade dem i webbläsaren, och de
+lästes 10 december (0542). Parsons & Sclater är inskannad utan textlager
+och lästes med OCR.
 Cordonnier 2016 och Braun & Willett 2013 förankrar också förslaget men är
 bokens nycklar (`book/KALLOR.md`) och får ingen rad här.
 
 | fil | referens | förankrar | status |
 |---|---|---|---|
 | `bird-2003.pdf` | Bird P (2003). An updated digital model of plate boundaries. *Geochem. Geophys. Geosyst.* 4(3): 1027. doi:10.1029/2001GC000252 | 52 plattor; antalet större än Ω ≈ 7·Ω^−1/3 för 0,002–1 sr (§115, figur 19); sju gränsklasser med längd och medelhastighet (tabell 3); förnyelsetiden 150 miljoner år (§128); orogenerna 7,5 % av ytan (§116) | **finns** |
-| `cortial-2019.pdf` | Cortial Y, Peytavie A, Galin E, Guérin E (2019). Procedural Tectonic Planets. *Comput. Graph. Forum* 38(2): 1–11. doi:10.1111/cgf.13614. HAL hal-02136820 | plattor på klotet med procedurell subduktion, kollision och riftning; förlagan till förslaget (bara sammanfattningen läst) | saknas (fri via HAL) |
-| `viitanen-2012.pdf` | Viitanen L (2012). *Physically based terrain generation: procedural heightmap generation using plate tectonics.* Examensarbete, Metropolia, Helsingfors. urn:nbn:fi:amk-201204023993 | PlaTec: skorpans massa per cell, veckning vid kollision, subduktion, omdelning av plattorna; koden läst (`github.com/Mindwerks/plate-tectonics`) | saknas (fri via theseus.fi) |
-| `parsons-1977.pdf` | Parsons B, Sclater JG (1977). An analysis of the variation of ocean floor bathymetry and heat flow with age. *J. Geophys. Res.* 82: 803–827. doi:10.1029/JB082i005p00803 | havsbottnens djup mot ålder | saknas |
+| `cortial-2019.pdf` | Cortial Y, Peytavie A, Galin E, Guérin E (2019). Procedural Tectonic Planets. *Comput. Graph. Forum* 38(2): 1–11. doi:10.1111/cgf.13614. HAL hal-02136820 | förlagan: plattor på klotet (Fibonaccipunkter, Voronoiceller, rotation s = ω w × p, §3, §6); subduktionens lyftning ũ = u₀ f(d) g(v) h(z̃) (§4.1); kollisionen Δz = Δc A (1 − (d/r)²)² (§4.2); riftningen (§4.4); erosion och havsbottnens avtag (§4.5); konstanterna (bilaga A, tabell 3); 250 miljoner år (§7.1); tider per steg (tabell 2); bristerna (§7.5) | **finns** |
+| `viitanen-2012.pdf` | Viitanen L (2012). *Physically Based Terrain Generation: Procedural Heightmap Generation Using Plate Tectonics.* Examensarbete, Helsinki Metropolia University of Applied Sciences. urn:nbn:fi:amk-201204023993 | PlaTec: platt värld, rak rörelse och omdelning (§7.1); isostasin utelämnad (§7.2); vad som saknas, parametrarna "mer konst än vetenskap" (§8.1); tider (tabell 1); rotation som framtida arbete (§9) | **finns** |
+| `parsons-1977.pdf` | Parsons B, Sclater JG (1977). An analysis of the variation of ocean floor bathymetry and heat flow with age. *J. Geophys. Res.* 82: 803–827. doi:10.1029/JB082i005p00803. Inskannad, läst med OCR | havsbottnens djup mot ålder: d = 2 500 + 350 √t m för t < 70 miljoner år (ekv. 21), d = 6 400 − 3 200 exp(−t/62,8) m för t > 20 (ekv. 22); plattans tjocklek 125 ± 10 km (sammanfattningen) | **finns** |
+
+**Saknas:** en källa för kontinenternas isostasi (skorpans och manteltätheten
+och skorpans tjocklek mot höjden), om beslut (b) väljer mekanismen.
 
 ### 24. Klyvöppningarnas stress ur plantans Ψ (floran 10.12, 0541)
 

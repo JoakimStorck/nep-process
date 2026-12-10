@@ -1996,19 +1996,16 @@ planet är exakt för vattnet. Avvikelsen i läge är av storleksordningen
 (d/R)², omkring 10⁻⁴ för hundra kilometer. Regionens innehåll, med celler,
 grannmatris och spökring, är oförändrat från 5.3.
 
-**3. Planeten beskrivs, den simuleras inte.** Höjden är en funktion av
-punkten på klotet, och den räknas där den behövs: i regionen, i randen och
-i omlandet. Det som går över tid är bara regionen. Plattornas rörelse tar
-miljoner år och simuleras inte; planeten är dess resultat, alltså var
-skorpan är kontinental och var den är oceanisk. En grov karta över hela
-klotet får räknas för bilden eller för omlandet, men ingen modell läser den
-tick för tick. Kostnaden är några sekunder och några tiotal MB vid start,
-och ingenting per tick (skattat, inte mätt).
-*Användaren vill riva upp punkten (10 december): tektoniken som process,
-körd en gång per frö före tiden, som GCM:en. Förslaget och besluten står i
-geologin 2.2, "Tektoniken som process vid tillkomsten" (0536). Föreslagen
-lydelse: planeten simuleras en gång, innan tiden börjar, och det som går
-över tid är bara regionen.*
+**3. Planeten simuleras en gång, innan tiden börjar** (*Beslutat*
+10 december, 0542). Planetens storskaliga höjd kommer ur en tektonisk
+process som körs en gång per frö, som GCM:en. Processen skriver en karta
+över klotet, och simuleringen läser bara den. Det som går över tid är bara
+regionen. Höjden under kartans skala är det fraktala fältet, som räknas i
+varje punkt där det behövs: i regionen, i randen och i omlandet. Ingen
+modell läser kartan tick för tick. Formen står i geologin 2.2,
+"Tektoniken som process vid tillkomsten". *Ersätter 3 december: "Planeten
+beskrivs, den simuleras inte", där plattornas rörelse inte simulerades
+och planeten bara var dess resultat.*
 
 **4. Hierarkin är klotet, omlandet och regionen.** Omlandet (0327) får
 grövre upplösning ju längre ut det når, ända till kusten. Floden i det har
@@ -2148,8 +2145,8 @@ havet planetens.
    terrängen ett fält över planet, havsnivån absolut (5.3). Torusen och
    skålen avvecklas i P10.
 6. **Världen är en planet** (3 december): ett frö är ett klot, regionen ett
-   plant utsnitt vid sin position, och planeten beskrivs men simuleras inte
-   (5.4).
+   plant utsnitt vid sin position, och planeten simuleras en gång, innan
+   tiden börjar (5.4, ändrat 10 december).
 
 ## 8. Vad som inte görs
 
@@ -2162,9 +2159,8 @@ havet planetens.
 - **Torusen**, när P10 är klar. Den bär en sluten massbalans, ett genflöde som
   går runt i sig självt och ett hav som skalar med världen (5.2).
 - **Evolverande grovregioner** i ett omland (§6.3).
-- **Plattektonik som process.** Planeten är resultatet, inte rörelsen (5.4).
-  *Ifrågasatt 10 december: en process körd en gång per frö är föreslagen
-  (geologin 2.2, 0536).*
+- **Plattektonik under simuleringen.** Tektoniken körs en gång per frö,
+  innan tiden börjar (5.4 punkt 3, 0542).
 
 ## 9. Mätpunkter
 

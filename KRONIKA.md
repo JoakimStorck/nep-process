@@ -2967,6 +2967,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0539~~ | 12 (a) steg 1: rotlängden och Gardners tak per planta och lager i markpasset, ovanpå α; plantans kol ur eget upptag; banan oförändrad på fem klimattyper (avrundningsnivå), taket binder aldrig — 0537:s bindning var ett sondfel (Ψ_min −1,5 mot hinkens −1,52); +24 % tid i floran ensam | P13, dynamik | **klart**, se nedan |
 | ~~0540~~ | 12 (a) steg 2: rötterna i sidled, en skiva LR/3 kring plantan delad på cellerna efter cirkelsegment (hörnen med provpunkter); en post per planta och cell i markpassets utdrag; 1,7–1,9 % av rotlängden i grannceller, massan inom ±0,5 % av 0539; +46 % tid i floran ensam | P13, dynamik | **klart**, se nedan |
 | ~~0541~~ | källpasset för stressen ur plantans Ψ: de stora sammanställningarna gäller bladets Ψ mitt på dagen, gryningens Ψ har bara vedväxtkällor (Lu, Bréda, Zhou, De Kauwe), gräsen saknar mätt Ψ50; beslut 13 framlagt med förslaget exp(b Ψ_p), b = 0,82; steg 3 och 4 byggs ihop | P13, källor | **klart**, se nedan |
+| ~~0542~~ | beslut (a): tektoniken är en process som körs en gång per frö, innan tiden börjar; Cortial 2019, Viitanen 2012 och Parsons & Sclater 1977 lästa (havsbottnens djup ur åldern, ekv. 21–22); förslaget efter Cortials form på klotet, beslut (b)–(g) väntar | geologin 2.2, varldens-skala 5.4, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3193,6 +3194,51 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Tektoniken är en process vid tillkomsten: beslut (a) och källorna (0542)
+
+Användaren hämtade de tre källorna som 0536 inte nådde och tog beslut (a)
+10 december: den första punkten i geologin 2.2:s beslut om formen
+(plattorna bara som relief längs gränserna) och varldens-skala 5.4
+punkt 3 ("planeten beskrivs, den simuleras inte") rivs upp. Tektoniken är
+en process som körs en gång per frö, innan tiden börjar, som GCM:en.
+Båda punkterna är omskrivna på plats som *Beslutat*, och §8 utesluter nu
+bara tektonik under simuleringen.
+
+**Källorna:**
+- **Cortial m.fl. 2019** är förlagan. Plattor på klotet (Fibonaccipunkter,
+  Voronoiceller med förvrängda gränser, rotation kring en axel), fyra
+  händelser (subduktion, kollision, ny havsbotten, riftning) med
+  fenomenologiska regler, och valda konstanter (bilaga A).
+  - Realistiska planeter fås efter omkring 250 miljoner år.
+  - Ett steg tar 0,19–1,90 s för 102–35 km (tabell 2).
+  - Figur 14 beskriver vårt fel: brusplaneter har bergen mitt i
+    kontinenterna.
+- **Viitanen 2012** (PlaTec): en platt värld, rak rörelse och ingen
+  isostasi. Han kallar själv parametrarna "mer konst än vetenskap" och
+  pekar på klotet och rotationen som nästa steg.
+- **Parsons & Sclater 1977** är inskannad och lästes med OCR.
+  - d = 2 500 + 350 √t m för t < 70 miljoner år (ekv. 21).
+  - d = 6 400 − 3 200 exp(−t/62,8) m för t > 20 miljoner år (ekv. 22).
+  - Det är en mekanism för havsbottnen, som Cortial saknar.
+- **Kontinenternas isostasi** har ingen läst källa.
+
+**Förslaget** (geologin 2.2): ett eget bygge på klotet efter Cortial, med
+havsbottnens djup ur åldern. Kartan på omkring 50 km möter det fraktala
+fältet, som slutar vid 100 km. Amplituden under kartans skala följer
+terrängtypen (P11 punkt 5).
+
+Verktyget tar omkring en halv minut vid 100 km och 5–10 minuter vid
+35 km. Det är skattat ur Cortials tabell 2, inte mätt.
+
+Beslut (b)–(g) väntar: höjden och kurvan, kartans upplösning, eget bygge
+eller PlaTec, erosionen på klotets skala, oppen6:s plats, startläget och
+tiden.
+
+Main snabbspolades först till grenen `worktree-planeten-bok` (0537–0541),
+så att 0542 följer på dem.
+
+Inget är byggt.
 
 ### Källpasset för stressen ur plantans Ψ (0541)
 
