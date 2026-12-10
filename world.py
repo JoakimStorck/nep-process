@@ -49,6 +49,7 @@ from phenotype import (
     BLOM_TB,
     DECAY_SCALE_LABILE,
     DECAY_SCALE_STRUCT,
+    KLYV_B_MPA,
     LENGTH_UNIT_M,
     NUTRIENT_PER_KG_LABILE,
     NUTRIENT_PER_KG_STRUCT,
@@ -437,13 +438,11 @@ class WorldParams:
     vattenproduktivitet_g_m2: float = 17.0
     # Transpirationen ur bladtäckningen (0285, FAO-56 dubbla Kc,
     # refs/allen-1998.pdf). Kcb vid full täckning: betesmark med rotationsbete
-    # 0,80–1,00 (tabell 17, s. 140), mitten. Uttömningsandelen p före stress:
-    # betesmark 0,60 (tabell 22, s. 165), så Ks = markvatten / (0,4 · TAW)
-    # under 40 % av TAW (ekv. 84). Ersätter `water_extract_rate` = 0,25 per
-    # månad, som saknade källa och begränsade transpirationen till omkring
-    # 1,2 mm/dygn vid full mark.
+    # 0,80–1,00 (tabell 17, s. 140), mitten. Ersätter `water_extract_rate` =
+    # 0,25 per månad, som saknade källa och begränsade transpirationen till
+    # omkring 1,2 mm/dygn vid full mark. Uttömningsandelen p (FAO-56 Ks) är
+    # borta sedan 0547: stressen kommer ur plantans Ψ (KLYV_B_MPA).
     kcb_full: float = 0.90
-    uttomning_p: float = 0.60
 
     # -------------------------
     # Detritus / decay
@@ -970,6 +969,8 @@ class World:
         # per jordart för rötternas täthet. Härledda ur jordarterna, aldrig
         # skrivna under körningen.
         self._phi_yta_j, self._phi_lag_j = _jordar.gardners_tabeller(self.jordar)
+        # Inversen för plantans Ψ i gryningen (0547).
+        self._inv_dphi_j, self._inv_psi_j = _jordar.gardners_invers(self.jordar)
         self.lagrens_tjocklek_j = _jordar.lagrens_tjocklek_m(self.jordar, self._lag_taw_j)
         # Florans veckoutdrag för markpasset (0539; poster sedan 0540): en
         # post per planta och cell där plantan har rötter, sorterade efter
@@ -981,7 +982,10 @@ class World:
         # inkomstpasset (`Population._rotternas_vecka_efter`), som också
         # skapar ett nytt nollställt `rot_tr` per planta; markpasset är enda
         # skrivaren av `rot_tr` och summerar plantans upptag per lager i
-        # det, som Tr/ET₀ i dygn. `_rot_u` är kärnans mellanlager per post.
+        # det, som Tr/ET₀ i dygn. `_rot_u` är kärnans mellanlager per post,
+        # och `rot_psi` per planta (Σ G ΔΦ, Σ G, Ψ_p i MPa, stressen f) från
+        # dygnets gryning (0547); markpasset skriver det, ingen läser det
+        # utom instrument.
         # Tomt tills floran skrivit sitt första utdrag: då transpirerar
         # ingen, som när rotvikten var noll.
         L1 = self.rotvikt.shape[0]
@@ -1586,6 +1590,8 @@ class World:
         self.rot_G = np.ascontiguousarray(G, dtype=np.float64)
         self.rot_tr = np.zeros((int(n_plantor), self.rot_andel.shape[1]))
         self._rot_u = np.zeros_like(self.rot_andel)
+        self.rot_psi = np.zeros((int(n_plantor), 4))
+        self.rot_psi[:, 3] = 1.0
 
     def _hydro_pass_terrain(self) -> tuple[float, float]:
         WP = self.WP
@@ -1611,13 +1617,14 @@ class World:
             self.grundvatten,
             float(WP.kcb_full) * et0_dt,
             1.0 / et0 if et0 > 0.0 else 0.0,
-            float(WP.uttomning_p),
+            float(KLYV_B_MPA),
             self.transpiration_norm,
             self.lagrens_vatten, self._taw_yta_j, self._lag_taw_j, self.rotvikt,
             self.rot_start, self.rot_planta, self.rot_egen, self.rot_andel, self.rot_G,
             self.rot_tr, self._rot_u,
             self._phi_yta_j, self._phi_lag_j,
             dygn * 86400.0 * 1000.0 / float(LENGTH_UNIT_M) ** 2,
+            self.rot_psi, self._inv_dphi_j, self._inv_psi_j,
         )
         added = float(self._hydro_acc[0])
         transpirerat = float(self._hydro_acc[2])

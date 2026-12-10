@@ -1268,6 +1268,10 @@ regn är i medel omkring 4 mm (551 mm på 134 regndagar).
   12 (a), "Steg 1"). Jordarten bär Ksat för det (`jordar.VanGenuchten`).
   Sedan 0540 når rötterna också grannceller: en planta nära en kant drar
   en del av sitt vatten ur grannens lager (floran 10.12, "Steg 2").
+  Sedan 0547 är FAO-56:s Ks (α per lager) borta. Plantans efterfrågan
+  skrivs ned med `exp(b Ψ_p)` ur dess Ψ i gryningen, jämvikten mellan
+  lagren som dess rötter når, och taket stoppar uttaget vid
+  vissningsgränsen (floran 10.12, "Stressen ur plantans Ψ").
 - **Under vatten** blir djupet och ytans vatten avrinning, och ytan står
   som torr (D = TEW). Havet startar så.
 - **Ψ** per lager med van Genuchten (7.11) är inte byggt. Groningen läser

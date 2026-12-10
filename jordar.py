@@ -263,6 +263,31 @@ def gardners_tabeller(tabell: tuple[Jordart, ...], n: int = GARDNER_PUNKTER
     return yta, lag
 
 
+def gardners_invers(tabell: tuple[Jordart, ...], n: int = GARDNER_PUNKTER
+                    ) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Inversen till Gardners ΔΦ (0547): plantans Ψ i gryningen ur det vägda
+    ΔΦ = Φ(Ψ_p) − Φ(Ψ_min). Två tabeller `[jordart, punkt]`, ΔΦ (m²/s,
+    stigande) och Ψ (MPa), med Ψ från vissningsgränsen till
+    fältkapaciteten, jämnt i ln(−Ψ). Uppslagningen är linjär i ΔΦ. En
+    jordart utan kurva eller Ksat får Ψ = 0 överallt, alltså ingen stress.
+    """
+    dphi = np.tile(np.linspace(0.0, 1.0, int(n)), (len(tabell), 1))
+    psi = np.zeros((len(tabell), int(n)))
+    for r, j in enumerate(tabell):
+        kv = j.kurva
+        if kv is None or kv.ksat_cm_dygn is None:
+            continue
+        psi_fc = kv.psi_fc_cm() / CM_PER_MPA
+        ps = -np.exp(np.linspace(np.log(VISSNING_MPA), np.log(psi_fc), int(n)))
+        phi_min = float(kv.matrisflodet(-VISSNING_MPA))
+        d = np.maximum(0.0, kv.matrisflodet(ps) - phi_min)
+        d[0] = 0.0
+        dphi[r] = np.maximum.accumulate(d)
+        psi[r] = ps
+    return dphi, psi
+
+
 def lagrens_tjocklek_m(tabell: tuple[Jordart, ...], lag_taw: np.ndarray) -> np.ndarray:
     """
     Lagrens tjocklek i meter per jordart, `[jordart, lager]` med ytan

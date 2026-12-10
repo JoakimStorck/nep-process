@@ -67,11 +67,11 @@ bär detaljerna; här står bara ordningen.
      2. ~~sidledes spridning, LR/3~~ — *byggt i 0540*: 1,7–1,9 % av
         rotlängden i grannceller, massan inom ±0,5 % av 0539; kostnaden
         +46 % i floran ensam (veckoutdraget 134 ms), ej optimerat;
-     3. och 4. byggs som en ändring, eftersom plantans Ψ saknar läsare
-        utan stressen: plantans Ψ ur gryningens jämvikt (9c), och α byts
-        mot en stress ur Ψ. *Källpasset gjort i 0541*; ~~beslut 13~~
-        *beslutat i 0545*: `exp(b Ψ_p)` med b = 0,82 MPa⁻¹ för alla
-        (floran 10.12, "Stressen ur plantans Ψ"). Bygget är nästa;
+     3. och 4. ~~plantans Ψ och stressen ur den~~ — *byggt i 0547*
+        (beslut 13, `exp(b Ψ_p)`, b = 0,82). α är borta. Stäppens massa
+        +132 % och transpirationen 23 → 102 mm/år; Aw och Csa −3 till
+        −6 %; de fuktiga ±0,5 %. Kvar i rötterna: punkt 5 i P13.7,
+        näringen efter andelen av cellens rotlängd (beslut 11);
    - ~~beslut 11~~: *beslutat 10 december (0533)*. Vattnet: rotlängd per
      lager. Näringen: andelen av cellens rotlängd. Öppna punkter: upptagets
      tak i rotlängd och massflödet (tråd 3), och rotlängdens fördelning i

@@ -3590,7 +3590,7 @@ Tumber-Dávila 2022 (tabell 3, s. 8), och tredjedelen ur Casper 2003
   40 ms, varav `_rotternas_sidled` 65 ms. Ingen optimering är gjord. Med
   fauna och timtick slås veckans kostnad ut på 168 tick.
 
-#### Stressen ur plantans Ψ, steg 3 och 4 — *Förslag* (10 december, 0541)
+#### Stressen ur plantans Ψ, steg 3 och 4 — *Byggt* (10 december, 0541; byggt i 0547)
 
 Steg 3 (plantans Ψ) och steg 4 (α byts mot en stress ur Ψ) byggs som en
 ändring. Plantans Ψ har ingen läsare förrän stressen finns, och ett fält
@@ -3699,6 +3699,62 @@ mekanism.
 `f = exp(b Ψ_p)` med b = 0,82 MPa⁻¹ för alla plantor, De Kauwes medelvärde
 (De Kauwe m.fl. 2015, tabell 1, s. 7506). Värdena 1,55 och 0,46 körs som
 känslighetsprov.
+
+**Bygget (10 december, 0547).** α är borta ur markpasset
+(`hydro.soil_pass`). Före svepet räknar kärnan varje plantas Ψ i gryningen
+ur lagrens läge vid dygnets början, innan regnet:
+- Plantans `Σ G_ek ΔΦ_k / Σ G_ek` tas över alla dess poster och lager, med
+  grannens lager och jordart för en post i en grannes cell.
+- ΔΦ är Φ(Ψ) − Φ(Ψ_min). Φ_min tar ut sig i jämvikten, så samma tabeller
+  som taket används.
+- Ψ_p slås upp i en invers tabell per jordart
+  (`jordar.gardners_invers`, 4 097 punkter jämnt i ln(−Ψ) från −1,52 MPa
+  till fältkapaciteten). Uppslagningen ger tillbaka Ψ på fyra decimaler.
+  En post i en grannes cell vägs in med grannens Φ men inverteras med den
+  egna cellens jordart. Med en enda jordart spelar det ingen roll.
+- Plantans efterfrågan skrivs ned med `f = exp(b Ψ_p)`
+  (`phenotype.KLYV_B_MPA` = 0,82). Den delas på lagren efter rotandelen
+  som förut, och Gardners tak flyttar det ett torrt lager inte kan ge.
+- `world.rot_psi` (Σ G ΔΦ, Σ G, Ψ_p, f per planta) är kärnans mellanlager
+  och sondernas mått. FAO-56:s uttömningsandel p (`uttomning_p`) är
+  struken.
+- Även vid fältkapaciteten är f = exp(0,82 · −0,037) = 0,97. Formen har
+  ingen platå (De Kauwe ekv. 3), så de fuktiga platserna transpirerar 3 %
+  mindre än utan stress.
+
+**Mätt (runs/p13-r7, fem platser, tio år utan fauna, frö 1, år 5–10, mot
+0540):**
+
+| plats | massa b 0,82 | b 1,55 | b 0,46 | Ψ_p median | f medel | transpiration 0540 → 0547 |
+|---|---|---|---|---|---|---|
+| Af | −0,4 % | −2,3 % | +0,5 % | −0,04 MPa | 0,96 | 630 → 610 mm/år |
+| Aw | −5,9 % | −4,3 % | −6,4 % | −0,44 | 0,77 | 616 → 628 |
+| Csa | −2,7 % | −3,3 % | −1,1 % | −0,68 | 0,70 | 129 → 146 |
+| Cfb | −0,1 % | −0,8 % | +0,1 % | −0,03 | 0,97 | 274 → 265 |
+| BSh | **+132 %** | +43 % | +169 % | −1,20 | 0,43 | **23 → 102** |
+
+Transpirationen är summan över landcellerna delad med 65 269 celler.
+- **Stäppen förändras mest.** Där låg hinken nära vissningsgränsen nästan
+  hela året, och α ≈ W/(0,4 TAW) höll transpirationen nära noll. Ψ_p
+  ligger omkring −1,2 MPa, och f ≈ 0,4 låter plantan dra vattnet efter ett
+  regn innan ytan hinner avdunsta det. Transpirationen går från 7 % till
+  32 % av de 316 mm regnet. Om det ligger närmare fältet är inte prövat
+  mot någon källa; transpirationens andel av avdunstningen i torra
+  marker är inte läst. Lagren töms längre (0,4 mot 1,2 mm i medel i
+  djupet).
+- **Aw och Csa** förlorar 3–6 % massa. Plantorna transpirerar mer i
+  början av torrtiden och har mindre kvar i slutet: djupets medel faller
+  från 47 till 36 mm i Aw och från 15 till 6 mm i Csa.
+- **De fuktiga platserna** ändras inom ±0,5 %. Där är f nära 1.
+- **Känsligheten:** ju lägre b, desto mer transpiration och massa i
+  stäppen. I Aw och Csa ger alla tre b ungefär samma utfall.
+- **Rökprovet godkänns** (oppen6, 2 160 tick, 16,2 ms/tick), med
+  invariantsviten och vattnets drift −4·10⁻¹⁰.
+- **Kostnaden:** ett år BSh tar 23,9 s mot 19,7 för 0540 (+22 %), i samma
+  maskin och en körning i taget. Det blandar kärnans extra pass med en
+  flora som har dubbelt så stor massa, och det är inte profilerat.
+
+*Förbehåll:* en körning och ett frö per plats, alltid samma jordart.
 
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den

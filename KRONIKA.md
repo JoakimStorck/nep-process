@@ -2972,6 +2972,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0544~~ | P15 i ordningen: tektoniken byggs när rötterna är byggda klart (tråd 2, steg 3–4 med beslut 13); om P15 kommer före B2 och jordmånen är inte avgjort | TODO avsnitt 0, P15 | **klart**, se nedan |
 | ~~0545~~ | beslut 13: stressen ur plantans Ψ är exp(b Ψ_p) med b = 0,82 MPa⁻¹ för alla (De Kauwe 2015), 1,55 och 0,46 som känslighetsprov | P13, beslut | **klart**, se nedan |
 | ~~0546~~ | ordningen: rötterna och blomningen (B2) görs klart före tektoniken (P15) | P13, P15, ordning | **klart**, se nedan |
+| ~~0547~~ | 12 (a) steg 3 och 4: plantans Ψ i gryningen ur jämvikten mellan lagren, och α byts mot exp(0,82 Ψ_p); stäppens massa +132 %, transpirationen 23 → 102 mm/år, Aw och Csa −3 till −6 %, de fuktiga ±0,5 % | P13, dynamik | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3198,6 +3199,37 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### 12 (a) steg 3 och 4: stressen ur plantans Ψ (0547)
+
+Steg 3 och 4 av vägen i 0538, byggda som en ändring med beslut 13 (0545).
+
+**Mekanismen.** Markpasset räknar före svepet varje plantas Ψ i gryningen,
+`Φ(Ψ_p) = Σ G ΔΦ / Σ G` över plantans poster och lager, ur lagrens läge
+vid dygnets början. Det inverteras i en tabell per jordart
+(`jordar.gardners_invers`). Plantans efterfrågan skrivs ned med
+`exp(0,82 Ψ_p)`, och Feddes α per lager är borta tillsammans med FAO-56:s
+p. Gardners tak flyttar det ett torrt lager inte kan ge och stoppar
+uttaget vid vissningsgränsen.
+
+**Mätt (runs/p13-r7):** fem platser i tio år utan fauna, med b 0,82, 1,55
+och 0,46, mot 0540.
+- **Stäppen (BSh):** massan +132 %, transpirationen 23 → 102 mm/år, alltså
+  från 7 till 32 % av regnet. α höll transpirationen nära noll när hinken
+  låg nära vissningsgränsen. Med Ψ_p omkring −1,2 MPa är f ≈ 0,4, och
+  plantan tar vattnet efter regnet innan ytan avdunstar det.
+- **Aw och Csa:** massan −3 till −6 %. Plantorna förbrukar djupet tidigare
+  i torrtiden.
+- **De fuktiga platserna:** massan inom ±0,5 %. f ligger på 0,96–0,97,
+  eftersom formen saknar platå.
+- **Känsligheten:** lägre b ger mer transpiration och massa i stäppen
+  (+43 % med 1,55, +169 % med 0,46). Aw och Csa påverkas knappt.
+- **Rökprovet godkänns.**
+- **Kostnaden:** +22 % per år i BSh, ett år i taget på samma maskin. Det
+  är inte profilerat och blandar kärnans pass med den större floran.
+
+Instrumentet `world.rot_psi` har Ψ_p och f per planta, och det är vad 9a
+behöver.
 
 ### Rötterna och blomningen före tektoniken (0546)
 

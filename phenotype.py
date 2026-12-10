@@ -1501,6 +1501,13 @@ ROTRADIE_B = 0.68
 ROTRADIE_VERKSAM = 1.0 / 3.0
 
 
+# Klyvöppningarnas stress ur plantans Ψ i gryningen, `exp(b Ψ_p)` (beslut
+# 13, 0545; byggt i 0547): b i MPa⁻¹, De Kauwes medelkänslighet (De Kauwe
+# m.fl. 2015, refs/dekauwe-2015.pdf, ekv. 3 och tabell 1, s. 7506; 1,55 och
+# 0,46 för hög och låg). Samma för alla plantor.
+KLYV_B_MPA = 0.82
+
+
 def rotternas_radie_m(hojd_m):
     """Rotzonens verksamma radie i meter, `LR/3`, ur skottets höjd (0540). Array."""
     h = np.maximum(np.asarray(hojd_m, dtype=np.float64), 0.0)
