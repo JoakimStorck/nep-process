@@ -14,7 +14,6 @@ Mätpunkterna i TODO, Del E, och var de finns i utdatat:
 
   floran når ett stationärt antal          flora_n över tid
   oförändrat vid dubblad capacity          jämför två körningar med olika --max-pop
-  överlevnadsskillnad på uptake_capacity   uptake_mean över tid; stiger den selekteras den
   näringsbalans sluten                     nutrient_unaccounted, driften snarare än nivån
   structure differentierar mellan band     struct_band0..7 och struct_temp_corr
 """
@@ -49,7 +48,6 @@ def parse_args() -> argparse.Namespace:
 
     # Parametrar under kalibrering
     ap.add_argument("--nutrient-input", type=float, default=None)
-    ap.add_argument("--uptake-rate-max", type=float, default=None)
     ap.add_argument("--nutrient-diffusion", type=float, default=None)
 
     ap.add_argument("--out", type=str, default="calibration.csv")
@@ -64,7 +62,6 @@ def build(a: argparse.Namespace) -> Population:
     wp_kw = dict(width=int(a.width), height=int(a.height), dt=float(a.dt))
     for cli, name in (
         ("nutrient_input", "nutrient_input"),
-        ("uptake_rate_max", "uptake_rate_max"),
         ("nutrient_diffusion", "nutrient_diffusion"),
     ):
         v = getattr(a, cli.replace("_", "_"), None)
@@ -108,7 +105,6 @@ def sample(pop, tick: int, elapsed: float) -> dict:
     if flora.size:
         m = st.mass[flora].astype(np.float64)
         struct = st.structure[flora].astype(np.float64)
-        upt = st.uptake_capacity[flora].astype(np.float64)
         cells = st.cell_idx[flora].astype(np.int64)
         bands = np.asarray(g.bands_of_cells(cells), dtype=np.int64)
 
@@ -120,8 +116,6 @@ def sample(pop, tick: int, elapsed: float) -> dict:
             "flora_mass_mean": float(m.mean()),
             "struct_mean": float(struct.mean()),
             "struct_std": float(struct.std()),
-            "uptake_mean": float(upt.mean()),
-            "uptake_std": float(upt.std()),
             # Trängsel: konkurrensen biter först när flera delar cell.
             "cells_occupied": int(occupied.size),
             "per_cell_max": int(counts.max()),
@@ -134,8 +128,6 @@ def sample(pop, tick: int, elapsed: float) -> dict:
             # terrängvärld. Sedan latituden föll är modifieraren dessutom den
             # enda rumsliga variationen som finns.
             "struct_temp_corr": _corr(struct, np.asarray(w.temperature_of_cells(cells))),
-            "uptake_nutr_corr": _corr(upt, np.asarray(w.nutrient)[cells]),
-            "uptake_mass_corr": _corr(upt, m),
         })
         for b in range(N_BANDS_OUT):
             sel = band_out == b
@@ -143,8 +135,8 @@ def sample(pop, tick: int, elapsed: float) -> dict:
             row[f"struct_band{b}"] = float(struct[sel].mean()) if sel.any() else 0.0
     else:
         for k in ("flora_mass", "flora_mass_mean", "struct_mean", "struct_std",
-                  "uptake_mean", "uptake_std", "per_cell_mean", "shared_cell_frac",
-                  "struct_temp_corr", "uptake_nutr_corr", "uptake_mass_corr"):
+                  "per_cell_mean", "shared_cell_frac",
+                  "struct_temp_corr"):
             row[k] = 0.0
         row["cells_occupied"] = 0
         row["per_cell_max"] = 0
@@ -179,7 +171,7 @@ def main() -> int:
     print(
         f"START {a.label or 'kalibrering'}: {a.ticks} tick, {pop.grid.width}x{pop.grid.height} "
         f"({pop.grid.n_cells} celler), seed {a.seed}, max_pop {a.max_pop}\n"
-        f"  nutrient_input={pop.WP.nutrient_input:.3e}  uptake_rate_max={pop.WP.uptake_rate_max:.3e}  "
+        f"  nutrient_input={pop.WP.nutrient_input:.3e}  "
         f"diffusion={pop.WP.nutrient_diffusion:.3g}\n"
         f"  flora_min_mass_frac={pop.PP.flora_min_mass_frac:.3e}\n"
         f"  -> {a.out}",
@@ -214,7 +206,7 @@ def main() -> int:
                         f"  {tick:8d}  fauna {row['fauna_n']:4d}  flora {row['flora_n']:5d}"
                         f"  M {row['flora_mass']:.3e}  näring {row['nutr_free']:.3e}"
                         f"  delad cell {row['shared_cell_frac'] * 100:4.1f}%"
-                        f"  struktur {row['struct_mean']:.3f}  upptag {row['uptake_mean']:.3f}"
+                        f"  struktur {row['struct_mean']:.3f}"
                         f"  {row['ms_per_tick']:.2f} ms/tick",
                         flush=True,
                     )

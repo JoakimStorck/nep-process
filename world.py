@@ -536,17 +536,6 @@ class WorldParams:
     # om transporten någon gång blir snabb mot nedbrytningen, men den ska inte
     # läsas som att sorteringen är verksam.
     sediment_struct_mobility: float = 0.25
-    # Näringsupptag per månad och **areaenhet** vid uptake_capacity = 1.
-    #
-    # Var ett tak per individ på 2,86e6, alltså sju till åtta tiopotenser för
-    # högt: uppmätt band det i noll av alla individer, med median efterfrågan
-    # 0,22 kg mot ett tak på 3,6e4. Kapacitetsmodellens första läsare läste
-    # ingenting. Med rotarean som anspråk får taket dessutom rätt form — ett
-    # upptag per areaenhet, inte per individ. Storleksordningen följer av att
-    # en medianplanta på 23 kg (area 2,1) ska hinna binda sina 0,36 kg näring
-    # på ungefär ett år.
-    uptake_rate_per_area: float = 0.03
-
     # --- Kolets inkomst och plantornas respiration: MOD17 (0293) -------------
     #
     # Running & Zhao 2015, MOD17 User's Guide C6 (refs/running-2015.pdf),
@@ -627,10 +616,6 @@ class WorldParams:
     # s = 0,70 ger 6,7 samma upptagsarea som den gamla regeln A = m / B_K.
     root_area_per_kg: float = 6.7
 
-    @property
-    def uptake_rate_max(self) -> float:
-        """Upptagstak i kg näring per månad och areaenhet."""
-        return float(self.uptake_rate_per_area)
     # Diffusionstakt för löst näring. Explicit schema: D*dt måste hållas under
     # ett för stabilitet, och laplacianen är normerad med grannantalet.
     nutrient_diffusion: float = 0.20

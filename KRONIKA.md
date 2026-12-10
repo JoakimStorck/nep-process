@@ -2978,6 +2978,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0550~~ | användarens fjorton källor lästa: exp(b Ψpd) verkar på Medlyns g1, inte på transpirationen; massflödet betyder mest för glesa rötter (McMurtrie), och Fishers passiva upptag N_soil·E_T/s_d ger formen; beslut 14 får förslaget (e), nollsänkan plus massflödet | P13, källor | **klart**, se nedan |
 | ~~0551~~ | beslut 14: näringens upptag är plantans rotlängdsandel av de Willigens diffusion plus massflödet (Fisher 2010 ekv. 2a), högst behovet; uptake_capacity stryks efter bygget | P13, beslut | **klart**, se nedan |
 | ~~0552~~ | näringens upptag ur rotlängden och vattnet (beslut 14): de Willigens nollsänka plus massflödet; rotareans tak borta, massan +14–35 %, poolen −30 till −96 % | P13, dynamik | **klart**, se nedan |
+| ~~0553~~ | uptake_capacity och uptake_rate_per_area strukna efter 0552; locus 33 neutralt, banan bitlik | P13, städning | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3205,6 +3206,19 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### uptake_capacity struken (0553)
+
+Efter 0552 läste ingen egenskapen eller takten. Borta är:
+- fältet `uptake_capacity` i store och fenotypens mappning;
+- `FloraRanges.uptake_capacity_*`;
+- `WorldParams.uptake_rate_per_area` och `uptake_rate_max`, samt flaggan
+  `--uptake-rate`;
+- kolumnerna för egenskapen och takten i `calibrate.py`.
+
+Locus 33 (`_T_UPTAKE`) står kvar, initierat som förut, men utan läsare. Då
+är genomets layout och såddens slumptal oförändrade. Rökprovet är bitlikt
+med 0552; utskrifterna skiljer bara i profilens radnummer.
 
 ### Näringens upptag ur rotlängden och vattnet (0552)
 

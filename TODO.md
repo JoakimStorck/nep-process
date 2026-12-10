@@ -78,9 +78,9 @@ bär detaljerna; här står bara ordningen.
         (refs §25), användarens källor lästa i 0550, beslut 14 (e) i 0551.
         *Byggt i 0552*: de Willigens nollsänka på cellens pool, delad
         efter rotlängden, plus massflödet. Massan +14–35 %, poolen −30 till
-        −96 %, och behovet binder, inte rotlängden (floran 10.12). Kvar:
-        `uptake_capacity` och `uptake_rate_per_area` bort i en egen
-        ändring;
+        −96 %, och behovet binder, inte rotlängden (floran 10.12).
+        `uptake_capacity` och `uptake_rate_per_area` strukna i 0553
+        (locus 33 neutralt). Rötternas punkt 5 är klar;
      6. *öppen punkt (0550):* stressen exp(b Ψ_p) verkar i källorna på
         Medlyns g1, inte direkt på transpirationen som i 0547, så modellen
         stryper hårdare än källan. Det kräver en ledningsmodell med

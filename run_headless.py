@@ -1065,8 +1065,6 @@ def parse_args() -> argparse.Namespace:
                     help="WorldParams.nutrient_input, per cell och månad")
     ap.add_argument("--nutrient-loss-frac", type=float, default=None,
                     help="WorldParams.nutrient_loss_frac, andel som lämnar systemet vid nedbrytning")
-    ap.add_argument("--uptake-rate", type=float, default=None,
-                    help="WorldParams.uptake_rate_per_area, kg näring per månad och areaenhet")
     ap.add_argument("--serve", type=int, default=0,
                     help="sänd bildrutor till viewerklienter på denna port (0 = av)")
     ap.add_argument("--serve-host", type=str, default="127.0.0.1",
@@ -1180,7 +1178,6 @@ def build_population(a: argparse.Namespace, seed: int, hub=None) -> Population:
         (a.detritus_structure_init, "detritus_structure_init"),
         (a.nutrient_input, "nutrient_input"),
         (a.nutrient_loss_frac, "nutrient_loss_frac"),
-        (a.uptake_rate, "uptake_rate_per_area"),
     ):
         if cli is not None:
             wp_over[name] = float(cli)

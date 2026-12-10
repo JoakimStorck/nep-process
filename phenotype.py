@@ -145,10 +145,11 @@ _T_DISPERSAL       = 31
 _T_STRUCTURE       = 32
 
 # Näringsupptagets effektivitet. Eget locus, inte härlett ur autotrofin.
-# Att vara växt och att vara effektiv på näringsupptag är olika egenskaper:
-# autotrofin initieras högt för att göra flora till flora, vilket lämnade
-# upptaget klustrat i övre änden av sin skala med bara 18 % av intervallet
-# utnyttjat — selektionen hade nästan ingenting att gripa i.
+# Neutralt locus sedan 0553. Det bar näringsupptagets effektivitet
+# (`uptake_capacity`), som skalade rotareans tak; sedan 0552 sätter
+# rötternas längd och vattnet upptaget (beslut 14), och egenskapen har
+# ingen läsare. Locuset står kvar, initierat som förut, så att genomets
+# layout och såddens slumptal är oförändrade.
 _T_UPTAKE          = 33
 
 # Reservkapacitet: hur mycket energi organismen kan bära som mobiliserbar
@@ -751,10 +752,6 @@ def structure_from_traits(traits: np.ndarray | None, default: float = 0.0) -> fl
     return trait_unit(traits, _T_STRUCTURE, default=default)
 
 
-def uptake_from_traits(traits: np.ndarray | None, default: float = 0.0) -> float:
-    return trait_unit(traits, _T_UPTAKE, default=default)
-
-
 # ---------------------------------------------------------------------------
 # Strukturandel — gemensam för alla organismer
 # ---------------------------------------------------------------------------
@@ -1245,8 +1242,8 @@ def assimilated_fraction(structure: float, diet_eff: float) -> float:
 # höjd (`SKOTT_HOJD_INIT_FLORA`).
 STRUCTURE_INIT_FAUNA = (0.05, 0.45)
 
-# Upptagslocus initieras brett, så att selektionen har något att gripa i från
-# start i stället för att först behöva vänta ut mutationen.
+# Det neutrala locus 33 (`_T_UPTAKE`, neutralt sedan 0553) initieras som när
+# det bar upptaget, så att såddens slumptal är oförändrade.
 UPTAKE_INIT = (0.05, 0.95)
 
 
@@ -1636,9 +1633,6 @@ class FloraRanges:
     temp_width_min: float = 4.0
     temp_width_max: float = 18.0
 
-    uptake_capacity_min: float = 0.25
-    uptake_capacity_max: float = 1.0
-
 
 # ---------------------------------------------------------------------------
 # Fröet: storlek, apparat och etablering
@@ -1893,15 +1887,6 @@ def flora_temp_width(traits: np.ndarray | None, R: FloraRanges = FloraRanges()) 
     return _lerp(R.temp_width_min, R.temp_width_max, temp_width_from_traits(traits, default=0.5))
 
 
-def flora_uptake_capacity(traits: np.ndarray | None, R: FloraRanges = FloraRanges()) -> float:
-    """Näringsupptagets effektivitet, ur eget locus."""
-    return _lerp(
-        R.uptake_capacity_min,
-        R.uptake_capacity_max,
-        uptake_from_traits(traits, default=0.5),
-    )
-
-
 def flora_repro_capacity(traits: np.ndarray | None) -> float:
     """
     sexual_mode nära 0 ger asexuell flora med hög lokal reproduktionsbenägenhet.
@@ -1988,8 +1973,6 @@ def flora_fenotyp_batch(
                                  _trait_unit_cols(t, _T_TEMP_WIDTH, 0.5)),
         "apparatus": APPARATUS_MAX * _trait_unit_cols(t, _T_DISPERSAL, 0.5),
         "seed_mass": np.exp(lo + (hi - lo) * seed_u),
-        "uptake_capacity": _lerp_cols(R.uptake_capacity_min, R.uptake_capacity_max,
-                                      _trait_unit_cols(t, _T_UPTAKE, 0.5)),
         "repro_capacity": np.maximum(0.0, 1.0 - sexual),
         "buoyancy": np.clip(1.0 - np.abs(rho - 1.0) / DENSITY_DEV_REF, 0.0, 1.0),
         **dict(zip(("blom_dsd", "blom_troskel", "blom_fonster"), flora_blom_cols(t))),

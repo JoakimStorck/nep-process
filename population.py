@@ -89,7 +89,6 @@ from phenotype import (
     flora_repro_capacity,
     flora_temp_opt,
     flora_temp_width,
-    flora_uptake_capacity,
     buoyancy_from_structure,
     nutrient_content,
     nutrient_content_array,
@@ -2635,7 +2634,6 @@ class Population:
         st.flora_seed_mass[slots] = ph["seed_mass"].astype(np.float32)
         self._blomningens_start(slots, _c, ph["blom_dsd"], ph["blom_troskel"],
                                 ph["blom_fonster"])
-        st.uptake_capacity[slots] = ph["uptake_capacity"].astype(np.float32)
         st.growth_capacity[slots] = np.float32(0.0)
         st.dispersal_capacity[slots] = appar
         st.mobility[slots] = np.float32(0.0)
@@ -2750,7 +2748,6 @@ class Population:
                                 *_ph.flora_blom_cols(np.asarray(traits)[None, :]))
         
         # Härled enkla store-kapaciteter från traits istället för hårdkodade 1.0/0.0
-        self.store.uptake_capacity[slot] = np.float32(flora_uptake_capacity(traits))
         # growth_capacity har ingen läsare och sedan tillväxten blev
         # inkomstbegränsad inte heller något locus. Den hör till Steg 6b, där
         # kapacitetsfälten får läsare och kostnader.

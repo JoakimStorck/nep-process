@@ -350,7 +350,6 @@ class OrganismStore:
     traits: np.ndarray = field(init=False)
 
     # Subsystemkapaciteter (fas 2: ännu skrivna från agentfenotyp)
-    uptake_capacity: np.ndarray = field(init=False)
     growth_capacity: np.ndarray = field(init=False)
     dispersal_capacity: np.ndarray = field(init=False)
     mobility: np.ndarray = field(init=False)
@@ -464,7 +463,6 @@ class OrganismStore:
         self.genome_idx = np.full(cap, -1, dtype=np.int32)
         self.traits = np.zeros((cap, int(self.n_traits)), dtype=np.float32)
 
-        self.uptake_capacity = np.zeros(cap, dtype=np.float32)
         self.growth_capacity = np.zeros(cap, dtype=np.float32)
         self.dispersal_capacity = np.zeros(cap, dtype=np.float32)
         self.mobility = np.zeros(cap, dtype=np.float32)
@@ -719,7 +717,6 @@ class OrganismStore:
         self.genome_idx[slot] = slot
     
         ph = a.pheno
-        self.uptake_capacity[slot] = 0.0
         self.growth_capacity[slot] = 0.0
         self.dispersal_capacity[slot] = 0.0
     
@@ -780,7 +777,6 @@ class OrganismStore:
         self.gest_E_J[slot] = np.float32(0.0)
         self.gest_M_target[slot] = np.float32(0.0)
 
-        self.uptake_capacity[slot] = 0.0
         self.growth_capacity[slot] = 0.0
         self.dispersal_capacity[slot] = 0.0
         self.mobility[slot] = 0.0

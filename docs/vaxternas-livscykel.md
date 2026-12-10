@@ -724,7 +724,7 @@ _T_DISPERSAL       apparatandel            0–0,5                 avstånd / f�
 _T_GROWTH          repro_alloc             0–0,9                 frön nu / reserv, tillväxt
 _T_MATURITY        mognadsandel            0,01–0,50             — (se 8)
 _T_ADULT_MASS      vuxenmassa              0,25–4 · B_K          — (se 8)
-_T_UPTAKE          uptake_capacity         0,25–1                upptag / ingen kostnad
+_T_UPTAKE          neutralt sedan 0553     —                     — (bar uptake_capacity)
 _T_TEMP_OPT        T_opt                   −5–35 °C              årstiden
 _T_TEMP_WIDTH      T_bredd                 4–18 °C               ingen kostnad
 _T_SEXUAL_MODE     repro_capacity = 1 − u  —                     bara kostnad
@@ -3970,7 +3970,8 @@ summan av två delar, och upptaget är högst behovet:
 
 Det ersätter rotareans andel och tak i 3.3 och 3.4 för näringen.
 Rotarean står kvar som anspråk på marken för bilden. `uptake_capacity`
-stryks i en egen ändring efter bygget.
+stryks i en egen ändring efter bygget; *struket i 0553*, och locus 33 är
+neutralt.
 
 #### Bygget av beslut 14 — *Byggt* (10 december, 0552)
 
@@ -4016,6 +4017,12 @@ medel över år 5–10 mot c634f01 (samma kod som 0547):
 - **Färre plantor och tyngre plantor** i de fuktiga klimaten. Det har
   inte analyserats närmare.
 - **Körtiden** är oförändrad (676–873 s per tio år mot 707–855).
+
+**Strykningen (0553).** `uptake_capacity` (fältet i store, fenotypen,
+`FloraRanges`) och `uptake_rate_per_area` med flaggan `--uptake-rate` är
+borta, likaså kalibreringens kolumner för dem. Locus 33 (`_T_UPTAKE`)
+står kvar, initierat som förut, men utan läsare. Då är genomets layout
+och såddens slumptal oförändrade, och banan är bitlik med 0552.
 
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den
