@@ -26,6 +26,11 @@ meddelande går som ett binärt WebSocket-meddelande och kommandona som text, oc
 varje annan `GET` serveras som en fil ur `web/`. Allt med standardbiblioteket:
 handskakningen är en SHA-1 och några rader.
 
+Skärmbilderna (0554): sidan skickar `POST /bild` med bilden som PNG och
+vyns läge, och servern sparar den med körningens och modellens uppgifter
+(`ViewerServer.bilder`, satt av körningen). Metadatan står både i PNG-filen
+(iTXt) och i en JSON-fil bredvid.
+
 Servern binder till 127.0.0.1 som förval. Det är inte en begränsning utan
 en säkerhetsposition: nå den utifrån med en SSH-tunnel
 
@@ -40,6 +45,7 @@ kan se världen.
 from __future__ import annotations
 
 import base64
+import datetime
 import hashlib
 import json
 import os
@@ -47,6 +53,7 @@ import socket
 import struct
 import threading
 import time
+import zlib
 from urllib.parse import parse_qs, urlsplit
 
 from viewframe import (PROTOCOL_VERSION, TileGeneration, ViewFrame, pack,
@@ -196,6 +203,11 @@ class ViewerServer:
         self.planet = None
         self._planet_bytes: bytes | None = None
         self._planet_lock = threading.Lock()
+        # Skärmbilderna (0554): `{"katalog": ..., "korning": {...}, "modell":
+        # {...}}`, satt av körningen. None = sidan får 404 på `POST /bild`.
+        # Katalogen skapas vid första bilden.
+        self.bilder: dict | None = None
+        self._bild_lock = threading.Lock()
 
         self._srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -469,7 +481,7 @@ class ViewerServer:
         try:
             sock.settimeout(5.0)
             first, rest = self._read_until(sock, b"\n")
-            if first.startswith(b"GET "):
+            if first.startswith(b"GET ") or first.startswith(b"POST "):
                 head, rest = self._read_until(sock, b"\r\n\r\n", first + b"\n" + rest)
                 self._http(sock, addr, head.decode("latin-1"), rest)
                 return
@@ -499,6 +511,7 @@ class ViewerServer:
         """En HTTP-förfrågan: uppgradering till WebSocket, eller en fil ur `web/`."""
         lines = head.split("\r\n")
         parts = lines[0].split(" ")
+        metod = parts[0]
         target = parts[1] if len(parts) > 1 else "/"
         hdr = {}
         for ln in lines[1:]:
@@ -506,6 +519,12 @@ class ViewerServer:
                 k, v = ln.split(":", 1)
                 hdr[k.strip().lower()] = v.strip()
         url = urlsplit(target)
+        if metod == "POST":
+            if url.path == "/bild":
+                self._ta_emot_bild(sock, hdr, rest)
+            else:
+                self._http_reply(sock, 404, b"finns inte\n")
+            return
         if url.path == "/ws":
             key = hdr.get("sec-websocket-key", "")
             if "websocket" not in hdr.get("upgrade", "").lower() or not key:
@@ -563,6 +582,116 @@ class ViewerServer:
             body = fh.read()
         mime = _MIME.get(os.path.splitext(full)[1].lower(), "application/octet-stream")
         self._http_reply(sock, 200, body, mime)
+
+    # Största bild som tas emot: en 8K-skärm i PNG är omkring 60 MB i base64.
+    BILD_MAX_BYTE = 128 * 1024 * 1024
+
+    def _ta_emot_bild(self, sock: socket.socket, hdr: dict, rest: bytes) -> None:
+        """
+        En skärmbild från sidan (0554): JSON med `png` (base64) och `vy`
+        (sidans läge). Sparas av `_spara_bild`; svaret är JSON med filens väg.
+        """
+        if self.bilder is None:
+            self._http_reply(sock, 404, b"skarmbilder ar avstangda i den har korningen\n")
+            return
+        try:
+            n = int(hdr.get("content-length", "0"))
+        except ValueError:
+            n = 0
+        if n <= 0 or n > self.BILD_MAX_BYTE:
+            self._http_reply(sock, 400, b"Content-Length saknas eller ar for stor\n")
+            return
+        sock.settimeout(60.0)
+        body = bytearray(rest)
+        while len(body) < n:
+            chunk = sock.recv(min(1 << 20, n - len(body)))
+            if not chunk:
+                raise ConnectionError("sidan stängde under bilden")
+            body += chunk
+        try:
+            d = json.loads(bytes(body[:n]).decode("utf-8"))
+            png = base64.b64decode(d["png"])
+            if not png.startswith(b"\x89PNG\r\n\x1a\n") or png[-8:-4] != b"IEND":
+                raise ValueError("inte en PNG")
+            fil = self._spara_bild(png, d.get("vy") or {})
+        except Exception as exc:
+            self._http_reply(sock, 400, f"bilden kunde inte sparas: {exc}\n".encode("utf-8"))
+            return
+        self._log(f"bild sparad: {fil}")
+        self._http_reply(sock, 200, json.dumps({"ok": True, "fil": fil}).encode("utf-8"),
+                         "application/json")
+
+    def bildens_metadata(self, vy: dict, nu: datetime.datetime) -> dict:
+        """
+        Metadatan för en skärmbild (0554). Tiden i modellen är den bildruta
+        sidan visade (`vy.sim`), i månader sedan start; dygnen räknas med
+        `world.DYGN`. Den verkliga tiden är serverns klocka när bilden kom.
+        """
+        from world import DYGN
+        sim = vy.get("sim") or {}
+        t = float(sim.get("t", float("nan")))
+        tid = {"t_manader": t, "tick": sim.get("tick")}
+        if t == t:
+            ar, rest = divmod(t, 12.0)
+            man = int(rest)
+            dygn = (rest - man) / DYGN
+            tid.update(ar=int(ar) + 1, manad=man + 1, dag=int(dygn) + 1,
+                       dygn_sedan_start=t / DYGN,
+                       text=f"år {int(ar) + 1}, månad {man + 1}, dag {int(dygn) + 1} sedan start "
+                            f"(t = {t:.4f} månader)")
+        b = self.bilder or {}
+        return {
+            "simulerad_tid": tid,
+            "verklig_tid": nu.isoformat(timespec="seconds"),
+            "korning": b.get("korning", {}),
+            "modell": b.get("modell", {}),
+            "vy": {k: v for k, v in vy.items() if k != "sim"},
+        }
+
+    @staticmethod
+    def _png_med_text(png: bytes, falt: dict) -> bytes:
+        """PNG med iTXt-block (UTF-8, okomprimerat) före IEND."""
+        def chunk(typ: bytes, data: bytes) -> bytes:
+            return (struct.pack("!I", len(data)) + typ + data
+                    + struct.pack("!I", zlib.crc32(typ + data) & 0xFFFFFFFF))
+        extra = b"".join(
+            chunk(b"iTXt", k.encode("latin-1") + b"\x00\x00\x00\x00\x00" + v.encode("utf-8"))
+            for k, v in falt.items())
+        return png[:-12] + extra + png[-12:]
+
+    def _spara_bild(self, png: bytes, vy: dict) -> str:
+        nu = datetime.datetime.now()
+        meta = self.bildens_metadata(vy, nu)
+        tid = meta["simulerad_tid"]
+        namn = str(meta["korning"].get("scenario_namn", "korning"))
+        stam = (f"{namn}_ar{tid.get('ar', 0):03d}-m{tid.get('manad', 0):02d}"
+                f"-d{tid.get('dag', 0):02d}_{nu:%Y%m%d-%H%M%S}")
+        text = json.dumps(meta, ensure_ascii=False, indent=1)
+        beskr = (f"{namn}, frö {meta['korning'].get('fro', '?')}: {tid.get('text', '')}; "
+                 f"modellen {meta['modell'].get('kort', '?')}"
+                 f"{'' if meta['modell'].get('ren', True) else ' med ändringar'}"
+                 f" ({meta['modell'].get('senaste_patch', '?')}); "
+                 f"tagen {meta['verklig_tid']}")
+        png = self._png_med_text(png, {
+            "Title": f"nep-process: {namn}",
+            "Description": beskr,
+            "Creation Time": meta["verklig_tid"],
+            "Software": "nep-process webbklienten (viewer_server.py)",
+            "nep-process": text,
+        })
+        with self._bild_lock:
+            kat = str(self.bilder["katalog"])
+            os.makedirs(kat, exist_ok=True)
+            fil = os.path.join(kat, stam + ".png")
+            i = 2
+            while os.path.exists(fil):
+                fil = os.path.join(kat, f"{stam}-{i}.png")
+                i += 1
+            with open(fil, "wb") as fh:
+                fh.write(png)
+            with open(fil[:-4] + ".json", "w", encoding="utf-8") as fh:
+                fh.write(text + "\n")
+        return fil
 
     @staticmethod
     def _http_reply(sock: socket.socket, status: int, body: bytes,

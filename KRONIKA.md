@@ -2979,6 +2979,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0551~~ | beslut 14: näringens upptag är plantans rotlängdsandel av de Willigens diffusion plus massflödet (Fisher 2010 ekv. 2a), högst behovet; uptake_capacity stryks efter bygget | P13, beslut | **klart**, se nedan |
 | ~~0552~~ | näringens upptag ur rotlängden och vattnet (beslut 14): de Willigens nollsänka plus massflödet; rotareans tak borta, massan +14–35 %, poolen −30 till −96 % | P13, dynamik | **klart**, se nedan |
 | ~~0553~~ | uptake_capacity och uptake_rate_per_area strukna efter 0552; locus 33 neutralt, banan bitlik | P13, städning | **klart**, se nedan |
+| ~~0554~~ | skärmbilder ur webbklienten (B): sparas per körning under runs/bilder/ med körningen, simulerad och verklig tid och modellens version i PNG och JSON | P9, bilden | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3206,6 +3207,26 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Skärmbilder ur webbklienten (0554)
+
+Användaren bad om skärmbilder ur viewern, sparade i en lämplig mapp och
+märkta med körningen, tidpunkten (simulerad och verklig) och modellens
+version (bilden 20).
+- **B** sparar vyn, landskapet eller planeten, med markörerna om de är
+  på. HUD:en ritas inte in men följer med som text.
+- **Sidan** skickar bilden med `POST /bild`. **Servern** sparar den i
+  `runs/bilder/<scenario>-fro<frö>-<start>/` (`--bild-dir` väljer en
+  annan katalog).
+- **Metadatan** står i PNG-filen (iTXt) och i en JSON-fil bredvid:
+  - den simulerade tiden (t, tick, år, månad och dag sedan start);
+  - den verkliga tiden;
+  - körningen (scenario, frö, kommando, start);
+  - modellens version (commit, gren, senaste patch, ändrade filer);
+  - kamerans läge, HUD:ens rader och konventionerna.
+
+Prövat med `webbprov.py` i Firefox utan fönster, i landskapet och från
+rymden. Rökprovet är bitlikt med 0553.
 
 ### uptake_capacity struken (0553)
 

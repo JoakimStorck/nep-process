@@ -1522,3 +1522,50 @@ avkodas, alla fyra lagren ritas, nattsidan är mörk, och en bild om 2 000 ×
 2 000 punkter tas ur ritytan. Bildtiden på grafikkortet är inte mätt.
 Strålningen per bildpunkt är 32 steg genom luften, samma storleksordning
 som luftperspektivet över regionen.
+
+## 20. Skärmbilderna — *Byggt* (0554)
+
+Användaren bad 10 december om skärmbilder ur viewern. De ska sparas i en
+lämplig mapp och bära uppgifter om körningen, den simulerade och den
+verkliga tiden och modellens version.
+
+**B** i webbklienten sparar det som syns, i landskapet eller från rymden.
+Markörerna följer med om de är på. HUD:en och konventionerna är text i
+sidan och ritas inte in. Med H blir skärmen likadan som bilden. Texten
+sparas i stället som metadata, rad för rad, som den stod på skärmen.
+
+**Vägen.**
+- Sidan lägger ritytan och markörernas yta i en duk och skickar den som
+  PNG med `POST /bild`, tillsammans med vyns läge (`web/js/bild.js`).
+- Servern lägger till körningens och modellens uppgifter och sparar
+  (`ViewerServer._spara_bild`). I HUD:en står var filen hamnade.
+- Simuleringen rörs inte, och banan är bitlik.
+
+**Mappen.** En per körning:
+`runs/bilder/<scenario>-fro<frö>-<start ÅÅÅÅMMDD-TTMMSS>/`. Den skapas vid
+första bilden, och `--bild-dir` väljer en annan. Filerna heter
+`<scenario>_ar<år>-m<månad>-d<dag>_<verklig tid>.png`, efter den simulerade
+tiden och den verkliga. En JSON-fil med samma namn står bredvid.
+
+**Metadatan** står både i PNG-filen och i JSON-filen. I PNG-filen ligger
+den som iTXt-block: `Title`, `Description` på en rad, `Creation Time` och
+hela posten under `nep-process`.
+- `simulerad_tid`: t i månader, ticket, och år, månad och dag sedan start
+  (en månad = 1/12 år, dygnen ur `world.DYGN`). Tiden är den bildruta
+  sidan visade.
+- `verklig_tid`: serverns klocka när bilden kom.
+- `korning`: scenariots namn och fil, fröet, starttiden, hela kommandot och
+  processens id.
+- `modell`: commit, gren, senaste patchnummer ur git-loggen, commitens
+  ämnesrad, och om trädet hade oincheckade ändringar, med filerna. Den läses
+  när körningen startar, så den beskriver koden som körs.
+- `vy`: landskapet eller planeten. I landskapet kamerans läge (x, y, z i
+  meter, yaw och pitch i radianer, flygläget, djuret den följer), på
+  planeten latitud, longitud och vyns konvention. Dessutom solens klocka
+  (konvention), om markörerna ritades, HUD:ens rader, konventionerna och
+  bildens storlek i bildpunkter.
+
+**Prövat** (10 december, `oppen6`, Firefox utan fönster med
+`webbprov.py`): en bild i landskapet med markörerna och en från rymden.
+Metadatan läses ur PNG-filen med PIL. Rökprovet är bitlikt med 0553.
+

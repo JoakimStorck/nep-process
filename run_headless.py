@@ -1073,6 +1073,9 @@ def parse_args() -> argparse.Namespace:
                     help="låt anslutna viewers pausa körningen")
     ap.add_argument("--serve-fps", type=float, default=10.0,
                     help="högsta antal bildrutor per sekund att packa")
+    ap.add_argument("--bild-dir", type=str, default=None,
+                    help="katalog för viewerns skärmbilder (B i webbklienten); förval "
+                         "runs/bilder/<scenario>-fro<frö>-<start> i repot (0554)")
     ap.add_argument("--serve-selftest", action="store_true",
                     help="skicka en Adler-32 per array och rutblock, så att klienten "
                          "kan visa att avkodningen stämmer (docs/bilden.md 18)")
@@ -1877,6 +1880,9 @@ def _run_loop(a: argparse.Namespace, seed: int, pop: Population,
             import planetkarta
             _pk = (_sc_pl.terrain, float(_sc_pl.varld.latitud), float(_sc_pl.varld.longitud))
             server.planet = lambda: planetkarta.webbpaket(*_pk)
+        # Skärmbilderna (0554): körningens och modellens uppgifter följer med
+        # varje bild, och katalogen är en per körning.
+        server.bilder = _bildernas_uppgifter(a)
 
     snapshot_every = max(0, int(a.snapshot_every))
     _snap = {"viewer": None, "pygame": None}
@@ -2319,6 +2325,54 @@ def verify_flora_growth(a: argparse.Namespace, seed: int, ticks: int) -> int:
             bad += 1
         print(f"  {name:<24} {ab:12.3e} {rel:12.3e}{flag}")
     return 1 if bad else 0
+
+
+def _modellversion() -> dict:
+    """
+    Modellens version när körningen startade (0554): commit, gren, senaste
+    patchnummer ur git-loggen och de incheckade filer som är ändrade i
+    trädet. Tomt där git inte svarar.
+    """
+    import re
+    import subprocess
+    rot = os.path.dirname(os.path.abspath(__file__))
+
+    def git(*args: str) -> str:
+        # Bara radslut tas bort: statusraderna börjar med ett mellanslag.
+        try:
+            return subprocess.run(["git", *args], cwd=rot, capture_output=True,
+                                  text=True, timeout=10).stdout.rstrip("\n")
+        except Exception:
+            return ""
+
+    commit = git("rev-parse", "HEAD")
+    patch = ""
+    for rad in git("log", "--format=%s", "-n", "400").splitlines():
+        m = re.match(r"(0\d{3}):", rad)
+        if m:
+            patch = m.group(1)
+            break
+    andrade = [r[3:] for r in git("status", "--porcelain", "--untracked-files=no").splitlines()]
+    return {"commit": commit, "kort": commit[:7], "gren": git("rev-parse", "--abbrev-ref", "HEAD"),
+            "senaste_patch": patch, "amne": git("log", "-1", "--format=%s"),
+            "ren": not andrade, "andrade_filer": andrade}
+
+
+def _bildernas_uppgifter(a: argparse.Namespace) -> dict:
+    """Körningens uppgifter för viewerns skärmbilder (0554, docs/bilden.md)."""
+    import datetime
+    start = datetime.datetime.now()
+    sc = getattr(a, "_scenario", None)
+    namn = str(sc.namn) if sc is not None else "utan-scenario"
+    kat = a.bild_dir or os.path.join(os.path.dirname(os.path.abspath(__file__)), "runs", "bilder",
+                                     f"{namn}-fro{int(a.seed)}-{start:%Y%m%d-%H%M%S}")
+    return {
+        "katalog": kat,
+        "korning": {"scenario_namn": namn, "scenario": a.scenario, "fro": int(a.seed),
+                    "start": start.isoformat(timespec="seconds"), "kommando": sys.argv,
+                    "pid": os.getpid()},
+        "modell": _modellversion(),
+    }
 
 
 def main() -> int:

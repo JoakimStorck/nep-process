@@ -8,6 +8,7 @@
 
 import * as THREE from "three";
 import { Anslutning } from "./anslutning.js";
+import { taBild } from "./bild.js";
 import { Atmosfar, SIKT_KM } from "./atmosfar.js";
 import { Djur } from "./djur.js";
 import { Flora, MELLAN_M, NARA_M } from "./flora.js";
@@ -121,6 +122,39 @@ function franPlaneten() {
   if (k) kamera.set({ ...k, y: Math.min(k.y, 0.8 * AUTO_KM * 1000) });
   state.konventioner.delete("planeten");
 }
+// Skärmbilden (0554): B sparar vyn hos servern, med vyns läge som metadata.
+let bildPagar = false;
+async function sparaBild() {
+  if (bildPagar) return;
+  bildPagar = true;
+  const fr = state.frame, k = kamera.state;
+  const medMarkorer = markorer.pa && !planet.aktiv;
+  const vyLage = {
+    sim: fr ? { t: fr.scalars.t, tick: fr.scalars.tick } : {},
+    vy: planet.aktiv ? "planeten" : "landskapet",
+    kamera: planet.aktiv
+      ? { lat_grader: planet.lat * 180 / Math.PI, lon_grader: planet.lon * 180 / Math.PI,
+          konvention: planet.konvention() }
+      : { x: k.x, y: k.y, z: k.z, yaw: k.yaw, pitch: k.pitch, flyger: k.fly,
+          foljer_djur: kamera.foljer ? kamera.foljer.id : null },
+    sol_klockan: state.klocka,
+    markorer: medMarkorer,
+    hud: hudEl.textContent.split("\n"),
+    konventioner: Object.fromEntries(state.konventioner),
+  };
+  const fore = state.status;
+  try {
+    const fil = await taBild({ vy: canvas, markor: medMarkorer ? markorEl : null, vyLage });
+    state.status = `bild sparad: ${fil}`;
+  } catch (err) {
+    state.status = `bilden sparades inte: ${err.message}`;
+  } finally {
+    bildPagar = false;
+    setTimeout(() => { if (state.status.startsWith("bild")) state.status = fore; }, 6000);
+  }
+}
+state.sparaBild = sparaBild;
+
 function textensSynlighet() {
   for (const el of [hudEl, konvEl, testEl]) el.style.display = state.utanText ? "none" : "";
 }
@@ -260,6 +294,8 @@ function begarRutor(nu = false) {
 }
 
 document.addEventListener("keydown", (e) => {
+  // Skärmbilden (0554), i båda vyerna.
+  if (e.code === "KeyB") { if (!e.repeat) sparaBild(); return; }
   // Planeten från rymden och tillbaka (0526).
   if (e.code === "KeyP") { if (planet.aktiv) franPlaneten(); else tillPlaneten(false); return; }
   // Texten på och av, för en bild (H, 0526); konventionerna står då i bildtexten.
@@ -352,7 +388,7 @@ function hud(now) {
     ? `ser med djur ${kamera.foljer.id}  öga x=${f(k.x, 0)} z=${f(k.z, 0)} y=${f(k.y, 1)} m   [mus: blicken  V: tillbaka till kameran]`
     : `kamera x=${f(k.x, 0)} z=${f(k.z, 0)} y=${f(k.y, 0)} m  ${k.fly ? "flyger" : "går"}`
       + `  fart ${f(k.speed, 0)} m/s`)
-    + `  plantor ${flora.antal} nära, ${flora.antalMellan} längre bort   [klick: mus, eller välj djuret vid siktet  WASD  mellanslag/C  G  hjul  [ ] klockan  N nätet  M djuren  P planeten  H texten]`;
+    + `  plantor ${flora.antal} nära, ${flora.antalMellan} längre bort   [klick: mus, eller välj djuret vid siktet  WASD  mellanslag/C  G  hjul  [ ] klockan  N nätet  M djuren  P planeten  H texten  B bild]`;
   const s = state.sol;
   const solrad = s ? `sol kl ${f(state.klocka, 1)} (konvention): höjd ${f(s.hojd * 180 / Math.PI, 1)}°  `
     + `dagslängd ${f(s.dagslangd, 1)} h  solsken ${f(100 * s.nN, 0)} % (visas, används inte)` : "";
