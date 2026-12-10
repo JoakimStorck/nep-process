@@ -582,6 +582,11 @@ I ordning:
    4. Kronans bas ur kompensationspunkten (10.3). *Beslut 3 december:* eget
       fält (a). *Väntar på tätheten:* i dag når bara 0,05 % av cellerna
       kompensationspunkten (10.11b).
+   5. **Träden** (användaren 10 december, 0555): de ska in i modellen,
+      men senare. Ved som byggs upp och står kvar, och höjd som växer med
+      åldern. Vuxenmassan behöver då kunna nå ton i stället för 44 kg
+      (floran 10.11, "Träden ska in i modellen"). Källpass först, bland
+      annat Iwasa m.fl. 1985, sedan förslag och beslut.
 6. **Betet når bara upp till djurets höjd** (10.1 steg 4,
    `docs/synens-axlar.md` §10b *Räckvidden uppåt*, `z_r` i
    `docs/djurens-anatomi.md` 3). *Mätt 4 december:*

@@ -2370,6 +2370,20 @@ Det är så gräs, buske och träd kan uppstå utan artgräns (11), som punkter
 längs axlarna höjd, bladekonomi och fröstorlek (Westobys LHS-schema 1998).
 Bilden visar sedan livsformen som ett utfall av dragen.
 
+**Träden ska in i modellen** (användaren 10 december, 0555), men senare.
+Det var viewern som visade att de saknas. Med 0344:s skott kan inga träd
+uppstå:
+- **Höjden växer inte med åldern.** Skottets höjd är ärftlig och sätts
+  vid födseln, och plantan växer genom fler skott av samma höjd. Ett träd
+  bygger ved som står kvar och växer på höjden i decennier.
+- **Massan har ett tak.** Den största vuxna plantan väger 4 · B_K = 44 kg,
+  och ett skott på 10 m väger 46,5 kg. Ett träd väger ton.
+
+Den högsta plantan i 150 år var 1,9 m (0507). Arbetet står i TODO P6
+punkt 5.5. Det börjar med ett källpass om vedens uppbyggnad och höjdens
+tillväxt med åldern, bland annat Iwasa m.fl. 1985, som saknas. Därefter
+kommer ett förslag till beslut.
+
 **Ordning:**
 
 1. Läs talen ur källorna: `E` för örtstjälkar och ved, och säkerhetsfaktorn.

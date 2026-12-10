@@ -2980,6 +2980,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0552~~ | näringens upptag ur rotlängden och vattnet (beslut 14): de Willigens nollsänka plus massflödet; rotareans tak borta, massan +14–35 %, poolen −30 till −96 % | P13, dynamik | **klart**, se nedan |
 | ~~0553~~ | uptake_capacity och uptake_rate_per_area strukna efter 0552; locus 33 neutralt, banan bitlik | P13, städning | **klart**, se nedan |
 | ~~0554~~ | skärmbilder ur webbklienten (B): sparas per körning under runs/bilder/ med körningen, simulerad och verklig tid och modellens version i PNG och JSON | P9, bilden | **klart**, se nedan |
+| ~~0555~~ | träden ska in i modellen senare (användaren): en öppen punkt i P6 och floran 10.11 | P6, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3123,6 +3124,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | invandrarna svälter oftare än de födda: 55 % av svältdöden mot 43 % av de levande, efter median 2,8 månader i världen, fast de kommer in med full reserv och utan hunger | världen, P5 | **öppen**, mätt natten 6 december (`runs/takter/vemsvalter.py`) |
 | — | regnets årstid följer inte latituden: CRU:s medianprofil med topp i juni gäller vid både 30° och 45° (J2, 0495), så vid 30° faller regnet när avdunstningen är störst och rotzonen laddas nästan aldrig (0508); vilket klimat vid 30° som avses är inte valt | geologin, P7 | **öppen** — se `docs/geologin-och-vattnet.md` 3 |
 | — | stressen exp(b Ψ_p) verkar i källorna (Zhou 2013, De Kauwe 2015) på Medlyns g1, men 0547 lägger den direkt på transpirationen och stryper därför hårdare än källan; kräver en ledningsmodell med ångtrycksbristen | P13, floran 10.12 | **öppen**, funnen i 0550 |
+| — | träd saknas: skottets höjd är ärftlig och växer inte med åldern, och vuxenmassan är högst 44 kg; ved och höjdtillväxt behövs (källpass, förslag, beslut) | P6, floran 10.11 | **öppen**, skriven i 0555 |
 | ~~—~~ | häckningsfasens anlag (`pheno.breed_phase`) verkar aldrig: `_breed_phase_real` har förvalet −1,0 sedan 264bf39 och sätts aldrig vid födseln, trots kommentaren, så säsongsgrinden räknar med fasen −1 (≡ 0) tills flockens dragning flyttar den, och dragningen utgår också från −1 | reproduktionen, P5 | **rättat i 0461** — funnen i 0460 |
 
 
@@ -3207,6 +3209,21 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Träden ska in i modellen senare (0555)
+
+I viewern syntes inga träd, och användaren frågade varför. Svaret ur
+floran 10.11 och koden:
+- **Höjden växer inte med åldern.** Skottets höjd är ärftlig (0344), och
+  plantan växer genom fler skott av samma höjd.
+- **Massan har ett tak.** Den största vuxna plantan väger 44 kg, och ett
+  skott på 10 m väger 46,5 kg.
+- **Grundarna står på 0,2–1,6 m**, och mutationen når knappt högre. Den
+  högsta plantan i 150 år var 1,9 m (0507).
+- **Höjden är dyr:** vid 5 m är 97 % av skottet stöd.
+
+Användaren beslöt att träden ska in i modellen, men senare. Punkten står i
+TODO P6 punkt 5.5 och floran 10.11, och arbetet börjar med ett källpass.
 
 ### Skärmbilder ur webbklienten (0554)
 
