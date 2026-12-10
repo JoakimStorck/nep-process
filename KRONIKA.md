@@ -2968,6 +2968,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0540~~ | 12 (a) steg 2: rötterna i sidled, en skiva LR/3 kring plantan delad på cellerna efter cirkelsegment (hörnen med provpunkter); en post per planta och cell i markpassets utdrag; 1,7–1,9 % av rotlängden i grannceller, massan inom ±0,5 % av 0539; +46 % tid i floran ensam | P13, dynamik | **klart**, se nedan |
 | ~~0541~~ | källpasset för stressen ur plantans Ψ: de stora sammanställningarna gäller bladets Ψ mitt på dagen, gryningens Ψ har bara vedväxtkällor (Lu, Bréda, Zhou, De Kauwe), gräsen saknar mätt Ψ50; beslut 13 framlagt med förslaget exp(b Ψ_p), b = 0,82; steg 3 och 4 byggs ihop | P13, källor | **klart**, se nedan |
 | ~~0542~~ | beslut (a): tektoniken är en process som körs en gång per frö, innan tiden börjar; Cortial 2019, Viitanen 2012 och Parsons & Sclater 1977 lästa (havsbottnens djup ur åldern, ekv. 21–22); förslaget efter Cortials form på klotet, beslut (b)–(g) väntar | geologin 2.2, varldens-skala 5.4, beslut | **klart**, se nedan |
+| ~~0543~~ | tektonikens form beslutad: (b) havet ur åldern, landet efter Cortials regler, kurvan som kontroll; (c) karta ~50 km; (d) eget bygge på klotet; (e) erosionen i samma verktyg; (f) exempelvärldarna placeras om tillsammans; (g) start ur dagens skorpfält; bygget som P15 | geologin 2.2, P15, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3194,6 +3195,37 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Tektonikens form beslutad (0543)
+
+Användaren tog besluten (b)–(g) från 0542 samma kväll, 10 december:
+
+- **(b) alternativ 3, blandat:**
+  - havsbottnens djup ur åldern (Parsons & Sclater ekv. 21–22);
+  - landets höjd efter Cortials regler för subduktion och kollision;
+  - jordens hypsografiska kurva som kontroll och inte som avbildning,
+    så att kvantilavbildningen går bort;
+  - konstanterna kalibreras mot kurvan och Birds fördelningar;
+  - isostasin för kontinenterna behövs inte.
+- **(c)** Kartan har omkring 50 km mellan punkterna, alltså omkring
+  200 000 punkter. Den möter det fraktala fältet vid 100 km.
+- **(d)** Ett eget bygge på klotet efter Cortial. PlaTec väljs bort.
+- **(e)** Erosionen med strömkraftslagen går i samma verktyg, på den
+  grova kartan.
+- **(f)** Exempelvärldarna placeras om tillsammans så att de
+  kompletterar varandra: oppen6 med varianterna och de fem platserna för
+  klimattyperna. Kriterierna läggs fram när planeten finns.
+- **(g)** Processen startar ur dagens skorpfält.
+
+Öppna är tiden (150–250 miljoner år), konstanterna och antalet plattor
+vid start. De avgörs i kalibreringen.
+
+Geologin 2.2 har nu "Bygget" i nio punkter i stället för förslaget.
+Kurvans punkt i besluten om formen är ändrad till kontroll. Bygget står
+som P15 i sju steg, och var P15 hamnar mot trådarna i TODO avsnitt 0 är
+inte avgjort.
+
+Inget är byggt.
 
 ### Tektoniken är en process vid tillkomsten: beslut (a) och källorna (0542)
 

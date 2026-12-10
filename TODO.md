@@ -109,9 +109,8 @@ bär detaljerna; här står bara ordningen.
 (`runs/planeter-fro1-5/`). Bara landets fördelning skiljer, och platser med
 jämförbara förhållanden blir lika. Planetperspektivet räcker för nu.
 *10 december:* tektoniken är en process som körs en gång per frö,
-innan tiden börjar (beslut a, 0542; geologin 2.2, varldens-skala 5.4).
-Källorna är lästa (0536, 0542). Formen väntar på beslut (b)–(g)
-(avsnitt 4), och var tråden hamnar i ordningen avgörs med dem.
+innan tiden börjar. Formen är beslutad (0542–0543, geologin 2.2) och
+bygget står som P15. Var P15 hamnar i ordningen ovan är inte avgjort.
 
 ---
 
@@ -859,10 +858,9 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 8. **Kvar av analysen:** kontroll mot en markmodell utan skog (FABDEM) för
    några rutor; sjöandelen ur HydroLAKES. Plattorna, som relief längs
    gränserna, kommer efter skorpan.
-9. **Tektoniken som process** (beslut a 10 december, 0542): ersätter
-   plattorna i punkt 8. Ett verktyg per frö före GCM:en, efter Cortials
-   form på klotet, med havsbottnens djup ur åldern och erosionens
-   lyftning ur tektoniken (punkt 1–2). Formen väntar på (b)–(g).
+9. **Tektoniken som process**, beslutad 10 december (0542–0543), är
+   nu P15. Den ersätter plattorna i punkt 8 och ger erosionens lyftning
+   (punkt 1–2).
 
 
 ### P12. Faunans kärna i arrayer (`docs/varldens-skala.md` 2.5)
@@ -1072,6 +1070,45 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
    - vinden är förvalet;
    - T21 ger en region klimatet från en ruta på 600 km.
 
+### P15. Planetens tektonik (geologin 2.2, "Tektoniken som process")
+
+*Användarens beslut 10 december (0542–0543):*
+- tektoniken är en process som körs en gång per frö, innan tiden börjar;
+- eget bygge på klotet efter Cortial 2019;
+- kartan har omkring 50 km mellan punkterna;
+- startläget är dagens skorpfält;
+- höjden är blandad: havet ur åldern (Parsons & Sclater), landet efter
+  Cortials regler, och jordens kurva som kontroll;
+- erosionen går i samma verktyg;
+- exempelvärldarna placeras om tillsammans.
+
+Ordningen mot trådarna i avsnitt 0 är inte avgjord.
+
+1. **Plattorna och rörelsen** i ett verktyg (`tektonik.py`):
+   - Fibonaccipunkter på klotet;
+   - startplattor som Voronoiceller med förvrängda gränser över
+     skorpfältet;
+   - Eulerpoler, med storlekarna mot Bird och farterna mot hans tabell 3;
+   - kartan i `planetkarta`, så att varje steg kan ses i webbklienten.
+2. **Subduktion och kollision** (Cortial §4.1–4.2), med plattornas
+   typ, ålder och bergskedjans typ per punkt.
+3. **Ny havsbotten och riftning** (§4.3–4.4), med djupet ur åldern
+   (Parsons & Sclater ekv. 21–22).
+4. **Erosionen** med strömkraftslagen på kartan (Cordonnier, Braun &
+   Willett), med tektonikens lyftning.
+5. **Kalibreringen.** Konstanterna mäts mot jordens kurva och mot Birds
+   fördelningar, och tiden (150–250 miljoner år) väljs där fördelningarna
+   slutat ändras. Antalet plattor vid start avgörs här.
+6. **Kartan till regionen och GCM:en.** Interpolationen plus det
+   fraktala fältet, och amplituden efter terrängtypen (P11 punkt 5).
+   Nyckelkedjan går frö → tektonik → GCM. GCM:en körs om för frö 1. Det
+   är en dynamikändring, och en flagga håller de gamla scenarierna
+   bitidentiska.
+7. **Exempelvärldarna placeras om tillsammans** så att de kompletterar
+   varandra: oppen6 med varianterna och de fem platserna för
+   klimattyperna (0528). Kriterierna läggs fram först. Därefter görs
+   referenskörningarna om.
+
 ---
 
 ## 4. Beslut som väntar på användaren
@@ -1083,7 +1120,6 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
-| tektoniken som process (beslut a taget 10 december, 0542), kvar: (b) höjden: mekanismen (havet ur åldern, land ur isostasi, källa saknas), Cortials regler med kvantilavbildning, eller blandat; (c) kartans upplösning, ~50 km möter fältet; (d) eget bygge på klotet efter Cortial eller PlaTec; (e) erosionen på klotets skala här eller i P11; (f) oppen6:s plats; (g) startläget (dagens skorpfält eller slumpade plattor) och tiden (150–250 miljoner år) | P11 | geologin 2.2, "Tektoniken som process" |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |

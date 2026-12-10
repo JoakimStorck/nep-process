@@ -401,7 +401,9 @@ process" sist i 2.2.*
   29 % av ytan, landets medelhöjd omkring 840 m, djuphavet −4 till −5 km,
   sockelkanten −130 till −200 m. Källan säger själv om de två topparna:
   kontinenterna några hundra meter över havet och djuphavsslätterna kring
-  −4 300 m (s. 1).
+  −4 300 m (s. 1). *Ändrat 10 december (0543, beslut b): kurvan blir en
+  kontroll och inte en avbildning. Tektonikens konstanter kalibreras mot
+  den, och kontrolltalen ovan gäller.*
 - **Radien är jordens, 6 371 km**, som konstant och inte som scenarionyckel.
   Klimatformeln (`klimat.py`) är anpassad till jordstationer.
 - **Analysen avgör det fraktala fältets band** på klotet. `lambda_max` 5 km
@@ -606,15 +608,16 @@ in och med vilka konstanter, och omlandets upplösningsnivåer mellan
 regionens tio meter och klotets grova karta, med 0327:s full upplösning som
 facit.
 
-#### Tektoniken som process vid tillkomsten — (a) *Beslutat*, resten *Förslag* (10 december, 0536, 0542)
+#### Tektoniken som process vid tillkomsten — *Beslutat* (10 december, 0536, 0542, 0543), inte byggt
 
 *Användaren 10 december: planeten utan plattor ser inte jordlik ut.
 Kontinenterna är släta, och det högsta berget är en kon mitt i den största
-kontinentens inre. Beslut (a), samma dag: den första punkten i besluten om
-formen ovan och `docs/varldens-skala.md` 5.4 punkt 3 är upprivna.
-Tektoniken är en process som körs en gång per frö, som GCM:en (3.1), och
-inte under simuleringen. Formen och talen, beslut (b)–(g), är förslag.
-Inget är byggt.*
+kontinentens inre. Beslut (a), samma dag (0542): den första punkten i
+besluten om formen ovan och `docs/varldens-skala.md` 5.4 punkt 3 är
+upprivna. Tektoniken är en process som körs en gång per frö, som GCM:en
+(3.1), och inte under simuleringen. Besluten (b)–(g) om formen togs samma
+kväll (0543) och står under "Bygget" nedan. Öppna är tiden och de
+kalibrerade konstanterna. Inget är byggt.*
 
 **Varför skorpan ger en kon.** Uppmätt 10 december, frö 1,
 `planetkarta.hojdkarta` med 512 rader. Skorpan är ett mjukt fält med
@@ -785,71 +788,72 @@ plattor kostar beräkningsdygn per planet och ligger utom räckhåll
   mot orogenernas andel och mot jordens hypsografiska kurva, och
   markeras som kalibrerade.
 
-**Förslaget.**
+**Bygget** (*Beslutat* 10 december, 0543; användarens val i parentes):
 
 1. **Ett verktyg som körs en gång per frö**, som `klimat_gcm.py`.
    Simuleringen läser bara den fil det skriver, under en nyckel av fröet,
    parametrarna och källkodens kontrollsumma. Kedjan blir:
-   frö → tektoniken → (erosionen på klotets skala) → GCM:en → regionen.
-   GCM:ens nyckel tar tektonikfilens kontrollsumma, så att ett nytt
-   landskap ger ett nytt klimat.
-2. **Byggt på klotet efter Cortials form:** Fibonaccipunkter, plattor
-   som Voronoiceller med förvrängda gränser och rotationer kring
-   Eulerpoler. Plattornas storlekar dras mot Birds lag och farterna mot
+   frö → tektoniken med erosionen → GCM:en → regionen. GCM:ens nyckel tar
+   tektonikfilens kontrollsumma, så att ett nytt landskap ger ett nytt
+   klimat.
+2. **Ett eget bygge på klotet efter Cortials form** (d): Fibonaccipunkter,
+   plattor som Voronoiceller med förvrängda gränser och rotationer kring
+   Eulerpoler. PlaTec väljs bort, eftersom den är platt och har rak
+   rörelse. Plattornas storlekar dras mot Birds lag och farterna mot hans
    tabell 3.
-3. **Processen** följer Cortials fyra händelser (subduktion, kollision,
-   ny havsbotten, riftning), med två byten:
-   - havsbottnens djup ur åldern med Parsons & Sclater i stället för
-     linjärt avtag;
-   - kontinentens höjd ur tjockleken genom isostasi, om (b) väljer det.
-4. **Tiden** är några förnyelsetider, alltså omkring 250 miljoner år
-   som hos Cortial (beslut g).
-5. **Detaljen under kartans skala** kommer från det fraktala fältet, med
+3. **Kartan har omkring 50 km mellan punkterna** (c). Det blir omkring
+   200 000 punkter på klotet; Cortial använde 250 000 vid 50 km
+   (tabell 2). Den möter det fraktala fältet, som slutar vid 100 km, utan
+   glapp.
+4. **Startläget är dagens skorpfält** (g). Skorpfältet säger var skorpan
+   är kontinental när processen börjar, och plattorna läggs ut över det.
+5. **Processen** följer Cortials fyra händelser: subduktion, kollision,
+   ny havsbotten och riftning.
+6. **Höjden är blandad** (b, alternativ 3):
+   - Havet tar djupet ur åldern med Parsons & Sclater (ekv. 21–22) i
+     stället för Cortials linjära avtag.
+   - Landet tar höjden ur Cortials regler: lyftningen vid subduktion och
+     kollision.
+   - Jordens hypsografiska kurva är en kontroll och inte en avbildning.
+     Kvantilavbildningen går bort.
+   - Konstanterna i reglerna kalibreras mot kurvan och mot Birds
+     fördelningar (plattornas storlek, gränsklassernas längd och fart,
+     orogenernas 7,5 %). De markeras som kalibrerade.
+   - Isostasin för kontinenterna behövs inte med det här valet.
+7. **Erosionen går i samma verktyg** (e). Strömkraftslagen
+   (Cordonnier ekv. 1, Braun & Willetts lösning) går på den grova kartan,
+   med tektonikens lyftning, och ersätter Cortials linjära erosion på
+   land. Regionens egen erosion i tio meter står kvar i P11.
+8. **Detaljen under kartans skala** kommer från det fraktala fältet, med
    amplituden efter terrängtypen (P11 punkt 5). Det är samma uppdelning
-   som Cortials förstärkning, med fältet i stället för exempel ur SRTM.
-6. **Erosionen** får tektonikens lyftning i stället för det fraktala
-   fältet som i 0331. Det binder samman förslaget med P11:s öppna beslut.
+   som Cortials förstärkning (§5), men med fältet i stället för exempel
+   ur SRTM.
+9. **Exempelvärldarna placeras om tillsammans** (f), när den nya planeten
+   finns, så att de kompletterar varandra. Det gäller oppen6 med
+   varianterna (30° N, 8,5° Ö) och de fem platserna för klimattyperna
+   (0528, `runs/p13-r3`). Kriterierna läggs fram då.
 
-**Beslut som väntar:**
+**Öppet:**
 
-- **(b)** Höjden och kurvan:
-  1. Mekanismen: havet ur åldern och land ur isostasin, med jordens kurva
-     som kontroll. Det ligger närmast mekanism före heuristik, men
-     isostasin behöver en källa.
-  2. Cortials höjd förd direkt med reglerna, avbildad kvantil för
-     kvantil på kurvan på slutet. Planeten behåller jordens fördelning
-     exakt, och bergen ligger där tektoniken lagt dem.
-  3. Blandat: havet ur åldern, land efter Cortials regler, och kurvan som
-     kontroll.
-- **(c)** Kartans upplösning. Cortial arbetar med 35–102 km (60 000–500 000
-  punkter), och det fraktala fältet slutar redan vid 100 km. En karta på
-  omkring 50 km möter fältet utan glapp. GCM:en läser T21, 600 km.
-- **(d)** Eget bygge på klotet efter Cortial, eller PlaTec. PlaTec är en
-  platt värld med rak rörelse, och Viitanen själv pekar på klotet och
-  rotationen som nästa steg. Cortials kod finns inte. Förslaget är ett
-  eget bygge.
-- **(e)** Om erosionen på klotets skala görs i samma verktyg
-  (strömkraftslagen på den grova kartan) eller hålls i P11.
-- **(f)** Frö 1 får en ny planet: om oppen6 behåller sin position och tar
-  det klimat som följer, eller väljer en ny plats ur atlasen.
-- **(g)** Startläget och tiden. Antingen startar processen ur dagens
-  skorpfält, som ger var kontinenterna ligger vid start, eller ur
-  slumpade plattor med en andel land som hos Cortial (40 plattor och
-  30 % land i tabell 2). Tiden är 150–250 miljoner år.
+- **Tiden:** några förnyelsetider, 150–250 miljoner år (Bird §128,
+  Cortial §7.1). Den väljs när kalibreringen visar när fördelningarna
+  slutat ändras.
+- **Konstanterna:** se punkt 6.
+- **Antalet plattor vid start:** Cortial har 40 (tabell 2). Birds lag
+  ger sju plattor över 1 sr och omkring 55 över 0,002 sr.
 
 **Kostnaden:**
 
 - **Verktyget** (skattat ur Cortials tabell 2, inte mätt): 125 steg à
-  2 miljoner år, med ny havsbotten och riftning ett tiotal gånger. Det ger
-  omkring en halv minut vid 100 km och 5–10 minuter vid 35 km i C++. Det
-  är mindre än GCM:ens 35 minuter, och ingenting per tick.
-- **Bygget** är 3–5 patchar efter besluten: plattorna och rörelsen,
-  subduktion och kollision, havsbotten och riftning, höjden och kartan
-  till regionen.
-- **Följderna** är det dyraste. Frö 1 får nya höjder överallt, och
-  oppen6:s klimat ändras, så referenskörningarna görs om. Det är en
-  dynamikändring för alla scenarier på klotet. En flagga håller de gamla
-  bitidentiska.
+  2 miljoner år med ny havsbotten och riftning ett tiotal gånger ger
+  några minuter vid 50 km i C++. Erosionen tillkommer (Cordonnier:
+  252 s för 160 000 punkter, tabell 1). Det är i storleksordningen
+  GCM:ens 35 minuter eller mindre, och ingenting per tick.
+- **Bygget** är 5–7 patchar (`TODO.md` P15).
+- **Följderna** är det dyraste. Frö 1 får nya höjder överallt, oppen6:s
+  klimat ändras, och exempelvärldarna placeras om, så referenskörningarna
+  görs om. Det är en dynamikändring för alla scenarier på klotet. En
+  flagga håller de gamla bitidentiska.
 
 ---
 
