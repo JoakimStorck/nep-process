@@ -576,3 +576,25 @@ att hämta automatiskt.
 | `quirk-2019.pdf` | Quirk J, Bellasio C, Johnson DA, Osborne CP, Beerling DJ (2019). C4 savanna grasses fail to maintain assimilation in drying soil under low CO2 compared with C3 trees despite lower leaf water demand. *Funct. Ecol.* 33: 388–398. doi:10.1111/1365-2435.13240 (accepterat manus) | gryningens Ψ: C4-gräsens ln gs faller med ln ΨPD mellan −0,5 och −3 MPa; träden oberoende av ΨPD | **finns** |
 | `white-2000.pdf` | White MA, Thornton PE, Running SW, Nemani RR (2000). Parameterization and sensitivity analysis of the BIOME-BGC terrestrial ecosystem model. *Earth Interact.* 4: 1–85 | bladets Ψ vid början och slutet av stängningen per biom; troligen källan till CLM4.5:s tal. Fri, men spärrad för automatisk hämtning | saknas (fri) |
 | `zhou-2013.pdf` | Zhou S m.fl. (2013). *Agric. For. Meteorol.* 182–183: 204–214. doi:10.1016/j.agrformet.2013.05.009 | de 22 dataseten mot gryningens Ψ bakom De Kauwe och Zhou 2019 | saknas |
+
+### 25. Näringens upptag per rotlängd (floran 10.12, 0549)
+
+Källpasset 10 december inför rötternas punkt 5: upptagets tak i rotlängd
+(beslut 11, öppen punkt 1). Barber och Cushmans original (1981), Barber
+1962 och 1995, Itoh & Barber 1983, Claassen & Barber 1976 och Cushman 1979
+är inte fria. Modellen återges i Roose 2001, Yanai 1994 och Williams &
+Yanai 1996. Smith 2014 (§ ovan) ger LPJ-GUESS:s form.
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `dewilligen-1987.pdf` | de Willigen P, van Noordwijk M (1987). Roots, plant production and nutrient use efficiency. Doktorsavhandling, Wageningen. Inskannad | nollsänkan för jämnt fördelade rötter: poolen avtar med tidskonstanten Θβ G(ρ,0) (ekv. 12.4–12.9, s. 183–184); G ur ekv. 9.19; talen för N, K och P (tabell 9.2, s. 123); upptaget efter behov (kap. 3, s. 24). Läst ur sidbilden | **finns** |
+| `roose-2001.pdf` | Roose T, Fowler AC, Darrah PR (2001). A mathematical model of plant nutrient uptake. *J. Math. Biol.* 42: 347–360. doi:10.1007/s002850000075 | Barber-modellen (ekv. 2.4–2.7), flödet till en rot (ekv. 3.1–3.2), tal för majs efter Barber 1984 (tabell 1). Glesa rötter, ingen konkurrens | **finns** |
+| `yanai-1994.pdf` | Yanai RD (1994). A steady-state model of nutrient uptake accounting for newly grown roots. *Soil Sci. Soc. Am. J.* 58: 1562–1571 | stationärt upptag per rotlängd; markcylinderns radie r_x = (π L_v)^−½ (s. 1567) | **finns** |
+| `williams-1996b.pdf` | Williams M, Yanai RD (1996). Multi-dimensional sensitivity analysis and ecological implications of a nutrient uptake model. *Plant Soil* 180: 311–324 | Barber–Cushmans parametrar för *Phalaris* (tabell 2); upptaget är mest känsligt för koncentrationen och I_max. Talen inte kontrollerade | **finns** |
+| `jackson-1996b.pdf` | Jackson RB, Caldwell MM (1996). Integrating resource heterogeneity and plant plasticity: modelling nitrate and phosphate uptake in a patchy soil environment. *J. Ecol.* 84: 891–903 | Michaelis–Menten med C_min (ekv. 2); nitratets tal för tuvgräs (tabell 1). Talen inte kontrollerade | **finns** |
+| `hoffland-1990.pdf` | Hoffland E, Bloemhof HS, Leffelaar PA, Findenegg GR, Nelemans JA (1990). Simulation of nutrient uptake by a growing root system considering increasing root density and inter-root competition. I van Beusichem ML (red.), *Plant nutrition – physiology and applications*, 9–15. Kluwer | konkurrensen mellan rötter: cylinderns radie krymper när rottätheten växer | **finns** |
+| `zhu-2016.pdf` | Zhu Q, Riley WJ, Tang J, Koven CD (2016). Multiple soil nutrient competition between plants, microbes, and mineral surfaces. *Biogeosciences* 13: 341–363. doi:10.5194/bg-13-341-2016 | ELM-ECA: konkurrensen mellan växter, mikrober och mineralytor; bärarna efter finrotskolet; k_NH4 = 120 per dygn (s. 346) | **finns** |
+| `wiltshire-2021.pdf` | Wiltshire AJ m.fl. (2021). JULES-CN: a coupled terrestrial carbon–nitrogen scheme (JULES vn5.1). *Geosci. Model Dev.* 14: 2161–2186. doi:10.5194/gmd-14-2161-2021 | kvävet delat efter rotandelen (agentens läsning, ekv. 58–60) | **finns** |
+| `allen-2020.pdf` | Allen K, Fisher JB, Phillips RP, Powers JS, Brzostek ER (2020). Modeling the carbon cost of plant nitrogen and phosphorus uptake across temperate and tropical forests. *Front. For. Glob. Change* 3: 43. doi:10.3389/ffgc.2020.00043 | FUN: upptagets kolkostnad, aktivt upptag `k_P/P + k_CP/C_root` (ekv. 1) | **finns** |
+| `walker-2018.pdf` | Walker AP (2018). A scalable multi-process model of root nitrogen uptake. Kommentar till McMurtrie & Näsholm, *New Phytol.* Accepterat manus | massflöde och diffusion efter Yanai 1994; massflödet betyder mest för glesa rötter (agentens läsning) | **finns** |
+| — | Barber SA, Cushman JH (1981); Barber SA (1962, 1995); Zaehle S, Friend AD (2010); Fisher JB m.fl. (2010); Matimati I m.fl. (2014) | originalen bakom modellerna och massflödets andel | saknas (inte fria, eller spärrade för automatisk hämtning) |

@@ -74,6 +74,12 @@ bär detaljerna; här står bara ordningen.
         +132 % och transpirationen 23 → 102 mm/år; Aw och Csa −3 till
         −6 %; de fuktiga ±0,5 %. Kvar i rötterna: punkt 5 i P13.7,
         näringen efter andelen av cellens rotlängd (beslut 11);
+     5. näringens andel och tak i rotlängd. *Källpasset gjort i 0549*
+        (refs §25). **Beslut 14** (upptagets tak) väntar på användaren,
+        med förslaget de Willigens nollsänka, `k = 2π L_v D /
+        (Θβ (ln ρ − 3/4))` på cellens pool, delad efter rotlängden, med
+        kvävets fasta tal, och att `uptake_capacity` stryks (floran 10.12,
+        "Upptagets tak ur rotlängden");
    - ~~beslut 11~~: *beslutat 10 december (0533)*. Vattnet: rotlängd per
      lager. Näringen: andelen av cellens rotlängd. Öppna punkter: upptagets
      tak i rotlängd och massflödet (tråd 3), och rotlängdens fördelning i

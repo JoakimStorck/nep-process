@@ -2974,6 +2974,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0546~~ | ordningen: rötterna och blomningen (B2) görs klart före tektoniken (P15) | P13, P15, ordning | **klart**, se nedan |
 | ~~0547~~ | 12 (a) steg 3 och 4: plantans Ψ i gryningen ur jämvikten mellan lagren, och α byts mot exp(0,82 Ψ_p); stäppens massa +132 %, transpirationen 23 → 102 mm/år, Aw och Csa −3 till −6 %, de fuktiga ±0,5 % | P13, dynamik | **klart**, se nedan |
 | ~~0548~~ | Borcherts villkor på plantans Ψ_p, underlag för 9a: Aw och Csa utlöses i början av regntiden (5,0 och 2,0 per planta och år), stäppen 0,26, de fuktiga 0,5–0,9 spritt; villkoret fladdrar inom regntidens början | P13, mätning | **klart**, se nedan |
+| ~~0549~~ | källpasset för upptagets tak i rotlängd: de Willigens nollsänka ger k = 2π L_v D/(Θβ(ln ρ − 3/4)) på cellens pool, samma geometri som Gardner; modellens L_v 0,05 cm/cm³ i median, k 0,03/dygn; beslut 14 framlagt | P13, källor | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3200,6 +3201,35 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Källpasset för upptagets tak i rotlängd (0549)
+
+Rötternas sista punkt, näringen efter rotlängdsandelen (beslut 11), kräver
+att upptagets tak också uttrycks i rotlängd. Källan var placerad i tråd 3
+och aldrig hämtad. Användaren frågade varför den var oläst, och
+källpasset gjordes då.
+
+Tio fria filer ligger i refs/ (§25), och de bärande talen är lästa i
+filerna:
+- de Willigen & van Noordwijk 1987: kap. 12 och tabell 9.2, ur sidbilden;
+- Smith 2014: ekv. C14–C15;
+- Zhu 2016: s. 346;
+- Yanai 1994: r_x.
+
+Barber och Cushmans original är inte fria.
+
+**Huvudfyndet** är de Willigens nollsänka för jämnt fördelade rötter.
+Cellens pool avtar med k = 2π L_v D / (Θβ (ln ρ − 3/4)), ur hans ekv.
+12.8 och 9.19 för stora ρ. Markcylindern är densamma som Gardners r_s.
+
+**Mätt:** modellens rottäthet är 0,05–0,06 cm/cm³ i median över
+rotzonen, och 0,3–0,36 vid P95, likadant i Af, Cfb och BSh. Det är en till
+två tiopotenser under de Willigens grödor. Med kvävets tal ger det
+k ≈ 0,03 per dygn i medianen, så taket skulle bita.
+
+**Beslut 14** är framlagt i floran 10.12. Förslaget är (a)(i):
+nollsänkan med fasta tal, delad efter rotlängden, och `uptake_capacity`
+stryks i en egen ändring.
 
 ### Borcherts villkor på plantans Ψ_p (0548)
 

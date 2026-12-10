@@ -3756,6 +3756,97 @@ Transpirationen är summan över landcellerna delad med 65 269 celler.
 
 *Förbehåll:* en körning och ett frö per plats, alltid samma jordart.
 
+#### Upptagets tak ur rotlängden — *Förslag* (10 december, 0549)
+
+Rötternas sista punkt är näringens delning efter andelen av cellens
+rotlängd (beslut 11). Den kräver att också upptagets tak uttrycks i
+rotlängd (beslut 11, öppen punkt 1). Annars hänger taket kvar på rotarean,
+`uptake_capacity · 0,03 · A_rot` i 3.4. Talet 0,03 är kalibrerat så att en
+medianplanta på 23 kg binder sina 0,36 kg näring på ungefär ett år
+(`WorldParams.uptake_rate_per_area`). Källpasset 10 december står i
+`refs/README.md` §25. Barber och Cushmans original är inte fria, men
+modellen återges i de lästa filerna.
+
+**Vad källorna ger:**
+- **de Willigen & van Noordwijk 1987** (`refs/dewilligen-1987.pdf`, kap.
+  12, s. 183–184; tabell 9.2, s. 123; läst ur sidbilden). Kapitlet gäller
+  rötter som är jämnt fördelade i jorden, och varje rot är en nollsänka
+  när transporten begränsar. Varje rot har en markcylinder med radien
+  R₁ = (π L_rv)^−½, alltså Gardners r_s. Poolen avtar då exponentiellt
+  (ekv. 12.7–12.8) med tidskonstanten Θβ G(ρ, 0) i dimensionslös tid
+  DT/R₀², där ρ = R₁/R₀. Upptaget följer poolens medelkoncentration
+  (ekv. 12.9).
+  - Tabell 9.2 har för kväve: Θ = 0,3, Θβ = 0,3 (ingen adsorption),
+    D = 0,1 cm²/dygn, R₀ = 0,025 cm och L_rv 0,5–5 cm/cm³.
+  - Min omskrivning för stora ρ, med G(ρ,0) ur ekv. 9.19:
+
+        k = 2π L_v D / (Θβ (ln ρ − 3/4))     (per dygn)
+
+    Taket per cell är `k · pool`, nästan linjärt i rotlängden, med samma
+    logaritm som i vattnets G.
+  - Upptaget regleras av plantans behov så länge transporten räcker (kap.
+    3, s. 24).
+- **Barber–Cushman** har Michaelis–Menten per rotyta,
+  `I = I_max (C − C_min)/(K_m + C − C_min)`, med diffusion och massflöde
+  fram till roten (Roose m.fl. 2001, `refs/roose-2001.pdf`, ekv. 2.4–2.7
+  och tabell 1; Yanai 1994, `refs/yanai-1994.pdf`, ekv. 12 med samma
+  r_x = (π L_v)^−½). Det kräver markvattnets koncentration, som modellen
+  inte har, och I_max, K_m och C_min per växtform. Talen ur Williams &
+  Yanai 1996 (tabell 2) och Jackson & Caldwell 1996 (tabell 1) har agenten
+  läst, men jag har inte kontrollerat dem.
+- **LPJ-GUESS efter O-CN** (Smith m.fl. 2014, `refs/smith-2014.pdf`, ekv.
+  C14–C15):
+  - taket är `2 · N_up,root · f(N) · f(T) · f(NC) · C_root`, per kilo
+    finrotskol och inte per rotlängd;
+  - N_up,root är 2,8 g N per kg C och dygn för träd och 5,51 för gräs;
+  - halvmättnaden är 1,48 och 1,19 g N/m³.
+- **ELM-ECA** (Zhu m.fl. 2016, `refs/zhu-2016.pdf`): växter, mikrober och
+  mineralytor tävlar om samma pool. Bärarna är proportionella mot
+  finrotskolet, och k_NH4 är 120 per dygn ur V_max och bärarmängden
+  (s. 346).
+- **Massflödet** har inget fritt tal i de hämtade filerna. Andelen för
+  nitrat är inte avgjord.
+
+**Rottätheten i modellen** (mätt 10 december, ett år utan fauna, Af, Cfb
+och BSh, kod 13abd05). L_v är cellens finrotslängd delad med rotzonens
+volym, 100 m² × 0,92 m:
+
+| | P5 | P25 | median | P75 | P95 |
+|---|---|---|---|---|---|
+| L_v, cm/cm³ | 0,002–0,003 | 0,018–0,019 | 0,053–0,059 | 0,13–0,14 | 0,32–0,36 |
+| k ur de Willigens tal, per dygn | 0,001 | 0,009 | 0,029–0,032 | 0,08–0,09 | 0,23–0,26 |
+
+- Modellens rottäthet ligger en till två tiopotenser under de Willigens
+  intervall för odlade grödor. Det är ett medel över 0,92 m.
+- Med medianens k töms en cells pool på omkring en månad, och de glesaste
+  cellerna på år. Taket skulle alltså bita, till skillnad från vattnets
+  Gardnertak ovanpå α.
+
+**Beslut 14, upptagets tak i rotlängd:**
+- (a) **de Willigens nollsänka.** Cellens upptag per dygn är högst
+  `k(L_v) · pool`, och plantan tar sin andel `l_j / Σ l` av det (beslut
+  11). Upptaget är det minsta av det och behovet. Det ersätter både
+  andelen ur rotarean och taket i 3.4. Grannarnas andel kommer ur
+  rötternas sidled (0540).
+  - (i) **D och Θβ fasta**, med kvävets tal ur tabell 9.2.
+  - (ii) D och Θ ur lagrens vatten, så att upptaget faller i torka. Det
+    kräver en källa för D(θ).
+  - Med (a) läser ingen `uptake_capacity` längre. Egenskapen stryks då, i
+    en egen ändring, eller får bli I_max i (b).
+- (b) **Barber–Cushman**: (a) som transportens tak, plus Michaelis–Menten
+  per rotyta som rotens eget tak. Det kräver koncentrationen
+  (poolen / lagrens vatten) och I_max, K_m och C_min, med tal som inte är
+  kontrollerade.
+- (c) **LPJ-GUESS:s form** per finrotskol, med tal för träd och gräs. Den
+  är empirisk och saknar rotlängd och rottäthet.
+- (d) **Dagens tak** på rotarean står kvar, och bara andelen byggs. Den
+  öppna punkten står då kvar.
+
+**Förslaget är (a)(i), och att `uptake_capacity` stryks i en egen
+ändring.** De Willigens tak är samma geometri som vattnets Gardnertak och
+har inga nya fria parametrar. Poolen har inga lager, så L_v räknas över
+hela rotzonen. Det är en förenkling: näringen ligger mest i ytan.
+
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den
   verksamma zonen (12 (a)). Ingen area i sidled.
