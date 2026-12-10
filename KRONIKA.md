@@ -2973,6 +2973,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0545~~ | beslut 13: stressen ur plantans Ψ är exp(b Ψ_p) med b = 0,82 MPa⁻¹ för alla (De Kauwe 2015), 1,55 och 0,46 som känslighetsprov | P13, beslut | **klart**, se nedan |
 | ~~0546~~ | ordningen: rötterna och blomningen (B2) görs klart före tektoniken (P15) | P13, P15, ordning | **klart**, se nedan |
 | ~~0547~~ | 12 (a) steg 3 och 4: plantans Ψ i gryningen ur jämvikten mellan lagren, och α byts mot exp(0,82 Ψ_p); stäppens massa +132 %, transpirationen 23 → 102 mm/år, Aw och Csa −3 till −6 %, de fuktiga ±0,5 % | P13, dynamik | **klart**, se nedan |
+| ~~0548~~ | Borcherts villkor på plantans Ψ_p, underlag för 9a: Aw och Csa utlöses i början av regntiden (5,0 och 2,0 per planta och år), stäppen 0,26, de fuktiga 0,5–0,9 spritt; villkoret fladdrar inom regntidens början | P13, mätning | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3199,6 +3200,24 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Borcherts villkor på plantans Ψ_p (0548)
+
+En mätning utan dynamik, underlag för beslut 9a. Den görs om eftersom 9c
+nu är byggt som Ψ_p (0547) och Ψ_utt från 0528 inte finns längre.
+Sonden `runs/p13-r8/sond.py` körde fem platser i tio år utan fauna.
+
+Utlösningar per planta och år (S = −0,5): Af 0,86, Aw 5,01, Csa 1,96, Cfb
+0,51, BSh 0,26.
+- **Aw och Csa:** säsongen syns, med utlösningarna i början av regntiden
+  (Aw maj–juli, Csa mars–maj).
+- **Fladdret:** villkoret utlöses flera gånger per planta i regntidens
+  början, eftersom skurarna växlar. Det är harmlöst om utslagningen sker
+  en gång per anlagd knopp.
+- **Stäppen:** sällan, eftersom plantorna nu tar regnet fortare och Ψ_p
+  bara ligger över −0,2 MPa i 0,3 % av plantdygnen.
+
+Floran 10.12, "Mätning: Borcherts villkor på plantans Ψ_p".
 
 ### 12 (a) steg 3 och 4: stressen ur plantans Ψ (0547)
 

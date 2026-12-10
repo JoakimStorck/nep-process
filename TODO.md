@@ -37,7 +37,9 @@ bär detaljerna; här står bara ordningen.
       som Ψ_utt, *omprövat i 0532* till gryningens jämvikt
       `Φ(Ψ_p) = Σ g_k Φ(Ψ_k) / Σ g_k` (floran 10.13 del 5). Det kräver
       rotlängden ur beslut 12 (a). **Beslut 9a** (signalen) väntar, med
-      mätningen i 0528 som underlag.
+      mätningarna i 0528 och 0548 som underlag (0548: Borcherts villkor på
+      Ψ_p efter 0547; Aw och Csa utlöses i början av regntiden, stäppen
+      bara 0,26 gånger per planta och år; floran 10.12).
    3. **Bygget B2**, en dynamikändring, prövad på de fem platserna.
       Kommer efter bygget av 12 (a) i tråd 2, eftersom 9c behöver
       rotlängden.

@@ -3938,6 +3938,57 @@ Ingen fauna. Ψ i plantan är jämvikten med jorden utan eget förråd, som i
 0517. Utlösningarna räknas för alla plantor, också groddplantor som inte
 kan blomma.
 
+#### Mätning: Borcherts villkor på plantans Ψ_p — *Mätt* (10 december, 0548)
+
+Underlaget för 9a med det mått som 9c beslutade, gryningens jämvikt Ψ_p
+(0547, `world.rot_psi`), i stället för Ψ_utt, som inte finns längre. Kod
+ad1d64d, alltså med stressen exp(0,82 Ψ_p). Samma fem platser som ovan,
+tio år utan fauna, år 5–10. Sonden `runs/p13-r8/sond.py` ligger utanför git.
+Villkoret är detsamma: en planta är stressad när Ψ_p < S och utlöses när Ψ_p
+sedan stiger över −0,2 MPa. Den dag floran skriver sitt veckoutdrag saknar
+sonden värde, ungefär en dag av sju.
+
+| | Af | Aw | Csa | Cfb | BSh |
+|---|---|---|---|---|---|
+| plantdygn över −0,2 MPa | 98 % | 58 % | 47 % | 98 % | 0 % |
+| utlösningar per planta och år, S = −0,5 (−1,0) | 0,86 (0,62) | 5,01 (3,90) | 1,96 (1,70) | 0,51 (0,40) | 0,26 (0,25) |
+| månader med flest utlösningar | 11–1 | 2–4 | 0–2 | 3–6 | 7–8 |
+| Ψ_p median, torraste månaden | −0,05 | −1,52 | −1,52 | −0,04 | −1,52 |
+| Ψ_p median, fuktigaste månaden | −0,04 | −0,04 | −0,05 | −0,04 | −0,98 |
+
+Månad 0 är vårdagjämningen i mars. Utlösningar per planta i månaden, S =
+−0,5:
+- **Aw:** 1,22 i månad 2, 2,71 i månad 3 och 0,81 i månad 4, alltså maj–juli
+  i början av regntiden. I övriga månader 0–0,05.
+- **Csa:** 0,14, 1,17 och 0,65 i månad 0–2, alltså mars–maj, vid höstens
+  regn på södra halvklotet. Under resten av året nästan noll.
+- **BSh:** 0,16 i månad 7 och 0,07 i månad 8, alltså oktober–november.
+- **Af:** 0,27 i månad 0, 0,21 i månad 11 och 0,10 i månad 10.
+- **Cfb:** högst 0,17 i någon månad, utspritt över sommaren.
+
+**Vad mätningen visar:**
+- **Säsongen kommer ur samma villkor på olika platser.** I Aw och Csa
+  utlöses nästan alla plantor i början av regntiden. Tidpunkten stämmer med
+  0528, men nu ur plantans eget Ψ.
+- **Villkoret fladdrar i början av regntiden.** I Aw fick en planta i
+  genomsnitt 2,7 utlösningar i månad 3, eftersom skurarna lyfter Ψ_p över
+  −0,2 och torrdagarna däremellan sänker det under −0,5. I B2 betyder det
+  inget, om utslagningen bara kan ske en gång per anlagd knopp: den
+  första utlösningen efter induktionen räknas. Ett villkor utan knopp
+  skulle däremot fladdra.
+- **Stäppen utlöses sällan.** Med 0547 tar plantorna regnet fortare, och
+  Ψ_p når −0,2 MPa bara i 0,3 % av plantdygnen. 0528 hade 1,2 utlösningar
+  per år med Ψ_utt, och nu är det 0,26. En vattengrind med vikt 1 skulle
+  därför nästan stoppa blomningen där, och urvalet borde driva vikten
+  mot 0 i stäppen, om inte en lägre släppgräns är ärftlig.
+- **I de fuktiga klimaten** ligger Ψ_p på fältkapaciteten nästan hela året.
+  Utlösningarna (0,5–0,9 per år) kommer efter korta torrperioder och är
+  spridda.
+- **S avgör storleken mer än tidpunkten,** som i 0528.
+
+*Förbehåll:* en körning och ett frö per plats, och en jordart. Utlösningarna
+räknas för alla plantor, också groddplantor som inte kan blomma.
+
 ### 10.13 Fenologin: blomning, frömognad, groning och fröbank — *Förslag* (7 december)
 
 Användaren 7 december: verkliga växter fäller inte frön året runt utan i
