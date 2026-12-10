@@ -58,9 +58,13 @@ bär detaljerna; här står bara ordningen.
      ger också rotlängden som 9c behöver, och kommer därför före B2.
      *Mätt före bygget i 0537:* ovanpå Feddes α ändrar taket nästan inget,
      högst 0,05 % omött, och rotandelen ger inget vatten. α tar stressen
-     först. Bygget väntar på användarens val: taket ovanpå α, taket i
-     stället för α, eller taket i stället för α med en stress ur plantans Ψ
-     (floran 10.12, "Mätning: Gardners tak före bygget");
+     först. *Vägen beslutad i 0538:* taket ersätter α, och stressen kommer
+     ur plantans Ψ (floran 10.12, "Vägen för bygget"). Steg:
+     1. rotlängden och taket ovanpå α — nästa;
+     2. sidledes spridning, LR/3 (överslag 1,8 % av rotlängden utanför
+        cellen);
+     3. plantans Ψ ur gryningens jämvikt (9c);
+     4. stressfunktionen ur Ψ läggs fram ur källor, och α byts mot den;
    - ~~beslut 11~~: *beslutat 10 december (0533)*. Vattnet: rotlängd per
      lager. Näringen: andelen av cellens rotlängd. Öppna punkter: upptagets
      tak i rotlängd och massflödet (tråd 3), och rotlängdens fördelning i
@@ -1075,7 +1079,7 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin (P13), kvar: (5) jordarten, nu i tråd 3 (avsnitt 0); (9) blomningens signal: 9d byggt (P14), 9f beslutat 9 december (platser efter klimattyp), 9c beslutat i 0532 (gryningens jämvikt, kräver 12 (a)), 9a tas med mätningen i 0528, 9e senare; (11) beslutat 10 december: rotlängd per lager för vattnet, andelen av cellens rotlängd för näringen; (12) beslutat 10 december: (a) Gardners tak per planta och lager (floran 10.12). (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 del 5, 10.12 |
+| fenologin (P13), kvar: (5) jordarten, nu i tråd 3 (avsnitt 0); (9) blomningens signal: 9d byggt (P14), 9f beslutat 9 december (platser efter klimattyp), 9c beslutat i 0532 (gryningens jämvikt, kräver 12 (a)), 9a tas med mätningen i 0528, 9e senare; (11) beslutat 10 december: rotlängd per lager för vattnet, andelen av cellens rotlängd för näringen; (12) beslutat 10 december: (a) Gardners tak per planta och lager (floran 10.12); vägen beslutad i 0538: taket ersätter α, stressen ur plantans Ψ, byggs i fyra steg. (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 del 5, 10.12 |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---

@@ -3450,6 +3450,35 @@ under gräsmarkerna.
 **Sidled:** R = LR/3 har medianen 0,23 m och når högst 0,62 m. Nästan
 all rotlängd ligger alltså i den egna cellen.
 
+**Vägen för bygget — *Beslutat* (10 december, 0538): taket ersätter α,
+och stressen kommer ur plantans Ψ.** Användaren valde den tredje av tre
+vägar efter mätningen ovan:
+- taket ovanpå α (beslutet i 0532), som enligt mätningen nästan aldrig
+  binder;
+- taket i stället för α, där plantorna transpirerar nästan fullt tills
+  jorden närmar sig vissningsgränsen;
+- **taket i stället för α, med en stress ur plantans Ψ. Vald.** Det är
+  Kennedys uppdelning (2019, s. 488–489): jorden och rötterna sätter vad
+  som kan levereras, och klyvöppningarna stängs efter plantans Ψ.
+
+Ordningen, en dynamikändring per steg. CLAUDE.md förbjuder att α, en
+heuristik ur FAO-56, tas bort innan mekanismen som ersätter den finns och
+är mätt:
+1. **Rotlängden och taket byggs ovanpå α.** Mätningen ovan säger att
+   banan knappt rör sig, och det är provet att bygget gör det det ska.
+2. **Plantans Ψ byggs**, gryningens jämvikt ur 9c (10.13 del 5), med
+   rotlängden ur steg 1.
+3. **α byts mot en stress ur plantans Ψ.** Stressfunktionen och dess
+   tröskel läggs fram ur källor innan steget byggs. Kennedy 2019 och CLM5
+   har en Weibullkurva i bladets Ψ med parametrar per växttyp.
+
+**Sidledes spridning (tal 1 i 0535)** byggs som ett eget steg efter steg
+1. Överslag: för en skiva med radien R i en sexhörning med omkretsen P
+och ytan A ligger i medel `2PR / (3πA)` av rotlängden utanför den egna
+cellen, eftersom en kant på avståndet x < R skär bort ett segment och
+`∫₀^R seg(x) dx = 2R³/3`. Med P = 37,2 m och A = 100 m² blir det 1,8 %
+vid medianen R = 0,23 m och 4,9 % vid R = 0,62 m.
+
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den
   verksamma zonen (12 (a)). Ingen area i sidled.

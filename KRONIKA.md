@@ -2963,6 +2963,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0535~~ | byggets tal för 12 (a) beslutade: sidled LR/3 kring plantan, Ksat 660,1 cm/d för Gilat, SRL och rotradie i s ur Jackson, Ψ_min −1,5 MPa, finrotsandel 0,68 − 0,60·s | P13, beslut | **klart**, se nedan |
 | ~~0536~~ | tektoniken som process, källgenomgången: skorpans kvantilavbildning ger en kon i den största kontinentens inre (8 143 m, 68 km radie över 8 km); Bird 2003, Cordonnier 2016, PlaTecs kod lästa, Cortial 2019 och Viitanen 2012 spärrade; förslaget med sex beslut i geologin 2.2 | geologin 2.2, varldens-skala 5.4, beslut | **klart**, se nedan |
 | ~~0537~~ | Gardners tak mätt före bygget på fem klimattyper: ovanpå Feddes α binder det nästan aldrig plantans upptag (högst 0,05 % omött) och rotandelen ger inget vatten, eftersom α tar stressen först; utan α får plantorna 82–98 % i stället för 25–59 % i Csa och Aw, och i Csa ger mer rot mer vatten | P13, mätning | **klart**, se nedan |
+| ~~0538~~ | vägen för bygget av 12 (a) beslutad: taket ersätter Feddes α och stressen kommer ur plantans Ψ, i ordningen rotlängden och taket ovanpå α, plantans Ψ (9c), α mot stress ur Ψ; sidled som eget steg (överslag 1,8 % av rotlängden utanför cellen) | P13, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3189,6 +3190,24 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Vägen för bygget av 12 (a) beslutad (0538)
+
+Efter mätningen i 0537 valde användaren 10 december den tredje vägen:
+Gardners tak ersätter Feddes α, och stressen kommer ur plantans Ψ, som i
+Kennedy 2019. Ordningen är den föreslagna, en dynamikändring per steg,
+eftersom α inte får tas bort innan mekanismen som ersätter den är byggd
+och mätt:
+1. rotlängden och taket ovanpå α, där banan enligt 0537 knappt ska röra
+   sig;
+2. plantans Ψ ur gryningens jämvikt (9c);
+3. α byts mot en stress ur plantans Ψ, med funktionen och tröskeln
+   framlagda ur källor först.
+
+Sidledes spridning, tal 1 i 0535, byggs som eget steg efter steg 1. Ett
+överslag ger att 1,8 % av rotlängden ligger utanför den egna cellen vid
+medianen R = 0,23 m, och 4,9 % vid R = 0,62 m. Floran 10.12, "Vägen för
+bygget", har resonemanget.
 
 ### Gardners tak mätt före bygget (0537)
 
