@@ -2975,6 +2975,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0547~~ | 12 (a) steg 3 och 4: plantans Ψ i gryningen ur jämvikten mellan lagren, och α byts mot exp(0,82 Ψ_p); stäppens massa +132 %, transpirationen 23 → 102 mm/år, Aw och Csa −3 till −6 %, de fuktiga ±0,5 % | P13, dynamik | **klart**, se nedan |
 | ~~0548~~ | Borcherts villkor på plantans Ψ_p, underlag för 9a: Aw och Csa utlöses i början av regntiden (5,0 och 2,0 per planta och år), stäppen 0,26, de fuktiga 0,5–0,9 spritt; villkoret fladdrar inom regntidens början | P13, mätning | **klart**, se nedan |
 | ~~0549~~ | källpasset för upptagets tak i rotlängd: de Willigens nollsänka ger k = 2π L_v D/(Θβ(ln ρ − 3/4)) på cellens pool, samma geometri som Gardner; modellens L_v 0,05 cm/cm³ i median, k 0,03/dygn; beslut 14 framlagt | P13, källor | **klart**, se nedan |
+| ~~0550~~ | användarens fjorton källor lästa: exp(b Ψpd) verkar på Medlyns g1, inte på transpirationen; massflödet betyder mest för glesa rötter (McMurtrie), och Fishers passiva upptag N_soil·E_T/s_d ger formen; beslut 14 får förslaget (e), nollsänkan plus massflödet | P13, källor | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3117,6 +3118,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | — | diande ungar vars mor dött svälter ihjäl: 42 av 45 födda svältdöda (frö 1–6, ett år, efter 0429), vid 0,42 av mognadsåldern | reproduktionen, P5 | **öppen**, mätt natten 6 december (`runs/takter/vemsvalter.py`) |
 | — | invandrarna svälter oftare än de födda: 55 % av svältdöden mot 43 % av de levande, efter median 2,8 månader i världen, fast de kommer in med full reserv och utan hunger | världen, P5 | **öppen**, mätt natten 6 december (`runs/takter/vemsvalter.py`) |
 | — | regnets årstid följer inte latituden: CRU:s medianprofil med topp i juni gäller vid både 30° och 45° (J2, 0495), så vid 30° faller regnet när avdunstningen är störst och rotzonen laddas nästan aldrig (0508); vilket klimat vid 30° som avses är inte valt | geologin, P7 | **öppen** — se `docs/geologin-och-vattnet.md` 3 |
+| — | stressen exp(b Ψ_p) verkar i källorna (Zhou 2013, De Kauwe 2015) på Medlyns g1, men 0547 lägger den direkt på transpirationen och stryper därför hårdare än källan; kräver en ledningsmodell med ångtrycksbristen | P13, floran 10.12 | **öppen**, funnen i 0550 |
 | ~~—~~ | häckningsfasens anlag (`pheno.breed_phase`) verkar aldrig: `_breed_phase_real` har förvalet −1,0 sedan 264bf39 och sätts aldrig vid födseln, trots kommentaren, så säsongsgrinden räknar med fasen −1 (≡ 0) tills flockens dragning flyttar den, och dragningen utgår också från −1 | reproduktionen, P5 | **rättat i 0461** — funnen i 0460 |
 
 
@@ -3201,6 +3203,33 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Användarens källor lästa (0550)
+
+Användaren hämtade fjorton av de 24 källorna som saknades efter 0541 och
+0549. De är namngivna efter regeln, och fyra agenter läste dem. De bärande
+fynden har jag kontrollerat i filerna: Zhous ekv. 3, De Kauwes g1, Fishers
+ekv. 2a, McMurtries tabell 3 och Cramers 79 %. Övriga tal är agenternas
+läsning och märkta så i refs §26.
+
+**Stressen:**
+- exp(b Ψpd) verkar i både Zhou och De Kauwe på Medlyns g1, inte direkt
+  på transpirationen som i 0547, och modellen stryper därför hårdare än
+  källan. Det är en ny öppen punkt, eftersom modellen saknar en
+  ledningsmodell.
+- White 2000 är CLM4.5:s källa, och alla åtta tal stämmer.
+- Granier 1999 bekräftar REW 0,4.
+
+**Näringen:**
+- Massflödet betyder mest för glesa rötter (McMurtrie & Näsholm 2018),
+  och modellens rötter är glesa.
+- Fishers passiva upptag `N_soil · E_T / s_d` är formen, utan fria
+  parametrar.
+- Kinetiken finns bara per gram rot, och O-CN:s och FUN 2.0:s tal står i
+  bilagor som inte är hämtade.
+
+Beslut 14 får därför ett femte alternativ, (e): nollsänkan plus massflödet.
+Det är nu förslaget.
 
 ### Källpasset för upptagets tak i rotlängd (0549)
 

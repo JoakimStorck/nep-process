@@ -3700,6 +3700,31 @@ mekanism.
 (De Kauwe m.fl. 2015, tabell 1, s. 7506). Värdena 1,55 och 0,46 körs som
 känslighetsprov.
 
+**Användarens källor lästa (10 december, 0550).**
+- **White m.fl. 2000** (`refs/white-2000.pdf`, avsnitt A.6.4 s. 52–53,
+  tabell 1 s. 82) är källan till CLM4.5:s ψo och ψc. Alla åtta talen
+  stämmer. Talen är bladets Ψ före gryningen, som White tar som jordens
+  Ψ, och de är "subjectively extracted" ur spridningsdiagram.
+- **Zhou m.fl. 2013** (`refs/zhou-2013.pdf`, ekv. 3 s. 207) och De Kauwe
+  2015 (ekv. 3) lägger `exp(b Ψpd)` på **g1** i Medlyns ledningsmodell,
+  `g_s ≈ g0 + 1,6 (1 + g1/√D) A/C_a`. De lägger den inte direkt på
+  ledningsförmågan eller transpirationen.
+  - 0547 lägger f direkt på transpirationen och stryper därför hårdare än
+    källan. Vid fast A och D blir g_s:s kvot
+    `(1 + f g1/√D)/(1 + g1/√D)`. Den ligger över f så länge g1/√D är
+    ändlig.
+  - Modellen har varken Medlyns g1 eller ångtrycksbristen D. Skillnaden
+    kan alltså inte tas bort utan en ledningsmodell (öppen punkt, TODO).
+  - Talen 0,82 och 1,55 finns inte i Zhou. b i Zhous tabell 1 går från
+    −0,4 till 2,07 över 22 dataset. Medianen är omkring 0,48 enligt
+    agentens räkning ur tabellen; den har jag inte räknat om. De Kauwes
+    tre klasser är deras eget val (tabell 1).
+- **Granier m.fl. 1999** (`refs/granier-1999.pdf`, s. 270–272): REW =
+  (W − W_m)/(W_F − W_m). Transpirationens kvot mot PET faller linjärt under
+  REW_c ≈ 0,4 (tabell 1: 0,4 för fyra bestånd, 0,3 för ett). Tröskeln
+  gäller markens vatten, inte en vattenpotential, och linjen når inte noll
+  vid REW = 0 (fig. 2 och 6, avläst).
+
 **Bygget (10 december, 0547).** α är borta ur markpasset
 (`hydro.soil_pass`). Före svepet räknar kärnan varje plantas Ψ i gryningen
 ur lagrens läge vid dygnets början, innan regnet:
@@ -3846,6 +3871,72 @@ volym, 100 m² × 0,92 m:
 ändring.** De Willigens tak är samma geometri som vattnets Gardnertak och
 har inga nya fria parametrar. Poolen har inga lager, så L_v räknas över
 hela rotzonen. Det är en förenkling: näringen ligger mest i ytan.
+
+**Användarens källor lästa (10 december, 0550).**
+- **Massflödet:**
+  - **McMurtrie & Näsholm 2018** (`refs/mcmurtrie-2018.pdf`, ekv. 1–13
+    och tabell 3) räknar Barber–Cushman stationärt med mikrobernas
+    fastläggning.
+    - Utan fastläggning blir upptaget lika med tillförseln, oberoende av
+      vattnet (s. 122).
+    - Massflödet betyder mycket för glesa rötter med hög
+      upptagskapacitet och lite för täta rötter (s. 127–128).
+    - De föreslår att modeller räknar upptaget utan massflöde och lägger
+      till vattenupptaget gånger en verkningsgrad (tabell 3). De kallar
+      det likt Fishers passiva upptag.
+  - **Fisher m.fl. 2010** (`refs/fisher-2010.pdf`, ekv. 2a–2c, s. 3) har
+    det passiva upptaget `N_passive = N_soil · E_T / s_d`, alltså poolens
+    koncentration i markvattnet gånger transpirationen, högst behovet
+    och poolen. Det aktiva upptagets kostnad är
+    `(k_N/N_soil)(k_C/C_root)` (ekv. 4, s. 4). k-talen är satta så att
+    deras produkt är omkring 1, och de är inte härledda (s. 14).
+  - **Brzostek m.fl. 2014** (`refs/brzostek-2014.pdf`, ekv. 1–3, s. 1687)
+    gör kostnaden till en summa och tar finrotskolet som ersättning för
+    rotytan. Inget uttryckligt tak.
+  - **Siffror för massflödets andel av kvävet:**
+    - Cramer m.fl. 2009 (`refs/cramer-2009.pdf`, s. 16) återger Barber
+      1995: majs i bördig lerjord kunde få 79 % av kvävet med
+      massflödet.
+    - Oyewole m.fl. 2014 (`refs/oyewole-2014.pdf`, fig. 3–4) mätte 20 %
+      för nitrat i lösning och 14 % för totalkvävet i en barrskogsjord,
+      med en sond och i åtta timmar.
+    - Matimati m.fl. 2014 (`refs/matimati-2014.pdf`) visar att plantor
+      ökar transpirationen när kvävet ligger utom räckhåll för
+      diffusionen, men de skiljer inte massflödet från diffusionen.
+- **O-CN** (Zaehle & Friend 2010, `refs/zaehle-2010.pdf`, s. 4):
+  upptaget följer markens mineralkväve, finrotsmassan och plantans
+  behov, efter Kronzucker m.fl. 1995. Ekvationerna och talen står i
+  bilagan Text S1, som inte är hämtad. Smith 2014 ovan återger formen.
+- **Kinetiken:**
+  - Kronzucker m.fl. 1995 (`refs/kronzucker-1995.pdf`, tabell I–III,
+    s. 322–323), vitgran: K_m 14–21 µM och V_max 0,11–0,13 µmol per gram
+    rotfärskvikt och timme, konstitutivt. Inducerat blir V_max omkring
+    0,7.
+  - Siddiqi m.fl. 1990 (`refs/siddiqi-1990.pdf`, s. 1427), korn: V_max
+    0,34–9,4 och K_m 20–79 µM, beroende på induktionen.
+  - Griffiths & York 2020 (`refs/griffiths-2020.pdf`, fig. 4) sammanställer
+    sädesslag.
+  - Alla anger talen per gram rot. Omräkningen till rotyta eller
+    rotlängd saknas i filerna.
+  - Itoh & Barber 1983 (`refs/itoh-1983.pdf`) gäller fosfor och ger
+    inget kvävetal.
+
+  Alternativ (b) har alltså inga kontrollerade tal per rotlängd för
+  kväve.
+
+**Vad läsningen ändrar i förslaget.** Modellens rötter är glesa (L_v
+0,05 cm/cm³ i median), och det är där McMurtrie finner massflödet
+viktigt. Ett femte alternativ följer av McMurtrie och Fisher:
+- (e) **(a) plus massflödet:** plantans upptag är dess andel av de
+  Willigens diffusionstak, plus det vatten plantan transpirerar gånger
+  poolens koncentration i markvattnet (Fisher ekv. 2a). Vattnet per
+  planta finns redan (`world.rot_tr`, 0539), och koncentrationen är
+  poolen delad med rotzonens vatten. Alternativet har inga nya fria
+  parametrar, men upptaget följer då vattnet i torka.
+
+**Förslaget blir (e) med (a)(i):s fasta tal**, och `uptake_capacity`
+stryks i en egen ändring. Utan massflöde skulle de glesa rötterna
+underskatta upptaget där transpirationen är stor.
 
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den
