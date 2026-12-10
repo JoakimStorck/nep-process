@@ -3746,16 +3746,15 @@ känslighetsprov.
   2015 (ekv. 3) lägger `exp(b Ψpd)` på **g1** i Medlyns ledningsmodell,
   `g_s ≈ g0 + 1,6 (1 + g1/√D) A/C_a`. De lägger den inte direkt på
   ledningsförmågan eller transpirationen.
-  - 0547 lägger f direkt på transpirationen och stryper därför hårdare än
-    källan. Vid fast A och D blir g_s:s kvot
-    `(1 + f g1/√D)/(1 + g1/√D)`. Den ligger över f så länge g1/√D är
-    ändlig.
-  - Modellen har varken Medlyns g1 eller ångtrycksbristen D. Skillnaden
-    kan alltså inte tas bort utan en ledningsmodell (öppen punkt, TODO).
+  - 0547 lägger f direkt på transpirationen. Vid fast A och D blir g_s:s
+    kvot `(1 + f g1/√D)/(1 + g1/√D)`, som ligger över f. *Omprövat i
+    0556:* det gäller bara om A står still. Zhou visar att A också sjunker
+    (Vcmax, ekv. 4–5), och med båda är 0547 varken genomgående hårdare
+    eller mjukare än källan ("Stressen på g1 och Vcmax" nedan).
   - Talen 0,82 och 1,55 finns inte i Zhou. b i Zhous tabell 1 går från
-    −0,4 till 2,07 över 22 dataset. Medianen är omkring 0,48 enligt
-    agentens räkning ur tabellen; den har jag inte räknat om. De Kauwes
-    tre klasser är deras eget val (tabell 1).
+    −0,4 till 2,07 över 22 dataset, och medianen är 0,475 (omräknad i
+    0556 ur tabellens 22 tal). De Kauwes tre klasser är deras eget val
+    (tabell 1).
 - **Granier m.fl. 1999** (`refs/granier-1999.pdf`, s. 270–272): REW =
   (W − W_m)/(W_F − W_m). Transpirationens kvot mot PET faller linjärt under
   REW_c ≈ 0,4 (tabell 1: 0,4 för fyra bestånd, 0,3 för ett). Tröskeln
@@ -4219,6 +4218,63 @@ S = −0,5 (−1,0 inom parentes):
 Ingen fauna. Ψ i plantan är jämvikten med jorden utan eget förråd, som i
 0517. Utlösningarna räknas för alla plantor, också groddplantor som inte
 kan blomma.
+
+#### Stressen på g1 och Vcmax: källans hela svar — *Mätt* (10 december, 0556); beslut 15 *Förslag*
+
+Den öppna punkten från 0550 var att 0547 lägger `exp(b Ψ_p)` direkt på
+transpirationen, medan källan lägger den på g1. Men Zhou m.fl. 2013
+(`refs/zhou-2013.pdf`) säger i sammanfattningen (s. 204) att
+fotosyntesen "almost universally" sjunker mer än g1:s minskning
+förklarar. Vcmax sjunker alltså också, enligt
+`f(Ψpd) = (1 + exp(S_f Ψ_f)) / (1 + exp(S_f (Ψ_f − Ψpd)))` (ekv. 5,
+s. 207). De Kauwe 2015 bygger in båda (ekv. 3 och 4). Eftersom g_s i
+Medlyns ekv. 1 är proportionell mot A, sänker också Vcmax
+transpirationen.
+
+**Räkningen** (`runs/p13-r9/zhou_e.py`):
+- Medlyns modell ger `c_i/C_a = g1/(g1 + √D)`.
+- A är Rubisco-begränsad, `Vcmax (c_i − Γ*)/(c_i + K)`. Γ* = 42,75 och
+  K = 710 µmol/mol vid 25 °C, ur minnet efter Bernacchi 2001 och inte
+  lästa.
+- E = g_s D, och kvoten är E(Ψpd)/E(0).
+- Talen är Zhous medianer per växttyp (tabell 1, s. 207: b, g1*, S_f,
+  Ψ_f).
+
+| Ψpd (MPa) | −0,3 | −0,5 | −0,8 | −1,0 | −1,2 | −1,5 |
+|---|---|---|---|---|---|---|
+| modellen, exp(0,82 Ψ) | 0,78 | 0,66 | 0,52 | 0,44 | 0,37 | 0,29 |
+| ört (b 1,01, Ψ_f −1,01) | 0,73 | 0,57 | 0,34 | 0,19 | 0,09 | 0,02 |
+| ört, bara g1 | 0,75 | 0,61 | 0,46 | 0,38 | 0,31 | 0,23 |
+| malakofyllt träd | 0,82 | 0,72 | 0,58 | 0,50 | 0,41 | 0,28 |
+| buske | 0,90 | 0,83 | 0,73 | 0,66 | 0,58 | 0,45 |
+| sklerofyllt träd | 0,93 | 0,87 | 0,77 | 0,70 | 0,61 | 0,48 |
+
+Det som syns:
+- **Ångtrycksbristen spelar nästan ingen roll för kvoten.** Raderna är
+  desamma vid D = 1 och 2,5 kPa inom 0,01.
+- **0547 ligger inom källans spann:** mjukare än örterna, hårdare än
+  buskarna och de sklerofylla träden, nära de malakofylla.
+- **Modellens plantor är örtlika** (medianhöjden 0,6 m). För en ört
+  stryper källan hårdare än 0547, nästan dubbelt vid −1 MPa (0,19 mot
+  0,44). Med bara g1 blir det i stället något mjukare (0,38).
+- **Kolets väg.** Kolet följer transpirationen genom AquaCrops fasta WP*,
+  så den ökade vatteneffektiviteten när c_i sjunker fångas inte.
+
+**Beslut 15, stressens form:**
+- **(a) Behåll exp(0,82 Ψ_p) på transpirationen** och stäng den öppna
+  punkten. Kurvan ligger inom källans spann, och skillnaden mot örterna
+  dokumenteras. Ingen ny konstant.
+- **(b) Zhous två begränsningar,** med talen interpolerade mellan ört och
+  träd längs strukturandelen s, som `f_fin` (0535). Kvoten ovan läggs på
+  transpirationen, och D tas ur klimatet. Det ger en torkstrategi ur
+  formen: hårdare för örter, mjukare för vedartade. Men interpolationen
+  längs s saknar källa, och Γ* och K behöver läsas (Bernacchi 2001).
+- **(c) Som (b), men med b och Ψ_f som ärftliga drag,** så att urvalet
+  avgör strategin. Det hör hemma i P6 tillsammans med livsformerna och
+  träden (0555).
+
+**Förslaget är (a) nu och (c) i P6.** Modellen har ännu inga livsformer
+att knyta talen till. Formen hör ihop med träden, som ska in senare.
 
 #### Mätning: Borcherts villkor på plantans Ψ_p — *Mätt* (10 december, 0548)
 

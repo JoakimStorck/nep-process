@@ -81,10 +81,13 @@ bär detaljerna; här står bara ordningen.
         −96 %, och behovet binder, inte rotlängden (floran 10.12).
         `uptake_capacity` och `uptake_rate_per_area` strukna i 0553
         (locus 33 neutralt). Rötternas punkt 5 är klar;
-     6. *öppen punkt (0550):* stressen exp(b Ψ_p) verkar i källorna på
-        Medlyns g1, inte direkt på transpirationen som i 0547, så modellen
-        stryper hårdare än källan. Det kräver en ledningsmodell med
-        ångtrycksbristen. Den tas upp efter beslut 14;
+     6. *öppen punkt (0550), räknad i 0556:* med Zhous båda begränsningar
+        (g1 och Vcmax) ligger 0547:s kurva inom källans spann. Den är
+        mjukare än örterna (0,44 mot 0,19 vid −1 MPa) och hårdare än
+        buskar och sklerofylla träd. Ångtrycksbristen spelar nästan ingen
+        roll. **Beslut 15** väntar på användaren: förslaget är (a), att
+        behålla kurvan och stänga punkten, och (c), ärftlig torkstrategi,
+        i P6 (floran 10.12, "Stressen på g1 och Vcmax");
    - ~~beslut 11~~: *beslutat 10 december (0533)*. Vattnet: rotlängd per
      lager. Näringen: andelen av cellens rotlängd. Öppna punkter: upptagets
      tak i rotlängd och massflödet (tråd 3), och rotlängdens fördelning i
