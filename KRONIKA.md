@@ -2964,6 +2964,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0536~~ | tektoniken som process, källgenomgången: skorpans kvantilavbildning ger en kon i den största kontinentens inre (8 143 m, 68 km radie över 8 km); Bird 2003, Cordonnier 2016, PlaTecs kod lästa, Cortial 2019 och Viitanen 2012 spärrade; förslaget med sex beslut i geologin 2.2 | geologin 2.2, varldens-skala 5.4, beslut | **klart**, se nedan |
 | ~~0537~~ | Gardners tak mätt före bygget på fem klimattyper: ovanpå Feddes α binder det nästan aldrig plantans upptag (högst 0,05 % omött) och rotandelen ger inget vatten, eftersom α tar stressen först; utan α får plantorna 82–98 % i stället för 25–59 % i Csa och Aw, och i Csa ger mer rot mer vatten | P13, mätning | **klart**, se nedan |
 | ~~0538~~ | vägen för bygget av 12 (a) beslutad: taket ersätter Feddes α och stressen kommer ur plantans Ψ, i ordningen rotlängden och taket ovanpå α, plantans Ψ (9c), α mot stress ur Ψ; sidled som eget steg (överslag 1,8 % av rotlängden utanför cellen) | P13, beslut | **klart**, se nedan |
+| ~~0539~~ | 12 (a) steg 1: rotlängden och Gardners tak per planta och lager i markpasset, ovanpå α; plantans kol ur eget upptag; banan oförändrad på fem klimattyper (avrundningsnivå), taket binder aldrig — 0537:s bindning var ett sondfel (Ψ_min −1,5 mot hinkens −1,52); +24 % tid i floran ensam | P13, dynamik | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3190,6 +3191,34 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### 12 (a) steg 1: rotlängden och Gardners tak (0539)
+
+Markpassets transpiration räknas per planta. Floran lämnar varje vecka ett
+utdrag med plantornas andel per lager och Gardners ledningstal
+`G = 2πL/ln(r_s/r_r)`. Rotlängden kommer ur 0535:s tal, och r_s ur cellens
+rotlängd per lagervolym. Markpasset ger varje planta högst `G · ΔΦ` ur
+lagret, med Φ ur Mualems K och Gilats Ksat 660,1 cm/d. Det som överstiger
+taket flyttas till lager med marginal. Plantans kol läses ur dess eget
+upptag. Floran 10.12, "Steg 1", har detaljerna.
+
+**Utfall** (runs/p13-r5, fem platser, tio år, mot d8a599c):
+- **Banan är oförändrad på avrundningsnivå.** Antalet plantor är lika,
+  massan skiljer högst 7·10⁻¹⁵, transpirationen 8·10⁻¹³.
+- **Taket binder aldrig ovanpå α.** Med taket nedskalat tusen gånger
+  binder det för 95 % av plantorna, så vägen verkar.
+- **0537:s bindning var ett fel i sonden.** Den räknade Ψ_min som −1,5 MPa,
+  medan hinkens nolla är 15 atm = −1,52 MPa. De torra lagren står i
+  bandet mellan, som är 0,13 % av TAW, och där fick taket värdet noll. En
+  replik med −1,5 återger sondens mönster (88 % binder i något lager i
+  BSh); med −1,52 binder inget. Rättat på plats i floran 10.12.
+- **Rökprovet** godkänns och är lika med referensen.
+- **Kostnaden:** +24 % i floran ensam (BSh, 10,1 → 12,5 s per år).
+  Markpasset står för 0,96 s och veckoutdraget för 1,37 s per år. Ingen
+  optimering är gjord.
+
+Bokens figurskript 15-3 anropar `soil_pass` och får det tomma utdraget i
+en egen bokcommit.
 
 ### Vägen för bygget av 12 (a) beslutad (0538)
 

@@ -60,7 +60,10 @@ bär detaljerna; här står bara ordningen.
      högst 0,05 % omött, och rotandelen ger inget vatten. α tar stressen
      först. *Vägen beslutad i 0538:* taket ersätter α, och stressen kommer
      ur plantans Ψ (floran 10.12, "Vägen för bygget"). Steg:
-     1. rotlängden och taket ovanpå α — nästa;
+     1. ~~rotlängden och taket ovanpå α~~ — *byggt i 0539*: banan är
+        oförändrad (avrundningsnivå), och taket binder aldrig ovanpå α.
+        0537:s bindning var ett fel i sonden (Ψ_min −1,5 i stället för
+        hinkens −1,52). Kostnaden är +24 % i floran ensam, ej optimerat;
      2. sidledes spridning, LR/3 (överslag 1,8 % av rotlängden utanför
         cellen);
      3. plantans Ψ ur gryningens jämvikt (9c);

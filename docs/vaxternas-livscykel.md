@@ -3404,6 +3404,22 @@ skulle binda, och om rotandelen då ger vatten.
 - **Rotandelen gör ingen skillnad.** Det omötta är 0,25–0,59 % i alla
   grupperna i BSh och noll i de andra klimaten.
 
+**Rättelse (0539): bindningen i utfall 1 är ett fel i sonden.** Sonden
+räknade Ψ_min som −1,5 MPa. Hinkens nolla ligger vid 15 atm, −1,52 MPa
+(`jordar.VISSNING_MPA`). Mellan de två ligger 0,13 % av TAW, alltså 0,04
+mm i mellanlagret och 0,13 mm i djupet, och där fick taket värdet noll
+medan α fortfarande gav en liten efterfrågan. De torra lagren i BSh, Aw
+och Csa under torrtiden står i det bandet: BSh-lagren har i medel 0,10
+och 1,3 mm.
+- En replik av kärnans prövning i Python, med hinkens −1,52 MPa, ger noll
+  bindning i BSh och Csa år 5–6 (0539).
+- Samma replik med −1,5 MPa ger att taket binder i något lager för 88 %
+  av plantorna i BSh och 0,27 % omött. Det är sondens mönster.
+- Slutsatsen står kvar och blir starkare: ovanpå α binder taket inte
+  alls.
+- I utfall 2 hade bandet tak noll, så andelarna för bara taket är där i
+  underkant.
+
 Skälet är att α = W/((1 − p)·TAW) skriver ned efterfrågan linjärt när
 lagret torkar, oberoende av rotlängden. När Ψ är så lågt att taket binder,
 omkring −0,9 MPa för glesa rötter, har α redan tagit nästan allt. Kennedy
@@ -3478,6 +3494,61 @@ och ytan A ligger i medel `2PR / (3πA)` av rotlängden utanför den egna
 cellen, eftersom en kant på avståndet x < R skär bort ett segment och
 `∫₀^R seg(x) dx = 2R³/3`. Med P = 37,2 m och A = 100 m² blir det 1,8 %
 vid medianen R = 0,23 m och 4,9 % vid R = 0,62 m.
+
+#### Steg 1: rotlängden och taket ovanpå α — *Byggt* (10 december, 0539)
+
+**Vad som byggdes.** Markpassets transpiration räknas per planta.
+- **Veckopasset** (`Population._rotternas_vecka_efter`) lämnar varje
+  vecka ett utdrag till världen (`World.satt_rotternas_utdrag`). Plantorna
+  är sorterade efter cell, och utdraget har per planta och lager:
+  - andelen av lagrets efterfrågan, som förut;
+  - Gardners ledningstal `G_jk = 2π L_jk / ln(r_s,k / r_r)`.
+- **Rotlängden** är `L_jk = f_fin(s) · rotmassa · SRL(s) · rotandel_k`
+  (`phenotype.finrotslangd_m`, `rotradie_m`, med talen ur 0535).
+  - r_s,k = (π L_v,k)^−½ ur cellens samlade rotlängd i lagret delad med
+    lagrets volym. Tjockleken kommer ur `jordar.lagrens_tjocklek_m`: ytan
+    0,10 m, mellanlagret 0,20 m och djupet 0,62 m till rotzonens botten.
+  - `ln(r_s/r_r)` hålls över ln 2 som numeriskt skydd. Gränsen nås först
+    vid 950–6 600 km/m³.
+- **Markpasset** (`hydro.soil_pass`) beräknar varje dygn plantans
+  efterfrågan per lager som cellens Feddes-efterfrågan gånger andelen.
+  - Taket är `G_jk · ΔΦ_k`. ΔΦ = Φ(Ψ_k) − Φ(Ψ_min) slås upp i tabeller
+    över lagrets fyllnad (`jordar.gardners_tabeller`, 4 097 punkter,
+    felet högst 0,013 %).
+  - Φ är integralen av Mualems K. Ksat 660,1 cm/d är ett fält i
+    `VanGenuchten`.
+  - Ψ_min är hinkens vissningsgräns, 15 atm, så att taket blir noll
+    exakt där lagrets vatten tar slut.
+- **Omfördelningen:** det som överstiger taket i ett lager flyttas till
+  plantans lager med marginal, i proportion till marginalen. Räcker
+  lagrets vatten inte skrivs plantorna ned i samma proportion.
+- **Kolet:** upptaget summeras per planta i `World.rot_tr`, och plantans
+  kol läses därifrån i stället för som cellens transpiration gånger
+  andelen.
+
+**Mätt** (runs/p13-r5, fem platser, tio år utan fauna, mot referensen
+d8a599c).
+- **Banan är densamma som referensens** på avrundningsnivå i alla fem
+  klimaten. Antalet plantor är lika i varje rad. Massan skiljer högst
+  7·10⁻¹⁵ relativt, transpirationen och lagrens vatten högst 8·10⁻¹³.
+- **Taket binder aldrig**, enligt repliken i Python i BSh och Csa år
+  5–6. Det stämmer med mätningen ovan efter rättelsen: α tar stressen
+  innan taket når fram. Med taket nedskalat tusen gånger binder det för
+  95 % av plantorna, och massan faller från 1,04 till 0,44 Mkg. Vägen
+  verkar alltså.
+- **Kolet per planta ur `rot_tr`** skiljer från den gamla formeln med
+  högst 5·10⁻¹³ relativt. Det försvinner i massans float32.
+- **Rökprovet** (oppen6, 2 160 tick) godkänns och är lika med
+  referensen utom radnummer.
+- **Kostnaden:** ett år i BSh utan fauna tar 12,5 s mot 10,1 s, alltså
+  +24 %. Uppdelat:
+  - markpasset +0,96 s per år (2,6 ms per dygn);
+  - veckopassets utdrag +1,37 s per år (26 ms per vecka).
+
+  Ingen optimering är gjord.
+
+Steg 1 ändrar alltså inte banan. Det lägger rotlängden och Gardners tak
+på plats för steg 3 och 4.
 
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den

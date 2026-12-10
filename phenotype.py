@@ -1517,6 +1517,43 @@ def rotprofil(djup_m, granser_m):
     return ut
 
 
+# Rotlängden (0539, docs/vaxternas-livscykel.md 10.12 "Byggets tal för (a)",
+# beslutat i 0535). Plantans finrötter är en andel av rotmassan, och deras
+# längd är finrotsmassan gånger den specifika rotlängden. Talen
+# interpoleras i stödandelen s mellan gräs (s = 0) och träd (s = 1).
+# Modellen har ingen livsform. SRL och diametern interpoleras geometriskt,
+# eftersom de spänner en tiopotens; finrotsandelen linjärt.
+#   - finrotsandelen f_fin = 0,68 − 0,60·s: levande finrot (Jackson m.fl.
+#     1997, refs/jackson-1997.pdf, tabell 1, s. 7363) delad med total
+#     rotmassa (Jackson m.fl. 1996, refs/jackson-1996.pdf, tabell 1, s. 391),
+#     0,68 i tempererad gräsmark och 0,07–0,11 i skogarna;
+#   - SRL 118 m/g för gräs och 12,2 m/g för träd (Jackson 1997, s. 7363);
+#   - diametern 0,22 mm för gräs och 0,58 mm för träd (samma ställe).
+FINROT_ANDEL_ORT = 0.68
+FINROT_ANDEL_LUTNING = 0.60
+SRL_ORT_M_PER_G = 118.0
+SRL_VED_M_PER_G = 12.2
+ROTDIAM_ORT_MM = 0.22
+ROTDIAM_VED_MM = 0.58
+
+
+def finrotslangd_m(rotmassa_kg, struktur):
+    """
+    Plantans finrotslängd i meter (0539): `f_fin(s) · rotmassa · SRL(s)`,
+    med rotmassan i kg omräknad till gram. Skalär eller array.
+    """
+    s = np.clip(np.asarray(struktur, dtype=np.float64), 0.0, 1.0)
+    f_fin = FINROT_ANDEL_ORT - FINROT_ANDEL_LUTNING * s
+    srl = SRL_ORT_M_PER_G ** (1.0 - s) * SRL_VED_M_PER_G ** s
+    return f_fin * np.asarray(rotmassa_kg, dtype=np.float64) * 1000.0 * srl
+
+
+def rotradie_m(struktur):
+    """Finrotens radie r_r i meter (0539): halva diametern, interpolerad i s."""
+    s = np.clip(np.asarray(struktur, dtype=np.float64), 0.0, 1.0)
+    return 0.5e-3 * ROTDIAM_ORT_MM ** (1.0 - s) * ROTDIAM_VED_MM ** s
+
+
 def skott_hojd(shoot_mass, structure):
     """
     Plantans höjd i meter: skottets höjd, som läses tillbaka ur stödandelen,

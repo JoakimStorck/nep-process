@@ -67,7 +67,9 @@ except Exception:  # pragma: no cover - beror på miljön
 def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
               krinv_j, gw_frac, sea, lake_id, water, submerged_thr, runoff,
               acc, deficit, cover, gw, tr_pot_dt, inv_et0, p_utt, tr_norm,
-              lag, taw_y_j, lag_taw_j, rotvikt):
+              lag, taw_y_j, lag_taw_j, rotvikt,
+              rot_start, rot_andel, rot_G, rot_tr, rot_u, phi_yta_j, phi_lag_j,
+              gk):
     """
     Markvattnet, punktvis. Returnerar via `runoff` och två summor i `acc`.
 
@@ -124,6 +126,23 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
     rapporten, bilden). Det som bara avdunstningen når, mellan vissningen och
     TEW i ytan, ingår inte i `soil` men i vattnets lager (`World.water_stock`).
 
+    **Upptaget per planta och Gardners tak (0539, docs/vaxternas-livscykel.md
+    10.12, beslut 12 (a)).** Transpirationen räknas per planta. Plantorna
+    ligger sorterade efter cell, och cellens plantor är `rot_start[i]` till
+    `rot_start[i + 1]` i floras veckoutdrag. Plantan j:s efterfrågan ur lager
+    k är cellens Feddes-efterfrågan ovan gånger dess andel av lagret,
+    `rot_andel[j, k]`. Dess tak är Gardners
+    `G_jk · (Φ(Ψ_k) − Φ(Ψ_min))`, där `rot_G = 2π L_jk / ln(r_s,k / r_r)`
+    räknas en gång i veckan av floran, ΔΦ slås upp i `phi_yta_j` och
+    `phi_lag_j` (jordar.gardners_tabeller) ur lagrets fyllnad, och `gk`
+    räknar m³/s över passet till mm över cellen. Det som överstiger taket i
+    ett lager flyttas till plantans lager med marginal, i proportion till
+    marginalen, så att plantans upptag blir `min(Σ efterfrågan, Σ tak)`.
+    Räcker lagrets vatten inte till plantornas summa skrivs alla ned i samma
+    proportion. Upptaget summeras per planta och lager i `rot_tr`, som
+    `Tr / ET₀` (dygn), och floran läser plantans eget kol ur det.
+    `rot_u` är kärnans mellanlager.
+
     **Jordarten per cell (P13 J1).** Hinkens tal slås upp per cell ur
     `jord_id` i tabellerna per jordart: `taw_j` (fältkapaciteten i hinken),
     `tew_j`, `rew_j` och `krinv_j = 1/(tew − rew)` (jordar.py,
@@ -157,9 +176,15 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
     """
     n = soil.shape[0]
     L = lag.shape[0]
+    n_pt = phi_lag_j.shape[1] - 1
     p_tot = 0.0
     e_tot = 0.0
     t_tot = 0.0
+    dem = np.zeros(L + 1)
+    dphi = np.zeros(L + 1)
+    tot = np.zeros(L + 1)
+    marg = np.zeros(L + 1)
+    fak = np.zeros(L + 1)
     for i in range(n):
         # En cell under vatten har ingen mark att lagra fukt i. Havet gäller
         # alltid; en sjöcell gäller när magasinets yta faktiskt står över den,
@@ -220,7 +245,9 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
         # cellens rotvikt `rotvikt[k]` (plantornas efterfrågan gånger
         # rotandel, skriven av floran en gång i veckan), och varje lager
         # skrivs ned med sin egen stressfaktor, FAO-56:s Ks på lagrets vatten,
-        # `α = W / ((1 − p) · TAW_lager)` högst 1 (ekv. 84).
+        # `α = W / ((1 − p) · TAW_lager)` högst 1 (ekv. 84). Sedan 0539 delas
+        # lagrets efterfrågan på plantorna, och var och en tar högst sitt
+        # Gardnertak (se ovan).
         y = ty_i - D
         if y < 0.0:
             y = 0.0
@@ -228,16 +255,84 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
         tsub = 0.0
         cv = cover[i]
         tp = tr_pot_dt * cv
-        if cv > 0.0 and tr_pot_dt > 0.0:
+        p0 = rot_start[i]
+        p1 = rot_start[i + 1]
+        har = cv > 0.0 and tr_pot_dt > 0.0 and p1 > p0
+        if har:
+            # Lagrens efterfrågan och ΔΦ, ur samma läge som Kr: dygnets
+            # början efter regnet.
+            dem[0] = 0.0
             w0 = rotvikt[0, i]
             if w0 > 0.0 and y > 0.0:
                 gr = (1.0 - p_utt) * ty_i
                 a = y / gr if gr > 0.0 else 1.0
                 if a > 1.0:
                     a = 1.0
-                ty = tp * w0 * a
-                if ty > y:
-                    ty = y
+                dem[0] = tp * w0 * a
+            x = D / tew_i if tew_i > 0.0 else 1.0
+            if x < 0.0:
+                x = 0.0
+            elif x > 1.0:
+                x = 1.0
+            xi = x * n_pt
+            q = int(xi)
+            if q >= n_pt:
+                dphi[0] = phi_yta_j[j, n_pt]
+            else:
+                r = xi - q
+                dphi[0] = phi_yta_j[j, q] * (1.0 - r) + phi_yta_j[j, q + 1] * r
+            for k in range(L):
+                dem[k + 1] = 0.0
+                wk = rotvikt[k + 1, i]
+                W = lag[k, i]
+                cap_k = lag_taw_j[j, k]
+                if wk > 0.0 and W > 0.0:
+                    gr = (1.0 - p_utt) * cap_k
+                    a = W / gr if gr > 0.0 else 1.0
+                    if a > 1.0:
+                        a = 1.0
+                    dem[k + 1] = tp * wk * a
+                x = W / cap_k if cap_k > 0.0 else 0.0
+                if x < 0.0:
+                    x = 0.0
+                elif x > 1.0:
+                    x = 1.0
+                xi = x * n_pt
+                q = int(xi)
+                if q >= n_pt:
+                    dphi[k + 1] = phi_lag_j[j, n_pt]
+                else:
+                    r = xi - q
+                    dphi[k + 1] = phi_lag_j[j, q] * (1.0 - r) + phi_lag_j[j, q + 1] * r
+            # Plantornas upptag: efterfrågan, taket, och det som inte fick
+            # plats flyttat till lagren med marginal.
+            for k in range(L + 1):
+                tot[k] = 0.0
+            for pj in range(p0, p1):
+                over = 0.0
+                mg = 0.0
+                for k in range(L + 1):
+                    d = dem[k] * rot_andel[pj, k]
+                    c = rot_G[pj, k] * dphi[k] * gk
+                    if d > c:
+                        rot_u[pj, k] = c
+                        over += d - c
+                        marg[k] = 0.0
+                    else:
+                        rot_u[pj, k] = d
+                        marg[k] = c - d
+                        mg += c - d
+                if over > 0.0 and mg > 0.0:
+                    f = over / mg if over < mg else 1.0
+                    for k in range(L + 1):
+                        rot_u[pj, k] += marg[k] * f
+                for k in range(L + 1):
+                    tot[k] += rot_u[pj, k]
+            ty = tot[0]
+            fak[0] = 1.0
+            if ty > y:
+                fak[0] = y / ty if ty > 0.0 else 0.0
+                ty = y
 
         # Ytan räcker inte alltid till både avdunstningen och rötterna där:
         # då delas den i proportion.
@@ -246,26 +341,27 @@ def soil_pass(soil, rain_dt, oro, e_pot_dt, jord_id, taw_j, tew_j, rew_j,
             f = ut_y / (e + ty) if e + ty > 0.0 else 0.0
             e *= f
             ty *= f
+            fak[0] *= f
         e_tot += e
         D += e + ty
         if ty > 0.0:
             tr_norm[0, i] += ty * inv_et0
 
-        if cv > 0.0 and tr_pot_dt > 0.0:
+        if har:
             for k in range(L):
-                wk = rotvikt[k + 1, i]
+                tk = tot[k + 1]
                 W = lag[k, i]
-                if wk > 0.0 and W > 0.0:
-                    gr = (1.0 - p_utt) * lag_taw_j[j, k]
-                    a = W / gr if gr > 0.0 else 1.0
-                    if a > 1.0:
-                        a = 1.0
-                    tk = tp * wk * a
-                    if tk > W:
-                        tk = W
+                fak[k + 1] = 1.0
+                if tk > W:
+                    fak[k + 1] = W / tk if W > 0.0 else 0.0
+                    tk = W if W > 0.0 else 0.0
+                if tk > 0.0:
                     lag[k, i] = W - tk
                     tsub += tk
                     tr_norm[k + 1, i] += tk * inv_et0
+            for pj in range(p0, p1):
+                for k in range(L + 1):
+                    rot_tr[pj, k] += rot_u[pj, k] * fak[k] * inv_et0
         t_tot += ty + tsub
         if D > tew_i:
             D = tew_i

@@ -4386,10 +4386,11 @@ class Population:
         - rotdjupet växer mot målet ur skottets höjd med
           `ROTDJUP_TAKT_M_DYGN`, högst till rotzonens botten, och minskar
           aldrig;
-        - vattnets kol per planta: cellens normerade transpiration per lager
-          sedan förra passet gånger plantans andel av lagret, som sattes i
-          förra passet. Det var med de andelarna markpasset drog vattnet.
-          En planta som inte fanns förra passet har inte transpirerat.
+        - vattnets kol per planta: plantans egen normerade transpiration
+          sedan förra passet, summerad över lagren av markpasset i
+          `world.rot_tr` (0539; före 0539 cellens per lager gånger plantans
+          andel). En planta som inte fanns i förra passets utdrag har inte
+          transpirerat.
         Båda vägarna läser `_w_kol`.
         """
         self._w_kol = None
@@ -4426,8 +4427,7 @@ class Population:
             same = (jx >= 0) & ok
             same[same] = ids_f[jx[same]] == store.id[fl[same]]
             if np.any(same):
-                c = cells[same]
-                w_kol[same] = np.einsum("ik,ki->i", andel_f[jx[same]], tr_v[:, c])
+                w_kol[same] = world.rot_tr[jx[same]].sum(axis=1)
         self._w_kol = w_kol * self._kol_per_tr_norm() * (1.0 - 1e-12)
 
     def _rotternas_vecka_efter(self) -> None:
@@ -4437,6 +4437,23 @@ class Population:
         cellens ljus, `eff`, som är dess andel av bladens transpiration (3.7).
         Cellens rotvikt per lager skrivs till världen för markpasset (Feddes
         per lager), och plantans andel av varje lager sparas till nästa pass.
+
+        Sedan 0539 lämnas också ett utdrag per planta till markpasset
+        (`World.satt_rotternas_utdrag`), sorterat efter cell: andelen och
+        Gardners ledningstal `G_jk = 2π L_jk / ln(r_s,k / r_r)` per lager
+        (docs/vaxternas-livscykel.md 10.12, beslut 12 (a) och byggets tal i
+        0535):
+        - L_jk är plantans finrotslängd gånger rotandelen i lagret
+          (`phenotype.finrotslangd_m`);
+        - r_s,k = (π L_v,k)^−½ ur cellens samlade rotlängd i lagret delad
+          med lagrets volym, cellens yta gånger lagrets tjocklek (Sperry
+          m.fl. 1998 ekv. 8, refs/sperry-1998.pdf);
+        - r_r är finrotens radie (`phenotype.rotradie_m`).
+        `ln(r_s/r_r)` hålls över ln 2. Det är ett numeriskt skydd: r_s når 2 r_r
+        först när L_v = 1/(4π r_r²), 950 km/m³ för träd och 6 600 km/m³ för
+        gräs, och 90:e percentilen per lager var högst 29 km/m³ i 0537.
+        Bara plantor med cell och ljusandel kommer med; de andra hade andelen
+        noll förut och transpirerade inte.
         """
         world, store = self.world, self.store
         rv = getattr(world, "rotvikt", None)
@@ -4447,6 +4464,8 @@ class Population:
         eff = self._eff_vecka
         if fl.size == 0 or eff is None:
             self._rot_andel = None
+            world.satt_rotternas_utdrag(np.zeros(rv.shape[1] + 1, dtype=np.int64),
+                                        np.zeros((0, rv.shape[0])), np.zeros((0, rv.shape[0])))
             return
         n_cells = rv.shape[1]
         cells = store.cell_idx[fl].astype(np.int64, copy=False)
@@ -4460,7 +4479,31 @@ class Population:
             S = np.bincount(c, weights=w[:, k], minlength=n_cells)[:n_cells]
             rv[k] = np.where(E > 0.0, S / np.where(E > 0.0, E, 1.0), 0.0)
             andel[:, k] = np.where(ok & (S[c] > 0.0), w[:, k] / np.where(S[c] > 0.0, S[c], 1.0), 0.0)
-        self._rot_andel = (fl.copy(), store.id[fl].copy(), andel)
+
+        # Utdraget till markpasset, sorterat efter cell (0539).
+        sel = np.flatnonzero(ok)
+        o = sel[np.argsort(cells[sel], kind="stable")]
+        c_o = cells[o]
+        m = store.mass[fl[o]].astype(np.float64)
+        rm = np.minimum(m, store.flora_root_mass[fl[o]].astype(np.float64))
+        s_o = store.structure[fl[o]].astype(np.float64)
+        Lj = _ph.finrotslangd_m(rm, s_o)[:, None] * frac[o]
+        cell_m2 = float(_ph.LENGTH_UNIT_M) ** 2
+        tjock = world.lagrens_tjocklek_j[world.jord_id[c_o]]          # [planta, lager]
+        Lc = np.empty((rv.shape[0], n_cells))
+        for k in range(rv.shape[0]):
+            Lc[k] = np.bincount(c_o, weights=Lj[:, k], minlength=n_cells)[:n_cells]
+        Lv = Lc.T[c_o] / (cell_m2 * tjock)                             # m/m³
+        rr = _ph.rotradie_m(s_o)
+        har = Lj > 0.0
+        lnq = np.full_like(Lj, 1.0)
+        lnq[har] = np.log((np.pi * Lv[har]) ** -0.5 / np.broadcast_to(rr[:, None], Lj.shape)[har])
+        lnq = np.maximum(lnq, math.log(2.0))
+        G = np.where(har, 2.0 * np.pi * Lj / lnq, 0.0)
+        start = np.zeros(n_cells + 1, dtype=np.int64)
+        np.cumsum(np.bincount(c_o, minlength=n_cells)[:n_cells], out=start[1:])
+        world.satt_rotternas_utdrag(start, andel[o], G)
+        self._rot_andel = (fl[o].copy(), store.id[fl[o]].copy(), andel[o])
 
     def _transpirationens_vecka(self) -> None:
         """

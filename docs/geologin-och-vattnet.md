@@ -1191,6 +1191,10 @@ regn är i medel omkring 4 mm (551 mm på 134 regndagar).
   efter deras tillgängliga vatten (ED2.2 ekv. 96). Ks räknas över båda
   lagren tillsammans, eftersom alla plantor ännu når båda fullt (floran
   10.12 steg 2). I steg 3 får varje planta sin egen rotzon.
+- **Upptaget per planta** (0539): sedan 0539 delas varje lagers
+  transpiration på plantorna, och varje planta tar högst Gardners tak ur
+  sin rotlängd, `G_jk · (Φ(Ψ_k) − Φ(Ψ_min))` (floran 10.12, beslut
+  12 (a), "Steg 1"). Jordarten bär Ksat för det (`jordar.VanGenuchten`).
 - **Under vatten** blir djupet och ytans vatten avrinning, och ytan står
   som torr (D = TEW). Havet startar så.
 - **Ψ** per lager med van Genuchten (7.11) är inte byggt. Groningen läser

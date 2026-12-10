@@ -23,6 +23,7 @@ samma tillfälle och är inget tillstånd: ingen skriver dem under körningen.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
@@ -40,12 +41,19 @@ class VanGenuchten:
     Retentionskurvan `Se = [1 + (α|ψ|)^n]^(−m)`, m = 1 − 1/n, med
     `θ = θr + (θs − θr) · Se` (van Genuchten 1980). Parametrarna ur Assouline
     & Or 2014 (refs/assouline-2014.pdf), tabell 1, s. 4789.
+
+    `ksat_cm_dygn` är den mättade ledningsförmågan, ur samma rad i samma
+    tabell (0535). Med Mualems form ger den ledningsförmågan
+    `K(Se) = Ks Se^0,5 [1 − (1 − Se^(1/m))^m]²` (samma artikel) och
+    matrisflödespotentialen Φ, som Gardners tak läser (0539). Utan Ksat har
+    jorden inget tak.
     """
     namn: str
     alfa_per_cm: float
     n: float
     theta_s: float
     theta_r: float
+    ksat_cm_dygn: float | None = None
 
     def theta(self, psi_cm):
         """Vattenhalten (m³/m³) vid sugtrycket `psi_cm` (cm vattenpelare, ≥ 0)."""
@@ -71,6 +79,24 @@ class VanGenuchten:
     def theta_wp(self) -> float:
         return float(self.theta(VISSNING_MPA * CM_PER_MPA))
 
+    def ledningsformaga_m_s(self, psi_cm):
+        """Mualems K (m/s) vid sugtrycket `psi_cm` (cm vattenpelare, ≥ 0)."""
+        m = 1.0 - 1.0 / self.n
+        se = (1.0 + (self.alfa_per_cm * np.asarray(psi_cm, dtype=np.float64)) ** self.n) ** (-m)
+        ks = float(self.ksat_cm_dygn) / 100.0 / 86400.0
+        return ks * np.sqrt(se) * (1.0 - (1.0 - se ** (1.0 / m)) ** m) ** 2
+
+    def matrisflodet(self, psi_mpa):
+        """
+        Matrisflödespotentialen `Φ(Ψ) = ∫_h^∞ K(h') dh'` i m²/s, där h är
+        sugtrycket i meter vid `psi_mpa` (≤ 0). Gardners flöde mellan två
+        potentialer är skillnaden i Φ (Sperry m.fl. 1998 ekv. 6,
+        refs/sperry-1998.pdf). Ur en tabell över ln h, se `_phi_tabell`.
+        """
+        ln_h, phi = _phi_tabell(self)
+        h = np.maximum(-np.asarray(psi_mpa, dtype=np.float64) * CM_PER_MPA / 100.0, 1e-300)
+        return np.interp(np.log(h), ln_h, phi)
+
     def ytans_psi_mpa(self, underskott_mm, tew_mm):
         """
         Ytskiktets vattenpotential (MPa) ur FAO:s underskott D. Ytskiktet går
@@ -87,12 +113,29 @@ class VanGenuchten:
         return self.psi_mpa(w + (np.asarray(markvatten_mm, dtype=np.float64) / taw_mm) * (f - w))
 
 
+@lru_cache(maxsize=None)
+def _phi_tabell(kurva: VanGenuchten):
+    """
+    Φ som tabell över ln h, h i meter från 1e-4 till 1e5 (−1 kPa till
+    −980 MPa), 20 001 punkter. Integralen tas med trapetsregeln i ln h,
+    `∫ K dh = ∫ K h d(ln h)`, bakifrån från den torra änden, där K är
+    försumbart.
+    """
+    ln_h = np.linspace(np.log(1e-4), np.log(1e5), 20001)
+    h = np.exp(ln_h)
+    f = kurva.ledningsformaga_m_s(h * 100.0) * h
+    seg = 0.5 * (f[1:] + f[:-1]) * np.diff(ln_h)
+    phi = np.concatenate([np.cumsum(seg[::-1])[::-1], [0.0]])
+    return ln_h, phi
+
+
 # Gilat sandy loam: den av Assoulines 23 jordar vars TAW (163 mm över 1 m
 # rötter) och TEW (18,9 mm, Ze = 0,10 m) stämmer med dagens hink och ytskikt
 # och ligger inom FAO:s intervall för texturen (geologin 7.11). En anpassning
-# till modellens tal, inte en uppmätt plats.
+# till modellens tal, inte en uppmätt plats. Ksat 660,1 cm/d ur samma rad
+# (0535).
 GILAT = VanGenuchten("Gilat sandy loam", alfa_per_cm=0.0115, n=1.50,
-                     theta_s=0.44, theta_r=0.02)
+                     theta_s=0.44, theta_r=0.02, ksat_cm_dygn=660.1)
 
 
 @dataclass(frozen=True)
@@ -180,6 +223,61 @@ def markpassets_tabeller(tabell: tuple[Jordart, ...]
 def ytans_taw_tabell(tabell: tuple[Jordart, ...]) -> np.ndarray:
     """Ytskiktets del av TAW per jordart, mm, float64 (0512)."""
     return np.array([j.taw_yta_mm for j in tabell], dtype=np.float64)
+
+
+# Punkter i Gardners tabeller (0539). Tabellen är linjär i lagrets fyllnad.
+# Med 4 097 punkter är interpolationens fel i ΔΦ högst 0,013 % utom inom
+# 0,1 % av fyllnaden närmast vissningsgränsen, där ΔΦ är nära noll (uppmätt
+# mot direkt räkning för Gilat, 200 000 slumpade punkter). Φ ur
+# `_phi_tabell` stämmer med en integration på hundra gånger tätare nät till
+# 1e-6.
+GARDNER_PUNKTER = 4097
+# Φ där jorden saknar Ksat: så stort att taket aldrig binder.
+GARDNER_UTAN_TAK = 1.0e30
+
+
+def gardners_tabeller(tabell: tuple[Jordart, ...], n: int = GARDNER_PUNKTER
+                      ) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Gardners tak (0539, docs/vaxternas-livscykel.md 10.12): ΔΦ = Φ(Ψ) −
+    Φ(Ψ_min) i m²/s per jordart, som tabeller `[jordart, punkt]` över
+    lagrets tillstånd x från 0 till 1 i n jämna steg, float64. Ψ_min är
+    vissningsgränsen (beslutat i 0535), där hinken är tom.
+    - Ytan: x = D/TEW, och Ψ ur `ytans_psi_mpa`. Bortom TAW_yta/TEW är
+      ytan under vissningsgränsen, och ΔΦ är noll.
+    - Lagren under: x = W/TAW_lager, och Ψ ur `rotzonens_psi_mpa`.
+    En jordart utan kurva eller Ksat får `GARDNER_UTAN_TAK`.
+    """
+    x = np.linspace(0.0, 1.0, int(n))
+    yta = np.full((len(tabell), x.size), GARDNER_UTAN_TAK)
+    lag = np.full((len(tabell), x.size), GARDNER_UTAN_TAK)
+    for r, j in enumerate(tabell):
+        kv = j.kurva
+        if kv is None or kv.ksat_cm_dygn is None:
+            continue
+        phi_min = float(kv.matrisflodet(-VISSNING_MPA))
+        yta[r] = np.maximum(0.0, kv.matrisflodet(kv.ytans_psi_mpa(x, 1.0)) - phi_min)
+        lag[r] = np.maximum(0.0, kv.matrisflodet(kv.rotzonens_psi_mpa(x, 1.0)) - phi_min)
+        yta[r, x * j.tew_mm >= j.taw_yta_mm] = 0.0
+        lag[r, 0] = 0.0
+    return yta, lag
+
+
+def lagrens_tjocklek_m(tabell: tuple[Jordart, ...], lag_taw: np.ndarray) -> np.ndarray:
+    """
+    Lagrens tjocklek i meter per jordart, `[jordart, lager]` med ytan
+    först (0539): TAW-delen delad med `1000 · (θFC − θWP)`. Ytan blir Ze och
+    det understa lagret går till rotzonens botten. Rötternas täthet per
+    volym (Gardners r_s) läser den. Utan kurva 1 m, som inte läses.
+    """
+    ut = np.ones((len(tabell), lag_taw.shape[1] + 1), dtype=np.float64)
+    for r, j in enumerate(tabell):
+        kv = j.kurva
+        dth = (kv.theta_fc() - kv.theta_wp()) if kv is not None else 0.0
+        if dth > 0.0:
+            ut[r, 0] = j.taw_yta_mm / (1000.0 * dth)
+            ut[r, 1:] = lag_taw[r] / (1000.0 * dth)
+    return ut
 
 
 def lagrens_taw(tabell: tuple[Jordart, ...], granser_m=()) -> np.ndarray:

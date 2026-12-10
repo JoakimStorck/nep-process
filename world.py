@@ -965,6 +965,25 @@ class World:
         # per lager sedan 0515): löpande, aldrig nollställd. Markpasset är
         # enda skrivaren; floran läser skillnaden mot sitt förra värde.
         self.transpiration_norm = np.zeros_like(self.rotvikt)
+        # Gardners tak (0539, docs/vaxternas-livscykel.md 10.12): ΔΦ per
+        # jordart som tabeller över lagrens fyllnad, och lagrens tjocklek
+        # per jordart för rötternas täthet. Härledda ur jordarterna, aldrig
+        # skrivna under körningen.
+        self._phi_yta_j, self._phi_lag_j = _jordar.gardners_tabeller(self.jordar)
+        self.lagrens_tjocklek_j = _jordar.lagrens_tjocklek_m(self.jordar, self._lag_taw_j)
+        # Florans veckoutdrag för markpasset (0539): plantorna sorterade
+        # efter cell, med cellens plantor i `rot_start[i]:rot_start[i + 1]`,
+        # plantans andel av lagrets efterfrågan `rot_andel` och Gardners
+        # ledningstal `rot_G` (m) per lager. Utdraget skrivs av floran i
+        # inkomstpasset (`Population._rotternas_vecka_efter`), som också
+        # skapar ett nytt nollställt `rot_tr`; markpasset är enda skrivaren
+        # av `rot_tr` och summerar plantans upptag per lager i det, som
+        # Tr/ET₀ i dygn. `_rot_u` är kärnans mellanlager. Tomt tills floran
+        # skrivit sitt första utdrag: då transpirerar ingen, som när
+        # rotvikten var noll.
+        self.satt_rotternas_utdrag(np.zeros(nc + 1, dtype=np.int64),
+                                   np.zeros((0, self.rotvikt.shape[0])),
+                                   np.zeros((0, self.rotvikt.shape[0])))
         # Markpassets tabeller per jordart: taw, tew, rew och 1/(tew − rew).
         self._jord_tabeller = _jordar.markpassets_tabeller(self.jordar)
         # Bladens ljusfångst per cell, 1 − exp(−k Λ) (0276). Skrivs av floran
@@ -1548,6 +1567,18 @@ class World:
                                           float(self.WP.year_len) or 12.0)
         return ned - upp
 
+    def satt_rotternas_utdrag(self, start, andel, G) -> None:
+        """
+        Florans veckoutdrag till markpasset (0539): `start` (int64, celler +
+        1), `andel` och `G` (`[planta, lager]`, float64), plantorna sorterade
+        efter cell. `rot_tr` skapas nollställt för det nya utdraget.
+        """
+        self.rot_start = np.ascontiguousarray(start, dtype=np.int64)
+        self.rot_andel = np.ascontiguousarray(andel, dtype=np.float64)
+        self.rot_G = np.ascontiguousarray(G, dtype=np.float64)
+        self.rot_tr = np.zeros_like(self.rot_andel)
+        self._rot_u = np.zeros_like(self.rot_andel)
+
     def _hydro_pass_terrain(self) -> tuple[float, float]:
         WP = self.WP
         dt = self._dt()
@@ -1575,6 +1606,9 @@ class World:
             float(WP.uttomning_p),
             self.transpiration_norm,
             self.lagrens_vatten, self._taw_yta_j, self._lag_taw_j, self.rotvikt,
+            self.rot_start, self.rot_andel, self.rot_G, self.rot_tr, self._rot_u,
+            self._phi_yta_j, self._phi_lag_j,
+            dygn * 86400.0 * 1000.0 / float(LENGTH_UNIT_M) ** 2,
         )
         added = float(self._hydro_acc[0])
         transpirerat = float(self._hydro_acc[2])
