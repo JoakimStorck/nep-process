@@ -33,8 +33,9 @@ def torka(steg_per_dygn: int):
     taw_y = jordar.ytans_taw_tabell(jordar.jordarter(WP))
     rotvikt = np.zeros((lag.shape[0] + 1, 1))
     tr_norm = np.zeros_like(rotvikt)
-    # Inga plantor: ett tomt rotutdrag till markpasset (0539).
+    # Inga plantor: ett tomt rotutdrag till markpasset (0539, poster 0540).
     rot_start = np.zeros(2, dtype=np.int64)
+    rot_idx = np.zeros(0, dtype=np.int64)
     rot_tom = np.zeros((0, rotvikt.shape[0]))
     phi_y, phi_l = jordar.gardners_tabeller(jordar.jordarter(WP))
     deficit = np.zeros(1)
@@ -53,7 +54,8 @@ def torka(steg_per_dygn: int):
                       np.full(1, COVER), gw,
                       0.0, 0.0, float(WP.uttomning_p), tr_norm,
                       lag, taw_y, lag_taw, rotvikt,
-                      rot_start, rot_tom, rot_tom, rot_tom, rot_tom, phi_y, phi_l, 0.0)
+                      rot_start, rot_idx, rot_idx, rot_tom, rot_tom, rot_tom, rot_tom,
+                      phi_y, phi_l, 0.0)
             e_dag += float(acc[1])
         per_dag.append(e_dag)
         D.append(float(deficit[0]))
