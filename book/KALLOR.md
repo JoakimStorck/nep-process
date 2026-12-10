@@ -8,8 +8,8 @@ står i `README.md` under Källor.*
 
 | | antal |
 |---|---|
-| citerade källor | 742 |
-| … granskade mot fulltext i `refs/` (inget märke) | 422 |
+| citerade källor | 746 |
+| … granskade mot fulltext i `refs/` (inget märke) | 426 |
 | … fulltext finns, inte granskad (‡) | 4 |
 | … ingen fulltext hos oss (†) | 316 |
 | poster i `book-extra.bib` som ingen text citerar | 309 |
@@ -42,7 +42,7 @@ på nätet; ingen fil är sparad och ingen människa har sett texten):
 | 11 | 21 | 6 | 0 | 15 |
 | 12 | 24 | 19 | 0 | 5 |
 | 13 | 33 | 12 | 0 | 21 |
-| 14 | 31 | 10 | 0 | 21 |
+| 14 | 35 | 14 | 0 | 21 |
 | 15 | 30 | 17 | 0 | 13 |
 | 16 | 48 | 22 | 0 | 26 |
 | 17 | 48 | 29 | 0 | 19 |
@@ -395,6 +395,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `adams-2017b` | 19 | Adams m.fl. (2017). A multi-species synthesis of physiological mechanisms in drought-in… | 2026-12-08 |
 | `adler-2007` | 19 | Adler m.fl. (2007). A niche for neutrality | 2026-12-08 |
 | `aerts-1997` | 16 | Aerts (1997). Climate, Leaf Litter Chemistry and Leaf Litter Decomposition in Ter… | 2026-12-08 |
+| `agnew-2000` | 14 | Agnew & Palutikof (2000). GIS-based construction of baseline climatologies for the Mediterran… | modellen |
 | `aguera-2024` | 12 | Agüera y Arcas m.fl. (2024). Computational Life: How Well-Formed, Self-Replicating Programs Emer… | 2026-12-08 |
 | `airy-1855` | 13 | Airy (1855). On the Computation of the Effect of the Attraction of Mountain-Mass… | 2026-12-08 |
 | `allen-1987` | 03, 04 | Allen & Tildesley (1987). Computer Simulation of Liquids | 2026-12-08 |
@@ -689,6 +690,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `oreskes-1994` | 01, 06 | Oreskes m.fl. (1994). Verification, validation, and confirmation of numerical models in t… | 2026-12-08 |
 | `otero-2018` | 16 | Otero m.fl. (2018). Seabird colonies as important global drivers in the nitrogen and ph… | 2026-12-08 |
 | `packard-2019b` | 12 | Packard m.fl. (2019). An Overview of Open-Ended Evolution: Editorial Introduction to the … | 2026-12-08 |
+| `paradise-2022` | 14 | Paradise m.fl. (2022). ExoPlaSim: Extending the Planet Simulator for exoplanets | modellen |
 | `peacock-1975-I` | 19 | Peacock (1975). Temperature and leaf growth in emphLolium perenne. I. The thermal m… | modellen |
 | `peacock-1975-II` | 19 | Peacock (1975). … II. The site of temperature perception | modellen |
 | `peacock-1975-III` | 19 | Peacock (1975). … III. Factors affecting seasonal differences | modellen |
@@ -766,6 +768,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `strauss-2022` | 24 | Strauss m.fl. (2022). The centennial of the pecking order: current state and future prosp… | 2026-12-08 |
 | `strutt-1871` | 25 | Strutt (1871). On the light from the sky, its polarization and colour | 2026-12-08 |
 | `sugiyama-2008` | 01 | Sugiyama m.fl. (2008). Traffic jams without bottlenecks---experimental evidence for the ph… | 2026-12-08 |
+| `sun-2006` | 14 | Sun m.fl. (2006). How often does it rain? emphJ. Climate 19: 916–934. doi:10.1175/JCL… | modellen |
 | `sunshine-hill-2013` | 02 | Sunshine-Hill (2013). Phenomenal AI Level-of-Detail Control with the LOD Trader | 2026-12-08 |
 | `sutherland-2000` | 24 | Sutherland m.fl. (2000). Scaling of Natal Dispersal Distances in Terrestrial Birds and Mammals | 2026-12-08 |
 | `szymczak-2020` | 21 | Szymczak m.fl. (2020). Tall fescue sward structure affects the grazing process of sheep | modellen |
@@ -793,6 +796,7 @@ Sorterade så att de som bär mest kommer först: flest kapitel, sedan nyckel.
 | `wang-2019` | 12 | Wang m.fl. (2019). Paired Open-Ended Trailblazer (POET): Endlessly Generating Increasi… | 2026-12-08 |
 | `watson-1983` | 10, 11 | Watson & Lovelock (1983). Biological Homeostasis of the Global Environment: The Parable of Da… | 2026-12-08 |
 | `weaver-1919` | 18 | Weaver (1919). The Ecological Relations of Roots | 2026-12-08 |
+| `weaver-2001` | 14 | Weaver m.fl. (2001). The UVic Earth System Climate Model: model description, climatology… | modellen |
 | `westoby-1998` | 04, 18, 19 | Westoby (1998). A leaf-height-seed (LHS) plant ecology strategy scheme | modellen |
 | `wilczek-2009` | 19 | Wilczek & others (2009). Effects of genetic perturbation on seasonal life history plasticity | modellen |
 | `williams-1957` | 20 | Williams (1957). Pleiotropy, Natural Selection, and the Evolution of Senescence | 2026-12-08 |
