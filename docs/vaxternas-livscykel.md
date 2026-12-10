@@ -2384,6 +2384,11 @@ punkt 5.5. Det börjar med ett källpass om vedens uppbyggnad och höjdens
 tillväxt med åldern, bland annat Iwasa m.fl. 1985, som saknas. Därefter
 kommer ett förslag till beslut.
 
+Med träden byggs också **torkstrategin** som ärftliga drag (beslut 15,
+0557; 10.12, "Stressen på g1 och Vcmax"). Kostnaden är det hydrauliska
+haveriet, och vedens tålighet hör ihop med dess täthet och därmed med
+träden.
+
 **Ordning:**
 
 1. Läs talen ur källorna: `E` för örtstjälkar och ved, och säkerhetsfaktorn.
@@ -4219,7 +4224,7 @@ Ingen fauna. Ψ i plantan är jämvikten med jorden utan eget förråd, som i
 0517. Utlösningarna räknas för alla plantor, också groddplantor som inte
 kan blomma.
 
-#### Stressen på g1 och Vcmax: källans hela svar — *Mätt* (10 december, 0556); beslut 15 *Förslag*
+#### Stressen på g1 och Vcmax: källans hela svar — *Mätt* (10 december, 0556); beslut 15 *Beslutat* (0557)
 
 Den öppna punkten från 0550 var att 0547 lägger `exp(b Ψ_p)` direkt på
 transpirationen, medan källan lägger den på g1. Men Zhou m.fl. 2013
@@ -4275,6 +4280,23 @@ Det som syns:
 
 **Förslaget är (a) nu och (c) i P6.** Modellen har ännu inga livsformer
 att knyta talen till. Formen hör ihop med träden, som ska in senare.
+
+**Varför (c) inte kan byggas ensamt** (10 december, i dialogen om
+beslutet). I modellen gör stressen bara en sak: den sänker
+transpirationen och kolet. Ett lågt Ψ skadar inte plantan, och vatten som
+en planta sparar tar grannen i samma lager. Ett ärftligt b utan kostnad
+skulle därför drivas mot 0. Kostnaden i verkligheten är det hydrauliska
+haveriet: luft i kärlen när vedens Ψ går under dess tålighet (P50),
+förlorad ledning och död. Tålig ved leder sämre och är tätare. Det är
+skrivet ur minnet och inte läst. Källor att läsa: Tyree & Sperry 1989,
+Hacke m.fl. 2001, Choat m.fl. 2012, Urli m.fl. 2013, Brodribb & Cochard
+2009.
+
+**Beslut 15 — *Beslutat* (användaren 10 december, 0557):** (a). Kurvan
+`exp(0,82 Ψ_p)` på transpirationen står kvar, och den öppna punkten från
+0550 är stängd. Den ärftliga torkstrategin, med det hydrauliska haveriet
+som kostnad, byggs samtidigt som träden (TODO P6 punkt 5.5, 10.11). Den
+börjar med källpasset ovan.
 
 #### Mätning: Borcherts villkor på plantans Ψ_p — *Mätt* (10 december, 0548)
 

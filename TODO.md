@@ -81,13 +81,11 @@ bär detaljerna; här står bara ordningen.
         −96 %, och behovet binder, inte rotlängden (floran 10.12).
         `uptake_capacity` och `uptake_rate_per_area` strukna i 0553
         (locus 33 neutralt). Rötternas punkt 5 är klar;
-     6. *öppen punkt (0550), räknad i 0556:* med Zhous båda begränsningar
-        (g1 och Vcmax) ligger 0547:s kurva inom källans spann. Den är
-        mjukare än örterna (0,44 mot 0,19 vid −1 MPa) och hårdare än
-        buskar och sklerofylla träd. Ångtrycksbristen spelar nästan ingen
-        roll. **Beslut 15** väntar på användaren: förslaget är (a), att
-        behålla kurvan och stänga punkten, och (c), ärftlig torkstrategi,
-        i P6 (floran 10.12, "Stressen på g1 och Vcmax");
+     6. ~~stressen på g1~~: *räknad i 0556, beslut 15 i 0557.* Kurvan
+        `exp(0,82 Ψ_p)` står kvar. Med Zhous båda begränsningar ligger den
+        inom källans spann. Den ärftliga torkstrategin, med det
+        hydrauliska haveriet som kostnad, byggs med träden (P6 punkt 5.5).
+        **Rötterna är därmed klara**, och tråd 1 (B2) är nästa;
    - ~~beslut 11~~: *beslutat 10 december (0533)*. Vattnet: rotlängd per
      lager. Näringen: andelen av cellens rotlängd. Öppna punkter: upptagets
      tak i rotlängd och massflödet (tråd 3), och rotlängdens fördelning i
@@ -590,6 +588,10 @@ I ordning:
       åldern. Vuxenmassan behöver då kunna nå ton i stället för 44 kg
       (floran 10.11, "Träden ska in i modellen"). Källpass först, bland
       annat Iwasa m.fl. 1985, sedan förslag och beslut.
+      **Torkstrategin byggs samtidigt** (beslut 15, 0557): stressens
+      känslighet och vedens tålighet (P50) blir ärftliga, och kostnaden
+      är det hydrauliska haveriet. Källpasset om kavitationen hör till
+      samma paket (floran 10.12, "Stressen på g1 och Vcmax").
 6. **Betet når bara upp till djurets höjd** (10.1 steg 4,
    `docs/synens-axlar.md` §10b *Räckvidden uppåt*, `z_r` i
    `docs/djurens-anatomi.md` 3). *Mätt 4 december:*
