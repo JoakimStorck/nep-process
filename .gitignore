@@ -41,3 +41,6 @@ runs/
 *.patch
 *.b64
 patches/
+
+# Inkomna källor som inte är genomgångna (refs/README.md)
+refs/inkommande/
