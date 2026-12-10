@@ -2970,6 +2970,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0542~~ | beslut (a): tektoniken är en process som körs en gång per frö, innan tiden börjar; Cortial 2019, Viitanen 2012 och Parsons & Sclater 1977 lästa (havsbottnens djup ur åldern, ekv. 21–22); förslaget efter Cortials form på klotet, beslut (b)–(g) väntar | geologin 2.2, varldens-skala 5.4, beslut | **klart**, se nedan |
 | ~~0543~~ | tektonikens form beslutad: (b) havet ur åldern, landet efter Cortials regler, kurvan som kontroll; (c) karta ~50 km; (d) eget bygge på klotet; (e) erosionen i samma verktyg; (f) exempelvärldarna placeras om tillsammans; (g) start ur dagens skorpfält; bygget som P15 | geologin 2.2, P15, beslut | **klart**, se nedan |
 | ~~0544~~ | P15 i ordningen: tektoniken byggs när rötterna är byggda klart (tråd 2, steg 3–4 med beslut 13); om P15 kommer före B2 och jordmånen är inte avgjort | TODO avsnitt 0, P15 | **klart**, se nedan |
+| ~~0545~~ | beslut 13: stressen ur plantans Ψ är exp(b Ψ_p) med b = 0,82 MPa⁻¹ för alla (De Kauwe 2015), 1,55 och 0,46 som känslighetsprov | P13, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3196,6 +3197,14 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Beslut 13: stressen ur plantans Ψ (0545)
+
+Användaren valde 10 december förslaget ur 0541: formen (a),
+`f = exp(b Ψ_p)` på gryningens Ψ, och talet (i), b = 0,82 MPa⁻¹ för alla
+plantor, De Kauwes medelvärde. Värdena 1,55 och 0,46 körs som
+känslighetsprov när steg 3 och 4 byggs. Ett ärftligt b väntar tills låg Ψ
+har en kostnad.
 
 ### P15 i ordningen (0544)
 

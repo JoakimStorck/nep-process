@@ -69,10 +69,9 @@ bär detaljerna; här står bara ordningen.
         +46 % i floran ensam (veckoutdraget 134 ms), ej optimerat;
      3. och 4. byggs som en ändring, eftersom plantans Ψ saknar läsare
         utan stressen: plantans Ψ ur gryningens jämvikt (9c), och α byts
-        mot en stress ur Ψ. *Källpasset gjort i 0541*; **beslut 13**
-        (formen och talet) väntar på användaren, med förslaget
-        `exp(b Ψ_p)` och b = 0,82 MPa⁻¹ (floran 10.12, "Stressen ur
-        plantans Ψ");
+        mot en stress ur Ψ. *Källpasset gjort i 0541*; ~~beslut 13~~
+        *beslutat i 0545*: `exp(b Ψ_p)` med b = 0,82 MPa⁻¹ för alla
+        (floran 10.12, "Stressen ur plantans Ψ"). Bygget är nästa;
    - ~~beslut 11~~: *beslutat 10 december (0533)*. Vattnet: rotlängd per
      lager. Näringen: andelen av cellens rotlängd. Öppna punkter: upptagets
      tak i rotlängd och massflödet (tråd 3), och rotlängdens fördelning i

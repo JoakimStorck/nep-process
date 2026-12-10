@@ -3695,6 +3695,11 @@ Bréda 2006 s. 633). Den finns inte i modellen.
 och 0,46 som känslighetsprov. (iii) skjuts upp tills embolin finns som
 mekanism.
 
+**Beslut 13 — *Beslutat* (10 december, 0545): (a) med (i).** Stressen är
+`f = exp(b Ψ_p)` med b = 0,82 MPa⁻¹ för alla plantor, De Kauwes medelvärde
+(De Kauwe m.fl. 2015, tabell 1, s. 7506). Värdena 1,55 och 0,46 körs som
+känslighetsprov.
+
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den
   verksamma zonen (12 (a)). Ingen area i sidled.
