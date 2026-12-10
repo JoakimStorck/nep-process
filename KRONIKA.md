@@ -2976,6 +2976,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0548~~ | Borcherts villkor på plantans Ψ_p, underlag för 9a: Aw och Csa utlöses i början av regntiden (5,0 och 2,0 per planta och år), stäppen 0,26, de fuktiga 0,5–0,9 spritt; villkoret fladdrar inom regntidens början | P13, mätning | **klart**, se nedan |
 | ~~0549~~ | källpasset för upptagets tak i rotlängd: de Willigens nollsänka ger k = 2π L_v D/(Θβ(ln ρ − 3/4)) på cellens pool, samma geometri som Gardner; modellens L_v 0,05 cm/cm³ i median, k 0,03/dygn; beslut 14 framlagt | P13, källor | **klart**, se nedan |
 | ~~0550~~ | användarens fjorton källor lästa: exp(b Ψpd) verkar på Medlyns g1, inte på transpirationen; massflödet betyder mest för glesa rötter (McMurtrie), och Fishers passiva upptag N_soil·E_T/s_d ger formen; beslut 14 får förslaget (e), nollsänkan plus massflödet | P13, källor | **klart**, se nedan |
+| ~~0551~~ | beslut 14: näringens upptag är plantans rotlängdsandel av de Willigens diffusion plus massflödet (Fisher 2010 ekv. 2a), högst behovet; uptake_capacity stryks efter bygget | P13, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3203,6 +3204,18 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Beslut 14: näringens upptag i rotlängd (0551)
+
+Användaren valde 10 december (e). Plantans upptag är två delar, och det
+är högst behovet:
+- dess andel efter rotlängd av de Willigens diffusion till cellens rötter
+  som nollsänkor, med kvävets fasta tal;
+- massflödet, alltså det vatten den transpirerat ur cellen gånger poolens
+  koncentration i markvattnet (Fisher 2010 ekv. 2a).
+
+Rotareans andel och tak för näringen tas bort, och `uptake_capacity`
+stryks i en egen ändring efter bygget.
 
 ### Användarens källor lästa (0550)
 

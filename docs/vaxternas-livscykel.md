@@ -3938,6 +3938,17 @@ viktigt. Ett femte alternativ följer av McMurtrie och Fisher:
 stryks i en egen ändring. Utan massflöde skulle de glesa rötterna
 underskatta upptaget där transpirationen är stor.
 
+**Beslut 14 — *Beslutat* (10 december, 0551): (e).** Plantans upptag är
+summan av två delar, och upptaget är högst behovet:
+- dess andel efter rotlängd av de Willigens diffusion till cellens rötter
+  som nollsänkor, med kvävets fasta tal;
+- massflödet: det vatten plantan transpirerat ur cellen gånger poolens
+  koncentration i markvattnet (Fisher 2010 ekv. 2a).
+
+Det ersätter rotareans andel och tak i 3.3 och 3.4 för näringen.
+Rotarean står kvar som anspråk på marken för bilden. `uptake_capacity`
+stryks i en egen ändring efter bygget.
+
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den
   verksamma zonen (12 (a)). Ingen area i sidled.
