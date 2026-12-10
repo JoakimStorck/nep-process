@@ -2966,6 +2966,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0538~~ | vägen för bygget av 12 (a) beslutad: taket ersätter Feddes α och stressen kommer ur plantans Ψ, i ordningen rotlängden och taket ovanpå α, plantans Ψ (9c), α mot stress ur Ψ; sidled som eget steg (överslag 1,8 % av rotlängden utanför cellen) | P13, beslut | **klart**, se nedan |
 | ~~0539~~ | 12 (a) steg 1: rotlängden och Gardners tak per planta och lager i markpasset, ovanpå α; plantans kol ur eget upptag; banan oförändrad på fem klimattyper (avrundningsnivå), taket binder aldrig — 0537:s bindning var ett sondfel (Ψ_min −1,5 mot hinkens −1,52); +24 % tid i floran ensam | P13, dynamik | **klart**, se nedan |
 | ~~0540~~ | 12 (a) steg 2: rötterna i sidled, en skiva LR/3 kring plantan delad på cellerna efter cirkelsegment (hörnen med provpunkter); en post per planta och cell i markpassets utdrag; 1,7–1,9 % av rotlängden i grannceller, massan inom ±0,5 % av 0539; +46 % tid i floran ensam | P13, dynamik | **klart**, se nedan |
+| ~~0541~~ | källpasset för stressen ur plantans Ψ: de stora sammanställningarna gäller bladets Ψ mitt på dagen, gryningens Ψ har bara vedväxtkällor (Lu, Bréda, Zhou, De Kauwe), gräsen saknar mätt Ψ50; beslut 13 framlagt med förslaget exp(b Ψ_p), b = 0,82; steg 3 och 4 byggs ihop | P13, källor | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3192,6 +3193,35 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Källpasset för stressen ur plantans Ψ (0541)
+
+Användaren bad om källpasset efter steg 2. Femton fria fulltexter
+hämtades och ligger i refs/ (§24). Talen kontrollerades mot sidorna: De
+Kauwes tabell 1, CLM4.5:s tabell 8.1 och Lus ekvation på s. 126, den
+sista ur sidbilden eftersom pdf:en saknar textlager.
+
+**Fynden:**
+- **De stora sammanställningarna gäller bladets Ψ, mest mitt på dagen.**
+  Det gäller Klein 2014, Bartlett 2016 och Martin-StPaul 2017, och deras
+  tal kan inte läggas på gryningens Ψ. I Bréda 1993 låg bladet omkring 1
+  MPa under gryningen.
+- **Mot gryningens Ψ finns bara källor för vedväxter.** Lu 1995, Bréda
+  1993, Zhou 2019 och De Kauwe 2015 ger en halvering mellan −0,45 och
+  −1,5 MPa.
+  - De Kauwe har `exp(b Ψpd)` med gryningens Ψ vägt över lagren med
+    Gardners ledningsförmåga, alltså modellens egen konstruktion. b är
+    1,55, 0,82 och 0,46 MPa⁻¹.
+- **Gräsen saknar ett mätt Ψ50 mot gryningen.**
+- **Hinkens golv vid −1,52 MPa** kräver ingen omskalning, eftersom
+  Gardners tak redan stoppar uttaget där.
+- **Ett ärftligt b** skulle drivas mot noll så länge låg Ψ inte kostar
+  något, eftersom embolin saknas i modellen.
+
+Beslut 13 (form och tal) är framlagt i floran 10.12, "Stressen ur plantans
+Ψ". Förslaget är `exp(b Ψ_p)` med b = 0,82 för alla, och 1,55 och 0,46
+som känslighetsprov. Steg 3 och 4 byggs som en ändring, eftersom plantans
+Ψ saknar läsare utan stressen.
 
 ### 12 (a) steg 2: rötterna i sidled (0540)
 

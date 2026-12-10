@@ -3590,6 +3590,111 @@ Tumber-Dávila 2022 (tabell 3, s. 8), och tredjedelen ur Casper 2003
   40 ms, varav `_rotternas_sidled` 65 ms. Ingen optimering är gjord. Med
   fauna och timtick slås veckans kostnad ut på 168 tick.
 
+#### Stressen ur plantans Ψ, steg 3 och 4 — *Förslag* (10 december, 0541)
+
+Steg 3 (plantans Ψ) och steg 4 (α byts mot en stress ur Ψ) byggs som en
+ändring. Plantans Ψ har ingen läsare förrän stressen finns, och ett fält
+utan läsare får inte byggas (CLAUDE.md). Källpasset 10 december står i
+`refs/README.md` §24.
+
+**Vad som är Ψ_p.** Gryningens jämvikt ur 9c (10.13 del 5),
+`Φ(Ψ_p) = Σ G_ek Φ(Ψ_k) / Σ G_ek`, summerat över plantans poster och lager
+med Gardners ledningstal ur steg 1–2. Det är ett Ψ före gryningen.
+- **Gryningens Ψ, inte bladets.** De stora sammanställningarna gäller
+  bladets Ψ, mest mitt på dagen:
+  - gs50 hos träd är −1,9 MPa i medel, med spannet −0,5 till −3,1
+    (Klein 2014, s. 1317–1318);
+  - stängningen Ψclose ligger mellan −1 och −4,3 MPa, nära Ψtlp
+    (Martin-StPaul 2017);
+  - gs50 och gs95 ligger omkring 0,3 MPa över respektive 0,45 MPa under
+    Ψtlp (Bartlett 2016, SI tabell S7).
+
+  Bladets Ψ ligger under gryningens med dygnets fall. I Bréda 1993 (s. 571)
+  var det omkring 1 MPa: −3,0 mitt på dagen när gryningen låg på −1,7 till
+  −2,0. Modellen har inget blad-Ψ, så de talen kan inte läggas på Ψ_p.
+- **Källor som mäter mot gryningens Ψ**, alla för vedväxter:
+  - Lu 1995 (s. 126, fig. 6), gran:
+    - transpirationen `T/TM = 1,26 · 10^(0,76 Ψpd)`, hälften vid −0,53
+      MPa;
+    - kronans ledningsförmåga `gc/gcm = 2,47 · 10^(1,294 Ψpd)`, hälften
+      vid −0,54 MPa.
+  - Bréda 1993 (s. 577), ek: brant fall mellan −0,25 och −0,6 MPa, sedan
+    gradvis till −2,0 MPa, där gs är 70 % lägre.
+  - Zhou 2019 (fig. 2B, s. 5), sex arter: P50gs ur gryningens Ψ från
+    omkring −0,45 MPa i fuktigt klimat till −1,5 MPa i det torraste,
+    `P50gs = −(−0,598·MI + 1,311)` med MI = P/PET.
+  - **De Kauwe 2015** (ekv. 3, tabell 1, s. 7505–7506): `exp(b Ψpd)` på
+    stomatalparametern g1, med gryningens Ψ som jämvikt med jorden, vägd
+    över lagren med Gardners ledningsförmåga (metod M3). Det är modellens
+    egen konstruktion. b är 1,55, 0,82 och 0,46 MPa⁻¹ för hög, medel och
+    låg känslighet, så g1 halveras vid −0,45, −0,85 och −1,51 MPa. M3 gav
+    bäst utfall på alla platserna. Hög känslighet passade fuktiga platser
+    och låg torra (s. 7510–7512).
+- **Gräsen har inget mätt Ψ50 mot gryningen.**
+  - Taylor 2014 (fig. 2a, s. 1997): gräs i fält har gasutbyte vid
+    gryningens Ψ −1,35 (C4) och −1,75 MPa (C3).
+  - Quirk 2019: C4-gräsens gs faller som en potens av ΨPD mellan −0,5 och
+    −3 MPa, utan tröskel.
+  - Ocheltree 2016: Ψtlp för C4-gräs är −1,1 till −1,85 MPa, mätt i bladet.
+  - CLM4.5 (Oleson 2013, tabell 8.1, s. 185) har för gräs en linjär ramp i
+    jordens Ψ från −0,73 till −2,70 MPa. För träd är rampen −0,34 till
+    −2,20 eller −0,65 till −2,50, och för buskar −0,81 till −4,20. Källan
+    till talen anges inte; troligen White m.fl. 2000, som inte är hämtad.
+
+**Hinkens golv.** Ψ_p kan inte gå under −1,52 MPa, eftersom varje lager
+slutar där. Ett tak på uttaget behövs ändå inte vid golvet: Gardners tak
+går mot noll när ΔΦ gör det, så uttaget slutar vid vissningsgränsen genom
+jorden. Stressen behöver därför inte skalas om till noll vid −1,52. För
+de toleranta värdena är den kvar på 0,5–0,6 där, och då är det jorden som
+stoppar plantan.
+
+**Jämfört med dagens α** i Gilats hink (p = 0,6):
+
+| W/TAW | Ψ MPa | α | exp(1,55 Ψ) | exp(0,82 Ψ) | exp(0,46 Ψ) | CLM4.5 gräs |
+|---|---|---|---|---|---|---|
+| 1,00 | −0,04 | 1,00 | 0,94 | 0,97 | 0,98 | 1,00 |
+| 0,50 | −0,12 | 1,00 | 0,84 | 0,91 | 0,95 | 1,00 |
+| 0,30 | −0,23 | 0,75 | 0,70 | 0,83 | 0,90 | 1,00 |
+| 0,20 | −0,37 | 0,50 | 0,57 | 0,74 | 0,85 | 1,00 |
+| 0,10 | −0,66 | 0,25 | 0,36 | 0,58 | 0,74 | 1,00 |
+| 0,05 | −0,96 | 0,12 | 0,23 | 0,46 | 0,64 | 0,88 |
+| 0,00 | −1,52 | 0,00 | 0,09 | 0,29 | 0,50 | 0,60 |
+
+Tabellen är räknad med lagrets Ψ i stället för plantans Ψ_p. Där plantan
+har rötter i flera lager drar det fuktigaste Ψ_p uppåt. Alla kandidater
+stryper mildare än α vid måttlig torka. Utan α transpirerar plantorna mer
+och torkar ut jorden fortare (0537, utfall 2).
+
+**Ärftlighet.** Ett ärftligt b eller Ψ50 vore naturligt, eftersom Zhou
+visar att känsligheten följer klimatet. Men i modellen kostar det inget
+att hålla klyvöppningarna öppna: kolet följer transpirationen (AquaCrop),
+och vatten som en planta sparar tar grannarna. Urvalet skulle driva b mot
+noll. Kostnaden är skadan av låg Ψ, embolin i xylemet (Martin-StPaul 2017,
+Bréda 2006 s. 633). Den finns inte i modellen.
+
+**Beslut 13, stressen ur plantans Ψ:**
+1. **Formen.**
+   - (a) **exponentiell i Ψ_p, `f = exp(b Ψ_p)`**: De Kauwe, Zhou, Lu. En
+     parameter, anpassad mot gryningens Ψ.
+   - (b) logistisk, `f = 1/(1 + (Ψ_p/Ψ50)^a)`: Kleins form, anpassad mot
+     bladets Ψ. Två parametrar.
+   - (c) linjär ramp mellan ψo och ψc: CLM4.5, på jordens Ψ. Talen är
+     modellparametrar utan anpassning till data.
+2. **Talet.**
+   - (i) **ett b för alla, 0,82 MPa⁻¹** (De Kauwes medel), med 1,55 och
+     0,46 som känslighetsprov;
+   - (ii) b interpolerat i s mellan gräs och träd. Det saknar källa för
+     gräsen;
+   - (iii) ärftligt b. Det kräver först en kostnad för låg Ψ.
+3. **Lagrens delning** står kvar som i steg 1: efterfrågan delas efter
+   rotandelen, och Gardners tak flyttar det som ett torrt lager inte kan
+   ge till lager med marginal. Det enda nya i steget är att α tas bort ur
+   efterfrågan och att plantans f(Ψ_p) läggs till.
+
+**Förslaget är (a) med (i)**, mätt på de fem platserna mot 0540, med 1,55
+och 0,46 som känslighetsprov. (iii) skjuts upp tills embolin finns som
+mekanism.
+
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den
   verksamma zonen (12 (a)). Ingen area i sidled.
