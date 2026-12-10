@@ -5062,6 +5062,16 @@ innan något mer byggs. 9a–9c och 9e–9f väntar.
 
 **Efter P14 (9 december, 0527).** 9d är byggt (0522–0524), och de fyra
 platserna i 0525 saknade den blandade säsongen (tabellen i 10.12).
+- *9a, beslutat (användaren 10 december, 0558):* förslaget från 8
+  december. Wilczeks klocka ger induktionen, och en ärftlig vattengrind
+  avgör utslagningen.
+  - Med vikten 0 slår knoppen ut när klockan når tröskeln, som i dag.
+  - Med vikten 1 krävs att plantans Ψ_p (9c) legat under en ärftlig
+    torrgräns S, mellan −1,5 och −0,2 MPa, och sedan stigit över
+    −0,2 MPa (Borchert 1994).
+  - Grundarnas vikt dras kring 0.
+
+  Underlaget är mätningarna i 0528 och 0548. Bygget är B2.
 - *9f, beslutat (användaren 9 december):* platserna fördelas om så att de
   representerar olika klimattyper. Det blir fem platser på frö 1:s planet:
   fuktig tropik, säsongstorr tropik eller monsun, medelhavsklimat,

@@ -36,10 +36,10 @@ bär detaljerna; här står bara ordningen.
    2. ~~**Beslut 9c**~~ (vilket Ψ plantan känner): *beslutat i 0529*
       som Ψ_utt, *omprövat i 0532* till gryningens jämvikt
       `Φ(Ψ_p) = Σ g_k Φ(Ψ_k) / Σ g_k` (floran 10.13 del 5). Det kräver
-      rotlängden ur beslut 12 (a). **Beslut 9a** (signalen) väntar, med
-      mätningarna i 0528 och 0548 som underlag (0548: Borcherts villkor på
-      Ψ_p efter 0547; Aw och Csa utlöses i början av regntiden, stäppen
-      bara 0,26 gånger per planta och år; floran 10.12).
+      rotlängden ur beslut 12 (a). ~~Beslut 9a~~ (signalen): *beslutat
+      10 december (0558)*. Wilczeks klocka plus en ärftlig vattengrind
+      (vikt och torrgräns), med grundarna kring vikten 0 (floran 10.13
+      del 5). Underlaget är 0528 och 0548.
    3. **Bygget B2**, en dynamikändring, prövad på de fem platserna.
       Kommer efter bygget av 12 (a) i tråd 2, eftersom 9c behöver
       rotlängden.
@@ -1046,7 +1046,8 @@ bygg.
    Mätningarna finns (0517, 0525). 9f är *beslutat 9 december*: platserna
    väljs efter klimattyp. Mätningen på fem klimattyper är gjord i 0528
    (avsnitt 0, tråd 1). 9c är omprövat i 0532 till gryningens jämvikt,
-   som kräver bygget av 12 (a) först. Nästa steg är beslut 9a.
+   som kräver bygget av 12 (a) först. Beslut 9a är taget i 0558, och
+   nästa steg är bygget B2.
 
 Besluten är numrerade som i 10.13 och listas i avsnitt 4.
 ### P14. Klimatet följer världens plats (geologin 3, floran 10.13 del 5 beslut 9d)
@@ -1155,7 +1156,7 @@ P15 byggs när rötterna och blomningen (B2) är byggda klart (avsnitt 0,
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |
 | frösållningen (P8 steg 4): var hamnar de bortsållade frönas förna — i moderns cell, i några paket per moder dragna ur kärnan, eller utsmetad med kärnans vikter? Sållningen mot `p_max` förutsätter att ett frö som inte etablerar sig dör; med en fröbank gäller det inte. Avgörs efter fenologin, eller paketen (b) nu, som håller med båda | P8 | KRONIKA 0490, floran 10.13 |
-| fenologin (P13), kvar: (5) jordarten, nu i tråd 3 (avsnitt 0); (9) blomningens signal: 9d byggt (P14), 9f beslutat 9 december (platser efter klimattyp), 9c beslutat i 0532 (gryningens jämvikt, kräver 12 (a)), 9a tas med mätningen i 0528, 9e senare; (11) beslutat 10 december: rotlängd per lager för vattnet, andelen av cellens rotlängd för näringen; (12) beslutat 10 december: (a) Gardners tak per planta och lager (floran 10.12); vägen beslutad i 0538: taket ersätter α, stressen ur plantans Ψ, byggs i fyra steg. (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 del 5, 10.12 |
+| fenologin (P13), kvar: (5) jordarten, nu i tråd 3 (avsnitt 0); (9) blomningens signal: 9d byggt (P14), 9f beslutat 9 december (platser efter klimattyp), 9c beslutat i 0532 (gryningens jämvikt, kräver 12 (a)), 9a beslutat i 0558 (klockan plus en ärftlig vattengrind), 9e senare; (11) beslutat 10 december: rotlängd per lager för vattnet, andelen av cellens rotlängd för näringen; (12) beslutat 10 december: (a) Gardners tak per planta och lager (floran 10.12); vägen beslutad i 0538: taket ersätter α, stressen ur plantans Ψ, byggs i fyra steg. (1)–(4), (6)–(8) och (10) är tagna | P13 | floran 10.13 del 5, 10.12 |
 | milstolpens längd för flora utan fauna: 100 år i stället för 150? Bördigheten verkar knappt (luftens kväve 85–96 %): ska den verka på något annat eller tas bort som axel? | — | samma rapport 4 |
 
 ---

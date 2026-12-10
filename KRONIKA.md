@@ -2983,6 +2983,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0555~~ | träden ska in i modellen senare (användaren): en öppen punkt i P6 och floran 10.11 | P6, beslut | **klart**, se nedan |
 | ~~0556~~ | stressen på g1 och Vcmax räknad med Zhou 2013: 0547:s exp(0,82 Ψ_p) ligger inom källans spann (mjukare än örter, hårdare än vedartade); beslut 15 framlagt | P13, mätning | **klart**, se nedan |
 | ~~0557~~ | beslut 15: kurvan exp(0,82 Ψ_p) står kvar och den öppna punkten från 0550 stängs; den ärftliga torkstrategin med hydrauliskt haveri som kostnad byggs med träden | P13, P6, beslut | **klart**, se nedan |
+| ~~0558~~ | beslut 9a: blomningen är Wilczeks klocka plus en ärftlig vattengrind (vikt och torrgräns, Borchert 1994), med grundarna kring vikten 0 | P13, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3210,6 +3211,18 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Beslut 9a: blomningens vattengrind (0558)
+
+Användaren godkände 10 december förslaget från 8 december (floran 10.13
+del 5):
+- Wilczeks klocka ger induktionen, alltså en anlagd knopp.
+- Utslagningen grindas av vattnet i den grad en ärftlig vikt säger. Med
+  vikten 1 krävs att plantans Ψ_p legat under en ärftlig torrgräns (−1,5
+  till −0,2 MPa) och sedan stigit över −0,2 MPa (Borchert 1994).
+- Grundarnas vikt dras kring 0, och urvalet avgör i varje värld.
+
+Underlaget är 0528 och 0548. Bygget är B2.
 
 ### Beslut 15: kurvan står kvar, torkstrategin kommer med träden (0557)
 
