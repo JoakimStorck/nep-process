@@ -2962,6 +2962,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0534~~ | byggets öppna tal för 12 (a) framlagda: Gilats Ksat 660 cm/d ur Assouline (åtta gånger Sperrys), sidled ur Tumber-Dávilas LR och Caspers verksamma zon, SRL och rotradie i s ur Jackson, Ψ_min vid hinkens vissningsgräns, finrotsandel ur Jackson 1996/1997; överslaget räknat om: glesa rötter binder under −0,9 MPa | P13, förslag | **klart**, se nedan |
 | ~~0535~~ | byggets tal för 12 (a) beslutade: sidled LR/3 kring plantan, Ksat 660,1 cm/d för Gilat, SRL och rotradie i s ur Jackson, Ψ_min −1,5 MPa, finrotsandel 0,68 − 0,60·s | P13, beslut | **klart**, se nedan |
 | ~~0536~~ | tektoniken som process, källgenomgången: skorpans kvantilavbildning ger en kon i den största kontinentens inre (8 143 m, 68 km radie över 8 km); Bird 2003, Cordonnier 2016, PlaTecs kod lästa, Cortial 2019 och Viitanen 2012 spärrade; förslaget med sex beslut i geologin 2.2 | geologin 2.2, varldens-skala 5.4, beslut | **klart**, se nedan |
+| ~~0537~~ | Gardners tak mätt före bygget på fem klimattyper: ovanpå Feddes α binder det nästan aldrig plantans upptag (högst 0,05 % omött) och rotandelen ger inget vatten, eftersom α tar stressen först; utan α får plantorna 82–98 % i stället för 25–59 % i Csa och Aw, och i Csa ger mer rot mer vatten | P13, mätning | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3188,6 +3189,42 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Gardners tak mätt före bygget (0537)
+
+Användaren bad 10 december att bygget av 12 (a) skulle börja. Enligt
+grundprincip 2 mättes först med en sond utanför trädet
+(`runs/p13-r4/gardner_sond.py`, `gardner_sond2.py`) hur ofta taket skulle
+binda. Mätningen gjordes på de fem platserna från 0528, tio år, år 5–10.
+Floran 10.12 har tabellerna.
+
+**Utfall:**
+- **Taket ovanpå Feddes α, som beslutat i 0532, ändrar nästan inget.**
+  Det omötta av efterfrågan är 0 % utom i BSh, där det är 0,05 %.
+  - Taket binder i enskilda lager under torrtiden, hos 65–71 % av
+    plantorna i Aw och 54–76 % i Csa, men omfördelningen täcker allt.
+  - Rotandelen gör ingen skillnad.
+  - Skälet: α skriver ned efterfrågan linjärt med lagrets vatten,
+    oberoende av rotlängden, och tar stressen innan taket binder. Kennedy
+    2019 ersätter jordens stressfaktor med hydrauliken i stället för att
+    lägga den ovanpå.
+- **Taket utan α**, uppskattat på samma tillstånd:
+  - Aw: plantorna får 98 % av den ostressade efterfrågan, mot 59 % med α.
+  - Csa: 82 %, mot 25 %.
+  - BSh: 36 %, mot 4,5 %.
+  - I Csa ger mer rot mer vatten (86, 90 och 95 % från låg till hög
+    rotandel). I BSh går det åt andra hållet, vilket inte är kontrollerat.
+
+**Förbehåll:** utan α torkar jorden fortare, så den verkliga stressen blir
+större än uppskattningen. Det kräver en körning med dynamiken.
+
+**Sidled:** R = LR/3 når högst 0,62 m, så nästan all rotlängd ligger i den
+egna cellen.
+
+Bygget väntar på användarens val mellan tre vägar:
+- taket ovanpå α;
+- taket i stället för α;
+- taket i stället för α med en stress ur plantans Ψ, som Kennedys f_w.
 
 ### Tektoniken som process: källgenomgången (0536)
 

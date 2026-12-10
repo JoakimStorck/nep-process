@@ -55,7 +55,12 @@ bär detaljerna; här står bara ordningen.
      cm/d (Assouline), SRL och rotradie interpolerade i s ur Jackson,
      Ψ_min −1,5 MPa och f_fin = 0,68 − 0,60·s;
    - bygget av (a), en dynamikändring, prövad på de fem platserna. Det
-     ger också rotlängden som 9c behöver, och kommer därför före B2;
+     ger också rotlängden som 9c behöver, och kommer därför före B2.
+     *Mätt före bygget i 0537:* ovanpå Feddes α ändrar taket nästan inget,
+     högst 0,05 % omött, och rotandelen ger inget vatten. α tar stressen
+     först. Bygget väntar på användarens val: taket ovanpå α, taket i
+     stället för α, eller taket i stället för α med en stress ur plantans Ψ
+     (floran 10.12, "Mätning: Gardners tak före bygget");
    - ~~beslut 11~~: *beslutat 10 december (0533)*. Vattnet: rotlängd per
      lager. Näringen: andelen av cellens rotlängd. Öppna punkter: upptagets
      tak i rotlängd och massflödet (tråd 3), och rotlängdens fördelning i

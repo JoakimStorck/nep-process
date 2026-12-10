@@ -3376,6 +3376,80 @@ Rotlängden per planta och lager blir då
 kommer ur Gale & Grigal som i dag. r_s,k räknas ur cellens samlade L i
 lagret delad med lagrets volym.
 
+#### Mätning: Gardners tak före bygget — *Mätt* (10 december, 0537)
+
+Mätt före bygget (grundprincip 2). Frågan var hur ofta taket i 12 (a)
+skulle binda, och om rotandelen då ger vatten.
+
+**Metod.**
+- Sonden `runs/p13-r4/gardner_sond.py` och `gardner_sond2.py` ligger
+  utanför git. Den körde de fem platserna från 0528 i tio år utan fauna
+  med kod 0535, och medlet togs över år 5–10.
+- Varje dygn, efter markpasset, räknar den per planta och lager:
+  - efterfrågan d_jk, alltså det markpasset ger plantan i dag:
+    `Kcb·ET₀·cover · andel · rotvikt · α`;
+  - rotlängden L_jk och taket c_jk enligt "Byggets tal";
+  - för jämförelse efterfrågan utan α, `d0_jk`.
+- Med omfördelning mellan lagren blir upptaget `min(Σd, Σc)`.
+- Tillståndet läses i slutet av dygnet.
+
+**Utfall 1: taket ovanpå Feddes α, som beslutat, ändrar nästan inget.**
+- **Det omötta av efterfrågan** är 0 % i Af, Aw, Csa och Cfb och 0,05 %
+  i BSh, där den högsta månaden ger 0,6 %.
+- **Taket binder i något lager under torrtiden** för 65–71 % av plantorna
+  i Aw och 54–76 % i Csa. Omfördelningen till fuktigare lager täcker
+  allt.
+- **I BSh binder taket plantans hela upptag** hos 26–77 % av plantorna,
+  men α har redan sänkt efterfrågan till några procent.
+- **Rotandelen gör ingen skillnad.** Det omötta är 0,25–0,59 % i alla
+  grupperna i BSh och noll i de andra klimaten.
+
+Skälet är att α = W/((1 − p)·TAW) skriver ned efterfrågan linjärt när
+lagret torkar, oberoende av rotlängden. När Ψ är så lågt att taket binder,
+omkring −0,9 MPa för glesa rötter, har α redan tagit nästan allt. Kennedy
+2019 *ersätter* jordens stressfaktor (SMS) med växthydrauliken (s. 488–489)
+i stället för att lägga hydrauliken ovanpå.
+
+**Utfall 2: taket utan α**, uppskattat på samma tillstånd. Andel av den
+ostressade efterfrågan som plantan får, med α respektive bara taket:
+
+| | Af | Aw | Csa | Cfb | BSh |
+|---|---|---|---|---|---|
+| med α | 96 % | 59 % | 25 % | 99 % | 4,5 % |
+| bara taket | 98 % | 98 % | 82 % | 99 % | 36 % |
+| torraste månaden, med α | 94 % | 16 % | 5 % | 99 % | 1,1 % |
+| torraste månaden, bara taket | 96 % | 97 % | 58 % | 99 % | 15 % |
+
+Rotandelen, låg, mellan och hög:
+
+| | Csa | BSh |
+|---|---|---|
+| med α | 43, 43, 41 % | 6,9, 5,5, 3,2 % |
+| bara taket | 86, 90, 95 % | 45, 42, 34 % |
+
+- I Csa ger mer rot mer vatten när α är borta.
+- I BSh går det åt andra hållet. Troligen står plantorna med hög
+  rotandel i torrare celler, men det är inte kontrollerat.
+- Små plantor (under 0,1 kg) får mindre i båda fallen, eftersom deras
+  rötter ligger i ytan.
+
+**Förbehåll:**
+- Utfall 2 är räknat på jordens tillstånd i banan med α. Utan α
+  transpirerar plantorna mer och torkar ut jorden fortare, så den verkliga
+  stressen blir större. Det kräver en körning med dynamiken.
+- En körning per plats.
+
+**Rötternas täthet i modellen.** Median per lager över alla klimat:
+- ytan 1,7–12 km/m³;
+- mellanlagret 1,0–7,4 km/m³;
+- djupet 0,3–1,9 km/m³.
+
+Det är i nivå med skogarna i Jackson 1997 och en till två tiopotenser
+under gräsmarkerna.
+
+**Sidled:** R = LR/3 har medianen 0,23 m och når högst 0,62 m. Nästan
+all rotlängd ligger alltså i den egna cellen.
+
 **Beslut 11, rotens omfång — *Beslutat* (10 december, 0533).**
 - **Vattnet:** roten mäts som längd per lager, med Gardners r_s som den
   verksamma zonen (12 (a)). Ingen area i sidled.
