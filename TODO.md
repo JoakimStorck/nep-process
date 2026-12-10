@@ -91,6 +91,10 @@ bär detaljerna; här står bara ordningen.
 *Planeten:* frö 1 står kvar (användaren 9 december). Frö 1–5 jämfördes
 (`runs/planeter-fro1-5/`). Bara landets fördelning skiljer, och platser med
 jämförbara förhållanden blir lika. Planetperspektivet räcker för nu.
+*10 december:* användaren vill låta tektoniken vara en process, körd en
+gång per frö (geologin 2.2, 0536). Källorna är lästa och förslaget
+framlagt med sex beslut (avsnitt 4). Var tråden hamnar i ordningen
+avgörs med besluten.
 
 ---
 
@@ -838,6 +842,9 @@ tektonik och erosion tillsammans ger rätt sänkor, relief och spektrum.
 8. **Kvar av analysen:** kontroll mot en markmodell utan skog (FABDEM) för
    några rutor; sjöandelen ur HydroLAKES. Plattorna, som relief längs
    gränserna, kommer efter skorpan.
+9. **Tektoniken som process** (0536, *Förslag*): ersätter plattorna i
+   punkt 8 om beslut (a) tas. Ett verktyg per frö före GCM:en, med
+   erosionens lyftning ur tektoniken (punkt 1–2).
 
 
 ### P12. Faunans kärna i arrayer (`docs/varldens-skala.md` 2.5)
@@ -1058,6 +1065,7 @@ plats på modellens eget klot, inte på jorden. CRU CL 2.0 finns i
 | MLP:ns kursutgång, där augustibeslutet om viktade drifter är ersatt i praktiken men aldrig återkallat | — | `docs/synens-axlar.md` |
 | faunans tak: höja `max_antal`, mäta under taket eller vänta på P5 | P5 | KRONIKA 0270 |
 | landskapet är inte utskuret av vattnet (0330); erosionsförsöket (0331) visar att tektonik och erosion ger rätt sänkor och relief. Byggs erosionshistorien in, konditioneras terrängen på annat sätt, eller får sjöarna stå? Avgörs efter att landskapet setts i viewern | P11 | geologin 2.2 (0331) |
+| tektoniken som process, körd en gång per frö (0536): (a) riva upp 2.2 och varldens-skala 5.4 punkt 3, (b) isostasi med kurvan som kontroll eller kvantilavbildning, (c) kartans upplösning och gränsen mot fältet, (d) eget bygge på klotet eller PlaTec, (e) erosionen på klotets skala här eller i P11, (f) oppen6:s plats; Cortial 2019 och Viitanen 2012 behöver hämtas i webbläsare | P11 | geologin 2.2, "Tektoniken som process" |
 | omlandets upplösningsnivåer | P11 | varldens-skala 5.4, geologin 2.2 |
 | sökrörelsen för det hungriga djuret som inte ser bortom sin cell, före vilan eller efter | P5 | `rapporter/2026-12-06-faunan-natten.md` 5 |
 | jämviktsmodellens drivare: W är platt sedan P3. Väntevärde per värld, en ny drivare per cell, eller start ur sparad bild? | P1 | `rapporter/2026-12-07-floran-150-ar.md` 5 |

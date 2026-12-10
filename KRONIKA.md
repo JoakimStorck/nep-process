@@ -2961,6 +2961,7 @@ Geologin kommer med i samma steg, eftersom hydro inte går att pröva utan höjd
 | ~~0533~~ | beslut 11: näringen delas efter andelen av cellens rotlängd, vattnet mäts som rotlängd per lager; öppna punkter: upptagets tak i rotlängd, rotlängdens fördelning i sidled, massflödet för kväve | P13, beslut | **klart**, se nedan |
 | ~~0534~~ | byggets öppna tal för 12 (a) framlagda: Gilats Ksat 660 cm/d ur Assouline (åtta gånger Sperrys), sidled ur Tumber-Dávilas LR och Caspers verksamma zon, SRL och rotradie i s ur Jackson, Ψ_min vid hinkens vissningsgräns, finrotsandel ur Jackson 1996/1997; överslaget räknat om: glesa rötter binder under −0,9 MPa | P13, förslag | **klart**, se nedan |
 | ~~0535~~ | byggets tal för 12 (a) beslutade: sidled LR/3 kring plantan, Ksat 660,1 cm/d för Gilat, SRL och rotradie i s ur Jackson, Ψ_min −1,5 MPa, finrotsandel 0,68 − 0,60·s | P13, beslut | **klart**, se nedan |
+| ~~0536~~ | tektoniken som process, källgenomgången: skorpans kvantilavbildning ger en kon i den största kontinentens inre (8 143 m, 68 km radie över 8 km); Bird 2003, Cordonnier 2016, PlaTecs kod lästa, Cortial 2019 och Viitanen 2012 spärrade; förslaget med sex beslut i geologin 2.2 | geologin 2.2, varldens-skala 5.4, beslut | **klart**, se nedan |
 | ~~0436~~ | beslutens tillstånd i tabellen (`_vilar`, `_sover`, `_vackt`, `_mate_search`, `_sittande`, `_bunden_*`), med kolumnslag; valet läser och skriver kolumnerna samlat, bitlik | prestanda, P12 | **klart**, se nedan — farten oförändrad (368,8 → 367,7 ms/tick) |
 | ~~0435~~ | läget läses samlat ur tabellens kolumner: 22 uppräkningar över djuren, rörelsens och betets insamling och beslutens val, bitlik | prestanda, P12 | **klart**, se nedan — ingen mätbar skillnad mot 0434 (366,8 mot 366,6 ms/tick) |
 | ~~0434~~ | faunans tillstånd i en tabell (P12 E5, lagringen först): `fauna_tabell.py`, och läget och kursen (`x`, `y`, `heading`) som första kolumner, bitlik | prestanda, P12 | **klart**, se nedan — priset under vägen +1,5 % med 3 000 djur (361,1 → 366,6 ms/tick, ommätt i 0435) |
@@ -3187,6 +3188,37 @@ fortfarande bär det och en jämförelse bakåt mot p219–p226 ska kunna göras
 
 **Bitprov:** ren HEAD mot arbetsträdet, `liten6` 400 tick frö 1, med pop- och
 världslogg på båda sidor. Noll skillnad i konsoll, världslogg och pop-logg.
+
+### Tektoniken som process: källgenomgången (0536)
+
+Användaren 10 december: planeten utan plattektonik ser inte jordlik ut.
+Kontinenterna är släta, och det högsta berget är en kon i den största
+kontinentens inre. Efter en skattning av vad de beslutade plattorna (2.2)
+skulle kosta ville användaren i stället riva upp 2.2 och låta tektoniken
+vara en process, körd en gång per frö som GCM:en.
+
+**Konen mätt** (frö 1, `planetkarta.hojdkarta`, 512 rader): toppen 8 143 m
+vid 43° S, 140° Ö; ytan över 5 000 m har radien 480 km om den vore en
+cirkel, över 8 000 m 68 km. Skorpan är ett mjukt fält som avbildas kvantil
+för kvantil på jordens kurva, så kurvans branta översta del hamnar kring
+fältets maximum.
+
+**Källorna:** Bird 2003 (`refs/bird-2003.pdf`) hämtad och läst:
+plattornas storlekslag, de sju gränsklasserna med hastigheter (tabell 3)
+och förnyelsetiden 150 miljoner år. Cordonnier 2016 (bokens nyckel):
+lyftning plus strömkraftslagen, med u, k och steg. PlaTecs kod läst:
+torus, skorpans massa som höjd, veckning och subduktion med valda andelar,
+omdelning när rörelsen ebbat ut. Cortial 2019 och Viitanen 2012 gick inte
+att hämta (HAL:s robotspärr, Wiley och theseus.fi 403). De står som
+saknade i `refs/README.md` 23, liksom Parsons & Sclater 1977.
+
+**Förslaget** står i geologin 2.2, "Tektoniken som process vid
+tillkomsten", med sex beslut: (a) riva upp 2.2 och varldens-skala 5.4
+punkt 3, (b) isostasi med kurvan som kontroll eller kvantilavbildning,
+(c) kartan och fältets gräns, (d) eget bygge på klotet eller PlaTec,
+(e) erosionen på klotets skala här eller i P11, (f) oppen6:s plats.
+
+Inget är byggt.
 
 ### Byggets tal för 12 (a) beslutade (0535)
 

@@ -2004,6 +2004,11 @@ skorpan är kontinental och var den är oceanisk. En grov karta över hela
 klotet får räknas för bilden eller för omlandet, men ingen modell läser den
 tick för tick. Kostnaden är några sekunder och några tiotal MB vid start,
 och ingenting per tick (skattat, inte mätt).
+*Användaren vill riva upp punkten (10 december): tektoniken som process,
+körd en gång per frö före tiden, som GCM:en. Förslaget och besluten står i
+geologin 2.2, "Tektoniken som process vid tillkomsten" (0536). Föreslagen
+lydelse: planeten simuleras en gång, innan tiden börjar, och det som går
+över tid är bara regionen.*
 
 **4. Hierarkin är klotet, omlandet och regionen.** Omlandet (0327) får
 grövre upplösning ju längre ut det når, ända till kusten. Floden i det har
@@ -2158,6 +2163,8 @@ havet planetens.
   går runt i sig självt och ett hav som skalar med världen (5.2).
 - **Evolverande grovregioner** i ett omland (§6.3).
 - **Plattektonik som process.** Planeten är resultatet, inte rörelsen (5.4).
+  *Ifrågasatt 10 december: en process körd en gång per frö är föreslagen
+  (geologin 2.2, 0536).*
 
 ## 9. Mätpunkter
 

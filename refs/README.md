@@ -527,3 +527,19 @@ aDGVM2 lästes i stället i `langan-2025b.pdf` (finns, §18), avsnitt S3.
 | `scheiter-2009.pdf` | Scheiter S, Higgins SI (2009). Impacts of climate change on the vegetation of Africa: an adaptive dynamic vegetation modelling approach. *Global Change Biol.* 15: 2224–2246. doi:10.1111/j.1365-2486.2008.01838.x | aDGVM, individer med ärftliga egenskaper; vattenmodellen. Stängd; användaren nådde den inte 9 december. aDGVM2 lästes i `langan-2025b.pdf` S3 | **saknas** |
 | `scheiter-2013.pdf` | Scheiter S, Langan L, Higgins SI (2013). Next-generation dynamic global vegetation models: learning from community ecology. *New Phytol.* 198: 957–969. doi:10.1111/nph.12210 | aDGVM2, egenskaper som evolverar; inga ekvationer. Vattenupptaget efter rotbiomassans andel per lager, fukten och plantans förmåga (s. 963); rotallokering och rotdjup ärftliga (fig. 6–7, s. 965–966); kostnad under 2 CPU-timmar per år på 6 222 punkter (s. 966) | **finns** |
 | `jackson-1997.pdf` | Jackson RB, Mooney HA, Schulze E-D (1997). A global budget for fine root biomass, surface area, and nutrient contents. *PNAS* 94: 7362–7366. doi:10.1073/pnas.94.14.7362 | SRL och diameter per livsform (gräs 118 m/g och 0,22 mm, buskar 30,0 och 0,44, träd 12,2 och 0,58; s. 7363); finrot per biom, levande massa, längd och rotareaindex (tabell 1, s. 7363); vävnadsdensitet 0,21, 0,22 och 0,31 g/cm³ (s. 7364) | **finns** |
+
+### 23. Tektoniken som process (geologin 2.2, 0536)
+
+Källgenomgången 10 december, när användaren ville låta planetens tektonik
+vara en process som körs en gång per frö. Cortial 2019 och Viitanen 2012
+gick inte att hämta automatiskt: HAL svarar med en robotspärr (Anubis),
+Wiley och theseus.fi med 403. Båda är fritt tillgängliga i en webbläsare.
+Cordonnier 2016 och Braun & Willett 2013 förankrar också förslaget men är
+bokens nycklar (`book/KALLOR.md`) och får ingen rad här.
+
+| fil | referens | förankrar | status |
+|---|---|---|---|
+| `bird-2003.pdf` | Bird P (2003). An updated digital model of plate boundaries. *Geochem. Geophys. Geosyst.* 4(3): 1027. doi:10.1029/2001GC000252 | 52 plattor; antalet större än Ω ≈ 7·Ω^−1/3 för 0,002–1 sr (§115, figur 19); sju gränsklasser med längd och medelhastighet (tabell 3); förnyelsetiden 150 miljoner år (§128); orogenerna 7,5 % av ytan (§116) | **finns** |
+| `cortial-2019.pdf` | Cortial Y, Peytavie A, Galin E, Guérin E (2019). Procedural Tectonic Planets. *Comput. Graph. Forum* 38(2): 1–11. doi:10.1111/cgf.13614. HAL hal-02136820 | plattor på klotet med procedurell subduktion, kollision och riftning; förlagan till förslaget (bara sammanfattningen läst) | saknas (fri via HAL) |
+| `viitanen-2012.pdf` | Viitanen L (2012). *Physically based terrain generation: procedural heightmap generation using plate tectonics.* Examensarbete, Metropolia, Helsingfors. urn:nbn:fi:amk-201204023993 | PlaTec: skorpans massa per cell, veckning vid kollision, subduktion, omdelning av plattorna; koden läst (`github.com/Mindwerks/plate-tectonics`) | saknas (fri via theseus.fi) |
+| `parsons-1977.pdf` | Parsons B, Sclater JG (1977). An analysis of the variation of ocean floor bathymetry and heat flow with age. *J. Geophys. Res.* 82: 803–827. doi:10.1029/JB082i005p00803 | havsbottnens djup mot ålder | saknas |

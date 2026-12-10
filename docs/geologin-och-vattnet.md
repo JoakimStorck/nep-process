@@ -376,7 +376,9 @@ sammanfattningen) och 3,7 % med de minsta sjöarna (Verpoorter m.fl. 2014,
 
 **Fältet på klotet är en funktion, inte en karta.** Höjden räknas i varje
 punkt som behövs, som i dag (`terrain._synth_plan`). Ett frö ger samma höjd
-i samma punkt oavsett vilken region som frågar.
+i samma punkt oavsett vilken region som frågar. *Ifrågasatt 10 december
+(0536): med tektoniken som process blir planetens storskaliga höjd en
+lagrad karta (förslaget sist i 2.2, beslut c).*
 
 **Besluten om formen** (användarens val 3 december):
 
@@ -387,7 +389,9 @@ i samma punkt oavsett vilken region som frågar.
   rörelse) läggs till i ett senare steg och ger bara relief längs
   gränserna, alltså bergskedjor vid kollision och sprickdalar. De ändrar
   inte vad som är kontinent. En kontinent är inte en platta: samma platta
-  kan bära både kontinent och ocean.
+  kan bära både kontinent och ocean. *Användaren vill riva upp punkten
+  (10 december): tektoniken som process, körd en gång per frö. Förslaget
+  står sist i 2.2 (0536).*
 - **Skorpans konstanter kalibreras mot jordens hypsografiska kurva**, alltså
   andelen av ytan över varje höjd (Eakins & Sharman 2012,
   `refs/eakins-2012.pdf`, histogrammet i tabell 1). Avbildningen från skorpfältet till höjd görs så att planetens
@@ -600,6 +604,185 @@ ett fast rutnät på planeten som eroderas med överlapp.
 in och med vilka konstanter, och omlandets upplösningsnivåer mellan
 regionens tio meter och klotets grova karta, med 0327:s full upplösning som
 facit.
+
+#### Tektoniken som process vid tillkomsten — *Förslag* (10 december, 0536)
+
+*Användarens önskan 10 december: planeten utan plattor ser inte jordlik ut.
+Kontinenterna är släta, och det högsta berget är en kon mitt i den största
+kontinentens inre. Användaren vill riva upp den första punkten i besluten
+om formen ovan. Tektoniken ska vara en process, men den ska köras en gång
+per frö, som GCM:en (3.1), och inte under simuleringen. Här står källorna
+och de beslut som det kräver. Inget är byggt.*
+
+**Varför skorpan ger en kon.** Uppmätt 10 december, frö 1,
+`planetkarta.hojdkarta` med 512 rader. Skorpan är ett mjukt fält med
+våglängder från 3 000 km, och dess fördelning avbildas kvantil för kvantil
+på jordens kurva. Ordningen bevaras, så kurvans översta del hamnar runt
+fältets största värde. Runt ett mjukt maximum växer ytan över en nivå
+ungefär linjärt med avståndet ned från toppen, och kurvans översta del är
+brant. Höjden i en ring kring toppen blir därför kurvans höjd vid ringens
+yta:
+
+| höjd | yta över | radie för en cirkel med samma yta |
+|---|---|---|
+| > 3 000 m | 7,5 milj. km² | 1 550 km |
+| > 5 000 m | 0,73 milj. km² | 480 km |
+| > 7 000 m | 0,11 milj. km² | 180 km |
+| > 8 000 m | 0,015 milj. km² | 68 km |
+
+Toppen är 8 143 m vid 43° S, 140° Ö. Det fraktala fältet slutar vid
+`lambda_max` 100 km och ger meter, så det ändrar inte formen. På jorden
+ligger samma yta i bälten längs plattgränserna. Bird (2003, se nedan)
+räknar orogenerna till 0,937 steradianer, 7,5 % av jordens yta (§116),
+och kratonerna i kontinenternas inre är låga och flacka. Modellen har det
+omvänt. Skorpans mätning (0330) såg redan platån i den största
+kontinentens inre och väntade på plattorna.
+
+**Källorna.** Läget per källa står i `refs/README.md` 23.
+
+- **Bird 2003** (`refs/bird-2003.pdf`): jordens plattgränser i modellen
+  PB2002.
+  - 52 plattor, varav 14 stora.
+  - Antalet plattor större än en yta Ω följer ungefär 7 · Ω^−1/3
+    (Ω i steradianer) mellan 0,002 och 1 sr, alltså 81 000 till
+    41 milj. km² (§115, figur 19; i texten saknas minustecknet). Det ger
+    sju plattor över 1 sr och omkring 55 över 0,002 sr.
+  - Plattor större än 1 sr är färre än lagen säger (§118). Ytan är
+    ändlig, och mantelns konvektion bryter troligen upp större plattor.
+  - Gränserna delas i sju klasser efter skorpa (oceanisk eller
+    kontinental) och relativ rörelse (isär, längs eller mot) (tabell 3,
+    §127). En gräns räknas som transform om den relativa hastigheten
+    ligger inom ±20° från gränsens riktning:
+
+    | klass | längd, km | medelhastighet, mm/år |
+    |---|---|---|
+    | kontinental kollision | 23 003 | 26,2 |
+    | kontinental transform | 26 132 | 24,7 |
+    | kontinental rift | 27 472 | 17,6 |
+    | oceanisk spridningsrygg | 67 338 | 46,6 |
+    | oceanisk transform | 47 783 | 40,5 |
+    | oceanisk kollision | 17 449 | 17,6 |
+    | subduktionszon | 51 310 | 62,3 |
+    | alla | 260 487 | 39,6 |
+
+  - Jordens yta delad med takten som ny litosfär bildas (0,108 m²/s) ger
+    en förnyelsetid på 150 miljoner år (§128). Det är processens naturliga
+    tidsskala.
+- **Cordonnier m.fl. 2016** (`refs/cordonnier-2016.pdf`, bokens nyckel):
+  en karta över lyftningen plus strömkraftslagen
+  dh/dt = u − k·A^m·S^n med n = 1 och m = 0,5 (ekv. 1). Det är samma lag
+  som i erosionsförsöket ovan.
+  - u = 5·10⁻⁴ m/år, "medellyftningen bland jordens berg", och
+    k = 5,61·10⁻⁷ per år ger berg på omkring 2 000 m (§6).
+  - Bergens höjd växer linjärt med u/k (§6.4).
+  - Steget är 2,5·10⁵ år. Bergen är formade efter omkring 50 steg och
+    ändras inte efter 100–300 (§6.3).
+  - 160 000 punkter konvergerar på 252 s (tabell 1).
+  - Domänen är 50 × 50 km, och lyftningen målas för hand. Planetens
+    skala och tektoniken bakom lyftningen ingår inte.
+- **Braun & Willett 2013** (`refs/braun-2013.pdf`, bokens nyckel):
+  den implicita lösningen i flödesordningen, som redan används i
+  `erosion_forsok.py`.
+- **PlaTec, Viitanen 2012** (`refs/viitanen-2012.pdf` **saknas**). Koden
+  är läst (`github.com/Mindwerks/plate-tectonics`, LGPL, C++):
+  - Kartan är en rektangel som går runt i båda led, alltså en torus och
+    inte ett klot.
+  - Skorpans mängd per cell är höjden direkt. Kontinentens bas är 1,0
+    och havets 0,1 (`lithosphere.hpp`). Det finns ingen isostasi.
+  - Vid kollision veckas en andel `folding_ratio` av den överlappande
+    skorpan in i bältet. Oceanisk skorpa under en annan platta
+    subducerar, med andelen `SUBDUCT_RATIO` 0,5 som tillägg till den
+    andra plattan.
+  - Plattorna rör sig linjärt och bromsas. När rörelseenergin fallit
+    till 15 % (`RESTART_ENERGY_RATIO`) delas världen om i nya plattor,
+    `num_cycles` gånger. Erosionen går var `erosion_period`:e steg.
+  - Konstanterna är valda, inte härledda. Enligt ett forum (inte läst
+    i avhandlingen) tog 1024² 5–8 minuter på en Pentium 4.
+- **Cortial m.fl. 2019** (`refs/cortial-2019.pdf` **saknas**; bara
+  sammanfattningen läst): plattor som rör sig på klotet och ger
+  kontinenter, ryggar, bergskedjor och öbågar genom procedurella regler
+  för subduktion, kollision och riftning. Den grova planeten förstärks
+  med procedurella eller verkliga höjddata för detaljen. Det är den
+  närmaste förlagan till förslaget.
+- **Parsons & Sclater 1977** (`refs/parsons-1977.pdf` **saknas**):
+  havsbottnens djup mot ålder. Talen läses när filen finns.
+
+**Vad som är mekanism och vad som är regel.** Ingen av modellerna är
+fysik i mantelns mening. En modell där mantelns konvektion själv bildar
+plattor kostar beräkningsdygn per planet och ligger utom räckhåll.
+
+- **Mekanism inom räckhåll:**
+  - plattornas rörelse som rotationer kring Eulerpoler på klotet (exakt
+    geometri);
+  - skorpans massa, som bevaras och flyttas;
+  - höjden ur skorpans tjocklek genom isostasi;
+  - havsbottnens ålder och djupet ur åldern.
+- **Regler som måste kalibreras:**
+  - hur mycket skorpa en kollision veckar;
+  - hur mycket som följer med vid subduktion;
+  - när plattorna delas om.
+
+  De kalibreras mot Birds fördelningar och mot jordens hypsografiska
+  kurva, och markeras som kalibrerade.
+
+**Förslaget.**
+
+1. **Ett verktyg som körs en gång per frö**, som `klimat_gcm.py`.
+   Simuleringen läser bara den fil det skriver, under en nyckel av fröet,
+   parametrarna och källkodens kontrollsumma. Kedjan blir:
+   frö → tektoniken → (erosionen på klotets skala) → GCM:en → regionen.
+   GCM:ens nyckel tar tektonikfilens kontrollsumma, så att ett nytt
+   landskap ger ett nytt klimat.
+2. **Startläget är dagens skorpa.** Skorpfältet ger var skorpan är
+   kontinental, som i dag, och plattorna läggs ut över det. Fördelningen
+   av plattornas ytor dras mot Birds lag, och Eulerpolernas
+   hastigheter mot tabell 3.
+3. **Processen:**
+   - plattorna roterar;
+   - kontinental skorpa som möts tjocknar till bälten;
+   - oceanisk skorpa subducerar under kontinental skorpa eller under
+     annan oceanisk skorpa och ger öbågar;
+   - där plattorna glider isär bildas ny havsbotten med åldern noll;
+   - processen går i storleksordningen förnyelsetiden, 150 miljoner år.
+4. **Höjden ur isostasi.** Kurvan blir antingen en kontroll eller en
+   avbildning på slutet (beslut b).
+5. **Erosionen** får tektonikens lyftning, i stället för det fraktala
+   fältet som i 0331. Det binder samman förslaget med P11:s öppna beslut.
+
+**Beslut som väntar:**
+
+- **(a)** Om den första punkten i besluten om formen ovan och
+  `docs/varldens-skala.md` 5.4 punkt 3 ("planeten beskrivs, den
+  simuleras inte") rivs upp, med lydelsen "planeten simuleras en gång,
+  innan tiden börjar".
+- **(b)** Kurvan:
+  1. Höjden ur isostasi och jordens kurva som kontroll. Det ligger
+     närmast mekanism före heuristik.
+  2. Utdata avbildas kvantil för kvantil på kurvan som i dag. Då behåller
+     planeten jordens fördelning exakt, och bergen ligger där tektoniken
+     lagt dem.
+- **(c)** Kartan och fältet. Planetens storskaliga höjd blir en lagrad
+  karta, och regionen läser den med interpolation och lägger det fraktala
+  fältet ovanpå för skalorna under kartans. Det som ska beslutas är
+  kartans upplösning och var gränsen mellan kartan och fältet går (i dag
+  slutar fältet vid 100 km).
+- **(d)** Eget bygge på klotet eller PlaTec. PlaTec är en torus, och ett
+  klot kan inte avbildas på en torus utan sömmar och förvrängning.
+  Cortials kod finns inte att hämta. Förslaget är ett eget bygge på
+  klotet, med PlaTecs regler och Cortials som förlaga.
+- **(e)** Om erosionen på klotets skala görs i samma verktyg eller hålls
+  i P11.
+- **(f)** Frö 1 får en ny planet: om oppen6 behåller sin position och tar
+  det klimat som följer, eller väljer en ny plats ur atlasen.
+
+**Kostnaden** (skattad, inte mätt):
+
+- Verktyget tar minuter per frö, mindre än GCM:ens 35 minuter, och
+  ingenting per tick.
+- Bygget är 2–4 patchar efter besluten.
+- Följderna är det dyraste: frö 1 får nya höjder överallt, och oppen6:s
+  klimat ändras, så referenskörningarna görs om. Det är en dynamikändring
+  för alla scenarier på klotet. En flagga håller de gamla bitidentiska.
 
 ---
 
